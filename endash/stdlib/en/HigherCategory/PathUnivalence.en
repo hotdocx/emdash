@@ -1,0 +1,163 @@
+/- Path-valued arrows with any unital composition.  The two possible
+   inverses are independent.  No judgmental unit or associativity law
+   and no uniqueness of chosen higher witness packages is assumed. -/
+import HigherCategory.IdentityComposition
+import HigherCategory.ParameterPaths
+import HigherCategory.CellContext
+
+namespace InvertiblePath
+
+def Product (X : Type) : Type :=
+  forall (x y z : X), (x = y) -> (y = z) -> (x = z)
+
+def Units (X : Type) (m : Product X) : Type :=
+  Sigma (_ : forall (x y : X) (p : x = y), m x x y rfl p = p),
+    forall (x y : X) (p : x = y), m x y y p rfl = p
+
+-- Pointwise agreement of the two pasting operations needs only
+-- the last unit in each. This does not compare the chosen unit paths.
+def agreement (X : Type) (m n : Product X) (u : Units X m) (v : Units X n)
+    (x y z : X) (p : x = y) (q : y = z) :
+    m x y z p q = n x y z p q :=
+  Eq.rec X y (fun z q => m x y z p q = n x y z p q)
+    (Eq.trans (u.snd x y p) (Eq.symm (v.snd x y p))) z q
+
+def Left (X : Type) (m : Product X) (x y : X) (p : x = y) : Type :=
+  Sigma (q : y = x), m x y x p q = rfl
+
+def Right (X : Type) (m : Product X) (x y : X) (p : x = y) : Type :=
+  Sigma (q : y = x), m y x y q p = rfl
+
+def Both (X : Type) (m : Product X) (x y : X) (p : x = y) : Type :=
+  Sigma (_ : Left X m x y p), Right X m x y p
+
+def Arrow (X : Type) (m : Product X) (x y : X) : Type :=
+  Sigma (p : x = y), Both X m x y p
+
+-- The fibre of a map homotopic to identity is contractible.
+def atId (A : Type) (f : A -> A) (u : forall (a : A), f a = a) (e : A)
+    (s t : Sigma (a : A), f a = e) : s = t :=
+  let E := Equiv.ofInverseData A A (f,((fun a => a),(u,u)))
+  let c := E.snd e
+  Eq.trans (Eq.symm (c.snd s)) (c.snd t)
+
+-- Path induction reduces the two independent inverse problems to
+-- fibres of left and right multiplication by the identity.
+def unique (X : Type) (m : Product X) (u : Units X m) (x y : X) (p : x = y) :
+    forall (a b : Both X m x y p), a = b :=
+  Eq.rec X x (fun y p => forall (a b : Both X m x y p), a = b)
+    (fun a b =>
+      let A := x = x
+      let l := atId A (m x x x rfl) (u.fst x x) rfl a.fst b.fst
+      let r := atId A (fun q => m x x x q rfl) (u.snd x x) rfl a.snd b.snd
+      let L := Left X m x x rfl
+      let R := Right X m x x rfl
+      Eq.trans
+        (congrArg (fun (v : L) => ((v,a.snd) : Both X m x x rfl)) l)
+        (congrArg (fun (w : R) => ((b.fst,w) : Both X m x x rfl)) r))
+    y p
+
+def identity (X : Type) (m : Product X) (u : Units X m) (x : X) : Arrow X m x x :=
+  (rfl,((rfl,u.fst x x rfl),(rfl,u.snd x x rfl)))
+
+def idTo (X : Type) (m : Product X) (u : Units X m) (x y : X) (p : x = y) : Arrow X m x y :=
+  Eq.ndrec X x (fun y => Arrow X m x y) (identity X m u x) y p
+
+theorem project (X : Type) (m : Product X) (u : Units X m) (x y : X) (p : x = y) :
+    (idTo X m u x y p).fst = p :=
+  Eq.rec X x (fun y p => (idTo X m u x y p).fst = p) rfl y p
+
+def recover (X : Type) (m : Product X) (u : Units X m) (x y : X) (p : x = y) :
+    forall (a : Both X m x y p), idTo X m u x y p = (p,a) :=
+  Eq.rec X x (fun y p => forall (a : Both X m x y p), idTo X m u x y p = (p,a))
+    (fun a => congrArg (fun (b : Both X m x x rfl) => ((rfl,b) : Arrow X m x x))
+      (unique X m u x x rfl (identity X m u x).snd a)) y p
+
+def univalence (X : Type) (m : Product X) (u : Units X m) (x y : X) :
+    (x = y) ≃ Arrow X m x y :=
+  Equiv.ofInverseData (x = y) (Arrow X m x y)
+    (idTo X m u x y,((fun a => a.fst),
+      (project X m u x y,fun a => recover X m u x y a.fst a.snd)))
+
+end InvertiblePath
+
+namespace WeakUnivalence
+
+def BothSides (C : CellContext.Base) (x y : CellContext.ObjAt C) : Type :=
+  Sigma (p : CellContext.Edge C x y),
+  Sigma (_ : Sigma (q : CellContext.Edge C y x), CellContext.comp C x y x q p = CellContext.id C x),
+    Sigma (q : CellContext.Edge C y x), CellContext.comp C y x y p q = CellContext.id C y
+
+def BiInv (C : StrictCat 0) := BothSides (CellContext.strict C)
+
+def weakUnits (X : Type) : InvertiblePath.Units X (OpenPath.paste X) :=
+  (OpenPath.rightUnit X,fun x y p => Eq.symm (OpenPath.leftUnit X x y p))
+
+def atStrictPath (X : Type) (x y : X) : (x = y) ≃ BiInv (Path X) x y :=
+  InvertiblePath.univalence X (fun x y z p q => Eq.trans p q)
+    ((fun x y p => rfl),fun x y p => rfl) x y
+
+def atPath (X : Type) (x y : X) : (x = y) ≃ BothSides (CellContext.paths X) x y :=
+  InvertiblePath.univalence X (OpenPath.paste X) (weakUnits X) x y
+
+theorem actual (X : Type) (x y : X) (p : x = y) :
+    (atPath X x y).fst p =
+      Eq.ndrec X x (fun z => BothSides (CellContext.paths X) x z)
+        (rfl,((rfl,rfl),(rfl,rfl))) y p := rfl
+
+def here (n : Nat) (X : Type) (b : WeakExchange.Boundary n X) :=
+  atPath (WeakExchange.fibre n X b)
+
+def next (X : Type) (x y : X) (p q : x = y) :
+    (p = q) ≃ BothSides (CellContext.local (CellContext.paths X) x y) p q :=
+  atPath (x = y) p q
+
+theorem agrees (X : Type) (x y : X) (p : x = y) :
+    ((atPath X x y).fst p).fst = p := InvertiblePath.project X (OpenPath.paste X) (weakUnits X) x y p
+
+def compare (X : Type) (x y : X) : BiInv (Path X) x y ≃ BothSides (CellContext.paths X) x y :=
+  Equiv.comp (BiInv (Path X) x y) (x = y) (BothSides (CellContext.paths X) x y) (atPath X x y)
+    (Equiv.symm (x = y) (BiInv (Path X) x y) (atStrictPath X x y))
+
+theorem overArrow (X : Type) (x y : X) (a : BiInv (Path X) x y) :
+    ((compare X x y).fst a).fst = a.fst := agrees X x y a.fst
+
+theorem composition (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+    compCat (Path X) q p = OpenPath.paste X x y z p q :=
+  InvertiblePath.agreement X (fun x y z p q => Eq.trans p q) (OpenPath.paste X)
+    ((fun x y p => rfl),fun x y p => rfl) (weakUnits X) x y z p q
+
+end WeakUnivalence
+
+-- Ordinary functions have the same path and surface actions in the
+-- two presentations. The weak compositor is a specific double induction.
+namespace MapPath
+open ParameterPath
+
+theorem sameArrow (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
+    (along X Y f).map1 x y p = ((weak X Y f).fst.snd x y).fst p := rfl
+
+theorem sameSurface (X Y : Type) (f : X -> Y) (x y : X) (p q : x = y) (a : p = q) :
+    (homFun (along X Y f) x y).map1 p q a = ((weak X Y f).fst.snd x y).snd.fst p q a := rfl
+
+theorem strong (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) :
+    compCat (Path Y) (congrArg f q) (congrArg f p) = congrArg f (compCat (Path X) q p) := rfl
+
+def WeakLaw (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) : Type :=
+    OpenPath.paste Y (f x) (f y) (f z) (congrArg f p) (congrArg f q) = congrArg f (OpenPath.paste X x y z p q)
+
+def witness (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) :
+    WeakLaw X Y f x y z p q :=
+  Eq.rec X y (fun z q => WeakLaw X Y f x y z p q)
+    (Eq.rec X x (fun y p => WeakLaw X Y f x y y p rfl) rfl y p) z q
+
+theorem computes (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) :
+    ((weak X Y f).snd.snd x y z p q).fst = witness X Y f x y z p q := rfl
+
+def higher (X Y : Type) (f : X -> Y) (x y : X) :=
+  weak (x = y) (f x = f y) (fun p => congrArg f p)
+
+theorem next (X Y : Type) (f : X -> Y) (x y : X) (p q : x = y) (a : p = q) :
+    ((higher X Y f x y).fst.snd p q).fst a = ((weak X Y f).fst.snd x y).snd.fst p q a := rfl
+
+end MapPath

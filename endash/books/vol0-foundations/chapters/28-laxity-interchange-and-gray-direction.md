@@ -441,6 +441,36 @@ functor composition strict. This chapter's checks concern that selected
 closure and its observations. They do not establish general confluence,
 a model of every structural rule, or the full monoidal theory.
 
+### Local action of the diagonal
+
+The distinction is visible in a single calculation. Fix a functor
+H from A to the lax mapping category from A to B, with A and B
+strict. The diagonal D sends x to H[x][x]. For p from x to y,
+first move the inner argument of H[x] along p. Then evaluate the
+outer change H[p] at y. Both changes are now arrows in B.
+At fixed x,y these two assignments on p are functors. Pair them
+and use the joint composition of B. This gives a functor on the
+**whole Hom**, as checked by `GrayAction.whole`. Its further Hom
+is the action in `GrayAction.next`.
+
+When p is followed by q, one must compare D[q] after D[p] with
+D[qp]. This asks for a crossing between different arguments of H.
+The diagonal's compositor gives that directed cell. Changing p
+produces a further comparison whose direction matters for lifting
+the diagonal to a slice. `GrayAction.required` gives the requested
+direction, and `GrayAction.reverse` constructs it when the original
+cylinder is an equivalence. The local functor calculation alone
+does not reverse a cell.
+
+To extract the compositor, send the triangle with third edge qp
+and identity filling through the incoming slice action. Read the
+second component. `Moving.comparison` compares it with the
+component of the stored comparison, and `Moving.carryAt` computes
+the image of a general filling by following this compositor with
+the local image of the filling. On a promoted strict functor the
+first step is an identity by `Moving.atStrict`. On the diagonal
+`Moving.atGray` retains the crossing.
+
 ## 28.7 The End Of The Fourth Spiral
 
 The fourth spiral began by placing equality inside the directed language.
@@ -625,39 +655,34 @@ from an internalized Hom, whiskering, slice, or self-representation action:
    `HigherCategory.piOmegaFigureEight_loops_not_comm` alongside 2-loop
    commutativity `HigherCategory.piOmegaFigureEight_eckmannHilton2` on
    $\Pi_\omega(S^1 \vee S^1)$!
-7. **Kernel `v2.8.0` 2D Diamond Profile Lattice $\mathsf{StrictCat} \subset \{\mathsf{GrayCat}, \mathsf{PseudoCat}\} \subset \mathsf{LaxCat}$, first-class whole & relative `Homd`, 5-law Szlachányi skew sharpness, `diagGrayLax` middle-four interchange, untruncated `SpanPseudoCat`, `WeakFunCat`, and the Qualified Coherence Triad (`HigherCategory.HomdSlicesAndSkewSharpness`, `HigherCategory.NativeWeakPathAndSpanPseudoCat`, `HigherCategory.GrayDiagonalAndDiamondUnification`, `HigherCategory.WeakTransformationsAndCaTTComparison`).**
-   Kernel `v2.8.0` organizes category profiles into a genuine **2D diamond** rather than a
-   linear hierarchy (`CatLax 0` separates
-   $\mathsf{GrayCat} \setminus \mathsf{PseudoCat}$ via the directed `WalkingArrow.seg`
-   interchanger, `WeakPath Circle` and `HigherCategory.SpanPseudoCat` separate
-   $\mathsf{PseudoCat} \setminus \mathsf{GrayCat}$, and `HigherCategory.NatDoublingNativeLaxCat`
-   separates $\mathsf{LaxCat} \setminus (\mathsf{GrayCat} \cup \mathsf{PseudoCat})$), restores
-   first-class whole and relative **Dependent Hom** $\mathrm{Homd}^{\pm}_{D, E, FF}$ across
-   `StrictCat` and `DispSigma` `GrayCat` families (`HigherCategory.homdWholeCatPlus_eq_relId`,
-   `HigherCategory.homdWholeCatMinus_eq_relId`, with emergent non-strict internalized displayed
-   action `HigherCategory.nw2EmergentNonStrictFdapp1_eq_seg`), proves 5-law Szlachányi
-   ($\rho_I \cdot \lambda_I = \mathrm{id}_I$) Street slice closure (`DecIn`/`DecOut`),
-   **Bilateral Cayley–Yoneda Self-Representation**
-   (`HigherCategory.skewCat_twoSidedStrict_equiv_bilateralCayleyStrict`), and four `0`-axiom
-   sharpness countermodels (`HigherCategory.pointedSet4Law_refutes_unitIdLaw`,
-   `HigherCategory.natDoubling_localHom_7_le_5_empty`,
-   `HigherCategory.clockDiv2_localAction_1_le_0_empty`,
-   `HigherCategory.boolRightProj_unilateralCayley_fails_rightIso`), proves the **Gray Diagonal
-   Middle-Four Interchange Theorem** (`HigherCategory.diagGrayLax_compositor_assoc` preserving
-   `NC-5` `LAX_DIAGONAL_FORBIDDEN`), constructs native weak $\omega$-groupoids `WeakPath X : PseudoCat u`
-   (including all 14 vertices and **9 facets of Stasheff's 5-input associahedron $K_5$**,
-   `HigherCategory.k5Circle5Loops4CellEquiv`) and **untruncated all-$\omega$
-   `HigherCategory.SpanPseudoCat : PseudoCat 2`** via `SliceCat (GrpdCat 0) (A \times B)` into
-   `CatCart 1` (`HigherCategory.circleSpanLoop3Cell_ne_id`), packages transformations in `HigherCategory.WeakFunCat`
-   for pseudo targets (paired with the
-   $7 \le 5$ skew postcomposition obstruction `HigherCategory.natDoubling_skewPostcomp_7_le_5_empty`),
-   and establishes the **Qualified Coherence Triad** (`HigherCategory.coherenceTriad_I_internalHoTTRebracketing`
-   qualified against Simpson's 1998 $S^2$ strict-3-groupoid theorem,
-   `HigherCategory.coherenceTriad_II_untruncatedSpanLinearEmbed`, and
-   `HigherCategory.coherenceTriad_III_bicatNativeRealizations`), retaining `CaTT` strictly as
-   an independent external globular comparison benchmark interpreted structurally into native
-   `WeakPath X` (`HigherCategory.evalCatt1InWeakPath_subst`,
-   `HigherCategory.evalCatt_figureEight_comp1_noncomm`).
+7. **Ordered action, skew composition and comparison witnesses.**
+   `StrictCat` supports joint composition. `GrayCat` retains a
+   directed crossing. `HigherCategory.diagGrayLax_compositor_assoc`
+   checks the diagonal's associativity using the ordered action.
+   A single coordinate restriction gives a whole local Hom functor.
+   It does not reverse a directed crossing.
+
+   In `HigherCategory.HomdSlicesAndSkewSharpness`, whole and relative
+   dependent Hom keep the preceding movement available. The two
+   signed totals give the strict slice constructions. A general
+   ambient must supply the corresponding lifts and comparisons.
+   The five skew laws remain separate. In the Boolean example the
+   left Cayley action has the stated pointwise composition and unit
+   properties while the right unitor has no inverse at one object
+   (`HigherCategory.boolRightProj_unilateralCayley_fails_rightIso`).
+
+   `HigherCategory.SpanPseudoCat` is a library model with span
+   Homs. Its unitors and associator use equivalence witnesses.
+   `HigherCategory.spanMap` has target `CatNatural 1`. For a
+   composable pair of spans, `HigherCategory.spanTargetPair` gives
+   a recursive witness on the comparison of whole functors. The
+   unit cancels at each component. `HigherCategory.spanTargetUnit`
+   takes explicit paths of transformations for the two composites. The
+   computation on the carrier of a composite of two identities
+   retains the middle point and equality. `Ambient.paths` gives a
+   second example with path composition by identity elimination.
+   `HigherCategory.evalCatt1InWeakPath_subst` checks the effect of
+   substitution on the independent globular interpretation.
 
 <!-- evidence:GRAY-CURRYING-AND-CAYLEY-YONEDA-SELF-REP -->
 
@@ -677,7 +702,7 @@ def stagedGray3Cube :
   syntheticGray3Cube
 
 def biclosedFlipGrayEquiv (X Y Z : StrictCat 0) :
-    Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z) :=
+    Functor X (FunCatLax Y Z) ≃ᵢ Functor Y (FunCatGrayOplax X Z) :=
   nativeFlipGray_equiv X Y Z
 
 def araGuettaLaxArrowGrayMap (C D : StrictCat 0) :
@@ -696,7 +721,7 @@ theorem cayleyYoneda_extracts_assoc_rfl
   rfl
 
 def benabou_monad_bridge (C : Strict2Cat) :
-    LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C :=
+    LaxFunctor2 Terminal2Cat C ≃ᵢ MonadIn2Cat C :=
   benabou_laxFunctor_terminal_equiv_monad C
 
 theorem bicat_adjEquiv_prop
@@ -723,14 +748,14 @@ The result is deliberately asymmetric. Groupoidal realization explains how
 directed coherence may become invertible; the Gray direction explains why it
 should not have been erased beforehand.
 
-The classifier accepts `CatLax 0 : GrayCat 1` and rejects the corresponding
-`PseudoCat 1` judgment. The transformation between the two constant functors
-has a component `WalkingArrow.seg` with no inverse. The ambient classifier here
-is important. The functor category `FunCatLax WalkingArrow WalkingArrow` itself
-is strict.
+The classifier accepts `CatLax 0 : GrayCat 1`. The crossing
+between the two constant functors can have `WalkingArrow.seg` as
+its component, so a chosen inverse cannot be inferred. The functor
+category `FunCatLax WalkingArrow WalkingArrow` itself is strict.
 
-For a pseudo target, `WeakFunCat` packages coherent hom types and operations on
-the underlying transformation data. For a strict target, `CoherentWeakFunCat`
+Given a target with the specified pasting operations, `WeakFunCat`
+packages types of coherent transformations and operations on their
+underlying data. For a strict target, `CoherentWeakFunCat`
 also proves closure of the coherent subtype. In particular,
 `vcompWeakLaxTransf_compPrism` supplies the six-step prism for composition.
 Universe polymorphism lets the target be `GrpdCat 0` at level one. [Chapter 29](#chapter-29) now uses the

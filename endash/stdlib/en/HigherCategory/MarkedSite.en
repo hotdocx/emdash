@@ -1,0 +1,62 @@
+/- At a fixed mark the extension law is weaker than functoriality.
+   Use K,L or Op K,Op L to place the mark at the appropriate end.
+   The same argument covers a binary and a nullary site. -/
+import Cat.WalkingArrow
+namespace MarkedSite
+
+def Move.{j} (K L : StrictCat j) (T : Obj K -> Obj L) : Type j :=
+  forall (x y : Obj K), Obj (Hom K x y) -> Obj (Hom L (T x) (T y))
+
+def Response.{j} (K L : StrictCat j) (T : Obj K -> Obj L)
+    (i : Obj K) (s : Obj L) : Type j :=
+  forall (x : Obj K), Obj (Hom K i x) -> Obj (Hom L s (T x))
+
+def act.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K L T)
+    (i : Obj K) (s : Obj L) (m : Hom L s (T i)) :
+    Response.{j} K L T i s :=
+  fun x p => compCat L s (T i) (T x) (d i x p) m
+
+def canonical.{j} (K L : StrictCat j) (T : Obj K -> Obj L)
+    (i : Obj K) (s : Obj L) (a : Response.{j} K L T i s) : Obj (Hom L s (T i)) :=
+  a i (idCat K i)
+
+def Extends.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K L T)
+    (i : Obj K) (s : Obj L) (a : Response.{j} K L T i s) : Type j :=
+  forall (x y : Obj K) (p : Obj (Hom K i x)) (q : Obj (Hom K x y)),
+    a y (compCat K i x y q p) = compCat L s (T x) (T y) (d x y q) (a x p)
+
+theorem factor.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K L T)
+    (i : Obj K) (s : Obj L) (a : Response.{j} K L T i s) (h : Extends.{j} K L T d i s a)
+    (x : Obj K) (p : Hom K i x) :
+  a x p = act.{j} K L T d i s (canonical.{j} K L T i s a) x p :=
+  h i x (idCat K i) p
+
+theorem absorbed.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K L T)
+    (i : Obj K) (s : Obj L) (m : Hom L s (T i)) (h : Extends.{j} K L T d i s (act.{j} K L T d i s m)) :
+  let c := canonical.{j} K L T i s (act.{j} K L T d i s m)
+  c = compCat L s (T i) (T i) (d i i (idCat K i)) c := h i i (idCat K i) (idCat K i)
+
+theorem normalized.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K L T)
+    (i : Obj K) (s : Obj L) (m : Hom L s (T i))
+    (h : d i i (idCat K i) = idCat L (T i)) :
+  canonical.{j} K L T i s (act.{j} K L T d i s m) = m := by
+  exact (fun^f (u : Path (Obj (Hom L (T i) (T i)))) : Path (Obj (Hom L s (T i))) =>
+    compCat L s (T i) (T i) u m).map1 (d i i (idCat K i)) (idCat L (T i)) h
+
+-- When the local action is strict this is an internal functor.
+def whole.{j} (K L : StrictCat j) (T : Functor K L)
+    (i x : Obj K) (s : Obj L) (m : Hom L s (T.map0 i)) :
+    Functor (Hom K i x) (Hom L s (T.map0 x)) :=
+  fun^f (p : Hom K i x) : Hom L s (T.map0 x) => compCat L (T.map1 i x p) m
+
+theorem recover.{j} (K L : StrictCat j) (T : Functor K L)
+    (i : Obj K) (s : Obj L) (m : Hom L s (T.map0 i)) :
+  (whole.{j} K L T i i s m).map0 (idCat K i) = m := rfl
+
+theorem next.{j} (K L : StrictCat j) (T : Functor K L)
+    (i x : Obj K) (s : Obj L) (m : Hom L s (T.map0 i))
+    (p q : Hom K i x) (a : Hom (Hom K i x) p q) :
+  (whole.{j} K L T i x s m).map1 p q a =
+    cwhiskerPre L s (T.map0 i) (T.map0 x) m (T.map1 p) (T.map1 q) ((homFun T i x).map1 p q a) := rfl
+
+end MarkedSite

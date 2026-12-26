@@ -1,0 +1,59 @@
+/- The operations needed by EquivAction at strict endpoints. Compare
+   the entire witness of a paste, including its two chosen subtrees. -/
+import HigherCategory.PseudoPaste
+open LocalHoms
+open PseudoOperations
+open WitnessAction
+open PseudoPaste
+namespace LocalEquivalence
+
+def pre (A : StrictCat 0) (x y z : Obj A) (p : Hom A x y) (f g : Hom A y z)
+    (s : Hom (Hom A y z) f g) (e : Display (Hom A y z,(f,(g,s)))) :
+    Display (Hom A x z,(compCat A f p,(compCat A g p,cwhiskerPre A x y z p f g s))) :=
+  let P : StrictCat 0 := Hom A y z
+  let Q : StrictCat 0 := Hom A x z
+  let F := fun^f (h : P) : Q => compCat A h p
+  lift P Q F (induced P Q F) f g s e
+
+def post (A : StrictCat 0) (x y z : Obj A) (p : Hom A y z) (f g : Hom A x y)
+    (s : Hom (Hom A x y) f g) (e : Display (Hom A x y,(f,(g,s)))) :
+    Display (Hom A x z,(compCat A p f,(compCat A p g,cwhiskerPost A x y z p f g s))) :=
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A x z
+  let F := fun^f (h : P) : Q => compCat A p h
+  lift P Q F (induced P Q F) f g s e
+
+theorem compositeUnit (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) (x : Obj A) :
+  let F := p.fst.fst
+  let y := F.fst x
+  let z := q.fst.fst.fst y
+  let H := q.fst.fst.snd y y
+  let f := (F.snd x x).map0 (idCat A x)
+  let u := p.fst.snd.fst x
+  let m := local B C q y y (idCat B y) f u (p.snd.snd.fst x)
+  (composeMaps A B C p q).snd.snd.fst x =
+    PseudoPaste.join (Hom C z z) (idCat C z) (H.map0 (idCat B y)) (H.map0 f)
+      (q.fst.snd.fst y) (H.map1 u) (q.snd.snd.fst y) m := rfl
+
+theorem compositePair (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let F := p.fst.fst
+  let G := q.fst.fst
+  let a := F.fst x
+  let b := F.fst y
+  let c := F.fst z
+  let i := (F.snd x y).map0 f
+  let j := (F.snd y z).map0 g
+  let h := (F.snd x z).map0 (compCat A g f)
+  let t := (p.fst.snd.snd x y z).atObj (f,g)
+  let s := (q.fst.snd.snd a b c).atObj (i,j)
+  let e := choices A B p x y z f g
+  let d := choices B C q a b c i j
+  let J := G.snd a c
+  let k := compCat C ((G.snd b c).map0 j) ((G.snd a b).map0 i)
+  let m := local B C q a c (compCat B j i) h t e
+  choices A C (composeMaps A B C p q) x y z f g =
+    PseudoPaste.join (Hom C (G.fst a) (G.fst c)) k (J.map0 (compCat B j i)) (J.map0 h)
+      s (J.map1 t) d m := rfl
+
+end LocalEquivalence

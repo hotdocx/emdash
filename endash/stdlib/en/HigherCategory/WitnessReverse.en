@@ -1,0 +1,22 @@
+import HigherCategory.ChosenReverse
+import HigherCategory.DirectedWitness
+open DirectedWitness
+
+namespace WitnessReverse
+
+def Source := ChosenReverse.Source Ambient.strict
+def target := ChosenReverse.target Ambient.strict
+def Input := ChosenReverse.Input Ambient.strict
+def advance := ChosenReverse.advance Ambient.strict
+def rule := ChosenReverse.rule Ambient.strict
+def reverse := ChosenReverse.reverse Ambient.strict
+
+theorem chosen (g : Goal) (w : Certificate g) :
+    inverse (target (g,w)) (reverse g w) = g.snd.snd.snd := rfl
+
+theorem swap (g : Goal) (w : Certificate g) :
+  let t := target (g,w)
+  let r := reverse g w
+  inverse (branch t (inspect t r) true) (bound t r true) = (inspect g w).snd.fst := rfl
+
+end WitnessReverse

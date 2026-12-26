@@ -391,7 +391,7 @@ def mooreBoundary1 (X : SimplicialAb1) (u : MooreN1 X) : abCarrier (SimplicialAb
 def doldKan_N_Gamma_equiv
     (C : ConnectiveChain1)
     (hSetC0 : IsSetGrpd (abCarrier (ConnectiveChain1.C0 C))) :
-    MooreN1 (doldKanGamma C) ≃ abCarrier (ConnectiveChain1.C1 C) :=
+    MooreN1 (doldKanGamma C) ≃ᵢ abCarrier (ConnectiveChain1.C1 C) :=
   let C0 := ConnectiveChain1.C0 C
   let C1 := ConnectiveChain1.C1 C
   let toC1 : MooreN1 (doldKanGamma C) -> abCarrier C1 :=
@@ -458,7 +458,7 @@ theorem mooreProjElem_in_ker (X : SimplicialAb1) (x1 : abCarrier (SimplicialAb1.
 def doldKan_Gamma_N_splitting_equiv
     (X : SimplicialAb1)
     (hSetX0 : IsSetGrpd (abCarrier (SimplicialAb1.X0 X))) :
-    abCarrier (SimplicialAb1.X1 X) ≃ Prod (MooreN1 X) (abCarrier (SimplicialAb1.X0 X)) :=
+    abCarrier (SimplicialAb1.X1 X) ≃ᵢ Prod (MooreN1 X) (abCarrier (SimplicialAb1.X0 X)) :=
   let X0 := SimplicialAb1.X0 X
   let X1 := SimplicialAb1.X1 X
   let d0 := SimplicialAb1.d0 X

@@ -1,0 +1,111 @@
+/- An isomorphism in each component. The inverse is itself a
+   transformation. Both equations are stated at an arbitrary
+   object of the source. -/
+import HigherCategory.IsoCell
+import Init.Prelude
+namespace PointIso
+
+def Arrow.{u} (A B : StrictCat u) (F G : Functor A B) :=
+  Obj (Hom (FunCatNatural A B) F G)
+
+def EqAt.{u} (A B : StrictCat u) (F G : Functor A B) (i j : Arrow.{u} A B F G) :=
+  forall (x : Obj A), i.atObj x = j.atObj x
+
+def Iso.{u} (A B : StrictCat u) (F G : Functor A B) :=
+  Sigma (i : Arrow.{u} A B F G), Sigma (j : Arrow.{u} A B G F),
+    Sigma (_ : EqAt.{u} A B F F (compCat (FunCatNatural A B) j i) (idCat (FunCatNatural A B) F)),
+      EqAt.{u} A B G G (compCat (FunCatNatural A B) i j) (idCat (FunCatNatural A B) G)
+
+def flip.{u} (A B : StrictCat u) (F G : Functor A B) (e : Iso.{u} A B F G) : Iso.{u} A B G F :=
+  (e.snd.fst,(e.fst,(e.snd.snd.snd,e.snd.snd.fst)))
+
+def each.{u} (A B : StrictCat u) (F G : Functor A B) (e : Iso.{u} A B F G) (x : Obj A) :
+    IsoCell.Iso.{u} B (F.map0 x) (G.map0 x) :=
+  (e.fst.atObj x,(e.snd.fst.atObj x,(e.snd.snd.fst x,e.snd.snd.snd x)))
+
+def join.{u} (A B : StrictCat u) (F G H : Functor A B) (s : Iso.{u} A B F G)
+    (t : Iso.{u} A B G H) : Iso.{u} A B F H :=
+  let K : StrictCat u := FunCatNatural A B
+  let law := fun (x : Obj A) =>
+    (IsoCell.join.{u} B (F.map0 x) (G.map0 x) (H.map0 x) (each.{u} A B F G s x) (each.{u} A B G H t x)).snd.snd
+  (compCat K t.fst s.fst,(compCat K s.snd.fst t.snd.fst,
+    ((fun x => (law x).fst),fun x => (law x).snd)))
+
+def along.{u} (A B C : StrictCat u) (F : Functor A B) :
+    Functor (FunCatNatural B C) (FunCatNatural A C) :=
+  fun^f (H : FunCatNatural B C) : FunCatNatural A C => H ∘ F
+
+def past.{u} (A B C : StrictCat u) (G : Functor B C) :
+    Functor (FunCatNatural A B) (FunCatNatural A C) :=
+  fun^f (H : FunCatNatural A B) : FunCatNatural A C => G ∘ H
+
+def pre.{u} (A B C : StrictCat u) (F : Functor A B)
+    (G H : Functor B C) (e : Iso.{u} B C G H) : Iso.{u} A C (G ∘ F) (H ∘ F) :=
+  let D := along.{u} A B C F
+  (D.map1 e.fst,(D.map1 e.snd.fst,
+    ((fun x => e.snd.snd.fst (F.map0 x)),fun x => e.snd.snd.snd (F.map0 x))))
+
+def post.{u} (A B C : StrictCat u) (G : Functor B C)
+    (F H : Functor A B) (e : Iso.{u} A B F H) : Iso.{u} A C (G ∘ F) (G ∘ H) :=
+  let D := past.{u} A B C G
+  let law := fun (x : Obj A) =>
+    (IsoCell.image.{u,u} B C G (F.map0 x) (H.map0 x) (each.{u} A B F H e x)).snd.snd
+  (D.map1 e.fst,(D.map1 e.snd.fst,
+    ((fun x => (law x).fst),fun x => (law x).snd)))
+
+-- Lift a cell back along a homwise retraction. Componentwise
+-- agreement above is sufficient if the inverse respects it.
+def Lifting.{u,v} (A B : StrictCat v) (K : StrictCat u)
+    (H : Functor K (FunCatNatural A B)) (x y : Obj K) :=
+  let E := Arrow.{v} A B (H.map0 x) (H.map0 y)
+  Sigma (lift : E -> Obj (Hom K x y)),
+    Sigma (_ : forall (f : Hom K x y), lift (H.map1 x y f) = f),
+      Sigma (_ : forall (a : E), EqAt.{v} A B (H.map0 x) (H.map0 y) (H.map1 x y (lift a)) a),
+        forall (a b : E), EqAt.{v} A B (H.map0 x) (H.map0 y) a b -> lift a = lift b
+
+def reflect.{u,v} (A B : StrictCat v) (K : StrictCat u)
+    (H : Functor K (FunCatNatural A B)) (x y : Obj K)
+    (r : Lifting.{u,v} A B K H x y) (f g : Hom K x y)
+    (h : EqAt.{v} A B (H.map0 x) (H.map0 y) (H.map1 x y f) (H.map1 x y g)) : f = g :=
+  let U := Obj (Hom K x y)
+  let a := H.map1 x y f
+  let b := H.map1 x y g
+  IsoCell.chain.{u} U f (r.fst a) g (IsoCell.sym.{u} U (r.fst a) f (r.snd.fst f))
+    (IsoCell.chain.{u} U (r.fst a) (r.fst b) g (r.snd.snd.snd a b h) (r.snd.fst g))
+
+def cancel.{u,v} (A B : StrictCat v) (K : StrictCat u)
+    (H : Functor K (FunCatNatural A B))
+    (r : forall (x y : Obj K), Lifting.{u,v} A B K H x y)
+    (x y : Obj K) (e : Iso.{v} A B (H.map0 x) (H.map0 y)) :
+  let f := (r x y).fst e.fst
+  let g := (r y x).fst e.snd.fst
+  compCat K g f = idCat K x :=
+  let f := (r x y).fst e.fst
+  let g := (r y x).fst e.snd.fst
+  let u := H.map1 x y f
+  let w := H.map1 y x g
+  reflect.{u,v} A B K H x x (r x x) (compCat K g f) (idCat K x)
+    (fun t =>
+      let p := (H.map0 x).map0 t
+      let q := (H.map0 y).map0 t
+      let D := Obj (Hom B p p)
+      let m := compCat B (w.atObj t) (u.atObj t)
+      let n := compCat B (e.snd.fst.atObj t) (u.atObj t)
+      let o := compCat B (e.snd.fst.atObj t) (e.fst.atObj t)
+      let a := IsoCell.congr.{v} (Obj (Hom B q p)) D
+        (fun b => compCat B b (u.atObj t)) (w.atObj t) (e.snd.fst.atObj t)
+        ((r y x).snd.snd.fst e.snd.fst t)
+      let b := IsoCell.congr.{v} (Obj (Hom B p q)) D
+        (fun a => compCat B (e.snd.fst.atObj t) a) (u.atObj t) (e.fst.atObj t)
+        ((r x y).snd.snd.fst e.fst t)
+      IsoCell.chain.{v} D m n (idCat B p) a (IsoCell.chain.{v} D n o (idCat B p) b (e.snd.snd.fst t)))
+
+def pull.{u,v} (A B : StrictCat v) (K : StrictCat u)
+    (H : Functor K (FunCatNatural A B))
+    (r : forall (x y : Obj K), Lifting.{u,v} A B K H x y)
+    (x y : Obj K) (e : Iso.{v} A B (H.map0 x) (H.map0 y)) :
+    IsoCell.Iso.{u} K x y :=
+  ((r x y).fst e.fst,((r y x).fst e.snd.fst,
+    (cancel.{u,v} A B K H r x y e, cancel.{u,v} A B K H r y x (flip.{v} A B (H.map0 x) (H.map0 y) e))))
+
+end PointIso

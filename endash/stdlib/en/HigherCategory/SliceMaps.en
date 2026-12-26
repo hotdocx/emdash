@@ -1,0 +1,259 @@
+/- Work with the actual chosen next context and the maps
+   on its fibres. In either orientation the remaining change
+   of the long edge is still an input. -/
+import HigherCategory.OrientedColumn
+import HigherCategory.CellContext
+import HigherCategory.DisplayedProgram
+import HigherCategory.TriangleAction
+open Ambient
+namespace SliceMaps
+
+structure Context where
+  ambient : Operations
+  operations : OrientedColumn.Actions ambient
+  marks : Comparisons ambient
+  more : OrientedColumn.Further ambient operations
+
+def M := Context.ambient
+def R := Context.operations
+def system (D : Context) :=
+  OrientedColumn.system (M D) (R D) (Context.marks D) (Context.more D)
+def total (D : Context) := DisplayedWitness.total (M D) (system D)
+
+def into (D : Context) (A : Kind (M D)) (z : points (M D) A) : Kind (total D) :=
+  (A,OrientedColumn.incoming (M D) (R D) A z)
+
+def outOf (D : Context) (A : Kind (M D)) (w : points (M D) A) : Kind (total D) :=
+  (A,OrientedColumn.outgoing (M D) (R D) A w)
+
+def extended (D : Context) (P : Kind (total D)) : CellContext.Base := (total D,P)
+def under (D : Context) (A : Kind (M D)) : CellContext.Base := (M D,A)
+
+-- The two projections preserve the original operations by
+-- conversion. The new state is the actual restricted family.
+def projection (D : Context) (P : Kind (total D)) :
+    CellContext.Map (extended D P) (under D P.fst) :=
+  ((fun x => x.fst),fun x y f => f.fst)
+
+def restricted (D : Context) (P : Kind (total D)) (x y : points (total D) P) :=
+  projection D (hom (total D) P x y)
+
+theorem local (D : Context) (P : Kind (total D)) (x y : points (total D) P)
+    (f : cell (total D) P x y) :
+    (restricted D P x y).fst f = (projection D P).snd x y f := rfl
+
+theorem identities (D : Context) (P : Kind (total D)) (x : points (total D) P) :
+    (projection D P).snd x x (unit (total D) P x) = unit (M D) P.fst x.fst := rfl
+
+theorem pastes (D : Context) (P : Kind (total D)) (x y z : points (total D) P)
+    (g : cell (total D) P y z) (f : cell (total D) P x y) :
+    (projection D P).snd x z (paste (total D) P x y z g f) =
+      paste (M D) P.fst x.fst y.fst z.fst g.fst f.fst := rfl
+
+def atDepth (D : Context) (P : Kind (total D)) (n : Nat) (s : Boundary (total D) n P) :=
+  projection D (atLevel (total D) n P s)
+
+theorem further (D : Context) (P : Kind (total D)) (n : Nat)
+    (x y : points (total D) P) (s : Boundary (total D) n (hom (total D) P x y)) :
+  atDepth D P (Nat.succ n) (x,(y,s)) = atDepth D (hom (total D) P x y) n s := rfl
+
+def Data (D E : Context) (A : Kind (M D)) (B : Kind (M E)) :=
+  TriangleAction.Data (M D) (M E) A B
+
+def Comparison (D E : Context) (A : Kind (M D)) (B : Kind (M E)) (F : Data D E A B) :=
+  forall (x y z : points (M D) A) (g : cell (M D) A y z) (f : cell (M D) A x y),
+    TriangleAction.Forward (M D) (M E) A B F x y z g f
+
+def Opposite (D E : Context) (A : Kind (M D)) (B : Kind (M E)) (F : Data D E A B) :=
+  forall (x y z : points (M D) A) (g : cell (M D) A y z) (f : cell (M D) A x y),
+    TriangleAction.Backward (M D) (M E) A B F x y z g f
+
+def incoming (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : Data D E A B) (m : Comparison D E A B F) (z : points (M D) A) :
+  CellContext.Map (extended D (into D A z)) (extended E (into E B (F.fst z))) :=
+  let f := F.snd.fst
+  ((fun p => (F.fst p.fst,f p.fst z p.snd)),fun p q a =>
+    (f p.fst q.fst a.fst,HigherCategory.readInLift (M D) (M E) A B F p.fst q.fst z q.snd a.fst
+      (m p.fst q.fst z q.snd a.fst) p.snd a.snd))
+
+def outgoing (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : Data D E A B) (m : Opposite D E A B F) (w : points (M D) A) :
+  CellContext.Map (extended D (outOf D A w)) (extended E (outOf E B (F.fst w))) :=
+  let f := F.snd.fst
+  ((fun p => (F.fst p.fst,f w p.fst p.snd)),fun p q a =>
+    (f p.fst q.fst a.fst,HigherCategory.readOutLift (M D) (M E) A B F w p.fst q.fst a.fst p.snd
+      (m w p.fst q.fst a.fst p.snd) q.snd a.snd))
+
+-- A change in the new column lies over the original action
+-- on that change. In particular it cannot replace its base.
+def Variables (D : Context) (P : Kind (total D)) := points (total D) P
+def arrow (D : Context) (P : Kind (total D)) (x y : Variables D P) :=
+  cell (total D) P x y
+def displayed (D : Context) := LiftWitness.fibre (M D) (system D)
+
+def Reversed (A B : CellContext.Base) :=
+  Sigma (F : CellContext.Map A B),
+  Sigma (_ : CellContext.Action A B F),
+  Sigma (_ : forall (x : CellContext.ObjAt A),
+    CellContext.Edge (CellContext.local B (F.fst x) (F.fst x))
+      (F.snd x x (CellContext.id A x)) (CellContext.id B (F.fst x))),
+    CellContext.Reverse A B F
+
+def Lax (D E : Context) (A : Kind (M D)) (B : Kind (M E)) :=
+  Sigma (F : Data D E A B),
+    Sigma (_ : CellContext.UnitAt (under D A) (under E B) (F.fst,F.snd.fst)),
+      Comparison D E A B F
+
+def Oplax (D E : Context) (A : Kind (M D)) (B : Kind (M E)) :=
+  Sigma (F : Data D E A B),
+    Sigma (_ : forall (x : points (M D) A),
+      cell (M E) (hom (M E) B (F.fst x) (F.fst x))
+        (F.snd.fst x x (Ambient.unit (M D) A x)) (Ambient.unit (M E) B (F.fst x))),
+      Opposite D E A B F
+
+def inMap (D E : Context) (A : Kind (M D)) (B : Kind (M E)) (s : Lax D E A B) :=
+  incoming D E A B s.fst s.snd.snd
+
+def outMap (D E : Context) (A : Kind (M D)) (B : Kind (M E)) (s : Oplax D E A B) :=
+  outgoing D E A B s.fst s.snd.snd
+
+def inChange (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) :=
+  let P := into D A z
+  let Q := into E B (s.fst.fst z)
+  let J := inMap D E A B s z
+  forall (x y : Variables D P) (f g : arrow D P x y) (a : cell (total D) (hom (total D) P x y) f g),
+    displayed E (hom (total E) Q (J.fst x) (J.fst y)) (J.snd x y f) (J.snd x y g)
+      (s.fst.snd.snd x.fst y.fst f.fst g.fst a.fst)
+
+def inUnit (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) :=
+  let P := into D A z
+  let Q := into E B (s.fst.fst z)
+  let J := inMap D E A B s z
+  forall (x : Variables D P),
+    displayed E (hom (total E) Q (J.fst x) (J.fst x))
+      (unit (total E) Q (J.fst x)) (J.snd x x (unit (total D) P x)) (s.snd.fst x.fst)
+
+def inPair (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) :=
+  let P := into D A z
+  let Q := into E B (s.fst.fst z)
+  let J := inMap D E A B s z
+  forall (x y w : Variables D P) (g : arrow D P y w) (f : arrow D P x y),
+    let first := paste (total E) Q (J.fst x) (J.fst y) (J.fst w) (J.snd y w g) (J.snd x y f)
+    let second := J.snd x w (paste (total D) P x y w g f)
+    displayed E (hom (total E) Q (J.fst x) (J.fst w)) first second
+      (s.snd.snd x.fst y.fst w.fst g.fst f.fst)
+
+def inMore (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) :=
+  Sigma (_ : inChange D E A B s z), Sigma (_ : inUnit D E A B s z), inPair D E A B s z
+
+def inLift (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) (d : inMore D E A B s z) :
+    CellContext.Data (extended D (into D A z)) (extended E (into E B (s.fst.fst z))) :=
+  let J := inMap D E A B s z
+  (J,((fun x y f g a => (s.fst.snd.snd x.fst y.fst f.fst g.fst a.fst,d.fst x y f g a)),
+    ((fun x => (s.snd.fst x.fst,d.snd.fst x)),
+     fun x y w g f => (s.snd.snd x.fst y.fst w.fst g.fst f.fst,d.snd.snd x y w g f))))
+
+theorem inProjection (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Lax D E A B) (z : points (M D) A) (d : inMore D E A B s z)
+    (x y w : Variables D (into D A z)) (g : arrow D (into D A z) y w) (f : arrow D (into D A z) x y) :
+  ((inLift D E A B s z d).snd.snd.snd x y w g f).fst =
+    s.snd.snd x.fst y.fst w.fst g.fst f.fst := rfl
+
+def outChange (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) :=
+  let P := outOf D A z
+  let Q := outOf E B (s.fst.fst z)
+  let J := outMap D E A B s z
+  forall (x y : Variables D P) (f g : arrow D P x y) (a : cell (total D) (hom (total D) P x y) f g),
+    displayed E (hom (total E) Q (J.fst x) (J.fst y)) (J.snd x y f) (J.snd x y g)
+      (s.fst.snd.snd x.fst y.fst f.fst g.fst a.fst)
+
+def outUnit (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) :=
+  let P := outOf D A z
+  let Q := outOf E B (s.fst.fst z)
+  let J := outMap D E A B s z
+  forall (x : Variables D P),
+    displayed E (hom (total E) Q (J.fst x) (J.fst x))
+      (J.snd x x (unit (total D) P x)) (unit (total E) Q (J.fst x)) (s.snd.fst x.fst)
+
+def outPair (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) :=
+  let P := outOf D A z
+  let Q := outOf E B (s.fst.fst z)
+  let J := outMap D E A B s z
+  forall (x y w : Variables D P) (g : arrow D P y w) (f : arrow D P x y),
+    let first := paste (total E) Q (J.fst x) (J.fst y) (J.fst w) (J.snd y w g) (J.snd x y f)
+    let second := J.snd x w (paste (total D) P x y w g f)
+    displayed E (hom (total E) Q (J.fst x) (J.fst w)) second first
+      (s.snd.snd x.fst y.fst w.fst g.fst f.fst)
+
+def outMore (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) :=
+  Sigma (_ : outChange D E A B s z), Sigma (_ : outUnit D E A B s z), outPair D E A B s z
+
+def outLift (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) (d : outMore D E A B s z) :
+    Reversed (extended D (outOf D A z)) (extended E (outOf E B (s.fst.fst z))) :=
+  let J := outMap D E A B s z
+  (J,((fun x y f g a => (s.fst.snd.snd x.fst y.fst f.fst g.fst a.fst,d.fst x y f g a)),
+    ((fun x => (s.snd.fst x.fst,d.snd.fst x)),
+     fun x y w g f => (s.snd.snd x.fst y.fst w.fst g.fst f.fst,d.snd.snd x y w g f))))
+
+theorem outProjection (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (s : Oplax D E A B) (z : points (M D) A) (d : outMore D E A B s z)
+    (x y w : Variables D (outOf D A z)) (g : arrow D (outOf D A z) y w) (f : arrow D (outOf D A z) x y) :
+  ((outLift D E A B s z d).snd.snd.snd x y w g f).fst =
+    s.snd.snd x.fst y.fst w.fst g.fst f.fst := rfl
+
+open DisplayedProgram
+
+-- For a pseudo map the comparison on a slice comes with a
+-- displayed inverse and both child witnesses. Its forward
+-- projection still computes to the designated base comparison.
+def site (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (z : points (M D) A) :=
+  Index.mk (M D) (M E) (system D) (system E) (into D A z) (into E B (F.fst.fst z)) F
+
+def vertex (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (z : points (M D) A) :
+    Objects (site D E A B F z) :=
+  fun p => (F.fst.snd p.fst z).fst p.snd
+
+def triangle (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (z : points (M D) A) :
+    Arrows (site D E A B F z) (vertex D E A B F z) :=
+  fun p q a =>
+    HigherCategory.readInLift (M D) (M E) A B (TriangleAction.pseudo (M D) (M E) A B F)
+      p.fst q.fst z q.snd a.fst (F.snd.snd p.fst q.fst z a.fst q.snd).fst p.snd a.snd
+
+def pseudo (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (z : points (M D) A) :=
+  lift (site D E A B F z) (vertex D E A B F z) (triangle D E A B F z)
+
+def underlying (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) : Lax D E A B :=
+  (TriangleAction.pseudo (M D) (M E) A B F,
+    ((fun x => (F.snd.fst x).fst),fun x y z g f => (F.snd.snd x y z f g).fst))
+
+def dual (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) : Oplax D E A B :=
+  (TriangleAction.pseudo (M D) (M E) A B F,
+    ((fun x => (F.snd.fst x).snd.fst.fst),fun x y z g f => (F.snd.snd x y z f g).snd.fst.fst))
+
+def liftOther (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (w : points (M D) A) :=
+  outLift D E A B (dual D E A B F) w
+
+theorem projects (D E : Context) (A : Kind (M D)) (B : Kind (M E))
+    (F : PseudoImages.Operation (M D) (M E) A B) (z : points (M D) A)
+    (p q : Variables D (into D A z)) (a : arrow D (into D A z) p q) :
+  (inMap D E A B (underlying D E A B F) z).snd p q a =
+    act (site D E A B F z) (vertex D E A B F z) (triangle D E A B F z) p q a := rfl
+
+end SliceMaps

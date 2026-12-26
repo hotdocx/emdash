@@ -1,0 +1,48 @@
+/- Chosen inverse data on paths whose composition and inverse use J.
+   Each subsequent step again indexes a pair of paths. -/
+import HigherCategory.IdentityComposition
+import HigherCategory.Chosen
+
+namespace PathWitness
+
+def Goal.{j} := Chosen.Goal.{j} Ambient.paths.{j}
+def Choices.{j} := Chosen.Choices.{j} Ambient.paths.{j}
+def branch.{j} := Chosen.branch.{j} Ambient.paths.{j}
+def scheme.{j} := Chosen.scheme.{j} Ambient.paths.{j}
+
+def Witness.{j} (X : Type j) (x y : X) (p : x = y) : Type j :=
+  BinaryWitness.Witness.{j} scheme.{j} (X,(x,(y,p)))
+
+def root.{j} (X : Type j) (x y : X) (p : x = y) (d : Witness.{j} X x y p) : Choices.{j} (X,(x,(y,p))) :=
+  BinaryWitness.root.{j} scheme.{j} (X,(x,(y,p))) d
+
+def inverse.{j} (X : Type j) (x y : X) (p : x = y) (d : Witness.{j} X x y p) : y = x :=
+  (root.{j} X x y p d).fst
+
+def up.{j} (X : Type j) (x y : X) (p : x = y) :
+    (rfl : x = x) = OpenPath.paste.{j} X x y x p (OpenPath.reverse.{j} X x y p) :=
+  Eq.rec.{j,j} X x (fun y p => (rfl : x = x) = OpenPath.paste.{j} X x y x p (OpenPath.reverse.{j} X x y p)) rfl y p
+
+def start.{j} : BinaryWitness.Rule.{j,0} scheme.{j} (fun _ => Unit) :=
+  fun g _ =>
+    let X := g.fst
+    let x := g.snd.fst
+    let y := g.snd.snd.fst
+    let p := g.snd.snd.snd
+    ((OpenPath.reverse.{j} X x y p,(up.{j} X x y p,OpenPath.cancelOther.{j} X x y p)),(tt,tt))
+
+def path.{j} (X : Type j) (x y : X) (p : x = y) : Witness.{j} X x y p :=
+  BinaryWitness.produce.{j,0} scheme.{j} (fun _ => Unit) start.{j} (X,(x,(y,p))) tt
+
+theorem chosen.{j} (X : Type j) (x y : X) (p : x = y) :
+    inverse.{j} X x y p (path.{j} X x y p) = OpenPath.reverse.{j} X x y p := rfl
+
+theorem next.{j} (X : Type j) (x y : X) (p : x = y) :
+  let a := path.{j} X x y p
+  let g : Goal.{j} := (X,(x,(y,p)))
+  let u := (root.{j} X x y p a).snd.fst
+  let v := OpenPath.paste.{j} X x y x p (OpenPath.reverse.{j} X x y p)
+  inverse.{j} (x = x) rfl v u (BinaryWitness.child.{j} scheme.{j} g a false) =
+    OpenPath.reverse.{j} (x = x) rfl v u := rfl
+
+end PathWitness

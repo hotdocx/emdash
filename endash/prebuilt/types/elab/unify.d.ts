@@ -16,7 +16,7 @@
  */
 import { CatTerm, Term, VarSym } from '../ast';
 import { BunchedContext } from '../context';
-import { Env, VCat, VCellSpine, VFun, VGluedHead, VGrpd, VGrpdWhnf, VNeutral, VPathSpine, VSkewLaxCatCore, VStructCatCore, VStructHomSpine, VTransferPseudoCatCore, Value } from '../value';
+import { Env, VCat, VCellSpine, VFun, VGluedHead, VGrpd, VGrpdWhnf, VNeutral, VPathSpine, VStructCatCore, VStructHomSpine, Value } from '../value';
 import { Plicity } from './elab_ast';
 import { ElabEnv } from './env';
 export declare function registerGluedCatVal(rawV: Value, session?: ElabSession): VCat;
@@ -28,6 +28,8 @@ export interface LocalVarEntry {
     readonly value: Value;
     readonly isLet: boolean;
     readonly letTerm?: Term;
+    /** Source of a directed binder, used to select the total projection. */
+    readonly directedDomain?: CatTerm;
     /** Leading binder plicities when this local variable has a `Pi` type. */
     readonly innerPlicities?: readonly Plicity[];
 }
@@ -57,6 +59,7 @@ export interface PendingInstanceGoal {
     readonly goalTy: VGrpd;
 }
 export interface PendingSorryGoal {
+    readonly placeholder: 'sorry' | 'goal';
     readonly metaId: number;
     readonly locals: readonly LocalVarEntry[];
     readonly label?: string;
@@ -70,14 +73,12 @@ export declare class ElabSession {
     solvedMetaCount: number;
     forcedCache: WeakMap<object, object>;
     zonkedBodyCache: Map<number, Term>;
+    /** Checked higher Hom boundaries retained through inferred Π abstraction. */
+    readonly higherTypes: WeakMap<Term, Term>;
     zonkedTermCache: Map<number, Term>;
     readonly unfoldedIrreducibles: Set<string>;
     readonly knownStructCores: {
         readonly core: VStructCatCore;
-        readonly gh: VGluedHead;
-    }[];
-    readonly knownWeakCatCores: {
-        readonly core: VSkewLaxCatCore | VTransferPseudoCatCore;
         readonly gh: VGluedHead;
     }[];
     readonly wrappedGrpdFn: WeakMap<(arg: Value) => VGrpd, (arg: Value) => VGrpd>;
@@ -87,7 +88,6 @@ export declare class ElabSession {
     private _nextMetaId;
     private _nextProbeLvl;
     recordKnownStructCore(core: VStructCatCore, gh: VGluedHead): void;
-    recordKnownWeakCatCore(core: VSkewLaxCatCore | VTransferPseudoCatCore, gh: VGluedHead): void;
     allowUnfoldIrreducible(fullName: string): void;
     isIrreducibleUnfolded(fullName: string): boolean;
     isLockedIrreducible(fullName: string): boolean;
@@ -165,6 +165,10 @@ export interface QuoteOptions {
     readonly deltaFilter?: DeltaFilter;
     /** Single-step guard preventing cyclic `flip-gray-fun` re-quoting on genuinely ill-staged terms. */
     readonly insideFlipQuote?: boolean;
+    /** Functorial binders introduced by Cartesian readback. */
+    readonly funBinders?: readonly number[];
+    /** Active comma decompositions along this readback branch only. */
+    readonly commaParents?: ReadonlySet<VFun>;
     /** Bound object variables introduced under `quoteGrpd`/`quoteVal` Pi/Sigma binders for `StructCat` head recovery. */
     readonly boundObjVars?: readonly {
         readonly val: Value;
@@ -195,9 +199,14 @@ export declare function readbackCat(session: ElabSession, locals: readonly Local
 export declare function unifyCat(session: ElabSession, locals: readonly LocalVarEntry[], rawC1: VCat, rawC2: VCat): void;
 export declare function unifyGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawG1: VGrpd, rawG2: VGrpd, allowUniverseSubtyping?: boolean, onStrictSubtyping?: () => void): void;
 export declare function unifyVal(session: ElabSession, locals: readonly LocalVarEntry[], rawTy: VGrpd, rawV1: Value, rawV2: Value): void;
+type PrefixPair = (t: Extract<Term, {
+    tag: 'pair-grpd';
+}>) => Term | undefined;
+export declare function substDirectedVars<T extends Term | CatTerm>(node: T, map: ReadonlyMap<number, Term>, prefix: PrefixPair): T;
 export declare function substCatVars(cat: CatTerm, map: ReadonlyMap<number, Term>): CatTerm;
 export declare function substTermVars(term: Term, map: ReadonlyMap<number, Term>): Term;
 export declare function zonkCatTerm(session: ElabSession, cat: CatTerm, allowUnsolved?: boolean): CatTerm;
 export declare function zonkTerm(session: ElabSession, term: Term, allowUnsolved?: boolean): Term;
 export declare function trySynthesizeStructCodBaseHomIsSetTerm(session: ElabSession, locals: readonly LocalVarEntry[], codCore: VStructCatCore, opts?: QuoteOptions, depth?: number): Term | undefined;
 export declare function trySynthesizeStrictCatHomIsSetTerm(session: ElabSession, locals: readonly LocalVarEntry[], codVal: VCat): Term | undefined;
+export {};

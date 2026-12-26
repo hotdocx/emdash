@@ -60,7 +60,7 @@ def live_projection_formula
     mcHom MY
       (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
         (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)))
-      C ≃
+      C ≃ᵢ
     mcHom MY
       (mcTen MY
         (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
@@ -68,6 +68,6 @@ def live_projection_formula
       C :=
   sixFunctor_projection_formula_hom_equiv MX MY CX CY SF A B C
 
-theorem live_z2_underived_biduality_refuted (h : Z2BidualOverZ ≃ Bool) : Empty :=
+theorem live_z2_underived_biduality_refuted (h : Z2BidualOverZ ≃ᵢ Bool) : Empty :=
   z2_verdier_biduality_fails h
 ```

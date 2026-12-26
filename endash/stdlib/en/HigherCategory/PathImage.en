@@ -1,0 +1,76 @@
+import HigherCategory.PathWitness
+namespace PathImage
+
+-- Move a chosen path along a function. The two changes of endpoint
+-- are arbitrary. They become comparison paths at the next Hom.
+def apply (X Y : Type) (F : X -> Y) (x y : X) (i j : Y)
+    (a : F x = i) (b : F y = j) (p : x = y) : i = j :=
+  Eq.trans (Eq.trans (Eq.symm a) (congrArg F p)) b
+
+def boundary (X Y : Type) (F : X -> Y) (x y z : X) (p : x = y) (q : y = z)
+    (i j k : Y) (a : F x = i) (b : F y = j) (c : F z = k) : Type :=
+  apply X Y F x z i k a c (OpenPath.paste X x y z p q) =
+    OpenPath.paste Y i j k (apply X Y F x y i j a b p) (apply X Y F y z j k b c q)
+
+def compare (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (q : y = x)
+    (i j : Y) (a : F x = i) (b : F y = j) :
+    boundary X Y F x y x p q i j i a b a :=
+  let law := boundary X Y F
+  let u := F x
+  let v := F y
+  let first := Eq.rec X x
+    (fun y p => law x y y p rfl u (F y) (F y) rfl rfl rfl) rfl y p
+  let second := Eq.rec X y
+    (fun z q => law x y z p q u v (F z) rfl rfl rfl) first x q
+  let left := Eq.rec Y u
+    (fun i a => law x y x p q i v u a rfl rfl) second i a
+  let middle := Eq.rec Y v
+    (fun j b => law x y x p q i j u a b rfl) left j b
+  Eq.rec Y u (fun k c => law x y x p q i j k a b c) middle i a
+
+def unit (X Y : Type) (F : X -> Y) (x : X) (i : Y) (a : F x = i) :
+    apply X Y F x x i i a a rfl = rfl :=
+  Eq.rec Y (F x) (fun i a => apply X Y F x x i i a a rfl = rfl) rfl i a
+
+def Source : Type 1 :=
+  Sigma (s : PathWitness.Goal), Sigma (Y : Type), Sigma (F : s.fst -> Y),
+    Sigma (i : Y), Sigma (j : Y), Sigma (_ : F s.snd.fst = i), F s.snd.snd.fst = j
+
+def send (s : Source) : PathWitness.Goal :=
+  let g := s.fst
+  let Y := s.snd.fst
+  let F := s.snd.snd.fst
+  let i := s.snd.snd.snd.fst
+  let j := s.snd.snd.snd.snd.fst
+  let p := s.snd.snd.snd.snd.snd
+  (Y,(i,(j,apply g.fst Y F g.snd.fst g.snd.snd.fst i j p.fst p.snd g.snd.snd.snd)))
+
+def Action (P : PathWitness.Goal -> Type 1) : Type 1 :=
+  forall (s : Source), P s.fst -> P (send s)
+
+def advance (P : PathWitness.Goal -> Type 1) (act : Action P) (s : Source)
+    (data : BinaryWitness.More.{0,1} PathWitness.scheme P s.fst) :
+    BinaryWitness.More.{0,1} PathWitness.scheme P (send s) :=
+  let g := s.fst
+  let X := g.fst
+  let Y := s.snd.fst
+  let F := s.snd.snd.fst
+  let i := s.snd.snd.snd.fst
+  let j := s.snd.snd.snd.snd.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let a := s.snd.snd.snd.snd.snd.fst
+  let b := s.snd.snd.snd.snd.snd.snd
+  let p := g.snd.snd.snd
+  let q := data.fst.fst
+  let v := apply X Y F x y i j a b p
+  let w := apply X Y F y x j i b a q
+  let u : Source := (PathWitness.branch g data.fst false,
+    ((i = i),(apply X Y F x x i i a a,(rfl,(OpenPath.paste Y i j i v w,
+      (unit X Y F x i a,compare X Y F x y p q i j a b))))))
+  let c : Source := (PathWitness.branch g data.fst true,
+    ((j = j),(apply X Y F y y j j b b,(OpenPath.paste Y j i j w v,(rfl,
+      (compare X Y F y x q p j i b a,unit X Y F y j b))))))
+  ((w,((send u).snd.snd.snd,(send c).snd.snd.snd)),(act u data.snd.fst, act c data.snd.snd))
+
+end PathImage

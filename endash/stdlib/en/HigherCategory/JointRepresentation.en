@@ -1,0 +1,147 @@
+/- The Hom action on a joint product is Cartesian. The two
+   structural comparisons are natural transformations. Thinness
+   supplies the paths of naturality and their two coherences. -/
+import HigherCategory.Joint
+import Init.Prelude
+open Joint
+namespace JointRepresentation
+
+def Thin (D : Input) :=
+  forall (x y : X D) (p q : Obj (H D x y)), IsProp (Obj (Hom (H D x y) p q))
+
+def other (D : Input) (t : Thin D) : Thin (reversed D) :=
+  fun x y p q => t y x q p
+
+def transformation (A B : StrictCat 0)
+    (t : forall (x y : Obj B), IsProp (Obj (Hom B x y))) (F G : Functor A B)
+    (s : forall (x : Obj A), Obj (Hom B (F.map0 x) (G.map0 x))) :
+    Obj (Hom (FunCatNatural A B) F G) :=
+  let set := fun (x y : Obj B) (a b : Hom B x y) (p q : a = b) =>
+    let rel := t x y
+    let e := Eq.rec (Obj (Hom B x y)) a (fun b p => Eq.trans (Eq.symm p) p = rfl) rfl a (rel a a)
+    let atB := fun (b : Hom B x y) (p : a = b) =>
+      Eq.rec (Obj (Hom B x y)) a (fun b p => Eq.trans (Eq.symm (rel a a)) (rel a b) = p) e b p
+    Eq.trans (Eq.symm (atB b p)) (atB b q)
+  cartTransfMk A B F G s
+    (fun x y i => t (F.map0 x) (G.map0 y) _ _)
+    (fun x => set (F.map0 x) (G.map0 x) _ _ _ _)
+    (fun x y z i j => set (F.map0 x) (G.map0 z) _ _ _ _)
+
+def change (D : Input) (t : Thin D) (w x y : X D)
+    (f g : Obj (H D x y)) (a : Hom (H D x y) f g) :=
+  let L := act D w x y
+  transformation (H D w x) (H D w y) (t w y) (L.map0 f) (L.map0 g)
+    (fun p => (L.map1 a).atObj p)
+
+def unitor (D : Input) (t : Thin D) (e : Outer D) (w x : X D) :=
+  transformation (H D w x) (H D w x) (t w x)
+    (idCat (CatCart 0) (H D w x)) ((act D w x x).map0 (one D x)) (e.snd.fst w x)
+
+def compositor (D : Input) (t : Thin D) (e : Outer D) (w x y z : X D)
+     (g : Obj (H D y z)) (f : Obj (H D x y)) :=
+  transformation (H D w x) (H D w z) (t w z)
+    (pair D w x y z g f) (mark D w x y z g f) (e.fst w x y z g f)
+
+def action (D : Input) (t : Thin D) (e : Outer D) (w : X D) :
+    CellContext.Data.{0,1} (base D) (CellContext.gray.{1} (CatNatural 0)) :=
+  ((H D w,fun x y f => (act D w x y).map0 f),
+    (change D t w,(unitor D t e w,compositor D t e w)))
+
+theorem pairAt (D : Input) (t : Thin D) (e : Outer D) (w x y z : X D)
+    (g : Obj (H D y z)) (f : Obj (H D x y)) (p : Obj (H D w x)) :
+  ((action D t e w).snd.snd.snd x y z g f).atObj p = e.fst w x y z g f p := rfl
+
+theorem rightAt (D : Input) (t : Thin D) (e : Outer D) (w x y z : X D)
+    (g : Obj (H D y z)) (f : Obj (H D x y)) (p : Obj (H D w x)) :
+  ((action (reversed D) (other D t) (reverse D e) z).snd.snd.snd y x w p f).atObj g =
+    e.fst w x y z g f p := rfl
+
+theorem unitAt (D : Input) (t : Thin D) (e : Outer D) (w x : X D) (p : Obj (H D w x)) :
+  ((action D t e w).snd.snd.fst x).atObj p = e.snd.fst w x p := rfl
+
+theorem unitOther (D : Input) (t : Thin D) (e : Outer D) (w x : X D) (p : Obj (H D w x)) :
+  ((action (reversed D) (other D t) (reverse D e) x).snd.snd.fst w).atObj p = e.snd.snd w x p := rfl
+
+end JointRepresentation
+
+/- Cartesian comparisons for a joint product.
+   The multiplication determines the action on each local Hom.
+   Supply the unit and pair at the same mapping strength when
+   their entire transformations are available. -/
+namespace JointCartesian
+
+def UnitAt (D : Input) (w x : X D) :=
+  let K := H D w x
+  Obj (Hom (FunCatCart K K) (idCat (CatCart 0) K) ((act D w x x).map0 (one D x)))
+
+def PairAt (D : Input) (w x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) :=
+  Obj (Hom (FunCatCart (H D w x) (H D w z))
+    (pair D w x y z g f) (mark D w x y z g f))
+
+def Whole (D : Input) (w : X D) :=
+  Sigma (_ : forall (x : X D), UnitAt D w x),
+    forall (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)), PairAt D w x y z g f
+
+def action (D : Input) (w : X D) (r : Whole D w) :
+    CellContext.Data.{0,1} (base D) (CellContext.strict.{1} (CatCart 0)) :=
+  ((H D w,fun x y f => (act D w x y).map0 f),
+    ((fun x y f g a => (act D w x y).map1 f g a),r))
+
+theorem changing (D : Input) (w : X D) (r : Whole D w) (x y : X D)
+    (f g : Obj (H D x y)) (a : Hom (H D x y) f g) (p : Obj (H D w x)) :
+  ((action D w r).snd.fst x y f g a).atObj p =
+    (times D w x y).map1 (f,p) (g,p) (a,idCat (H D w x) p) := rfl
+
+def regular (A : StrictCat 0) : Input :=
+  (Obj A,((fun x y => Hom A x y),((fun x => idCat A x),
+    fun x y z => fun^f (p : ProdCat (Hom A y z) (Hom A x y)) : Hom A x z =>
+      compCat A x y z p.fst p.snd)))
+
+def fromCategory (A : StrictCat 0) (w : Obj A) : Whole (regular A) w :=
+  ((fun x => idCat (FunCatCart (Hom A w x) (Hom A w x)) (idCat (CatCart 0) (Hom A w x))),
+   fun x y z g f => idCat (FunCatCart (Hom A w x) (Hom A w z)) (pair (regular A) w x y z g f))
+
+def fromOther (A : StrictCat 0) (w : Obj A) : Whole (reversed (regular A)) w :=
+  let F := reversed (regular A)
+  ((fun x => idCat (FunCatCart (H F w x) (H F w x)) (idCat (CatCart 0) (H F w x))),
+   fun x y z g f => idCat (FunCatCart (H F w x) (H F w z)) (pair F w x y z g f))
+
+-- A specified family of structural cells must be read back at
+-- its original argument. No thinness condition is used here.
+def Agrees (D : Input) (e : Outer D) (w : X D) (r : Whole D w) :=
+  Sigma (_ : forall (x : X D) (p : Obj (H D w x)),
+      (r.fst x).atObj p = e.snd.fst w x p),
+    forall (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) (p : Obj (H D w x)),
+      (r.snd x y z g f).atObj p = e.fst w x y z g f p
+
+def WithOuter (D : Input) (e : Outer D) (w : X D) :=
+  Sigma (r : Whole D w), Agrees D e w r
+
+theorem unit (D : Input) (e : Outer D) (w : X D) (r : WithOuter D e w)
+    (x : X D) (p : Obj (H D w x)) :
+  ((action D w r.fst).snd.snd.fst x).atObj p = e.snd.fst w x p :=
+  r.snd.fst x p
+
+theorem right (D : Input) (e : Outer D) (z : X D)
+    (r : WithOuter (reversed D) (reverse D e) z)
+    (w x y : X D) (p : Obj (H D w x)) (f : Obj (H D x y)) (g : Obj (H D y z)) :
+  ((action (reversed D) z r.fst).snd.snd.snd y x w p f).atObj g = e.fst w x y z g f p :=
+  r.snd.snd y x w p f g
+
+theorem atPair (D : Input) (e : Outer D) (w : X D) (r : WithOuter D e w)
+    (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) (p : Obj (H D w x)) :
+  ((action D w r.fst).snd.snd.snd x y z g f).atObj p = e.fst w x y z g f p :=
+  r.snd.snd x y z g f p
+
+def laws (A : StrictCat 0) : Outer (regular A) :=
+  ((fun w x y z h g f => idCat (Hom A w z) (compCat A h (compCat A g f))),
+    ((fun x y f => idCat (Hom A x y) f),fun x y f => idCat (Hom A x y) f))
+
+def onLeft (A : StrictCat 0) (w : Obj A) : WithOuter (regular A) (laws A) w :=
+  (fromCategory A w,((fun x p => rfl),fun x y z g f p => rfl))
+
+def onRight (A : StrictCat 0) (w : Obj A) :
+    WithOuter (reversed (regular A)) (reverse (regular A) (laws A)) w :=
+  (fromOther A w,((fun x p => rfl),fun x y z g f p => rfl))
+
+end JointCartesian

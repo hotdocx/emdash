@@ -1,0 +1,240 @@
+import HigherCategory.WitnessRestriction
+import HigherCategory.DisplayedWitness
+import HigherCategory.WitnessMaps
+import HigherCategory.EquivalenceOperations
+
+/- The new operation supplies data only over a specified image.
+   Its projection is forced by the type of each displayed choice. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+open LiftWitness
+open WitnessMaps
+namespace WitnessProjection
+
+def projectLayer (M : Operations) (S : System M)
+    (t : Goal (total M S)) (w : Display (total M S) t) : Display M (base M S t) :=
+  view M (base M S t) (forget M S t (pack (total M S) t w))
+
+def projection (M : Operations) (S : System M) (P : Kind (total M S)) :
+    Map (total M S) M P P.fst :=
+  ((fun x => x.fst),((fun x y f => f.fst),fun x y f e =>
+    let g : Goal (total M S) := (P,(x,(y,f)))
+    sides M P.fst x.fst y.fst f.fst (projectLayer M S g e)))
+
+theorem first (M : Operations) (S : System M) (P : Kind (total M S))
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (e : For (total M S) P x y f) :
+  let g : Goal (total M S) := (P,(x,(y,f)))
+  send (total M S) M P P.fst (projection M S P) x y f e = projectLayer M S g e := rfl
+
+theorem firstUnit (M : Operations) (S : System M)
+    (t : Goal (total M S)) (w : Display (total M S) t) :
+  (projectLayer M S t w).fst.snd.fst = w.fst.snd.fst.fst := rfl
+
+def Column (M : Operations) (S : System M) (g : Goal M) : Type 1 :=
+  let K := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  Sigma (D : @System.families M S K), Sigma (u : @System.objects M S K D x),
+    Sigma (v : @System.objects M S K D y), LiftWitness.fibre M S (K,D) (x,u) (y,v) g.snd.snd.snd
+
+def add (M : Operations) (S : System M) (g : Goal M) (c : Column M S g) : Goal (total M S) :=
+  ((g.fst,c.fst),((g.snd.fst,c.snd.fst),((g.snd.snd.fst,c.snd.snd.fst),(g.snd.snd.snd,c.snd.snd.snd))))
+
+def index (M : Operations) (S : System M) (g : Goal M) (v : Display M g) (c : Column M S g) :
+    Site M S :=
+  (add M S g c,pack M g v)
+
+def layerAt (M : Operations) (S : System M) (g : Goal M) (v : Display M g) (c : Column M S g)
+    (w : Over M S (index M S g v c)) : Display (total M S) (add M S g c) :=
+  view (total M S) (add M S g c) (assemble M S (index M S g v c) w)
+
+theorem projectedChoice (M : Operations) (S : System M) (g : Goal M) (v : Display M g) (c : Column M S g)
+    (w : Over M S (index M S g v c)) :
+  project M S (add M S g c) (layerAt M S g v c w).fst = v.fst := rfl
+
+def imageIndex (M N : Operations) (S : System M) (t : Goal (total M S))
+    (D : Kind N) (F : Map M N t.fst.fst D) : Goal N :=
+  let b := base M S t
+  let x := b.snd.fst
+  let y := b.snd.snd.fst
+  (D,(F.fst x,(F.fst y,F.snd.fst x y b.snd.snd.snd)))
+
+def image (M N : Operations) (S : System M) (t : Goal (total M S))
+    (D : Kind N) (F : Map M N t.fst.fst D) (w : Display (total M S) t) :
+    Display N (imageIndex M N S t D F) :=
+  let b := base M S t
+  send M N b.fst D F b.snd.fst b.snd.snd.fst b.snd.snd.snd (projectLayer M S t w)
+
+def lifted (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :=
+  layerAt N T (imageIndex M N S t D F) (image M N S t D F w) c e
+
+theorem onChange (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let a := lifted M N S T t D F w c e
+  project N T (add N T (imageIndex M N S t D F) c) a.fst = (image M N S t D F w).fst := rfl
+
+theorem allChanges (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c))
+    (n : Nat) (p : Nat -> Bool) :
+  let g := imageIndex M N S t D F
+  let a := image M N S t D F w
+  let b := assemble N T (index N T g a c) e
+  WitnessRestriction.below N T (BinaryWitness.read (scheme (total N T)) n p (add N T g c,b)) =
+    WitnessRestriction.atBase N (BinaryWitness.read (scheme N) n p (g,pack N g a)) :=
+  WitnessRestriction.every N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c,e) n p
+
+end WitnessProjection
+
+/- The input is a chosen witness on the base and choices above
+   it. The projection equations follow from the displayed types. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+open LiftWitness
+open WitnessMaps
+open WitnessProjection
+namespace ProjectionLaw
+
+def unitIndex (M : Operations) (g : Goal M) (v : Display M g) :=
+  branch M g v.fst false
+def counitIndex (M : Operations) (g : Goal M) (v : Display M g) :=
+  branch M g v.fst true
+
+theorem unitCell (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  r.fst.snd.fst.fst = v.fst.snd.fst := rfl
+
+theorem counitCell (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  r.fst.snd.snd.fst = v.fst.snd.snd := rfl
+
+theorem unitEquiv_inv (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  let N := total M S
+  let t := add M S g c
+  (inspect N (unitIndex N t r) r.snd.fst).fst.fst =
+    (inspect M (unitIndex M g v) v.snd.fst).fst := rfl
+
+theorem counitEquiv_inv (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  let N := total M S
+  let t := add M S g c
+  (inspect N (counitIndex N t r) r.snd.snd).fst.fst =
+    (inspect M (counitIndex M g v) v.snd.snd).fst := rfl
+
+theorem unitEquiv_counitCell (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  let N := total M S
+  let t := add M S g c
+  (inspect N (unitIndex N t r) r.snd.fst).snd.snd.fst =
+    (inspect M (unitIndex M g v) v.snd.fst).snd.snd := rfl
+
+theorem counitEquiv_unitCell (M : Operations) (S : System M)
+    (g : Goal M) (v : Display M g) (c : Column M S g)
+    (e : Over M S (index M S g v c)) :
+  let r := layerAt M S g v c e
+  let N := total M S
+  let t := add M S g c
+  (inspect N (counitIndex N t r) r.snd.snd).snd.fst.fst =
+    (inspect M (counitIndex M g v) v.snd.snd).snd.fst := rfl
+
+end ProjectionLaw
+
+namespace ImageProjection
+
+def pairIndex (M N : Operations) (A : Kind M) (B : Kind N)
+    (F : PseudoImages.Operation M N A B) (x y z : points M A)
+    (f : cell M A x y) (g : cell M A y z) : Goal N :=
+  let u := F.fst.fst
+  let H := F.fst.snd
+  (hom N B (u x) (u z),
+    (paste N B (u x) (u y) (u z) ((H y z).fst g) ((H x y).fst f),
+      ((H x z).fst (paste M A x y z g f),(F.snd.snd x y z f g).fst)))
+
+theorem compositor (M N : Operations) (S : System N)
+    (A : Kind M) (B : Kind N) (F : PseudoImages.Operation M N A B)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z)
+    (c : Column N S (pairIndex M N A B F x y z f g))
+    (e : Over N S (index N S (pairIndex M N A B F x y z f g) (F.snd.snd x y z f g).snd c)) :
+  let i := pairIndex M N A B F x y z f g
+  let v := (F.snd.snd x y z f g).snd
+  let t := add N S i c
+  let w := layerAt N S i v c e
+  project N S t w.fst = v.fst := rfl
+
+theorem incoming (M : Operations) (S : System M)
+    (t : Goal (total M S)) (w : Display (total M S) t) :
+  (projectLayer M S t w).fst.snd.fst = w.fst.snd.fst.fst := rfl
+
+theorem lifted (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let v := image M N S t D F w
+  let r := WitnessProjection.lifted M N S T t D F w c e
+  r.fst.snd.fst.fst = v.fst.snd.fst := rfl
+
+theorem lifted_counitCell (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let v := image M N S t D F w
+  let r := WitnessProjection.lifted M N S T t D F w c e
+  r.fst.snd.snd.fst = v.fst.snd.snd := rfl
+
+theorem lifted_unitEquiv_inv (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let v := image M N S t D F w
+  let r := WitnessProjection.lifted M N S T t D F w c e
+  let i := imageIndex M N S t D F
+  let y := add N T i c
+  let R := total N T
+  (inspect R (ProjectionLaw.unitIndex R y r) r.snd.fst).fst.fst =
+    (inspect N (ProjectionLaw.unitIndex N i v) v.snd.fst).fst := rfl
+
+theorem lifted_unitCounit (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let v := image M N S t D F w
+  let r := WitnessProjection.lifted M N S T t D F w c e
+  let i := imageIndex M N S t D F
+  let y := add N T i c
+  let R := total N T
+  (inspect R (ProjectionLaw.unitIndex R y r) r.snd.fst).snd.snd.fst =
+    (inspect N (ProjectionLaw.unitIndex N i v) v.snd.fst).snd.snd := rfl
+
+theorem lifted_counitUnit (M N : Operations) (S : System M) (T : System N)
+    (t : Goal (total M S)) (D : Kind N) (F : Map M N t.fst.fst D)
+    (w : Display (total M S) t) (c : Column N T (imageIndex M N S t D F))
+    (e : Over N T (index N T (imageIndex M N S t D F) (image M N S t D F w) c)) :
+  let v := image M N S t D F w
+  let r := WitnessProjection.lifted M N S T t D F w c e
+  let i := imageIndex M N S t D F
+  let y := add N T i c
+  let R := total N T
+  (inspect R (ProjectionLaw.counitIndex R y r) r.snd.snd).snd.fst.fst =
+    (inspect N (ProjectionLaw.counitIndex N i v) v.snd.snd).snd.fst := rfl
+
+end ImageProjection

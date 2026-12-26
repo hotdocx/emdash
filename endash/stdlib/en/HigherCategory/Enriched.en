@@ -1,0 +1,74 @@
+/- Add a family of ambient objects above an existing model. Every
+   Hom returns to the previous model. Structural cells live in the
+   indicated Homs, with no strict equation imposed on the new units. -/
+import HigherCategory.Ambient
+open Ambient
+
+namespace Enriched
+
+structure Layer (M : Operations) where
+  index : Type 1
+  obj : index -> Type
+  local : forall (C : index), obj C -> obj C -> Kind M
+  one : forall (C : index) (x : obj C), points M (local C x x)
+  pair : forall (C : index) (x y z : obj C),
+    points M (local C y z) -> points M (local C x y) -> points M (local C x z)
+  left : forall (C : index) (x y : obj C) (f : points M (local C x y)),
+    cell M (local C x y) f (pair C x y y (one C y) f)
+  right : forall (C : index) (x y : obj C) (f : points M (local C x y)),
+    cell M (local C x y) (pair C x x y f (one C x)) f
+  assoc : forall (C : index) (w x y z : obj C)
+      (h : points M (local C y z)) (g : points M (local C x y)) (f : points M (local C w x)),
+    cell M (local C w z) (pair C w y z h (pair C w x y g f)) (pair C w x z (pair C x y z h g) f)
+
+def Tag (M : Operations) (D : Layer M) : Type 1 := Sum (@Layer.index M D) (Kind M)
+def new (M : Operations) (D : Layer M) (C : @Layer.index M D) : Tag M D := inl C
+def base (M : Operations) (D : Layer M) (C : Kind M) : Tag M D := inr C
+
+def object (M : Operations) (D : Layer M) (q : Tag M D) : Type := by
+  cases q with
+  | inl C => exact @Layer.obj M D C
+  | inr C => exact points M C
+
+def local (M : Operations) (D : Layer M) (q : Tag M D) : object M D q -> object M D q -> Kind M := by
+  cases q with
+  | inl C => exact @Layer.local M D C
+  | inr C => exact hom M C
+
+def identity (M : Operations) (D : Layer M) (q : Tag M D) :
+    forall (x : object M D q), points M (local M D q x x) := by
+  cases q with
+  | inl C => exact @Layer.one M D C
+  | inr C => exact unit M C
+
+def composition (M : Operations) (D : Layer M) (q : Tag M D) :
+    forall (x y z : object M D q),
+      points M (local M D q y z) -> points M (local M D q x y) -> points M (local M D q x z) := by
+  cases q with
+  | inl C => exact @Layer.pair M D C
+  | inr C => exact paste M C
+
+def extend (M : Operations) (D : Layer M) : Operations :=
+  Operations.mk (Tag M D) (object M D) (fun q x y => base M D (local M D q x y))
+    (identity M D) (composition M D)
+
+def comparisons (M : Operations) (D : Layer M) (e : Comparisons M) :
+    Comparisons (extend M D) := by
+  apply @Comparisons.mk (extend M D)
+  · intro q
+    cases q with
+    | inl C => exact @Layer.left M D C
+    | inr C => exact @Comparisons.left M e C
+  · intro q
+    cases q with
+    | inl C => exact @Layer.right M D C
+    | inr C => exact @Comparisons.right M e C
+  · intro q
+    cases q with
+    | inl C => exact @Layer.assoc M D C
+    | inr C => exact @Comparisons.assoc M e C
+
+theorem later (M : Operations) (D : Layer M) (C : Kind M) (x y : points M C) :
+  hom (extend M D) (base M D C) x y = base M D (hom M C x y) := rfl
+
+end Enriched

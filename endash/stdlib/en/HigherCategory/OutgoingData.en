@@ -1,0 +1,57 @@
+import HigherCategory.ChangeOfTarget
+import HigherCategory.LocalHoms
+import HigherCategory.StrictSlice
+open LocalHoms
+open OutgoingAction
+open ChangeOfTarget
+namespace OutgoingData
+
+def pre.{j} (A : StrictCat j) (x y z : Obj A) (f : Hom A x y) :
+    Functor (Hom A y z) (Hom A x z) :=
+  fun^f (g : Hom A y z) : Hom A x z => compCat A g f
+
+def point.{j} (A B : StrictCat j) (F : Data.{j} A B)
+    (x : Obj A) (p : Obj (over.{j} A x)) : Obj (over.{j} B (F.fst x)) :=
+  (F.fst p.fst,(F.snd x p.fst).map0 p.snd)
+
+def local.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : OplaxComparison.{j} A B F)
+    (x : Obj A) (p q : Obj (over.{j} A x)) :
+  Functor (Hom (over.{j} A x) p q)
+    (Hom (over.{j} B (F.fst x)) (point.{j} A B F x p) (point.{j} A B F x q)) :=
+  let y := p.fst
+  let z := q.fst
+  let f := p.snd
+  let K : StrictCat j := Hom A y z
+  let J : StrictCat j := Hom B (F.fst y) (F.fst z)
+  let H : StrictCat j := Hom A x z
+  let R : StrictCat j := Hom B (F.fst x) (F.fst z)
+  let L := F.snd x z
+  let U := pre.{j} A x y z f
+  let V := pre.{j} B (F.fst x) (F.fst y) (F.fst z) ((F.snd x y).map0 f)
+  let fixed := fun^f (g : K) : arrows.{j} A x y z => (f,g)
+  let t := ((compGray K (arrows.{j} A x y z) R).map1 (m x y z)).atObj fixed
+  let a := ChangeOfTarget.lift.{j} K H R U L (V ∘ (F.snd y z)) t q.snd
+  SignedPlus.whole.{j} K J (F.snd y z) (columns.{j} K H U q.snd)
+    (columns.{j} J R V (L.map0 q.snd)) a
+
+def descend.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : OplaxComparison.{j} A B F) (x : Obj A) :
+    Data.{j} (over.{j} A x) (over.{j} B (F.fst x)) :=
+  (point.{j} A B F x,local.{j} A B F m x)
+
+theorem triangle.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : OplaxComparison.{j} A B F)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (s : Hom (Hom A x z) h (compCat A g f)) :
+  ((descend.{j} A B F m x).snd (y,f) (z,h)).map0 (g,s) =
+    ((F.snd y z).map0 g,(fillOplax.{j} A B F m x y z f g h).map0 s) := rfl
+
+theorem strictStep.{j} (A B : StrictCat j) (F : Functor A B) (x : Obj A) :
+  descend.{j} A B (strict.{j} A B F) (backward.{j} A B F) x =
+    strict.{j} (over.{j} A x) (over.{j} B (F.map0 x)) (OutgoingAction.lift.{j} A B F x) := rfl
+
+theorem composeStep.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : OplaxComparison.{j} A B F) (n : OplaxComparison.{j} B C G) (z : Obj A) :
+    descend.{j} A C (compose.{j} A B C F G) (composeOplax.{j} A B C F G m n) z =
+      compose.{j} (over.{j} A z) (over.{j} B (F.fst z)) (over.{j} C (G.fst (F.fst z)))
+        (descend.{j} A B F m z) (descend.{j} B C G n (F.fst z)) := rfl
+
+end OutgoingData

@@ -1,18 +1,19 @@
 {
   "format": "endash-poster-a0-v1",
-  "version": "0.1.6",
+  "sourceSha256": "6a9b469831b96c262d6f6a808ca78c7f5f1763bb28f7ca201061ae3035bc8135",
+  "version": "0.2.0",
   "specVersion": "2.8.0",
   "pdfFilename": "endash-formal-type-theory-poster-a0.pdf",
-  "pdfBytes": 1337601,
-  "pdfSha256": "f6c64c4922ae0b967aa2853092f4e14c230915d07ae06beba4af29c1d82cb55a",
+  "pdfBytes": 1336571,
+  "pdfSha256": "8621421a1fb42a3f2ef56b7cd54dbb5ba100a25a21682c4cefaa6a7d87cf7b6a",
   "pageWidthPts": 2383.92,
   "pageHeightPts": 3370.08,
   "pngFilename": "poster-functorial-type-theory.png",
   "pngDpi": 300,
   "pngWidth": 9933,
   "pngHeight": 14042,
-  "pngBytes": 7669358,
-  "pngSha256": "5cae5f2b9442ee866c6cb19ae2b8110db4bfc7677294321f88b6916ab8397182",
+  "pngBytes": 7630440,
+  "pngSha256": "b6b6bd37fee509c88516c2bfaef726e672ccfd3f8f7f6ccf203f674a7df45a03",
   "embeddedFontSubsets": 16,
-  "mathExpressionsRendered": 318
+  "mathExpressionsRendered": 315
 }

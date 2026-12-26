@@ -1,0 +1,90 @@
+/- The extra field extending pointwise inverse choices is the entire
+   reversed transformation with those components. It does not identify
+   a pointwise choice with an equivalence of transformations. -/
+import HigherCategory.LocalOperations
+import HigherCategory.WitnessAction
+import HigherCategory.ComparisonInverse
+open LocalHoms
+open LocalOperations
+open DirectedWitness
+open WitnessAction
+namespace PseudoOperations
+
+def unit (A B : StrictCat 0) (p : Lax A B) (x : Obj A) : Goal :=
+  let y := p.fst.fst x
+  (Hom B y y,(idCat B y,((p.fst.snd x x).map0 (idCat A x),p.snd.fst x)))
+
+def pair (A B : StrictCat 0) (p : Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) : Goal :=
+  ComparisonInverse.selected A B p.fst p.snd.snd x y z f g
+
+def Pairs (A B : StrictCat 0) (p : Lax A B) : Type :=
+  forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z), Display (pair A B p x y z f g)
+
+def Triples (A : StrictCat 0) := Sigma (_ : Obj A), Sigma (_ : Obj A), Obj A
+
+def Backward (A B : StrictCat 0) (p : Lax A B) : Type :=
+  forall (i : Triples A),
+    let x := i.fst
+    let y := i.snd.fst
+    let z := i.snd.snd
+    Obj (Hom (FunCatLax (arrows A x y z) (Hom B (p.fst.fst x) (p.fst.fst z)))
+      (after A B p.fst x y z) (before A B p.fst x y z))
+
+def Reverse (A B : StrictCat 0) (p : Lax A B) (c : Pairs A B p) : Type :=
+  WithValues (Backward A B p)
+    (fun t => (t,(c t.fst.fst t.fst.snd.fst t.fst.snd.snd t.snd.fst t.snd.snd).fst.fst))
+    (fun t => (t,(c t.fst.fst t.fst.snd.fst t.fst.snd.snd t.snd.fst t.snd.snd).fst.fst))
+
+def Act (A B : StrictCat 0) (F : Data A B) : Type :=
+  forall (x y : Obj A), Children (Hom A x y) (Hom B (F.fst x) (F.fst y)) (F.snd x y)
+
+def Pseudo (A B : StrictCat 0) : Type :=
+  Sigma (p : Lax A B), Sigma (_ : Act A B p.fst),
+    Sigma (_ : forall (x : Obj A), Display (unit A B p x)),
+      Sigma (c : Pairs A B p), Reverse A B p c
+
+def choices (A B : StrictCat 0) (p : Pseudo A B) : Pairs A B p.fst := p.snd.snd.snd.fst
+
+def turn (A B : StrictCat 0) (p : Pseudo A B) : Oplax A B :=
+  let R := Reverse A B p.fst (choices A B p)
+  (p.fst.fst,((fun x => (p.snd.snd.fst x).fst.fst),
+    fun x y z => atIndex R p.snd.snd.snd.snd (x,(y,z))))
+
+theorem opposite (A B : StrictCat 0) (p : Pseudo A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  ((turn A B p).snd.snd x y z).atObj (f,g) =
+    (choices A B p x y z f g).fst.fst := rfl
+
+def liftStrict (A B : StrictCat 0) (F : Functor A B) (a : Act A B (strict A B F)) :
+    Pseudo A B :=
+  let p := include A B F
+  let d : Pairs A B p := fun x y z f g =>
+    let Y : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
+    let q := F.map1 (compCat A g f)
+    unpack (atId Y q) (DirectedWitness.witness Y q)
+  let r := setAt (Reverse A B p d)
+    (fun t => backward A B F t.fst t.snd.fst t.snd.snd)
+  (p,(a,((fun x =>
+    let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 x)
+    let q := idCat B (F.map0 x)
+    unpack (atId K q) (DirectedWitness.witness K q)),(d,r))))
+
+def promote (A B : StrictCat 0) (F : Functor A B) : Pseudo A B :=
+  liftStrict A B F (fun x y =>
+    induced (Hom A x y) (Hom B (F.map0 x) (F.map0 y)) (homFun F x y))
+
+def id (A : StrictCat 0) : Pseudo A A :=
+  liftStrict A A (idCat (CatCart 0) A) (fun x y => identity (Hom A x y))
+
+theorem asOplax (A B : StrictCat 0) (F : Functor A B) :
+  turn A B (promote A B F) = reverseStrict A B F := rfl
+
+theorem promoted (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
+  let q := F.map1 (compCat A g f)
+  choices A B (promote A B F) x y z f g =
+    unpack (atId K q) (DirectedWitness.witness K q) := rfl
+
+end PseudoOperations

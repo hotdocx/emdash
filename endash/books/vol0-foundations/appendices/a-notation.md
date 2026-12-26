@@ -40,7 +40,7 @@ This appendix records the compact mathematical notation used throughout
 | $A \oplus B, 0$ | additive biproduct and zero object | `PreadditiveCat`, `AdditiveCat`, `Biproduct.eta` |
 | $J \dashv K$, $Q \dashv I$, $\operatorname{Coim}(f) \stackrel{\sim}{\to} \operatorname{Im}(f)$ | kernel/cokernel adjunctions and Abelian normality | `Kernel.adjunction_univ`, `Cokernel.adjunction_univ`, `AbelianCat` |
 | $H_n(C_\bullet)$, $\delta_n$, $\partial$ | functorial homology, direct LES connecting map, and general 6-term snake | `Homology.map_comp`, `LES.exact_at_HB`, `Snake.six_term_exact` |
-| $P A Q = D$ (`SnfCert`) | LCF-certified Smith Normal Form witness over $\mathbb{Z}$ or $k[x]$ | `IntRing.SnfCert`, `F2Poly.SnfCert`, `IntRing.bockstein_nonsplit` |
+| $P A Q = D$ (`BasisChange`) | Change of basis with both inverses over $\mathbb{Z}$ or $k[x]$ | `IntRing.BasisChange`, `F2Poly.BasisChange`, `IntRing.bockstein_nonsplit` |
 
 ## Executable `.en` Surface Syntax
 

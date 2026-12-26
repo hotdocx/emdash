@@ -879,7 +879,7 @@ theorem f4_isSet : IsSetGrpd F4Carrier :=
   CategoryTheory.prod_isSet Bool Bool CategoryTheory.bool_eq_isSet CategoryTheory.bool_eq_isSet
 
 def artinSchreier_ker_equiv_f2 :
-    (Sigma (x : F4Carrier), artinSchreierF4 x = (false, false)) ≃ Bool :=
+    (Sigma (x : F4Carrier), artinSchreierF4 x = (false, false)) ≃ᵢ Bool :=
   (fun w => w.fst.fst,
     (fun b => ((b, false), w5_forall_bool (fun c => artinSchreierF4 (c, false) = (false, false)) rfl rfl b),
       (fun w =>
@@ -948,7 +948,7 @@ theorem f2Prod_double_eq_zero (u : Prod Bool Bool) :
 
 @[sga "4.5.Cycle.2", stacks "01Z0", vol2 "chapter-13", tag "EN_NC20B_WITT2_NOT_SPLIT_PROD" "NC-20b Non-Splitting of W_2(F_2) != F_2 x F_2 Characteristic Lifting"]
 theorem witt2F2_not_ringIso_f2_prod
-    (e : Witt2F2 ≃ F4Carrier)
+    (e : Witt2F2 ≃ᵢ F4Carrier)
     (hZero : e.fst (false, false) = (false, false))
     (hAdd : forall (a b : Witt2F2), e.fst (witt2F2Add a b) = f4Add (e.fst a) (e.fst b)) :
     Empty :=

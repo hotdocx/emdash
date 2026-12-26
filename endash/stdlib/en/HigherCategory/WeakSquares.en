@@ -1,0 +1,246 @@
+/- Squares over actual maps. The unit and composition laws for
+   coherent transformations belong to the next consumer. -/
+import HigherCategory.CellContext
+import HigherCategory.Chosen
+open CellContext
+namespace WeakSquare
+
+def Components.{u,v} (A : Base.{u}) (B : Base.{v}) (F G : Map.{u,v} A B) : Type (max u v) :=
+  Sigma (t : forall (x : ObjAt.{u} A), Edge.{v} B (F.fst x) (G.fst x)),
+    forall (x y : ObjAt.{u} A) (f : Edge.{u} A x y),
+      Edge.{v} (local.{v} B (F.fst x) (G.fst y))
+        (comp.{v} B (F.fst x) (G.fst x) (G.fst y) (G.snd x y f) (t x))
+        (comp.{v} B (F.fst x) (F.fst y) (G.fst y) (t y) (F.snd x y f))
+
+def identity.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B) (F : Map.{u,v} A B) :
+    Components.{u,v} A B F F :=
+  ((fun x => id.{v} B (F.fst x)),
+   fun x y f =>
+     let p := F.fst x
+     let q := F.fst y
+     let i := F.snd x y f
+     comp.{v} (local.{v} B p q)
+       (comp.{v} B p p q i (id.{v} B p)) i (comp.{v} B p q q (id.{v} B q) i)
+       (left.{v} B b p q i) (right.{v} B b p q i))
+
+-- Pasting two squares uses the middle associator in reverse.
+def vertical.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B) (F G H : Map.{u,v} A B)
+    (t : Components.{u,v} A B G H) (e : Components.{u,v} A B F G) :
+    Components.{u,v} A B F H :=
+  ((fun x => comp.{v} B (F.fst x) (G.fst x) (H.fst x) (t.fst x) (e.fst x)),
+   fun x y f =>
+     let fx := F.fst x
+     let fy := F.fst y
+     let gx := G.fst x
+     let gy := G.fst y
+     let hx := H.fst x
+     let hy := H.fst y
+     let ex := e.fst x
+     let ey := e.fst y
+     let tx := t.fst x
+     let ty := t.fst y
+     let ff := F.snd x y f
+     let gf := G.snd x y f
+     let hf := H.snd x y f
+     let r := comp.{v} B fx gx hx tx ex
+     let s := comp.{v} B gx hx hy hf tx
+     let u := comp.{v} B gx gy hy ty gf
+     let v := comp.{v} B fx gx gy gf ex
+     let w := comp.{v} B fx fy gy ey ff
+     let a0 := comp.{v} B fx hx hy hf r
+     let a1 := comp.{v} B fx gx hy s ex
+     let a2 := comp.{v} B fx gx hy u ex
+     let a3 := comp.{v} B fx gy hy ty v
+     let a4 := comp.{v} B fx gy hy ty w
+     let a5 := comp.{v} B fx fy hy (comp.{v} B fy gy hy ty ey) ff
+     let K := local.{v} B fx hy
+     let m1 := assoc.{v} B b fx gx hx hy hf tx ex
+     let m2 := pre.{v} B b fx gx hy ex s u (t.snd x y f)
+     let m3 := turn.{v} B b fx gx gy hy ty gf ex
+     let m4 := post.{v} B b fx gy hy ty v w (e.snd x y f)
+     let m5 := assoc.{v} B b fx fy gy hy ty ey ff
+     comp.{v} K a0 a4 a5 m5 (comp.{v} K a0 a3 a4 m4
+       (comp.{v} K a0 a2 a3 m3 (comp.{v} K a0 a1 a2 m2 m1))))
+
+def before.{l,u,v} (X : Base.{l}) (A : Base.{u}) (B : Base.{v}) (F G : Map.{u,v} A B)
+    (K : Map.{l,u} X A) (e : Components.{u,v} A B F G) :
+    Components.{l,v} X B (join.{l,u,v} X A B K F) (join.{l,u,v} X A B K G) :=
+  ((fun x => e.fst (K.fst x)),fun x y f => e.snd (K.fst x) (K.fst y) (K.snd x y f))
+
+-- The last step of postcomposition must go backwards.
+def past.{u,v,w} (A : Base.{u}) (B : Base.{v}) (C : Base.{w})
+    (F G : Map.{u,v} A B) (t : Components.{u,v} A B F G) (H : Map.{v,w} B C)
+    (L : Action.{v,w} B C H) (i : Comparison.{v,w} B C H) (j : Reverse.{v,w} B C H) :
+    Components.{u,w} A C (join.{u,v,w} A B C F H) (join.{u,v,w} A B C G H) :=
+  ((fun x => H.snd (F.fst x) (G.fst x) (t.fst x)),
+    fun x y f =>
+      let p := F.fst x
+      let q := G.fst x
+      let r := F.fst y
+      let s := G.fst y
+      let ff := F.snd x y f
+      let gf := G.snd x y f
+      let a := comp.{v} B p q s gf (t.fst x)
+      let b := comp.{v} B p r s (t.fst y) ff
+      let k := local.{w} C (H.fst p) (H.fst s)
+      let m := comp.{w} C (H.fst p) (H.fst q) (H.fst s) (H.snd q s gf) (H.snd p q (t.fst x))
+      let n := comp.{w} C (H.fst p) (H.fst r) (H.fst s) (H.snd r s (t.fst y)) (H.snd p r ff)
+      comp.{w} k m (H.snd p s b) n (j p r s (t.fst y) ff)
+        (comp.{w} k m (H.snd p s a) (H.snd p s b) (L p s a b (t.snd x y f)) (i p q s gf (t.fst x))))
+
+theorem strict (A : Base) (B C : StrictCat 0) (F G : Map A (CellContext.strict B))
+    (t : Components A (CellContext.strict B) F G) (H : Functor B C)
+    (x y : ObjAt A) (f : Edge A x y) :
+  let D := promote B C H
+  (past A (CellContext.strict B) (CellContext.strict C) F G t D.fst D.snd.fst D.snd.snd.snd D.snd.snd.snd).snd x y f =
+    (homFun H (F.fst x) (G.fst y)).map1
+      (compCat B (G.snd x y f) (t.fst x)) (compCat B (t.fst y) (F.snd x y f)) (t.snd x y f) := rfl
+
+-- A change of evidence type must respect the indicated operations.
+-- Selected is the small two-branch witness with the two original
+-- children. The preservation proofs below can also be applied
+-- directly to other evidence, without identifying presentations.
+def Evidence.{v} (B : Base.{v}) :=
+  forall (x y : ObjAt.{v} B) (f g : Edge.{v} B x y), Edge.{v} (local.{v} B x y) f g -> Type v
+
+def selected.{v} (B : Base.{v}) : Evidence.{v} B :=
+  fun x y f g a =>
+    let K := local.{v} B x y
+    BinaryWitness.More.{v,v} (Chosen.scheme.{v} B.fst) (Chosen.Certificate.{v} B.fst) (K.snd,(f,(g,a)))
+
+def Proof.{u,v} (A : Base.{u}) (B : Base.{v}) (W : Evidence.{v} B)
+    (F G : Map.{u,v} A B) (t : Components.{u,v} A B F G) : Type (max u v) :=
+  forall (x y : ObjAt.{u} A) (f : Edge.{u} A x y),
+    W (F.fst x) (G.fst y)
+      (comp.{v} B (F.fst x) (G.fst x) (G.fst y) (G.snd x y f) (t.fst x))
+      (comp.{v} B (F.fst x) (F.fst y) (G.fst y) (t.fst y) (F.snd x y f)) (t.snd x y f)
+
+def Invertible.{u,v} (A : Base.{u}) (B : Base.{v}) := Proof.{u,v} A B (selected.{v} B)
+
+def Chain.{v} (B : Base.{v}) (W : Evidence.{v} B) :=
+  forall (x y : ObjAt.{v} B) (f g h : Edge.{v} B x y)
+    (i : Edge.{v} (local.{v} B x y) f g) (j : Edge.{v} (local.{v} B x y) g h),
+    W x y f g i -> W x y g h j -> W x y f h (comp.{v} (local.{v} B x y) f g h j i)
+
+def beforeWitness.{l,u,v} (X : Base.{l}) (A : Base.{u}) (B : Base.{v}) (W : Evidence.{v} B)
+    (F G : Map.{u,v} A B) (K : Map.{l,u} X A) (e : Components.{u,v} A B F G)
+    (s : Proof.{u,v} A B W F G e) :
+    Proof.{l,v} X B W (join.{l,u,v} X A B K F) (join.{l,u,v} X A B K G)
+      (before.{l,u,v} X A B F G K e) :=
+  fun x y f => s (K.fst x) (K.fst y) (K.snd x y f)
+
+def identityWitness.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (W : Evidence.{v} B) (chain : Chain.{v} B W)
+    (l : forall (p q : ObjAt.{v} B) (f : Edge.{v} B p q),
+       W p q f (comp.{v} B p q q (id.{v} B q) f) (left.{v} B b p q f))
+    (r : forall (p q : ObjAt.{v} B) (f : Edge.{v} B p q),
+       W p q (comp.{v} B p p q f (id.{v} B p)) f (right.{v} B b p q f))
+    (F : Map.{u,v} A B) :
+    Proof.{u,v} A B W F F (identity.{u,v} A B b F) :=
+  fun x y f =>
+    let p := F.fst x
+    let q := F.fst y
+    let i := F.snd x y f
+    chain p q (comp.{v} B p p q i (id.{v} B p)) i (comp.{v} B p q q (id.{v} B q) i)
+      (right.{v} B b p q i) (left.{v} B b p q i) (r p q i) (l p q i)
+
+def verticalWitness.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (W : Evidence.{v} B) (chain : Chain.{v} B W)
+    (beforeAt : forall (x y z : ObjAt.{v} B) (f : Edge.{v} B x y) (g h : Edge.{v} B y z)
+        (i : Edge.{v} (local.{v} B y z) g h), W y z g h i ->
+      W x z (comp.{v} B x y z g f) (comp.{v} B x y z h f) (pre.{v} B b x y z f g h i))
+    (afterAt : forall (x y z : ObjAt.{v} B) (g : Edge.{v} B y z) (f h : Edge.{v} B x y)
+        (i : Edge.{v} (local.{v} B x y) f h), W x y f h i ->
+      W x z (comp.{v} B x y z g f) (comp.{v} B x y z g h) (post.{v} B b x y z g f h i))
+    (along : forall (w x y z : ObjAt.{v} B) (h : Edge.{v} B y z) (g : Edge.{v} B x y) (f : Edge.{v} B w x),
+      W w z (comp.{v} B w y z h (comp.{v} B w x y g f)) (comp.{v} B w x z (comp.{v} B x y z h g) f)
+        (assoc.{v} B b w x y z h g f))
+    (against : forall (w x y z : ObjAt.{v} B) (h : Edge.{v} B y z) (g : Edge.{v} B x y) (f : Edge.{v} B w x),
+      W w z (comp.{v} B w x z (comp.{v} B x y z h g) f) (comp.{v} B w y z h (comp.{v} B w x y g f))
+        (turn.{v} B b w x y z h g f))
+    (F G H : Map.{u,v} A B) (t : Components.{u,v} A B G H) (e : Components.{u,v} A B F G)
+    (a : Proof.{u,v} A B W G H t) (c : Proof.{u,v} A B W F G e) :
+    Proof.{u,v} A B W F H (vertical.{u,v} A B b F G H t e) :=
+  fun x y f =>
+    let fx := F.fst x
+    let fy := F.fst y
+    let gx := G.fst x
+    let gy := G.fst y
+    let hx := H.fst x
+    let hy := H.fst y
+    let ex := e.fst x
+    let ey := e.fst y
+    let tx := t.fst x
+    let ty := t.fst y
+    let ff := F.snd x y f
+    let gf := G.snd x y f
+    let hf := H.snd x y f
+    let r := comp.{v} B fx gx hx tx ex
+    let s := comp.{v} B gx hx hy hf tx
+    let u := comp.{v} B gx gy hy ty gf
+    let v := comp.{v} B fx gx gy gf ex
+    let w := comp.{v} B fx fy gy ey ff
+    let a0 := comp.{v} B fx hx hy hf r
+    let a1 := comp.{v} B fx gx hy s ex
+    let a2 := comp.{v} B fx gx hy u ex
+    let a3 := comp.{v} B fx gy hy ty v
+    let a4 := comp.{v} B fx gy hy ty w
+    let a5 := comp.{v} B fx fy hy (comp.{v} B fy gy hy ty ey) ff
+    let K := local.{v} B fx hy
+    let m1 := assoc.{v} B b fx gx hx hy hf tx ex
+    let m2 := pre.{v} B b fx gx hy ex s u (t.snd x y f)
+    let m3 := turn.{v} B b fx gx gy hy ty gf ex
+    let m4 := post.{v} B b fx gy hy ty v w (e.snd x y f)
+    let m5 := assoc.{v} B b fx fy gy hy ty ey ff
+    let c1 := along fx gx hx hy hf tx ex
+    let c2 := beforeAt fx gx hy ex s u (t.snd x y f) (a x y f)
+    let c3 := against fx gx gy hy ty gf ex
+    let c4 := afterAt fx gy hy ty v w (e.snd x y f) (c x y f)
+    let c5 := along fx fy gy hy ty ey ff
+    let f2 := comp.{v} K a0 a1 a2 m2 m1
+    let f3 := comp.{v} K a0 a2 a3 m3 f2
+    let f4 := comp.{v} K a0 a3 a4 m4 f3
+    let w2 := chain fx hy a0 a1 a2 m1 m2 c1 c2
+    let w3 := chain fx hy a0 a2 a3 f2 m3 w2 c3
+    let w4 := chain fx hy a0 a3 a4 f3 m4 w3 c4
+    chain fx hy a0 a4 a5 f4 m5 w4 c5
+
+def retained.{u,v,w} (A : Base.{u}) (B : Base.{v}) (C : Base.{w})
+    (U : Evidence.{v} B) (V : Evidence.{w} C) (chain : Chain.{w} C V)
+    (F G : Map.{u,v} A B) (t : Components.{u,v} A B F G) (H : Map.{v,w} B C)
+    (L : Action.{v,w} B C H) (i : Comparison.{v,w} B C H) (j : Reverse.{v,w} B C H)
+    (image : forall (x y : ObjAt.{v} B) (f g : Edge.{v} B x y) (a : Edge.{v} (local.{v} B x y) f g),
+       U x y f g a -> V (H.fst x) (H.fst y) (H.snd x y f) (H.snd x y g) (L x y f g a))
+    (along : forall (x y z : ObjAt.{v} B) (g : Edge.{v} B y z) (f : Edge.{v} B x y),
+       V (H.fst x) (H.fst z)
+         (comp.{w} C (H.fst x) (H.fst y) (H.fst z) (H.snd y z g) (H.snd x y f))
+         (H.snd x z (comp.{v} B x y z g f)) (i x y z g f))
+    (against : forall (x y z : ObjAt.{v} B) (g : Edge.{v} B y z) (f : Edge.{v} B x y),
+       V (H.fst x) (H.fst z) (H.snd x z (comp.{v} B x y z g f))
+         (comp.{w} C (H.fst x) (H.fst y) (H.fst z) (H.snd y z g) (H.snd x y f))
+         (j x y z g f))
+    (e : Proof.{u,v} A B U F G t) :
+    Proof.{u,w} A C V (join.{u,v,w} A B C F H) (join.{u,v,w} A B C G H)
+      (past.{u,v,w} A B C F G t H L i j) :=
+  fun x y f =>
+    let p := F.fst x
+    let q := G.fst x
+    let r := F.fst y
+    let s := G.fst y
+    let ff := F.snd x y f
+    let gf := G.snd x y f
+    let a := comp.{v} B p q s gf (t.fst x)
+    let b := comp.{v} B p r s (t.fst y) ff
+    let k := local.{w} C (H.fst p) (H.fst s)
+    let m := comp.{w} C (H.fst p) (H.fst q) (H.fst s) (H.snd q s gf) (H.snd p q (t.fst x))
+    let n := comp.{w} C (H.fst p) (H.fst r) (H.fst s) (H.snd r s (t.fst y)) (H.snd p r ff)
+    let u := i p q s gf (t.fst x)
+    let v := L p s a b (t.snd x y f)
+    let g := j p r s (t.fst y) ff
+    let h := chain (H.fst p) (H.fst s)
+    h m (H.snd p s b) n (comp.{w} k m (H.snd p s a) (H.snd p s b) v u) g
+      (h m (H.snd p s a) (H.snd p s b) u v
+        (along p q s gf (t.fst x)) (image p s a b (t.snd x y f) (e x y f)))
+      (against p r s (t.fst y) ff)
+
+end WeakSquare

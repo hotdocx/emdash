@@ -20,7 +20,7 @@
  */
 import { Term } from '../ast';
 import { GlobalDeclEntry } from '../context';
-import { CrossRefTagEntry, DefTransparency, ElabDeclKind, ElabEnv, InstanceEntry, RegisteredBinder, SimpLemmaEntry, StructureInfo } from '../elab/env';
+import { CrossRefTagEntry, DefTransparency, ElabDeclKind, ElabEnv, UniverseTemplate, InstanceEntry, RegisteredBinder, SimpLemmaEntry, StructureInfo } from '../elab/env';
 import '../elab/typeclass';
 import { OperatorTable } from '../parser/pratt';
 import { OperatorSpec } from '../parser/surface_ast';
@@ -31,6 +31,9 @@ export declare class EndashSnapshotError extends Error {
     constructor(code: EndashSnapshotErrorCode, message: string);
 }
 export interface SerializedGlobalDecl {
+    readonly placeholder?: 'sorry';
+    readonly origin?: string;
+    readonly template?: UniverseTemplate;
     readonly fullName: string;
     readonly globalKind: GlobalDeclKind;
     readonly elabKind: ElabDeclKind;
@@ -40,7 +43,7 @@ export interface SerializedGlobalDecl {
     readonly transparency?: DefTransparency;
 }
 export interface SerializedElabSnapshot {
-    readonly format: 'endash-core-snapshot-v1';
+    readonly format: 'endash-core-snapshot-v2';
     readonly moduleId?: string;
     readonly decls: readonly SerializedGlobalDecl[];
     readonly structures: readonly StructureInfo[];
@@ -61,12 +64,13 @@ export interface SerializedModuleManifest {
     readonly operators: readonly OperatorSpec[];
 }
 export interface SerializedStdlibBundle {
-    readonly format: 'endash-stdlib-bundle-v1';
+    readonly format: 'endash-stdlib-bundle-v2';
     readonly poolDecls: readonly SerializedGlobalDecl[];
     readonly modules: Readonly<Record<string, SerializedModuleManifest>>;
 }
 export interface SerializedModuleDeltaSnapshot {
-    readonly format: 'endash-module-ensnap-v1';
+    readonly format: 'endash-module-ensnap-v2';
+    readonly payloadSha256: string;
     readonly moduleId: string;
     readonly cacheKeySha256: string;
     readonly kernelPinSha256: string;
@@ -85,7 +89,7 @@ export interface SerializedModuleDeltaSnapshot {
     readonly deltaOperators: readonly OperatorSpec[];
 }
 export interface SerializedEnEnsnapBundle {
-    readonly format: 'endash-en-ensnap-bundle-v1';
+    readonly format: 'endash-en-ensnap-bundle-v2';
     readonly kernelPinSha256: string;
     readonly authoringPinSha256?: string;
     readonly modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>;
@@ -246,6 +250,25 @@ export declare class VerifiedEnEnsnapBundleCache {
     hasModule(moduleId: string): boolean;
     moduleIds(): readonly string[];
     get verifiedModuleCount(): number;
+    /** Inventory after independent replay. Expose no mutable snapshot records. */
+    verifiedInventory(moduleId: string): {
+        sourceSha256: string;
+        payloadSha256: string;
+        cacheKeySha256: string;
+        imports: {
+            moduleId: string;
+            cacheKeySha256: string;
+        }[];
+        declaredNames: string[];
+        records: {
+            name: string;
+            origin: string | undefined;
+            kind: "def" | "theorem" | "axiom";
+            form: ElabDeclKind;
+            listed: boolean;
+            instance: boolean;
+        }[];
+    };
     clearHydratedEnvs(): void;
     verifyAndHydrateModule(moduleId: string, expectedSourceSha256: string, expectedCacheKeySha256: string, buildBase: () => {
         readonly baseEnv: ElabEnv;

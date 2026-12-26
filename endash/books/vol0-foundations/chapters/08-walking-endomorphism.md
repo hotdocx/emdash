@@ -58,8 +58,10 @@ The target statement is:
 > $$\operatorname{Obj}(H_*) = \operatorname{Hom}_W(*,*) \;\simeq\; \mathbb{N}.$$
 >
 > **Formal status — checked.** Evidence `WE-HOM-NAT-CARRIER`. The
-> active package is `walking_hom_nat_type_equiv`, with an additional
-> equality-valued omega-equivalence facade at the groupoid/type level.
+> declaration `WalkingEnd.homEquivNat` supplies the encoder,
+> the power map and both inverse homotopies. Applying
+> `Equiv.ofInverseData` constructs a contraction of every fibre.
+> The inverse homotopies alone have a different type.
 
 The qualification “underlying carriers” matters. The theorem does not
 definitionally replace `H_*` by a concrete Nat category. Nor does the
@@ -89,8 +91,8 @@ carrier of `H_*`.
 <!-- evidence:WE-POWER -->
 
 > **Formal status — checked.** Evidence `WE-POWER`. The object map is
-> `walking_power`, and
-> `walking_power_func` $:\mathsf{Path}(\mathbb{N})\to H_*$ supplies its equality-local
+> `WalkingEnd.power`, and
+> `walkingPowerFunc` $:\mathsf{Path}(\mathbb{N})\to H_*$ supplies its equality-local
 > higher action.
 
 To prove that these powers exhaust the endomorphisms, we seek a measurement
@@ -143,8 +145,8 @@ $$
 <!-- evidence:WE-ENCODE -->
 
 > **Formal status — checked.** Evidence `WE-ENCODE`.
-> `walking_encode` is defined for every endpoint and every based
-> arrow, not only for endomorphisms at the base.
+> The Core term `walkingEncode` takes an endpoint and a based arrow.
+> At the base this gives the function `WalkingEnd.encode`.
 
 At the base, the computations we want are
 
@@ -169,8 +171,9 @@ added.
 <!-- evidence:WE-ENCODE-PREFIX -->
 
 > **Formal status — checked.** Evidence `WE-ENCODE-PREFIX`. The
-> prefix equation is propositional; its owner specializes the recursor's
-> named composition computation and the literal generator computation.
+> generator-prefix equation holds by reflexivity with a variable
+> endomorphism. The comparison uses strict composition and the
+> generator computation of the recursor.
 
 <a id="chapter-8-1-2"></a>
 
@@ -222,9 +225,11 @@ signature has the expected one-object Nat-monoid interpretation.
 <!-- evidence:WE-BNAT-MODEL -->
 
 > **Formal status — checked.** Evidence `WE-BNAT-MODEL`. The
-> identity and recursive composition of `BNat`, their propositional
-> agreement with Nat addition, its one-dimensionality, and
-> `walking_bnat_model_func` are checked.
+> checked carrier calculation sends the identity to zero and
+> sends composition to addition by `WalkingEnd.encode_comp`.
+> The one-object model and the functor `J` above are a mathematical
+> interpretation. This evidence does not supply their categorical
+> structure as Endash declarations.
 
 This model does **not** settle Theorem 8.1. A functor `J` gives a
 number to every endomorphism, but it need not reflect equality: two unknown
@@ -368,18 +373,17 @@ $$
 \ell\circ\ell^n\longrightarrow\ell^{n+1}
 $$
 
-inside `H_*`. The endpoints express the same recursive power
-equation, but the contextual eliminator requires a coherent transformation,
-not merely a family of object equalities. Emdash constructs it by lifting the
-equality between the two step functions through the restricted equality-local
-core and adding the endpoint adjustments demanded by the ambient directed
-hom. This is the **spiral**.
+inside `H_*`. The contextual eliminator requires a transformation
+between the step functors. The equality action of power followed by
+the inclusion into the directed hom commutes with the generator
+step by conversion. The two functors therefore admit the identity
+Cartesian transformation. This is the **spiral**.
 
 <!-- evidence:WE-SPIRAL -->
 
-> **Formal status — checked.** Evidence `WE-SPIRAL`. The selected
-> spiral is the explicit-core-inclusion two-factor construction; its readable
-> component has the direction shown above.
+> **Formal status — checked.** Evidence `WE-SPIRAL`. The Core term
+> `walkingPowerSpiral` is an identity transformation. The checker
+> verifies it at the two step functors required by the decoder.
 
 The contextual elimination principle for `W` may be read as follows.
 Given directed families $R,D:W\to\mathsf{Cat}_{\mathrm{cart}}$, a base functor
@@ -404,7 +408,7 @@ it produces a displayed functor $R\Rightarrow D$. Substituting
 > **Formal status — checked.** Evidence
 > `WE-CONTEXTUAL-ELIMINATOR` and
 > `WE-CONTEXTUAL-DECODER`. The displayed decoder is
-> `walking_directed_decode_funcd`, and its base fibre computes to the
+> the Core term `walkingDecodeFuncd`, and its base fibre computes to the
 > power functor.
 
 This construction is why the generalization over all endpoints is not a
@@ -537,8 +541,9 @@ $$
 
 > **Formal status — checked.** Evidence
 > `WE-NORMALIZATION-PATH`. The implementation explicitly constructs
-> `walking_directed_normalization_cell` before applying
-> hom-discreteness in `walking_directed_normalization_path`.
+> `walkingNormCell` before applying hom-discreteness in
+> `walkingPowerEncodeRoundtripProof`. The final symmetry puts the
+> canonical power on the left of the equality.
 
 This final conversion forgets the orientation of normalization, but it does
 not make `p` or `ell` invertible. It uses the absence of
@@ -601,20 +606,20 @@ induction hypothesis acted on by successor. No negative case is required.
 <!-- evidence:WE-ENCODE-POWER -->
 
 > **Formal status — checked.** Evidence `WE-ENCODE-POWER`. The
-> theorem `walking_encode_power_roundtrip` is native Nat induction
+> theorem `walkingEncodePowerRoundtripProof` is native Nat induction
 > over the checked prefix equation.
 
 #### Step 8: package the equivalence
 
 The forward function is `encode_*` and the inverse is
-`power`. The previous two steps provide both quasi-inverse laws, so
-they determine
+`power`. The previous two steps give both homotopies required by
+`InverseData`. Applying `Equiv.ofInverseData` now gives
 
 $$
 \operatorname{Hom}_W(*,*)\simeq\mathbb{N}.
 $$
 
-The encoder is also packaged as a functor
+We also check the encoder as a functor
 
 $$
 H_*\longrightarrow\mathsf{Path}(\mathbb{N}),
@@ -630,9 +635,10 @@ composition of the endomorphisms themselves.
 
 > **Formal status — checked.** Evidence
 > `WE-STRUCTURED-ENCODER` and
-> `WE-HOM-NAT-CARRIER`. The structured encoder and carrier
-> equivalence are active; a structured reverse functor and a monoid package
-> are not.
+> `WE-HOM-NAT-CARRIER`. The reviewer checks the encoder at the
+> displayed functor type and compares its value on an open input with
+> `WalkingEnd.encode`. The carrier result says nothing about a reverse
+> functor for `BNat` or its universal property.
 
 The proof can now be summarized without erasing its architecture:
 
@@ -709,9 +715,12 @@ successor cannot equal zero. Therefore no such `r` exists.
 > absence of a right inverse in the displayed composition orientation; no
 > stronger cancellation theorem is being silently imported.
 
-Native omega-equivalence evidence for an arrow contains, among its data, a
-right inverse and its equality law. The preceding result therefore rules out
-such evidence for `ell`.
+A recursive witness on $\ell$ would give a counit
+$\ell\circ r\to 1$. The endomorphism Hom of `WalkingEnd` is
+discrete, so this particular cell yields the excluded equality.
+The check `noWalkingLoopWitness` supplies the discreteness proof
+to `IsomorphismWitness.back`. For an arbitrary directed category,
+the same passage to equality would require extra evidence.
 
 <!-- evidence:WE-LOOP-NONINVERTIBLE -->
 

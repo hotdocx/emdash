@@ -31,13 +31,13 @@ Full weak `(∞, ω)`-categories have undecidable coherence word problems in gen
 1. **Univalent ∞-Groupoid Base (`Grpd(u)`) + Directed Strict/Gray ω-Categories (`StrictCat(u) ≤ GrayCat(u)`)**:
    Non-trivial homotopy (`π₁(𝕊¹) ≃ ℤ`, non-trivial higher homotopy groups, `Ω`-spectra) lives natively in `Grpd(u)` and embeds into `StrictCat(u)` via `Path(X)`. Simultaneously, `GrayCat(u)` retains unilateral composition functors `(g ∘ -)` and `(- ∘ f)` **without** simultaneous Cartesian product composition `Hom(x, y) × Hom(y, z) → Hom(x, z)`. The universe of strict ω-categories and **lax** transformations `Cat_lax(u)` inhabits `GrayCat(u + 1)` (never `StrictCat(u + 1)`), so lax squares do not suffer Eckmann–Hilton middle-four collapse.
 2. **Coinductive Lax ω-Transfors at All Dimensions `k ≥ 1`**:
-   Functors `F : Functor(A, B)` are strict at all ω-dimensions (`F[g ∘ f] ≡ F[g] ∘ F[f]`, `F[id_x] ≡ id_{F[x]}`). Higher morphisms of `Functor_m(A, B)` (`m ∈ {cart, lax, oplax}`) form an untruncated coinductive ω-tower of **`k`-transfors** (`1`-transformations, `2`-modifications, `3`-perturbations, …, `k`-transfors for all `k ≥ 1`) carrying directed `Hom^k_B` point components together with recursive cylinder fillers in `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`.
-3. **Q-Free Dependent Categorical Type Theory (`Catd`, `Functord`, `Π`, `Σ±`)**:
-   Rather than postulating an external profunctor/equipment hierarchy `Q`, directed categorical families are defined directly as functors into the strict Cartesian classifier:
+   Functors `F : Functor(A, B)` are strict at all ω-dimensions (`F[g ∘ f] ≡ F[g] ∘ F[f]`, `F[id_x] ≡ id_{F[x]}`). Higher morphisms of `Functor_m(A, B)` (`m ∈ {cart, natural, lax, oplax, gray-oplax, lax-oplax}`) form an untruncated coinductive ω-tower of **`k`-transfors** (`1`-transformations, `2`-modifications, `3`-perturbations, …, `k`-transfors for all `k ≥ 1`) carrying directed `Hom^k_B` point components together with recursive cylinder fillers in `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`.
+3. **Directed families, maps and totals (`Catd`, `Functord`, `Π`, `Σ±`)**
+   The core defines families as functors into the strict Cartesian classifier. The library builds a represented coefficient `Q` from functor categories on top of this interface.
    `Catd_u(K) := Functor(K, Cat_cart(u))`,
    displayed functors are lax 1-transfors `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, dependent products `Π_K E` are lax sections out of `Const_K(𝟙_cat)` (satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and covariant/contravariant Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` alternate base variance **2-periodically** across iterated `Hom` categories.
 4. **Explicit Trusted Core vs. Untrusted Elaboration & LCF Computer Algebra**:
-   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`226` AST constructors, `184` semantic `Value` tags, `7` judgment forms) verified by a `37,716 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
+   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`215` AST constructors, `183` semantic `Value` tags, `7` judgment forms) verified by a `29,715 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
 
 ### 1.2 Presentation Methodology
 
@@ -136,7 +136,7 @@ Fix an acyclic global signature `Δ` of verified definitions, opaque theorems, a
 | `Γ ⊢ t ⇒ A` | Term `t` synthesizes groupoid type `A` |
 | `Γ ⊢ t ⇐ A` | Term `t` checks against groupoid type `A` |
 | `Γ ⊢_fun e : C` | Term `e` is a well-moded functorial object expression in ω-category `C` |
-| `Γ ; a :^nat A ⊢_cell^m c : F[a] →_B G[a]` | `c` is a polarized `m`-natural 1-cell (`m ∈ {cart, lax, oplax}`) from `F` to `G` |
+| `Γ ; a :^nat A ⊢_cell^m c : F[a] →_B G[a]` | `c` is a polarized `m`-natural 1-cell (`m ∈ {cart, natural, lax, oplax, gray-oplax, lax-oplax}`) from `F` to `G` |
 | `Γ ; a :^nat K ; u :^fun E[a] ⊢_disp b : D[a]` | `b` is a displayed functor body over `K` from family `E` to family `D` |
 | `Γ ⊢ C₁ ≡ C₂ cat`, `Γ ⊢ A₁ ≡ A₂ grpd`, `Γ ⊢ t₁ ≡ t₂ : A` | Judgmental (definitional) equality of ω-categories, ∞-groupoids, and terms |
 
@@ -170,7 +170,7 @@ Let `strict < gray` be the two-element strictness lattice with meet `s₁ ∧ s�
 ────────────────────────────── (C-CAT-LAX)
 Γ ⊢ Cat_lax(u) cat_gray @ u+1                  [never cat_strict!]
 
-Γ° ⊢ A cat_{s_A} @ u    Γ° ⊢ B cat_{s_B} @ v    (m = cart ⟹ s_B = strict)
+Γ° ⊢ A cat_{s_A} @ u    Γ° ⊢ B cat_{s_B} @ v    (m ∈ {cart, natural} ⟹ s_B = strict)
 ───────────────────────────────────────────────────────────────────────── (C-FUNCTOR)
 Γ ⊢ Functor_m(A, B) cat_{s_B} @ max(u, v)
 ```
@@ -239,21 +239,48 @@ Judgmental J-β & Groupoid Spine Laws:
   refl_y ∙ p  ≡  p,     p ∙ refl_x  ≡  p,     (r ∙ q) ∙ p  ≡  r ∙ (q ∙ p)
   sym(refl_x) ≡ refl_x, sym(sym(p)) ≡ p,      sym(q ∙ p)   ≡ sym(p) ∙ sym(q)
   ap_f(refl_x) ≡ refl_{f(x)},                 ap_f(q ∙ p)  ≡ ap_f(q) ∙ ap_f(p)
-  (and adjacent inverse cancellation p⁻¹ ∙ p ≡ refl_x, p ∙ p⁻¹ ≡ refl_y on atomic paths).
 ```
+
+Cancellation of adjacent inverses requires a path proof. For function
+paths, pointwise evaluation recovers the supplied homotopy. A reflexive
+homotopy at a fresh argument gives reflexivity between convertible functions.
 
 Crucially, UIP / Axiom K is **refuted** (`¬IsSetGrpd(𝕊¹)` is a theorem). Groupoid univalence and function extensionality are native operations with computational transport:
 
 - **Coercion `coe(u, A, B, p, a) : B`** (for `p : A =_{Grpd(u)} B` and `a : A`): satisfies `coe(u, A, A, refl_A, a) ≡ a` and computes structurally along `Π`, `Σ`, `+`, `List`, `Id`, and `ua`.
-- **Univalence `ua(u, A, B, f, g, η, ε) : A =_{Grpd(u)} B`**: from quasi-inverse equivalence data `(f : A → B, g : B → A, η : ∀ x, g(f(x)) = x, ε : ∀ y, f(g(y)) = y)`, with **judgmental transport β-laws**:
+- **Core path `uaInverse(u, A, B, f, g, η, ε) : A =_{Grpd(u)} B`** uses chosen inverse data `(f : A → B, g : B → A, η : ∀ x, g(f(x)) = x, ε : ∀ y, f(g(y)) = y)`, with the following transport laws.
 
   ```text
-  coe(u, A, B, ua(f, g, η, ε), a)       ≡  f(a)
-  coe(u, B, A, sym(ua(f, g, η, ε)), b)  ≡  g(b).
+  coe(u, A, B, uaInverse(f, g, η, ε), a)       ≡  f(a)
+  coe(u, B, A, sym(uaInverse(f, g, η, ε)), b)  ≡  g(b).
   ```
 
 - **Center 2-Loops `ua_id_loop(u, A, h) : refl_{Grpd(u)}(A) = refl_{Grpd(u)}(A)`**: turns any center self-homotopy `h : Π (x : A), x =_A x` into a 2-loop at `A : Grpd(u)`, witnessed on transport by `ua_id_loop_beta(u, A, h, a) : ap_{λ p. coe(p, a)}(ua_id_loop(h)) = h(a)`.
 - **Function Extensionality `funext(h) : f =_{Π x:A, B} g` and `happly(p, a) : f(a) =_{B[a]} g(a)`**: satisfy `funext(λ x. refl_{f(x)}) ≡ refl_f`, `happly(refl_f, a) ≡ refl_{f(a)}`, and `happly(funext(h), a) ≡ h(a)` judgmentally.
+
+#### Chosen inverses and equivalences
+
+The Core operation above is exposed as `uaInverse` on `InverseData A B`
+(written `A ≃ᵢ B`). The type `Equiv A B` (written `A ≃ B`) pairs f with
+`IsEquiv f`, the contractibility of each fibre Σ(a ∶ A), f a = b.
+`Equiv.ofInverseData` adjusts coherence and recentres the contraction
+at the original inverse and counit. `Equiv.toInverseData` projects its
+centre and obtains a unit from the contraction. Both triangle laws
+are proved. Only the fibre evidence for a fixed map is proposition-valued.
+
+For small A and B the derived `ua e` prepends the inverse of the
+identity package's loop to the Core path on extracted data. The extra
+transport is the identity. `Equiv.pathRoundTrip` uses path induction
+and propositional cancellation. `Equiv.equivalenceRoundTrip` uses
+function extensionality and `Equiv.isProp`. Together they yield
+`Equiv.univalence A B`. Arbitrary choices of both inverse homotopies
+have no such round trip.
+
+The Cartesian path constructor `pair-path` takes two actual equality
+proofs. Each projection computes its supplied path. Composition and
+reversal act on each coordinate. Independent coordinates are ordered
+left before right. Two inductions compare this operation with the
+ordinary sequential construction using `ap`.
 
 ### 4.3 Higher Inductive ∞-Groupoids (`𝕊¹`, `Pushout`, `‖X‖₀`, `Trunc(d, X)`)
 
@@ -436,22 +463,40 @@ Every combinator in the right-hand column is itself an ω-functor with a closed 
 
 ---
 
-## 6. Coinductive ω-Transfors (`k ≥ 1`) & Q-Free Dependent Categorical Type Theory
+## 6. Coinductive ω-Transfors (`k ≥ 1`) and contextual Hom
+
+A Cartesian transformation supports the simultaneous action of the map
+and its argument. A path-natural transformation supplies a naturality
+path with its own laws. In the second case compose with either leg
+fixed or use the ordered composite and its comparison. The path may
+be nontrivial even with identical object components. In particular
+`cartTransfMk` produces an arrow of `FunCatNatural`. The category
+`CatNatural u` has strict categories as objects, strictly associative
+composition on functors, and invertible interchange. It can be used
+as a pseudo target. A Cartesian action still needs the joint law of
+`FunCatCart`.
+
+The two directed signs record the direction at the current cut and
+the direction at later Homs. The `lax` and `oplax` modes both have
+a lax tail. The `lax-oplax` and `gray-oplax` modes both have an oplax
+tail. The formulas below for the first two directed modes extend by
+using the tail at each further Hom. In particular the right transpose
+of the lax mapping object uses `FunCatGrayOplax`.
 
 ### 6.1 The Coinductive ω-Transfor Tower (`Transf^k_m`, `k ≥ 1`)
 
-Let `A : GrayCat(u)`, `B : GrayCat(v)`, and `m ∈ {cart, lax, oplax}` (with `B : StrictCat(v)` when `m = cart`). The positive-dimensional cells of `Functor_m(A, B)` are defined **coinductively** for all `k ≥ 1`:
+Let `A : GrayCat(u)`, `B : GrayCat(v)`, and `m ∈ {cart, natural, lax, oplax, gray-oplax, lax-oplax}` (with `B : StrictCat(v)` when `m ∈ {cart, natural}`). The positive-dimensional cells of `Functor_m(A, B)` are defined **coinductively** for all `k ≥ 1`:
 
 1. **1-Transfors (`k = 1`, `ε : Transf^1_m(A, B; F, G)`)**:
    - **Point Component (`tapp0`)**: For each `x : Obj(A)`, a 1-cell `ε_x : Obj(Hom_B(F[x], G[x]))`.
    - **Off-Diagonal Došen Action (`tapp1`)**: For `x, y : Obj(A)`, an ω-functor `ε[-]_{x,y} : Functor(Hom_A(x, y), Hom_B(F[x], G[y]))`:
-     - `ε[f] := ε_y ∘_B F[f]` for `m ∈ {cart, lax}`,
-     - `ε[f] := G[f] ∘_B ε_x` for `m = oplax`.
+     - `ε[f] := ε_y ∘_B F[f]` for `m ∈ {cart, natural, lax, lax-oplax}`,
+     - `ε[f] := G[f] ∘_B ε_x` for `m ∈ {oplax, gray-oplax}`.
    - **Coinductive Laxity (`tlaxity`, when `m ∈ {lax, oplax}`)**: For `x, y : Obj(A)`, a lax 1-transfor
      - for `m = lax`: `ε_lax(x, y) : Transf^1_lax(Hom_A(x, y), Hom_B(F[x], G[y]); postcomp(ε_x) ∘ G_{x,y}, precomp(ε_y) ∘ F_{x,y})`, assigning to each `f : x →_A y` a directed 2-cell square `ε_lax(f) : G[f] ∘ ε_x ⇒_B ε_y ∘ F[f]` satisfying the **Leibniz 2-cell derivation law**:
        `ε_lax(g ∘ f)  ≡  (ε_lax(g) ◁ F[f]) ∘₂ (G[g] ▷ ε_lax(f))` and `ε_lax(id_x) ≡ id₂(ε_x)`;
      - for `m = oplax`: dual orientation `ε_oplax(f) : ε_y ∘ F[f] ⇒_B G[f] ∘ ε_x`.
-   - **Strict Naturality Witness (`m = cart`)**: For `ε : Transf^1_cart(A, B; F, G)` and `f : x →_A y`, `strict_nat(ε, f) : G[f] ∘ ε_x =_{Obj(Hom_B(F[x], G[y]))} ε_y ∘ F[f]`, reducing judgmentally to `refl` whenever `ε` is a concrete strict transformation (`id_transf`, `const_transf`, `lam_transf`, vertical/whiskered composites).
+   - **Naturality path.** For `ε : Transf^1_m(A, B; F, G)` in modes `cart` and `natural` and `f : x →_A y`, `strict_nat(ε, f) : G[f] ∘ ε_x =_{Obj(Hom_B(F[x], G[y]))} ε_y ∘ F[f]`, preserving the actual path through precomposition, postcomposition and vertical composition. Its directed image has a normalized unit and pastes along composite arrows.
 
 2. **Higher `k`-Transfors (`k ≥ 2`: Modifications at `k = 2`, Perturbations at `k = 3`, …, Arbitrary `k`)**:
    Define the pointwise fibre ω-category family `Fib_k(x)` inductively by `Fib₂(x) := Hom_B(F[x], G[x])` and `Fib_{k+1}(x) := Hom_{Fib_k(x)}(μ_x, ν_x)` for `(k−1)`-transfors `μ, ν`. A **`k`-transfor** `θ : Transf^k_m(A, B; …; μ, ν)` consists of:
@@ -462,10 +507,20 @@ Let `A : GrayCat(u)`, `B : GrayCat(v)`, and `m ∈ {cart, lax, oplax}` (with `B 
      Explicitly, at `k = 2` (`θ : ε ⇛_lax η` between lax 1-transfors `ε, η : F ⇒_lax G`), `θ_lax(x, y)` assigns to each 1-cell `f : x →_A y` a **directed 3-cell in `B`**:
 
      ```text
-     θ_lax(x, y)_f  :  (θ_y ◁ F[f]) ∘₂ ε_lax(f)  ⇛_B  η_lax(f) ∘₂ (G[f] ▷ θ_x)
+     θ_lax(x, y)_f  :  η_lax(f) ∘₂ (G[f] ▷ θ_x)  ⇛_B  (θ_y ◁ F[f]) ∘₂ ε_lax(f)
      ```
 
-     together with its recursive 4-cell cylinder over 2-cells `α : f₀ ⇒_A f₁`, continuing coinductively to `ω`! When `m = cart`, cylinder fillers are omitted and `θ` satisfies strict naturality `((G[f] ▷^{k-1} θ_x) = (θ_y ◁^{k-1} F[f]))` on `k`-cells.
+     The next cylinder acts on a 2-cell between parallel f. The
+     head reversal exchanges the whiskers and reverses the naturality
+     comparisons. Tail reversal exchanges the two resulting faces.
+     In order (head, tail) the profiles are lax (0,0), oplax (1,0),
+     gray-oplax (1,1) and lax-oplax (0,1).
+
+     Cartesian modifications carry compatibility of their naturality
+     paths. Forward inclusion retains the components and this
+     compatibility through successive Homs. The whole cylinder is
+     projected before its component at f. The identity cylinder of
+     a pointwise strict construction requires coincident faces.
 
 ### 6.2 Polarized Natural-Cell Abstraction `λ^n` (`⊢_cell^m` and `⊢_disp`)
 
@@ -495,7 +550,7 @@ To prevent unsound pointwise arrow families that lack functorial/cylindrical nat
 
 where `⊢_disp` admits the fibre variable `u` (`disp-var` when `E ≡ D`), base-independent constants `c : Obj(C)` (`disp-const` when `D ≡ Const_K(C)`), displayed functor application `FF[a][b]` (`disp-app-funcd` for `FF : Functord_K(M, D)`), and fixed fibre functor application `H[b]` (`disp-app-fixed-fun`). Every derivation of `⊢_cell^m` synthesizes both `.atObj` and `.laxity` structurally.
 
-### 6.3 Q-Free Dependent Families `Catd`, `Functord`, `Π_K E`, & Represented Hom
+### 6.3 Directed Families `Catd`, `Functord`, `Π_K E`, & Represented Hom
 
 For any base ω-category `K : GrayCat(v)` and level `u`:
 
@@ -532,32 +587,49 @@ where the first-class dependent hom families (`homd-fam`, `homd-cat`, and intern
 
 Notice the clean 2-periodic polarity alternation: in `Σ^-(B, H)` (`u : Obj(H[x])`, `v : Obj(H[y])`), a 1-morphism `(x, u) → (y, v)` consists of a forward base arrow `p : x →_B y` paired with a fibre arrow `φ : u →_{H[x]} H[p^op](v)` in `H[x]`, while a 2-cell `(p, φ) ⇒ (p', φ')` consists of `β : p ⇒_B p'` together with a 2-cell `(H[β^op]_v ∘ φ) ← φ'` in `Σ^-(Hom^2_B, …)`. Thus `Σ^+` alternates to `Σ^-` over `Hom_K(x, y)` and `Σ^-` alternates back to `Σ^+` over `Hom_B(x, y)` at all ω-dimensions!
 
-Total projections `π₁ : Σ^±(Base, Fam) → Base` (`sigma-fst-fun`), fibre inclusions `ι_x : Fam[x] → Σ^±(Base, Fam)` (`sigma-intro-fun`), cocartesian transport `transport_E(f, u) : (x, u) →_{Σ^+(K, E)} (y, E[f](u))` (`sigma-transport-cell`), and displayed total maps `Sigma_map^±(FF) : Σ^±(K, E) → Σ^±(K, D)` (`sigma-map-fun` for `FF : Functord_K(E, D)`) are all primitive strict ω-functors. In Kernel `v2.5.0`, **`DispSigma^±(K, E) : GrayCat(max(v, u))`** (`disp-sigma-cat`, `isStrict = false`, `0` new `Value` tags) generalizes totalization to `Cat_lax(u)`-valued families `E : Functor(Dual(C₂, K), Cat_lax(u))` (`pol = +`) and `E : Functor(Dual(T ∘ C₂, K), Cat_lax(u))` (`pol = −`), equipping `DispSigma^±(K, E)` with `disp-fst-fun`, `disp-intro-fun`, opCartesian/Cartesian `disp-transport-cell`, strictly natural icon `disp-map-fun`, and forward-laxity 2-cell whiskering via `E[θ_B].laxity`. In Kernel `v2.6.0`, **`CommaCat_m(A, B, C, F, G)`** (`comma-cat`, `m ∈ {lax, oplax, cart}`, `isStrict = A.isStrict && B.isStrict && C.isStrict`, `0` new `Value` tags) and **`StructCat(K, dObj, dHom, dHomIsProp, dId, dComp) : StrictCat`** (`struct-cat`, flat substitution-stable `VStructHomSpine` with mandatory `dHomIsProp`) provide native comma ω-categories and locally small concrete comprehension `StrictCat`s. In Kernel `v2.7.0`, the classifier hierarchy generalizes to the **2D Diamond Lattice `StrictCat(u) ≤ {GrayCat(u), PseudoCat(u)} ≤ LaxCat(u)`** (`GrayCat ≰ PseudoCat`, `PseudoCat ≰ GrayCat`) with 1-strictness quarantine (`core-incl-fun` restricted to 1-strict categories), `TotalOp` vs. `𝒟_{2-per}` duality polarity gates, first-class whole & relative `Homd^±_{D,E,FF}` (`homd-cat`, `homd-fam`, `fdapp1-int-cell`), non-flattening weak cells, coinductive `OmegaEquiv` and unary `LaxFun`/`NormalLaxFun`/`OplaxFun`/`PseudoFun`, Street slices `DecIn`/`DecOut`, native `WeakPath(X)`, 5-law Szlachányi `skew-lax-cat`, homwise-fully-faithful Mac Lane `transfer-pseudo-cat`, bilateral `cayley-lax-fun`, and Gray diagonal `diag-gray-lax-fun`.
+The signed totals have projections, fibre inclusions and maps on
+displayed actions. `sigma-transport-cell` supplies a cell over the
+given arrow. For a family valued in `CatLax`, `DispSigma` keeps
+the ordered action and its interchanger. Comma categories use
+`comma-cat`. The structured Hom of `struct-cat` requires the
+propositionality proof for the displayed Hom predicate.
 
-### 6.5 Weak `(∞, ω)` Typing, Coherent Naturality, Fiber-Preserving Slice Lifts, & Observable Conversion (`v2.8.0`)
+### 6.5 Naturality and dependent lifts
 
-Kernel `v2.8.0` implements the 2D Diamond weak `(∞, ω)` layer with substitution-stable formation, coherent path-Hom naturality, fiber-preserving Street slice lifts, and complete observable-field conversion:
+For a path-valued naturality square, the two laws on the supplied
+path are part of the construction.
 
 ```text
-Γ ⊢ W ⇐ LaxCat(u)    Γ ⊢ z ⇐ Obj(W)
-───────────────────────────────────────────────────────────────────────────────── (DEC-FORM)
-Γ ⊢ Dec_dir(W, z) cat_lax @ u,   Hom(Dec_dir(W, z), (x, s), (y, t)) ≡ c-dec-hom(±, Hom_W(x, y), …)
-
 Γ ⊢ A, B cat_strict    Hom_B(F[x], G[y]) ≡ Path(M(x, y))
 Γ ⊢ α₀ ⇐ Π x : Obj(A), M(x, x)    Γ ⊢ α_nat ⇐ Π x y (p : x →_A y), G[p] ∘ α₀(x) = α₀(y) ∘ F[p]
 Γ ⊢ α_id ⇐ Π x, α_nat(x, x, id_x) = refl    Γ ⊢ α_comp ⇐ Π x y z q p, α_nat(x, z, q ∘ p) = paste(α_nat(q), α_nat(p))
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── (CART-TRANSF-MK)
-Γ ⊢ cart_transf_mk(A, B, F, G, α₀, α_nat, α_id, α_comp) ⇒ Obj(Transf^1_cart(A, B; F, G))
-
-Γ ⊢ F ⇐ LaxFun_m(A, B)    Γ ⊢ z ⇐ Obj(A)    (dir = in ∧ m ≠ oplax) ∨ (dir = out ∧ m ∈ {strict, oplax})
-───────────────────────────────────────────────────────────────────────────────────────────────────────── (DEC-LIFT)
-Γ ⊢ dec_lift(dir, m, A, B, F, z) ⇒ LaxFun_m(Dec_dir(A, z), Dec_dir(B, F[z]))
+Γ ⊢ cart_transf_mk(A, B, F, G, α₀, α_nat, α_id, α_comp) ⇒ Obj(Transf^1_natural(A, B; F, G))
 ```
 
-- **Substitution-Stable Uniform Slice Homs (`DEC-FORM`)**: `Hom^k(Dec_dir(W, z), …)` evaluates uniformly to `c-dec-hom` (`v-sigma-grpd` at every dimension `k ≥ 1`) regardless of whether `W` is an open variable or a concrete category such as `Cat_cart(1)`, ensuring `⟦T⟧[σ] ≡ ⟦T[σ]⟧`.
-- **Witness-Faithful Naturality (`CART-TRANSF-MK` & `struct-transf`)**: `strict_nat_eq` evaluates explicit naturality witnesses *before* any `refl` shortcut and never collapses open neutral transformation variables, while `convTransf('cart')` compares naturality path spines whenever `customNatEq` is present (and `struct-transf` requires `∀ u v : Obj(cod), IsSet(Obj(Hom_{cod.base}(fst u, fst v)))`).
-- **Complete Observable-Field Conversion & Structured Neutrals**: `TransferPseudoCat`, `VLaxFun` (`lf-mk`), `VOmegaEquiv` (`oe-mk`), and `SkewLaxCat` compare every projected datum (`embedEquiv`, `compIso`, `unitIso`, `unitorInv`, `compositorInv`, and coherence laws) in `convCat`/`convVal`, using owner-indexed structured neutrals (`0` negative-level `n-obj-var` placeholders).
-- **Mode-Total `PseudoFun` & Fiber-Preserving Higher Slice Lifts (`DEC-LIFT`)**: In `m = pseudo`, `dec_lift` supplies total `unitorEquiv` and `compositorEquiv`; on strict local Homs, `dec_lift.atHom2` maps both base `κ = fst(m)` and fiber `λ = snd(m)` via the two-leg `Σ(FF)` paste `(F_2(τ_1) ▷ Ψ^F_{e_1, κ}) ∘ (F_3(λ) ◁ μ^F_{e_1, c_0})` (and dual oplax paste), preserving distinct 3-cells `h₁ ≠ h₂`.
+On neutral inputs the evaluator retains the supplied path.
+Conversion compares both the components and the naturality witness.
+A path-natural map supports fixed whiskering. The joint Cartesian
+evaluation requires a stronger judgment.
+
+In a strict ambient an incoming slice at z is the opposite of the
+positive total of the family x ↦ Hom(x,z) over the opposite category.
+An arrow from (x,h) to (y,g) has base f and a filling gf ⇒ h.
+`HigherCategory.IncomingData` maps this filling by the local functor
+and precomposes it with the comparison for (f,g). The outgoing
+construction uses the reverse comparison. At the identity filling
+the local identity law recovers the chosen comparison.
+`HigherCategory.MarkedSite` formulates the extension law for
+changing the long edge again. A further lift needs an action at
+the next Hom with the required orientation.
+
+`HigherCategory.Chosen` indexes an inverse witness by the actual
+arrow. Observing the root gives the inverse, unit and counit. Each
+comparison has its own child. `WitnessImage.send` applies a strict
+functor to the inverse and applies its Hom restrictions to the
+two children. `HigherCategory.EquivalenceAction` projects a
+displayed choice over the given witness. `HigherCategory.WeakSquares`
+makes the return comparison for postcomposition explicit.
 
 ### 6.6 Directed contexts and the scope of higher action
 
@@ -589,7 +661,7 @@ identity in the lifted coordinate.
 
 `HigherCategory.WeakActionCorrespondence` projects the second component
 of the lifted unary compositor between two pastes involving the source
-and target associators. Incoming WeakPath maps compute by J on the three
+and target associators. Incoming maps on `Ambient.paths` compute by J on the three
 edges and the two triangle comparisons. An additional lift retains a
 whisker of the next cell. Open weak maps can carry unreduced higher data.
 Strict-target coherence of weak transformations and the general
@@ -600,6 +672,169 @@ Comparing only the base cases would make every loop contractible.
 The regression uses the circle. A successful replay checks the named
 terms relative to the current kernel. Consistency of the whole calculus
 remains a metatheoretic question.
+
+### 6.7 Contextual Hom and represented sections
+
+Let Γ be a directed prefix and s,t the two projections of its
+generic movement δ. For a checked positive family Γ ⊢ᶠ E ∶ CatCart,
+the mixed judgment and extension rule are
+
+```text
+Γ↝, u ∶ Obj E[s], v ∶ Obj E[t] ⊢ Hom E δ u v ∶ StrictCat
+(Γ.E)↝ has entries δ, u, v, a with a ∶ Obj (Hom E δ u v)
+```
+
+The notation for entries describes a telescope. When the endpoints
+are paired, the new arrow is (δ,a). The next extension uses that
+pair. Restriction to the identity of Γ recovers the ordinary fibre
+Hom. Substitution along a functor takes the actual image of δ.
+An ordinary Π binder supplies only its path judgment unless a
+directed action is checked. This is why the notation Γ↝ needs the
+mode of each binder.
+
+Surface `fun^m` expands each scoped binder into its two endpoints
+and movement. A displayed result is checked by a section or a map
+of totals. Its second projection has the mixed type above. The
+surface `onMovement` eliminates already checked maps at the stated
+movement. Neither form adds a Core constructor. Reifying the
+telescope as a category is useful for iteration and optional for
+writing a local action.
+
+For a positive family E over a directed prefix Γ, a movement p ∶ x → y
+and endpoints u ∶ E[x], v ∶ E[y], the local category is
+
+```text
+Hom E p u v ≡ Hom (E[y]) (E[p]u) v
+```
+
+In the negative case transport v toward x. In both cases substitution
+by σ sends p to its full image under σ. The first argument u varies
+negatively and v positively. For fixed x,y the remaining movement
+varies negatively in a positive family, positively in a negative one.
+With a relative map F ∶ D ⇒ E the positive target becomes F[y]v.
+The negative version applies the oplax component to u. The checker
+preserves these signs under partial application. The whole family
+and the Hom of a total use the same computation.
+
+`Sigma (x : K; u : D.map0 x; v : E.map0 (x,u))` forms a directed
+telescope with the full pair as the second base. Independent ordered
+stages keep their Gray profile. A function on objects acts on paths. It needs
+further structure to act on general directed arrows. The generic movement lives over the
+lax square category of the identity on K. Its two projections,
+action on substitutions and action on a displayed map are checked
+composites. For example, the latter yields a modification before
+one chooses an edge or a fibre point.
+
+For the represented coefficient, let U be the Cartesian universe of
+fibres. P(I) = Op(FunCatLax I (Op U)), and Q(A,B) = FunCatCart A (P B).
+The primary operations of the represented fragment are the arrows
+associated to a functor, their mates, and restriction. The tabulation
+uses R = Σ⁺ K D with projection π. Set Jₓ(r) = Hom_K(x,πr). Let
+V be a Cartesian universe containing U and the base Homs. Put
+W = FunCatLax (Op R) (Op V). The section category uses Hom in C₂W
+from the constant diagram at Op U to the opposite of Jₓ. The
+positive root target is the opposite of that section category.
+This accounts for the shift of the x-index. It is distinct from the
+opposite inside P(I).
+
+The strict root is formed for a strict prefix and a CatCart family.
+Its source is the same family in the larger universe. Its value at
+x,u is the entire lax transformation of diagrams determined by the
+represented Hom in R. Its higher actions restrict the pre- and
+postcomposition functors to the indicated fibres, taking the identity
+on the base at every vertical step. Between constant diagrams, the
+components and successive laxities of a lax transformation determine
+a functor into the Hom. Restricting the section to the y-fibre this way
+yields the whole Q-component. Restricting along (q,id) gives the
+forward comparison. Cartesian naturality in the fibre follows from
+the two factorizations of (q,D[q]g). For general F, restriction along
+Op(ΣF) acts on the whole section. The resulting comparison sends a to
+F.laxity(q)[v] ∘ E[q][a]. No coend operation or equivalence with an
+unrestricted profunctor calculus is asserted.
+
+The module `HigherCategory.DependentHom` presents a Cartesian
+observation of the section before weakening. Write [A,B]c for
+FunCatCart A B. For I = Hom_K(x,y) the opposite operation on
+categories induces the functor
+
+```text
+Op [I, Op U]c → [Op I, U]c .
+```
+
+After x,u,y it gives a whole functor D[y] → [Op I,U]c. The
+comparison along q ∶ y → z is a transformation of such functors.
+It is computed before v or p is chosen. At x = y, u = F[y]v,
+p = id and a = id the image is exactly F's comparison at q,v.
+The negative construction first shifts the base and then reverses
+the fibres by total duality. It starts from an oplax map over Op K
+and reads the endpoints in the other order. The internal root at
+the identity, the section restriction and the comparison are
+checked Core operations. The relative roots, Cartesian observations
+and recovery equations are library terms.
+
+#### Strict action and the Gray diagonal
+
+Given adjacent strict Hom columns, jointly composing the two
+coordinate changes is independent of their order in the product.
+This remains true for the local functor obtained at each pair
+of endpoints. The two compositions can therefore occupy
+nonadjacent dimensions. Reassociation of three columns uses the
+same cuts at all earlier dimensions. A higher cell between
+composites need not come with a factorization. Its action then
+retains the entire application when a reduction would have the
+wrong endpoints. The local equations do not give a general
+confluence proof.
+
+For H ∶ A → FunCatLax A B and A,B strict, the diagonal D has
+D[x] = H[x][x]. At x,y its Hom action pairs the action of H[x]
+with the action at y of the transposed family and composes them
+in B. This is a whole functor, including the next Hom. The
+compositor D[g]D[f] → D[gf] still uses the directed interchange.
+The comparison on a change of f produced by the right cylinder
+points opposite to that required by an incoming slice. An
+equivalence of that cylinder supplies the reverse. An arbitrary
+directed cell has no such rule. Local functoriality and the
+direction of a slice comparison are separate premises.
+
+#### The two parameter judgments
+
+Given θ ∶ Θ and a directed family K θ of prefixes, the full total is
+Σ⁺(Path Θ, K). Its Hom from (θ,u) to (φ,v) is the positive total over
+ρ ∶ θ = φ with fibre Hom in K φ from transport of u to v. A path of a
+dependent tuple includes the changes of all its components over the
+previous ones. In a relative judgment, specialize ρ to refl. The
+transport computes to identity, and the remaining directed movement
+still carries all its components. Nothing forces an explicit directed
+Path entry to be stationary.
+
+For t ∶ Π θ. Obj(K θ), path induction supplies a comparison from the
+transported t θ to t φ, using the identity at reflexivity. The
+elaborator constructs the Cartesian naturality witnesses, including
+the composition equation by induction on two paths. A family of
+directed functors between two such diagrams has a comparison between
+the two composites with the transports. This requires the actual
+functor in every fibre. Independent reindexing along an arbitrary
+base functor is a separate operation.
+
+For the represented case `MovingHom.wholeOver` acts along a path
+of the data through q. At reflexivity the result is the identity
+on the residual transformation. The latter can have noninvertible
+components. It retains v and p as arguments. After selecting v,
+taking p and a to be the corresponding identities recovers F’s laxity.
+
+### 6.8 Conversion and the evidence boundary
+
+The earlier distributed checker accepted a closed Empty through a
+comma lift whose fourth comparison discarded its input. The revised
+calculation descends on both legs and on the actual comparison.
+It retains open walking arguments, distinguishes parallel Gray
+comparisons and computes paired actions recursively. Where a
+whiskering or interchange has an unresolved boundary, the original
+application can remain unevaluated. Comparing the sides alone
+cannot determine the top cell. Recheck previous results from source
+with a corrected checker before relying on them. The regression
+tests and zero-axiom counts are finite evidence. They do not prove
+normalization, consistency or general coherence at every dimension.
 
 ---
 
@@ -631,18 +866,44 @@ remains a metatheoretic question.
 
 ### 7.3 Free Groupoidification `Groupoidify(C)` (`Groupoidify ⊣ Path`)
 
-For `C : GrayCat(u)`, `Groupoidify(C) : Grpd(u)` has:
+For `C : StrictCat(u)`, `Groupoidify(C) : Grpd(u)` has the following rules.
 - Point constructor `pt(x) : Groupoidify(C)` for `x : Obj(C)`, and universal ω-functor `η_C : Functor(C, Path(Groupoidify(C)))` satisfying `η_C[x] ≡ pt(x)` and **judgmental spine homomorphism**:
   `η_C[id_x] ≡ refl_{pt(x)}` and `η_C[g ∘ f] ≡ η_C[g] ∙ η_C[f]`;
 - Recursor `groupoidify_rec(C, X, F, s) : X` for `X : Grpd(w)` and `F : Functor(C, Path(X))`, with **judgmental point-`β`** `groupoidify_rec(C, X, F, pt(x)) ≡ F[x]` and **propositional arrow-`β`** `groupoidify_rec_beta(F, f) : ap_{rec(F)}(η_C[f]) = F[f]`;
-- Homotopy induction `groupoidify_homotopy` into 1-groupoids `X`, establishing the equivalence `(Groupoidify(C) → X) ≃ Obj(Functor(C, Path(X)))`.
+- For a whole F ∶ Functor(C, Path X) and g ∶ Groupoidify(C) → X,
+  define Ext(F) by recursion and Res(g) by Path(g) ∘ η_C. The trusted
+  HIT laws give paths Res(Ext(F)) = F and Ext(Res(g)) = g. Only inputs
+  at the indicated types are allowed. The checker computes both
+  endpoints. Thus (Groupoidify(C) → X) ≃ Functor(C, Path X) as
+  types for arbitrary groupoidal X.
+- Homotopy induction `groupoidify_homotopy` on point and edge data
+  alone requires the target to be a 1-type.
+
+With C = Path X the unit acts recursively by ap. Reflection gives
+Groupoidify(Path X) ≃ X, so a general 1-type bound would imply the
+same bound on every X. The suspension of the circle refutes this in
+`Completion.sphere`. A structural rule certifies the bound for the
+terminal category, walking arrow, walking endomorphism and cones
+formed by joining with a terminal factor. The optional 1-type
+reflection `Groupoidify.trunc1` uses `Trunc 2` (level zero gives
+propositions and level one gives sets).
 
 ### 7.4 Yoneda-Reindexed Grothendieck Sheafification `Sheafify(K, cov, P)`
 
-For a small strict site `(K : StrictCat(0), cov)` and presheaf `P : Psh(K) := Functor(K^op, Grpd_cat(0))`, `Sheafify(K, cov, P) : Psh(K)` is a localization HIT in `Psh(K)` generated by:
+For a small strict site `(K : StrictCat(0), cov)` with local path Homs or finite products of them and presheaf `P : Psh(K) := Functor(K^op, Grpd_cat(0))`, `Sheafify(K, cov, P) : Psh(K)` is a localization HIT in `Psh(K)` generated by:
 - Pointwise inclusion `sheaf_ret(U, s) : Sheafify(P)[U]` (`s : P[U]`);
 - **Yoneda-reindexed amalgamation `sheaf_glue(U, V, α : V →_K U, S, hCov, match) : Sheafify(P)[V]`**, closing under site restriction `α` so `(Sheafify P)[β](glue(U, V, α, …)) ≡ glue(U, W, α ∘ β, …)` holds **judgmentally on presheaf functoriality**;
-- Fibrewise 0-truncation `sheaf_is_set(U)`, propositional local-section recovery `sheaf_pullback`, silent-cover coherence `sheaf_silent`, and sheaf-gated universal eliminator `sheaf_rec` establishing the left-exact reflector `a_J ⊣ ι : Sh(K, cov) ↪ Psh(K)` with `0` axioms.
+- Fibrewise set truncation, local-section recovery and silent-cover
+  coherence are explicit HIT evidence. The recursor requires a
+  supplied map and a set-valued sheaf as target. The library checks
+  terminal and binary-product preservation. General pullback
+  preservation would require a further proof.
+
+The pointwise product and the presheaf of component maps with their
+naturality paths are library constructions. Restriction precomposes
+both fields. With a set-valued target, the naturality law is
+proposition-valued. A coherent higher mapping object requires
+additional laws beyond this record.
 
 ---
 
@@ -650,7 +911,15 @@ For a small strict site `(K : StrictCat(0), cov)` and presheaf `P : Psh(K) := Fu
 
 ### 8.1 Generic Functorial Variables vs. Object Variables
 
-Two functors `F, G : Functor(A, B)` are definitionally equal (`F ≡ G`) iff they agree on a fresh **functorial neutral variable** `𝐱 :^fun A` (`F[𝐱] ≡_{Obj(B)} G[𝐱]`) and their hom-functors agree on fresh object variables `x₀, x₁ :^obj Obj(A)` (`fapp1(F, x₀, x₁) ≡ fapp1(G, x₀, x₁)`).
+The checker compares functors on a fresh functorial input. It also
+checks their open arrow action when movement is possible, including
+through composites and projections. For explicitly reconstructed
+Hom actions it compares the residual functors. A neutral F out of
+Path X need not be definitionally equal to the Path lift rebuilt
+from its object action. The latter acts by ap. Path induction
+can give a comparison at an observed path. Substituting one
+functor for the other by conversion alone would fail under an
+observer of their action.
 
 Why must `𝐱 :^fun A` be distinguished from `x₀ :^obj Obj(A)`? Consider `A = WalkingEnd`, where `Obj(WalkingEnd) ≡ Unit`. An ordinary object variable `x₀ :^obj Unit` triggers `Unit`-`η` (`x₀ ≡ ⋆`), which would evaluate both `id_{WalkingEnd}[x₀]` and `(const ⋆)[x₀]` to `⋆`—and if conversion only inspected objects or collapsed `𝐱` to `⋆`, functoriality invariants on `loop : ⋆ → ⋆` would break under substitution! In `endash`, `𝐱 :^fun A` reduces to `⋆` **if and only if `A ≡ 𝟙_cat`**; on `WalkingEnd`, `𝐱` remains neutral while `fapp1` distinguishes `id[loop] ≡ loop` from `(const ⋆)[loop] ≡ id_⋆`.
 
@@ -663,21 +932,34 @@ In non-structural Hom categories, 1-cells normalize to flat associative spines `
 4. **One-sided neutral transformation unfolding**: Neutral `ε : F ⇒ G` (`cart`/`lax`) unfolds `ε[p] ↦ ε_y ∘ F[p]` (never two-sided rewrite absorption, which would create a critical pair at `A = 𝟙_cat` forcing `α ∘ β ≡ β ∘ α` on arbitrary endomorphisms!).
 5. **Sesquicategory whiskering normal form (`dim ≥ 2`)**: Higher whiskering distributes over vertical spines, decomposes multi-atom 1-cell whiskers `(g₂ ∘ g₁) ▷ α ↦ g₂ ▷ (g₁ ▷ α)` and `α ◁ (f₂ ∘ f₁) ↦ (α ◁ f₂) ◁ f₁`, and commutes left/right whiskers to canonical outer-left order `(g ▷ α) ◁ f ↦ g ▷ (α ◁ f)`, making vertical composition of lax `k`-transfors strictly associative on cylinder fillers (`(θ₃ ∘ θ₂) ∘ θ₁ ≡ θ₃ ∘ (θ₂ ∘ θ₁)`).
 
-### 8.3 Terminating Conversion on Coinductive ω-Transfors & Glued NbE
+### 8.3 Conversion of transformations and glued definitions
 
-Although `Transf^k_lax(A, B; …)` is coinductive across `k`, conversion `θ₁ ≡ θ₂` at dimension `k ≥ 2` checks:
-1. `θ₁.atObj(x₀) ≡ θ₂.atObj(x₀)` at fresh `x₀ :^obj Obj(A)` inside `Hom^k_B`, and
-2. when `m ∈ {lax, oplax}` and `Hom_A(x₀, x₁) ≢ 𝟙_cat`, `θ₁.laxity(x₀, x₁).atObj(𝐩) ≡ θ₂.laxity(x₀, x₁).atObj(𝐩)` at a **single generic functorial variable** `𝐩 :^fun Hom_A(x₀, x₁)` inside `Hom^{k+1}_B` (recursing into `.laxity` only when `Hom_B` itself contains nested `Functor_lax` layers).
+The conversion procedure can close identical heads by congruence. For
+two transformations with a common source and target it can compare
+their components at a fresh object. In a non-Cartesian mode it also
+observes the comparison at a generic functorial arrow when the source
+Hom is nonterminal. In Cartesian mode it compares explicit naturality
+witnesses at a fresh arrow when present and the source Hom is
+nonterminal. Conversion of the resulting values depends on the type
+of the target. This test does not enumerate the arrows of WalkingEnd.
+Each additional Hom or cylinder requested by a term still needs its own
+action. These conversion checks alone establish no extensionality
+theorem for arbitrary infinite towers.
 
-Because every step strips one outer `Functor_lax` constructor from the codomain type `B`, conversion terminates in finitely many steps even when `A = WalkingEnd` has infinitely many 1-cells `loop^n`. Global transparent definitions additionally use **topological-height Glued NbE** (`h(d) = 1 + max_{c ∈ deps(d)} h(c)`), attempting `O(1)` same-head argument congruence before unfolding the taller definition on mismatch (100% complete relative to full δ-unfolding), while `theorem` declarations are sealed as opaque neutrals (`0` computational unfolding).
+For a transparent definition the evaluator stores its head, arguments
+and a delayed body. It can compare matching heads by checking the
+arguments before forcing the bodies. Argument conversion can be costly.
+A mismatch can require unfolding, ordered by definition height. Theorem
+bodies are opaque. These rules are separate from the mathematical
+question of termination for the full calculus.
 
 ### 8.4 Explicit Metatheoretic Status & Open Boundaries
 
 | Property | Status in `endash` |
 | --- | --- |
-| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `37,716 LOC` TCB) |
+| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `29,715 LOC` TCB) |
 | Concrete internal consistency witnesses (`WalkingEnd` modeled by `(ℕ, +, 0)` and `List(Unit)`; `¬IsSet(𝕊¹)`; `¬IsIso(WalkingEnd.loop)`; `¬IsIso(WalkingArrow.seg)`) | **Machine-checked** (`0` axioms) |
-| Permanent negative/non-collapse test suite (`NC-1` through `NC-52b`, `168` automated suites) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
+| Regression coverage (`NC-1` through `NC-52b`, 253 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
 | User-extensible general schema for arbitrary higher-dimensional directed HIT cell complexes | **Open research boundary** (each active directed/topos HIT is individually specified in the kernel) |
 | Global strong normalization, canonicity, & decidability of conversion across the full combined calculus | **Open metatheoretic research questions** |
 | Denotational soundness & completeness in a full weak `(∞, ω)`-category / `(∞, 2)`-sheaf model | **Open metatheoretic research question** |

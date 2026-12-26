@@ -1,0 +1,45 @@
+import HigherCategory.NormalSkew
+import HigherCategory.AdditiveClocks
+import HigherCategory.DirectedWitness
+open HigherCategory
+open LocalSkew
+open SkewMap
+open NormalSkew
+namespace Divider
+
+def C := Clocks.DiscreteNatAddCat
+def D := Clocks.OrderedNatAddCat
+def F : ObjOf C -> ObjOf D := fun _ => tt
+def R : LocalUnits C D F := setAt (LocalUnits C D F) (fun _ => clockDiv2HomFun)
+def action := points C D F R
+def compare : PairLaw C D action :=
+  fun _ _ _ m n => structHomMk NatLeStrictCat
+    (tt,Nat.add (nw4ClockDiv2 m.snd) (nw4ClockDiv2 n.snd))
+    (tt,nw4ClockDiv2 (Nat.add m.snd n.snd)) tt (nw4ClockDiv2_superadditive m.snd n.snd)
+
+def proof : SkewMap.Laws C D action (unitor C D F R) compare :=
+  ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+   ((fun _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+    ((fun _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+     fun _ _ _ => natLeStrictCat_hom_isProp _ _ _ _)))
+
+def normal : Normal C D := (F,(R,(compare,proof)))
+def lax := forget C D normal
+def tick : Obj NatEqStrictCat := (tt,1)
+def count := lax.fst.snd tt tt
+
+theorem whole : count = clockDiv2HomFun := rfl
+theorem units : lax.snd.fst tt = idCat NatLeStrictCat (tt,0) := rfl
+
+theorem atTwo :
+    Prod (pair D tt tt tt (count.map0 tick) (count.map0 tick) = (tt,0))
+      (count.map0 (pair C tt tt tt tick tick) = (tt,1)) := (rfl,rfl)
+
+def observed := lax.snd.snd.fst tt tt tt tick tick
+
+theorem noReturn
+    (e : DirectedWitness.Certificate (NatLeStrictCat,((tt,0),((tt,1),observed)))) : Empty :=
+  let g : DirectedWitness.Goal := (NatLeStrictCat,((tt,0),((tt,1),observed)))
+  structHomLaw NatLeStrictCat (tt,1) (tt,0) (DirectedWitness.inverse g e)
+
+end Divider

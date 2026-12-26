@@ -1,0 +1,158 @@
+/- A change of base point in an arbitrary type. Even with just
+   one source object the order of the squares is observable. -/
+import HigherCategory.SquareCoherence
+import HigherCategory.PathPresentation
+import HigherCategory.EquivalenceOperations
+import HigherCategory.CaTTSemanticModelsAndPiOmega
+open CellContext
+namespace HigherCategory
+
+def constTerminalToWeakPath (X : Type) (x : X) : Data (strict TerminalCat) (paths X) :=
+  (((fun _ => x),fun _ _ _ => rfl),
+    ((fun _ _ _ _ _ => rfl),((fun _ => rfl),fun _ _ _ _ _ => rfl)))
+
+def pointShiftWeakPseudoTransf
+    (X : Type) (x0 x1 : X) (p : x0 = x1) :
+    WeakPseudoTransf (strict TerminalCat) (paths X) (path X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x1) :=
+  Eq.rec
+    X
+    x0
+    (fun (xk : X) (_ : x0 = xk) =>
+      WeakPseudoTransf (strict TerminalCat) (paths X) (path X)
+        (constTerminalToWeakPath X x0)
+        (constTerminalToWeakPath X xk))
+    ((((fun (_ : Unit) => (rfl : x0 = x0)),
+       fun (_ _ : Unit) (_ : Unit) =>
+         (rfl :
+           OpenPath.paste X x0 x0 x0 rfl rfl =
+             OpenPath.paste X x0 x0 x0 rfl rfl)),
+      ((fun (_ _ : Unit) (_ _ : Unit) (_ : _) => rfl),
+       ((fun (_ : Unit) => rfl),
+        fun (_ _ _ : Unit) (_ _ : Unit) => rfl))),
+     fun (_ _ : Unit) (_ : Unit) =>
+       ImageModels.pathUnit (x0 = x0) rfl)
+    x1
+    p
+
+theorem pointShiftWeakPseudoTransf_at0
+    (X : Type) (x0 x1 : X) (p : x0 = x1) :
+    (pointShiftWeakPseudoTransf X x0 x1 p).fst.fst.fst tt = p :=
+  Eq.rec
+    X
+    x0
+    (fun (xk : X) (pk : x0 = xk) =>
+      (pointShiftWeakPseudoTransf X x0 xk pk).fst.fst.fst tt = pk)
+    rfl
+    x1
+    p
+
+def circleLoopWeakPseudoTransf :
+    WeakPseudoTransf (strict TerminalCat) (paths Circle) (path Circle)
+      (constTerminalToWeakPath Circle Circle.base)
+      (constTerminalToWeakPath Circle Circle.base) :=
+  pointShiftWeakPseudoTransf Circle Circle.base Circle.base Circle.loop
+
+theorem circleLoopWeakPseudoTransf_nonTrivial
+    (hTriv :
+      circleLoopWeakPseudoTransf.fst.fst.fst tt =
+        (rfl : Circle.base = Circle.base)) :
+    Empty :=
+  let hLoop : Circle.loop = (rfl : Circle.base = Circle.base) :=
+    Eq.trans
+      (Eq.symm (pointShiftWeakPseudoTransf_at0 Circle Circle.base Circle.base Circle.loop))
+      hTriv
+  Circle.loop_ne_refl hLoop
+
+def fig8LoopAWeakPseudoTransf :
+    WeakPseudoTransf (strict TerminalCat) (paths FigureEight) (path FigureEight)
+      (constTerminalToWeakPath FigureEight fig8Base)
+      (constTerminalToWeakPath FigureEight fig8Base) :=
+  pointShiftWeakPseudoTransf FigureEight fig8Base fig8Base fig8LoopA
+
+def fig8LoopBWeakPseudoTransf :
+    WeakPseudoTransf (strict TerminalCat) (paths FigureEight) (path FigureEight)
+      (constTerminalToWeakPath FigureEight fig8Base)
+      (constTerminalToWeakPath FigureEight fig8Base) :=
+  pointShiftWeakPseudoTransf FigureEight fig8Base fig8Base fig8LoopB
+
+theorem fig8WeakTransf_vcomp_noncomm
+    (hComm :
+      let cF := constTerminalToWeakPath FigureEight fig8Base
+      (vcompWeakLaxTransfData (strict TerminalCat) (paths FigureEight) (path FigureEight) cF cF cF
+        fig8LoopBWeakPseudoTransf.fst.fst
+        fig8LoopAWeakPseudoTransf.fst.fst).fst tt =
+      (vcompWeakLaxTransfData (strict TerminalCat) (paths FigureEight) (path FigureEight) cF cF cF
+        fig8LoopAWeakPseudoTransf.fst.fst
+        fig8LoopBWeakPseudoTransf.fst.fst).fst tt) :
+    Empty :=
+  let cF := constTerminalToWeakPath FigureEight fig8Base
+  let hA : fig8LoopAWeakPseudoTransf.fst.fst.fst tt = fig8LoopA :=
+    pointShiftWeakPseudoTransf_at0 FigureEight fig8Base fig8Base fig8LoopA
+  let hB : fig8LoopBWeakPseudoTransf.fst.fst.fst tt = fig8LoopB :=
+    pointShiftWeakPseudoTransf_at0 FigureEight fig8Base fig8Base fig8LoopB
+  let lhsEq :
+      (vcompWeakLaxTransfData (strict TerminalCat) (paths FigureEight) (path FigureEight) cF cF cF
+        fig8LoopBWeakPseudoTransf.fst.fst
+        fig8LoopAWeakPseudoTransf.fst.fst).fst tt =
+      OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopA fig8LoopB :=
+    congrArg
+      (fun (pair : Prod (fig8Base = fig8Base) (fig8Base = fig8Base)) =>
+        OpenPath.paste FigureEight fig8Base fig8Base fig8Base pair.snd pair.fst)
+      (PathPresentation.joinTwo hB hA)
+  let rhsEq :
+      (vcompWeakLaxTransfData (strict TerminalCat) (paths FigureEight) (path FigureEight) cF cF cF
+        fig8LoopAWeakPseudoTransf.fst.fst
+        fig8LoopBWeakPseudoTransf.fst.fst).fst tt =
+      OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopB fig8LoopA :=
+    congrArg
+      (fun (pair : Prod (fig8Base = fig8Base) (fig8Base = fig8Base)) =>
+        OpenPath.paste FigureEight fig8Base fig8Base fig8Base pair.snd pair.fst)
+      (PathPresentation.joinTwo hA hB)
+  let h := Eq.trans (Eq.symm lhsEq) (Eq.trans hComm rhsEq)
+  let f := PathPresentation.agreement FigureEight fig8Base fig8Base fig8Base
+  piOmegaFigureEight_loops_not_comm
+    (Eq.trans (Eq.symm (f fig8LoopA fig8LoopB)) (Eq.trans h (f fig8LoopB fig8LoopA)))
+
+def pointShift_vcomp_coherent
+    (X : Type) (x0 x1 x2 : X) (q : x1 = x2) (p : x0 = x1) :
+    WeakPseudoTransf (strict TerminalCat) (paths X) (path X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x2) :=
+  pointShiftWeakPseudoTransf X x0 x2 (OpenPath.paste X x0 x1 x2 p q)
+
+theorem pointShift_vcomp_coherent_data_eq
+    (X : Type) (x0 x1 x2 : X) (q : x1 = x2) (p : x0 = x1) :
+    (pointShift_vcomp_coherent X x0 x1 x2 q p).fst.fst =
+    vcompWeakLaxTransfData (strict TerminalCat) (paths X) (path X)
+      (constTerminalToWeakPath X x0)
+      (constTerminalToWeakPath X x1)
+      (constTerminalToWeakPath X x2)
+      (pointShiftWeakPseudoTransf X x1 x2 q).fst.fst
+      (pointShiftWeakPseudoTransf X x0 x1 p).fst.fst :=
+  Eq.rec X x0
+    (fun (y : X) (p0 : x0 = y) =>
+      forall (z : X) (q0 : y = z),
+        (pointShift_vcomp_coherent X x0 y z q0 p0).fst.fst =
+        vcompWeakLaxTransfData (strict TerminalCat) (paths X) (path X)
+          (constTerminalToWeakPath X x0)
+          (constTerminalToWeakPath X y)
+          (constTerminalToWeakPath X z)
+          (pointShiftWeakPseudoTransf X y z q0).fst.fst
+          (pointShiftWeakPseudoTransf X x0 y p0).fst.fst)
+    (fun (z : X) (q0 : x0 = z) =>
+      Eq.rec X x0
+        (fun (z1 : X) (q1 : x0 = z1) =>
+          (pointShift_vcomp_coherent X x0 x0 z1 q1 (rfl : x0 = x0)).fst.fst =
+          vcompWeakLaxTransfData (strict TerminalCat) (paths X) (path X)
+            (constTerminalToWeakPath X x0)
+            (constTerminalToWeakPath X x0)
+            (constTerminalToWeakPath X z1)
+            (pointShiftWeakPseudoTransf X x0 z1 q1).fst.fst
+            (pointShiftWeakPseudoTransf X x0 x0 (rfl : x0 = x0)).fst.fst)
+        rfl
+        z q0)
+    x1 p x2 q
+
+end HigherCategory

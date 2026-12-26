@@ -99,7 +99,7 @@ theorem freeLoop_prod_left_inv (X Y : Type) (gamma : Circle -> Prod X Y) :
   exact alg_prod_eq X Y ((gamma s).fst, (gamma s).snd) (gamma s) rfl rfl
 
 def freeLoop_prod_equiv (X Y : Type) :
-    FreeLoopSpace (Prod X Y) ≃ Prod (FreeLoopSpace X) (FreeLoopSpace Y) :=
+    FreeLoopSpace (Prod X Y) ≃ᵢ Prod (FreeLoopSpace X) (FreeLoopSpace Y) :=
   (fun (gamma : Circle -> Prod X Y) =>
     (fun (s : Circle) => (gamma s).fst, fun (s : Circle) => (gamma s).snd),
     (fun (pq : Prod (Circle -> X) (Circle -> Y)) (s : Circle) => (pq.fst s, pq.snd s),
@@ -117,14 +117,14 @@ def freeLoop_prod_equiv (X Y : Type) :
     `Σ (x : BG), (x = x)` is the univalent **inertia / adjoint conjugacy groupoid `G //_{conj} G`**! -/
 @[ha "5.5.3.8", symmetry "6.6", vol1 "chapter-17", tag "EN_HA_W2_02" "Universal Free Loop Inertia Equivalence (Circle -> X) ≃ Sigma (x : X), (x = x)"]
 def freeLoopSpace_equiv_sigma_loops (X : Type) :
-    FreeLoopSpace X ≃ Sigma (x : X), (x = x) :=
+    FreeLoopSpace X ≃ᵢ Sigma (x : X), (x = x) :=
   JoinSpectra.circle_free_map_equiv X
 
 /-- Constructive retract-of-set helper: any retract `r ∘ s = id_A` of an `hSet` is an `hSet`?
     Even sharper: on ANY `hSet` `X` (`IsSetGrpd X`), every self-loop `p : x = x` equals `rfl`,
     so `Σ (x : X), (x = x) ≃ X`, collapsing `FreeLoopSpace X ≃ X`! -/
 def sigmaSelfLoop_equiv_of_isSet (X : Type) (hSet : IsSetGrpd X) :
-    (Sigma (x : X), (x = x)) ≃ X :=
+    (Sigma (x : X), (x = x)) ≃ᵢ X :=
   (fun (xp : Sigma (x : X), (x = x)) => xp.fst,
     (fun (x : X) => (x, rfl),
       (fun (xp : Sigma (x : X), (x = x)) =>
@@ -137,7 +137,7 @@ def sigmaSelfLoop_equiv_of_isSet (X : Type) (hSet : IsSetGrpd X) :
        fun (_ : X) => rfl)))
 
 /-- Local constructive equivalence composition `A ≃ B -> B ≃ C -> A ≃ C` (`0` axioms). -/
-def w2TransEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+def w2TransEquiv (A B C : Type) (e1 : A ≃ᵢ B) (e2 : B ≃ᵢ C) : A ≃ᵢ C :=
   (fun (a : A) => e2.fst (e1.fst a),
     (fun (c : C) => e1.snd.fst (e2.snd.fst c),
       (fun (a : A) =>
@@ -157,7 +157,7 @@ def w2TransEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
     the circle loop space `FreeLoopSpace X = (Circle -> X)` collapses to `X` whenever `X` is a set! -/
 @[ha "5.5.3.8", vol1 "chapter-17", tag "EN_HA_W2_03" "Circle Loop Collapse on 0-Truncated Sets (LX ≃ X for hSets vs. Non-Trivial TX = X^D)"]
 def isSet_freeLoop_equiv_base (X : Type) (hSet : IsSetGrpd X) :
-    FreeLoopSpace X ≃ X :=
+    FreeLoopSpace X ≃ᵢ X :=
   w2TransEquiv
     (FreeLoopSpace X)
     (Sigma (x : X), (x = x))
@@ -175,7 +175,7 @@ def PointedFreeLoop (X : Type) (x0 : X) : Type :=
 
 /-- Universal pointed loop equivalence `Ω^{pt}(X, x_0) ≃ (x_0 = x_0)` (`0` axioms!). -/
 def pointedFreeLoop_equiv_omega (X : Type) (x0 : X) :
-    PointedFreeLoop X x0 ≃ (x0 = x0) :=
+    PointedFreeLoop X x0 ≃ᵢ (x0 = x0) :=
   JoinSpectra.pointed_circle_map_equiv_loop X x0
 
 /-- Canonical winding-number invariant `PointedFreeLoop Circle Circle.base -> Int`. -/
@@ -187,7 +187,7 @@ def pointedCircleWinding (pm : PointedFreeLoop Circle Circle.base) : Int :=
     with `rfl`, contradicting `Circle.loop_ne_refl`! -/
 @[ha "5.5.3.8", vol1 "chapter-17", tag "EN_NC20A_CIRCLE_LOOP_FIBER_NONUNIT" "NC-20a Circle Loop Fiber (base = base) Is Not Equivalent to Unit"]
 theorem circle_loop_fiber_not_unit
-    (hUnit : (Circle.base = Circle.base) ≃ Unit) :
+    (hUnit : (Circle.base = Circle.base) ≃ᵢ Unit) :
     Empty :=
   Circle.loop_ne_refl
     (calc
@@ -200,7 +200,7 @@ theorem circle_loop_fiber_not_unit
     Since `PointedFreeLoop Circle Circle.base ≃ (Circle.base = Circle.base)`, contractibility
     of pointed `S^1`-loops is refuted immediately by `circle_loop_fiber_not_unit`! -/
 theorem pointedFreeLoop_circle_not_unit
-    (hUnit : PointedFreeLoop Circle Circle.base ≃ Unit) :
+    (hUnit : PointedFreeLoop Circle Circle.base ≃ᵢ Unit) :
     Empty :=
   circle_loop_fiber_not_unit
     (w2TransEquiv

@@ -1,0 +1,80 @@
+/- Endomorphism multiplication with its directed higher action. -/
+import HigherCategory.InternalHomdAction
+namespace AlgebraAction
+
+def End (B : StrictCat 0) : StrictCat 0 := FunCatCart B B
+def unit (B : StrictCat 0) : Obj (End B) := idCat (CatCart 0) B
+
+def product (B : StrictCat 0) : Functor (End B) (FunCatCart (End B) (End B)) :=
+  fun^f (f : End B, g : End B) : End B => compCat (CatCart 0) B B B f g
+
+def translated (B : StrictCat 0) (h : Obj (End B)) :
+    Obj (Hom (FunCatLax (ArrowCtx (End B)) (End B))
+      (compCat (CatCart 0) (ArrowCtx (End B)) (End B) (End B) ((product B).map0 h) (srcCtx (End B)))
+      (compCat (CatCart 0) (ArrowCtx (End B)) (End B) (End B) ((product B).map0 h) (dstCtx (End B)))) :=
+  edgeAction ((product B).map0 h)
+
+def represented (B : StrictCat 0) (h f : Obj (End B)) :=
+  forgetStrictLax (homAction ((product B).map0 h) f)
+
+def compare (B : StrictCat 0) (h f : Obj (End B)) :=
+  edgeAction (represented B h f)
+
+def transform (B : StrictCat 0) (f g : Obj (End B)) (a : Hom (End B) f g) : Obj (Hom (End B) f g) :=
+  Coefficient.detect (End B) f g ((translated B (unit B)).atObj (f,(g,a)))
+
+theorem productUnit (B : StrictCat 0) (f : Obj (End B)) :
+  ((product B).map0 (unit B)).map0 f = f := rfl
+
+theorem productAssoc (B : StrictCat 0) (f g h : Obj (End B)) :
+  ((product B).map0 f).map0 (((product B).map0 g).map0 h) =
+    ((product B).map0 (((product B).map0 f).map0 g)).map0 h := rfl
+
+theorem cell (B : StrictCat 0) (h f g : Obj (End B)) (a : Hom (End B) f g) (x : Obj B) :
+    ((translated B h).atObj (f,(g,a))).atObj x =
+      h.map1 (f.map0 x) (g.map0 x) (a.atObj x) := rfl
+
+theorem modification (B : StrictCat 0) (h f g : Obj (End B))
+    (a b : Hom (End B) f g) (m : Hom (Hom (End B) f g) a b) (x : Obj B) :
+    let t := tlaxity (translated B h) (f,(g,a)) (f,(g,b))
+    (t.atObj (idCat (End B) f,(idCat (End B) g,m))).atObj x =
+      (homFun h (f.map0 x) (g.map0 x)).map1 (a.atObj x) (b.atObj x) (m.atObj x) := rfl
+
+theorem transformBeta (B : StrictCat 0) (f g : Obj (End B)) (a : Hom (End B) f g) :
+    transform B f g a = a := rfl
+
+def point (B : StrictCat 0) (x : Obj B) : Obj (End B) := fun^f (_ : B) : B => x
+
+def atPoint (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  (transform B (point B x) (point B y) (constTransfStrict B B x y a)).atObj x
+
+theorem atPointBeta (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  atPoint B x y a = a := rfl
+
+theorem directed (i : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+    (atPoint WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) :
+    Empty := WalkingArrow.seg_not_isIso i
+
+theorem loop (h : atPoint (Path Circle) Circle.base Circle.base Circle.loop =
+                 atPoint (Path Circle) Circle.base Circle.base rfl) : Empty :=
+    Circle.loop_ne_refl h
+
+def regular (B : StrictCat 0) (f : Obj (End B)) :=
+  fun^f (g : End B) : CatCart 0 => Hom (End B) f g
+
+def imageModule (B : StrictCat 0) (h f : Obj (End B)) :=
+  let L := (product B).map0 h
+  Directed.change (End B) (End B) L (regular B (L.map0 f))
+
+def tensorOver (B : StrictCat 0) (h f x y : Obj (End B)) (p : Hom (End B) x y)
+    (a : Hom (End B) f x) (b : Hom (End B) f y) (s : Hom (regular B f) p a b) :
+  let L := (product B).map0 h
+  Obj (Hom (imageModule B h f) p (L.map1 f x a) (L.map1 f y b)) :=
+  ((totalAction (represented B h f)).map1 (x,a) (y,b) (p,s)).snd
+
+theorem tensorOverBeta (B : StrictCat 0) (h f x y : Obj (End B)) (p : Hom (End B) x y)
+    (a : Hom (End B) f x) (b : Hom (End B) f y) (s : Hom (regular B f) p a b) :
+  tensorOver B h f x y p a b s =
+    (homFun ((product B).map0 h) f y).map1 (compCat (End B) p a) b s := rfl
+
+end AlgebraAction

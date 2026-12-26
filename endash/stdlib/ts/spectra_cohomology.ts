@@ -82,11 +82,11 @@ import { declareDef, declareTheorem } from '../../prebuilt/types/check';
 import { GlobalEnv } from '../../prebuilt/types/context';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import {
-  isSetFromEquiv,
+  isSetFromInverseData,
   isSetGrpdG,
-  mkTypeEquiv,
+  mkInverseData,
   pathRightInvCancel,
-  typeEquivG,
+  inverseDataG,
 } from './equiv';
 import { isGroupoidGrpdG } from './groupoidification';
 import { unitIsSetProof } from './univalent_sip_dagger';
@@ -116,7 +116,7 @@ const mkPt = (X: Term, x0: Term, level = 0): Term =>
   pairG('X', grpdU(level), (Xv) => Xv, X, x0);
 
 export const symTypeEquiv = (A: Term, B: Term, eqv: Term): Term =>
-  mkTypeEquiv(
+  mkInverseData(
     B,
     A,
     fstG(sndG(eqv)),
@@ -352,7 +352,7 @@ export const pushoutUniversalEquivTy: Term = piG('A', grpdU(0), (A) =>
       piG('Z', grpdU(0), (Z) =>
         piG('f', arrG(C, A), (f) =>
           piG('g', arrG(C, B), (g) =>
-            typeEquivG(arrG(pushoutG(A, B, C, f, g), Z), pushoutCoconeG(A, B, C, f, g, Z)),
+            inverseDataG(arrG(pushoutG(A, B, C, f, g), Z), pushoutCoconeG(A, B, C, f, g, Z)),
           ),
         ),
       ),
@@ -558,7 +558,7 @@ export const pushoutUniversalEquivProof: Term = lamG('A', grpdU(0), (A) =>
               return piFunext('u', P, () => Z, rFn, k, hom);
             });
 
-            return mkTypeEquiv(mapTy, coconeTy, toFn, fromFn, leftInv, rightInv);
+            return mkInverseData(mapTy, coconeTy, toFn, fromFn, leftInv, rightInv);
           }),
         ),
       ),
@@ -599,7 +599,7 @@ export function suspPointedG(Xpt: Term): Term {
  * **`Circle ≃ Susp(Bool)` (`circleEquivSuspBoolProof`, `0` axioms!)**:
  * `S^1` is equivalent to the suspension `Σ S^0 = Susp(Bool)`!
  */
-export const circleEquivSuspBoolTy: Term = typeEquivG(circleG, suspG(boolG));
+export const circleEquivSuspBoolTy: Term = inverseDataG(circleG, suspG(boolG));
 
 export const circleEquivSuspBoolProof: Term = (() => {
   const SB = suspG(boolG);
@@ -930,7 +930,7 @@ export const circleEquivSuspBoolProof: Term = (() => {
     ),
   );
 
-  return mkTypeEquiv(circleG, SB, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(circleG, SB, toFn, fromFn, leftInv, rightInv);
 })();
 
 /**
@@ -941,7 +941,7 @@ export const circleEquivSuspBoolProof: Term = (() => {
  */
 export const suspLoopAdjEquivTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
   piG('Ypt', pointedGrpdG(0), (Ypt) =>
-    typeEquivG(pointedMapG(suspPointedG(Xpt), Ypt), pointedMapG(Xpt, loopPointedG(Ypt, 0))),
+    inverseDataG(pointedMapG(suspPointedG(Xpt), Ypt), pointedMapG(Xpt, loopPointedG(Ypt, 0))),
   ),
 );
 
@@ -1121,7 +1121,7 @@ export const suspLoopAdjEquivProof: Term = lamG('Xpt', pointedGrpdG(0), (Xpt) =>
       );
     });
 
-    const eq1 = mkTypeEquiv(pSuspTy, spanTy, toSpan, fromSpan, leftSpan, rightSpan);
+    const eq1 = mkInverseData(pSuspTy, spanTy, toSpan, fromSpan, leftSpan, rightSpan);
 
     // Equivalence 2 & 3 via double based-singleton contraction (`spanTy ≃ midNTy ≃ pLoopTy`):
     const fiberF = (yS: Term, p0: Term): Term =>
@@ -1203,7 +1203,7 @@ export const suspLoopAdjEquivProof: Term = lamG('Xpt', pointedGrpdG(0), (Xpt) =>
         innerEq,
       );
     });
-    const eq2 = mkTypeEquiv(spanTy, midNTy, spanToMid, midToSpan, leftSpanMid, rightSpanMid);
+    const eq2 = mkInverseData(spanTy, midNTy, spanToMid, midToSpan, leftSpanMid, rightSpanMid);
 
     // Contract `(yS : Y, p0 : y0 =_Y yS)` onto `(y0, refl(Y, y0))`:
     // Note `fiberF(y0, refl(Y, y0)) ≡ pLoopTy` judgmentally!
@@ -1263,7 +1263,7 @@ export const suspLoopAdjEquivProof: Term = lamG('Xpt', pointedGrpdG(0), (Xpt) =>
         mq,
       );
     });
-    const eq3 = mkTypeEquiv(midNTy, pLoopTy, midToLoop, loopToMid, leftMidLoop, rightMidLoop);
+    const eq3 = mkInverseData(midNTy, pLoopTy, midToLoop, loopToMid, leftMidLoop, rightMidLoop);
 
     return compTypeEquiv(pSuspTy, midNTy, pLoopTy, compTypeEquiv(pSuspTy, spanTy, midNTy, eq1, eq2), eq3);
   }),
@@ -1328,7 +1328,7 @@ export const cofiberMapEquivTy: Term = piG('A', grpdU(0), (A) =>
   piG('B', grpdU(0), (B) =>
     piG('f', arrG(A, B), (f) =>
       piG('Zpt', pointedGrpdG(0), (Zpt) =>
-        typeEquivG(
+        inverseDataG(
           pointedMapG(cofiberPointedG(A, B, f), Zpt),
           sigmaG('hB', arrG(B, fstG(Zpt)), (hB) =>
             piG('a', A, (a) => eqG(fstG(Zpt), sndG(Zpt), appG(hB, appG(f, a)))),
@@ -1536,7 +1536,7 @@ export const cofiberMapEquivProof: Term = lamG('A', grpdU(0), (A) =>
           );
         });
 
-        return mkTypeEquiv(pMapTy, nullTy, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(pMapTy, nullTy, toFn, fromFn, leftInv, rightInv);
       }),
     ),
   ),
@@ -1551,7 +1551,7 @@ export function addDisjointBasepointG(T: Term): Term {
 
 export const disjointBasepointAdjEquivTy: Term = piG('T', grpdU(0), (T) =>
   piG('Ypt', pointedGrpdG(0), (Ypt) =>
-    typeEquivG(pointedMapG(addDisjointBasepointG(T), Ypt), arrG(T, fstG(Ypt))),
+    inverseDataG(pointedMapG(addDisjointBasepointG(T), Ypt), arrG(T, fstG(Ypt))),
   ),
 );
 
@@ -1616,7 +1616,7 @@ export const disjointBasepointAdjEquivProof: Term = lamG('T', grpdU(0), (T) =>
       );
     });
 
-    return mkTypeEquiv(pMapTy, unptTy, toFn, fromFn, leftInv, rightInv);
+    return mkInverseData(pMapTy, unptTy, toFn, fromFn, leftInv, rightInv);
   }),
 );
 
@@ -1625,7 +1625,7 @@ export const disjointBasepointAdjEquivProof: Term = lamG('T', grpdU(0), (T) =>
 // ============================================================================
 
 export const trunc0UniversalEquivTy: Term = piG('X', grpdU(0), (X) =>
-  piG('S', grpdU(0), (S) => arrG(isSetGrpdG(S), typeEquivG(arrG(trunc0G(X), S), arrG(X, S)))),
+  piG('S', grpdU(0), (S) => arrG(isSetGrpdG(S), inverseDataG(arrG(trunc0G(X), S), arrG(X, S)))),
 );
 
 export const trunc0UniversalEquivProof: Term = lamG('X', grpdU(0), (X) =>
@@ -1657,7 +1657,7 @@ export const trunc0UniversalEquivProof: Term = lamG('X', grpdU(0), (X) =>
         return piFunext('u', TX, () => S, rFn, g, hom);
       });
 
-      return mkTypeEquiv(mapTX, mapX, toFn, fromFn, leftInv, rightInv);
+      return mkInverseData(mapTX, mapX, toFn, fromFn, leftInv, rightInv);
     }),
   ),
 );
@@ -1683,12 +1683,12 @@ export const trunc0MapFn: Term = lamG('A', grpdU(0), (A) =>
 );
 
 export const trunc0EquivCongTy: Term = piG('A', grpdU(0), (A) =>
-  piG('B', grpdU(0), (B) => arrG(typeEquivG(A, B), typeEquivG(trunc0G(A), trunc0G(B)))),
+  piG('B', grpdU(0), (B) => arrG(inverseDataG(A, B), inverseDataG(trunc0G(A), trunc0G(B)))),
 );
 
 export const trunc0EquivCongProof: Term = lamG('A', grpdU(0), (A) =>
   lamG('B', grpdU(0), (B) =>
-    lamG('eqv', typeEquivG(A, B), (eqv) => {
+    lamG('eqv', inverseDataG(A, B), (eqv) => {
       const TA = trunc0G(A);
       const TB = trunc0G(B);
       const toAB = fstG(eqv);
@@ -1740,14 +1740,14 @@ export const trunc0EquivCongProof: Term = lamG('A', grpdU(0), (A) =>
         );
       });
 
-      return mkTypeEquiv(TA, TB, toT, fromT, leftT, rightT);
+      return mkInverseData(TA, TB, toT, fromT, leftT, rightT);
     }),
   ),
 );
 
 /** Every `hSet` `S` satisfies `Trunc0(S) ≃ S` (`0` axioms). */
 export const setEquivTrunc0Ty: Term = piG('S', grpdU(0), (S) =>
-  arrG(isSetGrpdG(S), typeEquivG(trunc0G(S), S)),
+  arrG(isSetGrpdG(S), inverseDataG(trunc0G(S), S)),
 );
 
 export const setEquivTrunc0Proof: Term = lamG('S', grpdU(0), (S) =>
@@ -1769,12 +1769,12 @@ export const setEquivTrunc0Proof: Term = lamG('S', grpdU(0), (S) =>
       );
       return trunc0Ind(0, S, 'w', M, isSetM, 'x', (x) => refl(TS, trunc0In(S, x)), u);
     });
-    return mkTypeEquiv(TS, S, toS, fromS, leftInv, rightInv);
+    return mkInverseData(TS, S, toS, fromS, leftInv, rightInv);
   }),
 );
 
 /** `Trunc0(Circle) ≃ Unit` (`π_0(S^1) ≃ 1`, `0` axioms). */
-export const trunc0CircleEquivUnitTy: Term = typeEquivG(trunc0G(circleG), unitG);
+export const trunc0CircleEquivUnitTy: Term = inverseDataG(trunc0G(circleG), unitG);
 
 export const trunc0CircleEquivUnitProof: Term = (() => {
   const TC = trunc0G(circleG);
@@ -1810,11 +1810,11 @@ export const trunc0CircleEquivUnitProof: Term = (() => {
       u,
     );
   });
-  return mkTypeEquiv(TC, unitG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(TC, unitG, toFn, fromFn, leftInv, rightInv);
 })();
 
 /** `π_1(S^1, base) := Trunc0(base = base) ≃ Int` (`0` axioms). */
-export const pi1CircleEquivIntTy: Term = typeEquivG(trunc0G(circleLoopSpaceG), intCarrierG);
+export const pi1CircleEquivIntTy: Term = inverseDataG(trunc0G(circleLoopSpaceG), intCarrierG);
 
 export const pi1CircleEquivIntProof: Term = compTypeEquiv(
   trunc0G(circleLoopSpaceG),
@@ -1941,7 +1941,7 @@ export function spectrumMapFromSuspInftyG(Xpt: Term, F: Term): Term {
  */
 export const spectrumMapSuspInftyEquivZerothTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
   piG('F', omegaSpectrumG, (F) =>
-    typeEquivG(spectrumMapFromSuspInftyG(Xpt, F), pointedMapG(Xpt, appG(fstG(F), zero))),
+    inverseDataG(spectrumMapFromSuspInftyG(Xpt, F), pointedMapG(Xpt, appG(fstG(F), zero))),
   ),
 );
 
@@ -2006,7 +2006,7 @@ export const spectrumMapSuspInftyEquivZerothProof: Term = lamG('Xpt', pointedGrp
       );
     });
 
-    return mkTypeEquiv(spMapTy, baseTy, toFn, fromFn, leftInv, rightInv);
+    return mkInverseData(spMapTy, baseTy, toFn, fromFn, leftInv, rightInv);
   }),
 );
 
@@ -2041,7 +2041,7 @@ export const funextEquivProof: Term = lamG('T', grpdU(0), (T) =>
             p,
           ),
         );
-        return mkTypeEquiv(eqFnTy, homTy, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(eqFnTy, homTy, toFn, fromFn, leftInv, rightInv);
       }),
     ),
   ),
@@ -2050,7 +2050,7 @@ export const funextEquivProof: Term = lamG('T', grpdU(0), (T) =>
 export const postcompUnpointedEquivProof: Term = lamG('T', grpdU(0), (T) =>
   lamG('A', grpdU(0), (A) =>
     lamG('B', grpdU(0), (B) =>
-      lamG('eqv', typeEquivG(A, B), (eqv) => {
+      lamG('eqv', inverseDataG(A, B), (eqv) => {
         const toAB = fstG(eqv);
         const fromAB = fstG(sndG(eqv));
         const leftAB = fstG(sndG(sndG(eqv)));
@@ -2065,7 +2065,7 @@ export const postcompUnpointedEquivProof: Term = lamG('T', grpdU(0), (T) =>
         const rightInv = lamG('k', mapB, (k) =>
           piFunext('t', T, () => B, appG(toFn, appG(fromFn, k)), k, lamG('t', T, (t) => appG(rightAB, appG(k, t)))),
         );
-        return mkTypeEquiv(mapA, mapB, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(mapA, mapB, toFn, fromFn, leftInv, rightInv);
       }),
     ),
   ),
@@ -2125,7 +2125,7 @@ export const mapSpectrumPlusFn: Term = lamG('T', grpdU(0), (T) =>
       );
       return pairG(
         'eqv',
-        typeEquivG(arrG(T, fstG(En)), eqG(arrG(T, Y), constY0, constY0)),
+        inverseDataG(arrG(T, fstG(En)), eqG(arrG(T, Y), constY0, constY0)),
         (eqv) =>
           eqG(
             eqG(arrG(T, Y), constY0, constY0),
@@ -2270,7 +2270,7 @@ export const shiftSpectrumZeroStageEqProof: Term = lamG('n', natG, (n) =>
 export const cohomologyEquivPiNegMapSpectrumTy: Term = piG('E', omegaSpectrumG, (E) =>
   piG('n', natG, (n) =>
     piG('T', grpdU(0), (T) =>
-      typeEquivG(
+      inverseDataG(
         spectrumCohomologyG(E, n, T),
         spectrumPiNegG(n, appG(globalRef('Spectra.mapSpectrumPlus'), T, E)),
       ),
@@ -2296,8 +2296,8 @@ export const cohomologyEquivPiNegMapSpectrumProof: Term = lamG('E', omegaSpectru
         pointedGrpdG(0),
         shE0,
         ['Ppt', '_p'],
-        (Ppt) => typeEquivG(arrG(T, fstG(shE0)), arrG(T, fstG(Ppt))),
-        mkTypeEquiv(
+        (Ppt) => inverseDataG(arrG(T, fstG(shE0)), arrG(T, fstG(Ppt))),
+        mkInverseData(
           arrG(T, fstG(shE0)),
           arrG(T, fstG(shE0)),
           lamG('h', arrG(T, fstG(shE0)), (h) => h),
@@ -2408,9 +2408,9 @@ export const hzPrespectrumDef: Term = (() => {
   );
 })();
 
-export const h0UnitEquivIntTy: Term = typeEquivG(trunc0G(arrG(unitG, intCarrierG)), intCarrierG);
+export const h0UnitEquivIntTy: Term = inverseDataG(trunc0G(arrG(unitG, intCarrierG)), intCarrierG);
 export const h0UnitEquivIntProof: Term = (() => {
-  const unitMapEqv = mkTypeEquiv(
+  const unitMapEqv = mkInverseData(
     arrG(unitG, intCarrierG),
     intCarrierG,
     lamG('f', arrG(unitG, intCarrierG), (f) => appG(f, tt)),
@@ -2427,14 +2427,14 @@ export const h0UnitEquivIntProof: Term = (() => {
   );
 })();
 
-export const h0S0EquivIntProdTy: Term = typeEquivG(
+export const h0S0EquivIntProdTy: Term = inverseDataG(
   trunc0G(arrG(boolG, intCarrierG)),
   prodG(intCarrierG, intCarrierG),
 );
 export const h0S0EquivIntProdProof: Term = (() => {
   const mapBool = arrG(boolG, intCarrierG);
   const pairInt = prodG(intCarrierG, intCarrierG);
-  const boolEqv = mkTypeEquiv(
+  const boolEqv = mkInverseData(
     mapBool,
     pairInt,
     lamG('f', mapBool, (f) => pairNonDepG(intCarrierG, intCarrierG, appG(f, boolFalse), appG(f, boolTrue))),
@@ -2548,12 +2548,12 @@ export const h0S0EquivIntProdProof: Term = (() => {
  * Because `Int` is a set, `(Circle -> Int)` already factors uniquely through `Trunc0(Circle) ≃ Unit`,
  * so `Circle -> Int` IS a set equivalent to `Int`, hence `Trunc0(Circle -> Int) ≃ Int`!
  */
-export const h0CircleEquivIntTy: Term = typeEquivG(trunc0G(arrG(circleG, intCarrierG)), intCarrierG);
+export const h0CircleEquivIntTy: Term = inverseDataG(trunc0G(arrG(circleG, intCarrierG)), intCarrierG);
 
 export const h0CircleEquivIntProof: Term = (() => {
   const mapC = arrG(circleG, intCarrierG);
   // Every `f : Circle -> Int` equals `_ => f(circleBase)` because `f(base) =_Int f(x)` is a proposition (`Int.isSet`)!
-  const cEqvInt = mkTypeEquiv(
+  const cEqvInt = mkInverseData(
     mapC,
     intCarrierG,
     lamG('f', mapC, (f) => appG(f, circleBase)),
@@ -2589,9 +2589,9 @@ export const h0CircleEquivIntProof: Term = (() => {
 })();
 
 /** `H^1(1; Z) := Trunc0(Unit -> Circle) ≃ Unit` (`0` axioms). */
-export const h1UnitEquivUnitTy: Term = typeEquivG(trunc0G(arrG(unitG, circleG)), unitG);
+export const h1UnitEquivUnitTy: Term = inverseDataG(trunc0G(arrG(unitG, circleG)), unitG);
 export const h1UnitEquivUnitProof: Term = (() => {
-  const unitC = mkTypeEquiv(
+  const unitC = mkInverseData(
     arrG(unitG, circleG),
     circleG,
     lamG('f', arrG(unitG, circleG), (f) => appG(f, tt)),
@@ -2781,7 +2781,7 @@ export const circleLoopConjIdProof: Term = (() => {
   });
 })();
 
-export const h1CircleEquivIntTy: Term = typeEquivG(trunc0G(arrG(circleG, circleG)), intCarrierG);
+export const h1CircleEquivIntTy: Term = inverseDataG(trunc0G(arrG(circleG, circleG)), intCarrierG);
 
 export const h1CircleEquivIntProof: Term = (() => {
   const freeLoopC = sigmaG('y', circleG, (y) => eqG(circleG, y, y));
@@ -2973,7 +2973,7 @@ export const h1CircleEquivIntProof: Term = (() => {
     );
   });
 
-  const tflEqvInt = mkTypeEquiv(TFL, intCarrierG, toInt, fromInt, leftInv, rightInv);
+  const tflEqvInt = mkInverseData(TFL, intCarrierG, toInt, fromInt, leftInv, rightInv);
   return compTypeEquiv(
     trunc0G(arrG(circleG, circleG)),
     TFL,
@@ -3003,7 +3003,7 @@ export const h2CircleK2VanishesTy: Term = piG('E2', grpdU(0), (E2) =>
   piG('e2', E2, (e2) =>
     arrG(
       is0ConnectedPointedG(E2, e2),
-      arrG(typeEquivG(eqG(E2, e2, e2), circleG), typeEquivG(trunc0G(arrG(circleG, E2)), unitG)),
+      arrG(inverseDataG(eqG(E2, e2, e2), circleG), inverseDataG(trunc0G(arrG(circleG, E2)), unitG)),
     ),
   ),
 );
@@ -3011,7 +3011,7 @@ export const h2CircleK2VanishesTy: Term = piG('E2', grpdU(0), (E2) =>
 export const h2CircleK2VanishesProof: Term = lamG('E2', grpdU(0), (E2) =>
   lamG('e2', E2, (e2) =>
     lamG('connE2', is0ConnectedPointedG(E2, e2), (connE2) =>
-      lamG('loopEqvS1', typeEquivG(eqG(E2, e2, e2), circleG), (loopEqvS1) => {
+      lamG('loopEqvS1', inverseDataG(eqG(E2, e2, e2), circleG), (loopEqvS1) => {
         const freeE2 = sigmaG('y', E2, (y) => eqG(E2, y, y));
         const TF = trunc0G(freeE2);
         const basePt = trunc0In(freeE2, pairG('y', E2, (y) => eqG(E2, y, y), e2, refl(E2, e2)));
@@ -3111,7 +3111,7 @@ export const h2CircleK2VanishesProof: Term = lamG('E2', grpdU(0), (E2) =>
           return trunc0Ind(0, freeE2, 'w', M, isSetM, 'yl', (yl) => appG(allY, fstG(yl), sndG(yl)), u);
         });
 
-        const tfEqvUnit = mkTypeEquiv(TF, unitG, toFn, fromFn, leftInv, rightInv);
+        const tfEqvUnit = mkInverseData(TF, unitG, toFn, fromFn, leftInv, rightInv);
         return compTypeEquiv(
           trunc0G(arrG(circleG, E2)),
           TF,
@@ -3211,7 +3211,7 @@ export const suspBoolNotIsSetTy: Term = arrG(isSetGrpdG(suspG(boolG)), emptyG);
 export const suspBoolNotIsSetProof: Term = lamG('hSetSB', isSetGrpdG(suspG(boolG)), (hSetSB) =>
   appG(
     globalRef('Circle.not_isSet'),
-    isSetFromEquiv(circleG, suspG(boolG), globalRef('Spectra.circle_equiv_susp_bool'), hSetSB),
+    isSetFromInverseData(circleG, suspG(boolG), globalRef('Spectra.circle_equiv_susp_bool'), hSetSB),
   ),
 );
 
@@ -3503,12 +3503,12 @@ export const suspCircleNotIsSetProof: Term = lamG('hSetS2', isSetGrpdG(suspG(cir
  *   - `H^0(∅; Z) = Trunc0(Empty -> Int) ≃ Unit`
  *   - `TypeEquiv(Trunc0((Empty + Unit) -> Int), Trunc0(Empty -> Int)) -> Empty`!
  */
-export const h0EmptyEquivUnitTy: Term = typeEquivG(trunc0G(arrG(emptyG, intCarrierG)), unitG);
+export const h0EmptyEquivUnitTy: Term = inverseDataG(trunc0G(arrG(emptyG, intCarrierG)), unitG);
 
 export const h0EmptyEquivUnitProof: Term = (() => {
   const mapE = arrG(emptyG, intCarrierG);
   const vacFn = lamG('e', emptyG, (e) => emptyElim('_e', () => intCarrierG, e));
-  const emptyMapEqvUnit = mkTypeEquiv(
+  const emptyMapEqvUnit = mkInverseData(
     mapE,
     unitG,
     lamG('_f', mapE, () => tt),
@@ -3534,7 +3534,7 @@ export const h0EmptyEquivUnitProof: Term = (() => {
   );
 })();
 
-export const h0EmptyPlusEquivIntTy: Term = typeEquivG(
+export const h0EmptyPlusEquivIntTy: Term = inverseDataG(
   trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)),
   intCarrierG,
 );
@@ -3542,7 +3542,7 @@ export const h0EmptyPlusEquivIntTy: Term = typeEquivG(
 export const h0EmptyPlusEquivIntProof: Term = (() => {
   const EP = sumG(emptyG, unitG);
   const mapEP = arrG(EP, intCarrierG);
-  const epEqvInt = mkTypeEquiv(
+  const epEqvInt = mkInverseData(
     mapEP,
     intCarrierG,
     lamG('f', mapEP, (f) => appG(f, inr(emptyG, unitG, tt))),
@@ -3586,9 +3586,9 @@ export const h0EmptyPlusEquivIntProof: Term = (() => {
   );
 })();
 
-export const intNotEquivUnitTy: Term = arrG(typeEquivG(intCarrierG, unitG), emptyG);
+export const intNotEquivUnitTy: Term = arrG(inverseDataG(intCarrierG, unitG), emptyG);
 
-export const intNotEquivUnitProof: Term = lamG('eqv', typeEquivG(intCarrierG, unitG), (eqv) => {
+export const intNotEquivUnitProof: Term = lamG('eqv', inverseDataG(intCarrierG, unitG), (eqv) => {
   const fromU = fstG(sndG(eqv));
   const leftInv = fstG(sndG(sndG(eqv)));
   const z0 = intZeroTerm;
@@ -3615,13 +3615,13 @@ export const intNotEquivUnitProof: Term = lamG('eqv', typeEquivG(intCarrierG, un
 });
 
 export const h0EmptyPlusNotEquivEmptyTy: Term = arrG(
-  typeEquivG(trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)), trunc0G(arrG(emptyG, intCarrierG))),
+  inverseDataG(trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)), trunc0G(arrG(emptyG, intCarrierG))),
   emptyG,
 );
 
 export const h0EmptyPlusNotEquivEmptyProof: Term = lamG(
   'badEqv',
-  typeEquivG(trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)), trunc0G(arrG(emptyG, intCarrierG))),
+  inverseDataG(trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)), trunc0G(arrG(emptyG, intCarrierG))),
   (badEqv) => {
     const intToEP = symTypeEquiv(
       trunc0G(arrG(sumG(emptyG, unitG), intCarrierG)),
@@ -3750,7 +3750,7 @@ export function installSpectraAndCohomology(env: ElabEnv): ElabEnv {
         piG('Y', grpdU(0), (Y) =>
           piG('f', arrG(T, Y), (f) =>
             piG('g', arrG(T, Y), (g) =>
-              typeEquivG(eqG(arrG(T, Y), f, g), piG('t', T, (t) => eqG(Y, appG(f, t), appG(g, t)))),
+              inverseDataG(eqG(arrG(T, Y), f, g), piG('t', T, (t) => eqG(Y, appG(f, t), appG(g, t)))),
             ),
           ),
         ),
@@ -3762,7 +3762,7 @@ export function installSpectraAndCohomology(env: ElabEnv): ElabEnv {
       piG('T', grpdU(0), (T) =>
         piG('A', grpdU(0), (A) =>
           piG('B', grpdU(0), (B) =>
-            arrG(typeEquivG(A, B), typeEquivG(arrG(T, A), arrG(T, B))),
+            arrG(inverseDataG(A, B), inverseDataG(arrG(T, A), arrG(T, B))),
           ),
         ),
       ),

@@ -192,7 +192,7 @@ every witness:
 
 ```en
 theorem ch1NoProdSmashCollapse
-    (h : Smash.TypeEquiv (Prod Bool Bool) (Smash.Smash Smash.S0Pointed Smash.S0Pointed)) : Empty :=
+    (h : Smash.InverseData (Prod Bool Bool) (Smash.Smash Smash.S0Pointed Smash.S0Pointed)) : Empty :=
   HigherAlgebra.s0_prod_not_equiv_s0_smash h
 
 #print axioms ch1S0UnitOnCircle

@@ -58,7 +58,7 @@ def live_f2_point_kernel_prime
 def live_loc_collapse_iff_nilpotent
     (R : SetCommRing1)
     (f : scrCar R) :
-    LocFracEqZero (scrRing R) f (crOne (scrRing R)) ≃
+    LocFracEqZero (scrRing R) f (crOne (scrRing R)) ≃ᵢ
       Sigma (n : Nat), crPow (scrRing R) f n = crZero (scrRing R) :=
   loc_one_eq_zero_iff_nilpotent R f
 ```

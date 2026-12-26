@@ -586,7 +586,7 @@ theorem factorMid_subtype_round_right
 def factorMidEquivSurvivingSubtype
     {m n : Nat} {f : FinStarHom m n}
     (F : FinStarFactorization m n f) :
-    FinSum (@FinStarFactorization.midArity m n f F) ≃
+    FinSum (@FinStarFactorization.midArity m n f F) ≃ᵢ
       Subtype (fun (i : FinSum m) => survivesPred m n f i = true) :=
   (factorMidToSurvivingSubtype F,
     (survivingSubtypeToFactorMid F,
@@ -597,7 +597,7 @@ def factorMidEquivSurvivingSubtype
 def finStarFactorization_midEquiv
     {m n : Nat} {f : FinStarHom m n}
     (F1 F2 : FinStarFactorization m n f) :
-    FinSum (@FinStarFactorization.midArity m n f F1) ≃
+    FinSum (@FinStarFactorization.midArity m n f F1) ≃ᵢ
       FinSum (@FinStarFactorization.midArity m n f F2) :=
   transEquiv
     (FinSum (@FinStarFactorization.midArity m n f F1))
@@ -617,7 +617,7 @@ theorem finStarFactorization_arity_eq
     @FinStarFactorization.midArity m n f F1 = @FinStarFactorization.midArity m n f F2 :=
   let k1 := @FinStarFactorization.midArity m n f F1
   let k2 := @FinStarFactorization.midArity m n f F2
-  let finEqv : Fin k1 ≃ Fin k2 :=
+  let finEqv : Fin k1 ≃ᵢ Fin k2 :=
     transEquiv
       (Fin k1)
       (FinSum k1)
@@ -873,7 +873,7 @@ def IsFinStarSegalFamily (X : FinStarIndexedFamily) : Type :=
 
 /-- Canonical product Segal decomposition `(FinSum n -> Y) ≃ (FinSum n -> (FinSum 1 -> Y))` (`∀ n : Nat`)! -/
 def finStarProductSegalEquiv (Y : Type) (n : Nat) :
-    (FinSum n -> Y) ≃ (FinSum n -> (FinSum 1 -> Y)) :=
+    (FinSum n -> Y) ≃ᵢ (FinSum n -> (FinSum 1 -> Y)) :=
   (fun (tup : FinSum n -> Y) (k : FinSum n) (_ : FinSum 1) => tup k,
     (fun (fam : FinSum n -> (FinSum 1 -> Y)) (k : FinSum n) => fam k (inl tt),
       (fun (_ : FinSum n -> Y) => rfl,

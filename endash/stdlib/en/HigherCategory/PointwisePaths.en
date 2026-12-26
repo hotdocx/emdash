@@ -1,0 +1,33 @@
+/- Pointwise equality and closure of propositions used by both
+   concrete category constructions and the ordered examples. -/
+import Init.Prelude
+namespace HigherCategory
+
+theorem cc3Funext
+    {A : Type} {B : A -> Type}
+    {f g : forall (a : A), B a}
+    (h : forall (a : A), f a = g a) :
+    f = g := by
+  ext a
+  exact h a
+
+theorem cc3_pi_isProp {A : Type} {B : A -> Type} (hB : forall (a : A), IsProp (B a)) :
+    IsProp (forall (a : A), B a) :=
+  fun (f g : forall (a : A), B a) => cc3Funext (fun (a : A) => hB a (f a) (g a))
+
+theorem nw2_eq_symm_trans_self {A : Type} {x y : A} (p : x = y) :
+    Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec A x (fun (z : A) (pz : x = z) => Eq.trans (Eq.symm pz) pz = rfl) rfl y p
+
+theorem nw2_isProp_isSet {A : Type} (hProp : IsProp A) : IsSetGrpd A :=
+  fun (x y : A) (p q : x = y) =>
+    let c : forall (z : A), x = z := fun (z : A) => hProp x z
+    let normEq : forall (z : A) (r : x = z), Eq.trans (Eq.symm (c x)) (c z) = r :=
+      fun (z : A) (r : x = z) =>
+        Eq.rec A x
+          (fun (z' : A) (r' : x = z') => Eq.trans (Eq.symm (c x)) (c z') = r')
+          (nw2_eq_symm_trans_self (c x))
+          z r
+    Eq.trans (Eq.symm (normEq y p)) (normEq y q)
+
+end HigherCategory

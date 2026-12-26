@@ -424,7 +424,7 @@ def sqZeroToFormalDisk
 def formalDisk_pts_equiv_sqZero_elems
     (A R : SetCommRing1)
     (strR : CommRingHom1 (scrRing A) (scrRing R)) :
-    FormalDiskPts A R strR ≃ SqZeroElem1 R :=
+    FormalDiskPts A R strR ≃ᵢ SqZeroElem1 R :=
   (formalDiskToSqZero A R strR,
     (sqZeroToFormalDisk A R strR,
       (fun (p : FormalDiskPts A R strR) =>
@@ -797,7 +797,7 @@ def affine_tangent_equiv_derivations
     (strB : CommRingHom1 (scrRing A) (scrRing B))
     (R : SetCommRing1)
     (strR : CommRingHom1 (scrRing A) (scrRing R)) :
-    RelSpecTangentPts A B strB R strR ≃ PointedDerBundle A B strB R strR :=
+    RelSpecTangentPts A B strB R strR ≃ᵢ PointedDerBundle A B strB R strR :=
   (affineTangentToDer A B strB R strR,
     (derToAffineTangent A B strB R strR,
       (fun (Phi : RelSpecTangentPts A B strB R strR) =>
@@ -838,7 +838,7 @@ def pointedKaehlerHomEquivDerBundle
     (K : KaehlerDiffUniversal1 (scrRing A) (scrRing B) strB)
     (R : SetCommRing1)
     (strR : CommRingHom1 (scrRing A) (scrRing R)) :
-    PointedKaehlerHomBundle A B strB K R strR ≃ PointedDerBundle A B strB R strR :=
+    PointedKaehlerHomBundle A B strB K R strR ≃ᵢ PointedDerBundle A B strB R strR :=
   (fun xh =>
      (xh.fst,
       ((@KaehlerDiffUniversal1.homEquivDer (scrRing A) (scrRing B) strB K)
@@ -869,9 +869,9 @@ def pointedKaehlerHomEquivDerBundle
 
 def composeEquivOpaque
     (A B C : Type)
-    (e1 : A ≃ B)
-    (e2 : B ≃ C) :
-    A ≃ C :=
+    (e1 : A ≃ᵢ B)
+    (e2 : B ≃ᵢ C) :
+    A ≃ᵢ C :=
   (fun (a : A) => e2.fst (e1.fst a),
     (fun (c : C) => e1.snd.fst (e2.snd.fst c),
       (fun (a : A) =>
@@ -894,7 +894,7 @@ def affine_tangent_equiv_kaehler_hom
     (K : KaehlerDiffUniversal1 (scrRing A) (scrRing B) strB)
     (R : SetCommRing1)
     (strR : CommRingHom1 (scrRing A) (scrRing R)) :
-    RelSpecTangentPts A B strB R strR ≃ PointedKaehlerHomBundle A B strB K R strR :=
+    RelSpecTangentPts A B strB R strR ≃ᵢ PointedKaehlerHomBundle A B strB K R strR :=
   composeEquivOpaque
     (RelSpecTangentPts A B strB R strR)
     (PointedDerBundle A B strB R strR)
@@ -1579,7 +1579,7 @@ def IsFormallyEtaleAt
     (p : CommRingHom1 (scrRing Rtilde) (scrRing R)) :
     Type :=
   forall (prob : LiftingProblem X Y Ymap f Rtilde R p),
-    DiagonalFiller X Y Xmap Ymap f Rtilde R p prob ≃ Unit
+    DiagonalFiller X Y Xmap Ymap f Rtilde R p prob ≃ᵢ Unit
 
 /-- Global synthetic `D`-unramified / `D`-smooth / `D`-étale morphisms across all `DualNumbersSet1 R -> R`! -/
 def IsFormallyUnramifiedMor
@@ -2284,7 +2284,7 @@ def o2ToTangentP1 (R : SetCommRing1) (s : TwistingP1Sections R (Int.ofNat 2)) :
 /-- **Section Equivalence `Γ(P^1_R, T_{P^1/R}) ≃ Γ(P^1_R, O(2))` (`tangentP1_equiv_o2`, `0` axioms!)**! -/
 @[sga "1.I.4", ega "IV.16.5", stacks "01V4", vol2 "chapter-6"]
 def tangentP1_equiv_o2 (R : SetCommRing1) :
-    TangentP1Sections R ≃ TwistingP1Sections R (Int.ofNat 2) :=
+    TangentP1Sections R ≃ᵢ TwistingP1Sections R (Int.ofNat 2) :=
   (tangentP1ToO2 R,
     (o2ToTangentP1 R,
       (fun v =>
@@ -2300,18 +2300,18 @@ def tangentP1_equiv_o2 (R : SetCommRing1) :
     Spanned by `{∂_t, t ∂_t, t^2 ∂_t}` (the `sl_2(R)` automorphism Lie algebra of `P^1_R`)! -/
 @[sga "1.I.4", ega "IV.16.5", stacks "01X0", vol2 "chapter-6"]
 def tangentP1_global_sections_equiv_r3 (R : SetCommRing1) :
-    TangentP1Sections R ≃ FreePowCar (scrRing R) 3 :=
+    TangentP1Sections R ≃ᵢ FreePowCar (scrRing R) 3 :=
   calc
     TangentP1Sections R
-      ≃ TwistingP1Sections R (Int.ofNat 2) := tangentP1_equiv_o2 R
-    _ ≃ FreePowCar (scrRing R) 3 := h0_nonneg_equiv_freePow R 2
+      ≃ᵢ TwistingP1Sections R (Int.ofNat 2) := tangentP1_equiv_o2 R
+    _ ≃ᵢ FreePowCar (scrRing R) 3 := h0_nonneg_equiv_freePow R 2
 
 /-- Global `sl_2(R)` Lie bracket on `R^3 ≃ Γ(P^1_R, T P^1)` (`a ∂_t + b t ∂_t + c t^2 ∂_t`):
     `[(a1, b1, c1), (a2, b2, c2)] = (a1 b2 - b1 a2, 2(a1 c2 - c1 a2), b1 c2 - c1 b2)`. -/
 def Sl2Vec3Car (R : CommRing1) : Type :=
   Prod (crCar R) (Prod (crCar R) (crCar R))
 
-def freePow3EquivSl2Vec3 (R : CommRing1) : FreePowCar R 3 ≃ Sl2Vec3Car R :=
+def freePow3EquivSl2Vec3 (R : CommRing1) : FreePowCar R 3 ≃ᵢ Sl2Vec3Car R :=
   (fun v => (v.fst, (v.snd.fst, v.snd.snd.fst)),
    (fun w => (w.fst, (w.snd.fst, (w.snd.snd, ()))),
     (fun _ => rfl, fun _ => rfl)))

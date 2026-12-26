@@ -1,0 +1,181 @@
+/- Contextual Hom. The short form reads the endpoints from p.
+   With x,u,y,v supplied, the movement slot remains a functor.
+   These constructions use no witness fields for functoriality. -/
+import HigherCategory.DirectedContexts
+
+namespace Intrinsic
+
+def fibre (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K) :
+    Functor (Op (E.map0 x)) (FunCatCart (E.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart 0))) :=
+  fun^f (u : Op (E.map0 x), v : E.map0 y) : FunCatCart (Op (Hom K x y)) (CatCart 0) =>
+    Hom E x u y v
+
+def fibreContra (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) (x y : Obj K) :
+    Functor (Op (E.map0 x)) (FunCatCart (E.map0 y) (FunCatCart (Hom K x y) (CatCart 0))) :=
+  fun^f (u : Op (E.map0 x), v : E.map0 y) : FunCatCart (Hom K x y) (CatCart 0) =>
+    HomContra E x u y v
+
+def surface (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (p : Obj (Hom K x y)) (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (a : Obj (Hom E p u v)) : Obj (Hom (Sigma+ K E) (x,u) (y,v)) :=
+  (p,a)
+
+def volume (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (D : Functor (Sigma+ K E) (CatCart 0))
+    (X Y : Obj (Sigma+ K E)) (r : Obj (Hom (Sigma+ K E) X Y))
+    (u : Obj (D.map0 X)) (v : Obj (D.map0 Y))
+    (a : Obj (Hom D r u v)) :
+    Obj (Hom (Sigma+ (Sigma+ K E) D) (X,u) (Y,v)) :=
+  (r,a)
+
+def sourceAction (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u u' : Obj (E.map0 x)) (s : Obj (Hom (E.map0 x) u' u)) :=
+  (fibre K E x y).map1 u u' s
+
+def targetAction (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v v' : Obj (E.map0 y)) (t : Obj (Hom (E.map0 y) v v')) :=
+  ((fibre K E x y).map0 u).map1 v v' t
+
+def indexAction (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (p p' : Obj (Hom K x y)) (b : Obj (Hom (Hom K x y) p' p)) :=
+  (Hom E x u y v).map1 p p' b
+
+def relative (K : StrictCat 0) (D E : Functor K (CatCart 0))
+    (F : Obj (Hom (FunCatLax K (CatCart 0)) D E)) (x y : Obj K) :
+    Functor (Op (E.map0 x)) (FunCatCart (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart 0))) :=
+  fun^f (u : Op (E.map0 x), v : D.map0 y) : FunCatCart (Op (Hom K x y)) (CatCart 0) =>
+    HomdFamPlus K D E F x u y v
+
+def relativeContra (K : StrictCat 0) (D E : Functor (Op K) (CatCart 0))
+    (F : Obj (Hom (FunCatOplax (Op K) (CatCart 0)) D E)) (x y : Obj K) :
+    Functor (Op (D.map0 x)) (FunCatCart (E.map0 y) (FunCatCart (Hom K x y) (CatCart 0))) :=
+  fun^f (u : Op (D.map0 x), v : E.map0 y) : FunCatCart (Hom K x y) (CatCart 0) =>
+    HomdFamMinus K D E F x u y v
+
+-- Reduction checks below observe the constructions above.
+
+theorem relativeTarget (K : StrictCat 0) (D E : Functor K (CatCart 0))
+    (F : Obj (Hom (FunCatLax K (CatCart 0)) D E)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v v' : Obj (D.map0 y)) (t : Obj (Hom (D.map0 y) v v'))
+    (p : Obj (Hom K x y)) (a : Obj (HomdCatPlus K D E F x u y v p)) :
+  ((((relative K D E F x y).map0 u).map1 v v' t).atObj p).map0 a =
+    compCat (E.map0 y) ((F.atObj y).map1 v v' t) a := rfl
+
+theorem relativeSource (K : StrictCat 0) (D E : Functor (Op K) (CatCart 0))
+    (F : Obj (Hom (FunCatOplax (Op K) (CatCart 0)) D E)) (x y : Obj K)
+    (u u' : Obj (D.map0 x)) (s : Obj (Hom (D.map0 x) u' u))
+    (v : Obj (E.map0 y)) (p : Obj (Hom K x y)) (a : Obj (HomdCatMinus K D E F x u y v p)) :
+  ((((relativeContra K D E F x y).map1 u u' s).atObj v).atObj p).map0 a =
+    compCat (E.map0 x) a ((F.atObj x).map1 u' u s) := rfl
+
+theorem sourceBeta (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u u' : Obj (E.map0 x)) (s : Obj (Hom (E.map0 x) u' u))
+    (v : Obj (E.map0 y)) (p : Obj (Hom K x y)) (a : Obj (Hom E p u v)) :
+  (((sourceAction K E x y u u' s).atObj v).atObj p).map0 a =
+    compCat (E.map0 y) a ((E.map1 x y p).map1 u' u s) := rfl
+
+theorem targetBeta (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v v' : Obj (E.map0 y)) (t : Obj (Hom (E.map0 y) v v'))
+    (p : Obj (Hom K x y)) (a : Obj (Hom E p u v)) :
+  ((targetAction K E x y u v v' t).atObj p).map0 a =
+    compCat (E.map0 y) t a := rfl
+
+theorem indexBeta (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (p p' : Obj (Hom K x y)) (b : Obj (Hom (Hom K x y) p' p)) (a : Obj (Hom E p u v)) :
+  (indexAction K E x y u v p p' b).map0 a =
+    compCat (E.map0 y) a (((homFun E x y).map1 p' p b).atObj u) := rfl
+
+theorem emptyPrefix (A : StrictCat 0) (u v : Obj A) :
+  Hom (fun^f (_ : TerminalCat) : CatCart 0 => A) tt u tt v tt = Hom A u v := rfl
+
+theorem vertical (K : StrictCat 0) (E : Functor K (CatCart 0)) (x : Obj K)
+    (u v : Obj (E.map0 x)) :
+  Hom E (idCat K x) u v = Hom (E.map0 x) u v := rfl
+
+theorem constant (K A : StrictCat 0) (x y : Obj K) (p : Obj (Hom K x y)) (u v : Obj A) :
+  Hom (fun^f (_ : K) : CatCart 0 => A) p u v = Hom A u v := rfl
+
+theorem total (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  Sigma- (Hom K x y) (Hom E x u y v) = Hom (Sigma+ K E) (x,u) (y,v) := rfl
+
+theorem totalContra (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  Sigma+ (Hom K x y) (HomContra E x u y v) = Hom (Sigma- K E) (x,u) (y,v) := rfl
+
+theorem evaluate (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (p : Obj (Hom K x y)) :
+  (((fibre K E x y).map0 u).map0 v).map0 p = Hom (E.map0 y) ((E.map1 x y p).map0 u) v := rfl
+
+theorem evaluateContra (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (p : Obj (Hom K x y)) :
+  (((fibreContra K E x y).map0 u).map0 v).map0 p = Hom (E.map0 x) u ((E.map1 y x p).map0 v) := rfl
+
+theorem indexContra (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (p q : Obj (Hom K x y)) (b : Obj (Hom (Hom K x y) p q)) (a : Obj (HomContra E p u v)) :
+  ((HomContra E x u y v).map1 p q b).map0 a =
+    compCat (E.map0 x) (((homFun E y x).map1 p q b).atObj v) a := rfl
+
+theorem reindex (K L : StrictCat 0) (f : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y))
+    (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y))) :
+  Hom (Directed.change K L f E) p u v = Hom E (f.map1 x y p) u v := rfl
+
+theorem reindexContra (K L : StrictCat 0) (f : Functor K L) (E : Functor (Op L) (CatCart 0))
+    (x y : Obj K) (p : Obj (Hom K x y))
+    (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y))) :
+  HomContra (compCat (CatCart 1) (Op K) (Op L) (CatCart 0) E (opFun f)) p u v = HomContra E (f.map1 x y p) u v := rfl
+
+theorem abovePrefix (K : StrictCat 0) (n : Nat) (c : Directed.Context K n)
+    (E : Functor (Directed.total K n c) (CatCart 0))
+    (x y : Obj (Directed.total K n c)) (p : Obj (Hom (Directed.total K n c) x y))
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  Hom E p u v = HomdWholeCatPlus (Directed.total K n c) E x u y v p := rfl
+
+def cartesian (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K) :
+    Functor (Op (E.map0 x)) (FunCatCart (E.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart 0))) :=
+  fun^f (u : Op (E.map0 x), v : E.map0 y, p : Op (Hom K x y)) : CatCart 0 =>
+    Hom E p u v
+
+theorem sameFamily (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K) :
+  cartesian K E x y = fibre K E x y := rfl
+
+def movingMiddle (K : StrictCat 0) (x : Obj K)
+    (D : Functor (Sigma+ K (Directed.interval K)) (CatCart 0))
+    (u : Obj (D.map0 (x,WalkingArrow.zero))) (v : Obj (D.map0 (x,WalkingArrow.one)))
+    (m : Obj (Hom D (Directed.middle K x) u v)) :
+    Obj (Hom (Sigma+ (Sigma+ K (Directed.interval K)) D)
+      ((x,WalkingArrow.zero),u) ((x,WalkingArrow.one),v)) :=
+  (Directed.middle K x,m)
+
+theorem middleIndex (K : StrictCat 0) (x : Obj K)
+    (D : Functor (Sigma+ K (Directed.interval K)) (CatCart 0))
+    (u : Obj (D.map0 (x,WalkingArrow.zero))) (v : Obj (D.map0 (x,WalkingArrow.one)))
+    (m : Obj (Hom D (Directed.middle K x) u v)) :
+  (movingMiddle K x D u v m).fst.snd = WalkingArrow.seg := rfl
+
+theorem middleTop (K : StrictCat 0) (x : Obj K)
+    (D : Functor (Sigma+ K (Directed.interval K)) (CatCart 0))
+    (u : Obj (D.map0 (x,WalkingArrow.zero))) (v : Obj (D.map0 (x,WalkingArrow.one)))
+    (m : Obj (Hom D (Directed.middle K x) u v)) :
+  (movingMiddle K x D u v m).snd = m := rfl
+
+
+theorem targetHigher (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v v' : Obj (E.map0 y)) (t : Hom (E.map0 y) v v')
+    (p : Hom K x y) (a b : Hom E p u v) (m : Hom (Hom E p u v) a b) :
+  ((targetAction K E x y u v v' t).atObj p).map1 a b m =
+    cwhiskerPost (E.map0 y) ((E.map1 x y p).map0 u) v v' t a b m := rfl
+
+theorem indexHigher (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (p q : Hom K x y) (c : Hom (Hom K x y) q p)
+    (a b : Hom E p u v) (m : Hom (Hom E p u v) a b) :
+  (indexAction K E x y u v p q c).map1 a b m =
+    cwhiskerPre (E.map0 y) ((E.map1 x y q).map0 u) ((E.map1 x y p).map0 u) v
+      (((homFun E x y).map1 q p c).atObj u) a b m := rfl
+
+end Intrinsic

@@ -1,0 +1,90 @@
+import HigherCategory.SignedTelescope
+open SignedTelescope
+
+namespace SignedChange
+
+-- Pull back an arbitrary telescope. The functor used for the next
+-- family is the entire reindexing map of the current totals.
+def pull.{j} (n : Nat) :
+    forall (A B : StrictCat j) (F : Functor A B), Telescope.{j} n B -> Action.{j} :=
+  Iteration.natural.{j+2} (fun k => forall (A B : StrictCat j) (F : Functor A B), Telescope.{j} k B -> Action.{j})
+    (fun A B F _ => (A,(B,F)))
+    (fun k ih A B F s =>
+      Iteration.sign.{j+2} (fun b => entry.{j} (Telescope.{j} k) B b -> Action.{j})
+        (fun a => ih (Sigma+ A (a.fst ∘ F)) (Sigma+ B a.fst)
+          (sigmaReindex A B F a.fst) a.snd)
+        (fun a => ih (Sigma- A (a.fst ∘ opFun F)) (Sigma- B a.fst)
+          (sigmaReindexContra A B F a.fst) a.snd) s.fst s.snd) n
+
+theorem target.{j} (n : Nat) :
+    forall (A B : StrictCat j) (F : Functor A B) (s : Telescope.{j} n B),
+      (pull.{j} n A B F s).snd.fst = context.{j} n B s :=
+  Iteration.natural.{j+2} (fun k => forall (A B : StrictCat j) (F : Functor A B) (s : Telescope.{j} k B),
+      (pull.{j} k A B F s).snd.fst = context.{j} k B s)
+    (fun A B F s => rfl)
+    (fun k ih A B F s =>
+      Iteration.sign.{j+2} (fun b => forall (a : entry.{j} (Telescope.{j} k) B b),
+        (pull.{j} (Nat.succ k) A B F (b,a)).snd.fst = context.{j} (Nat.succ k) B (b,a))
+        (fun a => ih (Sigma+ A (a.fst ∘ F)) (Sigma+ B a.fst) (sigmaReindex A B F a.fst) a.snd)
+        (fun a => ih (Sigma- A (a.fst ∘ opFun F)) (Sigma- B a.fst) (sigmaReindexContra A B F a.fst) a.snd)
+        s.fst s.snd) n
+
+theorem identity.{j} (n : Nat) :
+    forall (K : StrictCat j) (s : Telescope.{j} n K),
+      pull.{j} n K K (I.{j} K) s = unchanged.{j} (context.{j} n K s) :=
+  Iteration.natural.{j+2} (fun k => forall (K : StrictCat j) (s : Telescope.{j} k K),
+      pull.{j} k K K (I.{j} K) s = unchanged.{j} (context.{j} k K s))
+    (fun K s => rfl)
+    (fun k ih K s =>
+      Iteration.sign.{j+2} (fun b => forall (a : entry.{j} (Telescope.{j} k) K b),
+        pull.{j} (Nat.succ k) K K (I.{j} K) (b,a) = unchanged.{j} (context.{j} (Nat.succ k) K (b,a)))
+        (fun a => ih (Sigma+ K a.fst) a.snd)
+        (fun a => ih (Sigma- K a.fst) a.snd) s.fst s.snd) n
+
+def stages.{j} (n : Nat) :
+    forall (A B C : StrictCat j) (F : Functor A B) (G : Functor B C),
+      Telescope.{j} n C -> Composables.{j} n A B C F G :=
+  Iteration.natural.{j+2} (fun k => forall (A B C : StrictCat j) (F : Functor A B) (G : Functor B C),
+      Telescope.{j} k C -> Composables.{j} k A B C F G)
+    (fun A B C F G s => tt)
+    (fun k ih A B C F G s =>
+      Iteration.sign.{j+2} (fun b => entry.{j} (Telescope.{j} k) C b -> Composables.{j} (Nat.succ k) A B C F G)
+        (fun a =>
+          let L := a.fst
+          let D := L ∘ G
+          let E := D ∘ F
+          let h := ih (Sigma+ A E) (Sigma+ B D) (Sigma+ C L)
+            (sigmaReindex A B F D) (sigmaReindex B C G L) a.snd
+          (false,(E,(D,(L,(idCat (FunCatLax A (CatCart j)) E,(idCat (FunCatLax B (CatCart j)) D,h)))))))
+        (fun a =>
+          let L := a.fst
+          let D := L ∘ opFun G
+          let E := D ∘ opFun F
+          let h := ih (Sigma- A E) (Sigma- B D) (Sigma- C L)
+            (sigmaReindexContra A B F D) (sigmaReindexContra B C G L) a.snd
+          (true,(E,(D,(L,(idCat (FunCatOplax (Op A) (CatCart j)) E,(idCat (FunCatOplax (Op B) (CatCart j)) D,h)))))))
+        s.fst s.snd) n
+
+theorem composite.{j} (n : Nat) :
+    forall (A B C : StrictCat j) (F : Functor A B) (G : Functor B C) (s : Telescope.{j} n C),
+      pull.{j} n A C (G ∘ F) s = separate.{j} n A B C F G (stages.{j} n A B C F G s) :=
+  Iteration.natural.{j+2} (fun k => forall (A B C : StrictCat j) (F : Functor A B) (G : Functor B C) (s : Telescope.{j} k C),
+      pull.{j} k A C (G ∘ F) s = separate.{j} k A B C F G (stages.{j} k A B C F G s))
+    (fun A B C F G s => rfl)
+    (fun k ih A B C F G s =>
+      Iteration.sign.{j+2} (fun b => forall (a : entry.{j} (Telescope.{j} k) C b),
+        pull.{j} (Nat.succ k) A C (G ∘ F) (b,a) =
+          separate.{j} (Nat.succ k) A B C F G (stages.{j} (Nat.succ k) A B C F G (b,a)))
+        (fun a =>
+          let L := a.fst
+          let D := L ∘ G
+          ih (Sigma+ A (D ∘ F)) (Sigma+ B D) (Sigma+ C L)
+            (sigmaReindex A B F D) (sigmaReindex B C G L) a.snd)
+        (fun a =>
+          let L := a.fst
+          let D := L ∘ opFun G
+          ih (Sigma- A (D ∘ opFun F)) (Sigma- B D) (Sigma- C L)
+            (sigmaReindexContra A B F D) (sigmaReindexContra B C G L) a.snd)
+        s.fst s.snd) n
+
+end SignedChange

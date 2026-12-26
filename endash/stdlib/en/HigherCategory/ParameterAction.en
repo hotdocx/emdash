@@ -1,0 +1,95 @@
+/- Full parameter movement and its restriction to an ordinary fibre.
+   The index X lives in Type 1 so a parameter can itself be a whole
+   diagram of small categories. The fibre level j is independent. -/
+import Init.Nat
+namespace ParameterAction
+
+def diagram.{j} (X : Type 1) (K : X -> StrictCat j) :
+    Functor (Path X) (CatCart j) :=
+  fun^f (x : Path X) : CatCart j => K x
+
+def full.{j} (X : Type 1) (K : X -> StrictCat j) :=
+  Sigma (x : Path X; u : K x)
+
+def change.{j} (X : Type 1) (K : X -> StrictCat j) (x y : X) (p : x = y) :
+    Functor (K x) (K y) :=
+  (diagram.{j} X K).map1 x y p
+
+def relative.{j} (X : Type 1) (K : X -> StrictCat j) (x : X) :
+    Functor (K x) (full.{j} X K) :=
+  sigmaIntro (Path X) (diagram.{j} X K) x
+
+def moving.{j} (X : Type 1) (K L : X -> StrictCat j)
+    (F : forall (x : X), Functor (K x) (L x)) :
+    Obj (Hom (FunCatLax (Path X) (CatCart j)) (diagram.{j} X K) (diagram.{j} X L)) :=
+  fun^f (x : Path X; u : K x) : L x => (F x).map0 u
+
+def map.{j} (X : Type 1) (K L : X -> StrictCat j)
+    (F : forall (x : X), Functor (K x) (L x)) :
+    Functor (full.{j} X K) (full.{j} X L) :=
+  totalAction (moving.{j} X K L F)
+
+def witness.{j} (X : Type 1) (K L : X -> StrictCat j)
+    (F : forall (x : X), Functor (K x) (L x)) (x y : X) (p : x = y)
+    (u : Obj (K x)) :
+    Obj (Hom (L y) ((change.{j} X L x y p).map0 ((F x).map0 u))
+                   ((F y).map0 ((change.{j} X K x y p).map0 u))) :=
+  ((edgeAction (moving.{j} X K L F)).atObj (x,(y,p))).atObj u
+
+theorem beta (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (x : X), Functor (K x) (L x)) (x y : X) (p : x = y)
+    (u : Obj (K x)) (v : Obj (K y)) (a : Hom (diagram X K) p u v) :
+  (map X K L F).map1 (x,u) (y,v) (p,a) =
+    (p, compCat (L y) ((F y).map1 ((change X K x y p).map0 u) v a)
+      (witness X K L F x y p u)) := rfl
+
+theorem restriction (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (x : X), Functor (K x) (L x)) (x : X) (u v : Obj (K x)) (a : Hom (K x) u v) :
+  (map X K L F).map1 (x,u) (x,v) (rfl,a) = (rfl, (F x).map1 u v a) := rfl
+
+theorem wholeRestriction (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (x : X), Functor (K x) (L x)) (x : X) :
+  compCat (CatCart 1) (K x) (full X K) (full X L) (map X K L F) (relative X K x) =
+    compCat (CatCart 1) (K x) (L x) (full X L) (relative X L x) (F x) := rfl
+
+
+theorem compareByIdentity (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (x : X), Functor (K x) (L x)) (x y : X) (p : x = y) (u : Obj (K x)) :
+  ((map X K L F).map1 (x,u) (y,(change X K x y p).map0 u)
+      (p,idCat (K y) ((change X K x y p).map0 u))).snd =
+    witness X K L F x y p u := rfl
+
+theorem moveId (X : Type 1) (K : X -> StrictCat 0) (x : X) :
+    change X K x x rfl = idCat (CatCart 0) (K x) := rfl
+
+theorem moveComp (X : Type 1) (K : X -> StrictCat 0) (x y z : X) (p : x = y) (q : y = z) :
+    change X K x z (Eq.trans p q) =
+      compCat (CatCart 0) (change X K y z q) (change X K x y p) := rfl
+
+theorem relativeHigher (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (x : X), Functor (K x) (L x)) (x : X) (u v : Obj (K x))
+    (a b : Hom (K x) u v) (s : Hom (Hom (K x) u v) a b) :
+  let H := map X K L F
+  (homFun (compCat (CatCart 1) (K x) (full X K) (full X L) H (relative X K x)) u v).map1 a b s =
+    (homFun (compCat (CatCart 1) (K x) (L x) (full X L) (relative X L x) (F x)) u v).map1 a b s := rfl
+
+def fibre (A : Type) : StrictCat 0 := Path A
+def transport (A B : Type) (p : A = B) (a : A) : B :=
+  (change (Type 0) fibre A B p).map0 a
+
+theorem transportBeta (A B : Type) (p : A = B) (a : A) :
+    transport A B p a = coe p a :=
+  Eq.rec (Type 0) A (fun C q => transport A C q a = coe q a) rfl B p
+
+theorem invol (b : Bool) : Bool.not (Bool.not b) = b :=
+  Bool.rec (fun (u : Bool) => Bool.not (Bool.not u) = u) rfl rfl b
+
+def flip : Bool = Bool := uaInverse (Bool.not, (Bool.not, (invol, invol)))
+
+theorem changed : transport Bool Bool flip false = true :=
+  transportBeta Bool Bool flip false
+
+theorem cannotErase (h : transport Bool Bool flip false = false) : Empty :=
+  Bool.false_ne_true (Eq.trans (Eq.symm h) changed)
+
+end ParameterAction

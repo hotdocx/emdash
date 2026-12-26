@@ -47,10 +47,6 @@ def r4EmptyElim {A : Type} (e : Empty) : A :=
 --    (`@[rh "Formalism.FockGram.StatementFock"]`, `0` Axioms)
 -- ============================================================================
 
-def sintMul (u v : SignedInt) : SignedInt :=
-  (Nat.add (hnNatMulAux u.fst v.fst) (hnNatMulAux u.snd v.snd),
-   Nat.add (hnNatMulAux u.fst v.snd) (hnNatMulAux u.snd v.fst))
-
 def sintSq (u : SignedInt) : SignedInt :=
   sintMul u u
 

@@ -164,7 +164,7 @@ theorem unpair_pair (xy : Prod Nat Nat) : unpairNat (pairNat xy) = xy :=
     _ = xy := Prod.ext rfl rfl
 
 @[hct "6.2" "Cantor Pairing Equivalence", eff "EffectiveTopos.Computability.Universal", vol3 "chapter-6"]
-def cantorPairEquiv : Prod Nat Nat ≃ Nat :=
+def cantorPairEquiv : Prod Nat Nat ≃ᵢ Nat :=
   (pairNat, (unpairNat, (unpair_pair, pair_unpair)))
 
 -- ============================================================================

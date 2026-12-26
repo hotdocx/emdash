@@ -5,7 +5,8 @@
  * Inspired by `formal-ag/weil-conjectures` (`Comparator`), Lean `lean4checker` / `SafeVerify`,
  * and `deeptheory-labs/GRH` anti-vacuity & semantic ablation gates:
  *   1. Elaborates `challengeSource` (recording frozen `def`/`structure`/`class` declarations
- *      and target `theorem`/`axiom` statements) and `solutionSource` in isolated sessions.
+ *      and target `theorem`/`axiom` statements) and the solution in separate
+ *      sessions over the frozen imports of the specification.
  *   2. Verifies every frozen definition/structure/class in `challengeSource` is preserved
  *      in `solutionSource` without tampering (`DEFINITION_TAMPERED`, checked via NbE `convGrpd`/`convVal`).
  *   3. Verifies every target theorem from `challengeSource` exists in `solutionSource`
@@ -19,8 +20,9 @@
  *
  * 100% browser-safe (zero `node:*` imports), `0` `any` casts, and 100% outside the TCB (`0 LOC` TCB delta).
  */
+import { SourceSpan } from '../parser/span';
 import { ElabEnv } from '../elab/env';
-import { ModuleSourceProvider } from './loader';
+import { ModuleLoader, ModuleSourceProvider } from './loader';
 export type ChallengeViolationCode = 'PARSE_OR_ELAB_ERROR' | 'MISSING_TARGET_DECL' | 'AXIOM_TAINTED' | 'DEFINITION_TAMPERED' | 'STATEMENT_MISMATCH' | 'VACUOUS_HYPOTHESIS' | 'MISSING_REQUIRED_DEPENDENCY' | 'DISCARDED_PROOF_ARGUMENT' | 'THEOREM_DATA_PROJECTION';
 export interface ChallengeViolation {
     readonly code: ChallengeViolationCode;
@@ -64,9 +66,17 @@ export interface CompareChallengeReport {
     readonly violations: readonly ChallengeViolation[];
 }
 export interface SemanticAblationOptions {
+    /** A batch may share checked imports. Every root is still prepared anew. */
+    readonly imports?: ModuleLoader;
     readonly baseModuleName?: string;
     readonly ablatedModuleName?: string;
     readonly extraProviders?: readonly ModuleSourceProvider[];
+    readonly expected?: {
+        readonly target: string;
+        readonly before: string;
+        readonly after: string;
+        readonly code: 'UNIFICATION_MISMATCH' | 'TYPE_MISMATCH' | 'UNIVERSE_LEVEL_MISMATCH';
+    };
 }
 export interface SemanticAblationResult {
     readonly ok: boolean;
@@ -74,13 +84,9 @@ export interface SemanticAblationResult {
     readonly ablatedRejected: boolean;
     readonly ablatedError?: string;
     readonly reason: string;
+    readonly outcome: 'confirmed' | 'still-checks' | 'inconclusive';
+    readonly target?: string;
+    readonly location?: SourceSpan;
 }
-/**
- * Programmatic Semantic Ablation Check (`NC-24c` Part 2b):
- *   1. Verifies `baseSource` elaborates and kernel-checks cleanly with `0` axioms across all
- *      declared symbols;
- *   2. Verifies `ablatedSource` (with weakened exponent, dropped hypothesis, or uncentered term)
- *      either fails parsing/elaboration/kernel checking or incurs axiom/sorry taint!
- */
 export declare function runSemanticAblationCheck(baseSource: string, ablatedSource: string, opts?: SemanticAblationOptions): SemanticAblationResult;
 export declare function compareChallengeAndSolution(challengeSource: string, solutionSource: string, opts?: CompareChallengeOptions): CompareChallengeReport;

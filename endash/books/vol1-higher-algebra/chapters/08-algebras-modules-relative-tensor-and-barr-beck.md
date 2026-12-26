@@ -200,6 +200,46 @@ of the carrier. For set-valued monoids the full homomorphism equivalence is
 `freeList_setMonoidHom_universal_equiv`. The construction
 `trunc0ListMonoidObj` recovers the set-level monoid on truncation.
 
+### Changing a cell in the algebra
+
+Fix an endofunctor h of B. Composition gives left multiplication by h
+in the strict endomorphism category. Apply it over a generic movement
+and keep the result as a transformation. A modification m between two
+parallel transformations gives a square with identity sides. Evaluating
+the square at x yields the action of h on m[x]. The endpoints by
+themselves do not determine this result.
+
+For lists of points in a space, take a lawful monoidal map with its
+actual tensorator. Its two endpoints form a section over the walking
+arrow. The forward comparison of dependent Hom, evaluated on an
+identity, gives back the tensorator. One can also vary a letter in the
+input of the product. In the circle example the empty left word and
+the identity monoidal map expose the original letter. Reading its
+head distinguishes a loop from reflexivity.
+
+```en
+import HigherAlgebra.DirectedEndomorphismAction
+import HigherAlgebra.UntruncatedWordAction
+namespace TensorObservation
+
+def multiply (B : StrictCat 0) (h : Obj (AlgebraAction.End B)) :=
+  edgeAction ((AlgebraAction.product B).map0 h)
+
+theorem keepLoop (p : Circle.base = Circle.base) :
+  HigherAlgebra.readLetter p = p :=
+  HigherAlgebra.letterBeta p
+
+end TensorObservation
+#print axioms AlgebraAction.tensorOverBeta
+#print axioms HigherAlgebra.recoveredTensorBeta
+#print axioms HigherAlgebra.changingLetter
+```
+
+The first example uses strict exchange. The second uses the paths
+and law data of the monoidal presentation. The existence of an
+operation on objects alone would not justify the tensorator or its
+coherence.
+
 ### The space of extensions of a word map
 
 Fix a generator map $f:X \to Y$, a unit $e$ and a multiplication $m$ on
@@ -290,7 +330,7 @@ def WordMap (X Y : Type) (e : Y) (m : Y -> Y -> Y) : Type :=
   Sigma (f : X -> Y), Extension e (fun (x : X) => m (f x))
 
 def wordMapEquiv (X Y : Type) (e : Y) (m : Y -> Y -> Y) :
-    WordMap X Y e m ≃ (X -> Y) :=
+    WordMap X Y e m ≃ᵢ (X -> Y) :=
   ((fun (w : WordMap X Y e m) => w.fst),
     ((fun (f : X -> Y) =>
         (f, center e (fun (x : X) => m (f x)))),
@@ -314,7 +354,7 @@ theorem recover (X Y : Type) (e : Y) (m : Y -> Y -> Y)
 
 def restrictEquiv (X Y : Type) (e : Y) (m : Y -> Y -> Y)
     (right : forall (y : Y), m y e = y) :
-    WordMap X Y e m ≃ (X -> Y) :=
+    WordMap X Y e m ≃ᵢ (X -> Y) :=
   let q := wordMapEquiv X Y e m
   let h := recover X Y e m right
   (@singletonMap X Y e m, (q.snd.fst,
@@ -345,7 +385,7 @@ def toMonoid (X : Type) (M : PointedOneObjGroupoidMonoid) : Type :=
     (@PointedOneObjGroupoidMonoid.mul1 M)
 
 def universal (X : Type) (M : PointedOneObjGroupoidMonoid) :
-    toMonoid X M ≃
+    toMonoid X M ≃ᵢ
       (X -> @GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M)) :=
   wordMapEquiv X (@GroupoidCore1.GObj (@PointedOneObjGroupoidMonoid.G M))
     (@PointedOneObjGroupoidMonoid.unit1 M)

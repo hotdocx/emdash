@@ -219,7 +219,7 @@ theorem equiv_ext_ptwise
     (A B : Type)
     (hSetA : IsSetGrpd A)
     (hSetB : IsSetGrpd B)
-    (e1 e2 : A ≃ B)
+    (e1 e2 : A ≃ᵢ B)
     (hPt : forall (a : A), e1.fst a = e2.fst a) :
     e1 = e2 := by
   have hFn : e1.fst = e2.fst := by
@@ -238,7 +238,7 @@ theorem equiv_isSet
     (A B : Type)
     (hSetA : IsSetGrpd A)
     (hSetB : IsSetGrpd B) :
-    IsSetGrpd (A ≃ B) :=
+    IsSetGrpd (A ≃ᵢ B) :=
   CategoryTheory.subtype_isSet
     (A -> B)
     (arrow_isSet A B hSetB)
@@ -248,7 +248,7 @@ theorem equiv_isSet
 /-- **Permutation Type `Perm A := A ≃ A`** (`@[symmetry "3.7"]`, `@[mathlib "GroupTheory.Perm.Basic"]`). -/
 @[symmetry "3.7", mathlib "GroupTheory.Perm.Basic", vol0 "chapter-33", tag "EN_COMB_Y2_02" "Symmetric Permutation Group Perm A"]
 def Perm (A : Type) : Type :=
-  A ≃ A
+  A ≃ᵢ A
 
 def permId (A : Type) : Perm A :=
   reflEquiv A
@@ -1030,8 +1030,9 @@ theorem permSucc_right (k : Nat) (p : Prod (FinSum (Nat.succ k)) (Perm (FinSum k
       p.snd
       (permSucc_right_snd_ptwise k p))
 
-theorem permSuccDecompEquiv (k : Nat) :
-    Perm (FinSum (Nat.succ k)) ≃ Prod (FinSum (Nat.succ k)) (Perm (FinSum k)) :=
+-- The recursive enumeration calls both maps of this decomposition.
+def permSuccDecompEquiv (k : Nat) :
+    Perm (FinSum (Nat.succ k)) ≃ᵢ Prod (FinSum (Nat.succ k)) (Perm (FinSum k)) :=
   (fun s => (s.fst (inl ()), permSuccPeelPerm k s),
     (permSuccBuild k, (permSucc_left k, permSucc_right k)))
 
@@ -1043,12 +1044,12 @@ def permEmptyFromFinSum1 (s : FinSum 1) : Perm Empty :=
 theorem permEmpty_left (p : Perm Empty) : permEmptyFromFinSum1 (inl ()) = p :=
   perm_ext Empty (finSum_isSet 0) (permId Empty) p (fun e => absurdEmpty (e = p.fst e) e)
 
-def permEmptyEquivFinSum1 : Perm Empty ≃ FinSum 1 :=
+def permEmptyEquivFinSum1 : Perm Empty ≃ᵢ FinSum 1 :=
   (fun _ => inl (), (permEmptyFromFinSum1, (permEmpty_left, boolEqTrue_right)))
 
 /-- **Factorial Cardinality of Symmetric Groups (`Perm (FinSum n) ≃ FinSum (n!)`)** (`0` axioms). -/
 @[symmetry "3.7", mathlib "Data.Fintype.Perm", vol0 "chapter-33", tag "EN_COMB_Y2_06" "Factorial Cardinality of Perm(Fin n)"]
-def permFinSumCardEquiv (n : Nat) : Perm (FinSum n) ≃ FinSum (factorial n) := by
+def permFinSumCardEquiv (n : Nat) : Perm (FinSum n) ≃ᵢ FinSum (factorial n) := by
   induction n with
   | zero => exact permEmptyEquivFinSum1
   | succ k ih =>
@@ -1103,10 +1104,10 @@ theorem permFinEquiv_right (n : Nat) (q : Perm (FinSum n)) :
               finToFrom n (q.fst (finToFinSum n (finFromFinSum n s)))
         _ = q.fst s := congrArg q.fst (finToFrom n s))
 
-theorem permFinEquivPermFinSum (n : Nat) : Perm (Fin n) ≃ Perm (FinSum n) :=
+theorem permFinEquivPermFinSum (n : Nat) : Perm (Fin n) ≃ᵢ Perm (FinSum n) :=
   (permFinToPermFinSum n, (permFinFromPermFinSum n, (permFinEquiv_left n, permFinEquiv_right n)))
 
-theorem permFinEquivFin (n : Nat) : Perm (Fin n) ≃ Fin (factorial n) :=
+theorem permFinEquivFin (n : Nat) : Perm (Fin n) ≃ᵢ Fin (factorial n) :=
   transEquiv (Perm (Fin n)) (FinSum (factorial n)) (Fin (factorial n))
     (transEquiv (Perm (Fin n)) (Perm (FinSum n)) (FinSum (factorial n))
       (permFinEquivPermFinSum n)
@@ -2071,7 +2072,7 @@ theorem altPermTimesBool_right
 /-- **Index-2 Coset Equivalence `A_n × Bool ≃ Perm (FinSum n)`** (`n >= 2`, `0` axioms). -/
 @[symmetry "4.5", mathlib "AlternatingGroup.card", vol0 "chapter-33", tag "EN_COMB_Y2_12" "Index-2 Bijection AltPerm n x Bool ≃ Perm(FinSum n)"]
 theorem altPermTimesBoolEquiv (k : Nat) :
-    Prod (AltPerm (Nat.succ (Nat.succ k))) Bool ≃ Perm (FinSum (Nat.succ (Nat.succ k))) :=
+    Prod (AltPerm (Nat.succ (Nat.succ k))) Bool ≃ᵢ Perm (FinSum (Nat.succ (Nat.succ k))) :=
   (altPermTimesBoolTo k,
     (altPermTimesBoolFrom k,
       (altPermTimesBool_left k, altPermTimesBool_right k)))
@@ -2129,7 +2130,7 @@ theorem altPermEvenIdx_right (n : Nat) (v : Subtype (fun (idx : FinSum (factoria
     v
     ((permFinSumCardEquiv n).snd.snd.snd v.fst)
 
-theorem altPermEquivFinSum (n : Nat) : AltPerm n ≃ FinSum (altPermCard n) :=
+theorem altPermEquivFinSum (n : Nat) : AltPerm n ≃ᵢ FinSum (altPermCard n) :=
   transEquiv
     (AltPerm n)
     (Subtype (fun (idx : FinSum (factorial n)) => isEvenIdx n idx = true))
@@ -2143,15 +2144,15 @@ theorem altPerm_card_twice (k : Nat) :
     Nat.mul (altPermCard (Nat.succ (Nat.succ k))) 2 = factorial (Nat.succ (Nat.succ k)) :=
   let n := Nat.succ (Nat.succ k)
   let m := altPermCard n
-  let e1 : FinSum (Nat.mul m 2) ≃ Prod (FinSum m) (FinSum 2) :=
+  let e1 : FinSum (Nat.mul m 2) ≃ᵢ Prod (FinSum m) (FinSum 2) :=
     symmEquiv (Prod (FinSum m) (FinSum 2)) (FinSum (Nat.mul m 2)) (finSumMulEquiv m 2)
-  let e2 : Prod (FinSum m) (FinSum 2) ≃ Prod (AltPerm n) Bool :=
+  let e2 : Prod (FinSum m) (FinSum 2) ≃ᵢ Prod (AltPerm n) Bool :=
     prodCongrEquiv
       (FinSum m) (AltPerm n)
       (FinSum 2) Bool
       (symmEquiv (AltPerm n) (FinSum m) (altPermEquivFinSum n))
       (symmEquiv Bool (FinSum 2) boolEquivFinSum2)
-  let e3 : Prod (AltPerm n) Bool ≃ FinSum (factorial n) :=
+  let e3 : Prod (AltPerm n) Bool ≃ᵢ FinSum (factorial n) :=
     transEquiv (Prod (AltPerm n) Bool) (Perm (FinSum n)) (FinSum (factorial n))
       (altPermTimesBoolEquiv k)
       (permFinSumCardEquiv n)
@@ -2254,13 +2255,13 @@ theorem altPerm_card_eq_halfEvenFactorial (k : Nat) :
       _ = Nat.mul (halfEvenFactorial k) 2 := Eq.symm (halfEvenFactorial_mul_two k))
 
 theorem altPermEquivFinHalf (k : Nat) :
-    AltPerm (Nat.succ (Nat.succ k)) ≃ Fin (halfEvenFactorial k) :=
+    AltPerm (Nat.succ (Nat.succ k)) ≃ᵢ Fin (halfEvenFactorial k) :=
   let n := Nat.succ (Nat.succ k)
-  let eSum : AltPerm n ≃ FinSum (halfEvenFactorial k) :=
+  let eSum : AltPerm n ≃ᵢ FinSum (halfEvenFactorial k) :=
     Eq.rec
       Nat
       (altPermCard n)
-      (fun (m : Nat) (_ : altPermCard n = m) => AltPerm n ≃ FinSum m)
+      (fun (m : Nat) (_ : altPermCard n = m) => AltPerm n ≃ᵢ FinSum m)
       (altPermEquivFinSum n)
       (halfEvenFactorial k)
       (altPerm_card_eq_halfEvenFactorial k)

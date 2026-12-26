@@ -21,6 +21,7 @@ import Init.Prelude
 import Init.Nat
 import Cat.Simplicial
 import Cat.WeightedLimits
+import HigherCategory.CategoryOne
 
 namespace HigherCategory
 
@@ -70,23 +71,6 @@ theorem congrArg_id {A : Type} {x y : A} (p : x = y) :
     congrArg (fun (u : A) => u) p = p :=
   Eq.rec A x (fun (z : A) (pz : x = z) => congrArg (fun (u : A) => u) pz = pz) rfl y p
 
-def cObj (C : Cat1) : Type := C.fst
-def cHom (C : Cat1) : cObj C -> cObj C -> Type := C.snd.fst
-def cId (C : Cat1) : forall (X : cObj C), cHom C X X := C.snd.snd.fst
-def cComp (C : Cat1) :
-    forall (X Y Z : cObj C), cHom C Y Z -> cHom C X Y -> cHom C X Z :=
-  C.snd.snd.snd.fst
-def cIdLeft (C : Cat1) :
-    forall (X Y : cObj C) (f : cHom C X Y), cComp C X Y Y (cId C Y) f = f :=
-  C.snd.snd.snd.snd.fst
-def cIdRight (C : Cat1) :
-    forall (X Y : cObj C) (f : cHom C X Y), cComp C X X Y f (cId C X) = f :=
-  C.snd.snd.snd.snd.snd.fst
-def cAssoc (C : Cat1) :
-    forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X),
-      cComp C W Y Z h (cComp C W X Y g f) = cComp C W X Z (cComp C X Y Z h g) f :=
-  C.snd.snd.snd.snd.snd.snd
-
 /-- Canonical morphism `u -> v` in any `H : Cat1` induced by an equality `p : u = v`
     (reduces judgmentally to `cId H u` when `p = rfl`!). -/
 def eqToHom1 (H : Cat1) (u v : cObj H) (p : u = v) : cHom H u v :=
@@ -116,15 +100,6 @@ def eqToHom1_isIso (H : Cat1) (u v : cObj H) (p : u = v) :
 -- ============================================================================
 -- 2. `Functor1`, `NatTrans1`, & `FunctorCat1` (`0` Axioms)
 -- ============================================================================
-
-def Functor1 (C D : Cat1) : Type :=
-  Sigma (onObj : cObj C -> cObj D),
-    Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
-      Prod
-        (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
-        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
-          onMor X Z (cComp C X Y Z g f) =
-            cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
 
 def f1Obj (C D : Cat1) (F : Functor1 C D) : cObj C -> cObj D := F.fst
 def f1Mor (C D : Cat1) (F : Functor1 C D) :
@@ -1212,7 +1187,7 @@ theorem sliceAction_roundtrip_right
     Every `NormalLaxFunctor2 A B` is equivalent (`≃`) to an `InternalizedSliceLaxAction2 A B`:
     extracting the slice-triangle filler from `sliceAct` recovers `μ_{g, f}` on the nose (`rfl`)! -/
 def normalLax_equiv_internalizedSliceAction (A B : Strict2Cat) :
-    NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B :=
+    NormalLaxFunctor2 A B ≃ᵢ InternalizedSliceLaxAction2 A B :=
   (normalLaxToSliceAction2 A B,
     (sliceActionToNormalLax2 A B,
       (fun (F : NormalLaxFunctor2 A B) =>

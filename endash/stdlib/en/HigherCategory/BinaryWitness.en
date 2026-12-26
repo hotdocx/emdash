@@ -1,0 +1,82 @@
+import HigherCategory.Iteration
+namespace BinaryWitness
+
+def Scheme.{u} :=
+  Sigma (I : Type (u + 1)), Sigma (H : I -> Type u), forall (i : I), H i -> Bool -> I
+
+def Scheme.mk.{u} (I : Type (u + 1)) (H : I -> Type u)
+    (D : forall (i : I), H i -> Bool -> I) : Scheme.{u} := (I,(H,D))
+
+def Index.{u} (S : Scheme.{u}) := S.fst
+def Head.{u} (S : Scheme.{u}) := S.snd.fst
+def next.{u} (S : Scheme.{u}) := S.snd.snd
+
+def Pair.{l} (X Y : Type l) := Sigma (_ : X), Y
+
+def More.{u,l} (S : Scheme.{u}) (F : Index.{u} S -> Type l) (i : Index.{u} S) : Type (max u l) :=
+  Sigma (h : Head.{u} S i), Pair.{l} (F (next.{u} S i h false)) (F (next.{u} S i h true))
+
+def Witness.{u} (S : Scheme.{u}) (i : Index.{u} S) : Type u :=
+  MType u (Index.{u} S) (Head.{u} S) (fun i h => Bool) (next.{u} S) i
+
+def root.{u} (S : Scheme.{u}) (i : Index.{u} S) (w : Witness.{u} S i) : Head.{u} S i :=
+  (observeM (Witness.{u} S i) w).fst
+
+def child.{u} (S : Scheme.{u}) (i : Index.{u} S) (w : Witness.{u} S i) (b : Bool) :
+    Witness.{u} S (next.{u} S i (root.{u} S i w) b) :=
+  (observeM (Witness.{u} S i) w).snd b
+
+def view.{u} (S : Scheme.{u}) (i : Index.{u} S) (w : Witness.{u} S i) :
+    More.{u,u} S (Witness.{u} S) i :=
+  (root.{u} S i w,(child.{u} S i w false,child.{u} S i w true))
+
+def State.{u} (S : Scheme.{u}) := Sigma (i : Index.{u} S), Witness.{u} S i
+
+def follow.{u} (S : Scheme.{u}) (v : State.{u} S) (b : Bool) : State.{u} S :=
+  (next.{u} S v.fst (root.{u} S v.fst v.snd) b,child.{u} S v.fst v.snd b)
+
+def read.{u} (S : Scheme.{u}) (n : Nat) (p : Nat -> Bool) (v : State.{u} S) : State.{u} S :=
+  Iteration.natural.{u+1} (fun _ => State.{u} S) v (fun j u => follow.{u} S u (p j)) n
+
+theorem step.{u} (S : Scheme.{u}) (n : Nat) (p : Nat -> Bool) (v : State.{u} S) :
+    read.{u} S (Nat.succ n) p v = follow.{u} S (read.{u} S n p v) (p n) := rfl
+
+def Rule.{u,l} (S : Scheme.{u}) (P : Index.{u} S -> Type l) : Type (max (u + 1) l) :=
+  forall (i : Index.{u} S), P i -> More.{u,l} S P i
+
+def choose.{l} (P : Bool -> Type l) (x : P false) (y : P true) (b : Bool) : P b := by
+  cases b with
+  | false => exact x
+  | true => exact y
+
+def produce.{u,l} (S : Scheme.{u}) (P : Index.{u} S -> Type l) (d : Rule.{u,l} S P)
+    (i : Index.{u} S) (v : P i) : Witness.{u} S i :=
+  coiter l (Witness.{u} S i) P (fun j w =>
+    let a := d j w
+    (a.fst,choose.{l} (fun b => P (next.{u} S j a.fst b)) a.snd.fst a.snd.snd)) v
+
+theorem head.{u,l} (S : Scheme.{u}) (P : Index.{u} S -> Type l) (d : Rule.{u,l} S P)
+    (i : Index.{u} S) (v : P i) :
+  root.{u} S i (produce.{u,l} S P d i v) = (d i v).fst := rfl
+
+theorem left.{u,l} (S : Scheme.{u}) (P : Index.{u} S -> Type l) (d : Rule.{u,l} S P)
+    (i : Index.{u} S) (v : P i) :
+  let a := d i v
+  child.{u} S i (produce.{u,l} S P d i v) false =
+    produce.{u,l} S P d (next.{u} S i a.fst false) a.snd.fst := rfl
+
+theorem right.{u,l} (S : Scheme.{u}) (P : Index.{u} S -> Type l) (d : Rule.{u,l} S P)
+    (i : Index.{u} S) (v : P i) :
+  let a := d i v
+  child.{u} S i (produce.{u,l} S P d i v) true =
+    produce.{u,l} S P d (next.{u} S i a.fst true) a.snd.snd := rfl
+
+def pack.{u} (S : Scheme.{u}) (i : Index.{u} S) (h : Head.{u} S i)
+    (l : Witness.{u} S (next.{u} S i h false)) (r : Witness.{u} S (next.{u} S i h true)) : Witness.{u} S i :=
+  nodeM (Witness.{u} S i) (h,choose.{u} (fun t => Witness.{u} S (next.{u} S i h t)) l r)
+
+theorem unroll.{u} (S : Scheme.{u}) (i : Index.{u} S) (h : Head.{u} S i)
+    (l : Witness.{u} S (next.{u} S i h false)) (r : Witness.{u} S (next.{u} S i h true)) :
+  view.{u} S i (pack.{u} S i h l r) = (h,(l,r)) := rfl
+
+end BinaryWitness

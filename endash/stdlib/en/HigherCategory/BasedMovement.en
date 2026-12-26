@@ -1,0 +1,153 @@
+/- Apply a family to a based transformation before choosing a movement.
+   A point over the identity gives a section on the whole extension. -/
+import Init.Prelude
+
+namespace Based
+
+def point.{j} (K : StrictCat j) : Functor K (CatCart j) := fun^f (_ : K) : CatCart j => TerminalCat
+def pair.{j} (K : StrictCat j) := fun^f (s : K) : Sigma+ K (point.{j} K) => (s,tt)
+
+def constant.{j} (A B : StrictCat j) (b : Obj B) : Functor A B :=
+  fun^f (_ : A) : B => b
+
+def id.{j} (K : StrictCat j) : Functor K K := idCat (CatCart j) K
+
+def rays.{j} (K : StrictCat j) (x : Obj K) : Functor K (CatCart j) :=
+  fun^f (y : K) : CatCart j => Hom K x y
+
+def through.{j} (K : StrictCat j) (D : Functor K (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K)) (u : Obj (D.map0 x)) :
+    Obj (Hom (FunCatLax K (CatCart j)) (point.{j} K) D) :=
+  let B : StrictCat (j + 1) := FunCatLax K (CatCart j)
+  let C := fun^f (_ : K) : CatCart j => D.map0 x
+  let w := (compGray K K (CatCart j)).map0 D
+  let h := constant.{j} TerminalCat (D.map0 x) u
+  let T := constTransfLax K (CatCart j) TerminalCat (D.map0 x) h
+  compCat B (point.{j} K) C D (w.map1 (constant.{j} K K x) (id.{j} K) t) T
+
+def extend.{j} (K : StrictCat j) (D : Functor K (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K)) (u : Obj (D.map0 x)) :
+    Functor K (Sigma+ K D) :=
+  totalAction (through.{j} K D x t u) ∘ pair.{j} K
+
+theorem pointwise.{j} (K : StrictCat j) (D : Functor K (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K)) (u : Obj (D.map0 x)) (y : Obj K) :
+  (extend.{j} K D x t u).map0 y = (y,(D.map1 x y (t.atObj y)).map0 u) := rfl
+
+theorem change.{j} (K : StrictCat j) (D : Functor K (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K)) (u : Obj (D.map0 x))
+    (y z : Obj K) (f : Hom K y z) :
+  let a := (tlaxity t y z).atObj f
+  let V := (homFun D x z).map1 (compCat K f (t.atObj y)) (t.atObj z) a
+  (extend.{j} K D x t u).map1 y z f = (f,V.atObj u) := rfl
+
+def cone.{j} (K : StrictCat j) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K)) :
+    Functor K (Sigma+ K (rays.{j} K x)) :=
+  extend.{j} K (rays.{j} K x) x t (idCat K x)
+
+theorem coneCell.{j} (K : StrictCat j) (x : Obj K)
+    (t : Hom (FunCatLax K K) (constant.{j} K K x) (id.{j} K))
+    (y z : Obj K) (f : Hom K y z) :
+  (cone.{j} K x t).map1 y z f = (f,(tlaxity t y z).atObj f) := rfl
+
+end Based
+
+open Based
+namespace BasedPositive
+
+def over.{j} (K : StrictCat j) (x : Obj K) : StrictCat j := Sigma+ K (rays.{j} K x)
+def start.{j} (K : StrictCat j) (x : Obj K) : Obj (over.{j} K x) := (x,idCat K x)
+
+def initial.{j} (K : StrictCat j) (x : Obj K) :
+  let T : StrictCat j := over.{j} K x
+  Obj (Hom (FunCatLax T T) (constant.{j} T T (start.{j} K x)) (id.{j} T)) :=
+  basedLax K x
+
+theorem cell.{j} (K : StrictCat j) (x y z : Obj K) (p : Hom K x y) (q : Hom K x z) (r : Hom K y z)
+    (a : Hom (Hom K x z) (compCat K r p) q) :
+  ((tlaxity (initial.{j} K x) (y,p) (z,q)).atObj (r,a)) =
+    (a,idCat (Hom (Hom K x z) (compCat K r p) q) a) := rfl
+
+def repeat.{j} (K : StrictCat j) (x : Obj K) := cone.{j} (over.{j} K x) (start.{j} K x) (initial.{j} K x)
+
+theorem obj.{j} (K : StrictCat j) (x : Obj K) (u : Obj (over.{j} K x)) :
+  (repeat.{j} K x).map0 u = (u,(u.snd,idCat (Hom K x u.fst) u.snd)) := rfl
+
+theorem arrow.{j} (K : StrictCat j) (x y z : Obj K) (p : Hom K x y) (q : Hom K x z) (r : Hom K y z)
+    (a : Hom (Hom K x z) (compCat K r p) q) :
+  (repeat.{j} K x).map1 (y,p) (z,q) (r,a) =
+    ((r,a),(a,idCat (Hom (Hom K x z) (compCat K r p) q) a)) := rfl
+
+end BasedPositive
+
+open Based
+namespace BasedNegative
+
+def under.{j} (K : StrictCat j) (x : Obj K) : StrictCat j := Sigma- K (rays.{j} (Op K) x)
+def start.{j} (K : StrictCat j) (x : Obj K) : Obj (under.{j} K x) := (x,idCat K x)
+
+def initial.{j} (K : StrictCat j) (x : Obj K) :
+  let T : StrictCat j := Op (under.{j} K x)
+  Obj (Hom (FunCatOplax T T) (constant.{j} T T (start.{j} K x)) (id.{j} T)) := basedOplax K x
+
+def pair.{j} (K : StrictCat j) := fun^f (s : K) : Sigma- K (point.{j} (Op K)) => (s,tt)
+
+def through.{j} (K : StrictCat j) (D : Functor K (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatOplax K K) (constant.{j} K K x) (id.{j} K)) (u : Obj (D.map0 x)) :
+    Obj (Hom (FunCatOplax K (CatCart j)) (point.{j} K) D) :=
+  let B : StrictCat (j + 1) := FunCatOplax K (CatCart j)
+  let C := fun^f (_ : K) : CatCart j => D.map0 x
+  let w := (compGrayOplax K K (CatCart j)).map0 D
+  let h := constant.{j} TerminalCat (D.map0 x) u
+  let T := constTransfOplax K (CatCart j) TerminalCat (D.map0 x) h
+  compCat B (point.{j} K) C D (w.map1 (constant.{j} K K x) (id.{j} K) t) T
+
+def extend.{j} (K : StrictCat j) (D : Functor (Op K) (CatCart j)) (x : Obj K)
+    (t : Hom (FunCatOplax (Op K) (Op K)) (constant.{j} (Op K) (Op K) x) (id.{j} (Op K))) (u : Obj (D.map0 x)) :
+    Functor K (Sigma- K D) :=
+  totalAction (through.{j} (Op K) D x t u) ∘ pair.{j} K
+
+def cone.{j} (K : StrictCat j) (x : Obj K)
+    (t : Hom (FunCatOplax (Op K) (Op K)) (constant.{j} (Op K) (Op K) x) (id.{j} (Op K))) :
+    Functor K (under.{j} K x) :=
+  extend.{j} K (rays.{j} (Op K) x) x t (idCat K x)
+
+def repeat.{j} (K : StrictCat j) (x : Obj K) := cone.{j} (under.{j} K x) (start.{j} K x) (initial.{j} K x)
+
+end BasedNegative
+
+open BasedPositive
+namespace BasedInduction
+
+def extend.{j} (A : StrictCat j) (x : Obj A) (D : Functor (over.{j} A x) (CatCart j))
+    (d : Obj (D.map0 (start.{j} A x))) :
+    Functor (over.{j} A x) (Sigma+ (over.{j} A x) D) :=
+  Based.extend.{j} (over.{j} A x) D (start.{j} A x) (initial.{j} A x) d
+
+theorem first.{j} (A : StrictCat j) (x : Obj A) (D : Functor (over.{j} A x) (CatCart j))
+    (d : Obj (D.map0 (start.{j} A x))) :
+    sigmaFst (over.{j} A x) D ∘ extend.{j} A x D d = Based.id.{j} (over.{j} A x) := rfl
+
+theorem atUnit.{j} (A : StrictCat j) (x : Obj A) (D : Functor (over.{j} A x) (CatCart j))
+    (d : Obj (D.map0 (start.{j} A x))) :
+    (extend.{j} A x D d).map0 (start.{j} A x) = (start.{j} A x,d) := rfl
+
+theorem movement.{j} (A : StrictCat j) (x : Obj A) (D : Functor (over.{j} A x) (CatCart j))
+    (d : Obj (D.map0 (start.{j} A x))) (y z : Obj A)
+    (p : Hom A x y) (q : Hom A x z) (r : Hom A y z) (s : Hom (Hom A x z) (compCat A r p) q) :
+  let i := start.{j} A x
+  let t : Obj (over.{j} A x) := (z,q)
+  let K : StrictCat j := Hom A x z
+  let c := compCat A r p
+  let H := homFun D i t
+  let a : Obj (Hom (over.{j} A x) i t) := (c,s)
+  let b : Obj (Hom (over.{j} A x) i t) := (q,idCat K q)
+  (extend.{j} A x D d).map1 (y,p) (z,q) (r,s) =
+    ((r,s),(H.map1 a b (s,idCat (Hom K c q) s)).atObj d) := rfl
+
+theorem unchanged.{j} (A : StrictCat j) (x : Obj A) (L : StrictCat j) (d : Obj L) (s : Obj (over.{j} A x)) :
+  let D := fun^f (u : over.{j} A x) : CatCart j => L
+  (extend.{j} A x D d).map0 s = (s,d) := rfl
+
+end BasedInduction

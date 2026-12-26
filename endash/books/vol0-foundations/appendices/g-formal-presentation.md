@@ -11,30 +11,66 @@ boundaries. For the complete standalone Gentzen rule tables, derivation-indexed
 lifting clauses, and worked micro-derivations, see the companion specification
 `FORMAL_TYPE_THEORY.md`.
 
-In `endash`, category theory is neither simulated inside a set-theoretic record
-encoding nor delegated to unverified rewrite-rule files. Instead, a **compact,
-zero-dependency TypeScript trusted computing base (`37,716 LOC` across 8 kernel
-modules)** implements a direct **`Q`-free Glued Normalization-by-Evaluation
-(NbE) kernel**:
+In `endash`, eight TypeScript modules implement the trusted kernel
+(`29,715 LOC`, no runtime dependencies). The kernel checks explicit
+Core derivations by bidirectional typechecking and glued
+normalization by evaluation (NbE). The same check applies to a term
+written by hand, one produced by a tactic and one read from a snapshot.
 
-| Layer | Responsibility in `endash` | Trusted Computing Base? |
+| Layer | Responsibility | What the kernel checks |
 | --- | --- | --- |
-| `.en` surface syntax & literate books | human-readable `.en` modules, `calc`/`obtain`/`ext` tactics, literature tags, & Markdown monographs | Untrusted (desugars to Core) |
-| Bidirectional elaborator & typeclasses | implicit holes `_`, metavariable unification, `universe u v`, nominal `structure`/`class`/`instance`, & `.ensnap` caching | Untrusted (`declareDef` re-checks Core) |
-| `BigInt` CAS & spectral-sequence solvers | SNF (`P A Q = D`), Gröbner bases, syzygies, projective resolutions, Massey pages, & `Ext` algebra lifts | Untrusted (LCF witness reification) |
-| Explicit `endash` Core (`226` AST tags) | explicit bunched-context derivations over the 2D Diamond lattice `StrictCat ≤ {GrayCat, PseudoCat} ≤ LaxCat`, 2-periodic bitstream dualities `{ diff, tail, evenTail }`, first-class `Homd^±_{D,E,FF}`, coinductive `OmegaEquiv` & mode-total `LaxFun`, uniform `c-dec-hom` `DecIn`/`DecOut` & fiber-preserving `dec-lift-lax-fun`, `WeakPath`, 5-law `skew-lax-cat`, unilateral Mac Lane `transfer-pseudo-cat`, `path-hom-fun`, coherent `(natId, natComp)` `cart-transf-mk`, `k`-stage `;` Gray currying, Crans–Gray biclosed `comp-gray-fun` & `flip-gray-fun`, `disp-sigma-cat`, `comma-cat`, `struct-cat` + `IsSetGrpd`-verified `struct-transf`, `Trunc`, `WType`, and `Q`-free categorical primitives | Kernel input boundary |
-| Direct `Q`-free Glued-NbE Kernel | bidirectional Core checking (`7` judgments), witness-faithful Glued-NbE conversion (`184` `Value` tags, `0` negative-level `n-obj-var`s), variance locking, & `printAxioms` auditing | **Yes (`37,716 LOC` TCB)** |
+| Source and books | Modules, `calc`, `obtain`, `ext` and literate examples | The elaborated term |
+| Elaborator | Implicit arguments, universes, structures and typeclass search | Each explicit declaration |
+| Algebra solvers | Smith normal form, Gröbner bases, syzygies, Massey pages and `Ext` | The proof built from the computed witness |
+| Core (`215` AST tags) | Terms, categories and directed contexts | The typing premises of each constructor |
+| Trusted kernel | Seven judgments, conversion, variance and `printAxioms` | Types, values and axiom dependencies |
+
+Core records the bunched contexts, the two-periodic duality mask
+`{ diff, tail, evenTail }` and the signed relative Hom.
+The evaluator uses `183` semantic `Value` tags. Each strict
+functor acts on an entire changing Hom. For a transformation,
+the off-diagonal action depends on both ends and on the input arrow.
+A path supplied to `cart-transf-mk` has identity and composition
+laws. The resulting transformation lives in `FunCatNatural`.
+Simultaneous application of two changing inputs requires
+the stronger `FunCatCart` judgment.
+
+In the library, `IncomingAction.over` and `OutgoingAction.over`
+are signed totals. The base arrow and its displayed filling both
+survive the lift. `IncomingData.descend` pastes the image of the
+filling after the comparison at the pair of arrows.
+`OutgoingData.descend` uses the opposite order. To descend again
+one needs a comparison at the resulting Hom. The strict instance
+builds it. More general programs specify their continuations.
+
+A prescribed family records the values of an indexed operation
+on two compatible input restrictions. The checker compares
+the outputs on their intersection and verifies each implementation.
+Indexed trees use a separate computation. Observing a generator
+executes one transition and leaves the children available at
+their new indices.
+`sigma-fibre` selects the family over the first coordinate of a
+dependent pair. `WitnessImage.send` transports a selected inverse
+and its higher witnesses along a strict functor. `Ambient.paths`
+uses identity elimination for composition. The library also
+specifies skew laws and the comparison witnesses used in transfer.
+
+Other Core operations include ordered Gray currying, `comp-gray-fun`,
+`flip-gray-fun`, `disp-sigma-cat`, `comma-cat`, `struct-cat`,
+`Trunc` and `WType`. Structured transformations require the local
+set evidence for the underlying Homs. The kernel keeps the variance
+of each argument and uses no negative levels for object variables.
 
 ```text
 .en modules / literate ```en book blocks / TypeScript stdlib builders
   -> parser + desugarer + bidirectional elaborator + tactics + LCF CAS reifiers
   -> explicit endash Core terms (with zero-trust SHA-256 kernel + authoring .ensnap caching)
-  -> 37,716 LOC trusted Q-free Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
+  -> 29,715 LOC trusted Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
 ```
 
 Every declaration across `endash`'s `22` built-in standard-library modules
-(`1,634` declarations) and `128` `.en` library and showcase modules (`11,541`
-declarations; **`13,175` total**) passes through `declareDef` or `declareTheorem`
+(`1,651` declarations) and `327` `.en` library and showcase modules (`15,472`
+declarations; **`17,123` total**) passes through `declareDef` or `declareTheorem`
 in the trusted kernel with `printAxioms === []` (`0` axioms).
 
 <a id="appendix-formal-presentation-g1"></a>
@@ -57,14 +93,15 @@ Universes are stratified by cumulative levels `u ∈ ℕ` (`0 ≤ u < u + 1`):
   product composition `Hom(x, y) × Hom(y, z) → Hom(x, z)`;
 - `GrayCat(u)` (`StrictCat(u) ≤ GrayCat(u)`) classifies 1-strict sesqui-/Gray-ω-categories
   retaining non-identity whiskering interchangers;
-- `PseudoCat(u)` (`StrictCat(u) ≤ PseudoCat(u)`, `GrayCat(u) ≰ PseudoCat(u)`,
-  `PseudoCat(u) ≰ GrayCat(u)`) classifies weak `(∞, ω)`-categories with
-  coinductively invertible `OmegaEquiv` associators and unitors;
-- `LaxCat(u)` (`{GrayCat(u), PseudoCat(u)} ≤ LaxCat(u)`) classifies skew / lax
-  `(∞, ω)`-categories with directed associator and unitor coherators;
+- The internal `path-interchange-u` profile permits path-valued interchange
+  under its own premises. An arbitrary directed crossing does
+  not determine a path.
 - `Cat_cart(u) : StrictCat(u + 1)` classifies strict ω-categories with strict
   natural ω-transfors, serving as the codomain of admitted directed families
-  `Catd_u(K) := Functor(K, Cat_cart(u))`; and
+  `Catd_u(K) := Functor(K, Cat_cart(u))`.
+- `CatNatural u` has the same objects, with path-natural transformations
+  in its Homs. Composition of functors computes strictly. Interchange
+  has an invertible comparison. The span embedding uses this classifier.
 - `Cat_lax(u) : GrayCat(u + 1)` classifies strict ω-categories with lax
   ω-transfors without middle-four interchange collapse.
 
@@ -90,6 +127,15 @@ general. The checked module `HigherCategory.DirectedContexts` uses internal
 induction on the number of extensions. A whole substitution acts on the
 prefix and retains the reindexed dependent component at every Hom.
 
+For ordinary parameters θ ∶ Θ, the full movement first includes a
+path ρ in Θ. The directed pair (p,a) or triple ((p,a),b) then starts
+at the transported object. Over ρ ≡ refl, the original directed
+movement remains. This restriction leaves even an explicit Path
+coordinate free to move. `HigherCategory.MovingProjection` computes
+the projection in both cases. `HigherCategory.MovingHom` preserves
+a represented comparison before its last two arguments, then reads
+off the original laxity by evaluating at identities.
+
 A strict functor acts on vertex flags by iterating the outgoing slice
 construction. In `HigherCategory.ContextualSimplexAction`, identity and
 composition hold for any number of vertices. The image of a tetrahedron
@@ -112,8 +158,11 @@ would contract the circle. The checker now rejects that identification.
 
 For `C : GrayCat(u)` and `x, y : Obj(C)`, the kernel forms `Hom_C(x, y)`,
 identities `id_C(x) : x →_C x`, and diagrammatic composition `g ∘ f : x →_C z`.
-Every ω-dimensional opposite in `𝒟 ≅ ℤ₂^* × ℤ₂` is represented canonically by
-`σ = { diff : bigint, tail : boolean }` with `O(1)` composition, Hom left-shift
+The allowed duality masks have a finite prefix of changes followed by
+a two-periodic tail. The fields `tail` and `evenTail` give the eventual
+odd and even bits. A finite `diff` mask toggles exceptional dimensions.
+Composition is pointwise XOR. A shift exchanges the two tail bits.
+The Hom shift and the displayed-family base shift satisfy
 `homShift(σ)(d) = σ(d + 1)`, and fibrewise base right-shift
 `familyBaseShift(σ)(1) = 0`, `familyBaseShift(σ)(d + 1) = σ(d)` satisfying
 `homShift(familyBaseShift(σ)) ≡ σ`:
@@ -125,14 +174,19 @@ Hom_{Dual(σ, C)}(x, y)  ≡  Dual(homShift(σ),  σ(1) = 1 ? Hom_C(y, x) : Hom_
 
 Strict ω-functors `F : Functor(A, B)` evaluate on objects (`fapp0`) and possess
 an untruncated recursive tower of hom-functors (`fapp1`) across all dimensions
-`k ≥ 1`. Positive-dimensional cells of `Functor_m(A, B)` (`m ∈ {cart, lax, oplax}`)
-form an untruncated **coinductive ω-transfor tower (`k ≥ 1`)**:
-- `1`-transfors `ε : F ⇒_m G` carry point components `ε_x` (`tapp0`), Došen
-  off-diagonal arrow actions `ε[f] := ε_y ∘ F[f]` (`tapp1`), and (for
-  `m ∈ {lax, oplax}`) recursive laxity squares `ε_lax(x, y)` (`tlaxity`);
+`k ≥ 1`. Positive-dimensional cells of `Functor_m(A, B)` form an
+untruncated tower. The two modes `cart` and `natural` admit a
+naturality path. The directed modes `lax`, `oplax`, `gray-oplax`
+and `lax-oplax` specify the orientations at the first and later cuts.
+- A `1`-transfor `ε : F ⇒_m G` carries components `ε_x` (`tapp0`).
+  On `f : x → y` the off-diagonal action (`tapp1`) gives
+  `G[f] ∘ ε_x` for `oplax` and `gray-oplax`, and `ε_y ∘ F[f]`
+  otherwise. A directed mode supplies recursive comparisons (`tlaxity`).
 - higher `k`-transfors `θ : μ ⇛_m ν` (`k ≥ 2`) carry directed `Hom^k_B`
-  components `θ_x` together with coinductive `(k+1)`-cylinder fillers
-  `θ_lax(x, y)` in `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`.
+  components `θ_x` together with coinductive `(k+1)`-cylinder fillers.
+  In the ordinary lax mode these lie in
+  `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`. Reversing
+  the tail selects the Gray oplax mode for the next Hom.
 
 Admitted families `E : Functor(K, Cat_cart(u))` and contravariant families
 `H : Functor(Dual(T, B), Cat_cart(u))` support fibre projection `E[k]`,
@@ -164,22 +218,24 @@ Hom_{Σ^-(B, H)}((x, u), (y, v))  ≡  Σ^+(Hom_B(x, y), Homd^-_H(u, v)).
 Rather than trusting unverified text files or serialized caches, `endash`
 enforces a strict kernel-verification boundary:
 
-1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively every axiom used by any constant, auditing all `1,634` native stdlib declarations and all `11,541` `.en` library and showcase declarations (`13,175` total) with `requireAxiomFree: true` plus proof/data extraction separation (`THEOREM_DATA_PROJECTION` and `DISCARDED_PROOF_ARGUMENT`).
+1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively every axiom used by any constant, auditing all `1,651` native stdlib declarations and all `15,472` `.en` library and showcase declarations (`17,123` total) with `requireAxiomFree: true` plus proof/data extraction separation (`THEOREM_DATA_PROJECTION` and `DISCARDED_PROOF_ARGUMENT`).
 2. **Re-Verified Snapshots (`.ensnap.json` & `stdlib-core-snapshot.json`):** Incremental SHA-256 `.ensnap` package caches skip *elaboration* of unchanged upstream `.en` modules while **re-checking every loaded Core term through `declareDef` / `declareTheorem`** and rejecting tampered proof terms or smuggled `sorry` axioms (`NC-14a`).
-3. **Permanent Soundness Controls (`NC-1` through `NC-52b`):** `168` automated regression suites verify that the kernel deterministically rejects variance clashes, illegal exchange across `;`, collapse of `WalkingEnd.loop` or `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`, Axiom K / UIP on `Circle`, higher-cell truncation of `Functor_m(A, B)` (`NC-26a`), forged CAS matrices, and broken book or export boundaries (`NC-26b`).
+3. **Permanent soundness controls (`NC-1` through `NC-52b`).** The two active tiers use 253 test files. They check refusal of variance clashes, illegal exchange across `;`, collapse of `WalkingEnd.loop` or `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`, Axiom K / UIP on `Circle`, higher-cell truncation of `Functor_m(A, B)` (`NC-26a`), forged CAS matrices, and broken book or export boundaries (`NC-26b`).
 
-**Weak rules in version 2.8.** For either orientation, a slice Hom uses
-a dependent pair over the base cell. Substituting a concrete category
-preserves the pair. The two projections read its base and fibre. A lift acts
-on both and pastes the mapped fibre with the compositor comparison. In
-pseudo mode the unitor and compositor also have equivalence projections.
+**Directed comparisons in the library.** `LocalOperations.Lax`
+contains whole local functors, a directed unit and a comparison
+on each composable pair. `Prescribed.Normal` fixes the unit values.
+`PseudoOperations.Pseudo` supplies inverse evidence and an action
+on the chosen witnesses. These operations give the specified
+observations at a local site. Higher extensions use further data,
+as in `IncomingExtension.Continue`.
 
 For path-valued Homs, a supplied naturality path computes before any
 reflexivity shortcut. Its identity and composition witnesses certify the
 unit and pasted square. Equality of component maps alone cannot identify
-two such transformations. Conversion also compares the observable inverse
-and law fields of transfers, lax functors, equivalences and skew categories.
-The checker represents an open projection by its owner and arguments.
+two such transformations. A selected inverse and its unit and
+counit are observable. Reading one layer of an indexed witness
+leaves the two respective subtrees available in different Homs.
 
 <!-- evidence:FORMAL-KERNEL-PRESENTATION -->
 
@@ -254,15 +310,15 @@ The `.en` surface compiler translates Lean-4-inspired mathematical modules
 directly to explicit `endash` Core:
 
 - **Declarations & Polymorphism:** `import`, `namespace`, `universe u v`, `inductive`, `structure`, `class`, `instance`, `def`, `theorem`, custom `infixl`/`infixr`/`prefix`/`notation`, `@[simpl_nomatch]`/`@[irreducible]` unfolding controls, and cross-reference attributes `@[ha "..."]`, `@[kerodon "..."]`, `@[stacks "..."]`, `@[vol0 "..."]`.
-- **Proof Ergonomics & Tactics:** Term-mode and tactic-mode `calc` chains over `=` and `≃`, nested tuple destructuring `let ⟨a, b, c⟩ := ...` and `obtain ⟨w, hw⟩ := h`, `ext`/`funext`, `congr`, focused `·` subgoal blocks, `rw`, `simp`, `cbn`, `dsimp`, `unfold`, `decide`, `cat_assoc`, and LCF CAS tactics (`cas_snf`, `cas_cech`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_smith`, `cas_gauss`).
-- **Incremental `.ensnap` Builder & `< 232 KiB` Browser Engine:** `endash pkg build` caches verified module deltas keyed by SHA-256 content and dependency hashes, while the zero-Node-builtin browser prover (`< 232 KiB` gzipped cap) separates the kernel/elaborator engine cleanly from the compressed stdlib pack so the offline playground remains instantaneous.
+- **Proof Ergonomics & Tactics:** Term-mode and tactic-mode `calc` chains over `=` and `≃`, nested tuple destructuring `let ⟨a, b, c⟩ := ...` and `obtain ⟨w, hw⟩ := h`, `ext`/`funext`, `congr`, focused `·` subgoal blocks, `rw`, `simp`, `cbn`, `dsimp`, `unfold`, `decide`, `cat_assoc`, and LCF CAS tactics (`cas_basis_change`, `cas_cech`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_smith`, `cas_gauss`).
+- **Incremental `.ensnap` Builder & Offline Browser Engine:** `endash pkg build` caches verified module deltas keyed by SHA-256 content and dependency hashes, while the zero-Node-builtin browser prover separates the kernel/elaborator engine cleanly from the compressed stdlib pack so the offline playground remains instantaneous.
 
 <!-- evidence:FORMAL-ELABORATION-BOUNDARY -->
 
 > **Formal status — checked (`.en` compiler & browser prover) with explicit
 > surface boundary.** Evidence `FORMAL-ELABORATION-BOUNDARY`. The `.en` parser,
 > desugarer, bidirectional elaborator, tactic engine, incremental `.ensnap`
-> package builder, CLI/MCP goal server, and `< 232 KiB` gz zero-CDN browser
+> package builder, CLI/MCP goal server, and offline browser
 > prover are active and verified. Arbitrary prose notation outside `.en` and
 > automatic coherence synthesis from unstructured functions remain intentionally
 > outside the parser.
@@ -270,6 +326,16 @@ directly to explicit `endash` Core:
 <a id="appendix-formal-presentation-g6"></a>
 
 ## G.6 Directed Higher-Inductive Signatures
+
+For a strict C the unit of groupoid completion acts on directed cells.
+For C = Path X its action is given by iterated ap on the point map.
+For a full functor C → Path Y, extension is available at arbitrary Y.
+The inverse paths between restriction and extension at each input are
+trusted rules for the HIT. Point and edge homotopy data alone require
+a 1-type target. A universal 1-type bound on the result of completion
+would force the same bound on X by reflection. Chapter 27 applies
+this argument to the suspension of the circle. Use
+`Groupoidify.trunc1` to ask for the 1-type reflection separately.
 
 While `endash` provides native kernel/stdlib support for `WalkingEnd`,
 `WalkingArrow`, `JoinCat`, `Circle`, `Pushout`, `Trunc0`, `Trunc`, `WType`, `Groupoidify`, and
@@ -296,8 +362,8 @@ metatheorems for the entire calculus:
 
 | Metatheoretic property | Current status in `endash` |
 | --- | --- |
-| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`37,716 LOC` TCB) |
-| Soundness controls against known collapse modes (`NC-1`..`NC-52b`) | Checked by `168` automated regression suites (including `< 90s` `check:soundness` covering `DecIn`/`DecOut`, coherent naturality, observable-field conversion, & fiber-preserving slice lifts) |
+| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`29,715 LOC` TCB) |
+| Soundness controls against known collapse modes (`NC-1`..`NC-52b`) | Checked by 253 active test files (including source checks for signed totals, coherent naturality, inverse witnesses and higher projections) |
 | Concrete `Nat` / `List Unit` monoid model of `WalkingEnd` | Checked (`WE-BNAT-MODEL`, `LEAN-LIST-SUBSUMPTION-BRIDGE`) |
 | Global termination / strong normalization of NbE on all well-typed inputs | Open research metatheorem (`research-boundary`) |
 | Global canonicity & decidability of conversion | Open research metatheorem (`research-boundary`) |

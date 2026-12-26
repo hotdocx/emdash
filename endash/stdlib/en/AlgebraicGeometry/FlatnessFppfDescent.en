@@ -895,7 +895,7 @@ def tensorWitness_unique_equiv
     (R : SetCommRing1)
     (M N : RMod1 (scrRing R))
     (W1 W2 : TensorProductWitness1 R M N) :
-    twCar R M N W1 ≃ twCar R M N W2 :=
+    twCar R M N W1 ≃ᵢ twCar R M N W2 :=
   ((tensorInducedHom1 R M M N N W1 W2 (idRModHom1 (scrRing R) M) (idRModHom1 (scrRing R) N)).fst,
     ((tensorInducedHom1 R M M N N W2 W1 (idRModHom1 (scrRing R) M) (idRModHom1 (scrRing R) N)).fst,
       (fun (x : twCar R M N W1) =>
@@ -2262,7 +2262,7 @@ def contractingEqualizer_equiv
     (e : M -> X0)
     (d0 d1 : X0 -> X1)
     (C : ContractingEqualizer1 M X0 X1 hSetX1 e d0 d1) :
-    M ≃ CosimplicialEqualizer1 X0 X1 d0 d1 :=
+    M ≃ᵢ CosimplicialEqualizer1 X0 X1 d0 d1 :=
   (fun (m : M) => (e m, @ContractingEqualizer1.augEq M X0 X1 hSetX1 e d0 d1 C m),
     (fun (w : CosimplicialEqualizer1 X0 X1 d0 d1) =>
       @ContractingEqualizer1.s0 M X0 X1 hSetX1 e d0 d1 C w.fst,
@@ -2377,7 +2377,7 @@ def amitsur_cosimplicial_descent_equiv
     (W1 : TensorProductWitness1 A (srmMod A (algAsBaseMod A B phi)) (srmMod A M))
     (W2 : TensorProductWitness1 A (srmMod A (algAsBaseMod A B phi))
       (twMod A (srmMod A (algAsBaseMod A B phi)) (srmMod A M) W1)) :
-    srmCar A M ≃
+    srmCar A M ≃ᵢ
       CosimplicialEqualizer1
         (twCar A (srmMod A (algAsBaseMod A B phi)) (srmMod A M) W1)
         (twCar A (srmMod A (algAsBaseMod A B phi))
@@ -2732,7 +2732,7 @@ def StalkLocalization1
     (iotaP : SpecPts A Ap) :
     Type :=
   forall (f : scrCar A),
-    CrIsUnit (scrRing Ap) (iotaP.fst f) ≃ (@Ideal1.mem A (@PrimeIdeal1.ideal A P) f -> Empty)
+    CrIsUnit (scrRing Ap) (iotaP.fst f) ≃ᵢ (@Ideal1.mem A (@PrimeIdeal1.ideal A P) f -> Empty)
 
 def stalkOpenToNotMem
     (A : SetCommRing1)
@@ -2774,7 +2774,7 @@ def stalk_point_in_zariskiOpen_iff
     (iotaP : SpecPts A Ap)
     (hStalk : StalkLocalization1 A P Ap iotaP)
     (f : scrCar A) :
-    (Sigma (pt : ZariskiOpenPts A Ap f), pt.fst = iotaP) ≃
+    (Sigma (pt : ZariskiOpenPts A Ap f), pt.fst = iotaP) ≃ᵢ
       (@Ideal1.mem A (@PrimeIdeal1.ideal A P) f -> Empty) :=
   (stalkOpenToNotMem A P Ap iotaP hStalk f,
     (notMemToStalkOpen A P Ap iotaP hStalk f,
@@ -2840,7 +2840,7 @@ def nilpToLocOneZero
 def loc_one_eq_zero_iff_nilpotent
     (R : SetCommRing1)
     (f : scrCar R) :
-    LocFracEqZero (scrRing R) f (crOne (scrRing R)) ≃
+    LocFracEqZero (scrRing R) f (crOne (scrRing R)) ≃ᵢ
       Sigma (n : Nat), crPow (scrRing R) f n = crZero (scrRing R) :=
   (locOneZeroToNilp R f,
     (nilpToLocOneZero R f,

@@ -18,7 +18,7 @@
  *    lax diagonal contraction (using the same functorial variable across a
  *    non-`Cart` application).
  */
-import { VarSym } from './ast';
+import { Term, VarSym } from './ast';
 import { Duality } from './duality';
 import { Env, VCat, VGrpd, Value } from './value';
 export type BindingMode = 'obj' | 'fun' | 'nat';
@@ -42,6 +42,10 @@ export declare class EndashModeError extends Error {
 export interface GlobalDeclEntry {
     readonly name: string;
     readonly kind: 'def' | 'theorem' | 'axiom';
+    readonly typeTerm: Term;
+    readonly valueTerm?: Term;
+    /** Exact checked bindings used by both the statement and its proof or body. */
+    readonly dependencies: readonly GlobalDeclEntry[];
     readonly type: VGrpd;
     readonly evalValue: Value;
     /** Topological unfolding height (`1 + max_{g in refs(body)} height(g)` for `def`, `0` otherwise). */
@@ -64,6 +68,8 @@ export declare class GlobalEnv {
     valueMap(): ReadonlyMap<string, Value>;
     lookup(name: string): GlobalDeclEntry;
     extendChecked(entry: GlobalDeclEntry): GlobalEnv;
+    /** Shared checks are valid only with the exact dependency interpretation. */
+    extendAllChecked(entries: readonly GlobalDeclEntry[]): GlobalEnv;
     get size(): number;
     entries(): IterableIterator<GlobalDeclEntry>;
 }

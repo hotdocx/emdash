@@ -1,0 +1,213 @@
+/- Each step extends the entire prefix. The two arguments of a composite
+   share the same middle family. We compare the resulting functors before
+   taking any components. -/
+import HigherCategory.Iteration
+import HigherCategory.SignedAction
+
+namespace SignedTelescope
+
+def choose.{u} (P Q : Type (u + 1)) (b : Bool) : Type (u + 1) := by
+  cases b with
+  | false => exact P
+  | true => exact Q
+
+def Action.{u} : Type (u + 1) := Sigma (A : StrictCat u), Sigma (B : StrictCat u), Functor A B
+def Family.{u} : Type (u + 2) := forall (A B : StrictCat u), Functor A B -> Type (u + 1)
+def PairFamily.{u} : Type (u + 2) := forall (A B C : StrictCat u), Functor A B -> Functor B C -> Type (u + 1)
+
+def OneMap.{u} (R : Family.{u}) (A B : StrictCat u) (F : Functor A B) (sign : Bool) : Type (u + 1) :=
+  choose.{u}
+    (Sigma (E : Functor A (CatCart u)), Sigma (D : Functor B (CatCart u)),
+      Sigma (t : Obj (Hom (FunCatLax A (CatCart u)) E (D ∘ F))),
+      R (Sigma+ A E) (Sigma+ B D) (SignedPlus.whole.{u} A B F E D t))
+    (Sigma (E : Functor (Op A) (CatCart u)), Sigma (D : Functor (Op B) (CatCart u)),
+      Sigma (t : Obj (Hom (FunCatOplax (Op A) (CatCart u)) E (D ∘ opFun F))),
+      R (Sigma- A E) (Sigma- B D) (SignedMinus.whole.{u} A B F E D t)) sign
+
+def Extension.{u} (n : Nat) : Family.{u} :=
+  Iteration.natural.{u+2} (fun _ => Family.{u})
+    (fun A B F => Unit)
+    (fun _ prev A B F => Sigma (d : Bool), OneMap.{u} prev A B F d) n
+
+def TwoMaps.{u} (R : PairFamily.{u}) (A B C : StrictCat u) (F : Functor A B) (G : Functor B C) (sign : Bool) : Type (u + 1) :=
+  choose.{u}
+    (Sigma (E : Functor A (CatCart u)), Sigma (D : Functor B (CatCart u)), Sigma (L : Functor C (CatCart u)),
+      Sigma (t : Obj (Hom (FunCatLax A (CatCart u)) E (D ∘ F))),
+      Sigma (u : Obj (Hom (FunCatLax B (CatCart u)) D (L ∘ G))),
+      R (Sigma+ A E) (Sigma+ B D) (Sigma+ C L) (SignedPlus.whole.{u} A B F E D t) (SignedPlus.whole.{u} B C G D L u))
+    (Sigma (E : Functor (Op A) (CatCart u)), Sigma (D : Functor (Op B) (CatCart u)), Sigma (L : Functor (Op C) (CatCart u)),
+      Sigma (t : Obj (Hom (FunCatOplax (Op A) (CatCart u)) E (D ∘ opFun F))),
+      Sigma (u : Obj (Hom (FunCatOplax (Op B) (CatCart u)) D (L ∘ opFun G))),
+      R (Sigma- A E) (Sigma- B D) (Sigma- C L) (SignedMinus.whole.{u} A B F E D t) (SignedMinus.whole.{u} B C G D L u)) sign
+
+def Composables.{u} (n : Nat) : PairFamily.{u} :=
+  Iteration.natural.{u+2} (fun _ => PairFamily.{u})
+    (fun A B C F G => Unit)
+    (fun _ prev A B C F G => Sigma (d : Bool), TwoMaps.{u} prev A B C F G d) n
+
+def run.{u} (n : Nat) : forall (A B : StrictCat u) (F : Functor A B), Extension.{u} n A B F -> Action.{u} :=
+  Iteration.natural.{u+2} (fun k => forall (A B : StrictCat u) (F : Functor A B), Extension.{u} k A B F -> Action.{u})
+    (fun A B F _ => (A,(B,F)))
+    (fun k next A B F d =>
+      Iteration.sign.{u+2} (fun s => OneMap.{u} (Extension.{u} k) A B F s -> Action.{u})
+        (fun a => next (Sigma+ A a.fst) (Sigma+ B a.snd.fst)
+          (SignedPlus.whole.{u} A B F a.fst a.snd.fst a.snd.snd.fst) a.snd.snd.snd)
+        (fun a => next (Sigma- A a.fst) (Sigma- B a.snd.fst)
+          (SignedMinus.whole.{u} A B F a.fst a.snd.fst a.snd.snd.fst) a.snd.snd.snd)
+        d.fst d.snd) n
+
+def combined.{u} (n : Nat) :
+    forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C), Composables.{u} n A B C F G -> Extension.{u} n A C (G ∘ F) :=
+  Iteration.natural.{u+2} (fun k => forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C), Composables.{u} k A B C F G -> Extension.{u} k A C (G ∘ F))
+    (fun A B C F G _ => tt)
+    (fun k next A B C F G e =>
+      Iteration.sign.{u+2} (fun d => TwoMaps.{u} (Composables.{u} k) A B C F G d -> Extension.{u} (Nat.succ k) A C (G ∘ F))
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          (false,(E,(L,(SignedPlus.displayedComposite.{u} A B C F G E D L t u,
+            next (Sigma+ A E) (Sigma+ B D) (Sigma+ C L)
+            (SignedPlus.whole.{u} A B F E D t) (SignedPlus.whole.{u} B C G D L u) b)))))
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          (true,(E,(L,(SignedMinus.displayedComposite.{u} A B C F G E D L t u,
+            next (Sigma- A E) (Sigma- B D) (Sigma- C L)
+            (SignedMinus.whole.{u} A B F E D t) (SignedMinus.whole.{u} B C G D L u) b)))))
+        e.fst e.snd) n
+
+def separate.{u} (n : Nat) :
+    forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C), Composables.{u} n A B C F G -> Action.{u} :=
+  Iteration.natural.{u+2} (fun k => forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C), Composables.{u} k A B C F G -> Action.{u})
+    (fun A B C F G _ => (A,(C,G ∘ F)))
+    (fun k next A B C F G e =>
+      Iteration.sign.{u+2} (fun d => TwoMaps.{u} (Composables.{u} k) A B C F G d -> Action.{u})
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          next (Sigma+ A E) (Sigma+ B D) (Sigma+ C L)
+            (SignedPlus.whole.{u} A B F E D t) (SignedPlus.whole.{u} B C G D L u) b)
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          next (Sigma- A E) (Sigma- B D) (Sigma- C L)
+            (SignedMinus.whole.{u} A B F E D t) (SignedMinus.whole.{u} B C G D L u) b)
+        e.fst e.snd) n
+
+def composition.{u} (n : Nat) :
+    forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C) (e : Composables.{u} n A B C F G),
+      run.{u} n A C (G ∘ F) (combined.{u} n A B C F G e) = separate.{u} n A B C F G e :=
+  Iteration.natural.{u+2} (fun k => forall (A B C : StrictCat u) (F : Functor A B) (G : Functor B C) (e : Composables.{u} k A B C F G),
+    run.{u} k A C (G ∘ F) (combined.{u} k A B C F G e) = separate.{u} k A B C F G e)
+    (fun A B C F G _ => rfl)
+    (fun k next A B C F G e =>
+      Iteration.sign.{u+2} (fun d => forall (a : TwoMaps.{u} (Composables.{u} k) A B C F G d),
+        run.{u} (Nat.succ k) A C (G ∘ F) (combined.{u} (Nat.succ k) A B C F G (d,a)) = separate.{u} (Nat.succ k) A B C F G (d,a))
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          next (Sigma+ A E) (Sigma+ B D) (Sigma+ C L)
+            (SignedPlus.whole.{u} A B F E D t) (SignedPlus.whole.{u} B C G D L u) b)
+        (fun a =>
+          let E := a.fst
+          let D := a.snd.fst
+          let L := a.snd.snd.fst
+          let t := a.snd.snd.snd.fst
+          let u := a.snd.snd.snd.snd.fst
+          let b := a.snd.snd.snd.snd.snd
+          next (Sigma- A E) (Sigma- B D) (Sigma- C L)
+            (SignedMinus.whole.{u} A B F E D t) (SignedMinus.whole.{u} B C G D L u) b)
+        e.fst e.snd) n
+
+def entry.{u} (T : StrictCat u -> Type (u + 1)) (K : StrictCat u) (b : Bool) : Type (u + 1) :=
+  choose.{u}
+    (Sigma (E : Functor K (CatCart u)), T (Sigma+ K E))
+    (Sigma (E : Functor (Op K) (CatCart u)), T (Sigma- K E)) b
+
+def Telescope.{u} (n : Nat) : StrictCat u -> Type (u + 1) :=
+  Iteration.natural.{u+2} (fun _ => StrictCat u -> Type (u + 1))
+    (fun _ => Unit)
+    (fun _ next K => Sigma (b : Bool), entry.{u} next K b) n
+
+def context.{u} (n : Nat) : forall (K : StrictCat u), Telescope.{u} n K -> StrictCat u :=
+  Iteration.natural.{u+2} (fun j => forall (K : StrictCat u), Telescope.{u} j K -> StrictCat u)
+    (fun K s => K)
+    (fun j next K s =>
+      Iteration.sign.{u+2} (fun b => entry.{u} (Telescope.{u} j) K b -> StrictCat u)
+        (fun a => next (Sigma+ K a.fst) a.snd)
+        (fun a => next (Sigma- K a.fst) a.snd) s.fst s.snd) n
+
+def I.{u} (K : StrictCat u) : Functor K K := idCat (CatCart u) K
+
+def units.{u} (n : Nat) : forall (K : StrictCat u), Telescope.{u} n K -> Extension.{u} n K K (I.{u} K) :=
+  Iteration.natural.{u+2} (fun j => forall (K : StrictCat u), Telescope.{u} j K -> Extension.{u} j K K (I.{u} K))
+    (fun K s => tt)
+    (fun j next K s =>
+      Iteration.sign.{u+2} (fun b => entry.{u} (Telescope.{u} j) K b -> Extension.{u} (Nat.succ j) K K (I.{u} K))
+        (fun a => (false,(a.fst,(a.fst,(idCat (FunCatLax K (CatCart u)) a.fst,
+          next (Sigma+ K a.fst) a.snd)))))
+        (fun a => (true,(a.fst,(a.fst,(idCat (FunCatOplax (Op K) (CatCart u)) a.fst,
+          next (Sigma- K a.fst) a.snd))))) s.fst s.snd) n
+
+def unchanged.{u} (K : StrictCat u) : Action.{u} := (K,(K,I.{u} K))
+
+theorem identity.{u} (n : Nat) : forall (K : StrictCat u) (s : Telescope.{u} n K),
+    run.{u} n K K (I.{u} K) (units.{u} n K s) = unchanged.{u} (context.{u} n K s) :=
+  Iteration.natural.{u+2} (fun j => forall (K : StrictCat u) (s : Telescope.{u} j K),
+      run.{u} j K K (I.{u} K) (units.{u} j K s) = unchanged.{u} (context.{u} j K s))
+    (fun K s => rfl)
+    (fun j next K s =>
+      Iteration.sign.{u+2} (fun b => forall (a : entry.{u} (Telescope.{u} j) K b),
+        run.{u} (Nat.succ j) K K (I.{u} K) (units.{u} (Nat.succ j) K (b,a)) =
+          unchanged.{u} (context.{u} (Nat.succ j) K (b,a)))
+        (fun a => next (Sigma+ K a.fst) a.snd)
+        (fun a => next (Sigma- K a.fst) a.snd) s.fst s.snd) n
+
+def mixed.{u} (A B : StrictCat u) (F : Functor A B)
+    (E : Functor A (CatCart u)) (D : Functor B (CatCart u))
+    (t : Hom (FunCatLax A (CatCart u)) E (D ∘ F))
+    (J : Functor (Op (Sigma+ A E)) (CatCart u)) (L : Functor (Op (Sigma+ B D)) (CatCart u))
+    (r : Hom (FunCatOplax (Op (Sigma+ A E)) (CatCart u)) J (L ∘ opFun (SignedPlus.whole.{u} A B F E D t))) :
+    Extension.{u} 2 A B F :=
+  (false,(E,(D,(t,(true,(J,(L,(r,tt))))))))
+
+theorem mixedAction.{u} (A B : StrictCat u) (F : Functor A B)
+    (E : Functor A (CatCart u)) (D : Functor B (CatCart u))
+    (t : Hom (FunCatLax A (CatCart u)) E (D ∘ F))
+    (J : Functor (Op (Sigma+ A E)) (CatCart u)) (L : Functor (Op (Sigma+ B D)) (CatCart u))
+    (r : Hom (FunCatOplax (Op (Sigma+ A E)) (CatCart u)) J (L ∘ opFun (SignedPlus.whole.{u} A B F E D t)))
+    (x y : Obj A) (u : Obj (E.map0 x)) (v : Obj (E.map0 y))
+    (p : Hom A x y) (a : Hom E p u v)
+    (i : Obj (J.map0 (x,u))) (j : Obj (J.map0 (y,v)))
+    (b : HomContra J (x,u) i (y,v) j (p,a)) :
+  let G := (run.{u} 2 A B F (mixed.{u} A B F E D t J L r)).snd.snd
+  let c := ((tlaxity t x y).atObj p).atObj u
+  let s := (t.atObj y).map1 ((E.map1 x y p).map0 u) v a
+  let d := ((tlaxity r (y,v) (x,u)).atObj (p,a)).atObj j
+  let H := SignedPlus.whole.{u} A B F E D t
+  let e := (r.atObj (x,u)).map1 i ((J.map1 (y,v) (x,u) (p,a)).map0 j) b
+  G.map1 ((x,u),i) ((y,v),j) ((p,a),b) =
+    ((F.map1 p,compCat (D.map0 (F.map0 y)) s c),
+      compCat (L.map0 (H.map0 (x,u))) d e) := rfl
+
+end SignedTelescope

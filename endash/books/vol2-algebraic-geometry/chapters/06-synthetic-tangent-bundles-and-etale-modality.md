@@ -65,7 +65,7 @@ open AlgebraicGeometry
 -- Synthetic tangent T(Spec_A B)(R) ≃ V(Ω^1_{B/A})(R), T(P^1_R) ≃ O(2),
 -- 3-dimensional global vector fields Γ(P^1_R, T P^1) ≃ R^3, and NC-19a Frobenius refutation:
 def live_tangent_p1_equiv_r3 (R : SetCommRing1) :
-    TangentP1Sections R ≃ FreePowCar (scrRing R) 3 :=
+    TangentP1Sections R ≃ᵢ FreePowCar (scrRing R) 3 :=
   tangentP1_global_sections_equiv_r3 R
 
 theorem live_p1_sl2_bracket (R : CommRing1) :

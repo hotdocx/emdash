@@ -1,0 +1,71 @@
+/- Independent depth of signed extension, choice of ambient Hom, gap
+   between the two compositions and further restriction. -/
+import HigherCategory.SignedChange
+import HigherCategory.MovementHom
+
+open SignedTelescope
+namespace SignedRestriction
+
+def mapPath.{j} {X Y : Type j} (f : X -> Y) {x y : X} (p : x = y) : f x = f y := by
+  congrArg f
+  exact p
+
+def At.{j} (h : Nat) : Type (j + 1) :=
+  Sigma (K : StrictCat j), forall (b : Interchange.Boundary.{j} h K),
+    MovementHom.Step.{j} (Interchange.ambient.{j} h K b)
+
+def restrict.{j} (h : Nat) (M : Action.{j}) : At.{j} h :=
+  (M.fst,fun b => MovementHom.restrict.{j} h M.fst b M.snd)
+
+theorem underHom.{j} (h : Nat) (A B : StrictCat j) (F : Functor A B) (x y : Obj A)
+    (b : Interchange.Boundary.{j} h (Hom A x y)) :
+  (restrict.{j} (Nat.succ h) (A,(B,F))).snd (x,(y,b)) =
+    (restrict.{j} h (Hom A x y,(Hom B (F.map0 x) (F.map0 y),homFun F x y))).snd b := rfl
+
+theorem composition.{j} (h n : Nat) (A B C : StrictCat j) (F : Functor A B) (G : Functor B C)
+    (e : Composables.{j} n A B C F G) :
+  restrict.{j} h (run.{j} n A C (G ∘ F) (combined.{j} n A B C F G e)) =
+    restrict.{j} h (separate.{j} n A B C F G e) :=
+  mapPath.{j+1} (restrict.{j} h) (SignedTelescope.composition.{j} n A B C F G e)
+
+theorem reindex.{j} (h n : Nat) (A B C : StrictCat j) (F : Functor A B) (G : Functor B C)
+    (s : Telescope.{j} n C) :
+  restrict.{j} h (SignedChange.pull.{j} n A C (G ∘ F) s) =
+    restrict.{j} h (separate.{j} n A B C F G (SignedChange.stages.{j} n A B C F G s)) :=
+  mapPath.{j+1} (restrict.{j} h) (SignedChange.composite.{j} n A B C F G s)
+
+theorem identity.{j} (h n : Nat) (K : StrictCat j) (s : Telescope.{j} n K) :
+  restrict.{j} h (run.{j} n K K (I.{j} K) (units.{j} n K s)) =
+    restrict.{j} h (unchanged.{j} (context.{j} n K s)) :=
+  mapPath.{j+1} (restrict.{j} h) (SignedTelescope.identity.{j} n K s)
+
+-- Take the whole action on the two changing factors at once.
+def joint.{j} (M : Action.{j}) (i : Nat) (b : Interchange.Boundary.{j} i M.fst)
+    (x y z : Obj (Interchange.ambient.{j} i M.fst b)) :
+    Interchange.Operation.{j} :=
+  let K := Interchange.ambient.{j} i M.fst b
+  let N := (restrict.{j} i M).snd b
+  let U := Interchange.composition.{j} K x y z
+  let R : StrictCat j := Hom N.fst (N.snd.map0 x) (N.snd.map0 z)
+  (U.fst,(U.snd.fst,(R,homFun N.snd x z ∘ U.snd.snd.snd)))
+
+def across.{j} (n : Nat) (A B : StrictCat j) (F : Functor A B) (s : Extension.{j} n A B F)
+    (i : Nat) (b : Interchange.Boundary.{j} i (run.{j} n A B F s).fst)
+    (x y z : Obj (Interchange.ambient.{j} i (run.{j} n A B F s).fst b))
+    (d : Nat) (w : Interchange.Boundary.{j} d
+      (Interchange.inputs.{j} (joint.{j} (run.{j} n A B F s) i b x y z))) :=
+  Interchange.restrict.{j} d (joint.{j} (run.{j} n A B F s) i b x y z) w
+
+theorem exchange.{j} (n : Nat) (A B : StrictCat j) (F : Functor A B) (s : Extension.{j} n A B F)
+    (i : Nat) (b : Interchange.Boundary.{j} i (run.{j} n A B F s).fst)
+    (x y z : Obj (Interchange.ambient.{j} i (run.{j} n A B F s).fst b))
+    (d : Nat) (w : Interchange.Boundary.{j} d
+      (Interchange.inputs.{j} (joint.{j} (run.{j} n A B F s) i b x y z)))
+    (p q r : Obj (Interchange.inputs.{j} (across.{j} n A B F s i b x y z d w)))
+    (h : Nat) (t : Interchange.Boundary.{j} h
+      (Interchange.rectangle.{j} (across.{j} n A B F s i b x y z d w) p q r)) :
+  let S := across.{j} n A B F s i b x y z d w
+  Interchange.restrict.{j} h (Interchange.columns.{j} S p q r) t =
+    Interchange.restrict.{j} h (Interchange.rows.{j} S p q r) t := rfl
+
+end SignedRestriction

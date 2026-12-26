@@ -38,7 +38,7 @@
         {
           "mode": "isolated",
           "label": "Verified 0-Axiom WalkingEnd & Circle Bridge",
-          "code": "import HoTT.Circle\n\ndef doubleLoop : Hom WalkingEnd WalkingEnd.base WalkingEnd.base :=\n  WalkingEnd.loop ∘ WalkingEnd.loop\n\ntheorem double_loop_encodes_to_two :\n    WalkingEnd.encode doubleLoop = 2 := rfl\n\ntheorem walking_hom_carrier_equiv_nat :\n    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ Nat :=\n  WalkingEnd.homEquivNat"
+          "code": "import HoTT.Circle\n\ndef doubleLoop : Hom WalkingEnd WalkingEnd.base WalkingEnd.base :=\n  WalkingEnd.loop ∘ WalkingEnd.loop\n\ntheorem double_loop_encodes_to_two :\n    WalkingEnd.encode doubleLoop = 2 := rfl\n\ntheorem walking_hom_carrier_equiv_nat :\n    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ Nat :=\n  Equiv.ofInverseData _ Nat WalkingEnd.homEquivNat"
         },
         {
           "mode": "invalid",
@@ -46,7 +46,7 @@
           "code": "import HoTT.Circle\n\ntheorem invalid_collapsed_double_loop :\n    WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 1 := rfl"
         }
       ],
-      "narration": "Here on screen are both sides of our verification contract. In the top green block, composing WalkingEnd dot loop with itself normalizes judgmentally to two by reflexivity, and homEquivNat witnesses the carrier equivalence with zero axioms. In the red soundness control below, equating that double loop's encoding to one is deterministically rejected by the kernel.",
+      "narration": "Composing the generator with itself gives a loop whose code reduces to two. The encoder and the power map come with two inverse laws. We use them to contract the fibres of the encoder. Changing the double loop’s code to one makes the final check fail.",
       "bookProse": "Every `L2` audit slide pairs a `0`-axiom witness with an explicit `invalid` control so viewers can verify that `WalkingEnd` does not trivially collapse.",
       "crossRefs": ["endash:WalkingEnd.encode", "endash:WalkingEnd.toCircleHom"]
     }

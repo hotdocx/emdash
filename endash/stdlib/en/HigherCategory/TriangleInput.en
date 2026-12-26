@@ -1,0 +1,87 @@
+/- The comparison at two arrows needs only a unital action on the
+   change of the long side. A map of the full directed Hom is a
+   separate, stronger source of this action. Only the binary
+   part of the operation is needed at this site. -/
+import HigherCategory.StrictSlice
+namespace TriangleInput
+
+def Points.{j,k} (A : StrictCat j) (B : StrictCat k) : Type (max j k) :=
+  Sigma (F : Obj A -> Obj B),
+    forall (x y : Obj A), Obj (Hom A x y) -> Obj (Hom B (F x) (F y))
+
+def Ends.{j} (A : StrictCat j) : Type j :=
+  Sigma (x : Obj A), Sigma (y : Obj A), Sigma (_ : Obj (Hom A x y)), Obj (Hom A x y)
+
+def Families.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
+  forall (i : Ends.{j} A),
+    let x := i.fst
+    let y := i.snd.fst
+    let p := i.snd.snd.fst
+    let q := i.snd.snd.snd
+    let H := F.snd x y
+    Functor (Path (Obj (Hom (Hom A x y) p q)))
+      (Path (Obj (Hom (Hom B (F.fst x) (F.fst y)) (H p) (H q))))
+
+def Unital.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
+  WithValues (Families.{j,k} A B F)
+    (fun s =>
+      let x := s.fst.fst
+      let y := s.fst.snd.fst
+      let q := s.fst.snd.snd.snd
+      (((x,(y,(q,q))),idCat (Hom A x y) q),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
+    (fun s =>
+      let x := s.fst.fst
+      let y := s.fst.snd.fst
+      let q := s.fst.snd.snd.snd
+      (((x,(y,(q,q))),idCat (Hom A x y) q),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
+
+def Comparisons.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
+  forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z),
+    Obj (Hom (Hom B (F.fst x) (F.fst z)) (compCat B (F.snd y z g) (F.snd x y f))
+      (F.snd x z (compCat A g f)))
+
+def Data.{j,k} (A : StrictCat j) (B : StrictCat k) : Type (max j k) :=
+  Sigma (F : Points.{j,k} A B), Sigma (_ : Unital.{j,k} A B F), Comparisons.{j,k} A B F
+
+def apply.{j,k} (A : StrictCat j) (B : StrictCat k) (T : Data.{j,k} A B)
+    (z : Obj A) (s t : Obj (IncomingAction.over.{j} A z))
+    (u : Hom (IncomingAction.over.{j} A z) s t) :
+    let P := T.fst.fst
+    let Q := T.fst.snd
+    Obj (Hom (IncomingAction.over.{k} B (P z))
+      (P s.fst,Q s.fst z s.snd) (P t.fst,Q t.fst z t.snd)) :=
+  let x := s.fst
+  let y := t.fst
+  let p := compCat A t.snd u.fst
+  let F := T.fst
+  let K : StrictCat k := Hom B (F.fst x) (F.fst z)
+  let change := atIndex (Unital.{j,k} A B F) T.snd.fst (x,(z,(p,s.snd)))
+  (F.snd x y u.fst,compCat K (change.map0 u.snd) (T.snd.snd x y z u.fst t.snd))
+
+def Local.{j,k} (A : StrictCat j) (B : StrictCat k) (P : Obj A -> Obj B) : Type (max j k) :=
+  forall (x y : Obj A), Functor (Hom A x y) (Hom B (P x) (P y))
+
+def points.{j,k} (A : StrictCat j) (B : StrictCat k)
+    (P : Obj A -> Obj B) (F : Local.{j,k} A B P) : Points.{j,k} A B :=
+  (P,fun x y f => (F x y).map0 f)
+
+def pack.{j,k} (A : StrictCat j) (B : StrictCat k)
+    (P : Obj A -> Obj B) (F : Local.{j,k} A B P)
+    (m : Comparisons.{j,k} A B (points.{j,k} A B P F)) : Data.{j,k} A B :=
+  let D := points.{j,k} A B P F
+  let Z := Unital.{j,k} A B D
+  let v := setAt Z (fun s =>
+    let x := s.fst
+    let y := s.snd.fst
+    let p := s.snd.snd.fst
+    let q := s.snd.snd.snd
+    let H := F x y
+    fun^f (a : Path (Obj (Hom (Hom A x y) p q))) :
+      Path (Obj (Hom (Hom B (P x) (P y)) (H.map0 p) (H.map0 q))) => H.map1 p q a)
+  (D,(v,m))
+
+def strict.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Functor A B) : Data.{j,k} A B :=
+  pack.{j,k} A B (fun x => F.map0 x) (fun x y => homFun F x y)
+    (fun x y z f g => idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)))
+
+end TriangleInput

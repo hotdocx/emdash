@@ -72,7 +72,7 @@ export const natMulFn: Term = lamG('a', natG, (a) =>
       () => natG,
       zero,
       ['k', 'ih'],
-      (_k, ih) => appG(natAddFn, b, ih),
+      (_k, ih) => natElim('m', () => natG, ih, ['_', 'sum'], (_j, sum) => succ(sum), b),
       a,
     ),
   ),
@@ -213,11 +213,24 @@ export const intMulFn: Term = lamG('x', intCarrierG, (x) =>
   ),
 );
 
-export function mkIntTerm(n: bigint): Term {
-  if (n >= 0n) {
-    return inl(natG, natG, natLit(Number(n)));
+// Small literal syntax is useful for direct computation. For larger
+// coefficients, double a bound value once per bit in ordinary Core.
+export function exactNatTerm(n: bigint): Term {
+  if (n < 0n) throw new RangeError('A natural coefficient must be nonnegative');
+  if (n < 256n) return natLit(Number(n));
+  const double = lamG('n', natG, k =>
+    natElim('_', () => natG, k, ['_', 'acc'], (_i, acc) => succ(acc), k));
+  let acc: Term = zero;
+  for (const bit of n.toString(2)) {
+    const twice = appG(double, acc);
+    acc = bit === '1' ? succ(twice) : twice;
   }
-  return inr(natG, natG, natLit(Number(-n - 1n)));
+  return acc;
+}
+
+export function mkIntTerm(n: bigint): Term {
+  if (n >= 0n) return inl(natG, natG, exactNatTerm(n));
+  return inr(natG, natG, exactNatTerm(-n - 1n));
 }
 
 // ============================================================================
@@ -867,7 +880,7 @@ export function formalIdentityMatrixTerm(R: Term, zeroR: Term, oneR: Term, n: Te
  * Formal LCF SNF Certificate Proposition in `endash`:
  *   `Σ U UInv V VInv, (U*UInv = I_m) × (UInv*U = I_m) × (V*VInv = I_n) × (VInv*V = I_n) × ((U*M)*V = D)`!
  */
-export function formalSnfCertTypeG(
+export function formalBasisChangeTypeG(
   R: Term,
   zeroR: Term,
   oneR: Term,

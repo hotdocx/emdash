@@ -12,7 +12,7 @@ namespace HigherAlgebra
 
 @[vol1 "chapter-1" "Pointed Wedge Coproduct Universal Property"]
 def wedgeUniversal (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd) (Zpt : Smash.PointedGrpd)
-  : Smash.TypeEquiv
+  : Smash.InverseData
       (Smash.PointedMap (Smash.WedgePointed Xpt Ypt) Zpt)
       (Prod (Smash.PointedMap Xpt Zpt) (Smash.PointedMap Ypt Zpt))
   := Smash.wedge_universal_equiv Xpt Ypt Zpt
@@ -21,7 +21,7 @@ def wedgeUniversal (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd) (Zpt : Sm
 @[kerodon "01B2" "Smash Product and Pointed Mapping Space Adjunction"]
 @[vol1 "chapter-1" "Smash-Mapping Adjunction"]
 def smashMapAdjunction (Xpt : Smash.PointedGrpd) (Ypt : Smash.PointedGrpd) (Zpt : Smash.PointedGrpd)
-  : Smash.TypeEquiv
+  : Smash.InverseData
       (Smash.PointedMap (Smash.SmashPointed Xpt Ypt) Zpt)
       (Smash.PointedMap Xpt (Smash.PointedMapSpace Ypt Zpt))
   := Smash.smash_map_adj_equiv Xpt Ypt Zpt
@@ -44,7 +44,7 @@ def suspEquivCircleSmash (Xpt : Smash.PointedGrpd)
 
 @[vol1 "chapter-1" "NC-14b Unpointed Product vs Smash Basepoint Non-Collapse"]
 theorem s0_prod_not_equiv_s0_smash
-  : Smash.TypeEquiv (Prod Bool Bool) (Smash.Smash Smash.S0Pointed Smash.S0Pointed) -> Empty
+  : Smash.InverseData (Prod Bool Bool) (Smash.Smash Smash.S0Pointed Smash.S0Pointed) -> Empty
   := Smash.s0_prod_not_equiv_s0_smash
 
 -- ============================================================================

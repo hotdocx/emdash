@@ -246,53 +246,81 @@ elaboration and NbE evaluation.
 
 <a id="chapter-2-7-1"></a>
 
-### 2.7.1 Direct `Q`-Free Dependent Hom (`homd` / `homdc`) And The Hom Of A Total
+### 2.7.1 A Hom over a movement
 
-Let $E : K \to \mathsf{Cat}_{\mathrm{cart}}$, and fix $(x, u)$ and $(y, v)$ in
-$\Sigma^+_K E$. Over a base arrow $f : x \to_K y$, the directed dependent hom
-has fibre value
-
-$$
-\operatorname{Hom}^d_E(u, v)[f] := \operatorname{Hom}_{E[y]}(E[f](u), v).
-$$
-
-As $f$ varies across 2-cells in $\operatorname{Hom}_K(x, y)$, $E[f](u)$ sits in
-the contravariant domain slot of $\operatorname{Hom}_{E[y]}(-, v)$, so
-$\operatorname{Hom}^d_E(u, v)$ is a contravariant family on dimension 1 of
-$I = \operatorname{Hom}_K(x, y)$:
+Let $E : K \to \mathsf{Cat}_{\mathrm{cart}}$, let $x,y$ be objects
+of $K$, and choose $u$ in $E[x]$ and $v$ in $E[y]$. A movement
+$p : x \to y$ tells us how to compare $u$ and $v$ in a single fibre.
+The notation `Hom E p u v` computes
 
 $$
-\operatorname{Hom}^d_E(u, v) : T(I) \longrightarrow \mathsf{Cat}_{\mathrm{cart}}.
+\operatorname{Hom}^d_E(u,v)[p]
+  \equiv \operatorname{Hom}_{E[y]}(E[p](u),v).
 $$
 
-In the archival v3.2 rewrite prototype, making this construction vary
-simultaneously in $x, u, y, v, f$ required introducing an auxiliary presheaf
-coefficient category $Q$ (`Homd_coeff_cat`) and a six-rung projection ladder.
-In **`endash`'s direct `Q`-free kernel**, dependent hom (`homd`, plus the
-mixed-variance cubical/bimodule dependent hom `homdc`) is a **first-class
-kernel operation** (`src/kernel_ops.ts`, `src/eval.ts`) whose variance is
-computed directly from the bitstream dualities $T = \mathsf{op}$,
-$R = \mathsf{coAbove2}$, and $O = \mathsf{totalOp}$:
+Taking $p$ to be an identity recovers the ordinary Hom in that fibre.
+Keeping $p$ free gives a whole functor on the opposite of
+$I=\operatorname{Hom}_K(x,y)$. Indeed, a cell $q \Rightarrow p$
+gives a map $E[q](u)\to E[p](u)$. Precomposing by this map
+takes a morphism over $p$ to one over $q$. When $E$ is a family
+on the opposite base, `HomContra` moves $v$ toward $x$ instead,
+and the remaining index is covariant.
+
+The total makes this movement available to the next binder.
 
 $$
-\operatorname{Hom}_{\Sigma^+_K E}((x, u), (y, v))
-\equiv
-O\!\left(\sum^-_{f : O(I)} O_{\mathrm{fib}}\bigl(\operatorname{Hom}^d_E(u, v)\bigr)[f]\right).
+\operatorname{Hom}_{\Sigma^+_K E}((x,u),(y,v))
+  \equiv \Sigma^-_{I}\operatorname{Hom}^d_E(u,v).
 $$
 
-Because 2-periodic $\Sigma^{\pm}$ and bitstream dualities alternate signs
-cleanly at every hom iteration, NbE evaluates $\operatorname{Hom}_{\Sigma^+_K E}$
-at arbitrary finite cell depth with **zero `Q`-wrapper overhead**, recovering
-$(f, \alpha : E[f](u) \to v)$ on 1-arrows while preserving exact higher-cell
-directions over general $\omega$-categories!
+An object of this category is a pair $(p,\alpha)$ with
+$\alpha:E[p](u)\to v$. A further family on the total receives
+the **pair**. Holding $p$ fixed while varying $\alpha$ can change
+the next fibre. Each further Hom uses the same signed rule.
+
+```en
+import HigherCategory.DependentHom
+namespace Vol0.Ch2.Movement
+
+def act (K : StrictCat 0) (E : Functor K (CatCart 0)) :=
+  fun^m (x : K; u : E.map0 x) : E.map0 x => u
+
+theorem over (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x y : Obj K) (p : Hom K x y) (u : Obj (E.map0 x))
+    (v : Obj (E.map0 y)) (a : Hom E p u v) :
+  act K E x y p u v a = a := rfl
+
+end Vol0.Ch2.Movement
+#print axioms Homd.total
+```
+
+Here the two scoped binders each contribute a source, a target
+and a movement. The enclosing $K,E$ are ordinary parameters.
+They can vary along paths. To move along a directed arrow in $K$
+the body must check with the corresponding action. An assignment
+of objects alone would supply no such operation.
+
+For a lax displayed map $F:D\Rightarrow E$, `Homd.root F` keeps all
+five arguments open. After $x,u$, the section `Homd.row F x u`
+still acts on a change of $y$. At $y$ its Cartesian observation is a
+functor on $D[y]$. At $v$ the remaining functor on $I^{\mathrm{op}}$
+sends $p$ to $\operatorname{Hom}_{E[y]}(E[p]u,F[y]v)$.
+`Homd.along` retains the comparison before choosing either $v$ or
+$p$. Evaluating it at the two identities recovers the original
+laxity. The identity root uses a represented section in Core. The
+general restriction and these observations are library terms.
+One can also weaken the observation into the earlier presheaf
+coefficient $Q$. Computing the local Hom needs no such step.
 
 <!-- evidence:CAT-DEPENDENT-HOM -->
 <!-- evidence:CAT-SIGMA-HOM -->
 
-> **Formal status — checked.** Evidence `CAT-DEPENDENT-HOM` and `CAT-SIGMA-HOM`
-> cover `endash`'s direct `Q`-free `homd` / `homdc` operations and 2-periodic
-> `Sigma(±)` hom-category reductions (`Cubical.homdc_representable_beta`,
-> `Simplicial.tetrahedron_all_four_faces`).
+> **Formal status — checked.** The earlier cubical evaluation
+> `Cubical.homdc_representable_beta` remains available. In the
+> displayed construction `Homd.direct` gives the fibre calculation,
+> `Homd.total` identifies the signed total, and `Homd.recovered`
+> extracts the comparison. `Homd.contraFamily` checks the other
+> sign. These results concern the represented construction.
 
 <a id="chapter-2-8"></a>
 

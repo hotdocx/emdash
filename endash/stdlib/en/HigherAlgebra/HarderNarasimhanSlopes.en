@@ -298,6 +298,11 @@ def sintNeg (u : SignedInt) : SignedInt :=
 def sintSub (u v : SignedInt) : SignedInt :=
   sintAdd u (sintNeg v)
 
+@[simpl_nomatch]
+def sintMul (u v : SignedInt) : SignedInt :=
+  (Nat.add (hnNatMulAux u.fst v.fst) (hnNatMulAux u.snd v.snd),
+   Nat.add (hnNatMulAux u.fst v.snd) (hnNatMulAux u.snd v.fst))
+
 def sintScaleNat (r : Nat) (u : SignedInt) : SignedInt :=
   (hnNatMulAux u.fst r, hnNatMulAux u.snd r)
 

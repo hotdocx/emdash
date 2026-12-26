@@ -1,0 +1,74 @@
+/- A flag is a special sequence of extensions by positive representables.
+   The next coherence changes an independent volume and fixes its faces. -/
+import HigherCategory.SignedRestriction
+import HigherCategory.ContextualSimplexAction
+
+open Geometry
+open SignedTelescope
+namespace RepresentableExtension
+
+def fromFlags (n : Nat) :
+    forall (A B : StrictCat 0) (F : Functor A B), Flags n A -> Extension n A B F :=
+  Nat.rec (fun k => forall (A B : StrictCat 0) (F : Functor A B), Flags k A -> Extension k A B F)
+    (fun A B F _ => tt)
+    (fun k ih A B F t =>
+      let x := t.fst
+      let w := ih (PathOut A x) (PathOut B (F.map0 x)) (advance A B F x) t.snd
+      (false,(rep A x,(rep B (F.map0 x),(atVertex A B F x,w))))) n
+
+theorem along (n : Nat) :
+    forall (A B : StrictCat 0) (F : Functor A B) (s : Flags n A),
+      run n A B F (fromFlags n A B F s) = follow n A B F s :=
+  Nat.rec (fun k => forall (A B : StrictCat 0) (F : Functor A B) (s : Flags k A),
+      run k A B F (fromFlags k A B F s) = follow k A B F s)
+    (fun A B F s => rfl)
+    (fun k ih A B F t =>
+      ih (PathOut A t.fst) (PathOut B (F.map0 t.fst)) (advance A B F t.fst) t.snd) n
+
+theorem further (n h : Nat) (A B : StrictCat 0) (F : Functor A B) (s : Flags n A) :
+    SignedRestriction.restrict h (run n A B F (fromFlags n A B F s)) =
+      SignedRestriction.restrict h (follow n A B F s) :=
+  SignedRestriction.mapPath.{1} (SignedRestriction.restrict h) (along n A B F s)
+
+theorem nextCoherence
+    (C D : StrictCat 0) (F : Functor C D) (x0 x1 x2 x3 : Obj C)
+    (e01 : Obj (Hom C x0 x1)) (e02 : Obj (Hom C x0 x2)) (e03 : Obj (Hom C x0 x3))
+    (e12 : Obj (Hom C x1 x2)) (e13 : Obj (Hom C x1 x3)) (e23 : Obj (Hom C x2 x3))
+    (a012 : Obj (Hom (Hom C x0 x2) (compCat C e12 e01) e02))
+    (a013 : Obj (Hom (Hom C x0 x3) (compCat C e13 e01) e03))
+    (a023 : Obj (Hom (Hom C x0 x3) (compCat C e23 e02) e03))
+    (a123 : Obj (Hom (Hom C x1 x3) (compCat C e23 e12) e13))
+    (omega omega1 : Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123))))
+    (c :
+      let left := compCat (Hom C x0 x3) a023
+          (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012)
+      let right := compCat (Hom C x0 x3) a013
+          (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)
+      Obj (Hom (Hom (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03) left right) omega omega1)) :
+    let P : StrictCat 0 := PathOut C x0
+    let R : StrictCat 0 := PathOut P (x1, e01)
+    let t012 : Obj R := ((x2, e02), (e12, a012))
+    let t013 : Obj R := ((x3, e03), (e13, a013))
+    let v : Obj (Hom R t012 t013) := volume.{0} C x0 x1 x2 x3 e01 e02 e03 e12 e13 e23 a012 a013 a023 a123 omega
+    let w : Obj (Hom R t012 t013) := volume.{0} C x0 x1 x2 x3 e01 e02 e03 e12 e13 e23 a012 a013 a023 a123 omega1
+    let left := compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012)
+    let right := compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)
+    let H : StrictCat 0 := Hom R t012 t013
+    let t : Flags 2 C := (x0,((x1,e01),tt))
+    let J := (run 2 C D F (fromFlags 2 C D F t)).snd.snd
+    let a := idCat (Hom C x2 x3) e23
+    let b := idCat (Hom (Hom C x0 x3) (compCat C e23 e02) e03) a023
+    let r := idCat (Hom (Hom C x1 x3) (compCat C e23 e12) e13) a123
+    let d : Obj (Hom H v w) := ((a,b),(r,c))
+    let K := homFun (homFun F x0 x3) (compCat C e23 (compCat C e12 e01)) e03
+    ((homFun J t012 t013).map1 v w d).snd.snd =
+      (homFun K left right).map1 omega omega1 c := rfl
+
+end RepresentableExtension

@@ -1,0 +1,43 @@
+/- The same arbitrary directed arrow is a crossing of the
+   ordered square, a compositor and the image of a particular
+   triangle. The diagonal needs only its first slice here. -/
+import HigherCategory.TransforExamples
+open Transfor.Generator
+namespace DirectedTriangle
+
+def act.{j, k} (A : StrictCat j) (B : StrictCat k) (T : TriangleInput.Data.{j,k} A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :=
+  let h := compCat A x y z g f
+  let p : Obj (IncomingAction.over.{j} A z) := (x,h)
+  let q : Obj (IncomingAction.over.{j} A z) := (y,g)
+  let d : Obj (Hom (IncomingAction.over.{j} A z) p q) := (f,idCat (Hom A x z) h)
+  (TriangleInput.apply.{j,k} A B T z p q d).snd
+
+theorem comparator.{j, k} (A : StrictCat j) (B : StrictCat k) (T : TriangleInput.Data.{j,k} A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    act.{j, k} A B T x y z f g = T.snd.snd x y z f g := rfl
+
+theorem strict.{j, k} (A : StrictCat j) (B : StrictCat k) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    act.{j, k} A B (TriangleInput.strict.{j,k} A B F) x y z f g =
+      idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)) := rfl
+
+def triangle (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :=
+  let T := Diagonal.read.{0,1} square (CatCart 0) (matrix C x y a)
+  act.{0, 1} square (CatCart 0) T X Y Z f g
+
+theorem binary (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
+    triangle C x y a = crossing C x y a := rfl
+
+theorem recovered (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
+    (triangle C x y a).atObj tt = a := rfl
+
+def directed := (triangle WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg).atObj tt
+theorem noReverse (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one directed) : Empty :=
+  WalkingArrow.seg_not_isIso h
+
+theorem keepLoop
+    (e : (triangle (Path Circle) Circle.base Circle.base Circle.loop).atObj tt = rfl) : Empty :=
+  Circle.loop_ne_refl e
+
+end DirectedTriangle

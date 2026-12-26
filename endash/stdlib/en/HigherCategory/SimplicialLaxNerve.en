@@ -26,38 +26,9 @@ import Init.Nat
 import Cat.WalkingEnd
 import Cat.Simplicial
 import Cat.WeightedLimits
+import HigherCategory.CategoryOne
 
 namespace HigherCategory
-
--- ============================================================================
--- 0. Lightweight `Cat1` & `Functor1` Projections (`0` Axioms, Fast Dependency Graph)
--- ============================================================================
-
-def cObj (C : Cat1) : Type := C.fst
-def cHom (C : Cat1) : cObj C -> cObj C -> Type := C.snd.fst
-def cId (C : Cat1) : forall (X : cObj C), cHom C X X := C.snd.snd.fst
-def cComp (C : Cat1) :
-    forall (X Y Z : cObj C), cHom C Y Z -> cHom C X Y -> cHom C X Z :=
-  C.snd.snd.snd.fst
-def cIdLeft (C : Cat1) :
-    forall (X Y : cObj C) (f : cHom C X Y), cComp C X Y Y (cId C Y) f = f :=
-  C.snd.snd.snd.snd.fst
-def cIdRight (C : Cat1) :
-    forall (X Y : cObj C) (f : cHom C X Y), cComp C X X Y f (cId C X) = f :=
-  C.snd.snd.snd.snd.snd.fst
-def cAssoc (C : Cat1) :
-    forall (W X Y Z : cObj C) (h : cHom C Y Z) (g : cHom C X Y) (f : cHom C W X),
-      cComp C W Y Z h (cComp C W X Y g f) = cComp C W X Z (cComp C X Y Z h g) f :=
-  C.snd.snd.snd.snd.snd.snd
-
-def Functor1 (C D : Cat1) : Type :=
-  Sigma (onObj : cObj C -> cObj D),
-    Sigma (onMor : forall (X Y : cObj C), cHom C X Y -> cHom D (onObj X) (onObj Y)),
-      Prod
-        (forall (X : cObj C), onMor X X (cId C X) = cId D (onObj X))
-        (forall (X Y Z : cObj C) (g : cHom C Y Z) (f : cHom C X Y),
-          onMor X Z (cComp C X Y Z g f) =
-            cComp D (onObj X) (onObj Y) (onObj Z) (onMor Y Z g) (onMor X Y f))
 
 -- ============================================================================
 -- 1. HoTT Set-Truncation Closure for `Unit`, `Empty`, and `Sum` (`0` Axioms)
@@ -146,7 +117,7 @@ theorem unit_eq_retract {x y : Unit} (p : x = y) :
     y
     p
 
-theorem unit_isSet : IsSetGrpd Unit := by
+theorem nerveUnitIsSet : IsSetGrpd Unit := by
   intro x y p q
   calc
     p = congrArg natToTt (congrArg unitToZero p) := Eq.symm (unit_eq_retract p)
@@ -213,12 +184,12 @@ theorem simplexMapAug_isSet_byN (n : Nat) : forall (p : Nat), IsSetGrpd (Simplex
   | zero =>
     intro p
     cases p with
-    | zero => exact unit_isSet
+    | zero => exact nerveUnitIsSet
     | succ _ => exact empty_isSet
   | succ nPred ihN =>
     intro p
     induction p with
-    | zero => exact unit_isSet
+    | zero => exact nerveUnitIsSet
     | succ pPred ihP => exact sum_isSet (ihN (Nat.succ pPred)) ihP
 
 theorem simplexMapAug_isSet (p n : Nat) : IsSetGrpd (SimplexMapAug p n) :=

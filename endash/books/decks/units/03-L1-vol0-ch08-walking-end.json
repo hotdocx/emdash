@@ -72,7 +72,7 @@
         ]
       },
       "narration": "Crucially, we construct the directed normalization cell first through a displayed spiral over WalkingEnd, and invoke hom-discreteness only at the very end to extract carrier equality. That discipline keeps directed transport cleanly separated from groupoidal path inversion.",
-      "bookProse": "Evidence `WE-HOM-NAT-CARRIER` (`walking_hom_nat_type_equiv`) records the carrier equivalence together with exact boundary notes distinguishing carrier bijection from full monoid initiality.",
+      "bookProse": "Evidence `WE-HOM-NAT-CARRIER` records the two inverse laws in `WalkingEnd.homEquivNat`. The carrier equivalence follows by contracting the fibres. Monoid initiality remains a separate question.",
       "crossRefs": ["endash:WalkingEnd.homEquivNat"]
     }
   ]

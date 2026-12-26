@@ -1,0 +1,60 @@
+import HigherCategory.OrderedActions
+import HigherCategory.TerminalAction
+import HigherCategory.DirectedWitness
+open HigherCategory
+open TerminalAction
+namespace BooleanExample
+
+def disjunction : LocalSkew.Model :=
+  let M := LocalSkew.Data.mk
+    Unit
+    (fun (_ _ : Unit) => BoolLeStrictCat)
+    (fun (_ _ : Unit) (p q : Obj BoolLeStrictCat) => boolLeStrictCat_hom_isSet p q)
+    (fun (_ : Unit) => ((tt, false) : Obj BoolLeStrictCat))
+    (fun (_ _ _ : Unit) => inr boolOrBifunctor)
+    (fun (_ _ _ _ : Unit) (a b c : Obj BoolLeStrictCat) =>
+      structHomMk BoolLeStrictCat
+        (tt, boolOrOp a.snd (boolOrOp b.snd c.snd))
+        (tt, boolOrOp (boolOrOp a.snd b.snd) c.snd)
+        tt
+        (boolOr_assoc_le a.snd b.snd c.snd))
+    (fun (_ _ : Unit) (c : Obj BoolLeStrictCat) => idCat BoolLeStrictCat c)
+    (fun (_ _ : Unit) (a : Obj BoolLeStrictCat) =>
+      structHomMk BoolLeStrictCat (tt, boolOrOp a.snd false) a tt (boolOr_rightUnit_le a.snd))
+  (M,
+    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+      ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+        ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+          ((fun _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+            ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+              ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+                ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
+                 fun (_ : Unit) => boolLeStrictCat_hom_isProp _ _ _ _))))))))
+
+def monad : TerminalAction.Monad disjunction :=
+  ((tt,
+    (((tt, true) : Obj BoolLeStrictCat),
+     (structHomMk BoolLeStrictCat (tt, false) (tt, true) tt tt,
+      idCat BoolLeStrictCat (tt, true)))),
+   (boolLeStrictCat_hom_isProp _ _ _ _,
+    (boolLeStrictCat_hom_isProp _ _ _ _,
+     boolLeStrictCat_hom_isProp _ _ _ _)))
+
+def classifier := construct disjunction monad
+
+theorem recovers : extract disjunction classifier = monad := rfl
+
+theorem notNormal
+    (e : (classifier.fst.snd tt tt).map0 tt =
+         SkewMap.one disjunction (classifier.fst.fst tt)) : Empty :=
+  let p := congrArg (fun (a : Obj BoolLeStrictCat) => a.snd) e
+  Eq.ndrec Bool true (fun b => if b then Unit else Empty) tt false p
+
+def selected := classifier.snd.fst tt
+
+theorem noInverse
+    (e : DirectedWitness.Certificate (BoolLeStrictCat,((tt,false),((tt,true),selected)))) : Empty :=
+  let g : DirectedWitness.Goal := (BoolLeStrictCat,((tt,false),((tt,true),selected)))
+  structHomLaw BoolLeStrictCat (tt,true) (tt,false) (DirectedWitness.inverse g e)
+
+end BooleanExample

@@ -33,6 +33,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "qcoh-functor-of-points-and-descent",
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.affine_spec_yoneda_equiv"
         }
@@ -57,6 +58,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "qcoh-functor-of-points-and-descent",
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.zariskiOpen_representable_by_localization"
         }
@@ -133,18 +135,22 @@
       ],
       "reviewers": [
         {
+          "caseId": "qcoh-functor-of-points-and-descent",
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.qcoh_pullback_pushforward_adj_equiv"
         },
         {
+          "caseId": "qcoh-pseudofunctor-and-fibered-descent",
           "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
           "symbol": "AlgebraicGeometry.qcohPullbackPseudoFunctor"
         },
         {
+          "caseId": "native-strict-adjoint-mates-and-qcoh",
           "file": "tests/phase_cc4_native_strict_adjoint_mates_and_qcoh.test.ts",
           "symbol": "CategoryTheory.qcohNativePullbackPseudo"
         },
         {
+          "caseId": "gray-diagonal-diamond-and-unification",
           "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
           "symbol": "HigherCategory.QCohNativePseudoFun"
         }
@@ -173,10 +179,12 @@
       ],
       "reviewers": [
         {
+          "caseId": "qcoh-functor-of-points-and-descent",
           "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
           "symbol": "AlgebraicGeometry.twistedSwapQCoh_fails_three_chart_cocycle"
         },
         {
+          "caseId": "qcoh-pseudofunctor-and-fibered-descent",
           "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
           "symbol": "AlgebraicGeometry.twistedSwapPseudoDescent_fails_cocycle"
         }
@@ -209,6 +217,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "vector-bundles-divisors-and-picard",
           "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
           "symbol": "AlgebraicGeometry.glrFrame_isPrincipalTorsor"
         }
@@ -233,6 +242,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "vector-bundles-divisors-and-picard",
           "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
           "symbol": "AlgebraicGeometry.addEffectiveCartier_congr"
         }
@@ -269,6 +279,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "vector-bundles-divisors-and-picard",
           "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
           "symbol": "AlgebraicGeometry.pic_glued_p1_iso_int"
         }
@@ -301,6 +312,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "vector-bundles-divisors-and-picard",
           "file": "tests/phase_a3_vector_bundles_divisors_and_picard.test.ts",
           "symbol": "AlgebraicGeometry.o1_ne_o0_in_pic"
         }
@@ -325,6 +337,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "euler-sequence-canonical-and-serre",
           "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
           "symbol": "AlgebraicGeometry.canonical_bundle_eq_o_minus_2_in_pic"
         }
@@ -361,6 +374,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "euler-sequence-canonical-and-serre",
           "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
           "symbol": "AlgebraicGeometry.euler_exact_ker_equiv_chart0"
         }
@@ -397,6 +411,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "euler-sequence-canonical-and-serre",
           "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
           "symbol": "AlgebraicGeometry.serre_duality_all_int_equiv_dual"
         }
@@ -425,6 +440,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "euler-sequence-canonical-and-serre",
           "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
           "symbol": "AlgebraicGeometry.euler_sequence_not_globally_split"
         }
@@ -457,6 +473,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.smooth_conic_p2_hilbert_cert"
         }
@@ -493,6 +510,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.twisted_cubic_p3_hilbert_cert"
         }
@@ -513,6 +531,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.blowup_a2_origin_rees_hilbert_cert"
         }
@@ -533,6 +552,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "GradedAlg.HilbertCert"
         }
@@ -565,6 +585,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.fanoPlane_equiv_fin7"
         }
@@ -589,6 +610,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.smoothConic_fintype_card_eq_q_plus_1"
         }
@@ -621,6 +643,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.zeta_p1_functional_equation_units"
         }
@@ -637,6 +660,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "proj-hilbert-groebner-and-weil-zeta",
           "file": "tests/phase_a5_proj_hilbert_groebner_and_weil_zeta.test.ts",
           "symbol": "AlgebraicGeometry.zeta_p1_wrong_linear_exponent_refuted"
         }
@@ -669,6 +693,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "synthetic-tangent-lie-and-etale-modality",
           "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
           "symbol": "AlgebraicGeometry.affine_tangent_equiv_derivations"
         }
@@ -693,6 +718,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "synthetic-tangent-lie-and-etale-modality",
           "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
           "symbol": "AlgebraicGeometry.derivationLieBracket_jacobi"
         }
@@ -729,6 +755,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "synthetic-tangent-lie-and-etale-modality",
           "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
           "symbol": "AlgebraicGeometry.tangentP1_equiv_o2"
         }
@@ -757,6 +784,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "synthetic-tangent-lie-and-etale-modality",
           "file": "tests/phase_f2_synthetic_tangent_lie_and_etale_modality.test.ts",
           "symbol": "AlgebraicGeometry.char2_frobenius_not_dEtale"
         }
@@ -789,6 +817,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.nakayama_jacobson_vanish_rank2"
         }
@@ -821,6 +850,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.fgProjective_isFlat"
         }
@@ -873,18 +903,22 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.amitsur_cosimplicial_descent_equiv"
         },
         {
+          "caseId": "qcoh-pseudofunctor-and-fibered-descent",
           "file": "tests/phase_bg5_qcoh_pseudofunctor_and_fibered_descent.test.ts",
           "symbol": "AlgebraicGeometry.qcohFibClovenFibration"
         },
         {
+          "caseId": "native-strict-adjoint-mates-and-qcoh",
           "file": "tests/phase_cc4_native_strict_adjoint_mates_and_qcoh.test.ts",
           "symbol": "CategoryTheory.qcohNativeAdjunction"
         },
         {
+          "caseId": "gray-diagonal-diamond-and-unification",
           "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
           "symbol": "HigherCategory.QCohNativePseudoFun"
         }
@@ -905,6 +939,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.z2_not_flat_over_Z"
         }
@@ -937,6 +972,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.mat2_center_equiv_base"
         }
@@ -957,6 +993,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
         }
@@ -981,6 +1018,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
         }
@@ -1005,6 +1043,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
         }
@@ -1029,6 +1068,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.k0_p1_tau_sq_zero"
         }
@@ -1049,6 +1089,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.k0_p1_tau_nonzero"
         }
@@ -1085,6 +1126,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.deRham_d_sq_zero"
         }
@@ -1117,6 +1159,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.punctured_gm_q_derham_residue_h1"
         }
@@ -1149,6 +1192,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.char2_cartier_f2x_derham_survival"
         }
@@ -1169,6 +1213,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "DeRhamAlg.DeRhamCert"
         }
@@ -1209,6 +1254,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.stalk_point_in_zariskiOpen_iff"
         }
@@ -1225,6 +1271,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "nakayama-flatness-and-fppf-descent",
           "file": "tests/phase_f3_nakayama_flatness_and_fppf_descent.test.ts",
           "symbol": "AlgebraicGeometry.zeroIdeal_f2Prod_not_prime"
         }
@@ -1257,6 +1304,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.cdExcision_kernel_equiv"
         }
@@ -1285,6 +1333,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.poincare_curve_euler_formula"
         }
@@ -1301,6 +1350,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.sierpinski_naive_base_change_fails"
         }
@@ -1341,6 +1391,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "lambda-rings-adams-chow-and-grr",
           "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
           "symbol": "AlgebraicGeometry.adamsP1_on_lineBundle"
         }
@@ -1373,6 +1424,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "lambda-rings-adams-chow-and-grr",
           "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
           "symbol": "AlgebraicGeometry.grr_projective_line"
         }
@@ -1393,6 +1445,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "lambda-rings-adams-chow-and-grr",
           "file": "tests/phase_w4_lambda_rings_adams_chow_and_grr.test.ts",
           "symbol": "AlgebraicGeometry.grr_fails_without_todd_class"
         }
@@ -1421,6 +1474,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "AlgebraicGeometry.deltaFrob_add"
         }
@@ -1457,6 +1511,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "AlgebraicGeometry.Witt2F2CommRing1"
         }
@@ -1477,6 +1532,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "AlgebraicGeometry.witt2F2_not_ringIso_f2_prod"
         }
@@ -1501,6 +1557,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "AlgebraicGeometry.weil_curve_reciprocal_functional_eq"
         }
@@ -1537,6 +1594,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "AlgebraicGeometry.elliptic_f5_ordinary_weil"
         }
@@ -1557,6 +1615,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "witt-delta-etale-and-lefschetz-weil-trace",
           "file": "tests/phase_w5_witt_delta_etale_and_lefschetz_weil_trace.test.ts",
           "symbol": "WeilAlg.WeilTraceCert"
         }
@@ -1597,6 +1656,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "infinitesimal-jets-hasse-derivatives-and-valuations",
           "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
           "symbol": "AlgebraicGeometry.jet_tower_aug_factors"
         }
@@ -1649,6 +1709,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "infinitesimal-jets-hasse-derivatives-and-valuations",
           "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
           "symbol": "AlgebraicGeometry.hasseDeriv_iter_vandermonde"
         }
@@ -1677,6 +1738,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "infinitesimal-jets-hasse-derivatives-and-valuations",
           "file": "tests/phase_r2_infinitesimal_jets_hasse_derivatives_and_valuations.test.ts",
           "symbol": "AlgebraicGeometry.naive_deriv2_char2_collapses_vs_hasse"
         }
@@ -1725,6 +1787,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "stepanov-curve-rh-and-modular-seesaw-zero-free",
           "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
           "symbol": "AlgebraicGeometry.stepanov_f5_ordinary_curve_rh"
         }
@@ -1753,6 +1816,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "stepanov-curve-rh-and-modular-seesaw-zero-free",
           "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
           "symbol": "AlgebraicGeometry.modular_rh_from_seesaw_slope_package"
         }
@@ -1777,6 +1841,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "stepanov-curve-rh-and-modular-seesaw-zero-free",
           "file": "tests/phase_r5_stepanov_curve_rh_and_modular_seesaw_zero_free.test.ts",
           "symbol": "AlgebraicGeometry.strip_symmetry_alone_allows_offline_pair"
         }
@@ -1809,6 +1874,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "laplace-resultants-lte-vandermonde-and-consecutive-run",
           "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
           "symbol": "AlgebraicGeometry.laplace_expansion_2plus2"
         }
@@ -1845,6 +1911,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "laplace-resultants-lte-vandermonde-and-consecutive-run",
           "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
           "symbol": "AlgebraicGeometry.valuation_multiplicity_of_consecutive_run"
         }
@@ -1881,6 +1948,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "laplace-resultants-lte-vandermonde-and-consecutive-run",
           "file": "tests/phase_n3_laplace_resultants_lte_vandermonde_and_consecutive_run.test.ts",
           "symbol": "AlgebraicGeometry.lte_fails_at_prime_two"
         }
@@ -1909,6 +1977,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dyadic-pages-window-intersection-and-novel-rh-spine",
           "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
           "symbol": "AlgebraicGeometry.exists_dyadic_pageN"
         }
@@ -1929,6 +1998,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dyadic-pages-window-intersection-and-novel-rh-spine",
           "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
           "symbol": "AlgebraicGeometry.engines_1_to_3_growth_bound_at_scale"
         }
@@ -1949,6 +2019,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dyadic-pages-window-intersection-and-novel-rh-spine",
           "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
           "symbol": "AlgebraicGeometry.window_intersection_fails_on_disjoint_scales"
         }
@@ -1969,6 +2040,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dyadic-pages-window-intersection-and-novel-rh-spine",
           "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
           "symbol": "AlgebraicGeometry.derived_rh_from_classical_literature_and_engines_1_to_4"
         }
@@ -1989,6 +2061,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dyadic-pages-window-intersection-and-novel-rh-spine",
           "file": "tests/phase_n5_dyadic_pages_window_intersection_and_novel_rh_spine.test.ts",
           "symbol": "AlgebraicGeometry.toy_literature_model_inhabited"
         }
@@ -2013,6 +2086,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "positive-landau-windows-and-load-bearing-vwin",
           "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
           "symbol": "AlgebraicGeometry.zeroFree_of_rpow_window"
         }
@@ -2053,6 +2127,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "positive-landau-windows-and-load-bearing-vwin",
           "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
           "symbol": "AlgebraicGeometry.vwin_dyadic_page_subwindow"
         }
@@ -2073,6 +2148,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "positive-landau-windows-and-load-bearing-vwin",
           "file": "tests/phase_q3_positive_landau_windows_and_load_bearing_vwin.test.ts",
           "symbol": "AlgebraicGeometry.single_point_bound_cannot_discharge_window_criterion"
         }
@@ -2101,6 +2177,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "genuine-lte-valmult-smith-gauss-and-rational-growth",
           "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
           "symbol": "AlgebraicGeometry.valmult_consecutive_run_smith_slope_shift"
         }
@@ -2108,7 +2185,7 @@
     },
     "VOL2-CH20-CONSTRUCTIVE-CAUCHY-STRIP-ZETA-SPINE": {
       "status": "checked",
-      "statement": "Splitting pre-2026 classical pillars (Pre2026ClassicalLiteratureAssumptions) from post-classical 2026 instantiation glue (Alpoge2026BridgeInstantiateAssumptions), pointwise_scale_rpow_bound_from_engines_1_to_3, right_half_plane_zero_free_from_literature_and_bridge, parametric_cauchy_strip_rh_from_literature_and_bridge, and conditional_cauchy_strip_zeta_rh_from_literature_and_bridge prove IsNontrivialZetaZero s -> RealEq (complexRe s) realHalf with 0 axioms, 0 Classical.choice, 0 LEM, and 26/26 transitive Engine 1–5 dependencies (RH CharacterBoxes.MainConclusion & TopPlug).",
+      "statement": "Given the literature record, its bridge instance, and a strip zero in the named Cauchy model, its real part equals one half. The test checks all 26 required dependencies. The two records remain hypotheses.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2137,7 +2214,8 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_q6_dependency_closure_antivacuity_and_monograph_audit.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.conditional_cauchy_strip_zeta_rh_from_literature_and_bridge"
         }
       ]
@@ -2177,6 +2255,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-hasse-multiplicity-and-odd-fq-stepanov",
           "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
           "symbol": "AlgebraicGeometry.universal_hasse_distinct_roots_multiplicity_bound"
         }
@@ -2225,6 +2304,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-hasse-multiplicity-and-odd-fq-stepanov",
           "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
           "symbol": "AlgebraicGeometry.universal_odd_char_weierstrass_stepanov_bound"
         }
@@ -2257,6 +2337,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-hasse-multiplicity-and-odd-fq-stepanov",
           "file": "tests/phase_q5_universal_hasse_multiplicity_and_odd_fq_stepanov.test.ts",
           "symbol": "AlgebraicGeometry.fixed_fp_nonsquare_becomes_square_in_fp2"
         }
@@ -2264,7 +2345,7 @@
     },
     "VOL2-APPC-POSITIVE-GAIN-AND-FOUR-OMISSIONS": {
       "status": "checked",
-      "statement": "positive_gain_consistency_model_inhabited simultaneously inhabits Pre2026ClassicalLiteratureAssumptions, Alpoge2026BridgeInstantiateAssumptions, positive consecutive-run gain D = sumRunGains [1] = 1 >= 1, certified Smith determinant det = 3^1 (positive_gain_smith_p3_det_cert), and nontrivial Cauchy zero s_0 = 1/2 + 14i, while omit_functional_eq_allows_quarter_zero, omit_landau_allows_three_quarters_zero, omit_siegel_weil_allows_three_quarters_zero, and omit_vwin_sha_bound_allows_three_quarters_zero prove necessity of each classical pillar via off-line zeros (σ = 1/4 or 3/4 ≠_R 1/2, NC-23c).",
+      "statement": "The Boolean model supplies both records at ModelHalfLineZero, a positive gain and a designated model zero. Four separate omission constructions admit off-line values for their weakened model hypotheses.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2293,7 +2374,8 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_q6_dependency_closure_antivacuity_and_monograph_audit.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.positive_gain_consistency_model_inhabited"
         }
       ]
@@ -2321,6 +2403,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sernau-stepanov-count-and-gauss-filtration-defect",
           "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
           "symbol": "AlgebraicGeometry.stepanov_count"
         }
@@ -2357,6 +2440,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sernau-stepanov-count-and-gauss-filtration-defect",
           "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
           "symbol": "AlgebraicGeometry.mem_gaussFiltration_sub_defect_div_three"
         }
@@ -2381,6 +2465,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sernau-stepanov-count-and-gauss-filtration-defect",
           "file": "tests/phase_z2_sernau_stepanov_count_and_gauss_filtration_defect.test.ts",
           "symbol": "AlgebraicGeometry.defect_nonpos_fails_outside_half_one_window"
         }
@@ -2388,7 +2473,7 @@
     },
     "VOL2-CH23-SCALAR-SLOPE-AND-ZERO-DISCARDED-BINDERS": {
       "status": "checked",
-      "statement": "valmult_consecutive_run_smith_slope_shift returns scalar sintLe askVal (sintAdd mainVal (sintAdd errSrc errTgt)) with zero unprojected Prod wrappers, and modelVWinSupply, positiveGainSlopeSupply, and positiveGainBridgeModel consume 100% of relational proof arguments with 0 DISCARDED_PROOF_ARGUMENT findings.",
+      "statement": "The slope theorem concludes the scalar inequality askVal ≤ mainVal + (errSrc + errTgt). The proof-use check examines ten named bridge and model declarations for discarded proof arguments.",
       "owners": [
         {
           "module": "AlgebraicGeometry.GenuineLteValMultGaussGrowth",
@@ -2409,14 +2494,15 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.positiveGainBridgeModel"
         }
       ]
     },
     "VOL2-CH23-SERNAU-DIRICHLET-GRH-SPINE": {
       "status": "checked",
-      "statement": "SernauDirichletGRHBridge1 and sernau_dirichlet_grh_spine_from_literature_and_star_bridge connect mem_gaussFiltration_sub_defect_div_three, star_inequality, eventually_primeRemainder_le_rpow, and LFunction_ne_zero_of_primeRemainder_le for Dirichlet GRH alongside sernau_centered_remainder_consistency_witness.",
+      "statement": "With the stated arithmetic hypotheses, power calculus, bridge, polar witness and real-part bounds, a positive vanishing order yields Empty. This is a conditional theorem in the encoded Dirichlet model.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2433,14 +2519,15 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
         }
       ]
     },
     "VOL2-CH23-SEMANTIC-ABLATION-AND-SYMBOL-HYGIENE-GATES": {
       "status": "checked",
-      "statement": "auditDiscardedProofArguments, runSemanticAblationCheck, and checkBookSeries enforce DISCARDED_PROOF_ARGUMENT rejection, genuine kernel failure on weakened exponents or dropped hypotheses, exact snap.env.globals symbol verification, and Dirichlet GRH citation hygiene (NC-24c Part 2).",
+      "statement": "The comparator detects a discarded proof. The text checker resolves the named spine theorem, rejects an invented symbol and flags the two citation errors. Four separate edits test the specified Z6 obligations.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2453,8 +2540,14 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_z6_semantic_ablation_symbol_hygiene_and_monograph_audit.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "runSemanticAblationCheck"
+        },
+        {
+          "caseId": "library-ablations",
+          "file": "tests/phase_fr_library_ablations.test.ts",
+          "symbol": "checkAblation"
         }
       ]
     },
@@ -2485,6 +2578,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sharp-genus1-hasse-curve-rh-bound",
           "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
           "symbol": "AlgebraicGeometry.discriminant_bezout_identity"
         }
@@ -2521,6 +2615,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sharp-genus1-hasse-curve-rh-bound",
           "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
           "symbol": "AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q"
         }
@@ -2541,6 +2636,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "sharp-genus1-hasse-curve-rh-bound",
           "file": "tests/phase_z5_sharp_genus1_hasse_curve_rh_bound.test.ts",
           "symbol": "AlgebraicGeometry.non_parallelogram_violates_hasse_bound"
         }
@@ -2573,6 +2669,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "deligne-sign-only-frobenius-weil-bound",
           "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
           "symbol": "AlgebraicGeometry.endomorphism_power_sum_eigenvalue_bound"
         }
@@ -2609,6 +2706,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "deligne-sign-only-frobenius-weil-bound",
           "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
           "symbol": "AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz"
         }
@@ -2629,6 +2727,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "deligne-sign-only-frobenius-weil-bound",
           "file": "tests/phase_u3_deligne_sign_only_frobenius_weil_bound.test.ts",
           "symbol": "AlgebraicGeometry.signed_multiplicity_pole_cancellation_counterexample"
         }
@@ -2636,7 +2735,7 @@
     },
     "VOL2-CH26-DESEAMED-BRIDGE-AND-EXTERNAL-ONESIDED": {
       "status": "checked",
-      "statement": "De-seamed SernauDirichletGRHBridge1 retires both transportPrimeClassBound (Seam #1) and oneSidedDataFromStarAndFiltration (Seam #2), wiring sernau_dirichlet_grh_spine_from_literature_and_star_bridge directly through dvd_two_mul_succ_and_not_dvd_succ_of_cong, oneSidedPrimeData_of_star_and_gaussFiltration, and generalized eventually_primeRemainder_le_rpow for Dirichlet GRH.",
+      "statement": "The eight-field bridge omits the two former transfer fields. Its conditional theorem depends on the congruence argument and the one-sided estimate from star data and filtration.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2661,14 +2760,15 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.sernau_dirichlet_grh_spine_from_literature_and_star_bridge"
         }
       ]
     },
     "VOL2-CH26-INHABITED-TOY-BRIDGE-MODEL": {
       "status": "checked",
-      "statement": "u6ToyRootOrbit, u6ToyStarData, u6ToyScaleCalib, u6ToySernauBridge, and sernau_bridge_toy_model_inhabited constructively inhabit the de-seamed SernauDirichletGRHBridge1 record universally in kMult over Z/4Z -> F_2 with 0 axioms, 0 DISCARDED_PROOF_ARGUMENT, and 0 THEOREM_DATA_PROJECTION findings.",
+      "statement": "Given a positive multiplier kMult and a proof that z3PrimeD kMult passes the primality test, the toy construction supplies the bridge with the indicated residue data and one-sided data at the specified point.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2693,14 +2793,15 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "AlgebraicGeometry.sernau_bridge_toy_model_inhabited"
         }
       ]
     },
     "VOL2-CH26-NC25C2-SEAM3-CONSTANT-MOTIVE-AND-ABLATIONS": {
       "status": "checked",
-      "statement": "auditDiscardedProofArguments rejects constant-motive Eq.rec/eq-j proof-consumption shims (closing Seam #3), auditTheoremDataProjections enforces 0 THEOREM_DATA_PROJECTION violations across all 57 .en modules, and runSemanticAblationCheck rejects weakened Deligne multiplicity, Behrend sphere/base, and PrimeSums/LongForms mutations (NC-25c Part 2).",
+      "statement": "The comparator rejects the constant-motive Eq.rec example. Five named modules have a theorem-data projection audit. Four U6 edits test multiplicity, the sphere, the base and the completion bound at their original statements.",
       "owners": [
         {
           "module": "AlgebraicGeometry.ConstructiveZetaSpine",
@@ -2717,8 +2818,14 @@
       ],
       "reviewers": [
         {
-          "file": "tests/phase_u6_deseamed_spine_deligne_monograph_and_build_speedup.test.ts",
+          "caseId": "volume-ii-claims",
+          "file": "tests/volume_ii_claims.test.ts",
           "symbol": "auditTheoremDataProjections"
+        },
+        {
+          "caseId": "library-ablations",
+          "file": "tests/phase_fr_library_ablations.test.ts",
+          "symbol": "checkAblation"
         }
       ]
     }

@@ -62,7 +62,7 @@ import {
   adjZig,
   adjunctionG,
 } from './adjunction';
-import { mkTypeEquiv, typeEquivG } from './equiv';
+import { mkInverseData, inverseDataG } from './equiv';
 
 // ============================================================================
 // 1. Monad `(T = G o F, η, μ = G ◁ ε ▷ F)` Induced by Any Adjunction `F ⊣ G`
@@ -315,7 +315,7 @@ export const binaryProductHomEquivTy: Term = piG('C_u', strictCatU(0), (_Cu, sC)
     const D1 = catVar(sD1);
     return piG('D2_u', strictCatU(0), (_D2u, sD2) => {
       const D2 = catVar(sD2);
-      return typeEquivG(
+      return inverseDataG(
         funTypeGrpd(C, prodCat(D1, D2)),
         prodG(funTypeGrpd(C, D1), funTypeGrpd(C, D2)),
       );
@@ -332,7 +332,7 @@ export const binaryProductHomEquivProof: Term = lamG('C_u', strictCatU(0), (_Cu,
       const D12 = prodCat(D1, D2);
       const homL = funTypeGrpd(C, D12);
       const homR = prodG(funTypeGrpd(C, D1), funTypeGrpd(C, D2));
-      return mkTypeEquiv(
+      return mkInverseData(
         homL,
         homR,
         lamG('K', homL, (K) =>
@@ -395,7 +395,7 @@ export const lcccSigmaPullbackEquivTy: Term = piG('I', grpdU(0), (I) =>
     piG('u', arrG(I, J), (u) =>
       piG('P', lcccFamG(I), (P) =>
         piG('Q', lcccFamG(J), (Q) =>
-          typeEquivG(
+          inverseDataG(
             lcccFamHomG(J, lcccSigma(I, J, u, P), Q),
             lcccFamHomG(I, P, lcccPullback(I, J, u, Q)),
           ),
@@ -505,7 +505,7 @@ export const lcccSigmaPullbackEquivProof: Term = lamG('I', grpdU(0), (I) =>
             );
           });
 
-          return mkTypeEquiv(homL, homR, toFn, fromFn, leftInv, rightInv);
+          return mkInverseData(homL, homR, toFn, fromFn, leftInv, rightInv);
         }),
       ),
     ),
@@ -522,7 +522,7 @@ export const lcccPullbackPiEquivTy: Term = piG('I', grpdU(0), (I) =>
     piG('u', arrG(I, J), (u) =>
       piG('Q', lcccFamG(J), (Q) =>
         piG('P', lcccFamG(I), (P) =>
-          typeEquivG(
+          inverseDataG(
             lcccFamHomG(I, lcccPullback(I, J, u, Q), P),
             lcccFamHomG(J, Q, lcccPi(I, J, u, P)),
           ),
@@ -640,7 +640,7 @@ export const lcccPullbackPiEquivProof: Term = lamG('I', grpdU(0), (I) =>
             );
           });
 
-          return mkTypeEquiv(homL, homR, toFn, fromFn, leftInv, rightInv);
+          return mkInverseData(homL, homR, toFn, fromFn, leftInv, rightInv);
         }),
       ),
     ),
@@ -661,7 +661,7 @@ export const lcccFrobeniusEquivTy: Term = piG('I', grpdU(0), (I) =>
             const prodFam = lamG('i', I, (i) => prodG(appG(P, i), appG(Q, appG(u, i))));
             const lhs = appG(lcccSigma(I, J, u, prodFam), j);
             const rhs = prodG(appG(lcccSigma(I, J, u, P), j), appG(Q, j));
-            return typeEquivG(lhs, rhs);
+            return inverseDataG(lhs, rhs);
           }),
         ),
       ),
@@ -835,7 +835,7 @@ export const lcccFrobeniusEquivProof: Term = lamG('I', grpdU(0), (I) =>
               return appG(gen, q);
             });
 
-            return mkTypeEquiv(sigProdJ, rhs, toFn, fromFn, leftInv, rightInv);
+            return mkInverseData(sigProdJ, rhs, toFn, fromFn, leftInv, rightInv);
           }),
         ),
       ),

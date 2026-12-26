@@ -1,0 +1,40 @@
+import HigherCategory.ImageComposition
+import HigherCategory.IncomingData
+import HigherCategory.StrictSlice
+import HigherCategory.LocalHoms
+import HigherCategory.WitnessImage
+
+open LocalHoms
+open DirectedWitness
+open ImageComposition
+open IncomingAction
+open IncomingData
+namespace IncomingImages
+
+theorem square (A B : StrictCat 0) (F : Data A B) (m : LaxComparison A B F)
+    (z : Obj A) (u v : Obj (over A z)) :
+  homFun (forget B (F.fst z)) (point A B F z u) (point A B F z v) ∘ local A B F m z u v =
+    F.snd u.fst v.fst ∘ homFun (forget A z) u v := rfl
+
+theorem every (A B : StrictCat 0) (F : Data A B) (m : LaxComparison A B F)
+    (z : Obj A) (u v : Obj (over A z)) (f g : Hom (over A z) u v)
+    (s : Hom (Hom (over A z) u v) f g)
+    (w : Certificate (Hom (over A z) u v,(f,(g,s)))) (n : Nat) (p : Nat -> Bool) :
+  let C : StrictCat 0 := Hom (over A z) u v
+  let D : StrictCat 0 := Hom (over B (F.fst z)) (point A B F z u) (point A B F z v)
+  let T : StrictCat 0 := Hom A u.fst v.fst
+  let E : StrictCat 0 := Hom B (F.fst u.fst) (F.fst v.fst)
+  let H := local A B F m z u v
+  let G := homFun (forget B (F.fst z)) (point A B F z u) (point A B F z v)
+  let P := homFun (forget A z) u v
+  let Q := F.snd u.fst v.fst
+  read (input C D E H G f g s w) n p = read (input C T E P Q f g s w) n p :=
+  ImageComposition.square
+    (Hom (over A z) u v)
+    (Hom (over B (F.fst z)) (point A B F z u) (point A B F z v))
+    (Hom A u.fst v.fst) (Hom B (F.fst u.fst) (F.fst v.fst))
+    (local A B F m z u v)
+    (homFun (forget B (F.fst z)) (point A B F z u) (point A B F z v))
+    (homFun (forget A z) u v) (F.snd u.fst v.fst) (square A B F m z u v) f g s w n p
+
+end IncomingImages

@@ -1,0 +1,50 @@
+/- A curried action records a path at each mixed square. Both whiskers
+   retain their original maps. The ordered action changes the second
+   input first, then takes the component at the new second input. -/
+namespace Natural
+
+def point.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    (p : Obj (ProdCat A B)) : Obj C :=
+  (H.map0 p.fst).map0 p.snd
+
+def ordered.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    {g k : Obj A} {f h : Obj B} (b : Hom A g k) (a : Hom B f h) :
+    Obj (Hom C ((H.map0 g).map0 f) ((H.map0 k).map0 h)) :=
+  compCat C ((H.map1 g k b).atObj h) ((H.map0 g).map1 f h a)
+
+def reversed.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    {g k : Obj A} {f h : Obj B} (b : Hom A g k) (a : Hom B f h) :
+    Obj (Hom C ((H.map0 g).map0 f) ((H.map0 k).map0 h)) :=
+  compCat C ((H.map0 k).map1 f h a) ((H.map1 g k b).atObj f)
+
+def crossing.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    {g k : Obj A} {f h : Obj B} (b : Hom A g k) (a : Hom B f h) :
+    reversed.{u} H b a = ordered.{u} H b a := strictNatEq (H.map1 g k b) f h a
+
+theorem orderedId.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    (g : Obj A) (f : Obj B) :
+    ordered.{u} H (idCat A g) (idCat B f) = idCat C (point.{u} H (g,f)) := rfl
+
+/- Slide the first component across the second argument change.
+   The resulting path is the supplied square in its original direction. -/
+def orderedComp.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
+    {i j k : Obj A} {x y z : Obj B} (b : Hom A i j) (d : Hom A j k)
+    (a : Hom B x y) (c : Hom B y z) :
+    compCat C (ordered.{u} H d c) (ordered.{u} H b a) =
+      ordered.{u} H (compCat A d b) (compCat B c a) :=
+  let P := H.map0 i
+  let Q := H.map0 j
+  let R := H.map0 k
+  let t := H.map1 i j b
+  let s := H.map1 j k d
+  let D := Obj (Hom C (P.map0 y) (Q.map0 z))
+  let u0 := compCat C (Q.map1 c) (t.atObj y)
+  let u1 := compCat C (t.atObj z) (P.map1 c)
+  let paste := fun (u : D) =>
+    compCat C (P.map0 x) (Q.map0 z) (R.map0 z) (s.atObj z)
+      (compCat C (P.map0 x) (P.map0 y) (Q.map0 z) u (P.map1 a))
+  let along := fun^f (v : Path D) :
+    Path (Obj (Hom C (P.map0 x) (R.map0 z))) => paste v
+  along.map1 u0 u1 (strictNatEq t y z c)
+
+end Natural

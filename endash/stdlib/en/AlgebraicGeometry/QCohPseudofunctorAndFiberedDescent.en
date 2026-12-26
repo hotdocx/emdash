@@ -1690,7 +1690,7 @@ theorem extendScalars_universal_invLaws
 def extendScalars_universal_equiv
     (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
     (hSetN : IsSetGrpd (rmCar1 B N)) :
-    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ PullbackQCohHom A B phi M N :=
+    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ᵢ PullbackQCohHom A B phi M N :=
   (extendScalarsToPullbackHom A B phi M N,
     (((sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.fst N hSetN).fst,
      extendScalars_universal_invLaws A B phi M N hSetN))
@@ -1721,7 +1721,7 @@ theorem extendScalarsAdjInvLawsSealed
 def extendScalars_adj_equiv
     (A B : CommRing1) (phi : CommRingHom1 A B) (M : RMod1 A) (N : RMod1 B)
     (hSetN : IsSetGrpd (rmCar1 B N)) :
-    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ RModHom1 A M (qcohPushforwardMod A B phi N) :=
+    RModHom1 B (extendScalarsRMod1 A B phi M) N ≃ᵢ RModHom1 A M (qcohPushforwardMod A B phi N) :=
   (fun f => bg5ToPushHom A B phi M N (extendScalarsToPullbackHom A B phi M N f),
     (((sealedRawStepPack (crCar A) B phi.fst (rawModDataOfRMod A M)).snd.snd.snd.snd.snd N hSetN).fst,
      extendScalarsAdjInvLawsSealed A B phi M N hSetN))
@@ -3162,7 +3162,7 @@ def PseudoTwoChartSections
 def pseudoTwoChartSections_equiv_gluedQCohSections
     (R : CommRing1) (F : TwoChartQCohDatum R)
     (hSet01 : IsSetGrpd (rmCar1 R (@TwoChartQCohDatum.mod01 R F))) :
-    PseudoTwoChartSections R F hSet01 ≃ GluedQCohSections R F :=
+    PseudoTwoChartSections R F hSet01 ≃ᵢ GluedQCohSections R F :=
   let M0 := @TwoChartQCohDatum.mod0 R F
   let M1 := @TwoChartQCohDatum.mod1 R F
   let M01 : SetRModObj1 R := (@TwoChartQCohDatum.mod01 R F, hSet01)

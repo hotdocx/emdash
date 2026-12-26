@@ -67,7 +67,7 @@ theorem iso1_ext
     hFst
 
 def IsUnivalentCat1 (H : Cat1) : Type :=
-  forall (u v : cObj H), IsEquivMap (eqToIso1 H u v)
+  forall (u v : cObj H), HasQuasiInverse (eqToIso1 H u v)
 
 def IsLocallyUnivalentBicat (B : Bicat) : Type :=
   forall (u v : skObj B.fst), IsUnivalentCat1 (skHomCat B.fst u v)
@@ -3133,7 +3133,7 @@ def weakEquivFunctor1_fullFaithful
     (vNat : NatTrans1 D D (idFunctor1 D) (compFunctor1 D C D F G))
     (vIso : forall (x : cObj D), IsIso1 D x (F.fst (G.fst x)) (vNat.fst x))
     (a b : cObj C) :
-    cHom C a b ≃ cHom D (F.fst a) (F.fst b) :=
+    cHom C a b ≃ᵢ cHom D (F.fst a) (F.fst b) :=
   (F.snd.fst a b,
     (weakEquivRetMor C D F G uNat uIso a b,
       (weakEquivRetMor_left C D F G uNat uIso a b,
@@ -3482,6 +3482,74 @@ theorem adjEquiv_unitTransport_eq
     g
     p
 
+-- Lift just the isomorphism between the two composites. The unit
+-- comparison needs its image equation and local univalence. Keeping
+-- the lift abstract here avoids repeating the full faithfulness proof.
+theorem adjEquiv_unitPair_eq
+    (B : Bicat) (hUnivHom : IsLocallyUnivalentBicat B)
+    (x y : skObj B.fst) (f : skHom1 B.fst x y)
+    (g1 g : skHom1 B.fst y x)
+    (eta1 : Iso1 (skHomCat B.fst x x) (skId1 B.fst x) (skComp1 B.fst x y x g1 f))
+    (eta : Iso1 (skHomCat B.fst x x) (skId1 B.fst x) (skComp1 B.fst x y x g f))
+    (gammaHit :
+      let Hyx := skHomCat B.fst y x
+      let Hxx := skHomCat B.fst x x
+      let idX := skId1 B.fst x
+      let g1f := skComp1 B.fst x y x g1 f
+      let gf := skComp1 B.fst x y x g f
+      Sigma (gamma : Iso1 Hyx g1 g),
+        functor1MapIso Hyx Hxx (gf5PrecompFunctor1 B.fst x y x f) g1 g gamma =
+          compIso1 Hxx g1f idX gf eta (invIso1 Hxx idX g1f eta1)) :
+    let U := Sigma (h : skHom1 B.fst y x),
+      Iso1 (skHomCat B.fst x x) (skId1 B.fst x) (skComp1 B.fst x y x h f)
+    ((g1,eta1) : U) = ((g,eta) : U) :=
+  let Hyx := skHomCat B.fst y x
+  let Hxx := skHomCat B.fst x x
+  let idX := skId1 B.fst x
+  let g1f := skComp1 B.fst x y x g1 f
+  let gf := skComp1 B.fst x y x g f
+  let delta := compIso1 Hxx g1f idX gf eta (invIso1 Hxx idX g1f eta1)
+  let preF := gf5PrecompFunctor1 B.fst x y x f
+  let UnitPair := Sigma (h : skHom1 B.fst y x), Iso1 Hxx idX (skComp1 B.fst x y x h f)
+  let totMap : (Sigma (g : skHom1 B.fst y x), g1 = g) -> UnitPair :=
+    fun (bp : Sigma (g : skHom1 B.fst y x), g1 = g) =>
+      (bp.fst,
+       Eq.ndrec (skHom1 B.fst y x) g1
+         (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
+         eta1 bp.fst bp.snd)
+  let p : g1 = g := (hUnivHom y x g1 g).fst gammaHit.fst
+  let hUnit :
+      Eq.ndrec (skHom1 B.fst y x) g1
+        (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
+        eta1 g p = eta :=
+    calc
+      Eq.ndrec (skHom1 B.fst y x) g1
+          (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
+          eta1 g p
+        = compIso1 Hxx idX g1f gf
+            (functor1MapIso Hyx Hxx preF g1 g (eqToIso1 Hyx g1 g p)) eta1 :=
+          adjEquiv_unitTransport_eq B x y f g1 eta1 g p
+      _ = compIso1 Hxx idX g1f gf (functor1MapIso Hyx Hxx preF g1 g gammaHit.fst) eta1 :=
+          congrArg
+            (fun (z : Iso1 Hyx g1 g) =>
+              compIso1 Hxx idX g1f gf (functor1MapIso Hyx Hxx preF g1 g z) eta1)
+            ((hUnivHom y x g1 g).snd.snd gammaHit.fst)
+      _ = compIso1 Hxx idX g1f gf delta eta1 :=
+          congrArg (fun (z : Iso1 Hxx g1f gf) => compIso1 Hxx idX g1f gf z eta1) gammaHit.snd
+      _ = eta :=
+          iso1_ext Hxx (skHSet2 B.fst x x) idX gf (compIso1 Hxx idX g1f gf delta eta1) eta
+            (calc
+              cComp Hxx idX g1f gf (cComp Hxx g1f idX gf eta.fst eta1.snd.fst) eta1.fst
+                = cComp Hxx idX idX gf eta.fst (cComp Hxx idX g1f idX eta1.snd.fst eta1.fst) :=
+                  Eq.symm (cAssoc Hxx idX g1f idX gf eta.fst eta1.snd.fst eta1.fst)
+              _ = cComp Hxx idX idX gf eta.fst (cId Hxx idX) :=
+                  congrArg (cComp Hxx idX idX gf eta.fst) eta1.snd.snd.fst
+              _ = eta.fst := cIdRight Hxx idX gf eta.fst)
+  let centered : Sigma (h : skHom1 B.fst y x), g1 = h := (g1,rfl)
+  let moved : Sigma (h : skHom1 B.fst y x), g1 = h := (g,p)
+  Eq.trans (congrArg totMap (gf5_basedPath_isProp g1 centered moved))
+    (congrArg (fun (u : Iso1 Hxx idX gf) => ((g, u) : UnitPair)) hUnit)
+
 /-- **Full Ahrens–Frumin–Maggesi–Veltri–van der Weide Propositionality (`isAdjEquivBicat_isProp`, `0` Axioms)**:
     In every locally-univalent bicategory `(B : Bicat, hUnivHom : IsLocallyUnivalentBicat B)`,
     being an internal adjoint equivalence `IsAdjEquivBicat B x y f` is a mere proposition (`IsProp`)! -/
@@ -3506,71 +3574,17 @@ theorem isAdjEquivBicat_isProp
     let vNat := skPrecompConjNatTrans B y x x g1 f eta1
     let vIso := fun (k : skHom1 B.fst x x) => (skPrecompConjPointIso B y x x g1 f eta1 k).snd
     let UnitPair := Sigma (g : skHom1 B.fst y x), Iso1 Hxx idX (skComp1 B.fst x y x g f)
-    let totMap : (Sigma (g : skHom1 B.fst y x), g1 = g) -> UnitPair :=
-      fun (bp : Sigma (g : skHom1 B.fst y x), g1 = g) =>
-        (bp.fst,
-         Eq.ndrec (skHom1 B.fst y x) g1
-           (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
-           eta1 bp.fst bp.snd)
-    let totSec : UnitPair -> (Sigma (g : skHom1 B.fst y x), g1 = g) :=
-      fun (up : UnitPair) =>
-        let g := up.fst
-        let eta := up.snd
-        let delta : Iso1 Hxx (skComp1 B.fst x y x g1 f) (skComp1 B.fst x y x g f) :=
-          compIso1 Hxx (skComp1 B.fst x y x g1 f) idX (skComp1 B.fst x y x g f)
-            eta (invIso1 Hxx idX (skComp1 B.fst x y x g1 f) eta1)
-        let gammaHit :=
-          weakEquivFunctor1_invIso Hyx Hxx (skHSet2 B.fst x x)
-            preF preG1 uNat uIso vNat vIso g1 g delta
-        (g, (hUnivHom y x g1 g).fst gammaHit.fst)
-    let hSec : forall (up : UnitPair), totMap (totSec up) = up :=
-      fun (up : UnitPair) =>
-        let g := up.fst
-      let eta := up.snd
-      let g1f := skComp1 B.fst x y x g1 f
-      let gf := skComp1 B.fst x y x g f
-      let delta : Iso1 Hxx g1f gf :=
-        compIso1 Hxx g1f idX gf eta (invIso1 Hxx idX g1f eta1)
-      let gammaHit :=
-        weakEquivFunctor1_invIso Hyx Hxx (skHSet2 B.fst x x)
-          preF preG1 uNat uIso vNat vIso g1 g delta
-      let p : g1 = g := (hUnivHom y x g1 g).fst gammaHit.fst
-      let hUnit :
-          Eq.ndrec (skHom1 B.fst y x) g1
-            (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
-            eta1 g p = eta :=
-        calc
-          Eq.ndrec (skHom1 B.fst y x) g1
-              (fun (h : skHom1 B.fst y x) => Iso1 Hxx idX (skComp1 B.fst x y x h f))
-              eta1 g p
-            = compIso1 Hxx idX g1f gf
-                (functor1MapIso Hyx Hxx preF g1 g (eqToIso1 Hyx g1 g p)) eta1 :=
-              adjEquiv_unitTransport_eq B x y f g1 eta1 g p
-          _ = compIso1 Hxx idX g1f gf (functor1MapIso Hyx Hxx preF g1 g gammaHit.fst) eta1 :=
-              congrArg
-                (fun (z : Iso1 Hyx g1 g) =>
-                  compIso1 Hxx idX g1f gf (functor1MapIso Hyx Hxx preF g1 g z) eta1)
-                ((hUnivHom y x g1 g).snd.snd gammaHit.fst)
-          _ = compIso1 Hxx idX g1f gf delta eta1 :=
-              congrArg (fun (z : Iso1 Hxx g1f gf) => compIso1 Hxx idX g1f gf z eta1) gammaHit.snd
-          _ = eta :=
-              iso1_ext Hxx (skHSet2 B.fst x x) idX gf (compIso1 Hxx idX g1f gf delta eta1) eta
-                (calc
-                  cComp Hxx idX g1f gf (cComp Hxx g1f idX gf eta.fst eta1.snd.fst) eta1.fst
-                    = cComp Hxx idX idX gf eta.fst (cComp Hxx idX g1f idX eta1.snd.fst eta1.fst) :=
-                      Eq.symm (cAssoc Hxx idX g1f idX gf eta.fst eta1.snd.fst eta1.fst)
-                  _ = cComp Hxx idX idX gf eta.fst (cId Hxx idX) :=
-                      congrArg (cComp Hxx idX idX gf eta.fst) eta1.snd.snd.fst
-                  _ = eta.fst := cIdRight Hxx idX gf eta.fst)
-      congrArg (fun (u : Iso1 Hxx idX gf) => ((g, u) : UnitPair)) hUnit
     let up1 : UnitPair := (e1.fst, e1.snd.fst)
     let up2 : UnitPair := (e2.fst, e2.snd.fst)
+    let g := e2.fst
+    let eta := e2.snd.fst
+    let g1f := skComp1 B.fst x y x g1 f
+    let gf := skComp1 B.fst x y x g f
+    let delta := compIso1 Hxx g1f idX gf eta (invIso1 Hxx idX g1f eta1)
     let hUpEq : up1 = up2 :=
-      calc
-        up1 = totMap (totSec up1) := Eq.symm (hSec up1)
-        _ = totMap (totSec up2) :=
-            congrArg totMap (gf5_basedPath_isProp g1 (totSec up1) (totSec up2))
-        _ = up2 := hSec up2
+      adjEquiv_unitPair_eq B hUnivHom x y f g1 g eta1 eta
+        (weakEquivFunctor1_invIso Hyx Hxx (skHSet2 B.fst x x)
+          preF preG1 uNat uIso vNat vIso g1 g delta)
     let packAdj :
         (Sigma (up : UnitPair), AdjEquivCounitFor B x y f up.fst up.snd) ->
           IsAdjEquivBicat B x y f :=
@@ -5898,7 +5912,7 @@ def yonedaCoh_id_comp_embed_eval_iso (B : Bicat) (x y : skObj B.fst) :
 
 def yonedaCohEmbed_fullFaithful_equiv
     (B : Bicat) (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y) :
-    skHom2 B.fst x y f1 f2 ≃
+    skHom2 B.fst x y f1 f2 ≃ᵢ
       s2Hom2 (YonedaStrict2Cat B) x y (yonedaCohEmbedObj B x y f1) (yonedaCohEmbedObj B x y f2) :=
   bicatYonedaEmbed_fullFaithful_equiv B x y f1 f2
 
@@ -6496,7 +6510,7 @@ def yonedaEmbedPseudoFunctor (B : Bicat) :
 def BiequivBicat (B C : Bicat) : Type :=
   Sigma (F : PseudoFunctorBicat B C),
     Prod
-      (IsEquivMap (lfbMap0 B C F.fst.fst))
+      (HasQuasiInverse (lfbMap0 B C F.fst.fst))
       (forall (x y : skObj B.fst),
         CatEquiv1
           (skHomCat B.fst x y)

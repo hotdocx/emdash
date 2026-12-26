@@ -1,0 +1,97 @@
+/- Compose the maps on the actual witnesses. The whole reversed
+   comparison has the specified inverse at every composable pair. -/
+import HigherCategory.PseudoOperations
+import HigherCategory.WitnessComposite
+open LocalHoms
+open LocalOperations
+open DirectedWitness
+open WitnessAction
+open PseudoOperations
+namespace PseudoPaste
+
+def join (K : StrictCat 0) (x y z : Obj K) (f : Hom K x y) (g : Hom K y z)
+    (a : Display (K,(x,(y,f)))) (b : Display (K,(y,(z,g)))) :
+    Display (K,(x,(z,compCat K g f))) :=
+  let u : WitnessComposite.Entry K x y := (f,pack (K,(x,(y,f))) a)
+  let v : WitnessComposite.Entry K y z := (g,pack (K,(y,(z,g))) b)
+  let s : WitnessComposite.Source := (K,(x,(y,(z,(u,v)))))
+  unpack (WitnessComposite.target s) (WitnessComposite.result s)
+
+def local (A B : StrictCat 0) (p : Pseudo A B) (x y : Obj A)
+    (f g : Hom A x y) (s : Hom (Hom A x y) f g)
+    (a : Display (Hom A x y,(f,(g,s)))) :=
+  let F := p.fst.fst
+  lift (Hom A x y) (Hom B (F.fst x) (F.fst y)) (F.snd x y) (p.snd.fst x y) f g s a
+
+def children (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) :
+    Act A C (compose A B C p.fst.fst q.fst.fst) :=
+  fun x y =>
+    let F := p.fst.fst
+    let G := q.fst.fst
+    let u := F.fst x
+    let v := F.fst y
+    WitnessAction.paste (Hom A x y) (Hom B u v) (Hom C (G.fst u) (G.fst v))
+      (F.snd x y) (G.snd u v) (p.snd.fst x y) (q.snd.fst u v)
+
+def onUnit (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) (x : Obj A) :
+    Display (PseudoOperations.unit A C (lax A B C p.fst q.fst) x) :=
+  let F := p.fst.fst
+  let G := q.fst.fst
+  let y := F.fst x
+  let z := G.fst y
+  let f := (F.snd x x).map0 (idCat A x)
+  let u := p.fst.snd.fst x
+  let a := local B C q y y (idCat B y) f u (p.snd.snd.fst x)
+  let H := G.snd y y
+  join (Hom C z z) (idCat C z) (H.map0 (idCat B y)) (H.map0 f)
+    (q.fst.snd.fst y) (H.map1 u) (q.snd.snd.fst y) a
+
+def onPair (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) :
+    Pairs A C (lax A B C p.fst q.fst) :=
+  fun x y z f g =>
+    let F := p.fst.fst
+    let G := q.fst.fst
+    let u := F.fst x
+    let v := F.fst y
+    let w := F.fst z
+    let i := (F.snd x y).map0 f
+    let j := (F.snd y z).map0 g
+    let s := compCat B j i
+    let t := (F.snd x z).map0 (compCat A g f)
+    let a := (p.fst.snd.snd x y z).atObj (f,g)
+    let b := (q.fst.snd.snd u v w).atObj (i,j)
+    let d := local B C q u w s t a (choices A B p x y z f g)
+    let H := G.snd u w
+    let h := compCat C ((G.snd v w).map0 j) ((G.snd u v).map0 i)
+    join (Hom C (G.fst u) (G.fst w)) h (H.map0 s) (H.map0 t)
+      b (H.map1 a) (choices B C q u v w i j) d
+
+def composeMaps (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) :
+    Pseudo A C :=
+  let l := lax A B C p.fst q.fst
+  let c := onPair A B C p q
+  let r := oplax A B C (turn A B p) (turn B C q)
+  let rev := setAt (Reverse A C l c) (fun t => r.snd.snd t.fst t.snd.fst t.snd.snd)
+  (l,(children A B C p q,(onUnit A B C p q,(c,rev))))
+
+theorem turnPaste (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C) :
+  turn A C (composeMaps A B C p q) = oplax A B C (turn A B p) (turn B C q) := rfl
+
+theorem identity (A : StrictCat 0) (x y : Obj A) (f g : Hom A x y)
+    (s : Hom (Hom A x y) f g) (e : Display (Hom A x y,(f,(g,s)))) :
+  local A A (PseudoOperations.id A) x y f g s e = e := rfl
+
+theorem paste (A B C : StrictCat 0) (p : Pseudo A B) (q : Pseudo B C)
+    (x y : Obj A) (f g : Hom A x y)
+    (s : Hom (Hom A x y) f g) (e : Display (Hom A x y,(f,(g,s)))) :
+  let F := p.fst.fst
+  let H := F.snd x y
+  local A C (composeMaps A B C p q) x y f g s e =
+    local B C q (F.fst x) (F.fst y) (H.map0 f) (H.map0 g) (H.map1 s)
+      (local A B p x y f g s e) := rfl
+
+theorem mapped (A B : StrictCat 0) (p : Pseudo A B) (x y : Obj A)
+    (f g : Hom A x y) (s : Hom (Hom A x y) f g) (e : Display (Hom A x y,(f,(g,s)))) :
+  (local A B p x y f g s e).fst.fst = (p.fst.fst.snd x y).map1 g f e.fst.fst := rfl
+
+end PseudoPaste

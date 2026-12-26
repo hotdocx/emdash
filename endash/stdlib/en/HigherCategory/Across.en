@@ -1,0 +1,89 @@
+import HigherCategory.EquivalenceOperations
+import HigherCategory.IncomingEdges
+
+/- At the final Hom, the two pastes differ by associativity
+   followed by the local comparison whiskered on the right.
+   Their witnesses are only used when reversibility is requested. -/
+open Ambient
+open WitnessMaps
+open PseudoImages
+namespace Across
+
+def local (M : Operations) (C : Kind M) (p q r : points M C) (i : cell M C p q)
+    (j : cell M C q r) (k : cell M C p r) :=
+  cell M (hom M C p r) (paste M C p q r j i) k
+
+def directed (M : Operations) (d : Comparisons M) (pre : IncomingEdges.Pre M)
+    (C : Kind M) (s p q r : points M C) (e : cell M C s p) (i : cell M C p q)
+    (j : cell M C q r) (k : cell M C p r) (a : local M C p q r i j k) :
+  cell M (hom M C s r) (paste M C s q r j (paste M C s p q i e)) (paste M C s p r k e) :=
+  let t := paste M C p q r j i
+  let u := paste M C s q r j (paste M C s p q i e)
+  let v := paste M C s p r t e
+  let w := paste M C s p r k e
+  paste M (hom M C s r) u v w (pre C s p r e t k a) (@Comparisons.assoc M d C s p q r j i e)
+
+def strictPre : IncomingEdges.Pre strict :=
+  fun C x y z f u v a => cwhiskerPre C x y z f u v a
+
+theorem atStrictHom (C : StrictCat 0) (s p q r : Obj C) (e : Hom C s p)
+    (i : Hom C p q) (j : Hom C q r) :
+  let k := compCat C j i
+  directed strict strictCells strictPre C s p q r e i j k (idCat (Hom C p r) k) =
+    idCat (Hom C s r) (compCat C k e) := rfl
+
+def pathPre : IncomingEdges.Pre paths :=
+  fun X x y z f g h b => congrArg (OpenPath.paste X x y z f) b
+
+-- This consumer requires just three operations on witnesses.
+-- Keep the witness family as a parameter to compare concrete models.
+def Evidence (M : Operations) :=
+  forall (C : Kind M) (x y : points M C), cell M C x y -> Type
+
+structure Preserves (M : Operations) (d : Comparisons M) (pre : IncomingEdges.Pre M)
+    (W : Evidence M) where
+  merge : forall (C : Kind M) (x y z : points M C) (f : cell M C x y) (g : cell M C y z),
+    W C x y f -> W C y z g -> W C x z (paste M C x y z g f)
+  turn : forall (C : Kind M) (s p q r : points M C) (e : cell M C s p)
+      (i : cell M C p q) (j : cell M C q r),
+    W (hom M C s r)
+      (paste M C s q r j (paste M C s p q i e))
+      (paste M C s p r (paste M C p q r j i) e) (@Comparisons.assoc M d C s p q r j i e)
+  before : forall (C : Kind M) (s p r : points M C) (e : cell M C s p)
+      (x y : cell M C p r) (a : cell M (hom M C p r) x y),
+    W (hom M C p r) x y a ->
+      W (hom M C s r) (paste M C s p r x e) (paste M C s p r y e) (pre C s p r e x y a)
+
+def certified (M : Operations) (d : Comparisons M) (pre : IncomingEdges.Pre M)
+    (W : Evidence M) (D : Preserves M d pre W)
+    (C : Kind M) (s p q r : points M C) (e : cell M C s p) (i : cell M C p q)
+    (j : cell M C q r) (k : cell M C p r) (a : local M C p q r i j k)
+    (change : W (hom M C p r) (paste M C p q r j i) k a) :
+  W (hom M C s r) (paste M C s q r j (paste M C s p q i e)) (paste M C s p r k e)
+    (directed M d pre C s p q r e i j k a) :=
+  let t := paste M C p q r j i
+  let u := paste M C s q r j (paste M C s p q i e)
+  let v := paste M C s p r t e
+  let w := paste M C s p r k e
+  let next := @Preserves.before M d pre W D C s p r e t k a change
+  @Preserves.merge M d pre W D (hom M C s r) u v w
+    (@Comparisons.assoc M d C s p q r j i e) (pre C s p r e t k a)
+    (@Preserves.turn M d pre W D C s p q r e i j) next
+
+def pathsPreserve : Preserves paths pathCells pathPre (For paths) :=
+  @Preserves.mk paths pathCells pathPre (For paths) ImageModels.pathPaste
+    (fun X s p q r e i j =>
+      let h := OpenPath.paste X s q r (OpenPath.paste X s p q e i) j
+      let t := OpenPath.paste X s p r e (OpenPath.paste X p q r i j)
+      let w := OpenPath.associate X s p q r e i j
+      view paths ((s = r),(h,(t,w))) (PathWitness.path (s = r) h t w))
+    (fun X s p r e x y b a =>
+      WitnessOperations.pre paths X s p r e
+        (pathPre X s p r e,(ImageModels.induced (p = r) (s = r) (OpenPath.paste X s p r e)).snd.snd) x y b a)
+
+def path (X : Type) (s p q r : X) (e : s = p) (i : p = q)
+    (j : q = r) (k : p = r) (a : local paths X p q r i j k)
+    (change : For paths (p = r) (OpenPath.paste X p q r i j) k a) :=
+  certified paths pathCells pathPre (For paths) pathsPreserve X s p q r e i j k a change
+
+end Across

@@ -1,0 +1,80 @@
+/- A relative action gives an independently composable column
+   at each complete input and commutes with face restriction. -/
+import HigherCategory.StableColumns
+import HigherCategory.MarkedSimplicialAction
+open Incoming
+open Simplicial
+open LabelTransport
+namespace IndexedPrism
+
+def Diagram (A B : StrictCat 0) : Type :=
+  Sigma (T : forall (n : Nat), Label n A -> Label n B),
+    forall (n p : Nat) (i : FaceCode p n) (s : Label n A),
+      face n p i B (T n s) = T p (face n p i A s)
+
+def byMap (E : MarkedProgram.System) (A B : StrictCat 0) (F : MarkedProgram.P E A B) : Diagram A B :=
+  ((fun n => MarkedProgram.run E n A B F),
+   fun n p i s => MarkedProgram.faces E n p i A B F s)
+
+def Response (A B : StrictCat 0) (F G : Diagram A B) : Type 1 :=
+  Sigma (t : forall (n : Nat) (s : Label n A), Column.Arrow n B (F.fst n s) (G.fst n s)),
+    forall (n p : Nat) (i : FaceCode p n) (s : Label n A),
+      let v := face n p i A s
+      Column.Related n p i B (F.fst n s) (G.fst n s) (F.fst p v) (G.fst p v)
+        (F.snd n p i s) (G.snd n p i s) (t n s).fst (t p v).fst
+
+def unit (A B : StrictCat 0) (F : Diagram A B) : Response A B F F :=
+  ((fun n s => Column.id n B (F.fst n s)),
+    fun n p i s => Column.stayRelated n p i B (F.fst n s)
+      (F.fst p (face n p i A s)) (F.snd n p i s))
+
+def compose (A B : StrictCat 0) (F G H : Diagram A B)
+    (t : Response A B F G) (u : Response A B G H) : Response A B F H :=
+  ((fun n s => Column.join n B (F.fst n s) (G.fst n s) (H.fst n s) (t.fst n s) (u.fst n s)),
+   fun n p i s =>
+     let v := face n p i A s
+     Column.composeRelated n p i B (F.fst n s) (G.fst n s) (H.fst n s)
+       (F.fst p v) (G.fst p v) (H.fst p v) (F.snd n p i s) (G.snd n p i s) (H.snd n p i s)
+       (t.fst n s).fst (u.fst n s).fst (t.fst p v).fst (u.fst p v).fst
+       (t.snd n p i s) (u.snd n p i s))
+
+def post (A B C : StrictCat 0) (F : Diagram A B) (Q : Functor B C) : Diagram A C :=
+  ((fun n s => send n B C Q (F.fst n s)),
+   fun n p i s => Column.endFace n p i B C Q (F.fst n s) (F.fst p (face n p i A s)) (F.snd n p i s))
+
+def induced (A B : StrictCat 0) (F : Diagram A B) (Q : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) Q) : Response A B F (post A B B F Q) :=
+  ((fun n s => Column.fromEnd n B Q u (F.fst n s)),
+   fun n p i s => Column.endRelated n p i B Q u (F.fst n s) (F.fst p (face n p i A s)) (F.snd n p i s))
+
+def read (A B : StrictCat 0) (F G : Diagram A B) (t : Response A B F G)
+    (n : Nat) (s : Label n A) : RelativeAction.On n B (F.fst n s) (G.fst n s) :=
+  Column.evaluate n B (F.fst n s) (G.fst n s) (t.fst n s)
+
+theorem natural (A B : StrictCat 0) (F G : Diagram A B) (t : Response A B F G)
+    (n p : Nat) (i : FaceCode p n) (s : Label n A) :
+    face n p i (Prism.Arrow B) (read A B F G t n s).fst =
+      (read A B F G t p (face n p i A s)).fst :=
+  let I := Prism.identity B
+  let v := face n p i A s
+  let b := G.fst p v
+  let x := F.fst n s
+  let y := F.fst p v
+  let d := Column.start n B x
+  let e := FaceTransport.restrict n p i B B I x y (F.snd n p i s) d
+  congrArg (fun (w : Over p (Prism.Arrow B) B (Prism.endAt B) b) => w.fst)
+    (Eq.trans (t.snd n p i s B I d)
+      (congrArg ((t.fst p v).fst B I) (Column.center p B y e)))
+
+def prism (A B : StrictCat 0) (F G : Diagram A B) (t : Response A B F G) :
+    Diagram A (Prism.Arrow B) :=
+  ((fun n s => (read A B F G t n s).fst), natural A B F G t)
+
+theorem actual (E : MarkedProgram.System) (A B : StrictCat 0) (F : MarkedProgram.P E A B) (Q : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) Q) (n : Nat) (s : Label n A) :
+    let K := byMap E A B F
+    (prism A B K (post A B B K Q) (induced A B K Q u)).fst n s =
+      RelativeAction.value E n A B (MarkedProgram.post E A B (Prism.Arrow B) F (Prism.pack B B (Prism.identity B) Q u)) s :=
+  RelativeAction.projectImage E n A B (Prism.Arrow B) F (Prism.pack B B (Prism.identity B) Q u) s
+
+end IndexedPrism

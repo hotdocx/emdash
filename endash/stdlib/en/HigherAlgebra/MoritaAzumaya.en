@@ -1039,7 +1039,7 @@ def moritaHomProgen_equiv_e11Submod
     (R : SetCommRing1)
     (N : Mat2Mod1 (scrRing R))
     (hSetN : IsSetGrpd (mmCar (scrRing R) N)) :
-    Mat2ModHom1 (scrRing R) (moritaProgenMod (scrRing R)) N ≃ E11SubCar (scrRing R) N :=
+    Mat2ModHom1 (scrRing R) (moritaProgenMod (scrRing R)) N ≃ᵢ E11SubCar (scrRing R) N :=
   (moritaHomProgenToE11 R N,
     (e11ToMoritaHomProgen R N,
       (fun Phi =>
@@ -1273,7 +1273,7 @@ def morita_unit_equiv
     (R : SetCommRing1)
     (M : RMod1 (scrRing R))
     (hSetM : IsSetGrpd (rmCar1 (scrRing R) M)) :
-    rmCar1 (scrRing R) M ≃ E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
+    rmCar1 (scrRing R) M ≃ᵢ E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
   (moritaUnitToE11 R M,
     (moritaUnitFromE11 R M,
       (fun (_ : rmCar1 (scrRing R) M) => rfl,
@@ -1342,7 +1342,7 @@ def morita_counit_equiv
     (R : SetCommRing1)
     (N : Mat2Mod1 (scrRing R))
     (hSetN : IsSetGrpd (mmCar (scrRing R) N)) :
-    Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N) ≃ mmCar (scrRing R) N :=
+    Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N) ≃ᵢ mmCar (scrRing R) N :=
   (moritaCounitToMod R N,
     (moritaCounitFromMod R N,
       (fun (uv : Prod (E11SubCar (scrRing R) N) (E11SubCar (scrRing R) N)) =>
@@ -1504,7 +1504,7 @@ theorem ringCenter1_ext
 
 /-- For any set-level commutative ring `R`, `Z(R) ≃ R` (`commRing_center_equiv`, `0` axioms)! -/
 def commRing_center_equiv (R : SetCommRing1) :
-    RingCenter1 (crRing (scrRing R)) ≃ scrCar R :=
+    RingCenter1 (crRing (scrRing R)) ≃ᵢ scrCar R :=
   (fun u => u.fst,
     (fun r => (r, fun x => CommRing1.mulComm (scrRing R) r x),
       (fun u =>
@@ -1563,7 +1563,7 @@ theorem mat2R_scalar_comm (R : CommRing1) (r : crCar R) (X : Mat2Car R) :
 /-- **Center of `M_2(R)` Is `R` (`mat2_center_equiv_base : Z(M_2(R)) ≃ R`, `@[stacks "074E"]`, `0` axioms!)**! -/
 @[ha "4.8.4.1", sga "4.IV.4", stacks "074E", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_03" "Center Z(M_2(R)) ≃ R and HH_0 Morita Invariance"]
 def mat2_center_equiv_base (R : SetCommRing1) :
-    RingCenter1 (Mat2AssocRing1 (scrRing R)) ≃ scrCar R :=
+    RingCenter1 (Mat2AssocRing1 (scrRing R)) ≃ᵢ scrCar R :=
   (fun Z => Z.fst.fst.fst,
     (fun r => (mat2ScalarR (scrRing R) r, mat2R_scalar_comm (scrRing R) r),
       (fun Z =>
@@ -1844,7 +1844,7 @@ def morita_hom_equiv
     (R : SetCommRing1)
     (M1 M2 : RMod1 (scrRing R))
     (hSetM2 : IsSetGrpd (rmCar1 (scrRing R) M2)) :
-    RModHom1 (scrRing R) M1 M2 ≃
+    RModHom1 (scrRing R) M1 M2 ≃ᵢ
       Mat2ModHom1 (scrRing R) (moritaToMat2Mod (scrRing R) M1) (moritaToMat2Mod (scrRing R) M2) :=
   (moritaMapHom (scrRing R) M1 M2,
     (moritaUnmapHom (scrRing R) M1 M2,
@@ -2281,7 +2281,7 @@ theorem mat2HH0Roundtrip_eq_id (R : SetCommRing1) :
 /-- **`HH_0(M_2(R)) ≃ R` (`mat2_hh0_equiv_base`, `@[ha "5.3.3.1"]`, `@[stacks "09PF"]`, `0` axioms!)**! -/
 @[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8"]
 def mat2_hh0_equiv_base (R : SetCommRing1) :
-    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ scrCar R :=
+    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ᵢ scrCar R :=
   (mat2HH0ToBase R,
     (mat2DiagE11HH0 (scrRing R),
       (fun (q : HH0Set (Mat2AssocRing1 (scrRing R))) =>
@@ -2362,7 +2362,7 @@ theorem commRingHH0Roundtrip_eq_id (R : SetCommRing1) :
           congrArg (hh0Proj (crRing (scrRing R))) (commRingHH0ToBase_proj R r))))
 
 def commRing_hh0_equiv_base (R : SetCommRing1) :
-    HH0Set (crRing (scrRing R)) ≃ scrCar R :=
+    HH0Set (crRing (scrRing R)) ≃ᵢ scrCar R :=
   (commRingHH0ToBase R,
     (hh0Proj (crRing (scrRing R)),
       (fun (q : HH0Set (crRing (scrRing R))) =>
@@ -2373,7 +2373,7 @@ def commRing_hh0_equiv_base (R : SetCommRing1) :
 /-- **Morita Invariance of `HH_0` (`mat2_hh0_morita_invariance_equiv : HH_0(M_2(R)) ≃ HH_0(R)`, `0` axioms!)**! -/
 @[ha "5.3.3.1", stacks "09PF", vol1 "chapter-15", vol2 "chapter-8"]
 def mat2_hh0_morita_invariance_equiv (R : SetCommRing1) :
-    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ HH0Set (crRing (scrRing R)) :=
+    HH0Set (Mat2AssocRing1 (scrRing R)) ≃ᵢ HH0Set (crRing (scrRing R)) :=
   transEquiv
     (HH0Set (Mat2AssocRing1 (scrRing R)))
     (scrCar R)
@@ -2922,7 +2922,7 @@ theorem azumayaEval_E22 (R : CommRing1) (T : Mat2TensorOpCar R) :
     `M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))` (`[M_2(R)] = 1 ∈ Br(R)` over EVERY `SetCommRing1 R`)! -/
 @[sga "4.IV.4", stacks "074E", ha "4.6.2.1", mathlib "Algebra.Azumaya.Basic", vol1 "chapter-15", vol2 "chapter-8", tag "EN_HA_F4_04" "Azumaya Matrix Sandwich Separability M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R))"]
 def azumaya_mat2_sandwich_equiv (R : SetCommRing1) :
-    Mat2TensorOpCar (scrRing R) ≃ RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) :=
+    Mat2TensorOpCar (scrRing R) ≃ᵢ RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) :=
   (azumayaToEndHom (scrRing R),
     (azumayaFromEndHom (scrRing R),
       (fun (T : Mat2TensorOpCar (scrRing R)) =>
@@ -3176,7 +3176,7 @@ theorem finSum2ToBool_right (s : FinSum 2) : boolToFinSum2 (finSum2ToBool s) = s
     | inr e =>
       cases e
 
-def boolEquivFinSum2 : Bool ≃ FinSum 2 :=
+def boolEquivFinSum2 : Bool ≃ᵢ FinSum 2 :=
   (boolToFinSum2, (finSum2ToBool, (finSum2ToBool_left, finSum2ToBool_right)))
 
 def boolProdToFinSum4 (p : Prod Bool Bool) : FinSum 4 :=
@@ -3238,7 +3238,7 @@ theorem finSum4ToBoolProd_right (s : FinSum 4) :
         | inr e =>
           cases e
 
-def boolProdEquivFinSum4 : Prod Bool Bool ≃ FinSum 4 :=
+def boolProdEquivFinSum4 : Prod Bool Bool ≃ᵢ FinSum 4 :=
   (boolProdToFinSum4, (finSum4ToBoolProd, (finSum4ToBoolProd_left, finSum4ToBoolProd_right)))
 
 def natIsZeroBool (n : Nat) : Bool :=
@@ -3253,7 +3253,7 @@ theorem nat_four_ne_two (h42 : (4 : Nat) = 2) : Empty :=
     hence `4 = 2` by Wave 10's Constructive Pigeonhole Principle (`finSum_card_unique`)! -/
 @[ha "4.8.4.1", stacks "074E", symmetry "2.24", vol1 "chapter-15", vol2 "chapter-8", tag "EN_NC19B_NON_MORITA_CENTER" "NC-19b F_2 x F_2 Not Morita Equivalent to F_2 via Center Cardinality 4 != 2"]
 theorem f2Prod_not_morita_equiv_f2
-    (hCenterEqv : RingCenter1 (crRing F4F2ProdCommRing1) ≃ RingCenter1 F2AssocRing) :
+    (hCenterEqv : RingCenter1 (crRing F4F2ProdCommRing1) ≃ᵢ RingCenter1 F2AssocRing) :
     Empty :=
   nat_four_ne_two
     (finSum_card_unique 4 2

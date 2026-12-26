@@ -1,0 +1,96 @@
+/- A chosen inverse with two cancellation paths generates a tree.
+   At the next step each path becomes an arrow in its own Hom.
+   No principle turning an arbitrary directed cell into a path enters. -/
+import HigherCategory.Chosen
+open Ambient
+open Chosen
+namespace IsomorphismWitness
+
+def Along.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) :=
+  Sigma (i : Obj (Hom C y x)),
+    Sigma (_ : compCat C x y x i f = idCat C x), compCat C y x y f i = idCat C y
+
+def path.{j} (C : StrictCat j) (x y : Obj C) (p : x = y) : Obj (Hom C x y) :=
+  Eq.rec.{j,j} (Obj C) x (fun z _ => Obj (Hom C x z)) (idCat C x) y p
+
+def fromPath.{j} (C : StrictCat j) (x y : Obj C) (p : x = y) :
+    Along.{j} C x y (path.{j} C x y p) :=
+  Eq.rec.{j,j} (Obj C) x (fun z r => Along.{j} C x z (path.{j} C x z r))
+    (idCat C x,(rfl,rfl)) y p
+
+def State.{j} (g : Goal.{j} strict.{j}) :=
+  Along.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd
+
+def step.{j} : BinaryWitness.Rule.{j,j} (scheme.{j} strict.{j}) State.{j} :=
+  fun g e =>
+    let C := g.fst
+    let x := g.snd.fst
+    let y := g.snd.snd.fst
+    let f := g.snd.snd.snd
+    let i := e.fst
+    let u := idCat C x
+    let v := idCat C y
+    let a := compCat C x y x i f
+    let b := compCat C y x y f i
+    let H : StrictCat j := Hom C x x
+    let K : StrictCat j := Hom C y y
+    let p := OpenPath.reverse.{j} (Obj H) a u e.snd.fst
+    let q := e.snd.snd
+    ((i,(path.{j} H u a p,path.{j} K b v q)),
+     (fromPath.{j} H u a p,fromPath.{j} K b v q))
+
+def lift.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) (e : Along.{j} C x y f) :
+    Equivalence.{j} strict.{j} C x y f :=
+  BinaryWitness.produce.{j,j} (scheme.{j} strict.{j}) State.{j} step.{j} (C,(x,(y,f))) e
+
+def Package.{j} (C : StrictCat j) (x y : Obj C) :=
+  Sigma (f : Obj (Hom C x y)), Equivalence.{j} strict.{j} C x y f
+
+def ofPath.{j} (C : StrictCat j) (x y : Obj C) (p : x = y) : Package.{j} C x y :=
+  let f := path.{j} C x y p
+  (f,lift.{j} C x y f (fromPath.{j} C x y p))
+
+theorem inverse.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) (e : Along.{j} C x y f) :
+  (inspect.{j} strict.{j} (C,(x,(y,f))) (lift.{j} C x y f e)).fst = e.fst := rfl
+
+theorem branches.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) (e : Along.{j} C x y f) :
+  let H : StrictCat j := Hom C x x
+  let K : StrictCat j := Hom C y y
+  let a := compCat C x y x e.fst f
+  let b := compCat C y x y f e.fst
+  let p := OpenPath.reverse.{j} (Obj H) a (idCat C x) e.snd.fst
+  (inspect.{j} strict.{j} (C,(x,(y,f))) (lift.{j} C x y f e)).snd =
+    (path.{j} H (idCat C x) a p,path.{j} K b (idCat C y) e.snd.snd) := rfl
+
+theorem leftChild.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) (e : Along.{j} C x y f) :
+  let H : StrictCat j := Hom C x x
+  let a := compCat C x y x e.fst f
+  let p := OpenPath.reverse.{j} (Obj H) a (idCat C x) e.snd.fst
+  higher.{j} strict.{j} (C,(x,(y,f))) (lift.{j} C x y f e) false =
+    lift.{j} H (idCat C x) a (path.{j} H (idCat C x) a p) (fromPath.{j} H (idCat C x) a p) := rfl
+
+theorem rightChild.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y) (e : Along.{j} C x y f) :
+  let K : StrictCat j := Hom C y y
+  let b := compCat C y x y f e.fst
+  let q := e.snd.snd
+  higher.{j} strict.{j} (C,(x,(y,f))) (lift.{j} C x y f e) true =
+    lift.{j} K b (idCat C y) (path.{j} K b (idCat C y) q) (fromPath.{j} K b (idCat C y) q) := rfl
+
+theorem reflexive.{j} (C : StrictCat j) (x : Obj C) :
+  (ofPath.{j} C x x rfl).fst = idCat C x := rfl
+
+-- Only a specified reflection at each of the two endomorphism
+-- Homs is needed to recover cancellation paths.
+def Reflect.{j} (C : StrictCat j) (x : Obj C) :=
+  forall (a b : Hom C x x), Obj (Hom (Hom C x x) a b) -> a = b
+
+def back.{j} (C : StrictCat j) (x y : Obj C) (f : Hom C x y)
+    (l : Reflect.{j} C x) (r : Reflect.{j} C y) (w : Equivalence.{j} strict.{j} C x y f) :
+    Along.{j} C x y f :=
+  let d := inspect.{j} strict.{j} (C,(x,(y,f))) w
+  let U := idCat C x
+  let a := compCat C x y x d.fst f
+  (d.fst,(OpenPath.reverse.{j} (Obj (Hom C x x)) U a (l U a d.snd.fst),
+    r (compCat C y x y f d.fst) (idCat C y) d.snd.snd))
+
+end IsomorphismWitness

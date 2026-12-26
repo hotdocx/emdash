@@ -308,7 +308,7 @@ def henselLiftEtaleHom (phi0 : F2DualAlgHom F2EtaleCommRing1) : F2Trunc3AlgHom F
     `Hom_{CAlg_{F_2}}(F_2 × F_2, F_2[t]/(t^3)) ≃ Hom_{CAlg_{F_2}}(F_2 × F_2, F_2[t]/(t^2))`! -/
 @[ha "7.5.1.1", kerodon "01D2", stacks "00U0", mathlib "Algebra.FormallyEtale", vol1 "chapter-11", tag "EN_HA_D4_06" "HA 7.5.1.1 Etale Square-Zero Lifting Equivalence"]
 def etale_f2_sqZero_lifting_equiv :
-    F2Trunc3AlgHom F2EtaleCommRing1 ≃ F2DualAlgHom F2EtaleCommRing1 :=
+    F2Trunc3AlgHom F2EtaleCommRing1 ≃ᵢ F2DualAlgHom F2EtaleCommRing1 :=
   (postcompTrunc3To2 F2EtaleCommRing1,
     (henselLiftEtaleHom,
       (fun (h : F2Trunc3AlgHom F2EtaleCommRing1) =>

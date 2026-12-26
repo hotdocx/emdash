@@ -29,7 +29,7 @@ open Computability
 /-- Equivalence of partial outputs in `Part T`: equivalent halting propositions and
     identical extracted outputs on every halting witness. -/
 def PartEquiv {T : Type} (u v : Part T) : Type :=
-  Sigma (e : Halts u.fst ≃ Halts v.fst),
+  Sigma (e : Halts u.fst ≃ᵢ Halts v.fst),
     forall (hu : Halts u.fst), u.snd hu = v.snd (e.fst hu)
 
 theorem extractOptionOfIsSome_eq_some {B : Type} (o : Option B) (v : B) :
@@ -45,7 +45,7 @@ theorem extractOptionOfIsSome_eq_some {B : Type} (o : Option B) (v : B) :
     exact optionSome_inj v hEq
 
 def s11_halts_equiv (prog a x : CodeVal) :
-    Halts (haltsUnivSchedule (s11 prog a) x) ≃
+    Halts (haltsUnivSchedule (s11 prog a) x) ≃ᵢ
       Halts (haltsUnivSchedule prog (CodeVal.pair a x)) :=
   let toFn :
       Halts (haltsUnivSchedule (s11 prog a) x) ->

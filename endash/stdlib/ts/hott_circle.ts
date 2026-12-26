@@ -64,7 +64,7 @@ import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { MType, P, buildInlSurface, buildInrSurface, compileMatch1 } from '../../prebuilt/types/elab/match';
 import { T, elabTacticTheorem } from '../../prebuilt/types/elab/tactics';
-import { isIsoCellG, isSetFromEquiv, isSetGrpdG, mkTypeEquiv, pathRightInvCancel, typeEquivG } from './equiv';
+import { isIsoCellG, isSetFromInverseData, isSetGrpdG, mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
 import { natIsSetProof, natZeroNeqSuccProof } from './nat_set';
 import {
   homBaseBaseG,
@@ -194,9 +194,9 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
 
     elabDef(env, {
       name: 'succEquiv',
-      ty: E.core(typeEquivG(intTerm, intTerm)),
+      ty: E.core(inverseDataG(intTerm, intTerm)),
       body: E.core(
-        mkTypeEquiv(
+        mkInverseData(
           intTerm,
           intTerm,
           globalRef('Int.succ'),
@@ -1305,7 +1305,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
     });
 
     // Main HoTT Pillar 2 Theorem: `(Circle.base = Circle.base) ≃ Int`!
-    const loopEquivIntTerm = mkTypeEquiv(
+    const loopEquivIntTerm = mkInverseData(
       circleLoopSpaceG,
       intTerm,
       globalRef('Circle.encodeBase'),
@@ -1316,14 +1316,14 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
 
     elabDef(env, {
       name: 'loopSpaceEquivInt',
-      ty: E.core(typeEquivG(circleLoopSpaceG, intTerm)),
+      ty: E.core(inverseDataG(circleLoopSpaceG, intTerm)),
       body: E.core(loopEquivIntTerm),
     });
 
     // Categorical Path-groupoid view: `Obj(Hom(Path(Circle), base, base)) ≃ Int`
     elabDef(env, {
       name: 'homPathEquivInt',
-      ty: E.core(typeEquivG(objGrpd(homCat(pathCircleCat, circleBase, circleBase)), intTerm)),
+      ty: E.core(inverseDataG(objGrpd(homCat(pathCircleCat, circleBase, circleBase)), intTerm)),
       body: E.ident('Circle.loopSpaceEquivInt'),
     });
 
@@ -1332,7 +1332,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       name: 'loopSpace_isSet_fromEquiv',
       ty: E.core(isSetGrpdG(circleLoopSpaceG)),
       proof: E.core(
-        isSetFromEquiv(
+        isSetFromInverseData(
           circleLoopSpaceG,
           intTerm,
           globalRef('Circle.loopSpaceEquivInt'),

@@ -711,13 +711,14 @@ hom.
 > `CategoryTheory.nativePseudoFunctorOfLeftAdjoints` (`0` `rCongrFrom` transports!),
 > native `RModCat` scalar extension–restriction `CategoryTheory.qcohNativeAdjunction`,
 > `CategoryTheory.qcohNativePullbackPseudo`, native `SliceSetCat`
-> `CategoryTheory.sliceDepSumPullbackAdj`, and Kernel `v2.7.0`'s first-class
-> `PseudoFun` realization `HigherCategory.QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`
+> `CategoryTheory.sliceDepSumPullbackAdj`, and the library image
+> `HigherCategory.QCohNativePseudoFun` of the scalar-extension diagram
 > (retaining non-identity twisted-mate coherence in `HigherCategory.Z2TwistedNativePseudoFun`,
 > `HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`) with `0` axioms!
 
-For a Cartesian comparison into path Homs, `cartTransfMk` records the
-naturality path and its identity and composition laws. Those laws matter
+For a comparison in `FunCatNatural`, `cartTransfMk` records the
+naturality path and its identity and composition laws. Joint evaluation
+in `FunCatCart` needs a stronger premise. The path laws matter
 even if the two composites reduce to the same term after a substitution.
 The helper `HigherCategory.setCartTransfMk1` uses a local set proof to
 fill the laws at universe level one. For a structured target, `structTransf`

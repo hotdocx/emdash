@@ -1,0 +1,104 @@
+/- The three monad laws use the two fixed actions and the
+   indicated directed comparisons. Neither inverse unitor is
+   needed. Strict targets additionally give a whole Hom action. -/
+import HigherCategory.CellContext
+import HigherCategory.LocalOperations
+import Init.Prelude
+open CellContext
+namespace HigherCategory
+
+def Directed := Sigma (C : Base), Sigma (_ : Pre C), Sigma (_ : Post C),
+  Sigma (_ : Assoc C), Sigma (_ : Left C), Right C
+
+def strictTarget (K : StrictCat 0) : Directed :=
+  let d := fixed K
+  let C := strict K
+  (C,(pre C d,(post C d,(assoc C d,(left C d,right C d)))))
+
+def NativeMonadData (C : Base) : Type :=
+  Sigma (X : ObjAt C), Sigma (t : Edge C X X),
+    Prod (Edge (local C X X) (id C X) t) (Edge (local C X X) (comp C X X X t t) t)
+
+def nmObj (C : Base) (M : NativeMonadData C) := M.fst
+def nmEndo (C : Base) (M : NativeMonadData C) := M.snd.fst
+def nmUnit (C : Base) (M : NativeMonadData C) := M.snd.snd.fst
+def nmMul (C : Base) (M : NativeMonadData C) := M.snd.snd.snd
+
+def NativeMonadLaws (D : Directed) (M : NativeMonadData D.fst) : Type :=
+  let C := D.fst
+  let X := nmObj C M
+  let t := nmEndo C M
+  let eta := nmUnit C M
+  let mu := nmMul C M
+  let E := local C X X
+  let i := id C X
+  let m := comp C X X X
+  let ttComp := m t t
+  let a := m t ttComp
+  let b := m ttComp t
+  let r := D.snd.fst X X X t
+  let l := D.snd.snd.fst X X X t
+  let turn := D.snd.snd.snd.fst X X X X t t t
+  let u := D.snd.snd.snd.snd.fst X X t
+  let v := D.snd.snd.snd.snd.snd X X t
+  Prod
+    (comp E a ttComp t mu (comp E a b ttComp (r ttComp t mu) turn) =
+      comp E a ttComp t mu (l ttComp t mu))
+    (Prod
+      (comp E t ttComp t mu (comp E t (m i t) ttComp (r i t eta) u) = id E t)
+      (comp E (m t i) ttComp t mu (l i t eta) = v))
+
+def NativeMonad (D : Directed) := Sigma (M : NativeMonadData D.fst), NativeMonadLaws D M
+
+def pairProp {P Q : Type} (a : IsProp P) (b : IsProp Q) : IsProp (Prod P Q) :=
+  fun s t => Eq.trans
+    (congrArg (fun (x : P) => ((x,s.snd) : Prod P Q)) (a s.fst t.fst))
+    (congrArg (fun (y : Q) => ((t.fst,y) : Prod P Q)) (b s.snd t.snd))
+
+theorem nativeMonadLaws_isProp (D : Directed)
+    (h : forall (x y : ObjAt D.fst) (u v : Edge D.fst x y),
+        IsSetGrpd (Edge (local D.fst x y) u v))
+    (M : NativeMonadData D.fst) :
+    IsProp (NativeMonadLaws D M) :=
+  let X := nmObj D.fst M
+  pairProp (h X X _ _ _ _) (pairProp (h X X _ _ _ _) (h X X _ _ _ _))
+
+def laxFunToNativeMonadData (C : Base) (F : Data (strict TerminalCat) C) : NativeMonadData C :=
+  (F.fst.fst tt,(F.fst.snd tt tt tt,(F.snd.snd.fst tt,F.snd.snd.snd tt tt tt tt tt)))
+
+def onStrict (K : StrictCat 0) (F : LocalOperations.Lax TerminalCat K) : Data (strict TerminalCat) (strict K) :=
+  let L := F.fst.snd
+  ((F.fst.fst,fun x y i => (L x y).map0 i),
+   ((fun x y i j a => (L x y).map1 i j a),
+    (F.snd.fst,fun x y z g f => (F.snd.snd x y z).atObj (f,g))))
+
+def nativeMonadToLaxFun_Strict (K : StrictCat 0) (M : NativeMonad (strictTarget K)) :
+    Sigma (F : LocalOperations.Lax TerminalCat K),
+      NativeMonadLaws (strictTarget K) (laxFunToNativeMonadData (strict K) (onStrict K F)) :=
+  let X := M.fst.fst
+  let t := M.fst.snd.fst
+  let i := M.fst.snd.snd.fst
+  let m := M.fst.snd.snd.snd
+  let L : LocalHoms.Data TerminalCat K :=
+    ((fun _ => X),fun x y => fun^f (_ : Hom TerminalCat x y) : Hom K X X => t)
+  let c : LocalHoms.LaxComparison TerminalCat K L :=
+    fun x y z => constTransfLax (LocalHoms.arrows TerminalCat x y z) (Hom K X X) (compCat K t t) t m
+  ((L,((fun _ => i),c)),M.snd)
+
+theorem laxFunToNativeMonadData_roundtrip_rfl (K : StrictCat 0) (M : NativeMonad (strictTarget K)) :
+    laxFunToNativeMonadData (strict K) (onStrict K (nativeMonadToLaxFun_Strict K M).fst) = M.fst := rfl
+
+def CoherentTerminalLaxFun (D : Directed) : Type :=
+  let C := D.fst
+  Sigma (F : Unit -> ObjAt C), Sigma (t : Unit -> Edge C (F tt) (F tt)),
+  Sigma (i : Unit -> Edge (local C (F tt) (F tt)) (id C (F tt)) (t tt)),
+  Sigma (m : Unit -> Edge (local C (F tt) (F tt)) (comp C (F tt) (F tt) (F tt) (t tt) (t tt)) (t tt)),
+    NativeMonadLaws D (F tt,(t tt,(i tt,m tt)))
+
+def coherentTerminalLaxFun_equiv_NativeMonad (D : Directed) :
+    InverseData (CoherentTerminalLaxFun D) (NativeMonad D) :=
+  ((fun F => ((F.fst tt,(F.snd.fst tt,(F.snd.snd.fst tt,F.snd.snd.snd.fst tt))),F.snd.snd.snd.snd)),
+   ((fun M => ((fun _ => M.fst.fst),((fun _ => M.fst.snd.fst),((fun _ => M.fst.snd.snd.fst),
+     ((fun _ => M.fst.snd.snd.snd),M.snd))))),((fun _ => rfl),fun _ => rfl)))
+
+end HigherCategory

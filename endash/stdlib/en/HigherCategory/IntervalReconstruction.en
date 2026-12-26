@@ -1,0 +1,110 @@
+/- Keep every pair of boundaries with the cell they delimit.
+   The number of Hom restrictions is independent of both the
+   simplex length and the number of ordered interval directions. -/
+import HigherCategory.IntervalTranspose
+open Incoming
+open IntervalMap
+open Axes
+namespace Return
+
+def Cell (n : Nat) : StrictCat 0 -> Type :=
+  Nat.rec (fun _ => StrictCat 0 -> Type)
+    (fun A => Obj A)
+    (fun _ ih A => Sigma (x : Obj A), Sigma (y : Obj A), ih (Hom A x y)) n
+
+def read (n : Nat) :
+    forall (A B : StrictCat 0), Functor A B -> Cell n A -> Cell n B :=
+  Nat.rec (fun k => forall (A B : StrictCat 0), Functor A B -> Cell k A -> Cell k B)
+    (fun A B F x => F.map0 x)
+    (fun _ ih A B F t =>
+      let x := t.fst
+      let y := t.snd.fst
+      (F.map0 x,(F.map0 y,ih (Hom A x y) (Hom B (F.map0 x) (F.map0 y)) (homFun F x y) t.snd.snd))) n
+
+theorem unit (n : Nat) :
+    forall (A : StrictCat 0) (t : Cell n A), read n A A (Prism.identity A) t = t := by
+  induction n with
+  | zero =>
+    intro A t
+    rfl
+  | succ k ih =>
+    intro A t
+    exact
+      let x := t.fst
+      let y := t.snd.fst
+      congrArg (fun (s : Cell k (Hom A x y)) => ((x,(y,s)) : Cell (Nat.succ k) A))
+        (ih (Hom A x y) t.snd.snd)
+
+theorem composite (n : Nat) :
+    forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (t : Cell n A),
+      read n A C (G ∘ F) t = read n B C G (read n A B F t) := by
+  induction n with
+  | zero =>
+    intro A B C F G t
+    rfl
+  | succ k ih =>
+    intro A B C F G t
+    exact
+      let x := t.fst
+      let y := t.snd.fst
+      let u := F.map0 x
+      let v := F.map0 y
+      let i := G.map0 u
+      let j := G.map0 v
+      congrArg (fun (s : Cell k (Hom C i j)) => ((i,(j,s)) : Cell (Nat.succ k) C))
+        (ih (Hom A x y) (Hom B u v) (Hom C i j) (homFun F x y) (homFun G u v) t.snd.snd)
+
+theorem cells (n : Nat) (A B : StrictCat 0) (F : Functor A B) (G : Functor B A)
+    (law : G ∘ F = Prism.identity A) (t : Cell n A) :
+    read n B A G (read n A B F t) = t :=
+  Eq.trans (Eq.symm (composite n A B A F G t))
+    (Eq.trans (congrArg (fun (H : Functor A A) => read n A A H t) law) (unit n A t))
+
+theorem labels (n : Nat) (A B : StrictCat 0) (F : Functor A B) (G : Functor B A)
+    (law : G ∘ F = Prism.identity A) (t : Label n A) :
+    send n B A G (send n A B F t) = t :=
+  Eq.trans (Eq.symm (composition n A B A F G t))
+    (Eq.trans (congrArg (fun (H : Functor A A) => send n A A H t) law) (Incoming.identity n A t))
+
+theorem cellsAlong (n k : Nat) (A B : StrictCat 0) (t : Cell n (tower k (FunCatLax A B))) :
+    let X : StrictCat 0 := tower k (FunCatLax A B)
+    let Y : StrictCat 0 := FunCatLax A (tower k B)
+    read n Y X (gather k A B) (read n X Y (spread k A B) t) = t :=
+  cells n (tower k (FunCatLax A B)) (FunCatLax A (tower k B))
+    (spread k A B) (gather k A B) (spreadThenGather k A B) t
+
+theorem labelsAlong (n k : Nat) (A B : StrictCat 0) (t : Label n (tower k (FunCatLax A B))) :
+    let X : StrictCat 0 := tower k (FunCatLax A B)
+    let Y : StrictCat 0 := FunCatLax A (tower k B)
+    send n Y X (gather k A B) (send n X Y (spread k A B) t) = t :=
+  labels n (tower k (FunCatLax A B)) (FunCatLax A (tower k B))
+    (spread k A B) (gather k A B) (spreadThenGather k A B) t
+
+theorem cellsBack (n k : Nat) (A B : StrictCat 0) (t : Cell n (FunCatLax A (tower k B))) :
+    let X : StrictCat 0 := FunCatLax A (tower k B)
+    let Y : StrictCat 0 := tower k (FunCatLax A B)
+    read n Y X (spread k A B) (read n X Y (gather k A B) t) = t :=
+  cells n (FunCatLax A (tower k B)) (tower k (FunCatLax A B))
+    (gather k A B) (spread k A B) (gatherThenSpread k A B) t
+
+theorem labelsBack (n k : Nat) (A B : StrictCat 0) (t : Label n (FunCatLax A (tower k B))) :
+    let X : StrictCat 0 := FunCatLax A (tower k B)
+    let Y : StrictCat 0 := tower k (FunCatLax A B)
+    send n Y X (spread k A B) (send n X Y (gather k A B) t) = t :=
+  labels n (FunCatLax A (tower k B)) (tower k (FunCatLax A B))
+    (gather k A B) (spread k A B) (gatherThenSpread k A B) t
+
+-- At height three, keep the pairs of ends needed to type z.
+-- The theorem compares the two reconstructions with the same
+-- original freely chosen z, also when the earlier entries are loops.
+theorem volume (A B : StrictCat 0) (p q : Obj (Prism.Arrow (FunCatLax A B)))
+    (u v : Hom (Prism.Arrow (FunCatLax A B)) p q)
+    (x y : Hom (Hom (Prism.Arrow (FunCatLax A B)) p q) u v)
+    (z : Hom (Hom (Hom (Prism.Arrow (FunCatLax A B)) p q) u v) x y) :
+    let X := tower 1 (FunCatLax A B)
+    let Y : StrictCat 0 := FunCatLax A (tower 1 B)
+    let s : Cell 3 X := (p,(q,(u,(v,(x,(y,z))))))
+    read 3 Y X (gather 1 A B) (read 3 X Y (spread 1 A B) s) = s :=
+  cellsAlong 3 1 A B (p,(q,(u,(v,(x,(y,z))))))
+
+end Return

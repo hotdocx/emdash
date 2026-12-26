@@ -69,7 +69,7 @@ import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { MType, P, compileMatch1 } from '../../prebuilt/types/elab/match';
 import { T, elabTacticTheorem } from '../../prebuilt/types/elab/tactics';
-import { mkTypeEquiv, typeEquivG } from './equiv';
+import { mkInverseData, inverseDataG } from './equiv';
 import {
   homBaseBaseG,
   walkingEncodeBase,
@@ -369,9 +369,9 @@ export function installListFunctorialBridge(env: ElabEnv): ElabEnv {
     if (!env.tryGetDeclExact('List.unitEquivNat')) {
       elabDef(env, {
         name: 'unitEquivNat',
-        ty: E.core(typeEquivG(listG(unitG), natG)),
+        ty: E.core(inverseDataG(listG(unitG), natG)),
         body: E.core(
-          mkTypeEquiv(
+          mkInverseData(
             listG(unitG),
             natG,
             appG(globalRef('List.length'), unitG),
@@ -587,9 +587,9 @@ export function installListFunctorialBridge(env: ElabEnv): ElabEnv {
 
     elabDef(env, {
       name: 'homEquivListUnit',
-      ty: E.core(typeEquivG(homBaseBaseG, listG(unitG))),
+      ty: E.core(inverseDataG(homBaseBaseG, listG(unitG))),
       body: E.core(
-        mkTypeEquiv(
+        mkInverseData(
           homBaseBaseG,
           listG(unitG),
           globalRef('WalkingEnd.toListUnit'),
@@ -807,7 +807,7 @@ export function installListFunctorialBridge(env: ElabEnv): ElabEnv {
       binders: [E.exp('α', E.grpd(0))],
       ty: E.core(
         lamG('A', { tag: 'grpd-u', level: 0 }, (A) =>
-          typeEquivG(
+          inverseDataG(
             listG(A),
             sigmaG('n', natG, (n) => appG(globalRef('Tuple'), A, n)),
           ),
@@ -816,7 +816,7 @@ export function installListFunctorialBridge(env: ElabEnv): ElabEnv {
         ? E.app(
             E.core(
               lamG('A', { tag: 'grpd-u', level: 0 }, (A) =>
-                typeEquivG(
+                inverseDataG(
                   listG(A),
                   sigmaG('n', natG, (n) => appG(globalRef('Tuple'), A, n)),
                 ),
@@ -830,7 +830,7 @@ export function installListFunctorialBridge(env: ElabEnv): ElabEnv {
           lamG('A', { tag: 'grpd-u', level: 0 }, (A) => {
             const LA = listG(A);
             const ST = sigmaG('n', natG, (n) => appG(globalRef('Tuple'), A, n));
-            return mkTypeEquiv(
+            return mkInverseData(
               LA,
               ST,
               appG(globalRef('List.toSigmaTuple'), A),

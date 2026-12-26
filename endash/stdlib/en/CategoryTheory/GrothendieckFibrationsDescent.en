@@ -676,7 +676,7 @@ def straighten_unstraighten_hom_equiv
     (C : Cat1)
     (P Q : Copresheaf C)
     (hSetQ : forall (X : cObj C), IsSetGrpd (Q.fst X)) :
-    CopshHom C P Q ≃ OverElementsFunctor1 C P Q :=
+    CopshHom C P Q ≃ᵢ OverElementsFunctor1 C P Q :=
   (unstraightenMor C P Q,
     (straightenMor C P Q,
       (fun (alpha : CopshHom C P Q) =>
@@ -717,7 +717,7 @@ def straighten_unstraighten_fiber_equiv
     (hSetObjC : IsSetGrpd (cObj C))
     (P : Copresheaf C)
     (X : cObj C) :
-    ElementsFiberAt1 C P X ≃ P.fst X :=
+    ElementsFiberAt1 C P X ≃ᵢ P.fst X :=
   (fun (w : ElementsFiberAt1 C P X) =>
     Eq.ndrec (cObj C) w.fst.fst (fun (Y : cObj C) => P.fst Y) w.fst.snd X w.snd,
     (fun (x : P.fst X) => ((X, x), rfl),
@@ -781,7 +781,7 @@ def dep_sigma_pullback_adj_equiv
     (u : A -> B)
     (P : A -> Type)
     (Q : B -> Type) :
-    FamHom B (depSigmaFam A B u P) Q ≃ FamHom A P (depPullbackFam A B u Q) :=
+    FamHom B (depSigmaFam A B u P) Q ≃ᵢ FamHom A P (depPullbackFam A B u Q) :=
   (fun (phi : FamHom B (depSigmaFam A B u P) Q) (a : A) (x : P a) =>
     phi (u a) (a, (rfl, x)),
     (fun (psi : FamHom A P (depPullbackFam A B u Q)) (b : B) (w : depSigmaFam A B u P b) =>
@@ -817,7 +817,7 @@ def dep_pullback_pi_adj_equiv
     (u : A -> B)
     (Q : B -> Type)
     (R : A -> Type) :
-    FamHom A (depPullbackFam A B u Q) R ≃ FamHom B Q (depPiFam A B u R) :=
+    FamHom A (depPullbackFam A B u Q) R ≃ᵢ FamHom B Q (depPiFam A B u R) :=
   (fun (psi : FamHom A (depPullbackFam A B u Q) R) (b : B) (q : Q b) (a : A) (p : u a = b) =>
     psi a (Eq.ndrec B b Q q (u a) (Eq.symm p)),
     (fun (phi : FamHom B Q (depPiFam A B u R)) (a : A) (q : Q (u a)) =>
@@ -870,7 +870,7 @@ def dep_beck_chevalley_sigma_equiv
     (g : C -> B)
     (X : A -> Type)
     (c : C) :
-    depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c ≃
+    depSigmaFam (PullbackType A C B f g) C (pbSnd A C B f g) (depPullbackFam (PullbackType A C B f g) A (pbFst A C B f g) X) c ≃ᵢ
       depPullbackFam C B g (depSigmaFam A B f X) c :=
   (fun u =>
     (u.fst.fst,
@@ -951,7 +951,7 @@ def effective_descent_trivialization_equiv
     (hSec : forall (x : X), pi (sec x) = x)
     (D : DescentDatum1 U X pi)
     (u : U) :
-    (@DescentDatum1.fiber U X pi D u) ≃ (@DescentDatum1.fiber U X pi D (sec (pi u))) :=
+    (@DescentDatum1.fiber U X pi D u) ≃ᵢ (@DescentDatum1.fiber U X pi D (sec (pi u))) :=
   let E := @DescentDatum1.fiber U X pi D
   let phi := @DescentDatum1.glue U X pi D
   let gId := @DescentDatum1.glueId U X pi D

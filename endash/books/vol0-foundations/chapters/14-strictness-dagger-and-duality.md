@@ -218,17 +218,13 @@ Applying the operation twice computes back to the original package.
 > by `rfl` (`HigherCategory.oddOpCat_hom_eq_evenOpCat_rfl`), mapping `'lax'` to the
 > hereditary Crans–Gray right internal Hom `'gray-oplax'` while still rejecting
 > $C_2$ and $C_3$ (`NC-2a`, `HigherCategory.oddOpCat_ne_op_on_catCart1`). In
-> Kernel `v2.7.0`'s 2D Diamond Profile Lattice
-> $\mathsf{StrictCat} \le \{\mathsf{GrayCat}, \mathsf{PseudoCat}\} \le \mathsf{LaxCat}$,
-> `StrictCat`, `GrayCat`, and `PseudoCat` admit all $\mathcal{D}_{2\text{-per}}$
-> dualities (with `PseudoCat` inverting `OmegaEquiv` coherators when adjacent
-> dimensions reverse differently), whereas directed non-pseudo `LaxCat` admits
-> `TotalOp` ($O$, reversing all dimensions $k \ge 1$, `HigherCategory.skewTotalOp`)
-> and rejects bare $T$ or $\mathrm{op}_\omega$ (`DUALITY_POLARITY_FORBIDDEN`, `NC-47a`).
-> The classifier test in version 2.8 uses `CatLax 0 : GrayCat 1`. Its
-> directed interchanger precludes a pseudo classification. The smaller
-> `FunCatLax WalkingArrow WalkingArrow` already has type `StrictCat 0`.
-> Testing the latter alone cannot distinguish the two profiles.
+> the current calculus, duality masks act on the strict and Gray
+> profiles. The library specifies the direction of each additional
+> comparison. For example, `HigherCategory.skewTotalOp` reverses
+> all dimensions and carries the skew unit law across that reversal.
+> Reversing just one directed comparison needs data in that direction.
+> `CatLax 0 : GrayCat 1` has a directed interchange. The smaller
+> `FunCatLax WalkingArrow WalkingArrow` has type `StrictCat 0`.
 > Despite its
 > retained name, `Op_adjunction` uses `TotalOp_cat`, `TotalOp_func`, and `TotalOp_transf`.
 > These are distinct contracts, not alternative spellings of one unrestricted opposite.

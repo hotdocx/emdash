@@ -1,0 +1,135 @@
+/- A label action uses an actual next operation. Two consecutive
+   actions can retain their intermediate input. At a triangle the
+   composite uses a specific local comparison between the pastes. -/
+import HigherCategory.ChangeProgram
+import HigherCategory.TwoActions
+import HigherCategory.LocalHoms
+open LabelMovement
+namespace WeakDiagram
+
+def Family := Maps
+def Rule (M : Models) (S : Next M) (P : Family M) := Step M S P P
+def act (M : Models) (S : Next M) (P : Family M) (e : Rule M S P) :=
+  LabelAction.act M S (LabelAction.all M S) P e
+
+def send (M : Models) (S : Next M) (P : Family M) (e : Rule M S P) :=
+  pointsOnSites M S P e
+
+def Both (M : Models) (S : Next M) (P Q : Family M) :=
+  LabelAction.Both M S (LabelAction.all M S) P Q
+
+def combine (M : Models) (S : Next M) (P Q : Family M) (e : Rule M S P) (d : Rule M S Q) :=
+  LabelAction.combine M S (LabelAction.all M S) P Q e d
+
+theorem sequential (M : Models) (S : Next M) (P Q : Family M) (e : Rule M S P) (d : Rule M S Q)
+    (n : Nat) (A B C : M.fst) (F : P A B) (G : Q B C) (s : Sites M S n A) :
+  act M S (Both M S P Q) (combine M S P Q e d) n A C (B,(F,G)) s =
+    act M S Q d n B C G (act M S P e n A B F s) :=
+  LabelAction.sequential M S (LabelAction.all M S) P Q e d n A B C F G s
+
+theorem pair (M : Models) (S : Next M) (P Q : Family M) (e : Rule M S P) (d : Rule M S Q)
+    (n : Nat) (A B C : M.fst) (F : P A B) (G : Q B C) (s : Sites M S n A) :
+  send M S (Both M S P Q) (combine M S P Q e d) n A C (B,(F,G)) s =
+    send M S Q d n B C G (send M S P e n A B F s) :=
+  let a := LabelAction.fullAction M S
+  let v := act M S P e n A B F s
+  let p := a (Both M S P Q) (combine M S P Q e d) n A C (B,(F,G)) s
+  let r := Eq.trans (congrArg (send M S Q d n B C G) (a P e n A B F s)) (a Q d n B C G v)
+  Eq.trans p (Eq.trans (sequential M S P Q e d n A B C F G s) (Eq.symm r))
+
+theorem marked (M : Models) (S : Next M) (D : LabelAction.Profile M S) (P : LabelAction.Family M S D)
+    (e : LabelAction.Rule M S D P) (n : Nat) :
+  forall (X Y : D.fst) (F : P X Y) (s : LabelAction.Slots M S D n X),
+    LabelAction.include M S D n Y
+      (send (LabelAction.sites M S D) (LabelAction.over M S D) P e n X Y F s) =
+    LabelAction.act M S D P e n X Y F (LabelAction.include M S D n X s) :=
+  LabelAction.through M S D P e n
+
+open Ambient
+open IncomingEdges
+open TwoActions
+
+def reversible (M N R : Operations) (d : Comparisons R) (pre : Pre R)
+    (W : Across.Evidence R) (D : Across.Preserves R d pre W)
+    (A : Kind M) (B : Kind N) (C : Kind R) (F : Action M N A B) (G : Action N R B C)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) (h : cell M A x z)
+    (a : cell M (hom M A x z) (paste M A x y z g f) h)
+    (change : Comparison N R B C G (F.fst.fst x) (F.fst.fst z)
+      (TriangleAction.pair M N A B F.fst x y z g f)
+      (F.fst.snd.fst x z (paste M A x y z g f)) (F.fst.snd.fst x z h)
+      (F.snd x y z g f) (F.fst.snd.snd x z (paste M A x y z g f) h a))
+    (certificate :
+      let X := F.fst.fst x
+      let Z := F.fst.fst z
+      let P := G.fst.fst
+      let L := G.fst.snd.fst X Z
+      let J := G.fst.snd.snd X Z
+      let K := hom R C (P X) (P Z)
+      let H := F.fst.snd.fst
+      let p := TriangleAction.pair M N A B F.fst x y z g f
+      let q := H x z (paste M A x y z g f)
+      let r := H x z h
+      let u := F.snd x y z g f
+      let v := F.fst.snd.snd x z (paste M A x y z g f) h a
+      W (hom R K (L p) (L r)) (paste R K (L p) (L q) (L r) (J q r v) (J p q u))
+        (J p r (paste N (hom N B X Z) p q r v u)) change) :
+  let s := triangle M A x y z f g h a
+  let joined := join M N R A B C F G
+  let K := hom R C (joined.fst.fst x) (joined.fst.fst z)
+  let p := TriangleAction.pair M R A C joined.fst x y z g f
+  let r := joined.fst.snd.fst x z h
+  W (hom R K p r)
+    (component R C (map M R A C joined s))
+    (component R C (map N R B C G (map M N A B F s)))
+    (across M N R d pre A B C F G x y z f g h a change) :=
+  let X := F.fst.fst x
+  let Y := F.fst.fst y
+  let Z := F.fst.fst z
+  let P := G.fst.fst
+  let L := G.fst.snd.fst X Z
+  let J := G.fst.snd.snd X Z
+  let K := hom R C (P X) (P Z)
+  let H := F.fst.snd.fst
+  let s := TriangleAction.pair N R B C G.fst X Y Z (H y z g) (H x y f)
+  let p := TriangleAction.pair M N A B F.fst x y z g f
+  let q := H x z (paste M A x y z g f)
+  let r := H x z h
+  let u := F.snd x y z g f
+  let v := F.fst.snd.snd x z (paste M A x y z g f) h a
+  let e := G.snd X Y Z (H y z g) (H x y f)
+  Across.certified R d pre W D K s (L p) (L q) (L r) e (J p q u) (J q r v)
+    (J p r (paste N (hom N B X Z) p q r v u)) change certificate
+
+-- Only the second action needs strict local functors. Its
+-- compositor may still be a nonidentity directed comparison.
+def localData (B C : StrictCat 0) (G : LocalHoms.Data B C) :
+    TriangleAction.Data strict strict B C :=
+  (G.fst,((fun x y f => (G.snd x y).map0 f),fun x y f g a => (G.snd x y).map1 f g a))
+
+def local (B C : StrictCat 0) (G : LocalHoms.Data B C)
+    (t : Marks strict strict B C (localData B C G))
+    (x z : Obj B) (p q r : Hom B x z)
+    (u : Hom (Hom B x z) p q) (v : Hom (Hom B x z) q r) :
+    Comparison strict strict B C (localData B C G,t) x z p q r u v :=
+  let K : StrictCat 0 := Hom C (G.fst x) (G.fst z)
+  let H := G.snd x z
+  idCat (Hom K (H.map0 p) (H.map0 r)) (H.map1 p r (compCat (Hom B x z) v u))
+
+theorem atStrictHom (M : Operations) (A : Kind M) (B C : StrictCat 0) (F : Action M strict A B)
+    (G : LocalHoms.Data B C) (t : Marks strict strict B C (localData B C G))
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) (h : cell M A x z)
+    (a : cell M (hom M A x z) (paste M A x y z g f) h) :
+  let s := triangle M A x y z f g h a
+  let H : Action strict strict B C := (localData B C G,t)
+  let J := join M strict strict A B C F H
+  let K : StrictCat 0 := Hom C (J.fst.fst x) (J.fst.fst z)
+  let p := TriangleAction.pair M strict A C J.fst x y z g f
+  let r := J.fst.snd.fst x z h
+  let c := local B C G t (F.fst.fst x) (F.fst.fst z)
+      (TriangleAction.pair M strict A B F.fst x y z g f)
+      (F.fst.snd.fst x z (paste M A x y z g f)) (F.fst.snd.fst x z h)
+      (F.snd x y z g f) (F.fst.snd.snd x z (paste M A x y z g f) h a)
+  across M strict strict strictCells Across.strictPre A B C F H x y z f g h a c =
+    idCat (Hom K p r) (component strict C (map strict strict B C H (map M strict A B F s))) := rfl
+
+end WeakDiagram

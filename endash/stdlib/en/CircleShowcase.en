@@ -21,11 +21,11 @@ def tripleInvLoop : Circle.base = Circle.base :=
 
 /-- Judgmental forward univalence transport: `coe (ua succEquiv ∙ ua succEquiv) 0 ≡ +2` by `rfl`! -/
 theorem ua_transport_plus_two :
-    coe (ua Int.succEquiv ∙ ua Int.succEquiv) Int.zero = Int.ofNat 2 := rfl
+    coe (uaInverse Int.succEquiv ∙ uaInverse Int.succEquiv) Int.zero = Int.ofNat 2 := rfl
 
 /-- Judgmental inverse univalence transport: `coe ((ua succEquiv)⁻³) 0 ≡ -3` (`Int.negSucc 2`) by `rfl`! -/
 theorem ua_transport_minus_three :
-    coe ((symm (ua Int.succEquiv) ∙ symm (ua Int.succEquiv)) ∙ symm (ua Int.succEquiv)) Int.zero
+    coe ((symm (uaInverse Int.succEquiv) ∙ symm (uaInverse Int.succEquiv)) ∙ symm (uaInverse Int.succEquiv)) Int.zero
       = Int.negSucc 2 := rfl
 
 /-- Winding number of `loop ∙ loop` is `+2`. -/
@@ -46,12 +46,12 @@ theorem winding_refl_zero :
 
 /-- Fundamental group equivalence: `(Circle.base = Circle.base) ≃ Int`. -/
 theorem fundamental_group_circle :
-    (Circle.base = Circle.base) ≃ Int :=
+    (Circle.base = Circle.base) ≃ᵢ Int :=
   Circle.loopSpaceEquivInt
 
 /-- Categorical Path-groupoid formulation: `Obj (Hom (Path Circle) base base) ≃ Int`. -/
 theorem hom_path_circle_equiv_int :
-    Obj (Hom (Path Circle) Circle.base Circle.base) ≃ Int :=
+    Obj (Hom (Path Circle) Circle.base Circle.base) ≃ᵢ Int :=
   Circle.homPathEquivInt
 
 /-- Full round-trip laws of `encodeBase` and `decodeBase`. -/
@@ -77,8 +77,8 @@ theorem global_uip_refuted :
   exact Circle.not_isSet (hUip Circle)
 
 #check @fundamental_group_circle
-#eval coe (ua Int.succEquiv ∙ ua Int.succEquiv) Int.zero
-#eval coe ((symm (ua Int.succEquiv) ∙ symm (ua Int.succEquiv)) ∙ symm (ua Int.succEquiv)) Int.zero
+#eval coe (uaInverse Int.succEquiv ∙ uaInverse Int.succEquiv) Int.zero
+#eval coe ((symm (uaInverse Int.succEquiv) ∙ symm (uaInverse Int.succEquiv)) ∙ symm (uaInverse Int.succEquiv)) Int.zero
 #print axioms fundamental_group_circle
 #print axioms global_uip_refuted
 

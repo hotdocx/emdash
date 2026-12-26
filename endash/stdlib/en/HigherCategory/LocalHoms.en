@@ -1,0 +1,165 @@
+/- A map with strict local actions. The two directed comparison types
+   keep the entire composable pair free. Supplying these and a unit
+   alone does not settle the higher laws. -/
+import HigherCategory.MarkedSite
+namespace LocalHoms
+
+def Data.{j} (A B : StrictCat j) : Type j :=
+  Sigma (f : Obj A -> Obj B),
+    forall (x y : Obj A), Functor (Hom A x y) (Hom B (f x) (f y))
+
+def arrows.{j} (A : StrictCat j) (x y z : Obj A) : StrictCat j :=
+  ProdCat (Hom A x y) (Hom A y z)
+
+def after.{j} (A B : StrictCat j) (F : Data.{j} A B) (x y z : Obj A) :
+    Functor (arrows.{j} A x y z) (Hom B (F.fst x) (F.fst z)) :=
+  fun^f (p : arrows.{j} A x y z) : Hom B (F.fst x) (F.fst z) =>
+    (F.snd x z).map0 (compCat A x y z p.snd p.fst)
+
+def before.{j} (A B : StrictCat j) (F : Data.{j} A B) (x y z : Obj A) :
+    Functor (arrows.{j} A x y z) (Hom B (F.fst x) (F.fst z)) :=
+  fun^f (p : arrows.{j} A x y z) : Hom B (F.fst x) (F.fst z) =>
+    compCat B (F.fst x) (F.fst y) (F.fst z) ((F.snd y z).map0 p.snd) ((F.snd x y).map0 p.fst)
+
+def LaxComparison.{j} (A B : StrictCat j) (F : Data.{j} A B) : Type j :=
+  forall (x y z : Obj A),
+    Obj (Hom (FunCatLax (arrows.{j} A x y z) (Hom B (F.fst x) (F.fst z)))
+      (before.{j} A B F x y z) (after.{j} A B F x y z))
+
+def OplaxComparison.{j} (A B : StrictCat j) (F : Data.{j} A B) : Type j :=
+  forall (x y z : Obj A),
+    Obj (Hom (FunCatLax (arrows.{j} A x y z) (Hom B (F.fst x) (F.fst z)))
+      (after.{j} A B F x y z) (before.{j} A B F x y z))
+
+def strict.{j} (A B : StrictCat j) (F : Functor A B) : Data.{j} A B :=
+  (fun x => F.map0 x,fun x y => homFun F x y)
+
+def witness.{j} (A B : StrictCat j) (F : Functor A B) (x y z : Obj A) :=
+  idCat (FunCatLax (arrows.{j} A x y z) (Hom B (F.map0 x) (F.map0 z)))
+    (after.{j} A B (strict.{j} A B F) x y z)
+
+def forward.{j} (A B : StrictCat j) (F : Functor A B) :
+    LaxComparison.{j} A B (strict.{j} A B F) := witness.{j} A B F
+
+def backward.{j} (A B : StrictCat j) (F : Functor A B) :
+    OplaxComparison.{j} A B (strict.{j} A B F) := witness.{j} A B F
+
+def compose.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C) : Data.{j} A C :=
+  (fun x => G.fst (F.fst x),fun x y => G.snd (F.fst x) (F.fst y) ∘ F.snd x y)
+
+def both.{j} (A B : StrictCat j) (F : Data.{j} A B) (x y z : Obj A) :
+    Functor (arrows.{j} A x y z) (arrows.{j} B (F.fst x) (F.fst y) (F.fst z)) :=
+  fun^f (p : arrows.{j} A x y z) : arrows.{j} B (F.fst x) (F.fst y) (F.fst z) =>
+    ((F.snd x y).map0 p.fst,(F.snd y z).map0 p.snd)
+
+def composeLax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : LaxComparison.{j} A B F) (n : LaxComparison.{j} B C G) :
+    LaxComparison.{j} A C (compose.{j} A B C F G) :=
+  fun x y z =>
+    let P := arrows.{j} A x y z
+    let Q := arrows.{j} B (F.fst x) (F.fst y) (F.fst z)
+    let K : StrictCat j := Hom B (F.fst x) (F.fst z)
+    let R : StrictCat j := Hom C (G.fst (F.fst x)) (G.fst (F.fst z))
+    let a := both.{j} A B F x y z
+    let b := G.snd (F.fst x) (F.fst z)
+    let S := before.{j} A C (compose.{j} A B C F G) x y z
+    let M := b ∘ before.{j} A B F x y z
+    let T := after.{j} A C (compose.{j} A B C F G) x y z
+    let u := ((compGray P K R).map0 b).map1 (m x y z)
+    let v := ((compGray P Q R).map1 (n (F.fst x) (F.fst y) (F.fst z))).atObj a
+    compCat (FunCatLax P R) S M T u v
+
+def fillLax.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : LaxComparison.{j} A B F)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+    Functor (Hom (Hom A x z) (compCat A g f) h)
+      (Hom (Hom B (F.fst x) (F.fst z)) (compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f)) ((F.snd x z).map0 h)) :=
+  let K : StrictCat j := Hom A x z
+  let L : StrictCat j := Hom B (F.fst x) (F.fst z)
+  let s := compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f)
+  MarkedSite.whole.{j} (K) (L) (F.snd x z)
+    (compCat A g f) h s ((m x y z).atObj (f,g))
+
+theorem recoverLax.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : LaxComparison.{j} A B F)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  (fillLax.{j} A B F m x y z f g h).map0 (idCat (Hom A x z) h) = (m x y z).atObj (f,g) := rfl
+
+theorem strictLax.{j} (A B : StrictCat j) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+  fillLax.{j} A B (strict.{j} A B F) (forward.{j} A B F) x y z f g h =
+    homFun (homFun F x z) (compCat A g f) h := rfl
+
+def composeOplax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : OplaxComparison.{j} A B F) (n : OplaxComparison.{j} B C G) :
+    OplaxComparison.{j} A C (compose.{j} A B C F G) :=
+  fun x y z =>
+    let P := arrows.{j} A x y z
+    let Q := arrows.{j} B (F.fst x) (F.fst y) (F.fst z)
+    let K : StrictCat j := Hom B (F.fst x) (F.fst z)
+    let R : StrictCat j := Hom C (G.fst (F.fst x)) (G.fst (F.fst z))
+    let a := both.{j} A B F x y z
+    let b := G.snd (F.fst x) (F.fst z)
+    let S := after.{j} A C (compose.{j} A B C F G) x y z
+    let M := b ∘ before.{j} A B F x y z
+    let T := before.{j} A C (compose.{j} A B C F G) x y z
+    let u := ((compGray P K R).map0 b).map1 (m x y z)
+    let v := ((compGray P Q R).map1 (n (F.fst x) (F.fst y) (F.fst z))).atObj a
+    compCat (FunCatLax P R) S M T v u
+
+def fillOplax.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : OplaxComparison.{j} A B F)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+    Functor (Hom (Hom A x z) h (compCat A g f))
+      (Hom (Hom B (F.fst x) (F.fst z)) ((F.snd x z).map0 h) (compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f))) :=
+  let K : StrictCat j := Hom A x z
+  let L : StrictCat j := Hom B (F.fst x) (F.fst z)
+  let s := compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f)
+  MarkedSite.whole.{j} (Op K) (Op L) (opFun (F.snd x z))
+    (compCat A g f) h s ((m x y z).atObj (f,g))
+
+theorem recoverOplax.{j} (A B : StrictCat j) (F : Data.{j} A B) (m : OplaxComparison.{j} A B F)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  (fillOplax.{j} A B F m x y z f g h).map0 (idCat (Hom A x z) h) = (m x y z).atObj (f,g) := rfl
+
+theorem strictOplax.{j} (A B : StrictCat j) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+  fillOplax.{j} A B (strict.{j} A B F) (backward.{j} A B F) x y z f g h =
+    homFun (homFun F x z) h (compCat A g f) := rfl
+
+theorem sequentialLax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : LaxComparison.{j} A B F) (n : LaxComparison.{j} B C G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+  fillLax.{j} A C (compose.{j} A B C F G) (composeLax.{j} A B C F G m n) x y z f g h =
+    fillLax.{j} B C G n (F.fst x) (F.fst y) (F.fst z)
+      ((F.snd x y).map0 f) ((F.snd y z).map0 g) ((F.snd x z).map0 h) ∘
+      fillLax.{j} A B F m x y z f g h := rfl
+
+theorem onChangeLax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : LaxComparison.{j} A B F) (n : LaxComparison.{j} B C G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (u v : Hom (Hom A x z) (compCat A g f) h) (a : Hom (Hom (Hom A x z) (compCat A g f) h) u v) :
+  let K := fillLax.{j} A B F m x y z f g h
+  let L := fillLax.{j} B C G n (F.fst x) (F.fst y) (F.fst z)
+      ((F.snd x y).map0 f) ((F.snd y z).map0 g) ((F.snd x z).map0 h)
+  (fillLax.{j} A C (compose.{j} A B C F G) (composeLax.{j} A B C F G m n) x y z f g h).map1 u v a =
+     L.map1 (K.map0 u) (K.map0 v) (K.map1 u v a) := rfl
+
+theorem sequentialOplax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : OplaxComparison.{j} A B F) (n : OplaxComparison.{j} B C G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+  fillOplax.{j} A C (compose.{j} A B C F G) (composeOplax.{j} A B C F G m n) x y z f g h =
+    fillOplax.{j} B C G n (F.fst x) (F.fst y) (F.fst z)
+      ((F.snd x y).map0 f) ((F.snd y z).map0 g) ((F.snd x z).map0 h) ∘
+      fillOplax.{j} A B F m x y z f g h := rfl
+
+theorem onChangeOplax.{j} (A B C : StrictCat j) (F : Data.{j} A B) (G : Data.{j} B C)
+    (m : OplaxComparison.{j} A B F) (n : OplaxComparison.{j} B C G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (u v : Hom (Hom A x z) h (compCat A g f)) (a : Hom (Hom (Hom A x z) h (compCat A g f)) u v) :
+  let K := fillOplax.{j} A B F m x y z f g h
+  let L := fillOplax.{j} B C G n (F.fst x) (F.fst y) (F.fst z)
+      ((F.snd x y).map0 f) ((F.snd y z).map0 g) ((F.snd x z).map0 h)
+  (fillOplax.{j} A C (compose.{j} A B C F G) (composeOplax.{j} A B C F G m n) x y z f g h).map1 u v a =
+     L.map1 (K.map0 u) (K.map0 v) (K.map1 u v a) := rfl
+
+end LocalHoms

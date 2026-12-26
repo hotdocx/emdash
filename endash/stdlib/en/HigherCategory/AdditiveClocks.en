@@ -1,0 +1,88 @@
+import HigherCategory.OrderedActions
+import HigherCategory.LocalSkew
+open HigherCategory
+namespace Clocks
+
+def DiscreteNatAddCat : LocalSkew.Model :=
+  let D := LocalSkew.Data.mk
+    Unit
+    (fun (_ _ : Unit) => NatEqStrictCat)
+    (fun (_ _ : Unit) (m n : Obj NatEqStrictCat) => natEqStrictCat_hom_isSet m n)
+    (fun (_ : Unit) => ((tt, 0) : Obj NatEqStrictCat))
+    (fun (_ _ _ : Unit) => inr natEqAddBifunctor)
+    (fun (_ _ _ _ : Unit) (a b c : Obj NatEqStrictCat) =>
+      structHomMk NatEqStrictCat
+        (tt, Nat.add a.snd (Nat.add b.snd c.snd))
+        (tt, Nat.add (Nat.add a.snd b.snd) c.snd)
+        tt
+        (Eq.symm (Nat.add_assoc a.snd b.snd c.snd)))
+    (fun (_ _ : Unit) (c : Obj NatEqStrictCat) =>
+      structHomMk NatEqStrictCat
+        c
+        (tt, Nat.add 0 c.snd)
+        tt
+        (Eq.symm (Nat.zero_add c.snd)))
+    (fun (_ _ : Unit) (a : Obj NatEqStrictCat) =>
+      structHomMk NatEqStrictCat
+        (tt, Nat.add a.snd 0)
+        a
+        tt
+        (Nat.add_zero a.snd))
+  (D,
+    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+      ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+        ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+          ((fun _ _ _ _ _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+            ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+              ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+                ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
+                 fun (_ : Unit) => natEqStrictCat_hom_isProp _ _ _ _))))))))
+
+def OrderedNatAddCat : LocalSkew.Model :=
+  let D := LocalSkew.Data.mk
+    Unit
+    (fun (_ _ : Unit) => NatLeStrictCat)
+    (fun (_ _ : Unit) (p q : Obj NatLeStrictCat) => natLeStrictCat_hom_isSet p q)
+    (fun (_ : Unit) => ((tt, 0) : Obj NatLeStrictCat))
+    (fun (_ _ _ : Unit) => inr natLeAddBifunctor)
+    (fun (_ _ _ _ : Unit) (a b c : Obj NatLeStrictCat) =>
+      structHomMk NatLeStrictCat
+        (tt, Nat.add a.snd (Nat.add b.snd c.snd))
+        (tt, Nat.add (Nat.add a.snd b.snd) c.snd)
+        tt
+        (Eq.ndrec Nat (Nat.add a.snd (Nat.add b.snd c.snd))
+          (fun r => Nat.leProp (Nat.add a.snd (Nat.add b.snd c.snd)) r)
+          (Nat.le_refl (Nat.add a.snd (Nat.add b.snd c.snd)))
+          (Nat.add (Nat.add a.snd b.snd) c.snd)
+          (Eq.symm (Nat.add_assoc a.snd b.snd c.snd))))
+    (fun (_ _ : Unit) (c : Obj NatLeStrictCat) =>
+      structHomMk NatLeStrictCat
+        c
+        (tt, Nat.add 0 c.snd)
+        tt
+        (Eq.ndrec Nat c.snd
+          (fun r => Nat.leProp c.snd r)
+          (Nat.le_refl c.snd)
+          (Nat.add 0 c.snd)
+          (Eq.symm (Nat.zero_add c.snd))))
+    (fun (_ _ : Unit) (a : Obj NatLeStrictCat) =>
+      structHomMk NatLeStrictCat
+        (tt, Nat.add a.snd 0)
+        a
+        tt
+        (Eq.ndrec Nat a.snd
+          (fun l => Nat.leProp l a.snd)
+          (Nat.le_refl a.snd)
+          (Nat.add a.snd 0)
+          (Eq.symm (Nat.add_zero a.snd))))
+  (D,
+    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+      ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+        ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+          ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+            ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+              ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+                ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+                 fun (_ : Unit) => natLeStrictCat_hom_isProp _ _ _ _))))))))
+
+end Clocks

@@ -1,0 +1,99 @@
+import HigherCategory.DirectedWitness
+open DirectedWitness
+
+namespace WitnessImage
+
+-- A producer can use larger states without storing them as part of
+-- the resulting small witness.
+def Source.{u,v} : Type (max u v + 1) :=
+  Sigma (g : Chosen.Goal.{u} Ambient.strict.{u}), Sigma (_ : Chosen.Certificate.{u} Ambient.strict.{u} g),
+    Sigma (D : StrictCat v), Functor g.fst D
+
+def target.{u,v} (s : Source.{u,v}) : Chosen.Goal.{v} Ambient.strict.{v} :=
+  let g := s.fst
+  let F := s.snd.snd.snd
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  (s.snd.snd.fst,(F.map0 x,(F.map0 y,F.map1 x y g.snd.snd.snd)))
+
+def Input.{u,v} (g : Chosen.Goal.{v} Ambient.strict.{v}) : Type (max u v + 1) :=
+  Sigma (s : Source.{u,v}), target.{u,v} s = g
+
+def advance.{u,v} (s : Source.{u,v}) :
+    BinaryWitness.More.{v,max u v + 1} (Chosen.scheme.{v} Ambient.strict.{v}) Input.{u,v} (target.{u,v} s) :=
+  let g := s.fst
+  let C := g.fst
+  let w := s.snd.fst
+  let D := s.snd.snd.fst
+  let F := s.snd.snd.snd
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  let a := Chosen.inspect.{u} Ambient.strict.{u} g w
+  let i := a.fst
+  let I := F.map1 y x i
+  let U := (homFun F x x).map1 (idCat C x) (compCat C i f) a.snd.fst
+  let V := (homFun F y y).map1 (compCat C f i) (idCat C y) a.snd.snd
+  let l : Source.{u,v} := (Chosen.branch.{u} Ambient.strict.{u} g a false,(Chosen.higher.{u} Ambient.strict.{u} g w false,(Hom D (F.map0 x) (F.map0 x),homFun F x x)))
+  let r : Source.{u,v} := (Chosen.branch.{u} Ambient.strict.{u} g a true,(Chosen.higher.{u} Ambient.strict.{u} g w true,(Hom D (F.map0 y) (F.map0 y),homFun F y y)))
+  ((I,(U,V)),((l,rfl),(r,rfl)))
+
+def rule.{u,v} : BinaryWitness.Rule.{v,max u v + 1} (Chosen.scheme.{v} Ambient.strict.{v}) Input.{u,v} :=
+  fun g s =>
+    Eq.ndrec.{v+1,max u v + 1} (Chosen.Goal.{v} Ambient.strict.{v}) (target.{u,v} s.fst)
+      (fun h => BinaryWitness.More.{v,max u v + 1} (Chosen.scheme.{v} Ambient.strict.{v}) Input.{u,v} h)
+      (advance.{u,v} s.fst) g s.snd
+
+def result.{u,v} (s : Source.{u,v}) : Chosen.Certificate.{v} Ambient.strict.{v} (target.{u,v} s) :=
+  BinaryWitness.produce.{v,max u v + 1} (Chosen.scheme.{v} Ambient.strict.{v}) Input.{u,v} rule.{u,v} (target.{u,v} s) (s,rfl)
+
+def send.{u,v} (C : StrictCat u) (D : StrictCat v) (F : Functor C D) (x y : Obj C) (f : Hom C x y)
+    (w : Chosen.Certificate.{u} Ambient.strict.{u} (C,(x,(y,f)))) :
+    Chosen.Certificate.{v} Ambient.strict.{v} (D,(F.map0 x,(F.map0 y,F.map1 x y f))) :=
+  result.{u,v} ((C,(x,(y,f))),(w,(D,F)))
+
+-- A family lands one level above its fibres. Apply the same
+-- operation to the whole family and then read its inverse.
+def fibre.{u,v} (C : StrictCat u) (D : Functor C (CatCart v))
+    (x y : Obj C) (f : Hom C x y)
+    (w : Chosen.Equivalence.{u} Ambient.strict.{u} C x y f) :
+    Chosen.Equivalence.{v+1} Ambient.strict.{v+1} (CatCart v) (D.map0 x) (D.map0 y) (D.map1 x y f) :=
+  send.{u,v+1} C (CatCart v) D x y f w
+
+theorem inverseTransport.{u,v} (C : StrictCat u) (D : Functor C (CatCart v))
+    (x y : Obj C) (f : Hom C x y)
+    (w : Chosen.Equivalence.{u} Ambient.strict.{u} C x y f) :
+  let i := (Chosen.inspect.{u} Ambient.strict.{u} (C,(x,(y,f))) w).fst
+  let e := fibre.{u,v} C D x y f w
+  (Chosen.inspect.{v+1} Ambient.strict.{v+1}
+    (CatCart v,(D.map0 x,(D.map0 y,D.map1 x y f))) e).fst = D.map1 y x i := rfl
+
+theorem next.{u,v} (C : StrictCat u) (E : StrictCat v) (F : Functor C E)
+    (x y : Obj C) (a b : Hom C x y) (p : Hom (Hom C x y) a b)
+    (e : Chosen.Equivalence.{u} Ambient.strict.{u} (Hom C x y) a b p) :
+  let H := homFun F x y
+  let V : StrictCat v := Hom E (F.map0 x) (F.map0 y)
+  let h := send.{u,v} (Hom C x y) V H a b p e
+  (Chosen.inspect.{v} Ambient.strict.{v} (V,(H.map0 a,(H.map0 b,H.map1 a b p))) h).fst =
+    H.map1 b a (Chosen.inspect.{u} Ambient.strict.{u} (Hom C x y,(a,(b,p))) e).fst := rfl
+
+theorem chosen (C D : StrictCat 0) (F : Functor C D) (x y : Obj C) (f : Hom C x y)
+    (w : Certificate (C,(x,(y,f)))) :
+  let g : Goal := (C,(x,(y,f)))
+  let h : Goal := (D,(F.map0 x,(F.map0 y,F.map1 x y f)))
+  inverse h (send C D F x y f w) = F.map1 y x (inverse g w) := rfl
+
+theorem atLeft (s : Source) :
+  let g := s.fst
+  let x := g.snd.fst
+  let f := g.snd.snd.snd
+  let w := s.snd.fst
+  let a := inspect g w
+  let F := s.snd.snd.snd
+  let h := target s
+  let t := result s
+  inverse (branch h (inspect h t) false) (bound h t false) =
+    (homFun F x x).map1 (compCat g.fst a.fst f) (idCat g.fst x)
+      (inverse (branch g a false) (bound g w false)) := rfl
+
+end WitnessImage

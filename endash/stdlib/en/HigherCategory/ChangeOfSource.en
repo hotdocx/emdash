@@ -1,0 +1,54 @@
+/- A whole change of boundary induces a functor on fillings.
+   Keep the moving index p, the map L on the filling, and the
+   comparison from V p to L(U p). -/
+import HigherCategory.SignedAction
+namespace ChangeOfSource
+
+def columns.{j} (K A : StrictCat j) (U : Functor K A) (h : Obj A) :
+    Functor (Op K) (CatCart j) :=
+  fun^f (p : Op K) : CatCart j => Hom A (U.map0 p) h
+
+def lift.{j} (K A B : StrictCat j) (U : Functor K A) (L : Functor A B)
+    (V : Functor K B) (t : Hom (FunCatLax K B) V (L ∘ U)) (h : Obj A) :
+    Obj (Hom (FunCatOplax (Op K) (CatCart j))
+      (columns.{j} K A U h) (columns.{j} K B V (L.map0 h))) :=
+  let r := fun^f (b : Op B) : CatCart j => Hom B b (L.map0 h)
+  let c := forgetStrictOplax (homAction (opFun L) h)
+  let first := ((compGrayOplax (Op K) (Op A) (CatCart j)).map1 c).atObj (opFun U)
+  let w := (compGrayOplax (Op K) (Op B) (CatCart j)).map0 r
+  let last := w.map1 (opFun (L ∘ U)) (opFun V) (opFun t)
+  compCat (FunCatOplax (Op K) (CatCart j)) (columns.{j} K A U h)
+    (columns.{j} K B (L ∘ U) (L.map0 h)) (columns.{j} K B V (L.map0 h)) last first
+
+def total.{j} (K A B : StrictCat j) (U : Functor K A) (L : Functor A B)
+    (V : Functor K B) (t : Hom (FunCatLax K B) V (L ∘ U)) (h : Obj A) :
+    Functor (Sigma- K (columns.{j} K A U h)) (Sigma- K (columns.{j} K B V (L.map0 h))) :=
+  totalAction (lift.{j} K A B U L V t h)
+
+theorem point.{j} (K A B : StrictCat j) (U : Functor K A) (L : Functor A B)
+    (V : Functor K B) (t : Hom (FunCatLax K B) V (L ∘ U)) (h : Obj A)
+    (p : Obj K) (a : Hom A (U.map0 p) h) :
+  (total.{j} K A B U L V t h).map0 (p,a) =
+    (p,compCat B (L.map1 (U.map0 p) h a) (t.atObj p)) := rfl
+
+theorem movement.{j} (K A B : StrictCat j) (U : Functor K A) (L : Functor A B)
+    (V : Functor K B) (t : Hom (FunCatLax K B) V (L ∘ U)) (h : Obj A)
+    (p q : Obj K) (d : Hom K p q) (a : Hom A (U.map0 p) h) (b : Hom A (U.map0 q) h)
+    (s : Hom (Hom A (U.map0 p) h) a (compCat A b (U.map1 p q d))) :
+  let x := V.map0 p
+  let y := L.map0 (U.map0 p)
+  let z := L.map0 (U.map0 q)
+  let w := L.map0 h
+  let e := t.atObj p
+  let g := L.map1 (U.map0 q) h b
+  let l := L.map1 (U.map0 p) (U.map0 q) (U.map1 p q d)
+  let f := L.map1 (U.map0 p) h a
+  let r := compCat B (t.atObj q) (V.map1 p q d)
+  let left := compCat B l e
+  let old := compCat A b (U.map1 p q d)
+  let m := cwhiskerPre B x y w e f (compCat B g l) ((homFun L (U.map0 p) h).map1 a old s)
+  let n := cwhiskerPost B x z w g left r ((tlaxity t p q).atObj d)
+  (total.{j} K A B U L V t h).map1 (p,a) (q,b) (d,s) =
+    (d,compCat (Hom B x w) (compCat B f e) (compCat B g left) (compCat B g r) n m) := rfl
+
+end ChangeOfSource

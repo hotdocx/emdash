@@ -1,0 +1,100 @@
+/- Transfer to an arbitrary strict target. The comparison
+   on each local Hom is a whole isomorphism. Its two naturality
+   laws use the given strict maps at each fixed argument. -/
+import HigherCategory.StrictImage
+import HigherCategory.Transfer
+open Transfer
+namespace StrictTransfer
+
+def HomAction.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) :=
+  forall (x y : Point.{u} D), Functor (H.{u} D x y) (Hom K (T x) (T y))
+
+def Lifting.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (F : HomAction.{u,v} D K T) :=
+  forall (x y : Point.{u} D) (f g : Obj (H.{u} D x y)),
+    ReflectIso.At.{u,v} (H.{u} D x y) (Hom K (T x) (T y)) (F x y) f g
+
+def Identity.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (F : HomAction.{u,v} D K T) :=
+  forall (x : Point.{u} D), IsoCell.Iso.{v} (Hom K (T x) (T x))
+    (idCat K (T x)) ((F x x).map0 (unit.{u} D x))
+
+def Binary.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (F : HomAction.{u,v} D K T) :=
+  forall (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f : Obj (H.{u} D x y)),
+    IsoCell.Iso.{v} (Hom K (T x) (T z)) (compCat K ((F y z).map0 g) ((F x y).map0 f))
+      ((F x z).map0 (comp.{u} D x y z g f))
+
+def AlongFirst.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K)
+    (F : HomAction.{u,v} D K T) (a : Whiskers.{u} D) (c : Binary.{u,v} D K T F) :=
+  forall (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f h : Obj (H.{u} D x y))
+      (i : Hom (H.{u} D x y) f h),
+    let L := (F y z).map0 g
+    let J := applyLeft.{u} D a x y z g
+    let R : StrictCat v := Hom K (T x) (T z)
+    let m := (StrictImage.past.{v} K (T x) (T y) (T z) L).map1 ((F x y).map1 i)
+    compCat R ((F x z).map1 (J.map1 i)) (c x y z g f).fst = compCat R (c x y z g h).fst m
+
+def AlongSecond.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K)
+    (F : HomAction.{u,v} D K T) (a : Whiskers.{u} D) (c : Binary.{u,v} D K T F) :=
+  forall (x y z : Point.{u} D) (g h : Obj (H.{u} D y z)) (i : Hom (H.{u} D y z) g h) (f : Obj (H.{u} D x y)),
+    let L := (F x y).map0 f
+    let J := applyRight.{u} D a x y z f
+    let R : StrictCat v := Hom K (T x) (T z)
+    let m := (StrictImage.along.{v} K (T x) (T y) (T z) L).map1 ((F y z).map1 i)
+    compCat R ((F x z).map1 (J.map1 i)) (c x y z g f).fst = compCat R (c x y z h f).fst m
+
+def Representation.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) :=
+  Sigma (F : HomAction.{u,v} D K T),
+  Sigma (_ : Lifting.{u,v} D K T F),
+  Sigma (a : Whiskers.{u} D),
+  Sigma (c : Binary.{u,v} D K T F),
+  Sigma (_ : AlongFirst.{u,v} D K T F a c),
+  Sigma (_ : AlongSecond.{u,v} D K T F a c), Identity.{u,v} D K T F
+
+def left.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (d : Representation.{u,v} D K T)
+    (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    IsoCell.Iso.{u} (H.{u} D x y) f (comp.{u} D x y y (unit.{u} D y) f) :=
+  let i := unit.{u} D y
+  let F := d.fst
+  let m := comp.{u} D x y y i f
+  let c := d.snd.snd.snd.fst x y y i f
+  let w := d.snd.snd.snd.snd.snd.snd y
+  let e := StrictImage.left.{v} K (T x) (T y) ((F x y).map0 f) ((F y y).map0 i) ((F x y).map0 m) w c
+  ReflectIso.lift.{u,v} (H.{u} D x y) (Hom K (T x) (T y)) (F x y) (d.snd.fst x y) f m e
+
+def right.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (d : Representation.{u,v} D K T)
+    (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    IsoCell.Iso.{u} (H.{u} D x y) (comp.{u} D x x y f (unit.{u} D x)) f :=
+  let i := unit.{u} D x
+  let F := d.fst
+  let m := comp.{u} D x x y f i
+  let c := d.snd.snd.snd.fst x x y f i
+  let w := d.snd.snd.snd.snd.snd.snd x
+  let e := StrictImage.right.{v} K (T x) (T y) ((F x y).map0 f) ((F x x).map0 i) ((F x y).map0 m) w c
+  ReflectIso.lift.{u,v} (H.{u} D x y) (Hom K (T x) (T y)) (F x y) (d.snd.fst x y) m f e
+
+def assoc.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K) (d : Representation.{u,v} D K T)
+    (w x y z : Point.{u} D) (h : Obj (H.{u} D y z)) (g : Obj (H.{u} D x y)) (f : Obj (H.{u} D w x)) :
+    IsoCell.Iso.{u} (H.{u} D w z)
+      (comp.{u} D w y z h (comp.{u} D w x y g f)) (comp.{u} D w x z (comp.{u} D x y z h g) f) :=
+  let F := d.fst
+  let c := d.snd.snd.snd.fst
+  let p := comp.{u} D w x y g f
+  let q := comp.{u} D x y z h g
+  let l := comp.{u} D w y z h p
+  let r := comp.{u} D w x z q f
+  let e := StrictImage.assoc.{v} K (T w) (T x) (T y) (T z)
+    ((F w x).map0 f) ((F x y).map0 g) ((F y z).map0 h)
+    ((F w y).map0 p) ((F x z).map0 q) ((F w z).map0 l) ((F w z).map0 r)
+    (c w y z h p) (c w x y g f) (c x y z h g) (c w x z q f)
+  ReflectIso.lift.{u,v} (H.{u} D w z) (Hom K (T w) (T z)) (F w z) (d.snd.fst w z) l r e
+
+def embed.{u,v} (D : LocalLayer.Layer.{u}) (K : StrictCat v) (T : Point.{u} D -> Obj K)
+    (d : Representation.{u,v} D K T) :
+    CellContext.Data.{u,v} (LocalLayer.base.{u} D) (CellContext.strict.{v} K) :=
+  let F := d.fst
+  let c := d.snd.snd.snd.fst
+  let i := d.snd.snd.snd.snd.snd.snd
+  ((T,fun x y f => (F x y).map0 f),
+   ((fun x y f g a => (F x y).map1 f g a),
+    ((fun x => (i x).fst),fun x y z g f => (c x y z g f).fst)))
+
+end StrictTransfer

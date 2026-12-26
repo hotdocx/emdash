@@ -20,11 +20,7 @@ import { BunchedContext, GlobalEnv } from './context';
 import { CatProfile, TransfMode } from './duality';
 import { displayedBodyMentionsVar, naturalCellMentionsVar } from './eval';
 import { VCat, VFun, VGrpd, VGrpdWhnf, Value } from './value';
-export type EndashTypeErrorCode = 'EXPECTED_STRICT_CAT' | 'EXPECTED_1STRICT_CAT' | 'EXPECTED_PSEUDO_CAT' | 'EXPECTED_STRUCT_CAT' | 'EXPECTED_TRANSFER_PSEUDO_CAT' | 'EXPECTED_CAT_UNIVERSE' | 'EXPECTED_GRPD' | 'EXPECTED_PI_GRPD' | 'EXPECTED_SIGMA_GRPD' | 'EXPECTED_FUNCTOR_TYPE' | 'EXPECTED_LAX_FUN_TYPE' | 'EXPECTED_TRANSF_TYPE' | 'TYPE_MISMATCH' | 'CATEGORY_MISMATCH' | 'FUNCTOR_ENDPOINT_MISMATCH' | 'UNIVERSE_LEVEL_MISMATCH' | 'INVALID_TRANSF_DUALITY' | 'INVALID_FUNCTORIAL_BODY' | 'INVALID_NATURAL_CELL' | 'INVALID_DISPLAYED_BODY' | 'INVALID_COMMA_LIFT';
-export declare class EndashTypeError extends Error {
-    readonly code: EndashTypeErrorCode;
-    constructor(code: EndashTypeErrorCode, message: string);
-}
+export { EndashTypeError, type EndashTypeErrorCode } from './ast';
 export interface CheckedCat {
     readonly level: number;
     readonly isStrict: boolean;
@@ -48,7 +44,7 @@ export declare function checkCat(ctx: BunchedContext, cat: CatTerm): CheckedCat;
 export declare function checkGrpd(ctx: BunchedContext, term: Term): CheckedGrpd;
 export declare function checkTerm(ctx: BunchedContext, term: Term, expectedTy: VGrpd): Value;
 export declare function inferTerm(ctx: BunchedContext, term: Term): InferredTerm;
-export declare function checkFunctorialObj(ctx: BunchedContext, term: Term, targetCat: VCat): Value;
+export declare function checkFunctorialObj(ctx: BunchedContext, term: Term, targetCat: VCat): void;
 export declare function checkNaturalCell(baseCtx: BunchedContext, mode: TransfMode, natSym: VarSym, domCat: VCat, codCat: VCat, srcFun: VFun, dstFun: VFun, cell: NaturalCellTerm): void;
 /**
  * Typecheck a closed transparent definition `name : typeTerm := bodyTerm` in `globals`

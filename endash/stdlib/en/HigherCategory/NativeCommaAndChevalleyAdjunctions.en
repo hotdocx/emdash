@@ -33,7 +33,7 @@
        - Defines `IsNativeChevalleyFibration p := Σ (R_p : Functor (CartChevalleyCommaCat p) E), Adjunction E (CartChevalleyCommaCat p) (cartChevalleyUnitFun p) R_p`
          directly using **native kernel `Cat.Adjunction`** (`0` `Cat1` records!), extracting Cartesian pullback objects,
          Cartesian lift 1-cells, universal `Adjunction.homEquiv` bijections, and Došen mate naturality (`by dosen_cut`);
-       - Synthesizes the cubical interval connection `arrowConnAnd : Functor WalkingArrow (FunCatCart WalkingArrow WalkingArrow)`
+       - Synthesizes the cubical interval connection `arrowConnAnd : Functor WalkingArrow (FunCatNatural WalkingArrow WalkingArrow)`
          in 1 line from `CartCommaCat idWalkingArrow idWalkingArrow`, proving `idNativeChevalley`,
          `prodFstNativeChevalley K F` (for **arbitrary ω-categories `K, F : StrictCat 0`**, including `Path Circle`!),
          and `prodSndNativeChevalley E K` with **`rfl` unit, `rfl` zig, and `rfl` zag**, plus `DispSigmaContra`
@@ -150,7 +150,7 @@ def commaBuildFromTriple
     with **both `left_inv` and `right_inv` holding judgmentally by `rfl`**! -/
 def commaUniversalEquiv
     (D A B C : StrictCat 0) (F : Functor A C) (G : Functor B C) :
-    Functor D (CommaCat F G) ≃
+    Functor D (CommaCat F G) ≃ᵢ
       Sigma (P : Functor D A),
         Sigma (Q : Functor D B),
           Obj (Hom (FunCatLax D C) (F ∘ P) (G ∘ Q)) :=
@@ -160,14 +160,16 @@ def commaUniversalEquiv
        fun (_ : _) => rfl)))
 
 /-- **Emergent Universal Cartesian Comma Transformation (`cartCommaSquareTransf`)**:
-    Extracted by comma-bunched internalized `WalkingArrow.seg` action on `cartCommaArrow F G`! -/
+    Each commuting square supplies its actual path. Composition pastes the two paths. -/
 def cartCommaSquareTransf
     {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C) :
-    Obj (Hom (FunCatCart (CartCommaCat F G) C)
+    Obj (Hom (FunCatNatural (CartCommaCat F G) C)
       (F ∘ cartCommaFst F G)
       (G ∘ cartCommaSnd F G)) :=
-  (fun^f (t : WalkingArrow, c : CartCommaCat F G) : C =>
-    ((cartCommaArrow F G).map0 c).map0 t).map1 WalkingArrow.seg
+  cartTransfMk (CartCommaCat F G) C
+    (F ∘ cartCommaFst F G) (G ∘ cartCommaSnd F G)
+    (fun c => c.snd.snd) (fun _ _ m => m.snd.snd)
+    (fun _ => rfl) (fun _ _ _ _ _ => rfl)
 
 theorem cartCommaSquareTransf_atObj_rfl
     {A B C : StrictCat 0} (F : Functor A C) (G : Functor B C)
@@ -187,10 +189,10 @@ def cartCommaExtractTriple
     (H : Functor (Path X) (CartCommaCat F G)) :
     Sigma (P : Functor (Path X) A),
       Sigma (Q : Functor (Path X) B),
-        Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q)) :=
+        Obj (Hom (FunCatNatural (Path X) C) (F ∘ P) (G ∘ Q)) :=
   (cartCommaFst F G ∘ H,
     (cartCommaSnd F G ∘ H,
-     (fun^f (K : FunCatCart (CartCommaCat F G) C) : FunCatCart (Path X) C =>
+     (fun^f (K : FunCatNatural (CartCommaCat F G) C) : FunCatNatural (Path X) C =>
        K ∘ H).map1 (cartCommaSquareTransf F G)))
 
 def cartCommaBuildFromTriple
@@ -198,7 +200,7 @@ def cartCommaBuildFromTriple
     (tri :
       Sigma (P : Functor (Path X) A),
         Sigma (Q : Functor (Path X) B),
-          Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q))) :
+          Obj (Hom (FunCatNatural (Path X) C) (F ∘ P) (G ∘ Q))) :
     Functor (Path X) (CartCommaCat F G) :=
   cartCommaLift F G tri.fst tri.snd.fst tri.snd.snd
 
@@ -209,7 +211,7 @@ theorem cartCommaExtract_lift_beta_rfl
     (tri :
       Sigma (P : Functor (Path X) A),
         Sigma (Q : Functor (Path X) B),
-          Obj (Hom (FunCatCart (Path X) C) (F ∘ P) (G ∘ Q))) :
+          Obj (Hom (FunCatNatural (Path X) C) (F ∘ P) (G ∘ Q))) :
     cartCommaExtractTriple X A B C F G (cartCommaBuildFromTriple X A B C F G tri) = tri :=
   rfl
 
@@ -379,13 +381,13 @@ def cartChevalleyUnitWalkingArrow :
     idWArrow
     idWArrow
     idWArrow
-    (idCat (FunCatCart WalkingArrow WalkingArrow) idWArrow)
+    (idCat (FunCatNatural WalkingArrow WalkingArrow) idWArrow)
 
 theorem cartChevalleyUnitWalkingArrow_fst_rfl :
     (cartCommaFst idWArrow idWArrow ∘ cartChevalleyUnitWalkingArrow) = idWArrow :=
   rfl
 
-/-- **1-Line Synthetic Cubical Minimum Connection (`arrowConnAnd : 𝕀 → [𝕀, 𝕀]_cart`)**:
+/-- **1-Line Synthetic Cubical Minimum Connection (`arrowConnAnd : 𝕀 → [𝕀, 𝕀]_natural`)**:
     Built directly by composing `cartCommaArrow idWArrow idWArrow` with `walkingArrowRec`! -/
 def wCartComma : StrictCat 0 :=
   CartCommaCat idWArrow idWArrow
@@ -399,7 +401,7 @@ def wDiag01 : Obj wCartComma :=
 def wConnMor00To01 : Obj (Hom wCartComma wDiag00 wDiag01) :=
   (idCat WalkingArrow WalkingArrow.zero, (WalkingArrow.seg, rfl))
 
-def arrowConnAnd : Functor WalkingArrow (FunCatCart WalkingArrow WalkingArrow) :=
+def arrowConnAnd : Functor WalkingArrow (FunCatNatural WalkingArrow WalkingArrow) :=
   cartCommaArrow idWArrow idWArrow ∘
     walkingArrowRec wCartComma wDiag00 wDiag01 wConnMor00To01
 
@@ -487,7 +489,7 @@ def chevalleyFactorizationEquiv
     {E K : StrictCat 0} {p : Functor E K}
     (fib : IsNativeChevalleyFibration p)
     (e' : Obj E) (k : Obj K) (e : Obj E) (u : Obj (Hom K k (p.map0 e))) :
-    Obj (Hom (ChevalleyCommaCat p) ((chevalleyUnitFun p).map0 e') (k, (e, u))) ≃
+    Obj (Hom (ChevalleyCommaCat p) ((chevalleyUnitFun p).map0 e') (k, (e, u))) ≃ᵢ
       Obj (Hom E e' (chevalleyPullbackObj fib k e u)) :=
   Adjunction.homEquiv
     E
@@ -618,7 +620,7 @@ theorem circlePathProd_cartLift_loop_rfl :
 def cartProdFst_homEquiv
     (K F : StrictCat 0)
     (e' : Obj (K × F)) (k : Obj K) (kx : Obj (K × F)) (u : Obj (Hom K k kx.fst)) :
-    Obj (Hom (K × F) e' (k, kx.snd)) ≃
+    Obj (Hom (K × F) e' (k, kx.snd)) ≃ᵢ
       Obj (Hom (CartChevalleyCommaCat (prodFstStrict K F))
         (e'.fst, (e', idCat K e'.fst))
         (k, (kx, u))) :=

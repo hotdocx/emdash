@@ -1,40 +1,14 @@
-/-
-  Phase KS-2 (`ENDASH-V2-8-SOUNDNESS-HIGHER-ACTION-AND-HIGHER-ALGEBRA-V1`, `0` Axioms):
-  Module: `HigherCategory.HomdSliceLiftAndTetrahedralAction`
-
-  Formalizes:
-    1. **Variable-Depth `Nat.rec` `Homd` Laxity Descent (`HomdTower`, arbitrary `n : Nat`)**:
-       - `HomdFlags (n : Nat) : StrictCat 1 -> Type 1` and `HomdStage : Type 2`;
-       - `homdDescend (n : Nat)` iterating `tlaxity` to arbitrary finite dimension `n : Nat`
-         within a single universe level (`0` axioms);
-       - `homdDescend_depth1_eq_fdapp1Int` (`rfl` recovery of `fdapp1Int` at `n = 1`),
-         `homdDescend_depth2_eq_successor` (`rfl` agreement at `n = 2`), and
-         `homdDescend_succ_step` (`rfl` step law at arbitrary `n : Nat`).
-    2. **Street Slice-Lift Compositor Recovery (`Link`), `readInLift` / `readOutLift`, &
-       Arbitrary-`n` Slice-Tower Iteration (`0` Axioms)**:
-       - `readInLift` / `readOutLift` projecting lifted triangle 2-cells from `decInLift F z`
-         and `decOutLift G w`, with definitional `readInLift_beta` & `readOutLift_beta` (`rfl`);
-       - `readInLift_recovers_compositor` (`StrictCat`), `weakComparisonInLift` (`LaxCat 0` via
-         `clunitor`), and `pseudoComparisonInLift` (`PseudoCat 0` via `clunitorEquiv`);
-       - `SliceAnchors (n : Nat)` & `iterDecInLift (n : Nat)` lifting any `LaxFun A B` across an
-         arbitrary finite tower of incoming Street slices (`0` axioms).
-    3. **Fiber-Preserving Higher 2-Cell Action & Mode-Total `PseudoFun` Slice Lifts (`NC-50b`)**:
-       - `decInLift_id_preserves_3cell_rfl` & `decOutLift_id_preserves_3cell_rfl`: lifting
-         `idLaxFun A` / `idOplaxFun A` on `A : StrictCat 0` preserves arbitrary open 3-cells `h`
-         on the nose (`rfl`, no fiber erasure);
-       - `decInLift_strictFun_twoLeg_rfl`: lifting `promoteToLaxFun F` (`F : Functor A B`) acts on
-         both base `kappa : c0 => c1` and independent fiber `lam` via the two-leg `Σ(FF)` paste;
-       - `decInLift_terminal_unitorEquiv` & `decInLift_terminal_compositorEquiv` (`LiftUnitor` /
-         `LiftCompositor` totality) + open-`PseudoCat` base-inverse projection laws
-         `decInLift_pseudo_unitorInv_fst_rfl` & `decInLift_pseudo_compositorInv_fst_rfl` (`rfl`).
-    4. **Tetrahedral 2-Step Pasting Over the Moving Associator (`[3]` Street Oriental Hexagon)**:
-       - Composing `t2 = (g, id_{h o g})` and `t1 = (f, id_{(h o g) o f})` in `DecIn A z`
-         exposes the moving associator `cassoc A w x y z h g f` in `(compCat (DecIn A z) t2 t1).snd`;
-       - `tetrahedral_decInLift_compositor_fst_rfl` (`rfl` base recovery of `lfCompositor F g f`)
-         and `tetrahedral_slice_hexagon_coherence` proving equality of the two 2-step `DecIn`
-         triangle pastings for any `LaxFunctor2 A B` (`0` axioms).
--/
-
+/- Repeated restriction of the moving Hom, the two signed lifts
+   of a strict action, and an arbitrary number of incoming steps.
+   TriangleAction supplies the comparison at the identity filling.
+   At weak endpoints the next action and displayed comparison
+   belong to the input. Both terms of the unit paste are retained. -/
+import HigherCategory.TriangleAction
+import HigherCategory.IncomingEdges
+import HigherCategory.EquivalenceAction
+import HigherCategory.StrictSlice
+import HigherCategory.PseudoOperations
+import HigherCategory.LabelMovement
 import Init.Prelude
 import Init.Nat
 import HigherCategory.LaxFunctor
@@ -126,156 +100,29 @@ theorem homdDescend_succ_step
 -- 2. Street Slice-Lift Compositor Recovery (`Link`) & Arbitrary-`n` Slice Towers
 -- ============================================================================
 
-def readInLift
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (g : Obj (Hom A y z))
-    (f : Obj (Hom A x y))
-    (e : Obj (Hom A x z))
-    (tau : Obj (Hom (Hom A x z) (compCat A g f) e)) :
-    Obj (Hom (Hom B (F.map0 x) (F.map0 z)) (compCat B (F.map1 g) (F.map1 f)) (F.map1 e)) :=
-  let p : Obj (DecIn A z) := (x, e)
-  let q : Obj (DecIn A z) := (y, g)
-  let triangle : Obj (Hom (DecIn A z) p q) := (f, tau)
-  ((decInLift F z).map1 p q triangle).snd
+def SliceAnchors (C : LabelMovement.Models) (S : LabelMovement.Next C) (n : Nat) :=
+  LabelMovement.Sites C S n
 
-def readOutLift
-    (A B : LaxCat 0)
-    (G : OplaxFun A B)
-    (w x y : Obj A)
-    (c : Obj (Hom A x y))
-    (e0 : Obj (Hom A w x))
-    (e1 : Obj (Hom A w y))
-    (tau : Obj (Hom (Hom A w y) e1 (compCat A c e0))) :
-    Obj (Hom (Hom B (G.map0 w) (G.map0 y)) (G.map1 e1) (compCat B (G.map1 c) (G.map1 e0))) :=
-  let p : Obj (DecOut A w) := (x, e0)
-  let q : Obj (DecOut A w) := (y, e1)
-  let triangle : Obj (Hom (DecOut A w) p q) := (c, tau)
-  ((decOutLift G w).map1 p q triangle).snd
+def SliceLiftStage (C : LabelMovement.Models) (P : LabelMovement.Maps C) :=
+  LabelMovement.Frame C P
 
-theorem readInLift_beta
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (g : Obj (Hom A y z))
-    (f : Obj (Hom A x y))
-    (e : Obj (Hom A x z))
-    (tau : Obj (Hom (Hom A x z) (compCat A g f) e)) :
-    readInLift A B F x y z g f e tau =
-      compCat (Hom B (F.map0 x) (F.map0 z))
-        (lfMap2 F x z (compCat A g f) e tau)
-        (lfCompositor F x y z g f) :=
-  rfl
+def iterDecInLift (C : LabelMovement.Models) (S : LabelMovement.Next C)
+    (P : LabelMovement.Maps C) (next : LabelMovement.Step C S P P) (n : Nat)
+    (A B : C.fst) (F : P A B) (t : SliceAnchors C S n A) : SliceLiftStage C P :=
+  LabelMovement.action C S P next n A B F t
 
-theorem readOutLift_beta
-    (A B : LaxCat 0)
-    (G : OplaxFun A B)
-    (w x y : Obj A)
-    (c : Obj (Hom A x y))
-    (e0 : Obj (Hom A w x))
-    (e1 : Obj (Hom A w y))
-    (tau : Obj (Hom (Hom A w y) e1 (compCat A c e0))) :
-    readOutLift A B G w x y c e0 e1 tau =
-      compCat (Hom B (G.map0 w) (G.map0 y))
-        (lfCompositor G w x y c e0)
-        (lfMap2 G w y e1 (compCat A c e0) tau) :=
-  rfl
+def evalIterDecInLift (C : LabelMovement.Models) (S : LabelMovement.Next C)
+    (P : LabelMovement.Maps C) (next : LabelMovement.Step C S P P) (n : Nat)
+    (A B : C.fst) (F : P A B) (t : SliceAnchors C S n A)
+    (a : C.snd (iterDecInLift C S P next n A B F t).fst) :
+    C.snd (iterDecInLift C S P next n A B F t).snd.fst :=
+  let r := iterDecInLift C S P next n A B F t
+  (next r.fst r.snd.fst r.snd.snd).fst a
 
-theorem readInLift_recovers_compositor
-    (A B : StrictCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (g : Obj (Hom A y z))
-    (f : Obj (Hom A x y))
-    (map2id :
-      lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
-        idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f))) :
-    readInLift A B F x y z g f (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
-      lfCompositor F x y z g f :=
-  let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
-  let r := F.map1 (compCat A g f)
-  congrArg (fun (a : Obj (Hom K r r)) => compCat K a (lfCompositor F x y z g f)) map2id
-
-def weakComparisonInLift
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (g : Obj (Hom A y z))
-    (f : Obj (Hom A x y))
-    (map2id :
-      lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
-        idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f))) :
-    Obj (Hom (Hom (Hom B (F.map0 x) (F.map0 z))
-                  (compCat B (F.map1 g) (F.map1 f)) (F.map1 (compCat A g f)))
-       (lfCompositor F x y z g f)
-       (readInLift A B F x y z g f (compCat A g f) (idCat (Hom A x z) (compCat A g f)))) :=
-  let K : LaxCat 0 := Hom B (F.map0 x) (F.map0 z)
-  let l := compCat B (F.map1 g) (F.map1 f)
-  let r := F.map1 (compCat A g f)
-  let mu := lfCompositor F x y z g f
-  Eq.rec (Obj (Hom K r r)) (idCat K r)
-    (fun a _ => Obj (Hom (Hom K l r) mu (compCat K a mu)))
-    (clunitor K l r mu)
-    (lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)))
-    (Eq.symm map2id)
-
-def pseudoComparisonInLift
-    (A : LaxCat 0)
-    (B : PseudoCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (g : Obj (Hom A y z))
-    (f : Obj (Hom A x y))
-    (map2id :
-      lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
-        idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f))) :
-    let K : PseudoCat 0 := Hom B (F.map0 x) (F.map0 z)
-    let M : PseudoCat 0 := Hom K (compCat B (F.map1 g) (F.map1 f)) (F.map1 (compCat A g f))
-    let mu := lfCompositor F x y z g f
-    let observed := readInLift A B F x y z g f (compCat A g f) (idCat (Hom A x z) (compCat A g f))
-    Sigma (delta : Obj (Hom M mu observed)), OmegaEquiv M mu observed delta :=
-  let K : PseudoCat 0 := Hom B (F.map0 x) (F.map0 z)
-  let l := compCat B (F.map1 g) (F.map1 f)
-  let r := F.map1 (compCat A g f)
-  let mu := lfCompositor F x y z g f
-  let M : PseudoCat 0 := Hom K l r
-  Eq.rec (Obj (Hom K r r)) (idCat K r)
-    (fun a _ => Sigma (delta : Obj (Hom M mu (compCat K a mu))),
-       OmegaEquiv M mu (compCat K a mu) delta)
-    (clunitor K l r mu, clunitorEquiv K l r mu)
-    (lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)))
-    (Eq.symm map2id)
-
-def SliceAnchors (n : Nat) : LaxCat 0 -> Type :=
-  Nat.rec (fun _ => LaxCat 0 -> Type)
-    (fun _ => Unit)
-    (fun _ ih (A : LaxCat 0) => Sigma (z : Obj A), ih (DecIn A z))
-    n
-
-def SliceLiftStage : Type 1 :=
-  Sigma (A : LaxCat 0), Sigma (B : LaxCat 0), LaxFun A B
-
-def iterDecInLift (n : Nat) :
-    forall (A B : LaxCat 0), LaxFun A B -> SliceAnchors n A -> SliceLiftStage :=
-  Nat.rec (fun k => forall (A B : LaxCat 0), LaxFun A B -> SliceAnchors k A -> SliceLiftStage)
-    (fun A B F _ => (A, (B, F)))
-    (fun _ ih A B F t =>
-      ih (DecIn A t.fst) (DecIn B (F.map0 t.fst)) (decInLift F t.fst) t.snd)
-    n
-
-def evalIterDecInLift
-    (n : Nat)
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (t : SliceAnchors n A)
-    (a : Obj (iterDecInLift n A B F t).fst) :
-    Obj (iterDecInLift n A B F t).snd.fst :=
-  (iterDecInLift n A B F t).snd.snd.map0 a
-
--- ============================================================================
--- 3. Fiber-Preserving Higher 2-Cell Action & Mode-Total `PseudoFun` Slice Lifts
--- ============================================================================
+theorem iteratedStrict (n : Nat) (A B : StrictCat 0) (F : Functor A B)
+    (t : SliceAnchors StrictSlice.C StrictSlice.into n A) :
+  iterDecInLift StrictSlice.C StrictSlice.into StrictSlice.P StrictSlice.inStep n A B F t =
+    StrictSlice.incoming n A B F t := rfl
 
 theorem decInLift_id_preserves_3cell_rfl
     (A : StrictCat 0)
@@ -286,10 +133,10 @@ theorem decInLift_id_preserves_3cell_rfl
           (Hom (Hom A x x) (idCat A x) (idCat A x))
           (idCat (Hom A x x) (idCat A x))
           (idCat (Hom A x x) (idCat A x)))) :
-    let pt : Obj (DecIn A x) := (x, idCat A x)
-    let t : Obj (Hom (DecIn A x) pt pt) := idCat (DecIn A x) pt
-    let m : Obj (Hom (Hom (DecIn A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
-    lfMap2 (decInLift (idLaxFun A) x) pt pt t t m = m :=
+    let pt : Obj (IncomingAction.over A x) := (x, idCat A x)
+    let t : Obj (Hom (IncomingAction.over A x) pt pt) := idCat (IncomingAction.over A x) pt
+    let m : Obj (Hom (Hom (IncomingAction.over A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
+    (homFun (IncomingAction.lift A A (idCat (CatCart 0) A) x) pt pt).map1 t t m = m :=
   rfl
 
 theorem decOutLift_id_preserves_3cell_rfl
@@ -301,10 +148,10 @@ theorem decOutLift_id_preserves_3cell_rfl
           (Hom (Hom A x x) (idCat A x) (idCat A x))
           (idCat (Hom A x x) (idCat A x))
           (idCat (Hom A x x) (idCat A x)))) :
-    let pt : Obj (DecOut A x) := (x, idCat A x)
-    let t : Obj (Hom (DecOut A x) pt pt) := idCat (DecOut A x) pt
-    let m : Obj (Hom (Hom (DecOut A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
-    lfMap2 (decOutLift (idOplaxFun A) x) pt pt t t m = m :=
+    let pt : Obj (OutgoingAction.over A x) := (x, idCat A x)
+    let t : Obj (Hom (OutgoingAction.over A x) pt pt) := idCat (OutgoingAction.over A x) pt
+    let m : Obj (Hom (Hom (OutgoingAction.over A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
+    (homFun (OutgoingAction.lift A A (idCat (CatCart 0) A) x) pt pt).map1 t t m = m :=
   rfl
 
 theorem decInLift_strictFun_twoLeg_rfl
@@ -323,138 +170,117 @@ theorem decInLift_strictFun_twoLeg_rfl
           (Hom (Hom A x0 z) (compCat A e1 c0) e0)
           tau0
           (compCat (Hom A x0 z) tau1 (cwhiskerPost A x0 x1 z e1 c0 c1 kappa)))) :
-    let u0 : Obj (DecIn A z) := (x0, e0)
-    let u1 : Obj (DecIn A z) := (x1, e1)
-    let t0 : Obj (Hom (DecIn A z) u0 u1) := (c0, tau0)
-    let t1 : Obj (Hom (DecIn A z) u0 u1) := (c1, tau1)
-    let m : Obj (Hom (Hom (DecIn A z) u0 u1) t0 t1) := (kappa, lam)
-    (lfMap2 (decInLift (promoteToLaxFun F) z) u0 u1 t0 t1 m).snd =
+    let u0 : Obj (IncomingAction.over A z) := (x0, e0)
+    let u1 : Obj (IncomingAction.over A z) := (x1, e1)
+    let t0 : Obj (Hom (IncomingAction.over A z) u0 u1) := (c0, tau0)
+    let t1 : Obj (Hom (IncomingAction.over A z) u0 u1) := (c1, tau1)
+    let m : Obj (Hom (Hom (IncomingAction.over A z) u0 u1) t0 t1) := (kappa, lam)
+    ((homFun (IncomingAction.lift A B F z) u0 u1).map1 t0 t1 m).snd =
       (homFun (homFun (homFun F x0 z) (compCat A e1 c0) e0)
         tau0
         (compCat (Hom A x0 z) tau1 (cwhiskerPost A x0 x1 z e1 c0 c1 kappa))).map0 lam :=
   rfl
 
 def decInLift_terminal_unitorEquiv :=
-  let lifted : PseudoFun (DecIn TerminalCat tt) (DecIn TerminalCat tt) :=
-    decInLift (idPseudoFun TerminalCat) tt
-  let pt : Obj (DecIn TerminalCat tt) := (tt, tt)
-  lfUnitorEquiv lifted pt
+  let C := IncomingAction.over TerminalCat tt
+  let H := IncomingAction.lift TerminalCat TerminalCat (idCat (CatCart 0) TerminalCat) tt
+  let L := PseudoOperations.promote C C H
+  L.snd.snd.fst (tt,tt)
 
 def decInLift_terminal_compositorEquiv :=
-  let lifted : PseudoFun (DecIn TerminalCat tt) (DecIn TerminalCat tt) :=
-    decInLift (idPseudoFun TerminalCat) tt
-  let pt : Obj (DecIn TerminalCat tt) := (tt, tt)
-  lfCompositorEquiv lifted pt pt pt (idCat (DecIn TerminalCat tt) pt) (idCat (DecIn TerminalCat tt) pt)
+  let C := IncomingAction.over TerminalCat tt
+  let H := IncomingAction.lift TerminalCat TerminalCat (idCat (CatCart 0) TerminalCat) tt
+  let L := PseudoOperations.promote C C H
+  let p : Obj C := (tt,tt)
+  PseudoOperations.choices C C L p p p (idCat C p) (idCat C p)
 
 theorem decInLift_pseudo_unitorInv_fst_rfl
-    (W : PseudoCat 0)
-    (z : Obj W)
-    (F : PseudoFun W W)
-    (u : Obj (DecIn W z)) :
-    ((lfUnitorEquiv (decInLift F z) u).inv).fst = (lfUnitorEquiv F u.fst).inv :=
-  rfl
+    (I : DisplayedProgram.Index) (p : EquivalenceAction.Package I)
+    (u : Ambient.points (DisplayedProgram.X I) (DisplayedProgram.Index.P I)) :
+  let L := EquivalenceAction.lifted I p
+  let F := DisplayedProgram.Index.F I
+  (L.snd.fst u).snd.fst.fst.fst = (F.snd.fst u.fst).snd.fst.fst := rfl
 
 theorem decInLift_pseudo_compositorInv_fst_rfl
-    (W : PseudoCat 0)
-    (z : Obj W)
-    (F : PseudoFun W W)
-    (u0 u1 u2 : Obj (DecIn W z))
-    (t2 : Obj (Hom (DecIn W z) u1 u2))
-    (t1 : Obj (Hom (DecIn W z) u0 u1)) :
-    ((lfCompositorEquiv (decInLift F z) u0 u1 u2 t2 t1).inv).fst =
-      (lfCompositorEquiv F u0.fst u1.fst u2.fst t2.fst t1.fst).inv :=
-  rfl
+    (I : DisplayedProgram.Index) (p : EquivalenceAction.Package I)
+    (x y z : Ambient.points (DisplayedProgram.X I) (DisplayedProgram.Index.P I))
+    (f : Ambient.points (DisplayedProgram.X I) (DisplayedProgram.H I x y))
+    (g : Ambient.points (DisplayedProgram.X I) (DisplayedProgram.H I y z)) :
+  let L := EquivalenceAction.lifted I p
+  let F := DisplayedProgram.Index.F I
+  (L.snd.snd x y z f g).snd.fst.fst.fst =
+    (F.snd.snd x.fst y.fst z.fst f.fst g.fst).snd.fst.fst := rfl
 
--- ============================================================================
--- 4. Tetrahedral 2-Step Pasting Over the Moving Associator (`[3]` Oriental)
--- ============================================================================
+open Ambient
 
-def decInAssocChainObj0
-    (A : LaxCat 0)
-    (w x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y))
-    (f : Obj (Hom A w x)) :
-    Obj (DecIn A z) :=
-  (w, compCat A (compCat A h g) f)
+-- These two canonical triangles still contain the two identity
+-- operations of their Homs. Pasting uses the actual associator.
+def decInAssocChainObj0 (M : Operations) (A : Kind M) (w x y z : points M A)
+    (h : cell M A y z) (g : cell M A x y) (f : cell M A w x) : IncomingEdges.Object M A z :=
+  (w,paste M A w x z (paste M A x y z h g) f)
 
-def decInAssocChainObj1
-    (A : LaxCat 0)
-    (x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y)) :
-    Obj (DecIn A z) :=
-  (x, compCat A h g)
+def decInAssocChainObj1 (M : Operations) (A : Kind M) (x y z : points M A)
+    (h : cell M A y z) (g : cell M A x y) : IncomingEdges.Object M A z :=
+  (x,paste M A x y z h g)
 
-def decInAssocChainObj2
-    (A : LaxCat 0)
-    (y z : Obj A)
-    (h : Obj (Hom A y z)) :
-    Obj (DecIn A z) :=
-  (y, h)
+def decInAssocChainObj2 (M : Operations) (A : Kind M) (y z : points M A)
+    (h : cell M A y z) : IncomingEdges.Object M A z :=
+  (y,h)
 
-def decInAssocStep1
-    (A : LaxCat 0)
-    (w x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y))
-    (f : Obj (Hom A w x)) :
-    Obj
-      (Hom
-        (DecIn A z)
-        (decInAssocChainObj0 A w x y z h g f)
-        (decInAssocChainObj1 A x y z h g)) :=
-  (f, idCat (Hom A w z) (compCat A (compCat A h g) f))
+def decInAssocStep1 (M : Operations) (A : Kind M) (w x y z : points M A)
+    (h : cell M A y z) (g : cell M A x y) (f : cell M A w x) :
+    IncomingEdges.Edge M A z
+      (decInAssocChainObj0 M A w x y z h g f) (decInAssocChainObj1 M A x y z h g) :=
+  (f,unit M (hom M A w z) (paste M A w x z (paste M A x y z h g) f))
 
-def decInAssocStep2
-    (A : LaxCat 0)
-    (x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y)) :
-    Obj
-      (Hom
-        (DecIn A z)
-        (decInAssocChainObj1 A x y z h g)
-        (decInAssocChainObj2 A y z h)) :=
-  (g, idCat (Hom A x z) (compCat A h g))
+def decInAssocStep2 (M : Operations) (A : Kind M) (x y z : points M A)
+    (h : cell M A y z) (g : cell M A x y) :
+    IncomingEdges.Edge M A z (decInAssocChainObj1 M A x y z h g) (decInAssocChainObj2 M A y z h) :=
+  (g,unit M (hom M A x z) (paste M A x y z h g))
 
 theorem decInAssocChain_comp_carries_moving_associator_rfl
-    (A : LaxCat 0)
-    (w x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y))
-    (f : Obj (Hom A w x)) :
-    let u0 := decInAssocChainObj0 A w x y z h g f
-    let u1 := decInAssocChainObj1 A x y z h g
-    let u2 := decInAssocChainObj2 A y z h
-    let t1 := decInAssocStep1 A w x y z h g f
-    let t2 := decInAssocStep2 A x y z h g
-    let homWZ : LaxCat 0 := Hom A w z
-    let hg := compCat A h g
-    let hgfR := compCat A hg f
-    (compCat (DecIn A z) u0 u1 u2 t2 t1).snd =
-      compCat homWZ
-        (idCat homWZ hgfR)
-        (compCat homWZ
-          (cwhiskerPre A w x z f hg hg (idCat (Hom A x z) hg))
-          (cassoc A w x y z h g f)) :=
-  rfl
+    (M : Operations) (d : Comparisons M) (pre : IncomingEdges.Pre M)
+    (A : Kind M) (w x y z : points M A)
+    (h : cell M A y z) (g : cell M A x y) (f : cell M A w x) :
+  let u := decInAssocChainObj0 M A w x y z h g f
+  let v := decInAssocChainObj1 M A x y z h g
+  let t := decInAssocChainObj2 M A y z h
+  let i := decInAssocStep1 M A w x y z h g f
+  let j := decInAssocStep2 M A x y z h g
+  let K := hom M A w z
+  let hg := paste M A x y z h g
+  let a := paste M A w y z h (paste M A w x y g f)
+  let b := paste M A w x z hg f
+  (IncomingEdges.compose M d pre A z u v t i j).snd =
+    paste M K a b b (unit M K b)
+      (paste M K a b b (pre A w x z f hg hg (unit M (hom M A x z) hg))
+        (@Comparisons.assoc M d A w x y z h g f)) := rfl
+
+def AtTriple (D : IncomingEdges.Diagram)
+    (w x y z : points (IncomingEdges.X D) (IncomingEdges.A D))
+    (h : cell (IncomingEdges.X D) (IncomingEdges.A D) y z)
+    (g : cell (IncomingEdges.X D) (IncomingEdges.A D) x y)
+    (f : cell (IncomingEdges.X D) (IncomingEdges.A D) w x) :=
+  let M := IncomingEdges.X D
+  let A := IncomingEdges.A D
+  IncomingEdges.Face D z (decInAssocChainObj0 M A w x y z h g f)
+    (decInAssocChainObj1 M A x y z h g) (decInAssocChainObj2 M A y z h)
+    (decInAssocStep1 M A w x y z h g f) (decInAssocStep2 M A x y z h g)
 
 theorem tetrahedral_decInLift_compositor_fst_rfl
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (w x y z : Obj A)
-    (h : Obj (Hom A y z))
-    (g : Obj (Hom A x y))
-    (f : Obj (Hom A w x)) :
-    let u0 := decInAssocChainObj0 A w x y z h g f
-    let u1 := decInAssocChainObj1 A x y z h g
-    let u2 := decInAssocChainObj2 A y z h
-    let t1 := decInAssocStep1 A w x y z h g f
-    let t2 := decInAssocStep2 A x y z h g
-    (lfCompositor (decInLift F z) u0 u1 u2 t2 t1).fst =
-      lfCompositor F w x y g f :=
-  rfl
+    (D : IncomingEdges.Diagram) (w x y z : points (IncomingEdges.X D) (IncomingEdges.A D))
+    (h : cell (IncomingEdges.X D) (IncomingEdges.A D) y z)
+    (g : cell (IncomingEdges.X D) (IncomingEdges.A D) x y)
+    (f : cell (IncomingEdges.X D) (IncomingEdges.A D) w x)
+    (a : AtTriple D w x y z h g f) :
+  let M := IncomingEdges.X D
+  let A := IncomingEdges.A D
+  let u := decInAssocChainObj0 M A w x y z h g f
+  let v := decInAssocChainObj1 M A x y z h g
+  let t := decInAssocChainObj2 M A y z h
+  let i := decInAssocStep1 M A w x y z h g f
+  let j := decInAssocStep2 M A x y z h g
+  (IncomingEdges.lift D z u v t i j a).fst = IncomingEdges.Diagram.marks D w x y g f := rfl
 
 theorem tetrahedral_slice_hexagon_coherence
     (A B : Strict2Cat)

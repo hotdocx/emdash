@@ -128,7 +128,7 @@ structure ClosedMonoidalCat1 (M : MonoidalCat1) where
   ihomObj : mcObj M -> mcObj M -> mcObj M
   tensorHomEquiv :
     forall (X Y Z : mcObj M),
-      mcHom M (mcTen M X Y) Z ≃ mcHom M X (ihomObj Y Z)
+      mcHom M (mcTen M X Y) Z ≃ᵢ mcHom M X (ihomObj Y Z)
 
 -- ============================================================================
 -- 3. Concrete Symmetric Closed Monoidal Witness on Small Types (`Bool`-Indexed Family)
@@ -463,7 +463,7 @@ def dayConv_universal_equiv
     (d : mcObj M)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (DayConvObj M F G d -> Z) ≃
+    (DayConvObj M F G d -> Z) ≃ᵢ
       Cowedge1 (ProdCat1 (mcCat M) (mcCat M)) (dayBifunctor M F G d) Z :=
   coend_universal_equiv
     (ProdCat1 (mcCat M) (mcCat M))
@@ -508,7 +508,7 @@ def DayBilinearRaw (M : MonoidalCat1) (F G H : Copresheaf (mcCat M)) : Type :=
 def day_bilinear_equiv_internal_hom
     (M : MonoidalCat1)
     (F G H : Copresheaf (mcCat M)) :
-    DayBilinearRaw M F G H ≃ (forall (c1 : mcObj M), F.fst c1 -> DayInternalHomRaw M G H c1) :=
+    DayBilinearRaw M F G H ≃ᵢ (forall (c1 : mcObj M), F.fst c1 -> DayInternalHomRaw M G H c1) :=
   (fun bil c1 x c2 d u y => bil c1 c2 d u x y,
     (fun cur c1 c2 d u x y => cur c1 x c2 d u y,
       (fun _ => rfl,

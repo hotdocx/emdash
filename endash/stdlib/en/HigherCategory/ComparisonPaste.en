@@ -1,0 +1,46 @@
+/- Use the two strict fixed actions on an ordered composition.
+   The first applied inverse and the last one must exchange places. -/
+import HigherCategory.ComparisonInverse
+import HigherCategory.WitnessComposite
+open LocalHoms
+open DirectedWitness
+open ComparisonInverse
+namespace ComparisonPaste
+
+def pre (P Q R : StrictCat 0) (a : Functor P Q) :
+    Functor (FunCatLax Q R) (FunCatLax P R) :=
+  let C : StrictCat 0 := FunCatLax P Q
+  let D : StrictCat 0 := FunCatLax P R
+  let atFixed := fun^f (U : FunCatLax C D) : D => U.map0 a
+  atFixed ∘ compGray P Q R
+
+def paste (A B C : StrictCat 0) (F : Data A B) (G : Data B C)
+    (m : LaxComparison A B F) (n : LaxComparison B C G)
+    (u : Supply A B F m) (v : Supply B C G n) :
+    Supply A C (compose A B C F G) (composeLax A B C F G m n) :=
+  fun x y z =>
+    let P := arrows A x y z
+    let X := F.fst x
+    let Y := F.fst y
+    let Z := F.fst z
+    let Q := arrows B X Y Z
+    let K : StrictCat 0 := Hom B X Z
+    let R : StrictCat 0 := Hom C (G.fst X) (G.fst Z)
+    let a := both A B F x y z
+    let b := G.snd X Z
+    let l := WitnessComposite.apply (FunCatLax Q R) (FunCatLax P R) (pre P Q R a)
+      (before B C G X Y Z) (after B C G X Y Z) (n X Y Z,v X Y Z)
+    let r := WitnessComposite.apply (FunCatLax P K) (FunCatLax P R) ((compGray P K R).map0 b)
+      (before A B F x y z) (after A B F x y z) (m x y z,u x y z)
+    let S := before A C (compose A B C F G) x y z
+    let M := b ∘ before A B F x y z
+    let T := after A C (compose A B C F G) x y z
+    WitnessComposite.result (FunCatLax P R,(S,(M,(T,(l,r)))))
+
+theorem reversal (A B C : StrictCat 0) (F : Data A B) (G : Data B C)
+    (m : LaxComparison A B F) (n : LaxComparison B C G)
+    (u : Supply A B F m) (v : Supply B C G n) :
+  reverse A C (compose A B C F G) (composeLax A B C F G m n) (paste A B C F G m n u v) =
+    composeOplax A B C F G (reverse A B F m u) (reverse B C G n v) := rfl
+
+end ComparisonPaste

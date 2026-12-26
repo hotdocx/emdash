@@ -1,0 +1,67 @@
+/- The local maps vary with the ordinary parameters of both categories.
+   Restriction fixes the parameters and leaves the directed input. -/
+import HigherCategory.TransforHomd
+import HigherCategory.LocalAction
+import Cat.WalkingArrow
+import HoTT.Circle
+
+namespace MovingLocal
+
+def source.{j} (X : Type 1) (A : X -> StrictCat j)
+    (x y : forall (i : X), Obj (A i)) (i : X) : StrictCat j :=
+  Hom (A i) (x i) (y i)
+
+def target.{j} (X : Type 1) (A B : X -> StrictCat j)
+    (F : forall (i : X), LocalHoms.Data.{j} (A i) (B i))
+    (x y : forall (i : X), Obj (A i)) (i : X) : StrictCat j :=
+  Hom (B i) ((F i).fst (x i)) ((F i).fst (y i))
+
+def local.{j} (X : Type 1) (A B : X -> StrictCat j)
+    (F : forall (i : X), LocalHoms.Data.{j} (A i) (B i))
+    (x y : forall (i : X), Obj (A i)) (i : X) :
+  Functor (source.{j} X A x y i) (target.{j} X A B F x y i) :=
+  (F i).snd (x i) (y i)
+
+def change (X : Type 1) (A B : X -> StrictCat 0)
+    (F : forall (i : X), LocalHoms.Data (A i) (B i))
+    (x y : forall (i : X), Obj (A i)) (i j : X) (rho : i = j) (u : Hom (A i) (x i) (y i)) :=
+  Transfor.along X (source X A x y) (target X A B F x y) (local X A B F x y) i j rho u
+
+theorem coefficient (X : Type 1) (A B : X -> StrictCat 0)
+    (F : forall (i : X), LocalHoms.Data (A i) (B i))
+    (x y : forall (i : X), Obj (A i)) (i j : X) (rho : i = j) (u : Hom (A i) (x i) (y i)) :
+  change X A B F x y i j rho u =
+    ParameterAction.witness X (source X A x y) (target X A B F x y) (local X A B F x y) i j rho u := rfl
+
+theorem relative (X : Type 1) (A B : X -> StrictCat 0)
+    (F : forall (i : X), LocalHoms.Data (A i) (B i))
+    (x y : forall (i : X), Obj (A i)) (i : X) (p q : Hom (A i) (x i) (y i))
+    (s : Hom (Hom (A i) (x i) (y i)) p q) :
+  let T := ParameterAction.map X (source X A x y) (target X A B F x y) (local X A B F x y)
+  (T.map1 (i,p) (i,q) (rfl,s)).snd = ((F i).snd (x i) (y i)).map1 p q s := rfl
+
+-- Movement changes the chosen function on the generating arrow.
+def arrow (i : Circle) : Functor WalkingArrow (GrpdCat 0) :=
+  walkingArrowRec (GrpdCat 0) Unit Circle (fun (_ : Unit) => i)
+
+def select (i : Circle) : LocalHoms.Data.{1} WalkingArrow (GrpdCat 0) :=
+  LocalHoms.strict.{1} WalkingArrow (GrpdCat 0) (arrow i)
+
+def K (_ : Circle) : StrictCat 0 := Hom WalkingArrow WalkingArrow.zero WalkingArrow.one
+def L (_ : Circle) : StrictCat 0 := Path (Unit -> Circle)
+def varying (i : Circle) : Functor (K i) (L i) :=
+  (select i).snd WalkingArrow.zero WalkingArrow.one
+
+def read (i j : Circle) (rho : i = j) : i = j :=
+  congrArg (fun (k : Unit -> Circle) => k tt)
+    (Transfor.along Circle K L varying i j rho WalkingArrow.seg)
+
+theorem motion (i j : Circle) (rho : i = j) : read i j rho = rho :=
+  Eq.rec Circle i (fun k p => read i k p = p) rfl j rho
+
+theorem distinct
+    (bad : read Circle.base Circle.base Circle.loop = read Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl (Eq.trans (Eq.symm (motion Circle.base Circle.base Circle.loop))
+    (Eq.trans bad (motion Circle.base Circle.base rfl)))
+
+end MovingLocal

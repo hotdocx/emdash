@@ -1,0 +1,42 @@
+import HigherCategory.Iteration
+namespace Ordered
+
+def Boundary.{j} (n : Nat) : GrayCat j -> Type j :=
+  Iteration.natural.{j+1} (fun _ => GrayCat j -> Type j)
+    (fun _ => Unit)
+    (fun _ ih K => Sigma (x : Obj K), Sigma (y : Obj K), ih (Hom K x y)) n
+
+def Pair.{j} : Type (j+1) :=
+  Sigma (X : GrayCat j), Sigma (Y : GrayCat j), Functor X Y
+
+def descend.{j} (n : Nat) : forall (X Y : GrayCat j), Functor X Y -> Boundary.{j} n X -> Pair.{j} :=
+  Iteration.natural.{j+1} (fun k => forall (X Y : GrayCat j),
+    Functor X Y -> Boundary.{j} k X -> Pair.{j})
+    (fun X Y F _ => (X,(Y,F)))
+    (fun _ ih X Y F r =>
+      let x := r.fst
+      let y := r.snd.fst
+      ih (Hom X x y) (Hom Y (F.map0 x) (F.map0 y)) (homFun F x y) r.snd.snd) n
+
+theorem step.{j} (n : Nat) (X Y : GrayCat j) (F : Functor X Y) (x y : Obj X)
+    (s : Boundary.{j} n (Hom X x y)) :
+  descend.{j} (Nat.succ n) X Y F (x,(y,s)) =
+    descend.{j} n (Hom X x y) (Hom Y (F.map0 x) (F.map0 y)) (homFun F x y) s := rfl
+
+def changing.{j} (A B : GrayCat j) (F G : Functor A B)
+    (t : Hom (FunCatLax A B) F G) (x y : Obj A) :=
+  tlaxity t x y
+
+def here.{j} (A B : GrayCat j) (x : Obj A) (n : Nat)
+    (r : Boundary.{j} n (FunCatLax A B)) : Pair.{j} :=
+  descend.{j} n (FunCatLax A B) B (fun^f (F : FunCatLax A B) : B => F.map0 x) r
+
+def left.{j} (K : GrayCat j) (E : Functor (CoAt2 K) (CatLax j)) (n : Nat)
+    (r : Boundary.{j} n (DispSigma K E)) : Pair.{j} :=
+  descend.{j} n (DispSigma K E) K (dispFst K E) r
+
+def right.{j} (K : GrayCat j) (E : Functor (CoAt2 (Op K)) (CatLax j)) (n : Nat)
+    (r : Boundary.{j} n (DispSigmaContra K E)) : Pair.{j} :=
+  descend.{j} n (DispSigmaContra K E) K (dispFstContra K E) r
+
+end Ordered

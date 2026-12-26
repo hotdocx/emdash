@@ -375,7 +375,7 @@ def karoubi_incl_fully_faithful
     (C : Cat1)
     (hSet : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
     (X Y : cObj C) :
-    cHom C X Y ≃ KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) :=
+    cHom C X Y ≃ᵢ KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) :=
   let toKar : cHom C X Y -> KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) :=
     fun f => (f, (cIdLeft C X Y f, cIdRight C X Y f))
   let fromKar : KaroubiHom1 C (karoubiInclObj C X) (karoubiInclObj C Y) -> cHom C X Y :=
@@ -512,7 +512,7 @@ def weighted_limit_as_end_equiv
     (C : Cat1)
     (W F : Copresheaf C)
     (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
-    WeightedLimitSet C W F ≃ CopshHom C W F :=
+    WeightedLimitSet C W F ≃ᵢ CopshHom C W F :=
   let toNat : WeightedLimitSet C W F -> CopshHom C W F :=
     fun lim =>
       (lim.fst,
@@ -601,7 +601,7 @@ def terminal_weight_limit_equiv_conical
     (C : Cat1)
     (F : Copresheaf C)
     (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
-    WeightedLimitSet C (terminalCopsh C) F ≃ ConicalLimitSet C F :=
+    WeightedLimitSet C (terminalCopsh C) F ≃ᵢ ConicalLimitSet C F :=
   let toCon : WeightedLimitSet C (terminalCopsh C) F -> ConicalLimitSet C F :=
     fun w =>
       (fun (c : cObj C) => w.fst c (),
@@ -678,9 +678,9 @@ def terminal_weight_colimit_equiv_cocone
     (F : Copresheaf C)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ Cocone1 C F Z :=
+    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ᵢ Cocone1 C F Z :=
   let B := weightedColimitBifunctor C (terminalPsh1 C) F
-  let cwEqv : Cowedge1 C B Z ≃ Cocone1 C F Z :=
+  let cwEqv : Cowedge1 C B Z ≃ᵢ Cocone1 C F Z :=
     (fun cw =>
       (fun c x => cw.fst c ((), x),
        fun c c' f x => cw.snd c c' f ((), x)),
@@ -690,9 +690,9 @@ def terminal_weight_colimit_equiv_cocone
         (terminal_weight_cw_left_inv C F Z hSetZ,
          terminal_weight_cw_right_inv C F Z hSetZ)))
   calc
-    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ Cowedge1 C B Z :=
+    (WeightedColimitSet C (terminalPsh1 C) F -> Z) ≃ᵢ Cowedge1 C B Z :=
       coend_universal_equiv C B Z hSetZ
-    _ ≃ Cocone1 C F Z := cwEqv
+    _ ≃ᵢ Cocone1 C F Z := cwEqv
 
 /-- Representable presheaf `yoPsh1 C X0 : c ↦ Hom_C(c, X0)` (`companion` weight). -/
 def yoPsh1 (C : Cat1) (X0 : cObj C) : Presheaf1 C :=
@@ -750,7 +750,7 @@ def coYoneda_representable_colimit_equiv
     (F : Copresheaf C)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ (F.fst X0 -> Z) :=
+    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ᵢ (F.fst X0 -> Z) :=
   let B := weightedColimitBifunctor C (yoPsh1 C X0) F
   let cwToFn : Cowedge1 C B Z -> (F.fst X0 -> Z) :=
     fun cw x0 => cw.fst X0 (cId C X0, x0)
@@ -760,15 +760,15 @@ def coYoneda_representable_colimit_equiv
        fun (c c' : cObj C) (f : cHom C c c') (pair : Prod (cHom C c' X0) (F.fst c)) =>
         congrArg k
           (Eq.symm (F.snd.snd.snd c c' X0 pair.fst f pair.snd)))
-  let cwEqv : Cowedge1 C B Z ≃ (F.fst X0 -> Z) :=
+  let cwEqv : Cowedge1 C B Z ≃ᵢ (F.fst X0 -> Z) :=
     (cwToFn,
       (fnToCw,
         (coYoneda_cw_left_inv C X0 F Z hSetZ,
          coYoneda_cw_right_inv C X0 F Z)))
   calc
-    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ Cowedge1 C B Z :=
+    (WeightedColimitSet C (yoPsh1 C X0) F -> Z) ≃ᵢ Cowedge1 C B Z :=
       coend_universal_equiv C B Z hSetZ
-    _ ≃ (F.fst X0 -> Z) := cwEqv
+    _ ≃ᵢ (F.fst X0 -> Z) := cwEqv
 
 -- ============================================================================
 -- 4. Mandatory Negative & Non-Collapse Controls (`NC-16a` Part 1b)

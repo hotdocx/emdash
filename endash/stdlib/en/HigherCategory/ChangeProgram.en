@@ -1,0 +1,47 @@
+/- A change of representation commutes with a whole successor.
+   The equality includes both the action on the new point and the
+   residual operation at the selected index. -/
+import HigherCategory.LabelAction
+open LabelMovement
+namespace ChangeProgram
+
+def Translation (M : Models) (P Q : Maps M) :=
+  forall (A B : M.fst), P A B -> Q A B
+
+def Head (M : Models) (S : Next M) (P : Maps M) (A B : M.fst) :=
+  Sigma (f : M.snd A -> M.snd B), forall (x : M.snd A), P (S A x) (S B (f x))
+
+def Respects (M : Models) (S : Next M) (P Q : Maps M) (e : Step M S P P) (d : Step M S Q Q)
+    (T : Translation M P Q) :=
+  forall (A B : M.fst) (F : P A B),
+    let r := e A B F
+    d A B (T A B F) =
+      ((r.fst,fun x => T (S A x) (S B (r.fst x)) (r.snd x)) : Head M S Q A B)
+
+def use (M : Models) (S : Next M) (P : Maps M) (e : Step M S P P)
+    (n : Nat) (A B : M.fst) (s : Sites M S (Nat.succ n) A) (h : Head M S P A B) :
+    Sites M S (Nat.succ n) B :=
+  (h.fst s.fst,pointsOnSites M S P e n (S A s.fst) (S B (h.fst s.fst)) (h.snd s.fst) s.snd)
+
+def ap {X : Type 1} {Y : Type} (T : X -> Y) {u v : X} (e : u = v) : T u = T v :=
+  Eq.rec X u (fun z _ => T u = T z) rfl v e
+
+theorem same (M : Models) (S : Next M) (P Q : Maps M) (e : Step M S P P) (d : Step M S Q Q)
+    (T : Translation M P Q) (h : Respects M S P Q e d T) (n : Nat) :
+  forall (A B : M.fst) (F : P A B) (s : Sites M S n A),
+    pointsOnSites M S Q d n A B (T A B F) s = pointsOnSites M S P e n A B F s := by
+  induction n with
+  | zero =>
+    intro A B F s
+    rfl
+  | succ k ih =>
+    intro A B F s
+    exact
+      let r := e A B F
+      let x := s.fst
+      let y := r.fst x
+      let c := ap (use M S Q d k A B s) (h A B F)
+      let t := ih (S A x) (S B y) (r.snd x) s.snd
+      Eq.trans c (congrArg (fun (v : Sites M S k (S B y)) => ((y,v) : Sites M S (Nat.succ k) B)) t)
+
+end ChangeProgram

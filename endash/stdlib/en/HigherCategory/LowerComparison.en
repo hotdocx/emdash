@@ -1,0 +1,91 @@
+/- Separate the four ordinary laws on components from a comparison
+   acting on the full pair of Homs. Set-valued 2-cell carriers do
+   not eliminate directed 3-cells. -/
+import HigherCategory.LocalOperations
+open LocalHoms
+open LocalOperations
+namespace LowerComparison
+
+def Set2 (B : StrictCat 0) : Type :=
+  forall (x y : Obj B) (u v : Hom B x y),
+    forall (a b : Hom (Hom B x y) u v) (p q : a = b), p = q
+
+def Component (A B : StrictCat 0) (F : Data A B) : Type :=
+  forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z),
+    Obj (Hom (Hom B (F.fst x) (F.fst z))
+      (compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f))
+      ((F.snd x z).map0 (compCat A g f)))
+
+def Natural (A B : StrictCat 0) (F : Data A B) (m : Component A B F) : Type :=
+  forall (x y z : Obj A)
+      (g h : Hom A y z) (b : Hom (Hom A y z) g h)
+      (f k : Hom A x y) (a : Hom (Hom A x y) f k),
+    let K : StrictCat 0 := Hom B (F.fst x) (F.fst z)
+    compCat K ((after A B F x y z).map1 (f,g) (k,h) (a,b)) (m x y z f g) =
+      compCat K (m x y z k h) ((before A B F x y z).map1 (f,g) (k,h) (a,b))
+
+def Associative (A B : StrictCat 0) (F : Data A B) (m : Component A B F) : Type :=
+  forall (w x y z : Obj A) (h : Hom A y z) (g : Hom A x y) (f : Hom A w x),
+    let K : StrictCat 0 := Hom B (F.fst w) (F.fst z)
+    let p := (F.snd w x).map0 f
+    let q := (F.snd x y).map0 g
+    let r := (F.snd y z).map0 h
+    let hg := compCat A h g
+    let gf := compCat A g f
+    let a := cwhiskerPre B (F.fst w) (F.fst x) (F.fst z) p
+      (compCat B r q) ((F.snd x z).map0 hg) (m x y z g h)
+    let b := cwhiskerPost B (F.fst w) (F.fst y) (F.fst z) r
+      (compCat B q p) ((F.snd w y).map0 gf) (m w x y f g)
+    compCat K (m w x z f hg) a = compCat K (m w y z gf h) b
+
+def Left (A B : StrictCat 0) (F : Data A B) (i : UnitIn A B F) (m : Component A B F) : Type :=
+  forall (x y : Obj A) (f : Hom A x y),
+    let K : StrictCat 0 := Hom B (F.fst x) (F.fst y)
+    let p := (F.snd x y).map0 f
+    compCat K (m x y y f (idCat A y))
+      (cwhiskerPre B (F.fst x) (F.fst y) (F.fst y) p
+        (idCat B (F.fst y)) ((F.snd y y).map0 (idCat A y)) (i y)) = idCat K p
+
+def Right (A B : StrictCat 0) (F : Data A B) (i : UnitIn A B F) (m : Component A B F) : Type :=
+  forall (x y : Obj A) (f : Hom A x y),
+    let K : StrictCat 0 := Hom B (F.fst x) (F.fst y)
+    let p := (F.snd x y).map0 f
+    compCat K (m x x y (idCat A x) f)
+      (cwhiskerPost B (F.fst x) (F.fst x) (F.fst y) p
+        (idCat B (F.fst x)) ((F.snd x x).map0 (idCat A x)) (i x)) = idCat K p
+
+def Laws (A B : StrictCat 0) (F : Data A B) (i : UnitIn A B F) (m : Component A B F) :=
+  Sigma (_ : Natural A B F m), Sigma (_ : Associative A B F m),
+    Sigma (_ : Left A B F i m), Right A B F i m
+
+def Lower (A B : StrictCat 0) : Type :=
+  Sigma (F : Data A B), Sigma (i : UnitIn A B F), Sigma (m : Component A B F),
+    Sigma (_ : Set2 B), Laws A B F i m
+
+def Agreement (A B : StrictCat 0) (l : Lower A B) (t : LaxComparison A B l.fst) :=
+  forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z),
+    (t x y z).atObj (f,g) = l.snd.snd.fst x y z f g
+
+def Extension (A B : StrictCat 0) (l : Lower A B) :=
+  Sigma (t : LaxComparison A B l.fst), Agreement A B l t
+
+def extend (A B : StrictCat 0) (l : Lower A B) (e : Extension A B l) : Lax A B :=
+  (l.fst,(l.snd.fst,e.fst))
+
+theorem agrees (A B : StrictCat 0) (l : Lower A B) (e : Extension A B l) :
+  Agreement A B l (extend A B l e).snd.snd := e.snd
+
+-- At a terminal source the pair has no independent directional
+-- change. The given component already determines the constant action.
+def point (B : StrictCat 0) (l : Lower TerminalCat B) : Lax TerminalCat B :=
+  let z := l.fst.fst tt
+  let h := (l.fst.snd tt tt).map0 tt
+  let t : LaxComparison TerminalCat B l.fst :=
+    fun x y w => constTransfLax (arrows TerminalCat x y w) (Hom B z z)
+      (compCat B h h) h (l.snd.snd.fst x y w tt tt)
+  extend TerminalCat B l (t,fun x y w f g => rfl)
+
+theorem recovered (B : StrictCat 0) (l : Lower TerminalCat B) :
+  ((point B l).snd.snd tt tt tt).atObj (tt,tt) = l.snd.snd.fst tt tt tt tt tt := rfl
+
+end LowerComparison

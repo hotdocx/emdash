@@ -66,7 +66,7 @@ import { E, ElabTerm } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { ProofState, T } from '../../prebuilt/types/elab/tactics';
-import { mkTypeEquiv, typeEquivG } from './equiv';
+import { mkInverseData, inverseDataG } from './equiv';
 
 // ============================================================================
 // 1. Transparent Došen `Adjunction(A, B, F, G)` Type & Projections
@@ -664,7 +664,7 @@ export const adjHomTypeEquivTy: Term = piG('A_u', strictCatU(0), (_Au, sA) => {
         piG('adj', adjunctionG(A, B, F, G), (_adj) =>
           piG('a', objGrpd(A), (a) =>
             piG('b', objGrpd(B), (b) =>
-              typeEquivG(
+              inverseDataG(
                 objGrpd(homCat(B, fapp0(A, B, F, a), b)),
                 objGrpd(homCat(A, a, fapp0(B, A, G, b))),
               ),
@@ -687,7 +687,7 @@ export const adjHomTypeEquivProof: Term = lamG('A_u', strictCatU(0), (_Au, sA) =
             lamG('b', objGrpd(B), (b) => {
               const homL = objGrpd(homCat(B, fapp0(A, B, F, a), b));
               const homR = objGrpd(homCat(A, a, fapp0(B, A, G, b)));
-              return mkTypeEquiv(
+              return mkInverseData(
                 homL,
                 homR,
                 lamG('k', homL, (k) => adjMateRight(A, B, F, G, adj, a, b, k)),

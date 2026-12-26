@@ -1,0 +1,109 @@
+import HigherCategory.IncomingData
+open LocalHoms
+open IncomingData
+open IncomingAction
+namespace IncomingExtension
+
+def Boundary.{j} (A B : StrictCat j) (F : Data.{j} A B)
+    (m : LaxComparison.{j} A B F) (z : Obj A)
+    (next : LaxComparison.{j} (over.{j} A z) (over.{j} B (F.fst z)) (descend.{j} A B F m z)) : Type j :=
+  forall (p q r : Obj (over.{j} A z)),
+  let D := descend.{j} A B F m z
+  let P := arrows.{j} (over.{j} A z) p q r
+  let Q := arrows.{j} A p.fst q.fst r.fst
+  let U : StrictCat j := Hom (over.{j} B (F.fst z)) (D.fst p) (D.fst r)
+  let V : StrictCat j := Hom B (F.fst p.fst) (F.fst r.fst)
+  let across := both.{j} (over.{j} A z) A (strict.{j} (over.{j} A z) A (forget.{j} A z)) p q r
+  let project := homFun (forget.{j} B (F.fst z)) (D.fst p) (D.fst r)
+  ((compGray P U V).map0 project).map1 (next p q r) =
+    ((compGray P Q V).map1 (m p.fst q.fst r.fst)).atObj across
+
+-- Consumers transport along this comparison. Keep its computation
+-- at strict maps available when reconstructing a lifted cell.
+def strictBoundary.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+    Boundary.{j} A B (strict.{j} A B F) (forward.{j} A B F) z
+      (forward.{j} (over.{j} A z) (over.{j} B (F.map0 z)) (lift.{j} A B F z)) :=
+  fun p q r => rfl
+
+def Operation.{j} (A B : StrictCat j) : Type j :=
+  Sigma (F : Data.{j} A B), LaxComparison.{j} A B F
+
+def Evidence.{j} : Type (j + 2) :=
+  forall (A B : StrictCat j), Operation.{j} A B -> Type (j + 1)
+
+def More.{j} (R : Evidence.{j}) (A B : StrictCat j) (F : Operation.{j} A B) (z : Obj A) :
+    Type (j + 1) :=
+  let X := over.{j} A z
+  let Y := over.{j} B (F.fst.fst z)
+  let G := descend.{j} A B F.fst F.snd z
+  Sigma (t : LaxComparison.{j} X Y G),
+    Sigma (_ : Boundary.{j} A B F.fst F.snd z t), R X Y (G,t)
+
+def Continue.{j} (R : Evidence.{j}) : Type (j + 1) :=
+  forall (A B : StrictCat j) (F : Operation.{j} A B), R A B F ->
+    forall (z : Obj A), More.{j} R A B F z
+
+def Program.{j} (R : Evidence.{j}) : LabelMovement.Maps.{j} StrictSlice.C.{j} :=
+  fun A B => Sigma (F : Operation.{j} A B), R A B F
+
+def step.{j} (R : Evidence.{j}) (act : Continue.{j} R) :
+    LabelMovement.Step.{j} StrictSlice.C.{j} StrictSlice.into.{j} (Program.{j} R) (Program.{j} R) :=
+  fun A B p =>
+    let F := p.fst
+    (F.fst.fst,fun z =>
+      let next := act A B F p.snd z
+      ((descend.{j} A B F.fst F.snd z,next.fst),next.snd.snd))
+
+def send.{j} (R : Evidence.{j}) (act : Continue.{j} R) :=
+  LabelMovement.pointsOnSites.{j} StrictSlice.C.{j} StrictSlice.into.{j} (Program.{j} R) (step.{j} R act)
+
+def include.{j} (A B : StrictCat j) (F : Functor A B) : Operation.{j} A B :=
+  (strict.{j} A B F,forward.{j} A B F)
+
+def Strict.{j} : Evidence.{j} := fun A B F =>
+  Sigma (H : Functor A B), include.{j} A B H = F
+
+def through.{j} (X : Type j) (x : X) (P : X -> Type (j + 1))
+    (u : P x) (y : X) (p : x = y) : P y := by
+  rw [<- p]
+  exact u
+
+def congruence.{j} {X Y : Type j} (f : X -> Y) {x y : X} (p : x = y) : f x = f y := by
+  congrArg f
+  exact p
+
+def fromStrict.{j} : Continue.{j} Strict.{j} :=
+  fun A B F e =>
+    let H := e.fst
+    through.{j} (Operation.{j} A B) (include.{j} A B H)
+      (fun G => forall (z : Obj A), More.{j} Strict.{j} A B G z)
+      (fun z =>
+        let M := lift.{j} A B H z
+        (forward.{j} (over.{j} A z) (over.{j} B (H.map0 z)) M,(strictBoundary.{j} A B H z,(M,rfl))))
+      F e.snd
+
+def pure.{j} (A B : StrictCat j) (F : Functor A B) :
+    Program.{j} Strict.{j} A B := (include.{j} A B F,(F,rfl))
+
+theorem strictAt.{j} (n : Nat) :
+    forall (A B : StrictCat j) (F : Functor A B)
+      (s : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.into.{j} n A),
+    send.{j} Strict.{j} fromStrict.{j} n A B (pure.{j} A B F) s =
+      LabelMovement.pointsOnSites.{j} StrictSlice.C.{j} StrictSlice.into.{j}
+        StrictSlice.P.{j} StrictSlice.inStep.{j} n A B F s :=
+  Iteration.natural.{j+1} (fun k =>
+    forall (A B : StrictCat j) (F : Functor A B)
+      (s : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.into.{j} k A),
+    send.{j} Strict.{j} fromStrict.{j} k A B (pure.{j} A B F) s =
+      LabelMovement.pointsOnSites.{j} StrictSlice.C.{j} StrictSlice.into.{j}
+        StrictSlice.P.{j} StrictSlice.inStep.{j} k A B F s)
+    (fun _ _ _ _ => rfl)
+    (fun k ih A B F s =>
+      let z := s.fst
+      let w := F.map0 z
+      let Y := over.{j} B w
+      congruence.{j} (fun (tail : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.into.{j} k Y) =>
+        ((w,tail) : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.into.{j} (Nat.succ k) B))
+        (ih (over.{j} A z) Y (lift.{j} A B F z) s.snd)) n
+
+end IncomingExtension

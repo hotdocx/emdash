@@ -1,0 +1,72 @@
+/- The chosen inverse and its higher witnesses when the source
+   is a path category. Use the actual two fixed maps for whiskering. -/
+import HigherCategory.PathPresentation
+import HigherCategory.PathPasting
+import HigherCategory.WitnessImage
+
+namespace PathLeg
+def U : StrictCat 1 := GrpdCat 0
+def arrows (X Y : Type) : StrictCat 0 := Hom U X Y
+
+def atPre (X Y : Type) :=
+  fun^f (h : arrows X Y) : arrows X Y => compCat U X X Y h (idCat U X)
+def atPost (X Y : Type) :=
+  fun^f (h : arrows X Y) : arrows X Y => compCat U X Y Y (idCat U Y) h
+
+def arrow (X Y : Type) (f g : X -> Y) (p : f = g) : DirectedWitness.Goal :=
+  (arrows X Y,(f,(g,p)))
+
+theorem pre (X Y : Type) (f g : X -> Y) (p : f = g)
+    (e : DirectedWitness.Certificate (arrow X Y f g p)) :
+  let H := arrows X Y
+  let t := arrow X Y f g p
+  DirectedWitness.inverse t (WitnessImage.send H H (atPre X Y) f g p e) =
+    DirectedWitness.inverse t e := rfl
+
+theorem post (X Y : Type) (f g : X -> Y) (p : f = g)
+    (e : DirectedWitness.Certificate (arrow X Y f g p)) :
+  let H := arrows X Y
+  let t := arrow X Y f g p
+  DirectedWitness.inverse t (WitnessImage.send H H (atPost X Y) f g p e) =
+    DirectedWitness.inverse t e := rfl
+
+theorem unit (X Y : Type) (f g : X -> Y) (p : f = g)
+    (e : DirectedWitness.Certificate (arrow X Y f g p)) :
+  let H := arrows X Y
+  let t := arrow X Y f g p
+  (DirectedWitness.inspect t (WitnessImage.send H H (atPre X Y) f g p e)).snd.fst =
+    (DirectedWitness.inspect t e).snd.fst := rfl
+
+theorem counit (X Y : Type) (f g : X -> Y) (p : f = g)
+    (e : DirectedWitness.Certificate (arrow X Y f g p)) :
+  let H := arrows X Y
+  let t := arrow X Y f g p
+  (DirectedWitness.inspect t (WitnessImage.send H H (atPost X Y) f g p e)).snd.snd =
+    (DirectedWitness.inspect t e).snd.snd := rfl
+end PathLeg
+
+namespace LiftEquiv
+theorem toWeak (X : Type) (x y : X) (p q : x = y)
+    (u : p = q) (e : DirectedWitness.Certificate (Hom (Path X) x y,(p,(q,u)))) :
+  PathWitness.inverse (x = y) p q u (PathPresentation.toWeak ((x = y),(p,(q,u))) e) =
+    DirectedWitness.inverse (Hom (Path X) x y,(p,(q,u))) e := rfl
+
+theorem toStrict (X : Type) (x y : X) (p q : x = y)
+    (u : p = q) (e : PathWitness.Witness (x = y) p q u) :
+  DirectedWitness.inverse (Hom (Path X) x y,(p,(q,u))) (PathPresentation.toStrict ((x = y),(p,(q,u))) e) =
+    PathWitness.inverse (x = y) p q u e := rfl
+
+theorem image (X Y : Type) (F : X -> Y) (x y : X) (p q : x = y)
+    (u : p = q) (e : PathWitness.Witness (x = y) p q u) :
+  let H := fun (r : x = y) => congrArg F r
+  let K := F x = F y
+  PathWitness.inverse K (H p) (H q) (congrArg H u) (PathPasting.act (x = y) K H p q u e) =
+    congrArg H (PathWitness.inverse (x = y) p q u e) := rfl
+
+theorem pre (X : Type) (x y z : X) (p : x = y) (f g : y = z)
+    (u : f = g) (e : PathWitness.Witness (y = z) f g u) :
+  let H := fun (q : y = z) => OpenPath.paste X x y z p q
+  let K := x = z
+  PathWitness.inverse K (H f) (H g) (congrArg H u) (PathPasting.act (y = z) K H f g u e) =
+    congrArg H (PathWitness.inverse (y = z) f g u e) := rfl
+end LiftEquiv

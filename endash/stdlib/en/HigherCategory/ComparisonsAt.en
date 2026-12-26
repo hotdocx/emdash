@@ -1,0 +1,79 @@
+/- Chosen comparisons at the current Hom. The fixed operations
+   have both orientations where the consumer asks for them.
+   Any higher laws required of these choices are separate data. -/
+import HigherCategory.TransferAction
+import HigherCategory.ChosenReverse
+open CellContext
+namespace ComparisonsAt
+
+def IsChosen.{u} (C : Base.{u}) (x y : ObjAt.{u} C) (f : Edge.{u} C x y) :=
+  Chosen.Equivalence.{u} C.fst C.snd x y f
+
+def inverse.{u} (C : Base.{u}) (x y : ObjAt.{u} C) (f : Edge.{u} C x y)
+    (w : IsChosen.{u} C x y f) :=
+  (Chosen.inspect.{u} C.fst (C.snd,(x,(y,f))) w).fst
+
+def first.{u} (C : Base.{u}) (d : Pasting.{u} C) :=
+  forall (x y : ObjAt.{u} C) (f : Edge.{u} C x y),
+    IsChosen.{u} (local.{u} C x y) f (comp.{u} C x y y (id.{u} C y) f) (left.{u} C d x y f)
+
+def second.{u} (C : Base.{u}) (d : Pasting.{u} C) :=
+  forall (x y : ObjAt.{u} C) (f : Edge.{u} C x y),
+    let K := local.{u} C x y
+    let t := comp.{u} C x x y f (id.{u} C x)
+    let a := right.{u} C d x y f
+    Sigma (e : IsChosen.{u} K t f a), inverse.{u} K t f a e = back.{u} C d x y f
+
+def triple.{u} (C : Base.{u}) (d : Pasting.{u} C) :=
+  forall (w x y z : ObjAt.{u} C) (h : Edge.{u} C y z) (g : Edge.{u} C x y) (f : Edge.{u} C w x),
+    let K := local.{u} C w z
+    let l := comp.{u} C w y z h (comp.{u} C w x y g f)
+    let r := comp.{u} C w x z (comp.{u} C x y z h g) f
+    let a := assoc.{u} C d w x y z h g f
+    Sigma (e : IsChosen.{u} K l r a), inverse.{u} K l r a e = turn.{u} C d w x y z h g f
+
+def Reversible.{u} (C : Base.{u}) :=
+  Sigma (d : Pasting.{u} C), Sigma (_ : first.{u} C d),
+    Sigma (_ : second.{u} C d), triple.{u} C d
+
+def transferred.{u,v} (D : LocalLayer.Layer.{u}) (T : Transfer.Point.{u} D -> StrictCat v)
+    (r : Transfer.Representation.{u,v} D T) : Reversible.{u} (LocalLayer.base.{u} D) :=
+  (Transfer.faces.{u,v} D T r,(Transfer.leftWitness.{u,v} D T r,
+    ((fun x y f => (Transfer.rightWitness.{u,v} D T r x y f,rfl)),
+     fun w x y z h g f => (Transfer.assocWitness.{u,v} D T r w x y z h g f,rfl))))
+
+-- Here the coiteration always passes through an actual identity
+-- in an endomorphism Hom. No uniqueness of inverse data is needed.
+def Source.{u} (M : Ambient.Operations.{u}) :=
+  Sigma (K : Ambient.Kind.{u} M), Ambient.points.{u} M K
+
+def goal.{u} (M : Ambient.Operations.{u}) (s : Source.{u} M) : Chosen.Goal.{u} M :=
+  (s.fst,(s.snd,(s.snd,Ambient.unit.{u} M s.fst s.snd)))
+
+def promoted.{u} (C : StrictCat u) : Reversible.{u} (strict.{u} C) :=
+  let M := Ambient.strict.{u}
+  let P := fun (g : Chosen.Goal.{u} M) => Sigma (s : Source.{u} M), goal.{u} M s = g
+  let S := Chosen.scheme.{u} M
+  let a := fun (s : Source.{u} M) =>
+    let K := s.fst
+    let x := s.snd
+    let i := idCat K x
+    let J : StrictCat u := Hom K x x
+    let b := idCat J i
+    let t : Source.{u} M := (J,i)
+    (((i,(b,b)),((t,rfl),(t,rfl))) : BinaryWitness.More.{u,u+1} S P (goal.{u} M s))
+  let step := fun (g : Chosen.Goal.{u} M) (w : P g) =>
+    Eq.rec.{u+1,u+1} (Chosen.Goal.{u} M) (goal.{u} M w.fst)
+      (fun h _ => BinaryWitness.More.{u,u+1} S P h) (a w.fst) g w.snd
+  let make := fun (K : StrictCat u) (x : Obj K) =>
+    BinaryWitness.produce.{u,u+1} S P step (goal.{u} M (K,x)) ((K,x),rfl)
+  (fixed.{u} C,((fun x y f => make (Hom C x y) f),
+    ((fun x y f => (make (Hom C x y) f,rfl)),
+     fun w x y z h g f => (make (Hom C w z) (compCat C h (compCat C g f)),rfl))))
+
+def Ordered.{u} (K : GrayCat u) (x y : Obj K) (f : Hom K x y) :=
+  IsChosen.{u} (gray.{u} K) x y f
+def reverse.{u} (K : GrayCat u) (x y : Obj K) (f : Hom K x y) (e : Ordered.{u} K x y f) :=
+  inverse.{u} (gray.{u} K) x y f e
+
+end ComparisonsAt

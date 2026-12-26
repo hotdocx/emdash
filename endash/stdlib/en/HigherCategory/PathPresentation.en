@@ -1,0 +1,121 @@
+/- Change path composition while carrying the chosen inverse tree.
+   At each node only the two pasting boundaries change. Transport
+   both actual children before the next observation. -/
+import HigherCategory.DirectedWitness
+import HigherCategory.PathWitness
+
+namespace PathPresentation
+
+def agreement (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+    OpenPath.paste X x y z p q = compCat (Path X) x y z q p :=
+  Eq.rec X y (fun z q => OpenPath.paste X x y z p q = compCat (Path X) x y z q p)
+    (Eq.rec X x (fun y p => OpenPath.paste X x y y p rfl = compCat (Path X) x y y rfl p)
+      rfl y p) z q
+
+def At := forall (X : Type) (x y : X), x = y -> Type
+
+def finish (C : At) (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (e : C X x y p) : C X x z (Eq.trans p q) :=
+  Eq.rec X y (fun z q => C X x z (Eq.trans p q)) e z q
+
+def begin (C : At) (X : Type) (x y z : X) (p : x = y) (q : x = z)
+    (e : C X x z q) : C X y z (Eq.trans (Eq.symm p) q) :=
+  Eq.rec X x (fun y p => C X y z (Eq.trans (Eq.symm p) q)) e y p
+
+def goal (g : PathWitness.Goal) : DirectedWitness.Goal := (Path g.fst,g.snd)
+
+def stronger (g : PathWitness.Goal) := DirectedWitness.Certificate (goal g)
+def weaker (g : PathWitness.Goal) := BinaryWitness.Witness PathWitness.scheme g
+def strong : At := fun X x y p => stronger (X,(x,(y,p)))
+def weak : At := fun X x y p => weaker (X,(x,(y,p)))
+
+def loosen : BinaryWitness.Rule PathWitness.scheme stronger :=
+  fun g w =>
+    let X := g.fst
+    let x := g.snd.fst
+    let y := g.snd.snd.fst
+    let p := g.snd.snd.snd
+    let a := DirectedWitness.inspect (goal g) w
+    let i := a.fst
+    let u := a.snd.fst
+    let v := a.snd.snd
+    let m := compCat (Path X) x y x i p
+    let n := compCat (Path X) y x y p i
+    let k := OpenPath.paste X x y x p i
+    let l := OpenPath.paste X y x y i p
+    let h := Eq.symm (agreement X x y x p i)
+    let j := Eq.symm (agreement X y x y i p)
+    let b := finish strong (x = x) rfl m k u h (DirectedWitness.bound (goal g) w false)
+    let c := begin strong (y = y) n l rfl j v (DirectedWitness.bound (goal g) w true)
+    ((i,(Eq.trans u h,Eq.trans (Eq.symm j) v)),(b,c))
+
+def toWeak (g : PathWitness.Goal) (w : stronger g) : weaker g :=
+  BinaryWitness.produce PathWitness.scheme stronger loosen g w
+
+def State (t : DirectedWitness.Goal) : Type 1 :=
+  Sigma (s : PathWitness.Goal), Sigma (_ : weaker s), goal s = t
+
+def tighten (g : PathWitness.Goal) (w : weaker g) :
+    BinaryWitness.More.{0,1} DirectedWitness.scheme State (goal g) :=
+  let X := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let p := g.snd.snd.snd
+  let a := BinaryWitness.root PathWitness.scheme g w
+  let i := a.fst
+  let u := a.snd.fst
+  let v := a.snd.snd
+  let m := OpenPath.paste X x y x p i
+  let n := OpenPath.paste X y x y i p
+  let k := compCat (Path X) x y x i p
+  let l := compCat (Path X) y x y p i
+  let h := agreement X x y x p i
+  let j := agreement X y x y i p
+  let b := finish weak (x = x) rfl m k u h (BinaryWitness.child PathWitness.scheme g w false)
+  let c := begin weak (y = y) n l rfl j v (BinaryWitness.child PathWitness.scheme g w true)
+  let r := Eq.trans u h
+  let s := Eq.trans (Eq.symm j) v
+  let left : PathWitness.Goal := ((x=x),(rfl,(k,r)))
+  let right : PathWitness.Goal := ((y=y),(l,(rfl,s)))
+  ((i,(r,s)),((left,(b,rfl)),(right,(c,rfl))))
+
+def rule : BinaryWitness.Rule.{0,1} DirectedWitness.scheme State :=
+  fun t s => Eq.ndrec DirectedWitness.Goal (goal s.fst)
+    (fun g => BinaryWitness.More.{0,1} DirectedWitness.scheme State g)
+    (tighten s.fst s.snd.fst) t s.snd.snd
+
+def toStrict (g : PathWitness.Goal) (w : weaker g) : stronger g :=
+  BinaryWitness.produce.{0,1} DirectedWitness.scheme State rule (goal g) (g,(w,rfl))
+
+theorem keepWeak (X : Type) (x y : X) (p : x = y) (w : strong X x y p) :
+  PathWitness.inverse X x y p (toWeak (X,(x,(y,p))) w) =
+    DirectedWitness.inverse (Path X,(x,(y,p))) w := rfl
+
+theorem keepStrict (X : Type) (x y : X) (p : x = y) (w : weak X x y p) :
+  DirectedWitness.inverse (Path X,(x,(y,p))) (toStrict (X,(x,(y,p))) w) =
+    PathWitness.inverse X x y p w := rfl
+
+theorem weakUnit (g : PathWitness.Goal) (w : stronger g) :
+  let a := loosen g w
+  BinaryWitness.child PathWitness.scheme g (toWeak g w) false =
+    toWeak (PathWitness.branch g a.fst false) a.snd.fst := rfl
+
+theorem strictUnit (g : PathWitness.Goal) (w : weaker g) :
+  let s := (tighten g w).snd.fst
+  DirectedWitness.bound (goal g) (toStrict g w) false = toStrict s.fst s.snd.fst := rfl
+
+theorem weakCounit (g : PathWitness.Goal) (w : stronger g) :
+  let a := loosen g w
+  BinaryWitness.child PathWitness.scheme g (toWeak g w) true =
+    toWeak (PathWitness.branch g a.fst true) a.snd.snd := rfl
+
+theorem strictCounit (g : PathWitness.Goal) (w : weaker g) :
+  let s := (tighten g w).snd.snd
+  DirectedWitness.bound (goal g) (toStrict g w) true = toStrict s.fst s.snd.fst := rfl
+
+def joinTwo {A B : Type} {a c : A} {b d : B} (h : a = c) (k : b = d) :
+    ((a,b) : Prod A B) = (c,d) :=
+  Eq.trans (congrArg (fun (x : A) => ((x,b) : Prod A B)) h)
+    (congrArg (fun (y : B) => ((c,y) : Prod A B)) k)
+
+end PathPresentation

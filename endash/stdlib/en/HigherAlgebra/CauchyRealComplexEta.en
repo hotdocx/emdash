@@ -160,11 +160,6 @@ theorem q2_le_mul_left_mono (c a b : Nat) (h : Nat.leProp a b) :
     (hnNatMul_comm a c) (hnNatMul_comm b c)
     (q2_le_mul_right_mono c a b h)
 
-@[simpl_nomatch]
-def sintMul (u v : SignedInt) : SignedInt :=
-  (Nat.add (hnNatMulAux u.fst v.fst) (hnNatMulAux u.snd v.snd),
-   Nat.add (hnNatMulAux u.fst v.snd) (hnNatMulAux u.snd v.fst))
-
 def sint_le_or_lt (u v : SignedInt) : Sum (sintLe u v) (sintLt v u) :=
   q2_nat_le_or_lt (Nat.add u.fst v.snd) (Nat.add v.fst u.snd)
 

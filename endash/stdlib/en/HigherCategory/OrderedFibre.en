@@ -1,0 +1,75 @@
+/- Fix the ordered base and act by a strict map of the constant
+   fibre. Both projections keep the supplied higher cells. -/
+import HigherCategory.Iteration
+
+namespace FixedPlus
+
+def family.{j} (K : GrayCat j) (A : StrictCat j) : Functor (CoAt2 K) (CatLax j) :=
+  fun^f (_ : (CoAt2 K)) : CatLax j => A
+
+def over.{j} (K : GrayCat j) (A : StrictCat j) : GrayCat j :=
+  DispSigma K (family.{j} K A)
+
+def send.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B) :
+    Functor (over.{j} K A) (over.{j} K B) :=
+  dispMap K (family.{j} K A) (family.{j} K B)
+    (constTransfLax (CoAt2 K) (CatLax j) A B H)
+
+theorem edge.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p : Hom K x y) (s : Hom A u v) :
+  (send.{j} K A B H).map1 (x,u) (y,v) (p,s) = (p,H.map1 u v s) := rfl
+
+theorem change.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p q : Hom K x y) (s t : Hom A u v)
+    (a : Hom (Hom K x y) p q) (b : Hom (Hom A u v) s t) :
+  let m := homFun (send.{j} K A B H) (x,u) (y,v)
+  m.map1 (p,s) (q,t) (a,b) = (a,(homFun H u v).map1 s t b) := rfl
+
+theorem later.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p q : Hom K x y) (s t : Hom A u v)
+    (a a' : Hom (Hom K x y) p q) (b b' : Hom (Hom A u v) s t)
+    (c : Hom (Hom (Hom K x y) p q) a a') (d : Hom (Hom (Hom A u v) s t) b b') :
+  let m := homFun (send.{j} K A B H) (x,u) (y,v)
+  let l := homFun H u v
+  (homFun m (p,s) (q,t)).map1 (a,b) (a',b') (c,d) = (c,(homFun l s t).map1 b b' d) := rfl
+
+theorem joint.{j} (K : GrayCat j) (A B C : StrictCat j) (H : Functor A B) (G : Functor B C) :
+  send.{j} K A C (G ∘ H) = send.{j} K B C G ∘ send.{j} K A B H := rfl
+
+end FixedPlus
+
+namespace FixedMinus
+
+def family.{j} (K : GrayCat j) (A : StrictCat j) : Functor (CoAt2 (Op K)) (CatLax j) :=
+  fun^f (_ : (CoAt2 (Op K))) : CatLax j => A
+
+def over.{j} (K : GrayCat j) (A : StrictCat j) : GrayCat j :=
+  DispSigmaContra K (family.{j} K A)
+
+def send.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B) :
+    Functor (over.{j} K A) (over.{j} K B) :=
+  dispMapContra K (family.{j} K A) (family.{j} K B)
+    (constTransfLax (CoAt2 (Op K)) (CatLax j) A B H)
+
+theorem edge.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p : Hom K x y) (s : Hom A u v) :
+  (send.{j} K A B H).map1 (x,u) (y,v) (p,s) = (p,H.map1 u v s) := rfl
+
+theorem change.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p q : Hom K x y) (s t : Hom A u v)
+    (a : Hom (Hom K x y) p q) (b : Hom (Hom A u v) s t) :
+  let m := homFun (send.{j} K A B H) (x,u) (y,v)
+  m.map1 (p,s) (q,t) (a,b) = (a,(homFun H u v).map1 s t b) := rfl
+
+theorem later.{j} (K : GrayCat j) (A B : StrictCat j) (H : Functor A B)
+    (x y : Obj K) (u v : Obj A) (p q : Hom K x y) (s t : Hom A u v)
+    (a a' : Hom (Hom K x y) p q) (b b' : Hom (Hom A u v) s t)
+    (c : Hom (Hom (Hom K x y) p q) a a') (d : Hom (Hom (Hom A u v) s t) b b') :
+  let m := homFun (send.{j} K A B H) (x,u) (y,v)
+  let l := homFun H u v
+  (homFun m (p,s) (q,t)).map1 (a,b) (a',b') (c,d) = (c,(homFun l s t).map1 b b' d) := rfl
+
+theorem joint.{j} (K : GrayCat j) (A B C : StrictCat j) (H : Functor A B) (G : Functor B C) :
+  send.{j} K A C (G ∘ H) = send.{j} K B C G ∘ send.{j} K A B H := rfl
+
+end FixedMinus

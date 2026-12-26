@@ -1,0 +1,216 @@
+import HigherCategory.Chosen
+
+/- Project actual inverse data from a displayed category. Neither
+   the base nor the fibres need strict identity or composition laws.
+   A new Hom has its own family over the previous base Hom. -/
+open Ambient
+open Chosen
+namespace DisplayedWitness
+
+structure System (M : Operations) where
+  families : Kind M -> Type 1
+  objects : forall (A : Kind M), families A -> points M A -> Type
+  above : forall (A : Kind M) (D : families A)
+      (x : points M A) (u : objects A D x) (y : points M A) (v : objects A D y),
+    families (hom M A x y)
+  identity : forall (A : Kind M) (D : families A) (x : points M A) (u : objects A D x),
+    objects (hom M A x x) (above A D x u x u) (unit M A x)
+  composite : forall (A : Kind M) (D : families A)
+      (x : points M A) (u : objects A D x) (y : points M A) (v : objects A D y)
+      (z : points M A) (w : objects A D z) (g : cell M A y z) (f : cell M A x y),
+    objects (hom M A y z) (above A D y v z w) g ->
+    objects (hom M A x y) (above A D x u y v) f ->
+    objects (hom M A x z) (above A D x u z w) (paste M A x y z g f)
+
+def total (M : Operations) (S : System M) : Operations :=
+  Operations.mk (Sigma (A : Kind M), @System.families M S A)
+    (fun P => Sigma (x : points M P.fst), @System.objects M S P.fst P.snd x)
+    (fun P x y =>
+      (hom M P.fst x.fst y.fst,@System.above M S P.fst P.snd x.fst x.snd y.fst y.snd))
+    (fun P x =>
+      (unit M P.fst x.fst,@System.identity M S P.fst P.snd x.fst x.snd))
+    (fun P x y z g f =>
+      (paste M P.fst x.fst y.fst z.fst g.fst f.fst,
+        @System.composite M S P.fst P.snd x.fst x.snd y.fst y.snd z.fst z.snd
+          g.fst f.fst g.snd f.snd))
+
+def base (M : Operations) (S : System M) (t : Goal (total M S)) : Goal M :=
+  (t.fst.fst,(t.snd.fst.fst,(t.snd.snd.fst.fst,t.snd.snd.snd.fst)))
+
+def project (M : Operations) (S : System M) (t : Goal (total M S)) (a : Choices (total M S) t) :
+    Choices M (base M S t) :=
+  (a.fst.fst,(a.snd.fst.fst,a.snd.snd.fst))
+
+def State (M : Operations) (S : System M) (g : Goal M) : Type 1 :=
+  Sigma (t : Goal (total M S)), Sigma (_ : Certificate (total M S) t), base M S t = g
+
+def expose (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+    BinaryWitness.More.{0,1} (scheme M) (State M S) (base M S t) :=
+  let N := total M S
+  let a := inspect N t e
+  (project M S t a,
+    ((branch N t a false,(higher N t e false,rfl)),(branch N t a true,(higher N t e true,rfl))))
+
+def rule (M : Operations) (S : System M) : BinaryWitness.Rule.{0,1} (scheme M) (State M S) :=
+  fun g s => Eq.ndrec (Goal M) (base M S s.fst)
+    (fun i => BinaryWitness.More.{0,1} (scheme M) (State M S) i)
+    (expose M S s.fst s.snd.fst) g s.snd.snd
+
+def forget (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+    Certificate M (base M S t) :=
+  BinaryWitness.produce.{0,1} (scheme M) (State M S) (rule M S) (base M S t) (t,(e,rfl))
+
+theorem root (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  inspect M (base M S t) (forget M S t e) = project M S t (inspect (total M S) t e) := rfl
+
+theorem left (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  let N := total M S
+  higher M (base M S t) (forget M S t e) false =
+    forget M S (branch N t (inspect N t e) false) (higher N t e false) := rfl
+
+theorem right (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  let N := total M S
+  higher M (base M S t) (forget M S t e) true =
+    forget M S (branch N t (inspect N t e) true) (higher N t e true) := rfl
+
+end DisplayedWitness
+
+/- A witness over a specified witness has only displayed choices.
+   The inverse and the two child indices in the base are fixed by
+   its input. This gives the projection law by direct evaluation. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+namespace LiftWitness
+
+def Site (M : Operations) (S : System M) : Type 1 :=
+  Sigma (t : Goal (total M S)), Certificate M (base M S t)
+
+def fibre (M : Operations) (S : System M) (P : Kind (total M S))
+    (x y : points (total M S) P) (f : cell M P.fst x.fst y.fst) : Type :=
+  @System.objects M S (hom M P.fst x.fst y.fst)
+    (@System.above M S P.fst P.snd x.fst x.snd y.fst y.snd) f
+
+def inverseAt (M : Operations) (S : System M) (r : Site M S) : Type :=
+  let P := r.fst.fst
+  let x := r.fst.snd.fst
+  let y := r.fst.snd.snd.fst
+  fibre M S P y x (inspect M (base M S r.fst) r.snd).fst
+
+def sidesAt (M : Operations) (S : System M) (r : Site M S) (i : inverseAt M S r) : Type :=
+  let N := total M S
+  let P := r.fst.fst
+  let x := r.fst.snd.fst
+  let y := r.fst.snd.snd.fst
+  let f := r.fst.snd.snd.snd
+  let a := inspect M (base M S r.fst) r.snd
+  Sigma (_ : fibre M S (hom N P x x)
+    (unit N P x) (paste N P x y x (a.fst,i) f) a.snd.fst),
+  fibre M S (hom N P y y)
+    (paste N P y x y f (a.fst,i)) (unit N P y) a.snd.snd
+
+def layer (M : Operations) (S : System M) (r : Site M S) : Type :=
+  Sigma (i : inverseAt M S r), sidesAt M S r i
+
+def combine (M : Operations) (S : System M) (r : Site M S) (d : layer M S r) :
+    Choices (total M S) r.fst :=
+  let a := inspect M (base M S r.fst) r.snd
+  ((a.fst,d.fst),((a.snd.fst,d.snd.fst),(a.snd.snd,d.snd.snd)))
+
+def next (M : Operations) (S : System M) (r : Site M S) (d : layer M S r) :
+    Bool -> Site M S :=
+  let a := combine M S r d
+  let p := branch (total M S) r.fst a
+  let q := higher M (base M S r.fst) r.snd
+  BinaryWitness.choose.{1} (fun _ => Site M S) (p false,q false) (p true,q true)
+
+def family (M : Operations) (S : System M) :=
+  BinaryWitness.Scheme.mk (Site M S) (layer M S) (next M S)
+
+def Over (M : Operations) (S : System M) :=
+  BinaryWitness.Witness (family M S)
+
+def evidence (M : Operations) (S : System M) (t : Goal (total M S)) : Type :=
+  Sigma (p : Certificate M (base M S t)), Over M S (t,p)
+
+def advance (M : Operations) (S : System M) :
+    BinaryWitness.Rule (scheme (total M S)) (evidence M S) :=
+  fun t e =>
+    let r : Site M S := (t,e.fst)
+    let d := BinaryWitness.view (family M S) r e.snd
+    let a := combine M S r d.fst
+    let q := higher M (base M S t) e.fst
+    (a,((q false,d.snd.fst),(q true,d.snd.snd)))
+
+def assemble (M : Operations) (S : System M) (r : Site M S) (d : Over M S r) :
+    Certificate (total M S) r.fst :=
+  BinaryWitness.produce (scheme (total M S)) (evidence M S) (advance M S) r.fst (r.snd,d)
+
+theorem projected (M : Operations) (S : System M) (r : Site M S) (d : Over M S r) :
+  let N := total M S
+  project M S r.fst (inspect N r.fst (assemble M S r d)) =
+    inspect M (base M S r.fst) r.snd := rfl
+
+theorem overUnit (M : Operations) (S : System M) (r : Site M S) (d : Over M S r) :
+  let c := family M S
+  higher (total M S) r.fst (assemble M S r d) false =
+    assemble M S (next M S r (BinaryWitness.root c r d) false)
+      (BinaryWitness.child c r d false) := rfl
+
+theorem overCounit (M : Operations) (S : System M) (r : Site M S) (d : Over M S r) :
+  let c := family M S
+  higher (total M S) r.fst (assemble M S r d) true =
+    assemble M S (next M S r (BinaryWitness.root c r d) true)
+      (BinaryWitness.child c r d true) := rfl
+
+end LiftWitness
+
+/- Decompose any supplied witness. Restricting the projected tree
+   before opening a child has the same result as projecting that child.
+   Each actual displayed choice therefore has the required index. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+open LiftWitness
+namespace SplitWitness
+
+def Input (M : Operations) (S : System M) (r : Site M S) : Type :=
+  Sigma (e : Certificate (total M S) r.fst), forget M S r.fst e = r.snd
+
+def step (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+    BinaryWitness.More (family M S) (Input M S) (t,forget M S t e) :=
+  let N := total M S
+  let a := inspect N t e
+  ((a.fst.snd,(a.snd.fst.snd,a.snd.snd.snd)),
+    ((higher N t e false,rfl),(higher N t e true,rfl)))
+
+def rule (M : Operations) (S : System M) :
+    BinaryWitness.Rule (family M S) (Input M S) :=
+  fun r s =>
+    let t := r.fst
+    let e := s.fst
+    Eq.ndrec (Certificate M (base M S t)) (forget M S t e)
+      (fun w => BinaryWitness.More (family M S) (Input M S) (t,w))
+      (step M S t e) r.snd s.snd
+
+def split (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+    Over M S (t,forget M S t e) :=
+  BinaryWitness.produce (family M S) (Input M S) (rule M S) (t,forget M S t e) (e,rfl)
+
+def again (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :=
+  assemble M S (t,forget M S t e) (split M S t e)
+
+theorem observed (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  inspect (total M S) t (again M S t e) = inspect (total M S) t e := rfl
+
+theorem left (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  let N := total M S
+  higher N t (again M S t e) false =
+    again M S (branch N t (inspect N t e) false) (higher N t e false) := rfl
+
+theorem right (M : Operations) (S : System M) (t : Goal (total M S)) (e : Certificate (total M S) t) :
+  let N := total M S
+  higher N t (again M S t e) true =
+    again M S (branch N t (inspect N t e) true) (higher N t e true) := rfl
+
+end SplitWitness

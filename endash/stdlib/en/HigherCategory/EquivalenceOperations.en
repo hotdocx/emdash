@@ -1,0 +1,250 @@
+import HigherCategory.WitnessMaps
+import HigherCategory.PseudoPaste
+import HigherCategory.PathPasting
+import HigherCategory.LocalMaps
+import HigherCategory.LocalEquivalence
+
+/- The two ways of composing paths give different programs. Both maps
+   on equivalence witnesses retain the selected inverse at the actual
+   image. In the strict model retain the supplied local action. -/
+open Ambient
+open WitnessMaps
+open PseudoImages
+namespace ImageModels
+
+def strictUnit : Neutral strict :=
+  fun C x => view strict (DirectedWitness.atId C x) (DirectedWitness.witness C x)
+
+def strictPaste : Pasting strict := PseudoPaste.join
+
+def strictAction (K L : StrictCat 0) (F : Functor K L) (r : WitnessAction.Children K L F) :
+    Map strict strict K L :=
+  ((fun x => F.map0 x),((fun x y f => F.map1 x y f),
+    fun x y f w =>
+      sides strict L (F.map0 x) (F.map0 y) (F.map1 f)
+        (WitnessAction.lift K L F r x y f w)))
+
+def directed (K L : StrictCat 0) (F : Functor K L) :=
+  strictAction K L F (WitnessAction.induced K L F)
+
+def keep (A B : StrictCat 0) (p : PseudoOperations.Pseudo A B) :
+    Operation strict strict A B :=
+  let F := p.fst.fst
+  let d : Data strict strict A B :=
+    (F.fst,fun x y => strictAction (Hom A x y) (Hom B (F.fst x) (F.fst y))
+      (F.snd x y) (p.snd.fst x y))
+  (d,((fun x => (p.fst.snd.fst x,p.snd.snd.fst x)),
+    fun x y z f g => ((p.fst.snd.snd x y z).atObj (f,g),PseudoOperations.choices A B p x y z f g)))
+
+theorem neutral (A : StrictCat 0) :
+  one strict strictUnit A = keep A A (PseudoOperations.id A) := rfl
+
+theorem composite (A B C : StrictCat 0) (p : PseudoOperations.Pseudo A B) (q : PseudoOperations.Pseudo B C) :
+  combine strict strict strict strictPaste A B C (keep A B p) (keep B C q) =
+    keep A C (PseudoPaste.composeMaps A B C p q) := rfl
+
+def pathUnit : Neutral paths := fun X x =>
+  view paths (X,(x,(x,rfl))) (PathWitness.path X x x rfl)
+
+def pathPaste : Pasting paths :=
+  fun X x y z p q a b =>
+    view paths (X,(x,(z,OpenPath.paste X x y z p q)))
+      (PathPasting.compose X x y z q p (pack paths (X,(y,(z,q))) b) (pack paths (X,(x,(y,p))) a))
+
+def induced (X Y : Type) (F : X -> Y) : Map paths paths X Y :=
+  (F,((fun x y p => congrArg F p),fun x y p w =>
+    let t := PathPasting.act X Y F x y p (pack paths (X,(x,(y,p))) w)
+    let u := view paths (Y,(F x,(F y,congrArg F p))) t
+    sides paths Y (F x) (F y) (congrArg F p) u))
+
+def pathPair (X Y : Type) (F : X -> Y) : Operation paths paths X Y :=
+  let d : Data paths paths X Y :=
+    (F,fun x y => induced (x = y) (F x = F y) (fun p => congrArg F p))
+  let h : Units paths paths X Y d := fun x =>
+    (rfl,pathUnit (F x = F x) rfl)
+  let k : Pairs paths paths X Y d := fun x y z p q =>
+    let i := OpenPath.paste Y (F x) (F y) (F z) (congrArg F p) (congrArg F q)
+    let j := congrArg F (OpenPath.paste X x y z p q)
+    let b := LocalMaps.compare X Y F x y z q p
+    (b,view paths ((F x = F z),(i,(j,b))) (PathWitness.path (F x = F z) i j b))
+  (d,(h,k))
+
+theorem carried (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (w : For paths X x y p) :
+  (send paths paths X Y (induced X Y F) x y p w).fst.fst =
+    congrArg F w.fst.fst := rfl
+
+theorem pair (X Y : Type) (F : X -> Y) (x y z : X) (p : x = y) (q : y = z) :
+  ((pathPair X Y F).snd.snd x y z p q).fst = LocalMaps.compare X Y F x y z q p := rfl
+
+end ImageModels
+
+/- The source and target models can have different composition laws.
+   Identity and composition act on the complete local witness. -/
+
+open Ambient
+open WitnessMaps
+open PseudoImages
+namespace WitnessOperations
+
+def local (M N : Operations) (A : Kind M) (B : Kind N)
+    (F : Operation M N A B) (x y : points M A) (f g : cell M A x y)
+    (s : cell M (hom M A x y) f g) (e : For M (hom M A x y) f g s) :=
+  let u := F.fst.fst
+  send M N (hom M A x y) (hom N B (u x) (u y)) (F.fst.snd x y) f g s e
+
+theorem identity (M : Operations) (i : Neutral M) (A : Kind M)
+    (x y : points M A) (f g : cell M A x y)
+    (s : cell M (hom M A x y) f g) (e : For M (hom M A x y) f g s) :
+  local M M A A (one M i A) x y f g s e = e := rfl
+
+theorem paste (M N R : Operations) (h : Pasting R)
+    (A : Kind M) (B : Kind N) (C : Kind R)
+    (F : Operation M N A B) (G : Operation N R B C)
+    (x y : points M A) (f g : cell M A x y)
+    (s : cell M (hom M A x y) f g) (e : For M (hom M A x y) f g s) :
+  let u := F.fst.fst
+  let H := F.fst.snd x y
+  local M R A C (combine M N R h A B C F G) x y f g s e =
+    local N R B C G (u x) (u y) (H.fst f) (H.fst g) (H.snd.fst f g s)
+      (local M N A B F x y f g s e) := rfl
+
+def At (M : Operations) (X Y : Kind M) (H : points M X -> points M Y) :=
+  Sigma (d : Moves M M X Y H), Higher M M X Y H d
+
+def pre (M : Operations) (A : Kind M) (x y z : points M A) (p : cell M A x y)
+    (u : At M (hom M A y z) (hom M A x z) (fun h => Ambient.paste M A x y z h p))
+    (f g : cell M A y z) (s : cell M (hom M A y z) f g)
+    (e : For M (hom M A y z) f g s) :
+    For M (hom M A x z) (Ambient.paste M A x y z f p) (Ambient.paste M A x y z g p) (u.fst f g s) :=
+  send M M (hom M A y z) (hom M A x z) ((fun h => Ambient.paste M A x y z h p),u) f g s e
+
+def post (M : Operations) (A : Kind M) (x y z : points M A) (p : cell M A y z)
+    (u : At M (hom M A x y) (hom M A x z) (fun h => Ambient.paste M A x y z p h))
+    (f g : cell M A x y) (s : cell M (hom M A x y) f g)
+    (e : For M (hom M A x y) f g s) :
+    For M (hom M A x z) (Ambient.paste M A x y z p f) (Ambient.paste M A x y z p g) (u.fst f g s) :=
+  send M M (hom M A x y) (hom M A x z) ((fun h => Ambient.paste M A x y z p h),u) f g s e
+
+theorem compositeUnit (M N R : Operations) (h : Pasting R)
+    (A : Kind M) (B : Kind N) (C : Kind R)
+    (F : Operation M N A B) (G : Operation N R B C) (x : points M A) :
+  let y := F.fst.fst x
+  let z := G.fst.fst y
+  let H := G.fst.snd y y
+  let b := (F.fst.snd x x).fst (unit M A x)
+  let u := F.snd.fst x
+  let v := G.snd.fst y
+  let t := local N R B C G y y (unit N B y) b u.fst u.snd
+  ((combine M N R h A B C F G).snd.fst x).snd =
+    h (hom R C z z) (unit R C z) (H.fst (unit N B y)) (H.fst b) v.fst
+      (H.snd.fst (unit N B y) b u.fst) v.snd t := rfl
+
+theorem compositePair (M N R : Operations) (h : Pasting R)
+    (A : Kind M) (B : Kind N) (C : Kind R)
+    (F : Operation M N A B) (G : Operation N R B C)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) :
+  let a := F.fst.fst x
+  let b := F.fst.fst y
+  let c := F.fst.fst z
+  let i := (F.fst.snd x y).fst f
+  let j := (F.fst.snd y z).fst g
+  let r := Ambient.paste N B a b c j i
+  let d := (F.fst.snd x z).fst (Ambient.paste M A x y z g f)
+  let u := F.snd.snd x y z f g
+  let v := G.snd.snd a b c i j
+  let H := G.fst.snd a c
+  let Y := G.fst.fst
+  let L := Ambient.paste R C (Y a) (Y b) (Y c) ((G.fst.snd b c).fst j) ((G.fst.snd a b).fst i)
+  let t := local N R B C G a c r d u.fst u.snd
+  ((combine M N R h A B C F G).snd.snd x y z f g).snd =
+    h (hom R C (Y a) (Y c)) L (H.fst r) (H.fst d) v.fst (H.snd.fst r d u.fst) v.snd t := rfl
+
+def reversed (M N : Operations) (A : Kind M) (B : Kind N) (F : Operation M N A B)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) :
+  let a := F.fst.fst
+  cell N (hom N B (a x) (a z))
+    ((F.fst.snd x z).fst (Ambient.paste M A x y z g f))
+    (Ambient.paste N B (a x) (a y) (a z) ((F.fst.snd y z).fst g) ((F.fst.snd x y).fst f)) :=
+  (F.snd.snd x y z f g).snd.fst.fst
+
+def Opposite (M N : Operations) (A : Kind M) (B : Kind N) : Type :=
+  Sigma (F : Data M N A B),
+    Sigma (_ : forall (x : points M A), cell N (hom N B (F.fst x) (F.fst x))
+      ((F.snd x x).fst (unit M A x)) (unit N B (F.fst x))),
+    forall (x y z : points M A) (f : cell M A x y) (g : cell M A y z),
+      cell N (hom N B (F.fst x) (F.fst z))
+        ((F.snd x z).fst (Ambient.paste M A x y z g f))
+        (Ambient.paste N B (F.fst x) (F.fst y) (F.fst z) ((F.snd y z).fst g) ((F.snd x y).fst f))
+
+-- These are the components that an outgoing action must use.
+-- Strict local maps retain their whole reverse transformation below.
+def turn (M N : Operations) (A : Kind M) (B : Kind N) (F : Operation M N A B) :
+    Opposite M N A B :=
+  (F.fst,((fun x => (F.snd.fst x).snd.fst.fst),reversed M N A B F))
+
+theorem opposite (M N : Operations) (A : Kind M) (B : Kind N) (F : Operation M N A B)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) :
+  (turn M N A B F).snd.snd x y z f g = (F.snd.snd x y z f g).snd.fst.fst := rfl
+
+theorem oppositeAtStrict (A B : StrictCat 0) (F : PseudoOperations.Pseudo A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  ((PseudoOperations.turn A B F).snd.snd x y z).atObj (f,g) =
+    reversed strict strict A B (ImageModels.keep A B F) x y z f g := rfl
+
+theorem promoted (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
+  ((ImageModels.keep A B (PseudoOperations.promote A B F)).snd.snd x y z f g).snd =
+    ImageModels.strictUnit K (F.map1 (compCat A g f)) := rfl
+
+theorem mapped (M N : Operations) (A : Kind M) (B : Kind N) (F : Operation M N A B)
+    (x y : points M A) (f g : cell M A x y)
+    (s : cell M (hom M A x y) f g) (e : For M (hom M A x y) f g s) :
+  (local M N A B F x y f g s e).fst.fst = (F.fst.snd x y).snd.fst g f e.fst.fst := rfl
+
+end WitnessOperations
+
+/- In the strict model, the action on a cell is the local Hom map.
+   For paths it is congruence at the function composing by the fixed
+   edge. These two instances supply the action required by each side. -/
+open WitnessMaps
+open WitnessOperations
+namespace WitnessLegs
+
+def left (A : StrictCat 0) (x y z : Obj A) (f : Hom A x y) :
+    At Ambient.strict (Hom A y z) (Hom A x z) (fun g => compCat A g f) :=
+  (ImageModels.directed (Hom A y z) (Hom A x z)
+    (fun^f (g : Hom A y z) : Hom A x z => compCat A g f)).snd
+
+def right (A : StrictCat 0) (x y z : Obj A) (g : Hom A y z) :
+    At Ambient.strict (Hom A x y) (Hom A x z) (fun f => compCat A g f) :=
+  (ImageModels.directed (Hom A x y) (Hom A x z)
+    (fun^f (f : Hom A x y) : Hom A x z => compCat A g f)).snd
+
+theorem pre (A : StrictCat 0) (x y z : Obj A) (p : Hom A x y) (f g : Hom A y z)
+    (s : Hom (Hom A y z) f g) (e : For Ambient.strict (Hom A y z) f g s) :
+  WitnessOperations.pre Ambient.strict A x y z p (left A x y z p) f g s e =
+    LocalEquivalence.pre A x y z p f g s e := rfl
+
+theorem post (A : StrictCat 0) (x y z : Obj A) (p : Hom A y z) (f g : Hom A x y)
+    (s : Hom (Hom A x y) f g) (e : For Ambient.strict (Hom A x y) f g s) :
+  WitnessOperations.post Ambient.strict A x y z p (right A x y z p) f g s e =
+    LocalEquivalence.post A x y z p f g s e := rfl
+
+def weakPre (X : Type) (x y z : X) (p : x = y) :=
+  (ImageModels.induced (y = z) (x = z) (fun q => OpenPath.paste X x y z p q)).snd
+
+def weakPost (X : Type) (x y z : X) (q : y = z) :=
+  (ImageModels.induced (x = y) (x = z) (fun p => OpenPath.paste X x y z p q)).snd
+
+theorem preInverse (X : Type) (x y z : X) (p : x = y) (f g : y = z)
+    (s : f = g) (e : For Ambient.paths (y = z) f g s) :
+  (WitnessOperations.pre Ambient.paths X x y z p (weakPre X x y z p) f g s e).fst.fst =
+    congrArg (fun q => OpenPath.paste X x y z p q) e.fst.fst := rfl
+
+theorem postInverse (X : Type) (x y z : X) (p : y = z) (f g : x = y)
+    (s : f = g) (e : For Ambient.paths (x = y) f g s) :
+  (WitnessOperations.post Ambient.paths X x y z p (weakPost X x y z p) f g s e).fst.fst =
+    congrArg (fun q => OpenPath.paste X x y z q p) e.fst.fst := rfl
+
+end WitnessLegs

@@ -34,7 +34,7 @@ theorem spherePrespectrum_level0_eq :
 /-- Level-1 sphere `(SpherePrespectrum)_1` has underlying space equivalent to `Circle` (`S^1`)! -/
 @[ha "7.1.1.5", vol0 "chapter-26", vol1 "chapter-7"]
 def spherePrespectrum_level1_equiv_circle :
-    Circle ≃ (prespectrumLevel SpherePrespectrum 1).fst :=
+    Circle ≃ᵢ (prespectrumLevel SpherePrespectrum 1).fst :=
   Spectra.circle_equiv_susp_bool
 
 -- ============================================================================
@@ -60,10 +60,10 @@ def transPointedEquiv
     (e1 : Smash.PointedEquiv Xpt Ypt)
     (e2 : Smash.PointedEquiv Ypt Zpt) :
     Smash.PointedEquiv Xpt Zpt :=
-  let eqv13 : Xpt.fst ≃ Zpt.fst :=
+  let eqv13 : Xpt.fst ≃ᵢ Zpt.fst :=
     calc
-      Xpt.fst ≃ Ypt.fst := e1.fst
-      _ ≃ Zpt.fst := e2.fst
+      Xpt.fst ≃ᵢ Ypt.fst := e1.fst
+      _ ≃ᵢ Zpt.fst := e2.fst
   (eqv13,
     calc
       eqv13.fst Xpt.snd
@@ -242,7 +242,7 @@ def sphereLeftUnitSuspBondMap (F : Spectra.Prespectrum) (q : Nat) :
 def day_spectrum_bidegree_adj_equiv
     (E F G : Spectra.Prespectrum)
     (p q : Nat) :
-    Smash.TypeEquiv
+    Smash.InverseData
       (Smash.PointedMap
         (Smash.SmashPointed (prespectrumLevel E p) (prespectrumLevel F q))
         (prespectrumLevel G (Nat.add p q)))
@@ -269,7 +269,7 @@ def sphere_spectrum_corepresents_zeroth_space (F : JoinSpectra.OmegaSpectrum) :
               calc
                 (F.snd 0).fst.fst (f0.fst Smash.S0Pointed.snd)
                   = (F.snd 0).fst.fst (F.fst 0).snd := congrArg (F.snd 0).fst.fst f0.snd
-                _ = (LoopPointedSpace (F.fst 1)).snd := (F.snd 0).snd)) ≃
+                _ = (LoopPointedSpace (F.fst 1)).snd := (F.snd 0).snd)) ≃ᵢ
       Smash.PointedMap Smash.S0Pointed (F.fst 0) :=
   Spectra.spectrum_map_susp_infty_equiv_zeroth Smash.S0Pointed F
 

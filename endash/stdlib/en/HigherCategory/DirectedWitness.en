@@ -1,0 +1,71 @@
+import HigherCategory.Chosen
+import Cat.WalkingArrow
+namespace DirectedWitness
+
+-- One arbitrary arrow. The two children live in different Homs.
+def Goal := Chosen.Goal Ambient.strict
+def Choices := Chosen.Choices Ambient.strict
+def branch := Chosen.branch Ambient.strict
+def scheme := Chosen.scheme Ambient.strict
+
+def Certificate (g : Goal) : Type := BinaryWitness.Witness scheme g
+def Layer (W : Goal -> Type) (g : Goal) : Type := BinaryWitness.More scheme W g
+def Rule (W : Goal -> Type) : Type 1 := BinaryWitness.Rule scheme W
+def inspect (g : Goal) (s : Certificate g) : Choices g := BinaryWitness.root scheme g s
+def inverse (g : Goal) (s : Certificate g) : Obj (Hom g.fst g.snd.snd.fst g.snd.fst) := (inspect g s).fst
+def bound (g : Goal) (s : Certificate g) (b : Bool) : Certificate (branch g (inspect g s) b) :=
+  BinaryWitness.child scheme g s b
+
+def atId (C : StrictCat 0) (x : Obj C) : Goal :=
+  (C,(x,(x,idCat C x)))
+
+def via (C : StrictCat 0) (x y : Obj C) (p : x = y) : Obj (Hom C x y) :=
+  Eq.ndrec (Obj C) x (fun z => Obj (Hom C x z)) (idCat C x) y p
+
+def W (g : Goal) : Type :=
+  Sigma (p : g.snd.fst = g.snd.snd.fst),
+    via g.fst g.snd.fst g.snd.snd.fst p = g.snd.snd.snd
+
+def start (C : StrictCat 0) (x : Obj C) : W (atId C x) := (rfl,rfl)
+
+def initial (C : StrictCat 0) (x : Obj C) : Layer W (atId C x) :=
+  let i := idCat C x
+  let h := idCat (Hom C x x) i
+  let w := start (Hom C x x) i
+  ((i,(h,h)),(w,w))
+
+def loop (C : StrictCat 0) (x : Obj C) (f : Hom C x x) (e : idCat C x = f) :
+    Layer W (C,(x,(x,f))) :=
+  Eq.ndrec (Obj (Hom C x x)) (idCat C x) (fun k => Layer W (C,(x,(x,k)))) (initial C x) f e
+
+def fromPath (C : StrictCat 0) (x y : Obj C) (p : x = y) :
+    forall (f : Hom C x y), via C x y p = f -> Layer W (C,(x,(y,f))) :=
+  Eq.rec (Obj C) x
+    (fun z r => forall (f : Hom C x z), via C x z r = f -> Layer W (C,(x,(z,f))))
+    (loop C x) y p
+
+def expand : Rule W :=
+  fun g a => fromPath g.fst g.snd.fst g.snd.snd.fst a.fst g.snd.snd.snd a.snd
+
+def witness (C : StrictCat 0) (x : Obj C) : Certificate (atId C x) :=
+  BinaryWitness.produce scheme W expand (atId C x) (start C x)
+
+theorem chosen (C : StrictCat 0) (x : Obj C) :
+    inverse (atId C x) (witness C x) = idCat C x := rfl
+
+theorem unit (C : StrictCat 0) (x : Obj C) :
+  let e := idCat C x
+  inverse (atId (Hom C x x) e) (bound (atId C x) (witness C x) false) =
+    idCat (Hom C x x) e := rfl
+
+theorem counit (C : StrictCat 0) (x : Obj C) :
+  let e := idCat C x
+  inverse (atId (Hom C x x) e) (bound (atId C x) (witness C x) true) =
+    idCat (Hom C x x) e := rfl
+
+def seg : Goal := (WalkingArrow,(WalkingArrow.zero,(WalkingArrow.one,WalkingArrow.seg)))
+
+theorem direction (e : Certificate seg) : Empty :=
+  WalkingArrow.hom10_empty (inverse seg e)
+
+end DirectedWitness

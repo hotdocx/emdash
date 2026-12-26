@@ -1,0 +1,93 @@
+/- Project the comparisons and the action on a changing cell from
+   the same map of displayed systems. The two words of observations
+   can be chosen independently of the depth of the original Hom. -/
+import HigherCategory.PathActions
+import HigherCategory.DisplayedProgram
+import HigherCategory.EquivalenceOperations
+import HigherCategory.WitnessProjection
+
+open Ambient
+open Chosen
+open DisplayedWitness
+open DisplayedProgram
+open WitnessMaps
+namespace EquivalenceAction
+
+def Package (I : Index) :=
+  Sigma (U : Objects I), Sigma (V : Arrows I U), Sigma (_ : Changes I U V),
+    Sigma (_ : AtOne I U V), AtPair I U V
+
+def lifted (I : Index) (p : Package I) :=
+  lift I p.fst p.snd.fst p.snd.snd.fst p.snd.snd.snd.fst p.snd.snd.snd.snd
+
+def observation (M : Operations) (S : System M) (t : Goal (total M S))
+    (w : Display (total M S) t) (n : Nat) (b : Nat -> Bool) :=
+  WitnessRestriction.below M S (BinaryWitness.read (scheme (total M S)) n b
+    (t,pack (total M S) t w))
+
+def original (M : Operations) (g : Goal M) (w : Display M g) (n : Nat) (b : Nat -> Bool) :=
+  WitnessRestriction.atBase M (BinaryWitness.read (scheme M) n b (g,pack M g w))
+
+theorem chosen (M : Operations) (S : System M) (P : Kind (total M S))
+    (x y : points (total M S) P) (v : PseudoImages.Entry M P.fst x.fst y.fst)
+    (w : above M S P x y v) (n : Nat) (b : Nat -> Bool) :
+  let a := entry M S P x y v w
+  observation M S (P,(x,(y,a.fst))) a.snd n b =
+    original M (P.fst,(x.fst,(y.fst,v.fst))) v.snd n b :=
+  let h : Goal M := (P.fst,(x.fst,(y.fst,v.fst)))
+  let g : Goal (total M S) := (P,(x,(y,(v.fst,w.fst))))
+  let r : LiftWitness.Site M S := (g,pack M h v.snd)
+  let a := LiftWitness.assemble M S r w.snd
+  WitnessRestriction.trans (DisplayedImage.projectedView M S g a b n)
+    (WitnessRestriction.every M S (r,w.snd) n b)
+
+def unitAt (I : Index) (p : Package I) (x : points (X I) (Index.P I)) : Goal (Y I) :=
+  let v := (lifted I p).snd.fst x
+  (K I p.fst x x,(unitStart I p.fst x,(unitEnd I p.fst p.snd.fst x,v.fst)))
+
+def pairAt (I : Index) (p : Package I) (x y z : points (X I) (Index.P I))
+    (f : points (X I) (H I x y)) (g : points (X I) (H I y z)) : Goal (Y I) :=
+  let v := (lifted I p).snd.snd x y z f g
+  (K I p.fst x z,(pairStart I p.fst p.snd.fst x y z f g,(pairEnd I p.fst p.snd.fst x y z f g,v.fst)))
+
+theorem unitor (I : Index) (p : Package I) (x : points (X I) (Index.P I))
+    (n : Nat) (b : Nat -> Bool) :
+  let M := Index.N I
+  let S := Index.T I
+  let u := unitAt I p x
+  let v := (Index.F I).snd.fst x.fst
+  observation M S u ((lifted I p).snd.fst x).snd n b =
+    original M (base M S u) v.snd n b :=
+  chosen (Index.N I) (Index.T I) (K I p.fst x x)
+    (unitStart I p.fst x) (unitEnd I p.fst p.snd.fst x)
+    ((Index.F I).snd.fst x.fst) (p.snd.snd.snd.fst x) n b
+
+theorem compositor (I : Index) (p : Package I) (x y z : points (X I) (Index.P I))
+    (f : points (X I) (H I x y)) (g : points (X I) (H I y z))
+    (n : Nat) (b : Nat -> Bool) :
+  let M := Index.N I
+  let S := Index.T I
+  let u := pairAt I p x y z f g
+  let v := (Index.F I).snd.snd x.fst y.fst z.fst f.fst g.fst
+  observation M S u ((lifted I p).snd.snd x y z f g).snd n b =
+    original M (base M S u) v.snd n b :=
+  chosen (Index.N I) (Index.T I) (K I p.fst x z)
+    (pairStart I p.fst p.snd.fst x y z f g) (pairEnd I p.fst p.snd.fst x y z f g)
+    ((Index.F I).snd.snd x.fst y.fst z.fst f.fst g.fst) (p.snd.snd.snd.snd x y z f g) n b
+
+theorem localAction (I : Index) (p : Package I) (x y : points (X I) (Index.P I))
+    (f g : points (X I) (H I x y)) (s : cell (X I) (H I x y) f g)
+    (w : For (X I) (H I x y) f g s) (n : Nat) (b : Nat -> Bool) :
+  let M := Index.N I
+  let S := Index.T I
+  let L := (lifted I p).fst.snd x y
+  let u : Goal (Y I) := (K I p.fst x y,(L.fst f,(L.fst g,L.snd.fst f g s)))
+  let v := WitnessProjection.image (Index.M I) M (Index.S I) (H I x y,(f,(g,s)))
+    (K I p.fst x y).fst (local I x y) w
+  observation M S u (send (X I) (Y I) (H I x y) (K I p.fst x y) L f g s w) n b =
+    original M (base M S u) v n b :=
+  let a := p.snd.snd.fst x y
+  DisplayedImage.every (Index.M I) (Index.N I) (Index.S I) (Index.T I)
+    (H I x y) (K I p.fst x y) (local I x y) (p.snd.fst x y) a.fst a.snd f g s w n b
+
+end EquivalenceAction

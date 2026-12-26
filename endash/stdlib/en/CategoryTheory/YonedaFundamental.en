@@ -61,7 +61,7 @@ theorem prod_eq
 
 theorem equiv_to_inj
     (A B : Type)
-    (e : A ≃ B)
+    (e : A ≃ᵢ B)
     (x1 x2 : A)
     (h : e.fst x1 = e.fst x2) :
     x1 = x2 :=
@@ -70,7 +70,7 @@ theorem equiv_to_inj
     _ = e.snd.fst (e.fst x2) := congrArg e.snd.fst h
     _ = x2 := e.snd.snd.fst x2
 
-def symmEquiv (A B : Type) (e : A ≃ B) : B ≃ A :=
+def symmEquiv (A B : Type) (e : A ≃ᵢ B) : B ≃ᵢ A :=
   (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
 
 def pathTrans (A : Type) (x y z : A) (p : x = y) (q : y = z) : x = z :=
@@ -548,7 +548,7 @@ def yoneda_lemma_equiv
     (A : cObj C)
     (F : Copresheaf C)
     (hSetF : forall (X : cObj C), IsSetGrpd (F.fst X)) :
-    CopshHom C (HomOut C A) F ≃ F.fst A :=
+    CopshHom C (HomOut C A) F ≃ᵢ F.fst A :=
   let toElem : CopshHom C (HomOut C A) F -> F.fst A :=
     fun alpha => alpha.fst A (cId C A)
   let fromElem : F.fst A -> CopshHom C (HomOut C A) F :=
@@ -581,7 +581,7 @@ def yoneda_embedding_fully_faithful
     (C : Cat1)
     (hSetHom : forall (X Y : cObj C), IsSetGrpd (cHom C X Y))
     (A B : cObj C) :
-    CopshHom (OpCat1 C) (YonedaPresheaf C A) (YonedaPresheaf C B) ≃ cHom C A B :=
+    CopshHom (OpCat1 C) (YonedaPresheaf C A) (YonedaPresheaf C B) ≃ᵢ cHom C A B :=
   yoneda_lemma_equiv
     (OpCat1 C)
     A
@@ -611,7 +611,7 @@ def univalent_obj_eq_equiv_iso
     (C : Cat1)
     (hUniv : IsUnivalent1 C)
     (X Y : cObj C) :
-    (X = Y) ≃ Iso1 C X Y :=
+    (X = Y) ≃ᵢ Iso1 C X Y :=
   (idToIso1 C X Y,
     ((hUniv X Y).fst,
       ((hUniv X Y).snd.fst, (hUniv X Y).snd.snd)))
@@ -621,7 +621,7 @@ def univalent_obj_eq_equiv_iso
 @[stacks "0037", mathlib "CategoryTheory.Adjunction.Basic", vol0 "chapter-12", tag "EN_CT_M1_07" "Hom-Representable Right Adjoint"]
 def RightAdjoint1 (C D : Cat1) (L : Functor1 C D) : Type :=
   Sigma (R : Functor1 D C),
-    Sigma (homEquiv : forall (X : cObj C) (Y : cObj D), cHom D (fObj C D L X) Y ≃ cHom C X (fObj D C R Y)),
+    Sigma (homEquiv : forall (X : cObj C) (Y : cObj D), cHom D (fObj C D L X) Y ≃ᵢ cHom C X (fObj D C R Y)),
       Prod
         (forall (X' X : cObj C) (Y : cObj D) (h : cHom C X' X) (u : cHom D (fObj C D L X) Y),
           (homEquiv X' Y).fst (cComp D (fObj C D L X') (fObj C D L X) Y u (fMor C D L X' X h)) =

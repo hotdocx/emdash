@@ -1,0 +1,118 @@
+/- Double path induction as a library operation. All comparisons here
+   use identity elimination. The two-loop proof uses the actual weak
+   unitors, including their action on changes of the input. -/
+import HigherCategory.Iteration
+namespace OpenPath
+
+def paste.{j} (X : Type j) (x y z : X) (p : x = y) (q : y = z) : x = z :=
+  Eq.ndrec.{j,j} X y (fun v => x = v)
+    (Eq.ndrec.{j,j} X x (fun t => x = t) rfl y p) z q
+
+def assocType.{j} (X : Type j) (x y z w : X) (p : x = y) (q : y = z) (r : z = w) : Type j :=
+  paste.{j} X x z w (paste.{j} X x y z p q) r =
+    paste.{j} X x y w p (paste.{j} X y z w q r)
+
+def associate.{j} (X : Type j) (x y z w : X) (p : x = y) (q : y = z) (r : z = w) :
+    assocType.{j} X x y z w p q r :=
+  Eq.rec.{j,j} X z (fun w r => assocType.{j} X x y z w p q r)
+    (Eq.rec.{j,j} X y (fun z q => assocType.{j} X x y z z p q rfl)
+      (Eq.rec.{j,j} X x (fun y p => assocType.{j} X x y y y p rfl rfl) rfl y p) z q) w r
+
+def leftUnit.{j} (X : Type j) (x y : X) (p : x = y) : p = paste.{j} X x y y p rfl :=
+  Eq.rec.{j,j} X x (fun y p => p = paste.{j} X x y y p rfl) rfl y p
+
+def rightUnit.{j} (X : Type j) (x y : X) (p : x = y) : paste.{j} X x x y rfl p = p :=
+  Eq.rec.{j,j} X x (fun y p => paste.{j} X x x y rfl p = p) rfl y p
+
+def reverse.{j} (X : Type j) (x y : X) (p : x = y) : y = x :=
+  Eq.rec.{j,j} X x (fun y p => y = x) rfl y p
+
+def cancel.{j} (X : Type j) (x y : X) (p : x = y) :
+    paste.{j} X x y x p (reverse.{j} X x y p) = rfl :=
+  Eq.rec.{j,j} X x (fun y p => paste.{j} X x y x p (reverse.{j} X x y p) = rfl) rfl y p
+
+def cancelOther.{j} (X : Type j) (x y : X) (p : x = y) :
+    paste.{j} X y x y (reverse.{j} X x y p) p = rfl :=
+  Eq.rec.{j,j} X x (fun y p => paste.{j} X y x y (reverse.{j} X x y p) p = rfl) rfl y p
+
+end OpenPath
+
+open OpenPath
+namespace WeakExchange
+
+def ap.{j} (A B : Type j) (F : A -> B) (x y : A) (p : x = y) : F x = F y :=
+  Eq.rec.{j,j} A x (fun y p => F x = F y) rfl y p
+
+-- Express the change of one endpoint using a homotopy, with its
+-- components at both ends present even when the input is a loop.
+def natural.{j} (A : Type j) (F : A -> A) (t : (x : A) -> F x = x) (x y : A) (p : x = y) :
+    paste.{j} A (F x) (F y) y (ap.{j} A A F x y p) (t y) =
+    paste.{j} A (F x) x y (t x) p :=
+  Eq.rec.{j,j} A x
+    (fun y p => paste.{j} A (F x) (F y) y (ap.{j} A A F x y p) (t y) =
+                paste.{j} A (F x) x y (t x) p)
+    (paste.{j} (F x = x) (paste.{j} A (F x) (F x) x rfl (t x)) (t x)
+      (paste.{j} A (F x) x x (t x) rfl)
+      (rightUnit.{j} A (F x) x (t x)) (leftUnit.{j} A (F x) x (t x))) y p
+
+def uncap.{j} (A : Type j) (x : A) (p q : x = x)
+    (d : paste.{j} A x x x p rfl = paste.{j} A x x x rfl q) : p = q :=
+  paste.{j} (x = x) p (paste.{j} A x x x p rfl) q (leftUnit.{j} A x x p)
+    (paste.{j} (x = x) (paste.{j} A x x x p rfl) (paste.{j} A x x x rfl q) q d
+      (rightUnit.{j} A x x q))
+
+-- The point and both arguments of the binary action are free.
+def square.{j} (A : Type j) (m : A -> A -> A) (x y z w : A) (p : x = y) (q : z = w) :
+    paste.{j} A (m x z) (m y z) (m y w)
+      (ap.{j} A A (fun a => m a z) x y p) (ap.{j} A A (m y) z w q) =
+    paste.{j} A (m x z) (m x w) (m y w)
+      (ap.{j} A A (m x) z w q) (ap.{j} A A (fun a => m a w) x y p) :=
+  Eq.rec.{j,j} A x
+    (fun y p =>
+      paste.{j} A (m x z) (m y z) (m y w)
+        (ap.{j} A A (fun a => m a z) x y p) (ap.{j} A A (m y) z w q) =
+      paste.{j} A (m x z) (m x w) (m y w)
+        (ap.{j} A A (m x) z w q) (ap.{j} A A (fun a => m a w) x y p))
+    (let u := ap.{j} A A (m x) z w q
+     let l := m x z
+     let r := m x w
+     paste.{j} (l = r) (paste.{j} A l l r rfl u) u (paste.{j} A l r r u rfl)
+       (rightUnit.{j} A l r u) (leftUnit.{j} A l r u)) y p
+
+def twoLoops.{j} (X : Type j) (x : X) (p q : (rfl : x = x) = rfl) :
+    paste.{j} (x = x) rfl rfl rfl p q = paste.{j} (x = x) rfl rfl rfl q p :=
+  let A := x = x
+  let e : A := rfl
+  let m := paste.{j} X x x x
+  let f := fun (a : A) => m a e
+  let g := m e
+  let l := fun (a : A) => reverse.{j} A a (f a) (leftUnit.{j} X x x a)
+  let r := fun (a : A) => rightUnit.{j} X x x a
+  let P := ap.{j} A A f e e p
+  let Q := ap.{j} A A g e e q
+  let a := uncap.{j} A e P p (natural.{j} A f l e e p)
+  let b := uncap.{j} A e Q q (natural.{j} A g r e e q)
+  let B := e = e
+  let op := paste.{j} A e e e
+  let T := fun (i j : B) => op i j = op j i
+  Eq.rec.{j,j} B P (fun i d => T i q)
+    (Eq.rec.{j,j} B Q (fun j d => T P j) (square.{j} A m e e e e p q) q b) p a
+
+-- Restrict to any finite sequence of pairs. No fixed basepoint
+-- and no truncation hypothesis on the iterated identity type.
+def Boundary.{j} (n : Nat) : Type j -> Type j :=
+  Iteration.natural.{j+1} (fun _ => Type j -> Type j)
+    (fun _ => Unit)
+    (fun _ ih X => Sigma (x : X), Sigma (y : X), ih (x = y)) n
+
+def fibre.{j} (n : Nat) : forall (X : Type j), Boundary.{j} n X -> Type j :=
+  Iteration.natural.{j+1} (fun k => forall (X : Type j), Boundary.{j} k X -> Type j)
+    (fun X _ => X)
+    (fun _ ih X b => ih (b.fst = b.snd.fst) b.snd.snd) n
+
+theorem step.{j} (n : Nat) (X : Type j) (x y : X) (b : Boundary.{j} n (x = y)) :
+    fibre.{j} (Nat.succ n) X (x,(y,b)) = fibre.{j} n (x = y) b := rfl
+
+def higher.{j} (n : Nat) (X : Type j) (b : Boundary.{j} n X) := twoLoops.{j} (fibre.{j} n X b)
+
+end WeakExchange

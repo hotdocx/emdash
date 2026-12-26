@@ -477,7 +477,7 @@ export function installSpectralSequences(env: ElabEnv): ElabEnv {
   if (!env.tryGetDeclExact('Homology._homologyMap')) {
     installHomologyLesAndSnake(env);
   }
-  if (!env.tryGetDeclExact('IntRing.SnfCert')) {
+  if (!env.tryGetDeclExact('IntRing.BasisChange')) {
     installCasBridgeAndTactics(env);
   }
 

@@ -1,5 +1,5 @@
 -- Pillar 4 Showcase: Computational & Synthetic Homological Algebra (`H_n`, Direct LES `δ_n`,
--- General 6-Term Snake `∂`, Snake–LES Agreement) + LCF-Certified Typed CAS (`cas_snf`, `cas_homology`)
+-- General 6-Term Snake `∂`, Snake–LES Agreement) + LCF-Certified Typed CAS (`cas_basis_change`, `cas_homology`)
 
 import Algebra.CAS
 
@@ -10,27 +10,27 @@ theorem chain_diff_zero_z :
     IntRing.matMul 1 [[IntRing.zero]] [[IntRing.two]] = [[IntRing.zero]] := by
   cas_matrix_eq
 
-/-- LCF-Certified Smith Normal Form over `Z` (`[[2, 4], [0, 4]] ~ diag(2, 4)`):
-    `by cas_snf` invokes `src/cas/hnf_snf.ts`, synthesizes unimodular `(U, U⁻¹, V, V⁻¹)`,
+/-- Verified change of basis over `Z` (`[[2, 4], [0, 4]] ~ diag(2, 4)`):
+    `by cas_basis_change` invokes `src/cas/hnf_snf.ts`, synthesizes unimodular `(U, U⁻¹, V, V⁻¹)`,
     and checks all 5 unimodular & diagonal equations inside the trusted `endash` kernel (`0` axioms)! -/
-@[book "Ch30.SnfCert", tag "EN_HOM01" "Certified 2x2 Integer Smith Normal Form"]
-theorem snf_cert_z_2x2 :
-    IntRing.SnfCert 2 2
+@[book "Ch30.BasisChange", tag "EN_HOM01" "Change of basis for a 2 by 2 integer matrix"]
+theorem basis_change_z_2x2 :
+    IntRing.BasisChange 2 2
       [[IntRing.two, IntRing.add IntRing.two IntRing.two],
        [IntRing.zero, IntRing.add IntRing.two IntRing.two]]
       [[IntRing.two, IntRing.zero],
        [IntRing.zero, IntRing.add IntRing.two IntRing.two]] := by
-  cas_snf
+  cas_basis_change
 
-/-- LCF-Certified Smith Normal Form over `F_2[x]` (`[[x]] ~ diag(x)` for `F_2[x]/(x)`): -/
-theorem snf_cert_f2poly_mod_x :
-    F2Poly.SnfCert 1 1 [[F2Poly.x]] [[F2Poly.x]] := by
-  cas_snf
+/-- Verified change of basis over `F_2[x]` (`[[x]] ~ diag(x)` for `F_2[x]/(x)`): -/
+theorem basis_change_f2poly_mod_x :
+    F2Poly.BasisChange 1 1 [[F2Poly.x]] [[F2Poly.x]] := by
+  cas_basis_change
 
-/-- LCF-Certified Smith Normal Form over `Q[x]` (`[[x]] ~ diag(x)` for Chapter 31 `Q[x]/(x)`): -/
-theorem snf_cert_qpoly_mod_x :
-    QPoly.SnfCert 1 1 [[QPoly.x]] [[QPoly.x]] := by
-  cas_snf
+/-- Verified change of basis over `Q[x]` (`[[x]] ~ diag(x)` for Chapter 31 `Q[x]/(x)`): -/
+theorem basis_change_qpoly_mod_x :
+    QPoly.BasisChange 1 1 [[QPoly.x]] [[QPoly.x]] := by
+  cas_basis_change
 
 /-- LCF-Certified Surjective Cycle Lift along nonsplit `p_1 : Z ->> Z/2Z` (`[1 | 2] * X = [1]`),
     synthesized by `by cas_homology` and verified in the trusted kernel (`0` axioms)! -/
@@ -74,9 +74,9 @@ theorem qpoly_mod_x_is_nonsplit :
 #check @LES.exact_at_HB
 #check @LES.two_window_chain
 #print axioms chain_diff_zero_z
-#print axioms snf_cert_z_2x2
-#print axioms snf_cert_f2poly_mod_x
-#print axioms snf_cert_qpoly_mod_x
+#print axioms basis_change_z_2x2
+#print axioms basis_change_f2poly_mod_x
+#print axioms basis_change_qpoly_mod_x
 #print axioms bockstein_cycle_lift_cert
 #print axioms bockstein_ses_is_nonsplit
 #print axioms bockstein_connecting_delta_nonzero

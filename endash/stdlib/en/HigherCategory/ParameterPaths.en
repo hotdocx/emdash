@@ -1,0 +1,46 @@
+/- Path action on ordinary parameters and the separate weak profile. -/
+import Init.Prelude
+import HigherCategory.Bracketing
+import HigherCategory.PathInclusion
+namespace ParameterPath
+def paths (G : Type) : StrictCat 0 := Path G
+
+def along (X Y : Type) (f : X -> Y) : Functor (paths X) (paths Y) :=
+  fun^f (x : paths X) : paths Y => f x
+
+theorem alongArrow (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
+  (along X Y f).map1 x y p = congrArg f p := rfl
+
+def move : Functor (Path (StrictCat 0)) (CatCart 0) :=
+  fun^f (K : Path (StrictCat 0)) : CatCart 0 => K
+
+theorem moved (K L : StrictCat 0) (p : K = L) :
+  move.map1 K L p = (coreIncl (CatCart 0)).map1 K L p := rfl
+
+def lift (X : Type) (C : StrictCat 0) (f : X -> Obj C) :
+    Functor (Path X) C :=
+  fun^f (x : Path X) : C => f x
+
+theorem action (X : Type) (C : StrictCat 0) (f : X -> Obj C) (x y : X) (p : x = y) :
+  (lift X C f).map1 x y p = (coreIncl C).map1 (f x) (f y) (congrArg f p) := rfl
+
+def act (C : StrictCat 0) (x y : Obj C) (p : x = y) :
+  Obj (Hom C x y) := (edgeAction (coreIncl C)).atObj (x,(y,p))
+theorem agrees (C : StrictCat 0) (x y : Obj C) (p : x = y) :
+   act C x y p = (coreIncl C).map1 x y p := rfl
+
+def comparing := edgeAction (coreIncl (ArrowCtx (CatCart 0)))
+
+def weak (X Y : Type) (f : X -> Y) := ImageModels.pathPair X Y f
+def into := PathInclusion.into
+def rebracket := Bracketing.rebracket
+def weakAgain := Bracketing.weakAgain
+
+theorem weakArrow (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
+  ((weak X Y f).fst.snd x y).fst p = congrArg f p := rfl
+
+def reassociate (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+  Eq.trans p q = OpenPath.paste X x y z p q :=
+  ((rebracket X).snd.snd x y z p q).fst
+
+end ParameterPath

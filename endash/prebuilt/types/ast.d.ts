@@ -6,8 +6,16 @@
  * human-readable names, eliminating capture and De Bruijn index-shifting bugs
  * while keeping conversion strictly semantic (via De Bruijn levels in NbE).
  */
-import { CatProfile, DecDir, Duality, LaxFunMode, NonCartTransfMode, TransfMode } from './duality';
-export { CatProfile, DecDir, LaxFunMode };
+import { CatProfile, Duality, NonCartTransfMode, TransfMode } from './duality';
+export { CatProfile };
+export type EndashTypeErrorCode = 'EXPECTED_STRICT_CAT' | 'EXPECTED_1STRICT_CAT' | 'EXPECTED_STRUCT_CAT' | 'EXPECTED_CAT_UNIVERSE' | 'EXPECTED_GRPD' | 'EXPECTED_PI_GRPD' | 'EXPECTED_SIGMA_GRPD' | 'EXPECTED_FUNCTOR_TYPE' | 'EXPECTED_TRANSF_TYPE' | 'TYPE_MISMATCH' | 'CATEGORY_MISMATCH' | 'FUNCTOR_ENDPOINT_MISMATCH' | 'UNIVERSE_LEVEL_MISMATCH' | 'INVALID_TRANSF_DUALITY' | 'INVALID_FUNCTORIAL_BODY' | 'INVALID_NATURAL_CELL' | 'INVALID_DISPLAYED_BODY' | 'INVALID_COMMA_LIFT';
+export declare class EndashTypeError extends Error {
+    readonly code: EndashTypeErrorCode;
+    constructor(code: EndashTypeErrorCode, message: string);
+}
+export declare function universeLevel(value: number): number;
+export declare function shiftUniverse(level: number, offset?: number): number;
+export declare function maxUniverse(first: number, ...others: number[]): number;
 export type SigmaPolarity = '+' | '-';
 export type CommaMode = 'lax' | 'oplax' | 'cart';
 export interface VarSym {
@@ -125,6 +133,7 @@ export type CatTerm = {
 } | {
     readonly tag: 'cat-lax';
     readonly level: number;
+    readonly natural?: true;
 } | {
     readonly tag: 'grpd-cat';
     readonly level: number;
@@ -147,6 +156,11 @@ export type CatTerm = {
     readonly ambient: CatTerm;
     readonly src: Term;
     readonly dst: Term;
+}
+/** Local core keeps the arrows of a strict category and only their paths above them. */
+ | {
+    readonly tag: 'local-core-cat';
+    readonly inner: CatTerm;
 } | {
     readonly tag: 'path-cat';
     readonly grpd: Term;
@@ -201,7 +215,7 @@ export type CatTerm = {
     readonly fam: Term;
     readonly index: Term;
 } | {
-    /** Embed any term of type `StrictCatU(u)`, `GrayCatU(u)`, `PseudoCatU(u)`, or `LaxCatU(u)` as a `CatTerm`. */
+    /** Embed a term of a checked category universe as a category. */
     readonly tag: 'term-cat';
     readonly term: Term;
 } | {
@@ -223,41 +237,6 @@ export type CatTerm = {
     readonly yObj: Term;
     readonly dstFib: Term;
     readonly baseArrow: Term;
-} | {
-    /** Street incoming (`(W ↓_lax z)`) / outgoing (`(w ↓_oplax W)`) slice ω-category (`v2.7.0`). */
-    readonly tag: 'dec-cat';
-    readonly dir: DecDir;
-    readonly ambient: CatTerm;
-    readonly anchor: Term;
-} | {
-    /** Native fundamental weak ω-groupoid `WeakPath(grpd) : PseudoCat(u)` (`v2.7.0`, symmetric double-`J`). */
-    readonly tag: 'weak-path-cat';
-    readonly grpd: Term;
-} | {
-    /** 5-law Szlachányi locally-1-strict `LaxCat` comprehension (`v2.7.0`, mandatory `hom2IsSet` & `SkewUnitIdLaw`). */
-    readonly tag: 'skew-lax-cat';
-    readonly objTy: Term;
-    readonly homFam: Term;
-    readonly hom2IsSet: Term;
-    readonly id1: Term;
-    readonly comp1: Term;
-    readonly assoc2: Term;
-    readonly lunitor2: Term;
-    readonly runitor2: Term;
-    readonly lawsProof: Term;
-} | {
-    /** Homwise-fully-faithful Mac Lane tree-telescoping `PseudoCat` comprehension into `target : StrictCat` (`v2.7.0`). */
-    readonly tag: 'transfer-pseudo-cat';
-    readonly target: CatTerm;
-    readonly objTy: Term;
-    readonly objMap: Term;
-    readonly homFam: Term;
-    readonly embedFun: Term;
-    readonly embedEquiv: Term;
-    readonly rawId: Term;
-    readonly rawComp: Term;
-    readonly compIso: Term;
-    readonly unitIso: Term;
 };
 /** Unified term & `Grpd`-type syntax. */
 export type Term = {
@@ -276,10 +255,7 @@ export type Term = {
     readonly tag: 'gray-cat-u';
     readonly level: number;
 } | {
-    readonly tag: 'pseudo-cat-u';
-    readonly level: number;
-} | {
-    readonly tag: 'lax-cat-u';
+    readonly tag: 'path-interchange-u';
     readonly level: number;
 } | {
     readonly tag: 'cat-as-term';
@@ -400,6 +376,12 @@ export type Term = {
     readonly sndTy: Term;
     readonly fst: Term;
     readonly snd: Term;
+}
+/** The second family of a computed dependent sum at a checked first entry. */
+ | {
+    readonly tag: 'sigma-fibre';
+    readonly pairTy: Term;
+    readonly at: Term;
 } | {
     readonly tag: 'fst-grpd';
     readonly pair: Term;
@@ -429,6 +411,11 @@ export type Term = {
     readonly z: Term;
     readonly second: Term;
     readonly first: Term;
+} | {
+    /** Cartesian pairing of paths, with independent carrier types. */
+    readonly tag: 'pair-path';
+    readonly fstPath: Term;
+    readonly sndPath: Term;
 } | {
     readonly tag: 'eq-ap';
     readonly dom: Term;
@@ -503,16 +490,6 @@ export type Term = {
     readonly motive: Term;
     readonly baseCase: Term;
     readonly loopCase: Term;
-} | {
-    readonly tag: 'psh-prod';
-    readonly site: CatTerm;
-    readonly fstPsh: Term;
-    readonly sndPsh: Term;
-} | {
-    readonly tag: 'psh-exp';
-    readonly site: CatTerm;
-    readonly domPsh: Term;
-    readonly codPsh: Term;
 } | {
     readonly tag: 'sheafify-fun';
     readonly site: CatTerm;
@@ -828,6 +805,18 @@ export type Term = {
     readonly srcObj: Term;
     readonly dstObj: Term;
 } | {
+    /** Projection of a modification at its actual, iterated Hom. */
+    readonly tag: 'modif-component';
+    readonly modification: Term;
+    readonly obj: Term;
+} | {
+    /** Compatibility with the two pasted faces, before choosing an arrow. */
+    readonly tag: 'modif-cylinder';
+    readonly face?: 'source' | 'target';
+    readonly modification: Term;
+    readonly srcObj: Term;
+    readonly dstObj: Term;
+} | {
     readonly tag: 'strict-nat-eq';
     readonly dom: CatTerm;
     readonly cod: CatTerm;
@@ -1008,6 +997,32 @@ export type Term = {
     readonly natEq: Term;
     readonly codBaseHomIsSet: Term;
 } | {
+    /** Represented negative section of the dependent Hom in an ordinary positive extension. */
+    readonly tag: 'homd-diagram';
+    readonly part: 'source' | 'target' | 'root';
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly family: Term;
+} | {
+    /** Split transport of an indexed diagram before choosing a fibre object. */
+    readonly tag: 'homd-comparison';
+    readonly level: number;
+    readonly base: CatTerm;
+    readonly family: Term;
+    readonly x: Term;
+    readonly section: Term;
+    readonly y: Term;
+    readonly z: Term;
+    readonly arrow: Term;
+} | {
+    /** A lax transformation between constant diagrams acts as a functor into a Hom. */
+    readonly tag: 'diagram-action';
+    readonly dom: CatTerm;
+    readonly cod: CatTerm;
+    readonly src: Term;
+    readonly dst: Term;
+    readonly transf: Term;
+} | {
     /** Whole strict action Hom_A(x,−) ⇒ Hom_B(Fx,F−). */
     readonly tag: 'hom-action-transf';
     readonly dom: CatTerm;
@@ -1069,6 +1084,12 @@ export type Term = {
 } | {
     readonly tag: 'groupoidify-is-groupoid';
     readonly cat: CatTerm;
+} | {
+    readonly tag: 'groupoidify-law';
+    readonly law: 'beta' | 'eta';
+    readonly cat: CatTerm;
+    readonly targetGrpd: Term;
+    readonly input: Term;
 } | {
     readonly tag: 'groupoidify-rec';
     readonly cat: CatTerm;
@@ -1297,28 +1318,6 @@ export type Term = {
     readonly yObj: Term;
     readonly baseArrow: Term;
 } | {
-    readonly tag: 'cassoc-cell';
-    readonly cat: CatTerm;
-    readonly w: Term;
-    readonly x: Term;
-    readonly y: Term;
-    readonly z: Term;
-    readonly third: Term;
-    readonly second: Term;
-    readonly first: Term;
-} | {
-    readonly tag: 'clunitor-cell';
-    readonly cat: CatTerm;
-    readonly x: Term;
-    readonly y: Term;
-    readonly arrow: Term;
-} | {
-    readonly tag: 'crunitor-cell';
-    readonly cat: CatTerm;
-    readonly x: Term;
-    readonly y: Term;
-    readonly arrow: Term;
-} | {
     readonly tag: 'cwhisker-cell';
     readonly side: 'post' | 'pre';
     readonly cat: CatTerm;
@@ -1331,133 +1330,47 @@ export type Term = {
     readonly cell2: Term;
     readonly higherTrail?: readonly Term[];
 } | {
-    readonly tag: 'cat-coherator-equiv';
-    readonly cohKind: 'assoc' | 'lunitor' | 'runitor';
-    readonly cat: CatTerm;
-    readonly args: readonly Term[];
+    readonly tag: 'boundary-family';
+    readonly schema: Term;
+    readonly left: Term;
+    readonly right: Term;
 } | {
-    readonly tag: 'omega-equiv-type';
-    readonly cat: CatTerm;
-    readonly src: Term;
-    readonly dst: Term;
-    readonly cell: Term;
+    readonly tag: 'boundary-intro';
+    readonly type: Term;
+    readonly body: Term;
 } | {
-    readonly tag: 'omega-equiv-mk';
-    readonly cat: CatTerm;
-    readonly src: Term;
-    readonly dst: Term;
-    readonly fwd: Term;
-    readonly inv: Term;
-    readonly unitCell: Term;
-    readonly counitCell: Term;
-    readonly hom2IsSet: Term;
-    readonly unitIsoInv: Term;
-    readonly counitIsoInv: Term;
-    readonly lawsProof: Term;
+    readonly tag: 'boundary-read';
+    readonly type: Term;
+    readonly field: Term;
+    readonly index: Term;
 } | {
-    readonly tag: 'omega-equiv-proj';
-    readonly field: 'inv' | 'unit-cell' | 'counit-cell' | 'unit-equiv' | 'counit-equiv' | 'sym';
-    readonly cat: CatTerm;
-    readonly src: Term;
-    readonly dst: Term;
-    readonly cell: Term;
-    readonly equiv: Term;
-} | {
-    readonly tag: 'id-omega-equiv';
-    readonly cat: CatTerm;
-    readonly obj: Term;
-} | {
-    readonly tag: 'comp-omega-equiv';
-    readonly cat: CatTerm;
-    readonly x: Term;
-    readonly y: Term;
-    readonly z: Term;
-    readonly second: Term;
-    readonly first: Term;
-    readonly eqSecond: Term;
-    readonly eqFirst: Term;
-} | {
-    readonly tag: 'path-omega-equiv';
-    readonly grpd: Term;
-    readonly lhs: Term;
-    readonly rhs: Term;
-    readonly path: Term;
-    readonly weakTarget: boolean;
-} | {
-    readonly tag: 'lax-fun-type';
-    readonly fmode: LaxFunMode;
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-} | {
-    readonly tag: 'promote-lax-fun';
-    readonly fmode: LaxFunMode;
-    readonly srcMode: 'strict-vfun' | LaxFunMode;
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-    readonly fun: Term;
-} | {
-    readonly tag: 'id-lax-fun';
-    readonly fmode: LaxFunMode;
-    readonly cat: CatTerm;
-} | {
-    readonly tag: 'comp-lax-fun';
-    readonly fmode: LaxFunMode;
-    readonly a: CatTerm;
-    readonly b: CatTerm;
-    readonly c: CatTerm;
-    readonly second: Term;
-    readonly first: Term;
-} | {
-    readonly tag: 'lfapp';
-    readonly stage: 'obj' | 'hom1' | 'hom2' | 'unitor' | 'compositor' | 'unitor-equiv' | 'compositor-equiv';
-    readonly fmode: LaxFunMode;
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-    readonly fun: Term;
-    readonly args: readonly Term[];
-} | {
-    readonly tag: 'lax-fun-mk';
-    readonly fmode: LaxFunMode;
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-    readonly map0: Term;
-    readonly map1Fun: Term;
-    readonly unitor: Term;
-    readonly compositor: Term;
-    readonly codHom2IsSet: Term;
-    readonly lawsProof: Term;
-    readonly unitorInv: Term;
-    readonly compositorInv: Term;
-} | {
-    readonly tag: 'diag-gray-lax-fun';
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-    readonly grayFun: Term;
-} | {
-    readonly tag: 'cayley-lax-fun';
+    readonly tag: 'm-type';
     readonly level: number;
-    readonly cat: CatTerm;
-    readonly basepoint: Term;
+    readonly base: Term;
+    readonly shapes: Term;
+    readonly positions: Term;
+    readonly next: Term;
+    readonly index: Term;
 } | {
-    readonly tag: 'dec-fst-lax-fun';
-    readonly dir: DecDir;
+    readonly tag: 'm-corec';
+    readonly level: number;
+    readonly type: Term;
+    readonly states: Term;
+    readonly step: Term;
+    readonly seed: Term;
+} | {
+    readonly tag: 'm-out';
+    readonly type: Term;
+    readonly tree: Term;
+} | {
+    readonly tag: 'm-in';
+    readonly type: Term;
+    readonly entry: Term;
+} | {
+    readonly tag: 'based-cone';
+    readonly pol: SigmaPolarity;
     readonly ambient: CatTerm;
     readonly anchor: Term;
-} | {
-    readonly tag: 'dec-lift-lax-fun';
-    readonly dir: DecDir;
-    readonly fmode: LaxFunMode;
-    readonly dom: CatTerm;
-    readonly cod: CatTerm;
-    readonly fun: Term;
-    readonly anchor: Term;
-} | {
-    readonly tag: 'weak-path-fun';
-    readonly wpKind: 'map' | 'to-strict' | 'from-strict' | 'core-incl' | 'transfer-embed';
-    readonly domGrpd: Term;
-    readonly codGrpd: Term;
-    readonly fnTerm: Term;
-    readonly targetCat: CatTerm;
 } | {
     readonly tag: 'path-hom-fun';
     readonly dom: CatTerm;

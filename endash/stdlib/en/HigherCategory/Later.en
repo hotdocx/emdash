@@ -1,0 +1,80 @@
+import HigherCategory.IncomingExtension
+import HigherCategory.Prescribed
+import HigherCategory.LocalOperations
+import HigherCategory.StrictSlice
+
+open IncomingAction
+open LocalHoms
+namespace Later
+
+def Extension (A B : StrictCat 0) (T : Prescribed.Normal A B) (z : Obj A) : Type :=
+  let F := Prescribed.data A B T
+  let m := Prescribed.compare A B T
+  Sigma (u : LaxComparison (over A z) (over B (F.fst z)) (IncomingData.descend A B F m z)),
+    IncomingExtension.Boundary A B F m z u
+
+def Data (A B : StrictCat 0) :=
+  Sigma (T : Prescribed.Normal A B), forall (z : Obj A), Extension A B T z
+
+def strictMap (A B : StrictCat 0) (H : Functor A B) : Data A B :=
+  (Prescribed.fromStrict A B H,fun z =>
+    (forward (over A z) (over B (H.map0 z)) (lift A B H z),fun u v w => rfl))
+
+def overChange (B : StrictCat 0) (z : Obj B) (u v : Obj (over B z)) (i j : Hom (over B z) u v)
+    (a : Hom (Hom B u.fst v.fst) i.fst j.fst) : Type :=
+  let D : StrictCat 0 := Hom B u.fst z
+  let H : StrictCat 0 := Hom D (compCat B v.snd i.fst) u.snd
+  Obj (Hom H i.snd (compCat D j.snd (cwhiskerPost B u.fst v.fst z v.snd i.fst j.fst a)))
+
+def change (B : StrictCat 0) (z : Obj B) (u v : Obj (over B z)) (i j : Hom (over B z) u v)
+    (b : Hom (Hom (over B z) u v) i j)
+    (a : Hom (Hom B u.fst v.fst) i.fst j.fst) (h : b.fst = a) :
+    overChange B z u v i j a :=
+  Eq.ndrec (Obj (Hom (Hom B u.fst v.fst) i.fst j.fst)) b.fst
+    (overChange B z u v i j) b.snd a h
+
+def square (A B : StrictCat 0) (T : Prescribed.Normal A B) (z : Obj A)
+    (d : Extension A B T z) (u v w : Obj (over A z)) (i : Hom (over A z) u v) (j : Hom (over A z) v w) :
+    ((d.fst u v w).atObj (i,j)).fst =
+      ((Prescribed.compare A B T u.fst v.fst w.fst).atObj (i.fst,j.fst)) :=
+  let F := Prescribed.data A B T
+  let G := IncomingData.descend A B F (Prescribed.compare A B T) z
+  let D := over A z
+  let E := over B (T.fst z)
+  let P := arrows D u v w
+  let K : StrictCat 0 := Hom B (T.fst u.fst) (T.fst w.fst)
+  let R := homFun (forget B (T.fst z)) (G.fst u) (G.fst w)
+  let L := before D E G u v w
+  let U := after D E G u v w
+  congrArg (fun (c : Hom (FunCatLax P K) (R ∘ L) (R ∘ U)) => c.atObj (i,j)) (d.snd u v w)
+
+def comparison (A B : StrictCat 0) (T : Data A B) (x y z : Obj A)
+    (f : Hom A x y) (g k : Hom A y z) (b : Hom (Hom A y z) g k) :
+  let F := Prescribed.data A B T.fst
+  let m := Prescribed.compare A B T.fst
+  let L : StrictCat 0 := Hom B (F.fst x) (F.fst z)
+  let i := compCat B ((F.snd y z).map0 g) ((F.snd x y).map0 f)
+  let w := (F.snd x z).map0 (compCat A k f)
+  let l := cwhiskerPre B (F.fst x) (F.fst y) (F.fst z) ((F.snd x y).map0 f)
+      ((F.snd y z).map0 g) ((F.snd y z).map0 k) ((F.snd y z).map1 g k b)
+  let r := (F.snd x z).map1 (compCat A g f) (compCat A k f) (cwhiskerPre A x y z f g k b)
+  let R := compCat L r ((m x y z).atObj (f,g))
+  let S := compCat L ((m x y z).atObj (f,k)) l
+  Obj (Hom (Hom L i w) S R) :=
+  let D := over A z
+  let E := over B (T.fst.fst z)
+  let u : Obj D := (x,compCat A k f)
+  let v : Obj D := (y,k)
+  let w : Obj D := (y,g)
+  let p : Obj (Hom D u v) := (f,idCat (Hom A x z) (compCat A k f))
+  let q : Obj (Hom D v w) := (idCat A y,b)
+  let G := IncomingData.descend A B (Prescribed.data A B T.fst) (Prescribed.compare A B T.fst) z
+  let i := compCat E (G.fst u) (G.fst v) (G.fst w) ((G.snd v w).map0 q) ((G.snd u v).map0 p)
+  let j := (G.snd u w).map0 (compCat D u v w q p)
+  let d := T.snd z
+  let alpha := (d.fst u v w).atObj (p,q)
+  change B (T.fst.fst z) (G.fst u) (G.fst w) i j alpha
+    (idCat (Hom B (T.fst.fst x) (T.fst.fst y)) (((Prescribed.data A B T.fst).snd x y).map0 f))
+    (square A B T.fst z d u v w p q)
+
+end Later

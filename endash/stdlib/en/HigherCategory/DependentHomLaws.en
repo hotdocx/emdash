@@ -1,0 +1,50 @@
+/- Independent observations of the Cartesian ladder at small categories.
+   Weakening along the embedding recovers the represented coefficient
+   before either v or the base arrow is chosen. -/
+import HigherCategory.DependentHom
+import HigherCategory.InternalHomdAction
+
+namespace Homd
+
+theorem representation {K : StrictCat 0} {D E : Functor K (CatCart 0)}
+    (F : Hom (FunCatLax K (CatCart 0)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+  let I : StrictCat 0 := Hom K x y
+  compCat (CatCart 1) (D.map0 y) (FunCatCart (Op I) (CatCart 0)) (Coefficient.P I)
+    (Coefficient.embed I) (atY F x u y) = Coefficient.atY K D x (row F x u) y := rfl
+
+theorem comparison {K : StrictCat 0} {D E : Functor K (CatCart 0)}
+    (F : Hom (FunCatLax K (CatCart 0)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z) :
+  let I : StrictCat 0 := Hom K x y
+  let A : StrictCat 0 := D.map0 y
+  let P : StrictCat 1 := FunCatCart (Op I) (CatCart 0)
+  let push := fun^f (T : FunCatCart A P, v : A) : Coefficient.P I => (Coefficient.embed I).map0 (T.map0 v)
+  push.map1 (atY F x u y) (after D x (row F x u) y z q) (along F x u y z q) =
+    Coefficient.forward K D x (row F x u) y z q := rfl
+
+theorem selected {K : StrictCat 0} {D E : Functor K (CatCart 0)}
+    (F : Hom (FunCatLax K (CatCart 0)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z)
+    (v : Obj (D.map0 y)) (p : Hom K x y) :
+  ((along F x u y z q).atObj v).atObj p =
+    ((Coefficient.forward K D x (row F x u) y z q).atObj v).atObj p := rfl
+
+def witness (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  let T := Coefficient.moving B x y a
+  let k := along T WalkingArrow.zero x WalkingArrow.zero WalkingArrow.one WalkingArrow.seg
+  ((k.atObj tt).atObj (idCat WalkingArrow WalkingArrow.zero)).map0 (idCat B x)
+
+theorem supplied (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  witness B x y a = a := rfl
+
+theorem separates (h :
+    witness (Path Circle) Circle.base Circle.base Circle.loop =
+    witness (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+theorem directed (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+    (witness WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) : Empty :=
+  WalkingArrow.seg_not_isIso h
+
+end Homd

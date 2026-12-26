@@ -1,0 +1,222 @@
+-- Two comparisons suffice for the prism on an arbitrary filled triangle.
+import HigherCategory.TransforAction
+import HigherCategory.LocalOperations
+import HigherCategory.IncomingData
+import HigherCategory.OrderedIntervals
+
+namespace RelativeAction
+
+-- The two components here supply the off-diagonal action at a
+-- single arrow. The comparisons on a composite and on a change of
+-- the long side are specified separately below.
+def Components (A B : StrictCat 0) (F G : LocalOperations.Lax A B) : Type :=
+  Sigma (eps : forall (x : Obj A), Obj (Hom B (F.fst.fst x) (G.fst.fst x))),
+    forall (x y : Obj A) (f : Hom A x y),
+      Obj (Hom (Hom B (F.fst.fst x) (G.fst.fst y))
+        (compCat B ((G.fst.snd x y).map0 f) (eps x)) (compCat B (eps y) ((F.fst.snd x y).map0 f)))
+
+def same (A B : StrictCat 0) (F : LocalOperations.Lax A B) : Components A B F F :=
+  ((fun x => idCat B (F.fst.fst x)),
+   fun x y f => idCat (Hom B (F.fst.fst x) (F.fst.fst y)) ((F.fst.snd x y).map0 f))
+
+def mixed (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G) (x z : Obj A) :
+    Functor (Hom A x z) (Hom B (F.fst.fst x) (G.fst.fst z)) :=
+  fun^f (h : Hom A x z) : Hom B (F.fst.fst x) (G.fst.fst z) =>
+    compCat B (t.fst z) ((F.fst.snd x z).map0 h)
+
+def pre (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  Obj (Hom (Hom B (F.fst.fst x) (G.fst.fst z))
+    (compCat B ((mixed A B F G t y z).map0 g) ((F.fst.snd x y).map0 f))
+    ((mixed A B F G t x z).map0 (compCat A g f))) :=
+  cwhiskerPost B (F.fst.fst x) (F.fst.fst z) (G.fst.fst z) (t.fst z)
+    (compCat B ((F.fst.snd y z).map0 g) ((F.fst.snd x y).map0 f)) ((F.fst.snd x z).map0 (compCat A g f))
+    ((F.snd.snd x y z).atObj (f,g))
+
+def post (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  Obj (Hom (Hom B (F.fst.fst x) (G.fst.fst z))
+    (compCat B ((G.fst.snd y z).map0 g) ((mixed A B F G t x y).map0 f))
+    ((mixed A B F G t x z).map0 (compCat A g f))) :=
+  compCat (Hom B (F.fst.fst x) (G.fst.fst z))
+    (pre A B F G t x y z f g)
+    (cwhiskerPre B (F.fst.fst x) (F.fst.fst y) (G.fst.fst z) ((F.fst.snd x y).map0 f)
+      (compCat B ((G.fst.snd y z).map0 g) (t.fst y)) (compCat B (t.fst z) ((F.fst.snd y z).map0 g))
+      (t.snd y z g))
+
+theorem both (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let t := same A B F
+  post A B F F t x y z f g = pre A B F F t x y z f g := rfl
+
+theorem observed (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  let t := same A B F
+  pre A B F F t x y z f g =
+    (((IncomingData.descend A B F.fst F.snd.snd z).snd (x,h) (y,g)).map0 (f,idCat (Hom A x z) h)).snd := rfl
+
+theorem whole (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x z : Obj A) :
+  mixed A B F F (same A B F) x z = F.fst.snd x z := rfl
+
+theorem unit (A B : StrictCat 0) (F : Prescribed.Normal A B) (G : LocalOperations.Lax A B)
+    (t : Components A B (LocalOperations.forget A B F) G) (x y : Obj A) (f : Hom A x y) :
+  post A B (LocalOperations.forget A B F) G t x x y (idCat A x) f = t.snd x y f := rfl
+
+def fill (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :=
+  compCat (Hom B (F.fst.fst x) (G.fst.fst z))
+    ((mixed A B F G t x z).map1 (compCat A g f) h a)
+    (post A B F G t x y z f g)
+
+theorem atIdentity (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+  fill A B F F (same A B F) x y z f g h a =
+    (((IncomingData.descend A B F.fst F.snd.snd z).snd (x,h) (y,g)).map0 (f,a)).snd := rfl
+
+def standard (A B : StrictCat 0) (F G : Functor A B)
+    (t : Hom (FunCatLax A B) F G) :
+    Components A B (LocalOperations.include A B F) (LocalOperations.include A B G) :=
+  ((fun x => t.atObj x),fun x y f => (tlaxity t x y).atObj f)
+
+theorem atOrdinary (A B : StrictCat 0) (F G : Functor A B)
+    (t : Hom (FunCatLax A B) F G) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+  fill A B (LocalOperations.include A B F) (LocalOperations.include A B G) (standard A B F G t) x y z f g h a =
+    ((Transfor.total A B F G t x).map1 (y,f) (z,h) (g,a)).snd := rfl
+
+def long (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (h : Hom A x z) (a : Hom (Hom A x z) (compCat A g f) h) :=
+  compCat (Hom B (F.fst.fst x) (G.fst.fst z)) (fill A B F G t x y z f g h a)
+    (cwhiskerPost B (F.fst.fst x) (G.fst.fst y) (G.fst.fst z) ((G.fst.snd y z).map0 g)
+      (compCat B ((G.fst.snd x y).map0 f) (t.fst x)) (compCat B (t.fst y) ((F.fst.snd x y).map0 f)) (t.snd x y f))
+
+def side (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :=
+  cwhiskerPre B (F.fst.fst x) (G.fst.fst x) (G.fst.fst z) (t.fst x)
+    (compCat B ((G.fst.snd y z).map0 g) ((G.fst.snd x y).map0 f)) ((G.fst.snd x z).map0 (compCat A g f)) ((G.snd.snd x y z).atObj (f,g))
+
+def Canon (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) : Type :=
+  let r := compCat A g f
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let u := compCat B (compCat B ((G.fst.snd y z).map0 g) ((G.fst.snd x y).map0 f)) (t.fst x)
+  Obj (Hom (Hom K u ((mixed A B F G t x z).map0 r))
+    (long A B F G t x y z f g r (idCat (Hom A x z) r))
+    (compCat K (t.snd x z r) (side A B F G t x y z f g)))
+
+def outer (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x z : Obj A) (r h : Hom A x z) (a : Hom (Hom A x z) r h) :=
+  cwhiskerPre B (F.fst.fst x) (G.fst.fst x) (G.fst.fst z) (t.fst x)
+    ((G.fst.snd x z).map0 r) ((G.fst.snd x z).map0 h) ((G.fst.snd x z).map1 r h a)
+
+def Natural (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x z : Obj A) (r h : Hom A x z) (a : Hom (Hom A x z) r h) : Type :=
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let M := mixed A B F G t x z
+  Obj (Hom (Hom K (compCat B ((G.fst.snd x z).map0 r) (t.fst x)) (M.map0 h))
+    (compCat K (M.map1 r h a) (t.snd x z r))
+    (compCat K (t.snd x z h) (outer A B F G t x z r h a)))
+
+def assemble (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (h : Hom A x z) (a : Hom (Hom A x z) (compCat A g f) h)
+    (pi : Canon A B F G t x y z f g)
+    (nu : Natural A B F G t x z (compCat A g f) h a) :
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let u := compCat B (compCat B ((G.fst.snd y z).map0 g) ((G.fst.snd x y).map0 f)) (t.fst x)
+  let T := fill A B G G (same A B G) x y z f g h a
+  let R := cwhiskerPre B (F.fst.fst x) (G.fst.fst x) (G.fst.fst z) (t.fst x)
+      (compCat B ((G.fst.snd y z).map0 g) ((G.fst.snd x y).map0 f)) ((G.fst.snd x z).map0 h) T
+  Obj (Hom (Hom K u ((mixed A B F G t x z).map0 h))
+    (long A B F G t x y z f g h a) (compCat K (t.snd x z h) R)) :=
+  let r := compCat A g f
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let M := mixed A B F G t x z
+  let u := compCat B (compCat B ((G.fst.snd y z).map0 g) ((G.fst.snd x y).map0 f)) (t.fst x)
+  let v := compCat B ((G.fst.snd x z).map0 r) (t.fst x)
+  let w := M.map0 h
+  let s := side A B F G t x y z f g
+  let m := M.map1 r h a
+  let first := cwhiskerPost K u (M.map0 r) w m
+    (long A B F G t x y z f g r (idCat (Hom A x z) r))
+    (compCat K (t.snd x z r) s) pi
+  let last := cwhiskerPre K u v w s
+    (compCat K m (t.snd x z r))
+    (compCat K (t.snd x z h) (outer A B F G t x z r h a)) nu
+  compCat (Hom K u w) last first
+
+theorem read (A B : StrictCat 0) (F G : LocalOperations.Lax A B) (t : Components A B F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (pi : Canon A B F G t x y z f g) :
+  let r := compCat A g f
+  let v := compCat B ((G.fst.snd x z).map0 r) (t.fst x)
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let w := (mixed A B F G t x z).map0 r
+  let nu := idCat (Hom K v w) (t.snd x z r)
+  assemble A B F G t x y z f g r (idCat (Hom A x z) r) pi nu = pi := rfl
+
+theorem existing (A B : StrictCat 0) (L R : Functor A B) (u : Hom (FunCatLax A B) L R)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+  let F := LocalOperations.include A B L
+  let G := LocalOperations.include A B R
+  let t := standard A B L R u
+  let r := compCat A g f
+  let v := compCat B ((G.fst.snd x z).map0 r) (t.fst x)
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst z)
+  let w := (mixed A B F G t x z).map0 r
+  let pi := idCat (Hom K v w) (t.snd x z r)
+  let nu := (tlaxity (tlaxity u x z) r h).atObj a
+  assemble A B F G t x y z f g h a pi nu = nu := rfl
+
+-- A single map into the arrow category supplies the components
+-- and their directed comparisons, with both endpoint maps lax.
+def left (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) : LocalOperations.Lax A B :=
+  LocalOperations.lax A (Prism.Arrow B) B t (LocalOperations.include (Prism.Arrow B) B (Prism.start B))
+
+def right (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) : LocalOperations.Lax A B :=
+  LocalOperations.lax A (Prism.Arrow B) B t (LocalOperations.include (Prism.Arrow B) B (Prism.endAt B))
+
+def vertices (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) :
+    RelativeAction.Components A B (left A B t) (right A B t) :=
+  ((fun x => (t.fst.fst x).snd.snd),
+    (fun x y p => ((t.fst.snd x y).map0 p).snd.snd))
+
+def structural (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    RelativeAction.Canon A B (left A B t) (right A B t) (vertices A B t) x y z f g :=
+  ((t.snd.snd x y z).atObj (f,g)).snd.snd
+
+def mapSurface (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B))
+    (x z : Obj A) (r h : Hom A x z) (a : Hom (Hom A x z) r h) :
+    RelativeAction.Natural A B (left A B t) (right A B t) (vertices A B t) x z r h a :=
+  ((t.fst.snd x z).map1 r h a).snd.snd
+
+theorem arbitrary (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (h : Hom A x z) (a : Hom (Hom A x z) (compCat A g f) h) :
+  let r := compCat A g f
+  let K : StrictCat 0 := Hom (Prism.Arrow B) (t.fst.fst x) (t.fst.fst z)
+  (compCat K (compCat (Prism.Arrow B) (t.fst.fst x) (t.fst.fst y) (t.fst.fst z) ((t.fst.snd y z).map0 g) ((t.fst.snd x y).map0 f))
+     ((t.fst.snd x z).map0 r) ((t.fst.snd x z).map0 h) ((t.fst.snd x z).map1 r h a) ((t.snd.snd x y z).atObj (f,g))).snd.snd =
+    RelativeAction.assemble A B (left A B t) (right A B t) (vertices A B t) x y z f g h a
+      (structural A B t x y z f g) (mapSurface A B t x z r h a) := rfl
+
+def adjustment (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) (x : Obj A) :
+  let F := left A B t
+  let G := right A B t
+  let T := vertices A B t
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (G.fst.fst x)
+  let a := cwhiskerPost B (F.fst.fst x) (F.fst.fst x) (G.fst.fst x) (T.fst x)
+    (idCat B (F.fst.fst x)) ((F.fst.snd x x).map0 (idCat A x)) (F.snd.fst x)
+  let b := cwhiskerPre B (F.fst.fst x) (G.fst.fst x) (G.fst.fst x) (T.fst x)
+    (idCat B (G.fst.fst x)) ((G.fst.snd x x).map0 (idCat A x)) (G.snd.fst x)
+  Obj (Hom (Hom K (T.fst x) ((RelativeAction.mixed A B F G T x x).map0 (idCat A x)))
+    a (compCat K (T.snd x x (idCat A x)) b)) :=
+  (t.snd.fst x).snd.snd
+
+end RelativeAction

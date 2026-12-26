@@ -1,0 +1,92 @@
+/- Restriction, endpoints and vertical composition at an arbitrary
+   number of vertices. The pair and triple include the shared data. -/
+import HigherCategory.RelativeAction
+import HigherCategory.MarkedSimplicialAction
+import HigherCategory.IncomingData
+open Incoming
+
+namespace RelativeAction
+
+def value (D : MarkedProgram.System) (n : Nat) (A B : StrictCat 0) (t : MarkedProgram.P D A (Prism.Arrow B)) (s : Label n A) :
+    Label n (Prism.Arrow B) :=
+  MarkedProgram.run D n A (Prism.Arrow B) t s
+
+theorem restrict (D : MarkedProgram.System) (n p : Nat) (f : Simplicial.FaceCode p n)
+    (A B : StrictCat 0) (t : MarkedProgram.P D A (Prism.Arrow B)) (s : Label n A) :
+    face n p f (Prism.Arrow B) (value D n A B t s) = value D p A B t (face n p f A s) :=
+  MarkedProgram.faces D n p f A (Prism.Arrow B) t s
+
+theorem projectImage (D : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P D A B)
+    (Q : Functor B C) (s : Label n A) :
+    send n B C Q (MarkedProgram.run D n A B F s) =
+      MarkedProgram.run D n A C (MarkedProgram.post D A B C F Q) s :=
+  MarkedProgram.projectImage D n A B C F Q s
+
+def On (n : Nat) (B : StrictCat 0) (u v : Label n B) : Type :=
+  Sigma (p : Label n (Prism.Arrow B)),
+    (send n (Prism.Arrow B) B (Prism.start B) p = u) ×
+    (send n (Prism.Arrow B) B (Prism.endAt B) p = v)
+
+def onInput (D : MarkedProgram.System) (n : Nat) (A B : StrictCat 0) (t : MarkedProgram.P D A (Prism.Arrow B)) (s : Label n A) :
+    On n B (MarkedProgram.run D n A B (MarkedProgram.post D A (Prism.Arrow B) B t (Prism.start B)) s)
+      (MarkedProgram.run D n A B (MarkedProgram.post D A (Prism.Arrow B) B t (Prism.endAt B)) s) :=
+  (value D n A B t s, (RelativeAction.projectImage D n A (Prism.Arrow B) B t (Prism.start B) s,
+    RelativeAction.projectImage D n A (Prism.Arrow B) B t (Prism.endAt B) s))
+
+theorem onStrict (A B : StrictCat 0) (F : Functor A B) (s : Label 3 A) :
+  onThree A B (LocalOperations.include A B F) s = MarkedProgram.run MarkedProgram.ordinary 3 A B F s := rfl
+
+theorem triangle (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+  let s := canonical 2 A z (y,(g,(x,(f,tt))))
+  (onThree A (Prism.Arrow B) t s).snd.snd.fst.snd.snd.snd.snd = structural A B t x y z f g := rfl
+
+theorem filled (A B : StrictCat 0) (t : LocalOperations.Lax A (Prism.Arrow B)) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) (a : Hom (Hom A x z) (compCat A g f) h) :
+  let s : Label 3 A := (z,((y,g),(((x,h),(f,a)),tt)))
+  (onThree A (Prism.Arrow B) t s).snd.snd.fst.snd.snd.snd.snd =
+    assemble A B (left A B t) (right A B t) (vertices A B t) x y z f g h a
+      (structural A B t x y z f g) (mapSurface A B t x z (compCat A g f) h a) :=
+  arbitrary A B t x y z f g h a
+
+-- Precomposition of the complete label action by a composable
+-- pair fixes both occurrences of the middle action. No extra
+-- label is selected from a common boundary.
+theorem middle (n : Nat) (B : StrictCat 0) (s : Label n (Prism.Pair B)) :
+    send n (Prism.Arrow B) B (Prism.endAt B) (send n (Prism.Pair B) (Prism.Arrow B) (Prism.first B) s) =
+    send n (Prism.Arrow B) B (Prism.start B) (send n (Prism.Pair B) (Prism.Arrow B) (Prism.second B) s) :=
+  Eq.trans (Eq.symm (composition n (Prism.Pair B) (Prism.Arrow B) B (Prism.first B) (Prism.endAt B) s))
+    (composition n (Prism.Pair B) (Prism.Arrow B) B (Prism.second B) (Prism.start B) s)
+
+def vertical (n : Nat) (B : StrictCat 0) (s : Label n (Prism.Pair B)) :
+    On n B (send n (Prism.Pair B) B (Prism.start B ∘ Prism.first B) s)
+      (send n (Prism.Pair B) B (Prism.endAt B ∘ Prism.second B) s) :=
+  (send n (Prism.Pair B) (Prism.Arrow B) (Prism.paste B) s,
+    (Eq.symm (composition n (Prism.Pair B) (Prism.Arrow B) B (Prism.paste B) (Prism.start B) s),
+     Eq.symm (composition n (Prism.Pair B) (Prism.Arrow B) B (Prism.paste B) (Prism.endAt B) s)))
+
+theorem overlap (n : Nat) (B : StrictCat 0) (t : Label n (Prism.Triple B)) :
+    (vertical n B (send n (Prism.Triple B) (Prism.Pair B) (Prism.leftBrackets B) t)).fst =
+    (vertical n B (send n (Prism.Triple B) (Prism.Pair B) (Prism.rightBrackets B) t)).fst :=
+  Eq.trans
+    (Eq.symm (composition n (Prism.Triple B) (Prism.Pair B) (Prism.Arrow B) (Prism.leftBrackets B) (Prism.paste B) t))
+    (composition n (Prism.Triple B) (Prism.Pair B) (Prism.Arrow B) (Prism.rightBrackets B) (Prism.paste B) t)
+
+theorem before (n : Nat) (B : StrictCat 0) (t : Label n (Prism.Arrow B)) :
+    (vertical n B (send n (Prism.Arrow B) (Prism.Pair B) (Prism.lead B) t)).fst = t :=
+  Eq.trans
+    (Eq.symm (composition n (Prism.Arrow B) (Prism.Pair B) (Prism.Arrow B) (Prism.lead B) (Prism.paste B) t))
+    (Incoming.identity n (Prism.Arrow B) t)
+
+theorem after (n : Nat) (B : StrictCat 0) (t : Label n (Prism.Arrow B)) :
+    (vertical n B (send n (Prism.Arrow B) (Prism.Pair B) (Prism.follow B) t)).fst = t :=
+  Eq.trans
+    (Eq.symm (composition n (Prism.Arrow B) (Prism.Pair B) (Prism.Arrow B) (Prism.follow B) (Prism.paste B) t))
+    (Incoming.identity n (Prism.Arrow B) t)
+
+theorem pasteFace (n p : Nat) (f : Simplicial.FaceCode p n)
+    (B : StrictCat 0) (t : Label n (Prism.Pair B)) :
+    face n p f (Prism.Arrow B) (vertical n B t).fst = (vertical p B (face n p f (Prism.Pair B) t)).fst :=
+  faceSend n p f (Prism.Pair B) (Prism.Arrow B) (Prism.paste B) t
+
+end RelativeAction

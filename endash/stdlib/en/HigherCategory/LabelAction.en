@@ -1,0 +1,195 @@
+/- Transport is needed only where the chosen next ambient and
+   its interpretation agree by an explicit path. The operation
+   retains both the point and the continuation on the original
+   remaining label. -/
+import HigherCategory.IncomingSimplices
+open LabelMovement
+namespace LabelAction
+
+def Profile (M : Models) (S : Next M) : Type 2 :=
+  Sigma (K : Type 1), Sigma (cat : K -> M.fst),
+    forall (X : K) (z : M.snd (cat X)), Sigma (Y : K), cat Y = S (cat X) z
+
+def all (M : Models) (S : Next M) : Profile M S :=
+  (M.fst,((fun X => X),fun X z => (S X z,rfl)))
+
+def over (M : Models) (S : Next M) (D : Profile M S) (X : D.fst) (z : M.snd (D.snd.fst X)) := (D.snd.snd X z).fst
+def sites (M : Models) (S : Next M) (D : Profile M S) : LabelMovement.Models := (D.fst,fun X => M.snd (D.snd.fst X))
+def Family (M : Models) (S : Next M) (D : Profile M S) := LabelMovement.Maps (sites M S D)
+def Rule (M : Models) (S : Next M) (D : Profile M S) (P : Family M S D) : Type 1 :=
+  LabelMovement.Step (sites M S D) (over M S D) P P
+
+def cast (M : Models) (S : Next M) (n : Nat) (A B : M.fst) (e : A = B) (t : Sites M S n A) : Sites M S n B :=
+  Eq.rec M.fst A (fun C _ => Sites M S n C) t B e
+
+theorem undo (M : Models) (S : Next M) (n : Nat) (A B : M.fst) (e : A = B) (t : Sites M S n A) :
+    cast M S n B A (Eq.symm e) (cast M S n A B e t) = t :=
+  Eq.rec M.fst A (fun C p => cast M S n C A (Eq.symm p) (cast M S n A C p t) = t)
+    rfl B e
+
+def act (M : Models) (S : Next M) (D : Profile M S) (P : Family M S D) (e : Rule M S D P) (n : Nat) :
+    forall (X Y : D.fst), P X Y -> Sites M S n (D.snd.fst X) -> Sites M S n (D.snd.fst Y) :=
+  Nat.rec (fun k =>
+    forall (X Y : D.fst), P X Y -> Sites M S k (D.snd.fst X) -> Sites M S k (D.snd.fst Y))
+    (fun _ _ _ _ => tt)
+    (fun k ih X Y h s =>
+      let r := e X Y h
+      let z := s.fst
+      let w := r.fst z
+      let a := D.snd.snd X z
+      let b := D.snd.snd Y w
+      let A := S (D.snd.fst X) z
+      let B := S (D.snd.fst Y) w
+      let t := cast M S k A (D.snd.fst a.fst) (Eq.symm a.snd) s.snd
+      let u := ih a.fst b.fst (r.snd z) t
+      (w,cast M S k (D.snd.fst b.fst) B b.snd u)) n
+
+def Both (M : Models) (S : Next M) (D : Profile M S) (P Q : Family M S D) : Family M S D := fun X Z =>
+  Sigma (Y : D.fst), Sigma (h : P X Y), Q Y Z
+
+def combine (M : Models) (S : Next M) (D : Profile M S) (P Q : Family M S D) (e : Rule M S D P) (d : Rule M S D Q) :
+    Rule M S D (Both M S D P Q) :=
+  fun X Z t =>
+    let Y := t.fst
+    let f := e X Y t.snd.fst
+    let g := d Y Z t.snd.snd
+    ((fun z => g.fst (f.fst z)),
+      (fun z => (over M S D Y (f.fst z),(f.snd z,g.snd (f.fst z)))))
+
+theorem sequential (M : Models) (S : Next M) (D : Profile M S) (P Q : Family M S D) (e : Rule M S D P) (d : Rule M S D Q) (n : Nat) :
+    forall (X Y Z : D.fst) (F : P X Y) (G : Q Y Z) (s : Sites M S n (D.snd.fst X)),
+      act M S D (Both M S D P Q) (combine M S D P Q e d) n X Z (Y,(F,G)) s =
+        act M S D Q d n Y Z G (act M S D P e n X Y F s) := by
+  induction n with
+  | zero =>
+    intro X Y Z F G s
+    rfl
+  | succ k ih =>
+    intro X Y Z F G s
+    exact
+      let z := s.fst
+      let w := (e X Y F).fst z
+      let v := (d Y Z G).fst w
+      let a := D.snd.snd X z
+      let b := D.snd.snd Y w
+      let c := D.snd.snd Z v
+      let A := S (D.snd.fst X) z
+      let B := S (D.snd.fst Y) w
+      let C := S (D.snd.fst Z) v
+      let f := (e X Y F).snd z
+      let g := (d Y Z G).snd w
+      let t := cast M S k A (D.snd.fst a.fst) (Eq.symm a.snd) s.snd
+      let m := act M S D P e k a.fst b.fst f t
+      let cancellation := undo M S k (D.snd.fst b.fst) B b.snd m
+      let after := act M S D Q d k b.fst c.fst g
+      let result := Eq.trans (ih a.fst b.fst c.fst f g t)
+        (congrArg after (Eq.symm cancellation))
+      congrArg (fun (u : Sites M S k (D.snd.fst c.fst)) =>
+        ((v,cast M S k (D.snd.fst c.fst) C c.snd u) : Sites M S (Nat.succ k) (D.snd.fst Z))) result
+
+-- At the full ambient class the chosen extension is the actual slice.
+-- Compare the general transport calculation with direct label action.
+def throughSites (M : Models) (S : Next M) (P : Family M S (all M S)) (rule : Rule M S (all M S) P) (n : Nat) :=
+  LabelMovement.pointsOnSites M S P rule n
+
+theorem fullAction (M : Models) (S : Next M) (P : Family M S (all M S)) (rule : Rule M S (all M S) P) (n : Nat) :
+    forall (A B : M.fst) (F : P A B) (s : Sites M S n A),
+      throughSites M S P rule n A B F s = act M S (all M S) P rule n A B F s := by
+  induction n with
+  | zero =>
+    intro A B F s
+    rfl
+  | succ k ih =>
+    intro A B F s
+    exact
+      let t := rule A B F
+      let z := s.fst
+      let y := t.fst z
+      congrArg (fun (a : Sites M S k (S B y)) => ((y,a) : Sites M S (Nat.succ k) B))
+        (ih (S A z) (S B y) (t.snd z) s.snd)
+
+def Slots (M : Models) (S : Next M) (D : Profile M S) :=
+  Sites (sites M S D) (over M S D)
+
+def include (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
+    forall (X : D.fst), Slots M S D n X -> Sites M S n (D.snd.fst X) :=
+  Nat.rec (fun k => forall (X : D.fst), Slots M S D k X -> Sites M S k (D.snd.fst X))
+    (fun _ _ => tt)
+    (fun k ih X s =>
+      let a := D.snd.snd X s.fst
+      (s.fst,cast M S k (D.snd.fst a.fst) (S (D.snd.fst X) s.fst) a.snd (ih a.fst s.snd))) n
+
+def restrict (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
+    forall (X : D.fst), Sites M S n (D.snd.fst X) -> Slots M S D n X :=
+  Nat.rec (fun k => forall (X : D.fst), Sites M S k (D.snd.fst X) -> Slots M S D k X)
+    (fun _ _ => tt)
+    (fun k ih X s =>
+      let a := D.snd.snd X s.fst
+      (s.fst,ih a.fst (cast M S k (S (D.snd.fst X) s.fst) (D.snd.fst a.fst) (Eq.symm a.snd) s.snd))) n
+
+theorem recover (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
+    forall (X : D.fst) (s : Slots M S D n X), restrict M S D n X (include M S D n X s) = s := by
+  induction n with
+  | zero =>
+    intro X s
+    rfl
+  | succ k ih =>
+    intro X s
+    exact
+      let a := D.snd.snd X s.fst
+      let b := S (D.snd.fst X) s.fst
+      let c := include M S D k a.fst s.snd
+      let p := undo M S k (D.snd.fst a.fst) b a.snd c
+      let e := Eq.trans (congrArg (restrict M S D k a.fst) p) (ih a.fst s.snd)
+      congrArg (fun (v : Slots M S D k a.fst) => ((s.fst,v) : Slots M S D (Nat.succ k) X)) e
+
+theorem redo (M : Models) (S : Next M) (n : Nat) (A B : M.fst) (e : A = B) :
+    forall (t : Sites M S n B), cast M S n A B e (cast M S n B A (Eq.symm e) t) = t :=
+  Eq.rec M.fst A (fun C p => forall (t : Sites M S n C),
+    cast M S n A C p (cast M S n C A (Eq.symm p) t) = t) (fun t => rfl) B e
+
+theorem restore (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
+    forall (X : D.fst) (s : Sites M S n (D.snd.fst X)),
+      include M S D n X (restrict M S D n X s) = s := by
+  induction n with
+  | zero =>
+    intro X s
+    rfl
+  | succ k ih =>
+    intro X s
+    exact
+      let a := D.snd.snd X s.fst
+      let i := D.snd.fst a.fst
+      let b := S (D.snd.fst X) s.fst
+      let c := cast M S k b i (Eq.symm a.snd) s.snd
+      let e := Eq.trans (congrArg (cast M S k i b a.snd) (ih a.fst c)) (redo M S k i b a.snd s.snd)
+      congrArg (fun (v : Sites M S k b) => ((s.fst,v) : Sites M S (Nat.succ k) (D.snd.fst X))) e
+
+theorem through (M : Models) (S : Next M) (D : Profile M S) (P : Family M S D)
+    (e : Rule M S D P) (n : Nat) :
+  forall (X Y : D.fst) (f : P X Y) (s : Slots M S D n X),
+    include M S D n Y (pointsOnSites (sites M S D) (over M S D) P e n X Y f s) =
+      act M S D P e n X Y f (include M S D n X s) := by
+  induction n with
+  | zero =>
+    intro X Y f s
+    rfl
+  | succ k ih =>
+    intro X Y f s
+    exact
+      let r := e X Y f
+      let z := s.fst
+      let w := r.fst z
+      let a := D.snd.snd X z
+      let b := D.snd.snd Y w
+      let U := D.snd.fst a.fst
+      let V := D.snd.fst b.fst
+      let Z := S (D.snd.fst X) z
+      let W := S (D.snd.fst Y) w
+      let p := undo M S k U Z a.snd (include M S D k a.fst s.snd)
+      let h := act M S D P e k a.fst b.fst (r.snd z)
+      let q := Eq.trans (ih a.fst b.fst (r.snd z) s.snd) (congrArg h (Eq.symm p))
+      congrArg (fun (v : Sites M S k V) =>
+        ((w,cast M S k V W b.snd v) : Sites M S (Nat.succ k) (D.snd.fst Y))) q
+
+end LabelAction

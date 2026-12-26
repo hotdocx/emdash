@@ -80,7 +80,7 @@ import {
 } from '../../prebuilt/types/cas/ext_algebra';
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
-import { mkTypeEquiv, pathRightInvCancel, typeEquivG } from './equiv';
+import { mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
 import {
   loopPointedG,
   mkPointedGrpd,
@@ -111,7 +111,7 @@ export { pointedCircleTerm };
 // ============================================================================
 
 function idTypeEquivTerm(A: Term): Term {
-  return mkTypeEquiv(
+  return mkInverseData(
     A,
     A,
     lamG('x', A, (x) => x),
@@ -126,7 +126,7 @@ function idPointedEquivTerm(Xpt: Term): Term {
   const x0 = sndG(Xpt);
   return pairG(
     'eqv',
-    typeEquivG(X, X),
+    inverseDataG(X, X),
     (eqv) => eqG(X, appG(fstG(eqv), x0), x0),
     idTypeEquivTerm(X),
     refl(X, x0),
@@ -176,7 +176,7 @@ function eqLhsRewriteEquivTerm(E: Term, a1: Term, a2: Term, e: Term, b: Term): T
     E,
     a1,
     ['a', '_ea'],
-    (a) => typeEquivG(eqG(E, a1, b), eqG(E, a, b)),
+    (a) => inverseDataG(eqG(E, a1, b), eqG(E, a, b)),
     idTypeEquivTerm(eqG(E, a1, b)),
     a2,
     e,
@@ -190,7 +190,7 @@ export function apEquivTerm(A: Term, B: Term, eqv: Term, a1: Term, a2: Term): Te
     A,
     ['V', 'qV'],
     (V, qV) =>
-      typeEquivG(eqG(A, a1, a2), eqG(V, coeG(0, A, V, qV, a1), coeG(0, A, V, qV, a2))),
+      inverseDataG(eqG(A, a1, a2), eqG(V, coeG(0, A, V, qV, a1), coeG(0, A, V, qV, a2))),
     idTypeEquivTerm(eqG(A, a1, a2)),
     B,
     pAB,
@@ -422,11 +422,11 @@ function declareFastTypeEquiv(
     fullName,
     buildParamsPi((args) => {
       const { A, B } = spec(args);
-      return typeEquivG(A, B);
+      return inverseDataG(A, B);
     }),
     buildParamsLam((args) => {
       const { A, B, toFn, fromFn } = spec(args);
-      return mkTypeEquiv(
+      return mkInverseData(
         A,
         B,
         toFn,
@@ -445,7 +445,7 @@ function declareFastTypeEquiv(
 export const wedgeUniversalEquivTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
   piG('Ypt', pointedGrpdG(0), (Ypt) =>
     piG('Zpt', pointedGrpdG(0), (Zpt) =>
-      typeEquivG(
+      inverseDataG(
         pointedMapG(wedgePointedG(Xpt, Ypt), Zpt),
         prodG(pointedMapG(Xpt, Zpt), pointedMapG(Ypt, Zpt)),
       ),
@@ -470,14 +470,14 @@ export const s0SmashUnitEquivTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
 );
 
 export const s0ProdNotEquivS0SmashTy: Term = arrG(
-  typeEquivG(prodG(boolG, boolG), smashG(s0PointedTerm, s0PointedTerm)),
+  inverseDataG(prodG(boolG, boolG), smashG(s0PointedTerm, s0PointedTerm)),
   emptyG,
 );
 
 export const smashMapAdjEquivTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
   piG('Ypt', pointedGrpdG(0), (Ypt) =>
     piG('Zpt', pointedGrpdG(0), (Zpt) =>
-      typeEquivG(
+      inverseDataG(
         pointedMapG(smashPointedG(Xpt, Ypt), Zpt),
         pointedMapG(Xpt, pointedMapSpaceG(Ypt, Zpt)),
       ),
@@ -487,7 +487,7 @@ export const smashMapAdjEquivTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
 
 export const s1SmashMapEquivSuspMapTy: Term = piG('Xpt', pointedGrpdG(0), (Xpt) =>
   piG('Zpt', pointedGrpdG(0), (Zpt) =>
-    typeEquivG(
+    inverseDataG(
       pointedMapG(smashPointedG(pointedCircleTerm, Xpt), Zpt),
       pointedMapG(suspPointedG(Xpt), Zpt),
     ),
@@ -623,9 +623,9 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     lamG('Xpt', pointedGrpdG(0), (Xpt) => lamG('Ypt', pointedGrpdG(0), (Ypt) => pointedEquivG(Xpt, Ypt))),
   );
   defCore(
-    'Smash.TypeEquiv',
+    'Smash.InverseData',
     arrG(grpdU(0), arrG(grpdU(0), grpdU(0))),
-    lamG('A', grpdU(0), (A) => lamG('B', grpdU(0), (B) => typeEquivG(A, B))),
+    lamG('A', grpdU(0), (A) => lamG('B', grpdU(0), (B) => inverseDataG(A, B))),
   );
   defCore('Smash.S0Pointed', pointedGrpdG(0), s0PointedTerm);
   defCore('Smash.PointedCircle', pointedGrpdG(0), pointedCircleTerm);
@@ -676,8 +676,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       piG('A', grpdU(0), (A) =>
         piG('B', grpdU(0), (B) =>
           piG('C', grpdU(0), (C) =>
-            piG('e1', typeEquivG(A, B), (e1) =>
-              piG('e2', typeEquivG(B, C), (e2) => k([A, B, C, e1, e2])),
+            piG('e1', inverseDataG(A, B), (e1) =>
+              piG('e2', inverseDataG(B, C), (e2) => k([A, B, C, e1, e2])),
             ),
           ),
         ),
@@ -686,8 +686,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       lamG('A', grpdU(0), (A) =>
         lamG('B', grpdU(0), (B) =>
           lamG('C', grpdU(0), (C) =>
-            lamG('e1', typeEquivG(A, B), (e1) =>
-              lamG('e2', typeEquivG(B, C), (e2) => k([A, B, C, e1, e2])),
+            lamG('e1', inverseDataG(A, B), (e1) =>
+              lamG('e2', inverseDataG(B, C), (e2) => k([A, B, C, e1, e2])),
             ),
           ),
         ),
@@ -755,7 +755,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
             lamG('e2', pointedEquivG(Ypt, Zpt), (e2) =>
               pairG(
                 'eqv',
-                typeEquivG(fstG(Xpt), fstG(Zpt)),
+                inverseDataG(fstG(Xpt), fstG(Zpt)),
                 (eqv) => eqG(fstG(Zpt), appG(fstG(eqv), sndG(Xpt)), sndG(Zpt)),
                 compEqvFast(fstG(Xpt), fstG(Ypt), fstG(Zpt), fstG(e1), fstG(e2)),
                 appG(globalRef('Smash.__compPointedEquiv_pt'), Xpt, Ypt, Zpt, e1, e2),
@@ -778,7 +778,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       piG('A', grpdU(0), (A) =>
         piG('P', arrG(A, grpdU(0)), (P) =>
           piG('Q', arrG(A, grpdU(0)), (Q) =>
-            piG('fib', piG('a', A, (a) => typeEquivG(appG(P, a), appG(Q, a))), (fib) =>
+            piG('fib', piG('a', A, (a) => inverseDataG(appG(P, a), appG(Q, a))), (fib) =>
               k([A, P, Q, fib]),
             ),
           ),
@@ -788,7 +788,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       lamG('A', grpdU(0), (A) =>
         lamG('P', arrG(A, grpdU(0)), (P) =>
           lamG('Q', arrG(A, grpdU(0)), (Q) =>
-            lamG('fib', piG('a', A, (a) => typeEquivG(appG(P, a), appG(Q, a))), (fib) =>
+            lamG('fib', piG('a', A, (a) => inverseDataG(appG(P, a), appG(Q, a))), (fib) =>
               k([A, P, Q, fib]),
             ),
           ),
@@ -853,8 +853,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       piG('C2', grpdU(0), (C2) =>
         piG('B1', grpdU(0), (B1) =>
           piG('B2', grpdU(0), (B2) =>
-            piG('eqvC', typeEquivG(C1, C2), (eqvC) =>
-              piG('eqvB', typeEquivG(B1, B2), (eqvB) =>
+            piG('eqvC', inverseDataG(C1, C2), (eqvC) =>
+              piG('eqvB', inverseDataG(B1, B2), (eqvB) =>
                 piG('f1', arrG(C1, B1), (f1) =>
                   piG('f2', arrG(C2, B2), (f2) =>
                     arrG(
@@ -875,8 +875,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       lamG('C2', grpdU(0), (C2) =>
         lamG('B1', grpdU(0), (B1) =>
           lamG('B2', grpdU(0), (B2) =>
-            lamG('eqvC', typeEquivG(C1, C2), (eqvC) =>
-              lamG('eqvB', typeEquivG(B1, B2), (eqvB) =>
+            lamG('eqvC', inverseDataG(C1, C2), (eqvC) =>
+              lamG('eqvB', inverseDataG(B1, B2), (eqvB) =>
                 lamG('f1', arrG(C1, B1), (f1) =>
                   lamG('f2', arrG(C2, B2), (f2) =>
                     lamG(
@@ -1275,7 +1275,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         const WYX = wedgeG(Ypt, Xpt);
         return pairG(
           'eqv',
-          typeEquivG(WXY, WYX),
+          inverseDataG(WXY, WYX),
           (eqv0) => eqG(WYX, appG(fstG(eqv0), wedgeInl(Xpt, Ypt, sndG(Xpt))), wedgeInl(Ypt, Xpt, sndG(Ypt))),
           appG(globalRef('Smash.__wedgeCommTypeEquiv'), Xpt, Ypt),
           eqSym(WYX, wedgeInl(Ypt, Xpt, sndG(Ypt)), wedgeInr(Ypt, Xpt, sndG(Xpt)), wedgeGlue(Ypt, Xpt)),
@@ -1417,7 +1417,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         const Y = fstG(Ypt);
         const PXY = prodG(X, Y);
         const PYX = prodG(Y, X);
-        const eqvP = mkTypeEquiv(
+        const eqvP = mkInverseData(
           PXY,
           PYX,
           lamG('p', PXY, (p) => pairNonDepG(Y, X, sndG(p), fstG(p))),
@@ -1715,7 +1715,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       const Cof2 = cofiberG(C2, B2, f2);
       const stepCofToX = pairG(
         'eqv',
-        typeEquivG(Cof2, X),
+        inverseDataG(Cof2, X),
         (eqv0) => eqG(X, appG(fstG(eqv0), cofiberBase(C2, B2, f2)), x0),
         appG(globalRef('Smash.__s0Cof2EquivX'), Xpt),
         refl(X, x0),
@@ -1730,7 +1730,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     s0ProdNotEquivS0SmashTy,
     lamG(
       'badEqv',
-      typeEquivG(prodG(boolG, boolG), smashG(s0PointedTerm, s0PointedTerm)),
+      inverseDataG(prodG(boolG, boolG), smashG(s0PointedTerm, s0PointedTerm)),
       (badEqv) => {
         const BB = prodG(boolG, boolG);
         const s0Unit = fstG(appG(globalRef('Smash.s0_smash_unit_equiv'), s0PointedTerm));
@@ -2362,7 +2362,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
           const rhsTy = pointedMapG(Xpt, pointedMapSpaceG(Ypt, Zpt));
 
           const eq1 = appG(globalRef('Spectra.cofiber_map_equiv'), W, PXY, incl, Zpt);
-          const eq2 = mkTypeEquiv(
+          const eq2 = mkInverseData(
             uncurriedNullTy,
             curriedNullTy,
             lamG('un', uncurriedNullTy, (un) =>
@@ -2436,7 +2436,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
                       const e1Ty = piG('_u', unitG, () => eqG(eqG(Z, z0, h00), trLhs(appG(pX, x0)), appG(pY, y0)));
                       const e2Ty = eqG(eqG(Z, z0, h00), trLhs(appG(pX, x0)), appG(pY, y0));
                       const e3Ty = eqG(eqG(Z, z0, h00), appG(pX, x0), appG(pY, y0));
-                      const dropUnit = mkTypeEquiv(
+                      const dropUnit = mkInverseData(
                         e1Ty,
                         e2Ty,
                         lamG('f0', e1Ty, (f0) => appG(f0, tt)),
@@ -2461,7 +2461,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
                   ),
               );
 
-              const eqFlip = mkTypeEquiv(
+              const eqFlip = mkInverseData(
                 corePTy,
                 coreQTy,
                 lamG('cp', corePTy, (cp) => {
@@ -2529,7 +2529,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
             },
           );
 
-          const eq4 = mkTypeEquiv(
+          const eq4 = mkInverseData(
             rhsSplitTy,
             rhsTy,
             lamG('sp', rhsSplitTy, (sp) =>
@@ -2567,8 +2567,9 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
   // --------------------------------------------------------------------------
   // 4.6 `Smash.s1_smash_map_equiv_susp_map` & `Smash.susp_equiv_circle_smash`
   // --------------------------------------------------------------------------
-  // `Smash.__postcompPointedEquivOnMap` (`toFn` = `pCompTerm` directly, `isEquiv` via opaque `thmCore`!)
-  thmCore(
+  // The inverse acts on pointed maps. It is part of the data that
+  // the subsequent composite uses, alongside the two inverse laws.
+  defCore(
     'Smash.__postcompPointedEquivIsEquiv',
     piG('Xpt', pointedGrpdG(0), (Xpt) =>
       piG('Upt', pointedGrpdG(0), (Upt) =>
@@ -2618,11 +2619,11 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
                   ['W1', 'qW1'],
                   (W1, qW1) =>
                     piG('w1', W1, (w1) =>
-                      arrG(eqG(W1, coeG(0, U, W1, qW1, u0), w1), typeEquivG(domM, pointedMapG(Xpt, mkPointedGrpd(W1, w1, 0)))),
+                      arrG(eqG(W1, coeG(0, U, W1, qW1, u0), w1), inverseDataG(domM, pointedMapG(Xpt, mkPointedGrpd(W1, w1, 0)))),
                     ),
                   lamG('u1', U, (u1) =>
                     lamG('pu1', eqG(U, u0, u1), (pu1) =>
-                      eqJ(U, u0, ['u2', '_pu2'], (u2) => typeEquivG(domM, pointedMapG(Xpt, mkPointedGrpd(U, u2, 0))), idTypeEquivTerm(domM), u1, pu1),
+                      eqJ(U, u0, ['u2', '_pu2'], (u2) => inverseDataG(domM, pointedMapG(Xpt, mkPointedGrpd(U, u2, 0))), idTypeEquivTerm(domM), u1, pu1),
                     ),
                   ),
                   W,
@@ -2694,7 +2695,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     piG('Xpt', pointedGrpdG(0), (Xpt) =>
       piG('Upt', pointedGrpdG(0), (Upt) =>
         piG('Vpt', pointedGrpdG(0), (Vpt) =>
-          arrG(pointedEquivG(Upt, Vpt), typeEquivG(pointedMapG(Xpt, Upt), pointedMapG(Xpt, Vpt))),
+          arrG(pointedEquivG(Upt, Vpt), inverseDataG(pointedMapG(Xpt, Upt), pointedMapG(Xpt, Vpt))),
         ),
       ),
     ),
@@ -2731,7 +2732,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     'Smash.__xSmashS1MapEquivSuspMap',
     piG('Xpt', pointedGrpdG(0), (Xpt) =>
       piG('Zpt', pointedGrpdG(0), (Zpt) =>
-        typeEquivG(pointedMapG(smashPointedG(Xpt, pointedCircleTerm), Zpt), pointedMapG(suspPointedG(Xpt), Zpt)),
+        inverseDataG(pointedMapG(smashPointedG(Xpt, pointedCircleTerm), Zpt), pointedMapG(suspPointedG(Xpt), Zpt)),
       ),
     ),
     lamG('Xpt', pointedGrpdG(0), (Xpt) =>
@@ -2743,7 +2744,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         const circPt = apConstEqReflTerm(circleG, Z, z0, circleBase, circleBase, circleLoop);
         const peCirc = pairG(
           'eqv',
-          typeEquivG(pointedMapG(pointedCircleTerm, Zpt), eqG(Z, z0, z0)),
+          inverseDataG(pointedMapG(pointedCircleTerm, Zpt), eqG(Z, z0, z0)),
           (e) => eqG(eqG(Z, z0, z0), appG(fstG(e), sndG(pointedMapSpaceG(pointedCircleTerm, Zpt))), refl(Z, z0)),
           circEqv,
           circPt,
@@ -2789,11 +2790,11 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
             ['W', 'qW'],
             (W, qW) =>
               piG('w0', W, (w0) =>
-                arrG(eqG(W, coeG(0, fstG(S1X), W, qW, sndG(S1X)), w0), typeEquivG(pointedMapG(S1X, Zpt), pointedMapG(mkPointedGrpd(W, w0, 0), Zpt))),
+                arrG(eqG(W, coeG(0, fstG(S1X), W, qW, sndG(S1X)), w0), inverseDataG(pointedMapG(S1X, Zpt), pointedMapG(mkPointedGrpd(W, w0, 0), Zpt))),
               ),
             lamG('u1', fstG(S1X), (u1) =>
               lamG('pu1', eqG(fstG(S1X), sndG(S1X), u1), (pu1) =>
-                eqJ(fstG(S1X), sndG(S1X), ['u2', '_pu2'], (u2) => typeEquivG(pointedMapG(S1X, Zpt), pointedMapG(mkPointedGrpd(fstG(S1X), u2, 0), Zpt)), idTypeEquivTerm(pointedMapG(S1X, Zpt)), u1, pu1),
+                eqJ(fstG(S1X), sndG(S1X), ['u2', '_pu2'], (u2) => inverseDataG(pointedMapG(S1X, Zpt), pointedMapG(mkPointedGrpd(fstG(S1X), u2, 0), Zpt)), idTypeEquivTerm(pointedMapG(S1X, Zpt)), u1, pu1),
               ),
             ),
             fstG(XS1),
@@ -3033,7 +3034,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     (k) =>
       piG('Apt', pointedGrpdG(0), (Apt) =>
         piG('Bpt', pointedGrpdG(0), (Bpt) =>
-          piG('E', piG('Zpt', pointedGrpdG(0), (Zpt) => typeEquivG(pointedMapG(Apt, Zpt), pointedMapG(Bpt, Zpt))), (E) =>
+          piG('E', piG('Zpt', pointedGrpdG(0), (Zpt) => inverseDataG(pointedMapG(Apt, Zpt), pointedMapG(Bpt, Zpt))), (E) =>
             piG(
               'natE',
               piG('Ypt', pointedGrpdG(0), (Ypt) =>
@@ -3057,7 +3058,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
     (k) =>
       lamG('Apt', pointedGrpdG(0), (Apt) =>
         lamG('Bpt', pointedGrpdG(0), (Bpt) =>
-          lamG('E', piG('Zpt', pointedGrpdG(0), (Zpt) => typeEquivG(pointedMapG(Apt, Zpt), pointedMapG(Bpt, Zpt))), (E) =>
+          lamG('E', piG('Zpt', pointedGrpdG(0), (Zpt) => inverseDataG(pointedMapG(Apt, Zpt), pointedMapG(Bpt, Zpt))), (E) =>
             lamG(
               'natE',
               piG('Ypt', pointedGrpdG(0), (Ypt) =>
@@ -3127,7 +3128,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
       const psiPt = appG(fstG(appG(E, XS1)), pIdTerm(XS1));
       const peSXToXS1 = pairG(
         'eqv',
-        typeEquivG(fstG(SX), fstG(XS1)),
+        inverseDataG(fstG(SX), fstG(XS1)),
         (eqv0) => eqG(fstG(XS1), appG(fstG(eqv0), sndG(SX)), sndG(XS1)),
         eqvBA,
         sndG(psiPt),

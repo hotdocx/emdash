@@ -1,0 +1,75 @@
+{
+  "kernelPinSha256": "82b2a51c77a9e1c7e9ec1077824fd5865ff45ff9136c22efbb028d188e633da3",
+  "authoringPinSha256": "5a0ec6126c77cae013e61e46e59b2e046203eba2a6673b4eabd8555ce4c50e1d",
+  "version": "0.2.0",
+  "kernelVersion": "v2.8.0",
+  "totalTcbLoc": 29715,
+  "coreAstTags": 215,
+  "valueTags": 183,
+  "activeTestFiles": 253,
+  "testCasesByTier": {
+    "source": 52,
+    "kernel": 193,
+    "release": 8,
+    "archive": 24
+  },
+  "native": {
+    "modules": 22,
+    "records": 1651,
+    "replayed": 1651,
+    "files": 42,
+    "byKind": {
+      "def": 1138,
+      "theorem": 513
+    }
+  },
+  "library": {
+    "modules": 315,
+    "declared": 15253,
+    "records": 17108,
+    "byKind": {
+      "theorem": 6460,
+      "def": 10648
+    },
+    "unlisted": 1855,
+    "replayed": 315,
+    "fresh": 0,
+    "reused": 315
+  },
+  "showcase": {
+    "modules": 12,
+    "declared": 219,
+    "byKind": {
+      "theorem": 144,
+      "def": 75
+    }
+  },
+  "declaredTotal": 17123,
+  "distinctSpellings": 18774,
+  "checkedClaims": 420,
+  "byVolume": {
+    "vol0-foundations": {
+      "total": 207,
+      "checked": 198
+    },
+    "vol1-higher-algebra": {
+      "total": 95,
+      "checked": 94
+    },
+    "vol2-algebraic-geometry": {
+      "total": 90,
+      "checked": 90
+    },
+    "vol3-higher-computability": {
+      "total": 38,
+      "checked": 38
+    }
+  },
+  "monographVolumes": 4,
+  "browser": {
+    "rawBytes": 1254150,
+    "gzipBytes": 344472
+  },
+  "literateBlocks": 160,
+  "sourceSha256": "6a9b469831b96c262d6f6a808ca78c7f5f1763bb28f7ca201061ae3035bc8135"
+}

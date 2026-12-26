@@ -3,7 +3,7 @@
  * (`endash/src/module/stdlib_tactic_hooks.ts`).
  *
  * Keeps `dist/endash-browser.js` decoupled from `src/stdlib/*.ts` proof builders (`< 190 KiB` gz)
- * while attaching all custom `.en` tactics (`dosen_cut`, `cas_snf`, `cas_les_lift`,
+ * while attaching all custom `.en` tactics (`dosen_cut`, `cas_basis_change`, `cas_les_lift`,
  * `cas_cech_p1`, `cas_ext`, `cas_spectral_seq`) when hydrating modules from
  * `VerifiedStdlibBundleCache`.
  */

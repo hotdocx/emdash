@@ -2,18 +2,18 @@
  * Canonical MLTT Equivalence, Truncation, and Categorical Discreteness Types
  * shared between `WalkingIsOneCat` typing/evaluation and `src/stdlib/equiv.ts`.
  *
- * Notice that NONE of `IsEquivMap`, `TypeEquiv`, `IsSetGrpd`, `IsDiscreteCat`, or
+ * Notice that NONE of `QuasiInverse`, `InverseData`, `IsSetGrpd`, `IsDiscreteCat`, or
  * `IsNCat` requires a special kernel type former: all five are pure `SigmaGrpd` /
  * `PiGrpd` / `EqGrpd` / `Nat` definitions!
  */
 import { VCat, VFun, VGrpd, Value } from './value';
 /**
- * `IsEquivMap(A, B, f)` :=
+ * `QuasiInverse(A, B, f)` :=
  *   `Sigma (g : B -> A), (Pi (x : A), g(f(x)) =_A x) x (Pi (y : B), f(g(y)) =_B y)`
  */
-export declare function isEquivMapSemanticType(A: VGrpd, B: VGrpd, f: Value): VGrpd;
-/** `TypeEquiv(A, B)` := `Sigma (f : A -> B), IsEquivMap(A, B, f)` */
-export declare function typeEquivSemanticType(A: VGrpd, B: VGrpd): VGrpd;
+export declare function quasiInverseSemanticType(A: VGrpd, B: VGrpd, f: Value): VGrpd;
+/** `InverseData(A, B)` := `Sigma (f : A -> B), QuasiInverse(A, B, f)` */
+export declare function inverseDataSemanticType(A: VGrpd, B: VGrpd): VGrpd;
 /**
  * `IsTruncFromProp(deg, A)` (`deg : Nat` indexing HoTT `(deg - 1)`-truncation):
  *   - `deg = 0` (`-1`-truncation): `IsProp(A) := Pi (x y : A), x =_A y`
@@ -29,7 +29,7 @@ export declare function isSetGrpdSemanticType(A: VGrpd): VGrpd;
 export declare function isGroupoidGrpdSemanticType(A: VGrpd): VGrpd;
 /**
  * `IsGroupoidalCat1(C)` :=
- *   `Pi (x y : Obj C), IsEquivMap(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
+ *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
  */
 export declare function isGroupoidalCatSemanticType(C: VCat): VGrpd;
 /** `IsDiscreteCat(C)` := `IsSetGrpd(Obj C) x IsGroupoidalCat1(C)` */
@@ -74,14 +74,6 @@ export declare function pullbackMatchVal(site: VCat, U0: Value, V: Value, p: Val
 export declare function sheafRestrVal(site: VCat, covVal: Value, pshFun: VFun, U: Value, V: Value, q: Value, rawS: Value): Value;
 /** Presheaf functor `sheafifyFunVal(K, cov, P) : Functor(Op(K), GrpdCat(0))`. */
 export declare function sheafifyFunVal(site: VCat, covVal: Value, pshFun: VFun): VFun;
-/** Pointwise binary product presheaf `(P × Q)[U] ≡ P[U] × Q[U]` in `Functor(Op(site), GrpdCat(0))`. */
-export declare function pshProdFunVal(site: VCat, fstPsh: VFun, sndPsh: VFun): VFun;
-/**
- * Yoneda-reindexed internal exponential presheaf `Y^X : Functor(Op(site), GrpdCat(0))`:
- *   `(Y^X)[U] ≡ Σ (m0 : Π V : Obj site, Hom_site(V, U) -> X[V] -> Y[V]), NatLaw(m0)`
- * whose restriction along `p : Hom_site(U1, U)` precomposes `f1 ↦ p ∘_site f1` (`refl` functoriality!).
- */
-export declare function pshExpFunVal(site: VCat, domPsh: VFun, codPsh: VFun): VFun;
 export declare function mkSheafGlueVal(site: VCat, covVal: Value, pshFun: VFun, baseObj: Value, targetObj: Value, reindex: Value, sieve: Value, covProof: Value, match: Value): Value;
 export declare function sheafPullbackTypeAndVal(site: VCat, covVal: Value, pshFun: VFun, baseObj: Value, targetObj: Value, reindex: Value, sieve: Value, covProof: Value, match: Value): {
     readonly ty: VGrpd;
@@ -93,7 +85,7 @@ export declare function sheafSilentTypeAndVal(site: VCat, covVal: Value, pshFun:
 };
 /** `IsSetPsh(K, Y)` := `Pi (U : Obj K), IsSetGrpd(Y[U])`. */
 export declare function isSetPshSemanticType(site: VCat, Y: VFun): VGrpd;
-/** `IsSheaf(K, cov, Y)` := `Pi (U : Obj K) (R : Sieve(K, U)), isCov(U, R) -> IsEquivMap(Y[U], Match_Y(U, R), rho)`. */
+/** `IsSheaf(K, cov, Y)` := `Pi (U : Obj K) (R : Sieve(K, U)), isCov(U, R) -> QuasiInverse(Y[U], Match_Y(U, R), rho)`. */
 export declare function isSheafSemanticType(site: VCat, covVal: Value, Y: VFun): VGrpd;
 /**
  * `PshHom(K, F, G)` :=
@@ -102,6 +94,11 @@ export declare function isSheafSemanticType(site: VCat, covVal: Value, Y: VFun):
  */
 export declare function pshHomSemanticType(site: VCat, F: VFun, G: VFun): VGrpd;
 export declare function sheafRecTypeAndVal(site: VCat, covVal: Value, pshFun: VFun, targetPshFun: VFun, targetIsSet: Value, targetIsSheaf: Value, baseHom: Value): {
+    readonly ty: VGrpd;
+    readonly val: Value;
+};
+export declare function groupoidifyLawType(law: 'beta' | 'eta', cat: VCat, targetGrpd: VGrpd): VGrpd;
+export declare function groupoidifyLawTypeAndVal(law: 'beta' | 'eta', cat: VCat, targetGrpd: VGrpd, input: Value): {
     readonly ty: VGrpd;
     readonly val: Value;
 };

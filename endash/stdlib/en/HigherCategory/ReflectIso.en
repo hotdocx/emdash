@@ -1,0 +1,55 @@
+/- A retraction on each Hom reflects the two cancellation laws.
+   The reverse arrow is computed using the specified lift. -/
+import HigherCategory.IsoCell
+namespace ReflectIso
+
+def At.{u,v} (K : StrictCat u) (L : StrictCat v)
+    (H : Functor K L) (x y : Obj K) :=
+  let C : StrictCat v := Hom L (H.map0 x) (H.map0 y)
+  Sigma (pull : Obj C -> Obj (Hom K x y)),
+    Sigma (_ : forall (f : Hom K x y), pull (H.map1 x y f) = f),
+      forall (a : Obj C), H.map1 x y (pull a) = a
+
+def reflect.{u,v} (K : StrictCat u) (L : StrictCat v) (H : Functor K L) (x y : Obj K)
+    (r : At.{u,v} K L H x y) (f g : Hom K x y)
+    (e : H.map1 x y f = H.map1 x y g) : f = g :=
+  let X := Obj (Hom K x y)
+  let p := H.map1 f
+  let q := H.map1 g
+  let h := Eq.rec.{v,u} (Obj (Hom L (H.map0 x) (H.map0 y))) p
+    (fun a _ => r.fst p = r.fst a) rfl q e
+  IsoCell.chain.{u} X f (r.fst p) g (IsoCell.sym.{u} X (r.fst p) f (r.snd.fst f))
+    (IsoCell.chain.{u} X (r.fst p) (r.fst q) g h (r.snd.fst g))
+
+def swap.{u} (K : StrictCat u) (x y : Obj K) (e : IsoCell.Iso.{u} K x y) :
+    IsoCell.Iso.{u} K y x :=
+  (e.snd.fst,(e.fst,(e.snd.snd.snd,e.snd.snd.fst)))
+
+def cancel.{u,v} (K : StrictCat u) (L : StrictCat v) (H : Functor K L)
+    (r : forall (x y : Obj K), At.{u,v} K L H x y) (x y : Obj K)
+    (e : IsoCell.Iso.{v} L (H.map0 x) (H.map0 y)) :
+  let f := (r x y).fst e.fst
+  let g := (r y x).fst e.snd.fst
+  compCat K g f = idCat K x :=
+  let f := (r x y).fst e.fst
+  let g := (r y x).fst e.snd.fst
+  let i := H.map1 f
+  let j := H.map1 g
+  let A := H.map0 x
+  let B := H.map0 y
+  let D := Obj (Hom L A A)
+  let a := IsoCell.congr.{v} (Obj (Hom L A B)) D
+    (fun z => compCat L A B A j z) i e.fst ((r x y).snd.snd e.fst)
+  let b := IsoCell.congr.{v} (Obj (Hom L B A)) D
+    (fun z => compCat L A B A z e.fst) j e.snd.fst ((r y x).snd.snd e.snd.fst)
+  let h := IsoCell.chain.{v} D (compCat L j i) (compCat L j e.fst) (compCat L e.snd.fst e.fst) a b
+  reflect.{u,v} K L H x x (r x x) (compCat K g f) (idCat K x)
+    (IsoCell.chain.{v} D (compCat L j i) (compCat L e.snd.fst e.fst) (idCat L A) h e.snd.snd.fst)
+
+def lift.{u,v} (K : StrictCat u) (L : StrictCat v) (H : Functor K L)
+    (r : forall (x y : Obj K), At.{u,v} K L H x y) (x y : Obj K)
+    (e : IsoCell.Iso.{v} L (H.map0 x) (H.map0 y)) : IsoCell.Iso.{u} K x y :=
+  ((r x y).fst e.fst,((r y x).fst e.snd.fst,
+    (cancel.{u,v} K L H r x y e, cancel.{u,v} K L H r y x (swap.{v} L (H.map0 x) (H.map0 y) e))))
+
+end ReflectIso

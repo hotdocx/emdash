@@ -71,14 +71,14 @@ import {
   RatFieldReifySpec,
   ratBoxCarrierG,
   reifyMatrix,
-  trySolveSnfGoalWithSpec,
+  trySolveBasisChangeGoalWithSpec,
 } from '../../prebuilt/types/cas/reify_proofs';
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
 import { GlobalEnv } from '../../prebuilt/types/context';
 import { EndashElabError } from '../../prebuilt/types/elab/elab_ast';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { ProofState, T } from '../../prebuilt/types/elab/tactics';
-import { isSetGrpdG, mkTypeEquiv, typeEquivG } from './equiv';
+import { isSetGrpdG, mkInverseData, inverseDataG } from './equiv';
 import {
   f2PolyCarrierG,
   f2PolyMulFn,
@@ -782,13 +782,13 @@ export function swapTwoSidedUnitPair(B: Term, pair: Term): Term {
  * universal Laurent representations `Hom(Chart01, B) ≃ TwoSidedUnitPair(B) ≃ Hom(Chart10, B)`!
  */
 export const laurentUniversalSwapEquivTy: Term = piG('B', commRing1G(), (B) =>
-  typeEquivG(twoSidedUnitPairG(B), twoSidedUnitPairG(B)),
+  inverseDataG(twoSidedUnitPairG(B), twoSidedUnitPairG(B)),
 );
 
 export const laurentUniversalSwapEquivProof: Term = lamG('B', commRing1G(), (B) => {
   const U = twoSidedUnitPairG(B);
   const sw = lamG('p', U, (p) => swapTwoSidedUnitPair(B, p));
-  return mkTypeEquiv(
+  return mkInverseData(
     U,
     U,
     sw,
@@ -804,7 +804,7 @@ export const laurentUniversalSwapEquivProof: Term = lamG('B', commRing1G(), (B) 
  *   - `LocUniv(R, f, HomR, B, Rf)` := `TypeEquiv(HomR(Rf, B), Σ (φ : HomR(R, B)), IsUnitElem(B, evalF(φ)))`.
  */
 export function polyUnivAtTargetG(homAtB: Term, B: Term): Term {
-  return typeEquivG(homAtB, commRingCarrier(B));
+  return inverseDataG(homAtB, commRingCarrier(B));
 }
 
 export function locUnivAtTargetG(
@@ -813,7 +813,7 @@ export function locUnivAtTargetG(
   B: Term,
   evalDenomFn: Term,
 ): Term {
-  return typeEquivG(
+  return inverseDataG(
     homRfB,
     sigmaG('phi', homRB, (phi) => isUnitElemG(B, appG(evalDenomFn, phi))),
   );
@@ -860,7 +860,7 @@ export function laurentTransition(R: Term, L: Term): Term {
  * `Φ_{ut}` is a self-inverse `TypeEquiv(LaurentFormal R, LaurentFormal R)` (`L(-(-z)) = L(z)`)!
  */
 export const laurentFormalEquivTy: Term = piG('R', grpdU(0), (R) =>
-  typeEquivG(laurentFormalG(R), laurentFormalG(R)),
+  inverseDataG(laurentFormalG(R), laurentFormalG(R)),
 );
 
 export const laurentFormalEquivProof: Term = lamG('R', grpdU(0), (R) => {
@@ -901,7 +901,7 @@ export const laurentFormalEquivProof: Term = lamG('R', grpdU(0), (R) => {
       ),
     ),
   );
-  return mkTypeEquiv(LR, LR, tr, tr, invRound, invRound);
+  return mkInverseData(LR, LR, tr, tr, invRound, invRound);
 });
 
 /** Pointwise Laurent addition preserves `Φ_{ut}` judgmentally by `refl` (`laurentTransitionAddHomProof`)! */
@@ -1044,7 +1044,7 @@ export function p1GlobalSectionsG(R: Term, zeroR: Term): Term {
  */
 export const p1GlobalSectionsEquivBaseTy: Term = piG('R', grpdU(0), (R) =>
   piG('zeroR', R, (zeroR) =>
-    piG('_isSetR', isSetGrpdG(R), () => typeEquivG(p1GlobalSectionsG(R, zeroR), R)),
+    piG('_isSetR', isSetGrpdG(R), () => inverseDataG(p1GlobalSectionsG(R, zeroR), R)),
   ),
 );
 
@@ -1175,7 +1175,7 @@ export const p1GlobalSectionsEquivBaseProof: Term = lamG('R', grpdU(0), (R) =>
         );
       });
 
-      return mkTypeEquiv(p1SecTy, R, toBase, fromBase, sect, retr);
+      return mkInverseData(p1SecTy, R, toBase, fromBase, sect, retr);
     }),
   ),
 );
@@ -1186,7 +1186,7 @@ export const p1GlobalSectionsEquivBaseProof: Term = lamG('R', grpdU(0), (R) =>
  * by pigeonhole on `{0 = [], 1 = [true], t = [false, true]}`!
  */
 export const affineLineF2NotEquivBaseTy: Term = arrG(
-  typeEquivG(f2PolyCarrierG, boolG),
+  inverseDataG(f2PolyCarrierG, boolG),
   emptyG,
 );
 
@@ -1202,7 +1202,7 @@ function boolCasesWithEq(b: Term): Term {
 
 export const affineLineF2NotEquivBaseProof: Term = lamG(
   'eqv',
-  typeEquivG(f2PolyCarrierG, boolG),
+  inverseDataG(f2PolyCarrierG, boolG),
   (eqv) => {
     const toFn = fstG(eqv);
     const fromFn = fstG(sndG(eqv));
@@ -1340,13 +1340,13 @@ export const affineLineF2NotEquivBaseProof: Term = lamG(
  * separate the projective line `P^1_{F_2}` (`Γ ≃ F_2`) from the affine line `A^1_{F_2}` (`Γ = F_2[t]`)!
  */
 export const p1NotAffineLineF2Ty: Term = arrG(
-  typeEquivG(p1GlobalSectionsG(boolG, falseTerm), f2PolyCarrierG),
+  inverseDataG(p1GlobalSectionsG(boolG, falseTerm), f2PolyCarrierG),
   emptyG,
 );
 
 export const p1NotAffineLineF2Proof: Term = lamG(
   'eqvP1A1',
-  typeEquivG(p1GlobalSectionsG(boolG, falseTerm), f2PolyCarrierG),
+  inverseDataG(p1GlobalSectionsG(boolG, falseTerm), f2PolyCarrierG),
   (eqvP1A1) => {
     const p1Ty = p1GlobalSectionsG(boolG, falseTerm);
     const eqvP1Bool = appG(
@@ -1404,7 +1404,7 @@ export const p1NotAffineLineF2Proof: Term = lamG(
       );
     });
 
-    const eqvPolyBool = mkTypeEquiv(f2PolyCarrierG, boolG, f, g, gfSect, fgRetr);
+    const eqvPolyBool = mkInverseData(f2PolyCarrierG, boolG, f, g, gfSect, fgRetr);
     return appG(globalRef('Geometry.affine_line_f2_not_equiv_base'), eqvPolyBool);
   },
 );
@@ -1545,8 +1545,8 @@ export function installGeometryTacticsOnly(env: ElabEnv): ElabEnv {
       T.intro()(state);
     }
     if (
-      trySolveSnfGoalWithSpec(state, F2FieldReifySpec) ||
-      trySolveSnfGoalWithSpec(state, RatFieldReifySpec)
+      trySolveBasisChangeGoalWithSpec(state, F2FieldReifySpec) ||
+      trySolveBasisChangeGoalWithSpec(state, RatFieldReifySpec)
     ) {
       return;
     }

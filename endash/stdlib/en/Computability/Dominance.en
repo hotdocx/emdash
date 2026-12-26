@@ -257,7 +257,7 @@ def haltsOfCanonicalHit (P : SemidecProp) (c : CanonicalHit P) : Halts P :=
 
 /-- Univalent equivalence `CanonicalHit P ≃ Halts P` (`0` axioms). -/
 @[hct "1.2", vol3 "chapter-1"]
-def canonicalHit_equiv_halts (P : SemidecProp) : CanonicalHit P ≃ Halts P :=
+def canonicalHit_equiv_halts (P : SemidecProp) : CanonicalHit P ≃ᵢ Halts P :=
   (haltsOfCanonicalHit P,
     (extractCanonicalHit P,
       (fun (c : CanonicalHit P) =>

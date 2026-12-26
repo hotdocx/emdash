@@ -919,7 +919,7 @@ def SelfRepPointwiseStrictComp (B : SkewCat) : Type :=
           p
 
 def skewCat_strictAssoc_equiv_selfRep_strictComp (B : SkewCat) :
-    SkewCatStrictAssoc B ≃ SelfRepPointwiseStrictComp B :=
+    SkewCatStrictAssoc B ≃ᵢ SelfRepPointwiseStrictComp B :=
   (fun (h : SkewCatStrictAssoc B) => h,
     (fun (h : SelfRepPointwiseStrictComp B) => h,
       (fun (_ : SkewCatStrictAssoc B) => rfl,

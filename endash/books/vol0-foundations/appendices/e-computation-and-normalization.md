@@ -49,14 +49,14 @@ abstract `0`-axiom diagram chases in `AbelianCat` (`Snake.six_term_exact`,
 `LES.exact_at_HB`—checking in `< 1.5 s`) with an untrusted exact `BigInt`
 computer-algebra engine (`src/cas/*`).
 
-Whenever `.en` invokes `by cas_snf`, `by cas_cech`, `by cas_ext`, or
-`by cas_spectral_seq`, the CAS computes Smith Normal Form ($P A Q = D$),
-Gröbner bases, syzygies, projective resolutions, or spectral-sequence pages
-outside the TCB and emits concrete witness matrices. The tactic then constructs
-an explicit Core proof term whose matrix multiplications (`matMul`),
-differentials ($d \circ d = 0$), and unimodular/homotopy equations are checked
-directly by `checkTerm`. Forged CAS witnesses are deterministically rejected by
-the kernel (`NC-11`, `NC-13b`, `NC-14b`).
+A tactic constructs a proof of the requested matrix equations. For
+`cas_basis_change` these are the two inverse equations on each side
+and $P A Q = D$. A triangular matrix can satisfy this specification with
+identity changes on both sides. The separate Smith check tests the
+diagonal, its normalized nonzero prefix, the successive divisibility
+witnesses and the prefix length. A zero composite $d \circ d = 0$
+requires another check. Exactness at the middle object requires
+evidence about the image and the kernel.
 
 <!-- evidence:NATIVE-WHOLE-HOMOLOGY -->
 <!-- evidence:NATIVE-CAS-DISPLAYED-EXACTNESS -->

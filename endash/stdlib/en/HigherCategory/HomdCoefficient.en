@@ -1,0 +1,149 @@
+/- Represented coefficients. P uses dimension-one reversal and lax
+   transformations. The presheaf view fixes its object first.
+   Q here is the Hom category of coefficients from A to B.
+   The last part describes the tabulation of the represented section
+   and its shifted source action. -/
+import Init.Prelude
+
+namespace Coefficient
+
+def opOnCategories.{i} := opCatCart i
+
+def U.{j} : StrictCat (j + 1) := CatCart j
+def P (I : StrictCat 0) : StrictCat 1 :=
+  Op (FunCatLax I (Op U))
+
+def Q (A B : StrictCat 0) : StrictCat 1 :=
+  FunCatCart A (P B)
+
+def embed (I : StrictCat 0) :
+    Functor (FunCatCart (Op I) U) (P I) :=
+  let swap := homFun (opCatCart 1) (Op I) U
+  let weaken := (compGrayCart I (Op U) (Op U)).map0 (idCat (CatCart 1) (Op U))
+  opFun (compCat (CatCart 1)
+    (Op (FunCatCart (Op I) U)) (FunCatCart I (Op U)) (FunCatLax I (Op U)) weaken swap)
+
+def view (I : StrictCat 0) (T : Obj (P I)) :
+    Functor (Op I) U := opFun T
+
+def rep (A B : StrictCat 0) :
+    Functor (FunCatCart A B) (Q A B) :=
+  fun^f (F : FunCatCart A B, a : A) : P B =>
+    (embed B).map0 (fun^f (b : Op B) : U => Hom B b (F.map0 a))
+
+def mate (A B : StrictCat 0) :
+    Functor (Op (FunCatCart B A)) (Q A B) :=
+  fun^f (F : Op (FunCatCart B A), a : A) : P B =>
+    (embed B).map0 (fun^f (b : Op B) : U => Hom A (F.map0 b) a)
+
+theorem passive (I : StrictCat 0) (T : Functor (Op I) U) :
+  view I ((embed I).map0 T) = T := rfl
+
+theorem repBeta (A B : StrictCat 0) (F : Functor A B) (a : Obj A) (b : Obj B) :
+  (view B (((rep A B).map0 F).map0 a)).map0 b = Hom B b (F.map0 a) := rfl
+
+theorem mateBeta (A B : StrictCat 0) (F : Functor B A) (a : Obj A) (b : Obj B) :
+  (view B (((mate A B).map0 F).map0 a)).map0 b = Hom A (F.map0 b) a := rfl
+
+def local (K : StrictCat 0) (D E : Functor K U)
+    (F : Hom (FunCatLax K U) D E) (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    Obj (Q (D.map0 y) (Hom K x y)) :=
+  fun^f (v : D.map0 y) : P (Hom K x y) =>
+    (embed (Hom K x y)).map0 (HomdFamPlus K D E F x u y v)
+
+def transport (K : StrictCat 0) (E : Functor K U) (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    Functor (Hom K x y) (E.map0 y) :=
+  fun^f (p : Hom K x y) : E.map0 y => (E.map1 x y p).map0 u
+
+def right (K : StrictCat 0) (D E : Functor K U)
+    (F : Hom (FunCatLax K U) D E) (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) :
+    Functor (Hom K y z) (Q (D.map0 y) (Hom K x z)) :=
+  let H := local K D E F x u z
+  fun^f (q : Hom K y z, v : D.map0 y) : P (Hom K x z) =>
+    H.map0 ((D.map1 y z q).map0 v)
+
+theorem represented (K : StrictCat 0) (D E : Functor K U)
+    (F : Hom (FunCatLax K U) D E) (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    local K D E F x u y =
+    compCat (CatCart 1) (D.map0 y) (E.map0 y) (P (Hom K x y))
+      ((mate (E.map0 y) (Hom K x y)).map0 (transport K E x u y)) (F.atObj y) := rfl
+
+theorem qAction (K : StrictCat 0) (D E : Functor K U)
+    (F : Hom (FunCatLax K U) D E) (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K)
+    (q r : Hom K y z) (b : Hom (Hom K y z) q r) (v : Obj (D.map0 y))
+    (p : Hom K x z) (a : Hom E p u ((F.atObj z).map0 ((D.map1 y z q).map0 v))) :
+    let h := (right K D E F x u y z).map1 q r b
+    let k := ((homFun D y z).map1 q r b).atObj v
+    (((h.atObj v).atObj p).map0 a) = compCat (E.map0 z)
+      ((F.atObj z).map1 ((D.map1 y z q).map0 v) ((D.map1 y z r).map0 v) k) a := rfl
+
+def V.{j} : StrictCat (j + 2) := U.{j+1}
+
+def tab.{j} (K : StrictCat j) (D : Functor K U.{j}) :=
+  Ctx (y : K; v : D.map0 y)
+
+def index.{j} (K : StrictCat j) (D : Functor K U.{j}) :
+    Functor (Op K) (FunCatCart (tab.{j} K D) V.{j}) :=
+  let b := sigmaFst K D
+  fun^f (x : Op K, s : tab.{j} K D) : V.{j} => Hom K x (b.map0 s)
+
+def diagrams.{j} (K : StrictCat j) (D : Functor K U.{j}) : StrictCat (j + 2) :=
+  CoAt2 (FunCatLax (Op (tab.{j} K D)) (Op V.{j}))
+
+def gamma.{j} (K : StrictCat j) (D : Functor K U.{j}) :
+    Functor K (CoAt2 (diagrams.{j} K D)) :=
+  let R := tab.{j} K D
+  let J := opFun (index.{j} K D)
+  let T := homFun (opOnCategories.{j+2}) R V.{j}
+  let L := (compGrayCart (Op R) (Op V.{j}) (Op V.{j})).map0 (idCat (U.{j+2}) (Op V.{j}))
+  compCat (U.{j+2}) K (FunCatCart (Op R) (Op V.{j})) (FunCatLax (Op R) (Op V.{j})) L
+    (compCat (U.{j+2}) K (Op (FunCatCart R V.{j})) (FunCatCart (Op R) (Op V.{j})) T J)
+
+def gamma0.{j} (K : StrictCat j) (D : Functor K U.{j}) :
+    Functor (CoAt2 K) (diagrams.{j} K D) := coAt2Fun (gamma.{j} K D)
+
+def point.{j} (K : StrictCat j) (D : Functor K U.{j}) :
+    Functor (Op (tab.{j} K D)) (Op V.{j}) :=
+  fun^f (_ : Op (tab.{j} K D)) : Op V.{j} => Op U.{j}
+
+def sections.{j} (K : StrictCat j) (D : Functor K U.{j}) (x : Obj K) : StrictCat (j + 2) :=
+  Hom (diagrams.{j} K D) (point.{j} K D) ((gamma0.{j} K D).map0 x)
+
+def target.{j} (K : StrictCat j) (D : Functor K U.{j}) : Functor K (U.{j+2}) :=
+  fun^f (x : K) : U.{j+2} =>
+    Hom (CoAt2 (diagrams.{j} K D)) (point.{j} K D) ((gamma.{j} K D).map0 x)
+
+theorem shifted (K : StrictCat 0) (D : Functor K U) (x : Obj K) :
+  (target K D).map0 x = Op (sections K D x) := rfl
+
+theorem gammaBeta (K : StrictCat 0) (D : Functor K U) (x : Obj K)
+    (y : Obj K) (v : Obj (D.map0 y)) :
+  ((gamma K D).map0 x).map0 (y,v) = Hom K x y := rfl
+
+theorem shiftedMove (K : StrictCat 0) (D : Functor K U)
+    (x x' y : Obj K) (r : Hom K x x') (f : Hom K x' y) (v : Obj (D.map0 y)) :
+  (((gamma0 K D).map1 x x' r).atObj (y,v)).map0 f = compCat K f r := rfl
+
+theorem mateOnArrow (A B : StrictCat 0) (F G : Functor B A)
+    (s : Hom (FunCatCart B A) F G) (a : Obj A) (b : Obj B)
+    (t : Hom A (G.map0 b) a) :
+  ((((mate A B).map1 G F s).atObj a).atObj b).map0 t =
+    compCat A t (s.atObj b) := rfl
+
+theorem repOnArrow (A B : StrictCat 0) (F G : Functor A B)
+    (s : Hom (FunCatCart A B) F G) (a : Obj A) (b : Obj B)
+    (t : Hom B b (F.map0 a)) :
+  ((((rep A B).map1 F G s).atObj a).atObj b).map0 t =
+    compCat B (s.atObj a) t := rfl
+
+theorem indexAction (I : StrictCat 0) (T : Functor (Op I) U)
+    (p q : Obj I) (d : Hom I p q) :
+  (view I ((embed I).map0 T)).map1 q p d = T.map1 q p d := rfl
+
+theorem shiftedTwo (K : StrictCat 0) (D : Functor K U)
+    (x x' y : Obj K) (r s : Hom K x x') (m : Hom (Hom K x x') r s)
+    (f : Hom K x' y) (v : Obj (D.map0 y)) :
+  let t := (homFun (gamma0 K D) x x').map1 s r m
+  (t.atObj (y,v)).atObj f = cwhiskerPost K x x' y f r s m := rfl
+
+end Coefficient

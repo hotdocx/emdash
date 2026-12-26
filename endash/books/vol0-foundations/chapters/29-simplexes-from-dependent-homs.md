@@ -681,7 +681,7 @@ full-$\Delta$ degeneracy, all-$n$ Segal/Rezk $(\infty, 1)$ spine equivalence, an
 thin 2-complicial $(\infty, 2)$ nerve characterization with `0` axioms:
 
 1. **Full simplicial category `DeltaCat1` (the simplicial indexing part of `NF-4S`).**
-   The inductive family `HigherCategory.SimplicialMapCode p n` classifies all
+   The family `HigherCategory.SimplexMapCode p n` classifies all
    order-preserving maps $[p] \to [n]$ (both injective faces and surjective
    degeneracies), packaged as `HigherCategory.DeltaCat1 : Cat1` with elementary
    cofaces `HigherCategory.deltaCoface`, elementary codegeneracies
@@ -739,13 +739,13 @@ thin 2-complicial $(\infty, 2)$ nerve characterization with `0` axioms:
    complicial nerves with all-dimensional globular cellular pasting spaces
    `HigherCategory.FreeBataninPasting` and proves contractibility
    `HigherCategory.piOmegaPasting_isContr` across every `BataninTree` and every
-   dimension $d \in \mathbb{N}$. In Kernel `v2.7.0`, native incoming/outgoing Street
-   slices `DecIn`/`DecOut` extend slice lifting to 5-law Szlachányi `LaxCat` and
-   `PseudoCat` (`HigherCategory.nativeDecInLiftLax`, `HigherCategory.nativeDecOutLiftLax`),
-   native `WeakPath X : PseudoCat u` verifies all 9 facets of Stasheff's 5-input
-   associahedron $K_5$ (`HigherCategory.k5Stasheff4CellEquiv`), and external `CaTT`
-   coherence terms interpret structurally into `WeakPath X` with non-collapsing
-   `jTransSym` boundaries (`HigherCategory.evalCatt1InWeakPath_subst`).
+   dimension $d \in \mathbb{N}$. The library derives the strict incoming and outgoing
+   slices from signed totals. `HigherCategory.nativeDecInLiftLax`
+   and `HigherCategory.nativeDecOutLiftLax` take a specified context
+   and lift data. For paths, `LaxPath.k5Stasheff4CellEquiv`
+   compares the nine facets of the five-input associahedron.
+   `HigherCategory.evalCatt1InWeakPath_subst` interprets substitution
+   in the path model and retains the chosen path pasting.
    Unbounded all-dimensional $(\infty, \omega)$ complicial adequacy remains a separate
    research horizon.
 
@@ -783,6 +783,131 @@ theorem two_cell_nerve_not_1segal :
 
 end Vol0.Ch29.FullDeltaAndSegal
 ```
+
+### Reading the component before choosing an edge
+
+A directed context keeps the entire earlier movement. With
+`x : K`, `u : E.map0 x` and `v : D.map0 (x,u)`, the argument to
+D is the pair (x,u). When the first coordinate stays still, the
+second can still move. The last comparison then depends on the arrow
+(id,a). Context length counts the number of entries. Cell dimension
+counts iterated Homs. In a tower of representables a new entry
+describes a further face, which is why the two counts can look similar.
+
+The first declaration below omits the movement argument. Its result
+is an entire functor on the opposite Hom. The second declaration
+extends a context twice and recovers the prefix as a single functor.
+Its action on a cell retains the edge and the intervening face.
+
+```en
+import HigherCategory.DirectedAction
+namespace PrefixAction
+
+def local (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    Functor (E.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart 0)) :=
+  fun^f (v : E.map0 y) : FunCatCart (Op (Hom K x y)) (CatCart 0) =>
+    Hom E x u y v
+
+def forgetLast (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (D : Functor (Sigma (x : K; u : E.map0 x)) (CatCart 0)) :=
+  fun^f (x : K; u : E.map0 x; v : D.map0 (x,u)) :
+    Sigma (a : K; b : E.map0 a) => (x,u)
+
+end PrefixAction
+#print axioms DirectedAction.localHigher
+#print axioms DirectedAction.onHigher
+```
+
+For a map F of positive families, `edgeAction F` is a modification
+before a point of the base or fibre is fixed. The same comparison
+can be extracted by applying `totalAction F` to a transported
+identity. In a representable family the extra input over a line
+p is a surface. Repeating the construction, a volume belongs over
+the whole earlier movement (p,a). The two pastes bounding that
+volume are explicit in `Intrinsic.top` in
+`HigherCategory.IntrinsicCells`. A walking arrow and two unequal
+loops test the directed and groupoidal cases independently.
+
+### Two ways to move a simplex
+
+Keep the ordinary parameters together as θ. A path ρ from θ₀ to θ₁
+moves the whole diagram. For example a path of (K,D,E) already
+compares D over a change of K and E over a change of the first total.
+Transport the source flag along ρ. A directed movement in the new
+instance then consists of a line p, a face α over p, and a cell β
+over (p,α). In the total category the movement is (ρ,((p,α),β)).
+Each dependent component has the transported boundary of the earlier
+components. The additional path changes the instance of the simplex.
+It contributes no new vertex.
+
+Setting ρ to reflexivity gives the relative action. This still lets
+a directed entry over `Path Circle` traverse the loop. A different
+operation changes the base along a general functor. Pull the first
+family back along that functor and the second along the induced map
+of totals. The square for the projection commutes in
+`ParameterProjection.keepSquare`.
+
+For the represented dependent Hom, let F vary too. The comparison
+χ at q ∶ y → z is still a transformation before choosing the fibre
+object v and the incoming edge p. Applied to an arrow a, χ acts by
+E[q] on a and postcomposes with the laxity of F at q and v.
+Taking p and a to be the appropriate identities extracts exactly
+that laxity. The following example varies the displayed map by a
+path k between generating arrows a and b. The recovered path
+computes to k.
+
+```en
+import HigherCategory.MovingHom
+namespace Vol0.Ch29.Motion
+
+def beforeChoosingAnObject := MovingHom.whole
+
+theorem remember (B : StrictCat 0) (x y : Obj B) (a b : Hom B x y)
+    (k : a = b) : MovingHom.observedPath B x y a b k = k := rfl
+
+end Vol0.Ch29.Motion
+#print axioms MovingHom.laxity
+#print axioms MovingHom.noBound
+```
+
+Here `MovingHom.whole` is the section of the varying category
+of comparisons. At ρ ≡ refl the comparison **between** two instances
+becomes the identity on χ. The directed χ can remain noninvertible.
+`MovingHom.higher` computes on a further directed cell, while
+`MovingHom.retainsHigher` observes a path between changes of the
+generating arrow. Both observations use the same construction.
+
+### What can be iterated
+
+Fixing a pair of parallel objects produces a Hom. Fixing one
+vertex and taking the outgoing slice retains an entire arrow to
+the next vertex. Iterating these two operations produces different
+data. `Moving.face` takes an edge and its movement. Over a base edge
+that movement is exactly the triangle filling. In `Moving.overFace`
+the next variable is an arrow of the previous slice. Its movement
+supplies the fourth triangle and the volume of the tetrahedron.
+`Moving.top` reads the volume with the pastes of the two pairs of
+triangles as its source and target. `Moving.moving` computes its
+image after changing the first edge. One can recover a supplied
+arrow in any strict category from such an image by `Moving.observeBeta`.
+
+The two lengths in `Moving.residual` are internal natural numbers.
+After a flag of n outgoing slices and m parallel Hom restrictions,
+the result still contains a functor. Its unit and composition
+equations are `Moving.residualUnit` and `Moving.residualComp`.
+This iteration has no fixed last dimension. Each step uses the
+data specified by its input flag or parallel pair. It supplies no
+rule to fill an arbitrary boundary.
+
+The chain nerve has its own theorem. `HigherCategory.NativeNerveSimplex`
+records a last vertex and a chain of length n ending there.
+`HigherCategory.nativeInfty1Nerve_isAllNSegalSpace` gives a
+quasi-inverse for the spine map at every n for a small strict C.
+It requires no set-truncation hypothesis on the objects or Homs.
+`HigherCategory.nativeInfty1Nerve_isComplete_of_univalent` uses
+univalence of C to prove completeness. This comparison of chains
+does not identify arbitrary directed triangle fillings or volumes.
 
 ## 29.11 The End Of The Fifth Spiral
 

@@ -1,0 +1,123 @@
+import HigherCategory.Filling
+import HigherCategory.WitnessMaps
+
+/- Local information used by the action on a filling. The source
+   and target may choose different operations on their Homs. -/
+open Ambient
+namespace TriangleAction
+
+def Data (M N : Operations) (A : Kind M) (B : Kind N) :=
+  Sigma (F : points M A -> points N B),
+    Sigma (H : WitnessMaps.Moves M N A B F),
+      forall (x y : points M A),
+        Filling.Action M N (hom M A x y) (hom N B (F x) (F y)) (H x y)
+
+def pair (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y) :=
+  paste N B (F.fst x) (F.fst y) (F.fst z) (F.snd.fst y z g) (F.snd.fst x y f)
+
+def Forward (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y) :=
+  cell N (hom N B (F.fst x) (F.fst z))
+    (pair M N A B F x y z g f) (F.snd.fst x z (paste M A x y z g f))
+
+def Backward (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y) :=
+  cell N (hom N B (F.fst x) (F.fst z))
+    (F.snd.fst x z (paste M A x y z g f)) (pair M N A B F x y z g f)
+
+def UnitAt (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x z : points M A) (i : cell M A x z) :=
+  F.snd.snd x z i i (unit M (hom M A x z) i) =
+    unit N (hom N B (F.fst x) (F.fst z)) (F.snd.fst x z i)
+
+def fromLocal (M N : Operations) (D : LocalMaps.Family M N)
+    (A : Kind M) (B : Kind N) (F : LocalMaps.arrows M N D A B) :
+    Data M N A B :=
+  let P := LocalMaps.value M N D A B F
+  (P,(LocalMaps.image M N D A B F,
+    fun x y => LocalMaps.image M N D (hom M A x y) (hom N B (P x) (P y))
+      (LocalMaps.restrict M N D A B F x y)))
+
+def pseudo (M N : Operations) (A : Kind M) (B : Kind N) (F : PseudoImages.Operation M N A B) :
+    Data M N A B :=
+  (F.fst.fst,((fun x y => (F.fst.snd x y).fst),fun x y => (F.fst.snd x y).snd.fst))
+
+end TriangleAction
+
+open Ambient
+open TriangleAction
+namespace HigherCategory
+
+def readInLift (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Forward M N A B F x y z g f)
+    (e : cell M A x z) (t : cell M (hom M A x z) (paste M A x y z g f) e) :=
+  Filling.incoming M N (hom M A x z) (hom N B (F.fst x) (F.fst z)) (F.snd.fst x z)
+    (F.snd.snd x z) (paste M A x y z g f) (pair M N A B F x y z g f) m e t
+
+def readOutLift (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Backward M N A B F x y z g f)
+    (e : cell M A x z) (t : cell M (hom M A x z) e (paste M A x y z g f)) :=
+  Filling.outgoing M N (hom M A x z) (hom N B (F.fst x) (F.fst z)) (F.snd.fst x z)
+    (F.snd.snd x z) (paste M A x y z g f) (pair M N A B F x y z g f) m e t
+
+theorem readInLift_beta (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Forward M N A B F x y z g f)
+    (e : cell M A x z) (t : cell M (hom M A x z) (paste M A x y z g f) e) :
+  let i := paste M A x y z g f
+  let T := F.snd.fst x z
+  readInLift M N A B F x y z g f m e t =
+    paste N (hom N B (F.fst x) (F.fst z)) (pair M N A B F x y z g f)
+      (T i) (T e) (F.snd.snd x z i e t) m := rfl
+
+theorem readOutLift_beta (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Backward M N A B F x y z g f)
+    (e : cell M A x z) (t : cell M (hom M A x z) e (paste M A x y z g f)) :
+  let i := paste M A x y z g f
+  let T := F.snd.fst x z
+  readOutLift M N A B F x y z g f m e t =
+    paste N (hom N B (F.fst x) (F.fst z)) (T e) (T i)
+      (pair M N A B F x y z g f) m (F.snd.snd x z e i t) := rfl
+
+theorem readInLift_recovers_compositor (A B : StrictCat 0) (F : Data strict strict A B)
+    (x y z : Obj A) (g : Hom A y z) (f : Hom A x y)
+    (m : Forward strict strict A B F x y z g f) (e : UnitAt strict strict A B F x z (compCat A g f)) :
+  let h := compCat A g f
+  readInLift strict strict A B F x y z g f m h (idCat (Hom A x z) h) = m :=
+  Filling.strictCase (Hom A x z) (Hom B (F.fst x) (F.fst z))
+    (F.snd.fst x z) (F.snd.snd x z) (compCat A g f) (pair strict strict A B F x y z g f) m e
+
+def weakComparisonInLift (M N : Operations) (d : Comparisons N)
+    (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Forward M N A B F x y z g f) (e : UnitAt M N A B F x z (paste M A x y z g f)) :
+  let h := paste M A x y z g f
+  let P := hom N B (F.fst x) (F.fst z)
+  let K := hom N P (pair M N A B F x y z g f) (F.snd.fst x z h)
+  cell N K m (readInLift M N A B F x y z g f m h (unit M (hom M A x z) h)) :=
+  Filling.left M N d (hom M A x z) (hom N B (F.fst x) (F.fst z)) (F.snd.fst x z)
+    (F.snd.snd x z) (paste M A x y z g f) (pair M N A B F x y z g f) m e
+
+def pseudoComparisonInLift (M N : Operations) (d : Comparisons N)
+    (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (x y z : points M A) (g : cell M A y z) (f : cell M A x y)
+    (m : Forward M N A B F x y z g f) (e : UnitAt M N A B F x z (paste M A x y z g f))
+    (u : let P := hom N B (F.fst x) (F.fst z)
+         let r := F.snd.fst x z (paste M A x y z g f)
+         let l := pair M N A B F x y z g f
+         Chosen.Equivalence N (hom N P l r) m (paste N P l r r (unit N P r) m)
+           (@Comparisons.left N d P l r m)) :
+  let h := paste M A x y z g f
+  let P := hom N B (F.fst x) (F.fst z)
+  let K := hom N P (pair M N A B F x y z g f) (F.snd.fst x z h)
+  let q := readInLift M N A B F x y z g f m h (unit M (hom M A x z) h)
+  Sigma (a : cell N K m q), Chosen.Equivalence N K m q a :=
+  (weakComparisonInLift M N d A B F x y z g f m e,
+    Filling.leftEquivalence M N d (hom M A x z) (hom N B (F.fst x) (F.fst z)) (F.snd.fst x z)
+      (F.snd.snd x z) (paste M A x y z g f) (pair M N A B F x y z g f) m e u)
+
+end HigherCategory

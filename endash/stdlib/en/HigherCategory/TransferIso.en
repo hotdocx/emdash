@@ -1,0 +1,33 @@
+/- The target calculations for transfer. Each step is a full
+   natural transformation. The cancellation equations at an
+   arbitrary point suffice for reflection along the given lift. -/
+import HigherCategory.PointIso
+open PointIso
+namespace TransferIso
+
+def left.{v} (A B : StrictCat v) (F : Functor A B) (I : Functor B B) (L : Functor A B)
+    (i : Iso.{v} B B (idCat (CatCart v) B) I) (c : Iso.{v} A B (I ∘ F) L) :
+    Iso.{v} A B F L :=
+  join.{v} A B F (I ∘ F) L (pre.{v} A B B F (idCat (CatCart v) B) I i) c
+
+def right.{v} (A B : StrictCat v) (F : Functor A B) (I : Functor A A) (R : Functor A B)
+    (i : Iso.{v} A A (idCat (CatCart v) A) I) (c : Iso.{v} A B (F ∘ I) R) :
+    Iso.{v} A B R F :=
+  let j := post.{v} A A B F (idCat (CatCart v) A) I i
+  join.{v} A B R (F ∘ I) F (flip.{v} A B (F ∘ I) R c) (flip.{v} A B F (F ∘ I) j)
+
+def assoc.{v} (A B C D : StrictCat v)
+    (F : Functor A B) (G : Functor B C) (H : Functor C D)
+    (P : Functor A C) (Q : Functor B D) (L R : Functor A D)
+    (a : Iso.{v} A D (H ∘ P) L) (b : Iso.{v} A C (G ∘ F) P)
+    (c : Iso.{v} B D (H ∘ G) Q) (d : Iso.{v} A D (Q ∘ F) R) :
+    Iso.{v} A D L R :=
+  let K := (H ∘ G) ∘ F
+  let i := flip.{v} A D (H ∘ P) L a
+  let j := post.{v} A C D H P (G ∘ F) (flip.{v} A C (G ∘ F) P b)
+  let k := pre.{v} A B D F (H ∘ G) Q c
+  let p := join.{v} A D L (H ∘ P) K i j
+  let q := join.{v} A D L K (Q ∘ F) p k
+  join.{v} A D L (Q ∘ F) R q d
+
+end TransferIso

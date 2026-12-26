@@ -12,7 +12,7 @@ theorem walking_arrow_seg_non_invertible :
 
 /-- Backward Hom space `Hom(WalkingArrow, 1, 0)` is equivalent to `Empty`! -/
 theorem walking_arrow_backward_hom_empty :
-    Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero) ≃ Empty :=
+    Obj (Hom WalkingArrow WalkingArrow.one WalkingArrow.zero) ≃ᵢ Empty :=
   WalkingArrow.hom10_equiv_empty
 
 /-- Došen Mate Roundtrip (`Φ⁻¹(Φ(k)) = k`) discharged automatically by `dosen_cut`! -/

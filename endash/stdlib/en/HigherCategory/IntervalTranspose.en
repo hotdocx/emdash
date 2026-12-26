@@ -1,0 +1,170 @@
+/- Transpose whole ordered parameters before choosing the two
+   vertices and the generator of any particular interval. -/
+import HigherCategory.OrderedAxes
+import Cat.WalkingArrow
+
+namespace Intervals
+
+def across (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) :
+    Functor A (FunCatGrayOplax WalkingArrow B) :=
+  commaArrow (Prism.identity B) (Prism.identity B) ∘ h
+
+def along (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) :
+    Functor WalkingArrow (FunCatLax A B) :=
+  unflipGray WalkingArrow A B (across A B h)
+
+theorem forward (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) :
+    flipGray WalkingArrow A B (along A B h) = across A B h := rfl
+
+theorem backward (A B : StrictCat 0) (h : Functor WalkingArrow (FunCatLax A B)) :
+    unflipGray WalkingArrow A B (flipGray WalkingArrow A B h) = h := rfl
+
+def graph (A B : StrictCat 0) (h : Functor WalkingArrow (FunCatLax A B)) :
+    Functor A (Prism.Arrow B) :=
+  Prism.pack A B (h.map0 WalkingArrow.zero) (h.map0 WalkingArrow.one) (h.map1 WalkingArrow.seg)
+
+theorem recover (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) :
+    graph A B (along A B h) = h := rfl
+
+theorem component (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) (x : Obj A) :
+    ((along A B h).map1 WalkingArrow.seg).atObj x = (h.map0 x).snd.snd := rfl
+
+theorem square (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) (x y : Obj A) (f : Hom A x y) :
+    (tlaxity ((along A B h).map1 WalkingArrow.seg) x y).atObj f = (h.map1 x y f).snd.snd := rfl
+
+theorem next (A B : StrictCat 0) (h : Functor A (Prism.Arrow B)) (x y : Obj A)
+    (f g : Hom A x y) (a : Hom (Hom A x y) f g) :
+    (tlaxity (tlaxity ((along A B h).map1 WalkingArrow.seg) x y) f g).atObj a =
+    ((homFun h x y).map1 f g a).snd.snd := rfl
+
+theorem recovery (A B : StrictCat 0) (h : Functor WalkingArrow (FunCatLax A B)) :
+    (along A B (graph A B h)).map1 WalkingArrow.seg = h.map1 WalkingArrow.seg := rfl
+
+end Intervals
+
+open Axes
+namespace IntervalMap
+
+def I (B : StrictCat 0) : StrictCat 0 := FunCatGrayOplax WalkingArrow B
+
+def forget (B : StrictCat 0) : Functor (Prism.Arrow B) (I B) :=
+  commaArrow (Prism.identity B) (Prism.identity B)
+
+def make (B : StrictCat 0) : Functor (I B) (Prism.Arrow B) :=
+  let V : StrictCat 0 := I B
+  let H := unflipGray WalkingArrow V B (Prism.identity V)
+  Prism.pack V B (H.map0 WalkingArrow.zero) (H.map0 WalkingArrow.one) (H.map1 WalkingArrow.seg)
+
+theorem retract (B : StrictCat 0) :
+    make B ∘ forget B = Prism.identity (Prism.Arrow B) := rfl
+
+def swap (A B : StrictCat 0) :
+    Functor (Prism.Arrow (FunCatLax A B)) (FunCatLax A (Prism.Arrow B)) :=
+  let K : StrictCat 0 := FunCatLax A B
+  let V : StrictCat 0 := I K
+  let W : StrictCat 0 := I B
+  let e := flipGray K A B (Prism.identity K)
+  let m := (compGrayRight WalkingArrow K B) ∘ e
+  let H := unflipGray V A W m
+  let R := (compGray A W (Prism.Arrow B)).map0 (make B)
+  R ∘ (H ∘ forget K)
+
+def point (A B : StrictCat 0) (F G : Functor A B) (u : Hom (FunCatLax A B) F G) :
+    Obj (Prism.Arrow (FunCatLax A B)) := (F,(G,u))
+
+theorem atArrow (A B : StrictCat 0) (F G : Functor A B) (u : Hom (FunCatLax A B) F G) :
+    (swap A B).map0 (point A B F G u) = Prism.pack A B F G u := rfl
+
+def two (A B : StrictCat 0) (F G : Functor A B) (u v : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) u v) :
+    Obj (Hom (FunCatLax A (Prism.Arrow B)) (Prism.pack A B F G u) (Prism.pack A B F G v)) :=
+  let K : StrictCat 0 := FunCatLax A B
+  (swap A B).map1 (point A B F G u) (point A B F G v) (idCat K F,(idCat K G,m))
+
+theorem component (A B : StrictCat 0) (F G : Functor A B) (u v : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) u v) (x : Obj A) :
+    ((two A B F G u v m).atObj x).snd.snd = m.atObj x := rfl
+
+theorem edge (A B : StrictCat 0) (F G : Functor A B) (u v : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) u v) (x y : Obj A) (f : Hom A x y) :
+    ((tlaxity (two A B F G u v m) x y).atObj f).snd.snd =
+      (modifCylinder m x y).atObj f := rfl
+
+def transpose (A B : StrictCat 0) :
+    Functor (FunCatLax A (Prism.Arrow B)) (Prism.Arrow (FunCatLax A B)) :=
+  let U : StrictCat 0 := Prism.Arrow B
+  let K : StrictCat 0 := FunCatLax A B
+  let Q := compGray A U B
+  let P := Q.map0 (Prism.start B)
+  let R := Q.map0 (Prism.endAt B)
+  let T := Q.map1 (Prism.start B) (Prism.endAt B) (Prism.read U B (Prism.identity U))
+  Prism.pack (FunCatLax A U) K P R T
+
+theorem outAndBack (A B : StrictCat 0) :
+    transpose A B ∘ swap A B = Prism.identity (Prism.Arrow (FunCatLax A B)) := rfl
+theorem backAndOut (A B : StrictCat 0) :
+    swap A B ∘ transpose A B = Prism.identity (FunCatLax A (Prism.Arrow B)) := rfl
+
+theorem first (A B : StrictCat 0) :
+    (compGray A (Prism.Arrow B) B).map0 (Prism.start B) ∘ swap A B =
+      Prism.start (FunCatLax A B) := rfl
+theorem last (A B : StrictCat 0) :
+    (compGray A (Prism.Arrow B) B).map0 (Prism.endAt B) ∘ swap A B =
+      Prism.endAt (FunCatLax A B) := rfl
+theorem unit (A B : StrictCat 0) :
+    swap A B ∘ Prism.Units (FunCatLax A B) =
+      (compGray A B (Prism.Arrow B)).map0 (Prism.Units B) := rfl
+
+def spread (k : Nat) (A B : StrictCat 0) :
+    Functor (tower k (FunCatLax A B)) (FunCatLax A (tower k B)) :=
+  Nat.rec (fun i => Functor (tower i (FunCatLax A B)) (FunCatLax A (tower i B)))
+    (Prism.identity (FunCatLax A B))
+    (fun i prev =>
+      swap A (tower i B) ∘ Column.act (tower i (FunCatLax A B)) (FunCatLax A (tower i B)) prev) k
+
+def gather (k : Nat) (A B : StrictCat 0) :
+    Functor (FunCatLax A (tower k B)) (tower k (FunCatLax A B)) :=
+  Nat.rec (fun i => Functor (FunCatLax A (tower i B)) (tower i (FunCatLax A B)))
+    (Prism.identity (FunCatLax A B))
+    (fun i prev =>
+      Column.act (FunCatLax A (tower i B)) (tower i (FunCatLax A B)) prev ∘ transpose A (tower i B)) k
+
+theorem spreadThenGather (k : Nat) (A B : StrictCat 0) :
+    gather k A B ∘ spread k A B = Prism.identity (tower k (FunCatLax A B)) := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    exact
+      let K : StrictCat 0 := tower j (FunCatLax A B)
+      congrArg (fun (H : Functor K K) => Column.act K K H) ih
+
+theorem gatherThenSpread (k : Nat) (A B : StrictCat 0) :
+    spread k A B ∘ gather k A B = Prism.identity (FunCatLax A (tower k B)) := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    exact
+      let D : StrictCat 0 := tower j B
+      let K : StrictCat 0 := FunCatLax A D
+      congrArg (fun (H : Functor K K) =>
+        swap A D ∘ (Column.act K K H ∘ transpose A D)) ih
+
+theorem earlier (k : Nat) (A B : StrictCat 0) :
+    let K : StrictCat 0 := tower k (FunCatLax A B)
+    let D : StrictCat 0 := tower k B
+    (compGray A (Prism.Arrow D) D).map0 (Prism.start D) ∘ spread (Nat.succ k) A B =
+      spread k A B ∘ Prism.start K := rfl
+
+theorem later (k : Nat) (A B : StrictCat 0) :
+    let K : StrictCat 0 := tower k (FunCatLax A B)
+    let D : StrictCat 0 := tower k B
+    (compGray A (Prism.Arrow D) D).map0 (Prism.endAt D) ∘ spread (Nat.succ k) A B =
+      spread k A B ∘ Prism.endAt K := rfl
+
+theorem identity (k : Nat) (A B : StrictCat 0) :
+    let K : StrictCat 0 := tower k (FunCatLax A B)
+    let D : StrictCat 0 := tower k B
+    spread (Nat.succ k) A B ∘ Prism.Units K =
+      (compGray A D (Prism.Arrow D)).map0 (Prism.Units D) ∘ spread k A B := rfl
+
+end IntervalMap

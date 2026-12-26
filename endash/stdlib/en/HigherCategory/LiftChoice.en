@@ -1,0 +1,65 @@
+import HigherCategory.PathColumns
+import HigherCategory.PathWitness
+import HigherCategory.WitnessMaps
+import HoTT.Spectra
+open Ambient
+open PathColumns
+open LiftWitness
+namespace LiftChoice
+
+def two (X : Type) (x : X) := (rfl : x = x) = rfl
+def arrow (X : Type) (x : X) : Chosen.Goal model :=
+  (into X x,((x,rfl),((x,rfl),(rfl,rfl))))
+
+def ask (X : Type) (x : X) (p : two X x) : Site paths displayed :=
+  let base : Chosen.Goal paths := (X,(x,(x,rfl)))
+  let v : WitnessMaps.Display paths base :=
+    ((rfl,(p,rfl)),(PathWitness.path (x = x) rfl rfl p,PathWitness.path (x = x) rfl rfl rfl))
+  (arrow X x,WitnessMaps.pack paths base v)
+
+def first (X : Type) (x : X) (p b : two X x) : Type :=
+  let K := into X x
+  let t : points model K := (x,rfl)
+  let i := unit model K t
+  let c := paste model K t t t (rfl,b) i
+  fibre paths displayed (hom model K t t) i c p
+
+def force (X : Type) (x : X) (p : two X x) (d : layer paths displayed (ask X x p)) :
+    d.fst = rfl :=
+  Eq.trans (Eq.symm (OpenPath.rightUnit (x = x) rfl rfl d.fst)) d.snd.snd
+
+def drop (X : Type) (x : X) (p : two X x) (d : layer paths displayed (ask X x p)) :
+    first X x p rfl :=
+  Eq.ndrec (two X x) d.fst (first X x p) d.snd.fst rfl (force X x p d)
+
+def same (Y : Type) (F : Y -> Y) (x y : Y) (a : x = y) :
+    congrArg F a = WeakExchange.ap Y Y F x y a :=
+  Eq.rec Y x (fun z q => congrArg F q = WeakExchange.ap Y Y F x z q) rfl y a
+
+def extract (X : Type) (x : X) (p : two X x) (e : first X x p rfl) : (rfl : two X x) = p :=
+  let Y := x = x
+  let F := fun (a : Y) => OpenPath.paste X x x x a rfl
+  let u := congrArg F p
+  let m := WeakExchange.ap Y Y F rfl rfl p
+  let d : m = p := WeakExchange.uncap Y rfl m p
+    (WeakExchange.natural Y F (fun a => Eq.symm (OpenPath.leftUnit X x x a)) rfl rfl p)
+  Eq.trans e (Eq.trans (Eq.symm (OpenPath.leftUnit Y rfl rfl u))
+    (Eq.trans (same Y F rfl rfl p) d))
+
+theorem required (X : Type) (x : X) (p : two X x) (h : Over paths displayed (ask X x p)) :
+    (rfl : two X x) = p :=
+  extract X x p (drop X x p (BinaryWitness.root (family paths displayed) (ask X x p) h))
+
+def universal (X : Type) := forall (x : X) (p : two X x), Over paths displayed (ask X x p)
+
+def oneType (X : Type) (h : universal X) (x y : X) (p : x = y) :
+    forall (q : x = y) (a b : p = q), a = b :=
+  Eq.rec X x (fun y p => forall (q : x = y) (a b : p = q), a = b)
+    (fun q a =>
+      Eq.rec (x = x) rfl (fun q a => forall (b : (rfl : x = x) = q), a = b)
+        (fun b => required X x b (h x b)) q a) y p
+
+theorem sphere (h : universal (Spectra.Susp Circle)) : Empty :=
+  Spectra.susp_circle_not_isGroupoid (oneType (Spectra.Susp Circle) h)
+
+end LiftChoice

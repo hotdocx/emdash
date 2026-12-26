@@ -72,17 +72,17 @@ def live_morita_unit
     (R : SetCommRing1)
     (M : RMod1 (scrRing R))
     (hSet : IsSetGrpd (rmCar1 (scrRing R) M)) :
-    rmCar1 (scrRing R) M ≃ E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
+    rmCar1 (scrRing R) M ≃ᵢ E11SubCar (scrRing R) (moritaToMat2Mod (scrRing R) M) :=
   morita_unit_equiv R M hSet
 
 def live_mat2_center_and_hh0 (R : SetCommRing1) :
     Prod
-      (RingCenter1 (Mat2AssocRing1 (scrRing R)) ≃ scrCar R)
-      (HH0Set (Mat2AssocRing1 (scrRing R)) ≃ HH0Set (crRing (scrRing R))) :=
+      (RingCenter1 (Mat2AssocRing1 (scrRing R)) ≃ᵢ scrCar R)
+      (HH0Set (Mat2AssocRing1 (scrRing R)) ≃ᵢ HH0Set (crRing (scrRing R))) :=
   (mat2_center_equiv_base R, mat2_hh0_morita_invariance_equiv R)
 
 def live_azumaya_separability (R : SetCommRing1) :
-    Mat2TensorOpCar (scrRing R) ≃
+    Mat2TensorOpCar (scrRing R) ≃ᵢ
       RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) :=
   azumaya_mat2_sandwich_equiv R
 ```

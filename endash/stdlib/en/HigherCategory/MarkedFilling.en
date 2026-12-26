@@ -1,0 +1,102 @@
+import HigherCategory.TriangleInput
+import HigherCategory.MarkedSite
+namespace WeakAction
+
+-- Two interfaces for the same triangle operation over strict ambients.
+-- The extension law and the local identity are explicit. Mere normality
+-- on objects does not imply either hypothesis.
+def Data (A B : StrictCat 0) :=
+  Sigma (F : TriangleInput.Points A B),
+    Sigma (_ : forall (x y : Obj A),
+      MarkedSite.Move (Hom A x y) (Hom B (F.fst x) (F.fst y)) (F.snd x y)),
+      TriangleInput.Comparisons A B F
+
+def lift (A B : StrictCat 0) (F : Data A B) (z : Obj A)
+    (u v : Obj (IncomingAction.over A z)) (i : Hom (IncomingAction.over A z) u v) :
+    let P := F.fst.fst
+    let Q := F.fst.snd
+    Obj (Hom (IncomingAction.over B (P z)) (P u.fst,Q u.fst z u.snd) (P v.fst,Q v.fst z v.snd)) :=
+  let x := u.fst
+  let y := v.fst
+  let h := compCat A v.snd i.fst
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  (F.fst.snd x y i.fst,compCat K (F.snd.fst x z h u.snd i.snd) (F.snd.snd x y z i.fst v.snd))
+
+def fromUnital (A B : StrictCat 0) (L : TriangleInput.Data A B) : Data A B :=
+  (L.fst,
+    ((fun x y p q a => (atIndex (TriangleInput.Unital A B L.fst) L.snd.fst (x,(y,(p,q)))).map0 a),
+     L.snd.snd))
+
+theorem unitalStep (A B : StrictCat 0) (L : TriangleInput.Data A B) (z : Obj A)
+    (u v : Obj (IncomingAction.over A z)) (i : Hom (IncomingAction.over A z) u v) :
+  lift A B (fromUnital A B L) z u v i = TriangleInput.apply A B L z u v i := rfl
+
+def Input (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Type :=
+  Obj (Hom (Hom B (F.fst.fst x) (F.fst.fst z)) (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) (F.fst.snd x z (compCat A g f)))
+
+def Action (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Type :=
+  MarkedSite.Response (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (F.fst.snd x z) (compCat A g f) (compCat B (F.fst.snd y z g) (F.fst.snd x y f))
+
+def build (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (mu : Input A B F x y z g f) : Action A B F x y z g f :=
+  MarkedSite.act (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (F.fst.snd x z) (F.snd.fst x z) (compCat A g f)
+    (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) mu
+
+def read (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (a : Action A B F x y z g f) : Input A B F x y z g f :=
+  MarkedSite.canonical (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z)) (F.fst.snd x z)
+    (compCat A g f) (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) a
+
+def observe (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Action A B F x y z g f :=
+  fun e t => (lift A B F z (x,e) (y,g) (f,t)).snd
+
+theorem fromLift (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
+    (e : Obj (Hom A x z)) (t : Obj (Hom (Hom A x z) (compCat A g f) e)) :
+    observe A B F x y z g f e t =
+      build A B F x y z g f (F.snd.snd x y z f g) e t := rfl
+
+theorem compositorRoundTrip (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
+    (mapId : F.snd.fst x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
+      idCat (Hom B (F.fst.fst x) (F.fst.fst z)) (F.fst.snd x z (compCat A g f)))
+    (mu : Input A B F x y z g f) :
+    read A B F x y z g f (build A B F x y z g f mu) = mu :=
+  MarkedSite.normalized (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (F.fst.snd x z) (F.snd.fst x z) (compCat A g f)
+    (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) mu mapId
+
+def Extension (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (a : Action A B F x y z g f) : Type :=
+  MarkedSite.Extends (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (F.fst.snd x z) (F.snd.fst x z) (compCat A g f)
+    (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) a
+
+theorem actionRoundTrip (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
+    (a : Action A B F x y z g f) (law : Extension A B F x y z g f a)
+    (e : Obj (Hom A x z)) (t : Obj (Hom (Hom A x z) (compCat A g f) e)) :
+    a e t = build A B F x y z g f (read A B F x y z g f a) e t :=
+  MarkedSite.factor (Hom A x z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (F.fst.snd x z) (F.snd.fst x z) (compCat A g f)
+    (compCat B (F.fst.snd y z g) (F.fst.snd x y f)) a law e t
+
+theorem buildRespectsExtension (A B : StrictCat 0) (F : Data A B)
+    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
+    (law : forall (u v d : Obj (Hom A x z)) (p : Obj (Hom (Hom A x z) u v))
+        (q : Obj (Hom (Hom A x z) v d)),
+      F.snd.fst x z u d (compCat (Hom A x z) q p) =
+        compCat (Hom B (F.fst.fst x) (F.fst.fst z)) (F.snd.fst x z v d q) (F.snd.fst x z u v p))
+    (mu : Input A B F x y z g f) :
+    Extension A B F x y z g f (build A B F x y z g f mu) :=
+  fun e d t q =>
+    let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+    congrArg (fun (p : Obj (Hom K (F.fst.snd x z (compCat A g f)) (F.fst.snd x z d))) => compCat K p mu)
+      (law (compCat A g f) e d t q)
+
+end WeakAction

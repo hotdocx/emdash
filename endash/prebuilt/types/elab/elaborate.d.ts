@@ -50,7 +50,7 @@ export interface ElabAxiomOptions {
  * typechecks cleanly while `printAxioms` / `assertAxiomFree` catches it (`NC-9a`).
  */
 export declare function materializePendingSorries(session: ElabSession): void;
-export declare function allocateSorryHole(session: ElabSession, locals: readonly LocalVarEntry[], expectedTy: VGrpd, label?: string): {
+export declare function allocateSorryHole(session: ElabSession, locals: readonly LocalVarEntry[], expectedTy: VGrpd, label?: string, placeholder?: 'sorry' | 'goal'): {
     readonly term: Term;
     readonly val: Value;
 };
@@ -93,6 +93,10 @@ export declare function inferElab(session: ElabSession, locals: readonly LocalVa
     readonly val: Value;
     readonly tyVal: VGrpd;
 };
+export declare function trySyntacticFunctorCats(session: ElabSession, locals: readonly LocalVarEntry[], funTerm: Term): {
+    readonly domT: CatTerm;
+    readonly codT: CatTerm;
+} | undefined;
 export declare function inferElabRaw(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm): InferredRaw;
 export type InlineByRunner = (session: ElabSession, locals: readonly LocalVarEntry[], expectedTy: VGrpd, tactic: unknown, expectedTyTerm?: Term) => {
     readonly term: Term;
@@ -113,4 +117,9 @@ export interface DecomposedHom {
     readonly dstVal: Value;
 }
 export declare function decomposeHomGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawHomTy: VGrpd): DecomposedHom;
+export declare function tryExtractHomEndpointTerms(session: ElabSession, locals: readonly LocalVarEntry[], cellTerm: Term): {
+    readonly catTerm: CatTerm;
+    readonly srcTerm: Term;
+    readonly dstTerm: Term;
+} | null;
 export { checkCat };

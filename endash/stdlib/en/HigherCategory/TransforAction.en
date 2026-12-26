@@ -1,0 +1,83 @@
+/- Represented action of an ordinary lax transformation between strict
+   functors. Each action takes the whole transformation category as its
+   domain. The two evaluations retain different naturality profiles. -/
+namespace Transfor
+
+def rays.{j} (A : StrictCat j) (x : Obj A) : Functor A (CatCart j) :=
+  fun^f (y : A) : CatCart j => Hom A x y
+
+def postAll.{j} (A B : StrictCat j) (F G : Functor A B) (x : Obj A) :=
+  let W := (compGray A B (CatCart j)).map0 (rays.{j} B (F.map0 x))
+  let U : StrictCat (j + 1) := FunCatLax A (CatCart j)
+  fun^f (a : Hom (FunCatLax A B) F G) : Hom U (rays.{j} A x) (W.map0 G) =>
+    compCat U (rays.{j} A x) (W.map0 F) (W.map0 G)
+      (W.map1 F G a) (forgetStrictLax (homAction F x))
+
+def post.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x : Obj A) :=
+  (postAll.{j} A B F G x).map0 a
+
+def contra.{j} (A B : StrictCat j) (F : Functor A B) :
+    Functor B (FunCatCart (Op A) (CatCart j)) :=
+  fun^f (v : B) : FunCatCart (Op A) (CatCart j) =>
+    fun^f (x : Op A) : CatCart j => Hom B (F.map0 x) v
+
+def preAll.{j} (A B : StrictCat j) (F G : Functor A B) (z : Obj A) :=
+  let Y := contra.{j} A B F
+  let ev := fun^f (P : FunCatLax A B) : B => P.map0 z
+  let U : StrictCat (j + 1) := FunCatCart (Op A) (CatCart j)
+  fun^f (a : Hom (FunCatLax A B) F G) : Hom U (rays.{j} (Op A) z) (Y.map0 (G.map0 z)) =>
+    compCat U (rays.{j} (Op A) z) (Y.map0 (F.map0 z)) (Y.map0 (G.map0 z))
+      (Y.map1 (F.map0 z) (G.map0 z) (ev.map1 F G a)) (homAction (opFun F) z)
+
+def pre.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (z : Obj A) :=
+  (preAll.{j} A B F G z).map0 a
+
+def residual.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x z : Obj A) :
+    Functor (Hom A x z) (Hom B (F.map0 x) (G.map0 z)) :=
+  (post.{j} A B F G a x).atObj z
+
+theorem sameWhole.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x z : Obj A) :
+  (pre.{j} A B F G a z).atObj x = residual.{j} A B F G a x z := rfl
+
+theorem offDiagonal.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x z : Obj A) (p : Hom A x z) :
+  (residual.{j} A B F G a x z).map0 p = compCat B (a.atObj z) (F.map1 p) := rfl
+
+def forward.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x : Obj A) :=
+  edgeAction (post.{j} A B F G a x)
+
+def backward.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (z : Obj A) :=
+  edgeAction (pre.{j} A B F G a z)
+
+def cell.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    Obj (Hom (Hom B (F.map0 x) (G.map0 z))
+      (compCat B (G.map1 g) (a.onCell f)) (a.onCell (compCat A g f))) :=
+  ((forward.{j} A B F G a x).atObj (y,(z,g))).atObj f
+
+def total.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x : Obj A) :=
+  totalAction (post.{j} A B F G a x)
+
+def onModification.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b) (x : Obj A) :=
+  (postAll.{j} A B F G x).map1 a b m
+
+def higher.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b) (x : Obj A) :=
+  edgeAction (onModification.{j} A B F G a b m x)
+
+def nextHom.{j} (A B : StrictCat j) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m n : Hom (Hom (FunCatLax A B) F G) a b) (x : Obj A) :=
+  homFun (homFun (postAll.{j} A B F G x) a b) m n
+
+end Transfor

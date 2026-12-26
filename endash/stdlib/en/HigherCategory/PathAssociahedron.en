@@ -1,0 +1,768 @@
+import HigherCategory.PathPasting
+import HigherCategory.IdentityComposition
+namespace LaxPath
+
+def point (X : Type) := X
+def arrow (X : Type) (x y : X) := x = y
+def join (X : Type) {x y z : X} (q : y = z) (p : x = y) : x = z := OpenPath.paste X x y z p q
+def assoc (X : Type) (w x y z : X) (h : y = z) (g : x = y) (f : w = x) :=
+  OpenPath.associate X w x y z f g h
+
+def post (X : Type) (x y z : X) (g : y = z) (p q : x = y) (a : p = q) :
+    join X g p = join X g q :=
+  congrArg (fun (f : x = y) => join X g f) a
+
+def pre (X : Type) (x y z : X) (f : x = y) (p q : y = z) (a : p = q) :
+    join X p f = join X q f :=
+  congrArg (fun (g : y = z) => join X g f) a
+
+def weakPathPentagonTop
+    {X : Type} {u0 u1 u2 u3 u4 : X}
+    (f4 : point (arrow (X) u3 u4))
+    (f3 : point (arrow (X) u2 u3))
+    (f2 : point (arrow (X) u1 u2))
+    (f1 : point (arrow (X) u0 u1)) :
+    point (arrow (arrow (X) u0 u4)
+      (join (X) f4 (join (X) f3 (join (X) f2 f1)))
+      (join (X) (join (X) (join (X) f4 f3) f2) f1)) :=
+  let W := X
+  let f21 := join W f2 f1
+  let f43 := join W f4 f3
+  join (arrow W u0 u4)
+    (assoc W u0 u1 u2 u4 f43 f2 f1)
+    (assoc W u0 u2 u3 u4 f4 f3 f21)
+
+def weakPathPentagonBot
+    {X : Type} {u0 u1 u2 u3 u4 : X}
+    (f4 : point (arrow (X) u3 u4))
+    (f3 : point (arrow (X) u2 u3))
+    (f2 : point (arrow (X) u1 u2))
+    (f1 : point (arrow (X) u0 u1)) :
+    point (arrow (arrow (X) u0 u4)
+      (join (X) f4 (join (X) f3 (join (X) f2 f1)))
+      (join (X) (join (X) (join (X) f4 f3) f2) f1)) :=
+  let W := X
+  let f32 := join W f3 f2
+  let step1 :=
+    post W u0 u3 u4 f4
+      (join W f3 (join W f2 f1))
+      (join W f32 f1)
+      (assoc W u0 u1 u2 u3 f3 f2 f1)
+  let step2 := assoc W u0 u1 u3 u4 f4 f32 f1
+  let step3 :=
+    pre W u0 u1 u4 f1
+      (join W f4 f32)
+      (join W (join W f4 f3) f2)
+      (assoc W u1 u2 u3 u4 f4 f3 f2)
+  join (arrow W u0 u4) step3 (join (arrow W u0 u4) step2 step1)
+
+def weakPathPentagonPath
+    {X : Type} {u0 u1 u2 u3 u4 : X}
+    (f4 : u3 = u4) (f3 : u2 = u3) (f2 : u1 = u2) (f1 : u0 = u1) :
+    weakPathPentagonTop f4 f3 f2 f1 = weakPathPentagonBot f4 f3 f2 f1 :=
+  Eq.rec X u0
+    (fun (z1 : X) (p1 : u0 = z1) =>
+      forall (z2 z3 z4 : X) (p4 : z3 = z4) (p3 : z2 = z3) (p2 : z1 = z2),
+        weakPathPentagonTop p4 p3 p2 p1 = weakPathPentagonBot p4 p3 p2 p1)
+    (fun (z2 z3 z4 : X) (p4 : z3 = z4) (p3 : z2 = z3) (p2 : u0 = z2) =>
+      Eq.rec X u0
+        (fun (y2 : X) (q2 : u0 = y2) =>
+          forall (y3 y4 : X) (q4 : y3 = y4) (q3 : y2 = y3),
+            weakPathPentagonTop q4 q3 q2 (rfl : u0 = u0) =
+              weakPathPentagonBot q4 q3 q2 (rfl : u0 = u0))
+        (fun (y3 y4 : X) (q4 : y3 = y4) (q3 : u0 = y3) =>
+          Eq.rec X u0
+            (fun (w3 : X) (r3 : u0 = w3) =>
+              forall (w4 : X) (r4 : w3 = w4),
+                weakPathPentagonTop r4 r3 (rfl : u0 = u0) (rfl : u0 = u0) =
+                  weakPathPentagonBot r4 r3 (rfl : u0 = u0) (rfl : u0 = u0))
+            (fun (w4 : X) (r4 : u0 = w4) =>
+              Eq.rec X u0
+                (fun (v4 : X) (s4 : u0 = v4) =>
+                  weakPathPentagonTop s4 (rfl : u0 = u0) (rfl : u0 = u0) (rfl : u0 = u0) =
+                    weakPathPentagonBot s4 (rfl : u0 = u0) (rfl : u0 = u0) (rfl : u0 = u0))
+                rfl
+                w4 r4)
+            y3 q3 y4 q4)
+        z2 p2 z3 z4 p4 p3)
+    u1 f1 u2 u3 u4 f4 f3 f2
+
+def weakPathPentagonEquiv
+    {X : Type} {u0 u1 u2 u3 u4 : X}
+    (f4 : u3 = u4) (f3 : u2 = u3) (f2 : u1 = u2) (f1 : u0 = u1) :
+    PathWitness.Witness
+      (arrow (arrow (X) u0 u4)
+        (join (X) f4 (join (X) f3 (join (X) f2 f1)))
+        (join (X) (join (X) (join (X) f4 f3) f2) f1))
+      (weakPathPentagonTop f4 f3 f2 f1)
+      (weakPathPentagonBot f4 f3 f2 f1)
+      (weakPathPentagonPath f4 f3 f2 f1) :=
+  PathWitness.path
+    (point (arrow (arrow (X) u0 u4)
+      (join (X) f4 (join (X) f3 (join (X) f2 f1)))
+      (join (X) (join (X) (join (X) f4 f3) f2) f1)))
+    (weakPathPentagonTop f4 f3 f2 f1)
+    (weakPathPentagonBot f4 f3 f2 f1)
+    (weakPathPentagonPath f4 f3 f2 f1)
+
+def weakPath5CellCoherence
+    {X : Type}
+    (Src : forall (w0 w1 w2 w3 w4 w5 : X),
+      w4 = w5 -> w3 = w4 -> w2 = w3 -> w1 = w2 -> w0 = w1 -> (w0 = w5))
+    (Dst : forall (w0 w1 w2 w3 w4 w5 : X),
+      w4 = w5 -> w3 = w4 -> w2 = w3 -> w1 = w2 -> w0 = w1 -> (w0 = w5))
+    (Lhs : forall (w0 w1 w2 w3 w4 w5 : X)
+      (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1),
+      Src w0 w1 w2 w3 w4 w5 e d c b a = Dst w0 w1 w2 w3 w4 w5 e d c b a)
+    (Rhs : forall (w0 w1 w2 w3 w4 w5 : X)
+      (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1),
+      Src w0 w1 w2 w3 w4 w5 e d c b a = Dst w0 w1 w2 w3 w4 w5 e d c b a)
+    (hBase : forall (x : X),
+      Lhs x x x x x x (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) =
+        Rhs x x x x x x (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x))
+    {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    Lhs w0 w1 w2 w3 w4 w5 e d c b a = Rhs w0 w1 w2 w3 w4 w5 e d c b a :=
+  Eq.rec X w0
+    (fun (z1 : X) (pa : w0 = z1) =>
+      forall (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : z1 = z2),
+        Lhs w0 z1 z2 z3 z4 z5 pe pd pc pb pa = Rhs w0 z1 z2 z3 z4 z5 pe pd pc pb pa)
+    (fun (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : w0 = z2) =>
+      Eq.rec X w0
+        (fun (y2 : X) (qb : w0 = y2) =>
+          forall (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : y2 = y3),
+            Lhs w0 w0 y2 y3 y4 y5 qe qd qc qb (rfl : w0 = w0) =
+              Rhs w0 w0 y2 y3 y4 y5 qe qd qc qb (rfl : w0 = w0))
+        (fun (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : w0 = y3) =>
+          Eq.rec X w0
+            (fun (x3 : X) (rc : w0 = x3) =>
+              forall (x4 x5 : X) (re : x4 = x5) (rd : x3 = x4),
+                Lhs w0 w0 w0 x3 x4 x5 re rd rc (rfl : w0 = w0) (rfl : w0 = w0) =
+                  Rhs w0 w0 w0 x3 x4 x5 re rd rc (rfl : w0 = w0) (rfl : w0 = w0))
+            (fun (x4 x5 : X) (re : x4 = x5) (rd : w0 = x4) =>
+              Eq.rec X w0
+                (fun (v4 : X) (sd : w0 = v4) =>
+                  forall (v5 : X) (se : v4 = v5),
+                    Lhs w0 w0 w0 w0 v4 v5 se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
+                      Rhs w0 w0 w0 w0 v4 v5 se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
+                (fun (v5 : X) (se : w0 = v5) =>
+                  Eq.rec X w0
+                    (fun (u5 : X) (te : w0 = u5) =>
+                      Lhs w0 w0 w0 w0 w0 u5 te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
+                        Rhs w0 w0 w0 w0 w0 u5 te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
+                    (hBase w0)
+                    v5 se)
+                x4 rd x5 re)
+            y3 qc y4 y5 qe qd)
+        z2 pb z3 z4 z5 pe pd pc)
+    w1 a w2 w3 w4 w5 e d c b
+
+def k5V0 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W e (join W d (join W c (join W b a)))
+
+def k5V1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W e d) (join W c (join W b a))
+
+def k5V2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W (join W e d) c) (join W b a)
+
+def k5V3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W (join W (join W e d) c) b) a
+
+def k5V4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W e (join W (join W d c) (join W b a))
+
+def k5V5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W e (join W (join W (join W d c) b) a)
+
+def k5V6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W e (join W (join W d c) b)) a
+
+def k5V7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W (join W e (join W d c)) b) a
+
+def k5V8 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W e (join W d (join W (join W c b) a))
+
+def k5V9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W e d) (join W (join W c b) a)
+
+def k5V10 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W e (join W (join W d (join W c b)) a)
+
+def k5V11 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W e (join W d (join W c b))) a
+
+def k5V12 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W e (join W d c)) (join W b a)
+
+def k5V13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (X) w0 w5) :=
+  let W := X
+  join W (join W (join W e d) (join W c b)) a
+
+def k5E_0_1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V0 e d c b a = k5V1 e d c b a :=
+  let W := X
+  assoc W w0 w3 w4 w5 e d (join W c (join W b a))
+
+def k5E_1_2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V1 e d c b a = k5V2 e d c b a :=
+  let W := X
+  assoc W w0 w2 w3 w5 (join W e d) c (join W b a)
+
+def k5E_2_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V2 e d c b a = k5V3 e d c b a :=
+  let W := X
+  assoc W w0 w1 w2 w5 (join W (join W e d) c) b a
+
+def k5E_0_4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V0 e d c b a = k5V4 e d c b a :=
+  let W := X
+  post W w0 w4 w5 e
+    (join W d (join W c (join W b a)))
+    (join W (join W d c) (join W b a))
+    (assoc W w0 w2 w3 w4 d c (join W b a))
+
+def k5E_4_12 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V4 e d c b a = k5V12 e d c b a :=
+  let W := X
+  assoc W w0 w2 w4 w5 e (join W d c) (join W b a)
+
+def k5E_12_2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V12 e d c b a = k5V2 e d c b a :=
+  let W := X
+  pre W w0 w2 w5 (join W b a)
+    (join W e (join W d c))
+    (join W (join W e d) c)
+    (assoc W w2 w3 w4 w5 e d c)
+
+def k5E_12_7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V12 e d c b a = k5V7 e d c b a :=
+  let W := X
+  assoc W w0 w1 w2 w5 (join W e (join W d c)) b a
+
+def k5E_7_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V7 e d c b a = k5V3 e d c b a :=
+  let W := X
+  pre W w0 w1 w5 a
+    (join W (join W e (join W d c)) b)
+    (join W (join W (join W e d) c) b)
+    (pre W w1 w2 w5 b
+      (join W e (join W d c))
+      (join W (join W e d) c)
+      (assoc W w2 w3 w4 w5 e d c))
+
+def k5E_4_5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V4 e d c b a = k5V5 e d c b a :=
+  let W := X
+  post W w0 w4 w5 e
+    (join W (join W d c) (join W b a))
+    (join W (join W (join W d c) b) a)
+    (assoc W w0 w1 w2 w4 (join W d c) b a)
+
+def k5E_5_6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V5 e d c b a = k5V6 e d c b a :=
+  let W := X
+  assoc W w0 w1 w4 w5 e (join W (join W d c) b) a
+
+def k5E_6_7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V6 e d c b a = k5V7 e d c b a :=
+  let W := X
+  pre W w0 w1 w5 a
+    (join W e (join W (join W d c) b))
+    (join W (join W e (join W d c)) b)
+    (assoc W w1 w2 w4 w5 e (join W d c) b)
+
+def k5E_0_8 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V0 e d c b a = k5V8 e d c b a :=
+  let W := X
+  post W w0 w4 w5 e
+    (join W d (join W c (join W b a)))
+    (join W d (join W (join W c b) a))
+    (post W w0 w3 w4 d
+      (join W c (join W b a))
+      (join W (join W c b) a)
+      (assoc W w0 w1 w2 w3 c b a))
+
+def k5E_8_10 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V8 e d c b a = k5V10 e d c b a :=
+  let W := X
+  post W w0 w4 w5 e
+    (join W d (join W (join W c b) a))
+    (join W (join W d (join W c b)) a)
+    (assoc W w0 w1 w3 w4 d (join W c b) a)
+
+def k5E_10_5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V10 e d c b a = k5V5 e d c b a :=
+  let W := X
+  post W w0 w4 w5 e
+    (join W (join W d (join W c b)) a)
+    (join W (join W (join W d c) b) a)
+    (pre W w0 w1 w4 a
+      (join W d (join W c b))
+      (join W (join W d c) b)
+      (assoc W w1 w2 w3 w4 d c b))
+
+def k5E_10_11 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V10 e d c b a = k5V11 e d c b a :=
+  let W := X
+  assoc W w0 w1 w4 w5 e (join W d (join W c b)) a
+
+def k5E_11_6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V11 e d c b a = k5V6 e d c b a :=
+  let W := X
+  pre W w0 w1 w5 a
+    (join W e (join W d (join W c b)))
+    (join W e (join W (join W d c) b))
+    (post W w1 w4 w5 e
+      (join W d (join W c b))
+      (join W (join W d c) b)
+      (assoc W w1 w2 w3 w4 d c b))
+
+def k5E_11_13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V11 e d c b a = k5V13 e d c b a :=
+  let W := X
+  pre W w0 w1 w5 a
+    (join W e (join W d (join W c b)))
+    (join W (join W e d) (join W c b))
+    (assoc W w1 w3 w4 w5 e d (join W c b))
+
+def k5E_13_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V13 e d c b a = k5V3 e d c b a :=
+  let W := X
+  pre W w0 w1 w5 a
+    (join W (join W e d) (join W c b))
+    (join W (join W (join W e d) c) b)
+    (assoc W w1 w2 w3 w5 (join W e d) c b)
+
+def k5E_8_9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V8 e d c b a = k5V9 e d c b a :=
+  let W := X
+  assoc W w0 w3 w4 w5 e d (join W (join W c b) a)
+
+def k5E_9_13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V9 e d c b a = k5V13 e d c b a :=
+  let W := X
+  assoc W w0 w1 w3 w5 (join W e d) (join W c b) a
+
+def k5E_1_9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5V1 e d c b a = k5V9 e d c b a :=
+  let W := X
+  post W w0 w3 w5 (join W e d)
+    (join W c (join W b a))
+    (join W (join W c b) a)
+    (assoc W w0 w1 w2 w3 c b a)
+
+def k5BoundaryTop {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_2_3 e d c b a) (join H (k5E_1_2 e d c b a) (k5E_0_1 e d c b a))
+
+def k5PathAfterP1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_2_3 e d c b a)
+    (join H (k5E_12_2 e d c b a)
+      (join H (k5E_4_12 e d c b a) (k5E_0_4 e d c b a)))
+
+def k5PathAfterS1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_7_3 e d c b a)
+    (join H (k5E_12_7 e d c b a)
+      (join H (k5E_4_12 e d c b a) (k5E_0_4 e d c b a)))
+
+def k5PathAfterP2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_7_3 e d c b a)
+    (join H (k5E_6_7 e d c b a)
+      (join H (k5E_5_6 e d c b a)
+        (join H (k5E_4_5 e d c b a) (k5E_0_4 e d c b a))))
+
+def k5PathAfterP3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_7_3 e d c b a)
+    (join H (k5E_6_7 e d c b a)
+      (join H (k5E_5_6 e d c b a)
+        (join H (k5E_10_5 e d c b a)
+          (join H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a)))))
+
+def k5PathAfterS2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_7_3 e d c b a)
+    (join H (k5E_6_7 e d c b a)
+      (join H (k5E_11_6 e d c b a)
+        (join H (k5E_10_11 e d c b a)
+          (join H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a)))))
+
+def k5BoundaryMeridian {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_13_3 e d c b a)
+    (join H (k5E_11_13 e d c b a)
+      (join H (k5E_10_11 e d c b a)
+        (join H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a))))
+
+def k5BackAfterP6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_13_3 e d c b a)
+    (join H (k5E_9_13 e d c b a)
+      (join H (k5E_1_9 e d c b a) (k5E_0_1 e d c b a)))
+
+def k5BackAfterS3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
+  let H := (w0 = w5)
+  join H (k5E_13_3 e d c b a)
+    (join H (k5E_9_13 e d c b a)
+      (join H (k5E_8_9 e d c b a) (k5E_0_8 e d c b a)))
+
+def k5FacetP1Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5BoundaryTop e d c b a = k5PathAfterP1 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BoundaryTop X) (@k5PathAfterP1 X) (fun _ => rfl) e d c b a
+
+def k5FacetP1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a) (k5PathAfterP1 e d c b a) (k5FacetP1Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5BoundaryTop e d c b a) (k5PathAfterP1 e d c b a) (k5FacetP1Path e d c b a)
+
+def k5FacetS1Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5PathAfterP1 e d c b a = k5PathAfterS1 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP1 X) (@k5PathAfterS1 X) (fun _ => rfl) e d c b a
+
+def k5FacetS1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5PathAfterP1 e d c b a) (k5PathAfterS1 e d c b a) (k5FacetS1Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5PathAfterP1 e d c b a) (k5PathAfterS1 e d c b a) (k5FacetS1Path e d c b a)
+
+def k5FacetP2Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5PathAfterS1 e d c b a = k5PathAfterP2 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterS1 X) (@k5PathAfterP2 X) (fun _ => rfl) e d c b a
+
+def k5FacetP2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5PathAfterS1 e d c b a) (k5PathAfterP2 e d c b a) (k5FacetP2Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5PathAfterS1 e d c b a) (k5PathAfterP2 e d c b a) (k5FacetP2Path e d c b a)
+
+def k5FacetP3Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5PathAfterP2 e d c b a = k5PathAfterP3 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP2 X) (@k5PathAfterP3 X) (fun _ => rfl) e d c b a
+
+def k5FacetP3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5PathAfterP2 e d c b a) (k5PathAfterP3 e d c b a) (k5FacetP3Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5PathAfterP2 e d c b a) (k5PathAfterP3 e d c b a) (k5FacetP3Path e d c b a)
+
+def k5FacetS2Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5PathAfterP3 e d c b a = k5PathAfterS2 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP3 X) (@k5PathAfterS2 X) (fun _ => rfl) e d c b a
+
+def k5FacetS2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5PathAfterP3 e d c b a) (k5PathAfterS2 e d c b a) (k5FacetS2Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5PathAfterP3 e d c b a) (k5PathAfterS2 e d c b a) (k5FacetS2Path e d c b a)
+
+def k5FacetP4Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5PathAfterS2 e d c b a = k5BoundaryMeridian e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterS2 X) (@k5BoundaryMeridian X) (fun _ => rfl) e d c b a
+
+def k5FacetP4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5PathAfterS2 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP4Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5PathAfterS2 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP4Path e d c b a)
+
+def k5FacetP6Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5BoundaryTop e d c b a = k5BackAfterP6 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BoundaryTop X) (@k5BackAfterP6 X) (fun _ => rfl) e d c b a
+
+def k5FacetP6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a) (k5BackAfterP6 e d c b a) (k5FacetP6Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5BoundaryTop e d c b a) (k5BackAfterP6 e d c b a) (k5FacetP6Path e d c b a)
+
+def k5FacetS3Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5BackAfterP6 e d c b a = k5BackAfterS3 e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BackAfterP6 X) (@k5BackAfterS3 X) (fun _ => rfl) e d c b a
+
+def k5FacetS3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BackAfterP6 e d c b a) (k5BackAfterS3 e d c b a) (k5FacetS3Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5BackAfterP6 e d c b a) (k5BackAfterS3 e d c b a) (k5FacetS3Path e d c b a)
+
+def k5FacetP5Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5BackAfterS3 e d c b a = k5BoundaryMeridian e d c b a :=
+  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BackAfterS3 X) (@k5BoundaryMeridian X) (fun _ => rfl) e d c b a
+
+def k5FacetP5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BackAfterS3 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP5Path e d c b a) :=
+  PathWitness.path (k5V0 e d c b a = k5V3 e d c b a)
+    (k5BackAfterS3 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP5Path e d c b a)
+
+def k5FrontHemisphereCell {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a)
+      (k5BoundaryMeridian e d c b a)) :=
+  let H2 := (k5V0 e d c b a = k5V3 e d c b a)
+  let s12 := join H2 (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
+  let s123 := join H2 (k5FacetP2Path e d c b a) s12
+  let s1234 := join H2 (k5FacetP3Path e d c b a) s123
+  let s12345 := join H2 (k5FacetS2Path e d c b a) s1234
+  join H2 (k5FacetP4Path e d c b a) s12345
+
+def k5FrontHemisphereEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a)
+      (k5BoundaryMeridian e d c b a)
+      (k5FrontHemisphereCell e d c b a) :=
+  let H2 := (k5V0 e d c b a = k5V3 e d c b a)
+  let b0 := k5BoundaryTop e d c b a
+  let f1 := k5PathAfterP1 e d c b a
+  let f2 := k5PathAfterS1 e d c b a
+  let f3 := k5PathAfterP2 e d c b a
+  let f4 := k5PathAfterP3 e d c b a
+  let f5 := k5PathAfterS2 e d c b a
+  let bm := k5BoundaryMeridian e d c b a
+  let e12 :=
+    PathPasting.compose H2 b0 f1 f2
+      (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
+      (k5FacetS1 e d c b a) (k5FacetP1 e d c b a)
+  let c12 := join H2 (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
+  let e123 :=
+    PathPasting.compose H2 b0 f2 f3
+      (k5FacetP2Path e d c b a) c12
+      (k5FacetP2 e d c b a) e12
+  let c123 := join H2 (k5FacetP2Path e d c b a) c12
+  let e1234 :=
+    PathPasting.compose H2 b0 f3 f4
+      (k5FacetP3Path e d c b a) c123
+      (k5FacetP3 e d c b a) e123
+  let c1234 := join H2 (k5FacetP3Path e d c b a) c123
+  let e12345 :=
+    PathPasting.compose H2 b0 f4 f5
+      (k5FacetS2Path e d c b a) c1234
+      (k5FacetS2 e d c b a) e1234
+  let c12345 := join H2 (k5FacetS2Path e d c b a) c1234
+  PathPasting.compose H2 b0 f5 bm
+    (k5FacetP4Path e d c b a) c12345
+    (k5FacetP4 e d c b a) e12345
+
+def k5BackHemisphereCell {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    point (arrow (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a)
+      (k5BoundaryMeridian e d c b a)) :=
+  let H2 := (k5V0 e d c b a = k5V3 e d c b a)
+  join H2 (k5FacetP5Path e d c b a)
+    (join H2 (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a))
+
+def k5BackHemisphereEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+      (k5BoundaryTop e d c b a)
+      (k5BoundaryMeridian e d c b a)
+      (k5BackHemisphereCell e d c b a) :=
+  let H2 := (k5V0 e d c b a = k5V3 e d c b a)
+  let b0 := k5BoundaryTop e d c b a
+  let b1 := k5BackAfterP6 e d c b a
+  let b2 := k5BackAfterS3 e d c b a
+  let bm := k5BoundaryMeridian e d c b a
+  let e12 :=
+    PathPasting.compose H2 b0 b1 b2
+      (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a)
+      (k5FacetS3 e d c b a) (k5FacetP6 e d c b a)
+  let c12 := join H2 (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a)
+  PathPasting.compose H2 b0 b2 bm
+    (k5FacetP5Path e d c b a) c12
+    (k5FacetP5 e d c b a) e12
+
+def k5Stasheff4CellPath {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5FrontHemisphereCell e d c b a = k5BackHemisphereCell e d c b a :=
+  Eq.rec X w0
+    (fun (z1 : X) (pa : w0 = z1) =>
+      forall (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : z1 = z2),
+        k5FrontHemisphereCell pe pd pc pb pa = k5BackHemisphereCell pe pd pc pb pa)
+    (fun (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : w0 = z2) =>
+      Eq.rec X w0
+        (fun (y2 : X) (qb : w0 = y2) =>
+          forall (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : y2 = y3),
+            k5FrontHemisphereCell qe qd qc qb (rfl : w0 = w0) =
+              k5BackHemisphereCell qe qd qc qb (rfl : w0 = w0))
+        (fun (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : w0 = y3) =>
+          Eq.rec X w0
+            (fun (x3 : X) (rc : w0 = x3) =>
+              forall (x4 x5 : X) (re : x4 = x5) (rd : x3 = x4),
+                k5FrontHemisphereCell re rd rc (rfl : w0 = w0) (rfl : w0 = w0) =
+                  k5BackHemisphereCell re rd rc (rfl : w0 = w0) (rfl : w0 = w0))
+            (fun (x4 x5 : X) (re : x4 = x5) (rd : w0 = x4) =>
+              Eq.rec X w0
+                (fun (v4 : X) (sd : w0 = v4) =>
+                  forall (v5 : X) (se : v4 = v5),
+                    k5FrontHemisphereCell se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
+                      k5BackHemisphereCell se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
+                (fun (v5 : X) (se : w0 = v5) =>
+                  Eq.rec X w0
+                    (fun (u5 : X) (te : w0 = u5) =>
+                      k5FrontHemisphereCell te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
+                        k5BackHemisphereCell te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
+                    rfl
+                    v5 se)
+                x4 rd x5 re)
+            y3 qc y4 y5 qe qd)
+        z2 pb z3 z4 z5 pe pd pc)
+    w1 a w2 w3 w4 w5 e d c b
+
+def k5Stasheff4CellEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness
+      (arrow
+        (arrow (arrow (X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
+        (k5BoundaryTop e d c b a)
+        (k5BoundaryMeridian e d c b a))
+      (k5FrontHemisphereCell e d c b a)
+      (k5BackHemisphereCell e d c b a)
+      (k5Stasheff4CellPath e d c b a) :=
+  PathWitness.path
+    (k5BoundaryTop e d c b a = k5BoundaryMeridian e d c b a)
+    (k5FrontHemisphereCell e d c b a)
+    (k5BackHemisphereCell e d c b a)
+    (k5Stasheff4CellPath e d c b a)
+
+def contract (A : Type) (x y : A) (p q : x = y) (e : PathWitness.Witness A x y q) (r : p = q) :
+    OpenPath.paste A x y x p (PathWitness.inverse A x y q e) = rfl :=
+  let inv := PathWitness.inverse A x y q e
+  let loop := fun (a : x = y) => OpenPath.paste A x y x a inv
+  let unit := (PathWitness.root A x y q e).snd.fst
+  OpenPath.paste (x = x) (loop p) (loop q) rfl
+    (congrArg loop r) (OpenPath.reverse (x = x) rfl (loop q) unit)
+
+-- The back hemisphere is a composite. Keep its actual inverse.
+def k5ClosedLoop {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5BoundaryTop e d c b a = k5BoundaryTop e d c b a :=
+  let A := k5V0 e d c b a = k5V3 e d c b a
+  let x := k5BoundaryTop e d c b a
+  let y := k5BoundaryMeridian e d c b a
+  let p := k5FrontHemisphereCell e d c b a
+  let q := k5BackHemisphereCell e d c b a
+  OpenPath.paste A x y x p (PathWitness.inverse A x y q (k5BackHemisphereEquiv e d c b a))
+
+def k5StasheffClosedLoop4Cell {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    k5ClosedLoop e d c b a = rfl :=
+  let A := k5V0 e d c b a = k5V3 e d c b a
+  contract A (k5BoundaryTop e d c b a) (k5BoundaryMeridian e d c b a)
+    (k5FrontHemisphereCell e d c b a) (k5BackHemisphereCell e d c b a)
+    (k5BackHemisphereEquiv e d c b a) (k5Stasheff4CellPath e d c b a)
+
+def k5StasheffClosedLoop4CellEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
+    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
+    PathWitness.Witness (k5BoundaryTop e d c b a = k5BoundaryTop e d c b a)
+      (k5ClosedLoop e d c b a) rfl (k5StasheffClosedLoop4Cell e d c b a) :=
+  PathWitness.path (k5BoundaryTop e d c b a = k5BoundaryTop e d c b a)
+    (k5ClosedLoop e d c b a) rfl (k5StasheffClosedLoop4Cell e d c b a)
+
+end LaxPath

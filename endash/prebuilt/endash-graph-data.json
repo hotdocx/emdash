@@ -3,9 +3,9 @@
   "modules": [
     {
       "moduleId": "Init.Prelude",
-      "declCount": 160,
-      "theoremCount": 25,
-      "defCount": 135,
+      "declCount": 176,
+      "theoremCount": 30,
+      "defCount": 146,
       "tagCount": 1,
       "dependsOnModules": []
     },
@@ -121,8 +121,8 @@
     {
       "moduleId": "Topos.Sheaf",
       "declCount": 41,
-      "theoremCount": 30,
-      "defCount": 11,
+      "theoremCount": 27,
+      "defCount": 14,
       "tagCount": 3,
       "dependsOnModules": []
     },
@@ -149,9 +149,9 @@
     },
     {
       "moduleId": "HoTT.Groupoidify",
-      "declCount": 25,
+      "declCount": 26,
       "theoremCount": 12,
-      "defCount": 13,
+      "defCount": 14,
       "tagCount": 1,
       "dependsOnModules": [
         "HoTT.Circle"
@@ -171,8 +171,8 @@
     {
       "moduleId": "HoTT.Spectra",
       "declCount": 104,
-      "theoremCount": 36,
-      "defCount": 68,
+      "theoremCount": 35,
+      "defCount": 69,
       "tagCount": 5,
       "dependsOnModules": [
         "Cat.JoinSpectra",
@@ -218,6 +218,152 @@
     }
   ],
   "nodes": [
+    {
+      "id": "Equiv.id",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.ofInverseData",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.toInverseData",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.symm",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Equiv.ofInverseData",
+        "Equiv.toInverseData"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Equiv.comp",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Equiv.ofInverseData",
+        "Equiv.toInverseData"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Equiv.isProp",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.inverse",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.unit",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.counit",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.triangle",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.inverseTriangle",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.fromPath",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.ua",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Equiv.pathRoundTrip",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "Equiv.fromPath",
+        "Equiv.ua"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Equiv.equivalenceRoundTrip",
+      "moduleId": "Init.Prelude",
+      "kind": "theorem",
+      "axiomFree": true,
+      "deps": [
+        "Equiv.fromPath",
+        "Equiv.ua"
+      ],
+      "tags": []
+    },
+    {
+      "id": "Equiv.univalence",
+      "moduleId": "Init.Prelude",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [
+        "Equiv.equivalenceRoundTrip",
+        "Equiv.fromPath",
+        "Equiv.ofInverseData",
+        "Equiv.pathRoundTrip",
+        "Equiv.ua"
+      ],
+      "tags": []
+    },
     {
       "id": "Not",
       "moduleId": "Init.Prelude",
@@ -6841,7 +6987,7 @@
       "tags": []
     },
     {
-      "id": "IntRing.SnfLaws",
+      "id": "IntRing.BasisChangeLaws",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
@@ -6852,23 +6998,23 @@
       "tags": []
     },
     {
-      "id": "IntRing.SnfCert",
+      "id": "IntRing.BasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "IntRing.SnfLaws"
+        "IntRing.BasisChangeLaws"
       ],
       "tags": []
     },
     {
-      "id": "IntRing.mkSnfCert",
+      "id": "IntRing.mkBasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "IntRing.SnfCert",
-        "IntRing.SnfLaws"
+        "IntRing.BasisChange",
+        "IntRing.BasisChangeLaws"
       ],
       "tags": []
     },
@@ -7087,7 +7233,7 @@
       "tags": []
     },
     {
-      "id": "F2Poly.SnfLaws",
+      "id": "F2Poly.BasisChangeLaws",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
@@ -7098,23 +7244,23 @@
       "tags": []
     },
     {
-      "id": "F2Poly.SnfCert",
+      "id": "F2Poly.BasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "F2Poly.SnfLaws"
+        "F2Poly.BasisChangeLaws"
       ],
       "tags": []
     },
     {
-      "id": "F2Poly.mkSnfCert",
+      "id": "F2Poly.mkBasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "F2Poly.SnfCert",
-        "F2Poly.SnfLaws"
+        "F2Poly.BasisChange",
+        "F2Poly.BasisChangeLaws"
       ],
       "tags": []
     },
@@ -7484,7 +7630,7 @@
       "tags": []
     },
     {
-      "id": "QPoly.SnfLaws",
+      "id": "QPoly.BasisChangeLaws",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
@@ -7495,23 +7641,23 @@
       "tags": []
     },
     {
-      "id": "QPoly.SnfCert",
+      "id": "QPoly.BasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "QPoly.SnfLaws"
+        "QPoly.BasisChangeLaws"
       ],
       "tags": []
     },
     {
-      "id": "QPoly.mkSnfCert",
+      "id": "QPoly.mkBasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "QPoly.SnfCert",
-        "QPoly.SnfLaws"
+        "QPoly.BasisChange",
+        "QPoly.BasisChangeLaws"
       ],
       "tags": []
     },
@@ -7740,7 +7886,7 @@
       "tags": []
     },
     {
-      "id": "F2Field.SnfLaws",
+      "id": "F2Field.BasisChangeLaws",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
@@ -7751,23 +7897,23 @@
       "tags": []
     },
     {
-      "id": "F2Field.SnfCert",
+      "id": "F2Field.BasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "F2Field.SnfLaws"
+        "F2Field.BasisChangeLaws"
       ],
       "tags": []
     },
     {
-      "id": "F2Field.mkSnfCert",
+      "id": "F2Field.mkBasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "F2Field.SnfCert",
-        "F2Field.SnfLaws"
+        "F2Field.BasisChange",
+        "F2Field.BasisChangeLaws"
       ],
       "tags": []
     },
@@ -8104,7 +8250,7 @@
       "tags": []
     },
     {
-      "id": "RatRing.SnfLaws",
+      "id": "RatRing.BasisChangeLaws",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
@@ -8115,23 +8261,23 @@
       "tags": []
     },
     {
-      "id": "RatRing.SnfCert",
+      "id": "RatRing.BasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "RatRing.SnfLaws"
+        "RatRing.BasisChangeLaws"
       ],
       "tags": []
     },
     {
-      "id": "RatRing.mkSnfCert",
+      "id": "RatRing.mkBasisChange",
       "moduleId": "Algebra.CAS",
       "kind": "def",
       "axiomFree": true,
       "deps": [
-        "RatRing.SnfCert",
-        "RatRing.SnfLaws"
+        "RatRing.BasisChange",
+        "RatRing.BasisChangeLaws"
       ],
       "tags": []
     },
@@ -8440,7 +8586,7 @@
     {
       "id": "Sheaf.sheafify_is_sheaf",
       "moduleId": "Topos.Sheaf",
-      "kind": "theorem",
+      "kind": "def",
       "axiomFree": true,
       "deps": [
         "Sheaf.IsSheaf",
@@ -8639,7 +8785,7 @@
     {
       "id": "Sheaf.psh_prod_is_sheaf",
       "moduleId": "Topos.Sheaf",
-      "kind": "theorem",
+      "kind": "def",
       "axiomFree": true,
       "deps": [
         "Sheaf.IsSheaf",
@@ -8654,7 +8800,7 @@
     {
       "id": "Sheaf.psh_exp_is_sheaf",
       "moduleId": "Topos.Sheaf",
-      "kind": "theorem",
+      "kind": "def",
       "axiomFree": true,
       "deps": [
         "Sheaf.IsSheaf",
@@ -9730,7 +9876,15 @@
       "tags": []
     },
     {
-      "id": "Groupoidify.isGroupoid",
+      "id": "Groupoidify.trunc1",
+      "moduleId": "HoTT.Groupoidify",
+      "kind": "def",
+      "axiomFree": true,
+      "deps": [],
+      "tags": []
+    },
+    {
+      "id": "Groupoidify.trunc1_isGroupoid",
       "moduleId": "HoTT.Groupoidify",
       "kind": "theorem",
       "axiomFree": true,
@@ -10642,7 +10796,7 @@
       "tags": []
     },
     {
-      "id": "Smash.TypeEquiv",
+      "id": "Smash.InverseData",
       "moduleId": "HoTT.Spectra",
       "kind": "def",
       "axiomFree": true,
@@ -11113,7 +11267,7 @@
     {
       "id": "Smash.__postcompPointedEquivIsEquiv",
       "moduleId": "HoTT.Spectra",
-      "kind": "theorem",
+      "kind": "def",
       "axiomFree": true,
       "deps": [],
       "tags": []
@@ -11552,9 +11706,9 @@
       "kind": "def",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matMul",
         "IntRing.matZero"
       ],
@@ -11580,9 +11734,9 @@
       "kind": "def",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field.matMul",
         "F2Field.matZero"
       ],
@@ -11608,9 +11762,9 @@
       "kind": "def",
       "axiomFree": true,
       "deps": [
+        "F2Poly.BasisChange",
         "F2Poly.Carrier",
         "F2Poly.Mat",
-        "F2Poly.SnfCert",
         "F2Poly.matMul",
         "F2Poly.matZero"
       ],
@@ -11636,9 +11790,9 @@
       "kind": "def",
       "axiomFree": true,
       "deps": [
+        "RatRing.BasisChange",
         "RatRing.Carrier",
         "RatRing.Mat",
-        "RatRing.SnfCert",
         "RatRing.matMul",
         "RatRing.matZero"
       ],
@@ -11664,9 +11818,9 @@
       "kind": "def",
       "axiomFree": true,
       "deps": [
+        "QPoly.BasisChange",
         "QPoly.Carrier",
         "QPoly.Mat",
-        "QPoly.SnfCert",
         "QPoly.matMul",
         "QPoly.matZero"
       ],
@@ -11719,14 +11873,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11738,14 +11892,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11757,14 +11911,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11776,14 +11930,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -11795,14 +11949,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -11814,14 +11968,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11833,14 +11987,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one"
       ],
       "tags": []
@@ -11851,14 +12005,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11870,14 +12024,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -11889,14 +12043,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one"
       ],
       "tags": []
@@ -11907,14 +12061,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one"
       ],
       "tags": []
@@ -11925,14 +12079,14 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one"
       ],
       "tags": [
@@ -13446,11 +13600,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13461,7 +13615,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13473,11 +13627,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13488,7 +13642,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13513,11 +13667,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13528,7 +13682,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13540,11 +13694,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13555,7 +13709,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13567,11 +13721,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13582,7 +13736,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13594,11 +13748,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.HochschildCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -13609,7 +13763,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -13621,11 +13775,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "RatRing.BasisChange",
         "RatRing.Carrier",
         "RatRing.CohomologyCert",
         "RatRing.HochschildCert",
         "RatRing.Mat",
-        "RatRing.SnfCert",
         "RatRing._bhCommLhs",
         "RatRing._bhCommRhs",
         "RatRing._bhDiagPrefixValid",
@@ -13636,7 +13790,7 @@
         "RatRing.matId",
         "RatRing.matMul",
         "RatRing.matZero",
-        "RatRing.mkSnfCert",
+        "RatRing.mkBasisChange",
         "RatRing.one",
         "RatRing.zero"
       ],
@@ -13648,11 +13802,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.HochschildCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhDiagPrefixValid",
@@ -13663,7 +13817,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -13676,10 +13830,10 @@
       "axiomFree": true,
       "deps": [
         "IntRing.BarTorCert",
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhContractLeft",
@@ -13693,7 +13847,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -13719,10 +13873,10 @@
       "axiomFree": true,
       "deps": [
         "F2Field.BarTorCert",
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhContractLeft",
@@ -13736,7 +13890,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -14750,11 +14904,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.CotangentCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -14767,7 +14921,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -14792,11 +14946,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "F2Field.BasisChange",
         "F2Field.Carrier",
         "F2Field.CohomologyCert",
         "F2Field.CotangentCert",
         "F2Field.Mat",
-        "F2Field.SnfCert",
         "F2Field._bhCommLhs",
         "F2Field._bhCommRhs",
         "F2Field._bhDiagPrefixValid",
@@ -14809,7 +14963,7 @@
         "F2Field.matId",
         "F2Field.matMul",
         "F2Field.matZero",
-        "F2Field.mkSnfCert",
+        "F2Field.mkBasisChange",
         "F2Field.one",
         "F2Field.zero"
       ],
@@ -14821,11 +14975,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.CotangentCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhDiagPrefixValid",
@@ -14838,7 +14992,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -14850,11 +15004,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.CotangentCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhDiagPrefixValid",
@@ -14867,7 +15021,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -14879,11 +15033,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "RatRing.BasisChange",
         "RatRing.Carrier",
         "RatRing.CohomologyCert",
         "RatRing.CotangentCert",
         "RatRing.Mat",
-        "RatRing.SnfCert",
         "RatRing._bhCommLhs",
         "RatRing._bhCommRhs",
         "RatRing._bhDiagPrefixValid",
@@ -14896,7 +15050,7 @@
         "RatRing.matId",
         "RatRing.matMul",
         "RatRing.matZero",
-        "RatRing.mkSnfCert",
+        "RatRing.mkBasisChange",
         "RatRing.one",
         "RatRing.zero"
       ],
@@ -14908,11 +15062,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "RatRing.BasisChange",
         "RatRing.Carrier",
         "RatRing.CohomologyCert",
         "RatRing.CotangentCert",
         "RatRing.Mat",
-        "RatRing.SnfCert",
         "RatRing._bhCommLhs",
         "RatRing._bhCommRhs",
         "RatRing._bhDiagPrefixValid",
@@ -14925,7 +15079,7 @@
         "RatRing.matId",
         "RatRing.matMul",
         "RatRing.matZero",
-        "RatRing.mkSnfCert",
+        "RatRing.mkBasisChange",
         "RatRing.one",
         "RatRing.zero"
       ],
@@ -14937,11 +15091,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.CotangentCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhDiagPrefixValid",
@@ -14954,7 +15108,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -14979,11 +15133,11 @@
       "kind": "theorem",
       "axiomFree": true,
       "deps": [
+        "IntRing.BasisChange",
         "IntRing.Carrier",
         "IntRing.CohomologyCert",
         "IntRing.CotangentCert",
         "IntRing.Mat",
-        "IntRing.SnfCert",
         "IntRing._bhCommLhs",
         "IntRing._bhCommRhs",
         "IntRing._bhDiagPrefixValid",
@@ -14996,7 +15150,7 @@
         "IntRing.matId",
         "IntRing.matMul",
         "IntRing.matZero",
-        "IntRing.mkSnfCert",
+        "IntRing.mkBasisChange",
         "IntRing.one",
         "IntRing.zero"
       ],
@@ -19151,7 +19305,6 @@
       "deps": [
         "DirectedSpectra.relative_cone_cofiber_equiv_susp",
         "Groupoidify.path_reflection_equiv",
-        "JoinSpectra.__propIsSet",
         "Spectra.circle_equiv_susp_bool",
         "WeightedLimits.__compTypeEquiv"
       ],
@@ -19715,9 +19868,9 @@
   ],
   "stats": {
     "moduleCount": 22,
-    "totalDecls": 1634,
-    "axiomFreeDecls": 1634,
-    "totalEdges": 4230,
+    "totalDecls": 1651,
+    "axiomFreeDecls": 1651,
+    "totalEdges": 4242,
     "totalTags": 81
   }
 }

@@ -1,0 +1,79 @@
+import HigherCategory.WitnessImage
+open DirectedWitness
+
+namespace WitnessComposite
+
+def Entry (C : StrictCat 0) (x y : Obj C) : Type :=
+  Sigma (f : Obj (Hom C x y)), Certificate (C,(x,(y,f)))
+
+def apply (C D : StrictCat 0) (F : Functor C D) (x y : Obj C) (v : Entry C x y) :
+    Entry D (F.map0 x) (F.map0 y) :=
+  (F.map1 x y v.fst,WitnessImage.send C D F x y v.fst v.snd)
+
+def Source : Type 1 :=
+  Sigma (C : StrictCat 0), Sigma (x : Obj C), Sigma (y : Obj C), Sigma (z : Obj C),
+    Sigma (_ : Entry C x y), Entry C y z
+
+def target (s : Source) : Goal :=
+  let C := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let z := s.snd.snd.snd.fst
+  let a := s.snd.snd.snd.snd
+  (C,(x,(z,compCat C x y z a.snd.fst a.fst.fst)))
+
+def Input (g : Goal) : Type 1 := Sigma (s : Source), target s = g
+
+def unitLeg (C : StrictCat 0) (x y : Obj C) (a : Entry C x y) :
+    Entry (Hom C x x) (idCat C x) (compCat C (inverse (C,(x,(y,a.fst))) a.snd) a.fst) :=
+  let f : Goal := (C,(x,(y,a.fst)))
+  ((inspect f a.snd).snd.fst,bound f a.snd false)
+
+def counitLeg (C : StrictCat 0) (x y : Obj C) (a : Entry C x y) :
+    Entry (Hom C y y) (compCat C a.fst (inverse (C,(x,(y,a.fst))) a.snd)) (idCat C y) :=
+  let f : Goal := (C,(x,(y,a.fst)))
+  ((inspect f a.snd).snd.snd,bound f a.snd true)
+
+def advance (s : Source) : BinaryWitness.More.{0,1} scheme Input (target s) :=
+  let C := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let z := s.snd.snd.snd.fst
+  let a := s.snd.snd.snd.snd.fst
+  let b := s.snd.snd.snd.snd.snd
+  let f := a.fst
+  let g := b.fst
+  let i := inverse (C,(x,(y,f))) a.snd
+  let j := inverse (C,(y,(z,g))) b.snd
+  let K : StrictCat 0 := Hom C x x
+  let L : StrictCat 0 := Hom C z z
+  let M : StrictCat 0 := Hom C y y
+  let left := fun^f (p : M) : K => compCat C i (compCat C p f)
+  let right := fun^f (p : M) : L => compCat C g (compCat C p j)
+  let k := compCat C i j
+  let r := compCat C g f
+  let m := compCat C i f
+  let n := compCat C g j
+  let e := unitLeg C x y a
+  let u := apply M K left (idCat C y) (compCat C j g) (unitLeg C y z b)
+  let v := apply M L right (compCat C f i) (idCat C y) (counitLeg C x y a)
+  let d := counitLeg C y z b
+  let p := compCat K (idCat C x) m (compCat C k r) u.fst e.fst
+  let q := compCat L (compCat C r k) n (idCat C z) d.fst v.fst
+  let first : Source := (K,(idCat C x,(m,(compCat C k r,(e,u)))))
+  let second : Source := (L,(compCat C r k,(n,(idCat C z,(v,d)))))
+  ((k,(p,q)),((first,rfl),(second,rfl)))
+
+def rule : BinaryWitness.Rule.{0,1} scheme Input :=
+  fun g s => Eq.ndrec Goal (target s.fst) (fun h => BinaryWitness.More.{0,1} scheme Input h)
+    (advance s.fst) g s.snd
+
+def result (s : Source) : Certificate (target s) :=
+  BinaryWitness.produce.{0,1} scheme Input rule (target s) (s,rfl)
+
+theorem chosen (C : StrictCat 0) (x y z : Obj C) (a : Entry C x y) (b : Entry C y z) :
+    let s : Source := (C,(x,(y,(z,(a,b)))))
+    inverse (target s) (result s) =
+      compCat C (inverse (C,(x,(y,a.fst))) a.snd) (inverse (C,(y,(z,b.fst))) b.snd) := rfl
+
+end WitnessComposite

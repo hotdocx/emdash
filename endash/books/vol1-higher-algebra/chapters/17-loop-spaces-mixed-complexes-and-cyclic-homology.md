@@ -51,7 +51,7 @@ open HigherAlgebra
 
 -- Universal inertia equivalence LX ≃ Σ (x : X), (x = x) (HA §5.5.3.8)
 -- plus LCF-certified Goodwillie nilpotent invariance HP_*(Q[x]/(x^2)) = [1, 0] (`by cas_cyclic`):
-def live_free_loop_inertia (X : Type) : FreeLoopSpace X ≃ Sigma (x : X), (x = x) :=
+def live_free_loop_inertia (X : Type) : FreeLoopSpace X ≃ᵢ Sigma (x : X), (x = x) :=
   freeLoopSpace_equiv_sigma_loops X
 
 theorem live_goodwillie_dual_numbers_q :

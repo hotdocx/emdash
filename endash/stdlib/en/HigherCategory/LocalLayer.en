@@ -1,0 +1,72 @@
+/- Add a layer of objects over strict local Homs. Below the
+   added layer each restriction returns the actual strict Hom. -/
+import HigherCategory.IsoCell
+import HigherCategory.CellContext
+open Ambient
+namespace LocalLayer
+
+def Units.{u} (X : Type u) (H : X -> X -> StrictCat u) :=
+  forall (x : X), Obj (H x x)
+def Product.{u} (X : Type u) (H : X -> X -> StrictCat u) :=
+  forall (x y z : X), Obj (H y z) -> Obj (H x y) -> Obj (H x z)
+
+def Layer.{u} :=
+  Sigma (X : Type u), Sigma (H : X -> X -> StrictCat u),
+    Sigma (_ : Units.{u} X H), Product.{u} X H
+
+def raise.{u} (K : StrictCat u) : Layer.{u} :=
+  (Obj K,((fun x y => Hom K x y),((fun x => idCat K x),fun x y z g f => compCat K x y z g f)))
+
+def model.{u} : Operations.{u} :=
+  Operations.mk.{u} Layer.{u} (fun s => s.fst) (fun s x y => raise.{u} (s.snd.fst x y))
+    (fun s => s.snd.snd.fst) (fun s => s.snd.snd.snd)
+def base.{u} (s : Layer.{u}) : CellContext.Base.{u} := (model.{u},s)
+
+theorem below.{u} (s : Layer.{u}) (x y : s.fst) :
+  CellContext.local.{u} (base.{u} s) x y = ((model.{u},raise.{u} (s.snd.fst x y)) : CellContext.Base.{u}) := rfl
+
+theorem further.{u} (K : StrictCat u) (x y : Obj K) :
+  hom.{u} model.{u} (raise.{u} K) x y = raise.{u} (Hom K x y) := rfl
+
+-- The state remembers the actual arrows in each inverse law.
+-- The next states are isomorphisms in two different endomorphism
+-- Homs, obtained by the one-way inclusion of object paths.
+def State.{u} :=
+  Sigma (K : StrictCat u), Sigma (x : Obj K), Sigma (y : Obj K), IsoCell.Iso.{u} K x y
+
+def Goal.{u} := Chosen.Goal.{u} model.{u}
+def atCell.{u} (s : State.{u}) : Goal.{u} :=
+  (raise.{u} s.fst,(s.snd.fst,(s.snd.snd.fst,s.snd.snd.snd.fst)))
+def source.{u} (g : Goal.{u}) := Sigma (s : State.{u}), atCell.{u} s = g
+
+def step.{u} (s : State.{u}) :
+    BinaryWitness.More.{u,u+1} (Chosen.scheme.{u} model.{u}) source.{u} (atCell.{u} s) :=
+  let K := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let e := s.snd.snd.snd
+  let m := compCat K e.snd.fst e.fst
+  let n := compCat K e.fst e.snd.fst
+  let i := idCat K x
+  let j := idCat K y
+  let a := IsoCell.ofPath.{u} (Hom K x x) i m (IsoCell.sym.{u} (Obj (Hom K x x)) m i e.snd.snd.fst)
+  let b := IsoCell.ofPath.{u} (Hom K y y) n j e.snd.snd.snd
+  let l : State.{u} := (Hom K x x,(i,(m,a)))
+  let r : State.{u} := (Hom K y y,(n,(j,b)))
+  ((e.snd.fst,(a.fst,b.fst)),((l,rfl),(r,rfl)))
+
+def rule.{u} : BinaryWitness.Rule.{u,u+1} (Chosen.scheme.{u} model.{u}) source.{u} :=
+  fun g w =>
+    Eq.rec.{u+1,u+1} Goal.{u} (atCell.{u} w.fst)
+      (fun h _ => BinaryWitness.More.{u,u+1} (Chosen.scheme.{u} model.{u}) source.{u} h)
+      (step.{u} w.fst) g w.snd
+
+def certify.{u} (K : StrictCat u) (x y : Obj K) (e : IsoCell.Iso.{u} K x y) :
+    Chosen.Equivalence.{u} model.{u} (raise.{u} K) x y e.fst :=
+  let s : State.{u} := (K,(x,(y,e)))
+  BinaryWitness.produce.{u,u+1} (Chosen.scheme.{u} model.{u}) source.{u} rule.{u} (atCell.{u} s) (s,rfl)
+
+theorem chosen.{u} (K : StrictCat u) (x y : Obj K) (e : IsoCell.Iso.{u} K x y) :
+  (Chosen.inspect.{u} model.{u} (atCell.{u} (K,(x,(y,e)))) (certify.{u} K x y e)).fst = e.snd.fst := rfl
+
+end LocalLayer

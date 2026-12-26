@@ -1,0 +1,65 @@
+/- These are the operations with strict local action. The data required
+   for another signed extension are specified separately at the next
+   Hom. The unit comparison is not a normalization assumption. -/
+import HigherCategory.Prescribed
+open LocalHoms
+namespace LocalOperations
+
+def UnitIn (A B : StrictCat 0) (F : Data A B) : Type :=
+  forall (x : Obj A), Obj (Hom (Hom B (F.fst x) (F.fst x))
+    (idCat B (F.fst x)) ((F.snd x x).map0 (idCat A x)))
+
+def UnitOut (A B : StrictCat 0) (F : Data A B) : Type :=
+  forall (x : Obj A), Obj (Hom (Hom B (F.fst x) (F.fst x))
+    ((F.snd x x).map0 (idCat A x)) (idCat B (F.fst x)))
+
+def Lax (A B : StrictCat 0) : Type :=
+  Sigma (F : Data A B), Sigma (_ : UnitIn A B F), LaxComparison A B F
+
+def Oplax (A B : StrictCat 0) : Type :=
+  Sigma (F : Data A B), Sigma (_ : UnitOut A B F), OplaxComparison A B F
+
+def forget (A B : StrictCat 0) (F : Prescribed.Normal A B) : Lax A B :=
+  (Prescribed.data A B F,((fun x => idCat (Hom B (F.fst x) (F.fst x)) (idCat B (F.fst x))),
+    Prescribed.compare A B F))
+
+def include (A B : StrictCat 0) (F : Functor A B) : Lax A B :=
+  forget A B (Prescribed.fromStrict A B F)
+
+def reverseStrict (A B : StrictCat 0) (F : Functor A B) : Oplax A B :=
+  (strict A B F,((fun x => idCat (Hom B (F.map0 x) (F.map0 x)) (idCat B (F.map0 x))),
+    backward A B F))
+
+def lax (A B C : StrictCat 0) (p : Lax A B) (q : Lax B C) : Lax A C :=
+  let F := p.fst
+  let G := q.fst
+  let U : UnitIn A C (compose A B C F G) :=
+    fun x =>
+      let y := F.fst x
+      let z := G.fst y
+      let a := (G.snd y y).map1 (idCat B y) ((F.snd x x).map0 (idCat A x)) (p.snd.fst x)
+      compCat (Hom C z z) a (q.snd.fst y)
+  (compose A B C F G,(U,composeLax A B C F G p.snd.snd q.snd.snd))
+
+def oplax (A B C : StrictCat 0) (p : Oplax A B) (q : Oplax B C) : Oplax A C :=
+  let F := p.fst
+  let G := q.fst
+  let U : UnitOut A C (compose A B C F G) :=
+    fun x =>
+      let y := F.fst x
+      let z := G.fst y
+      let a := (G.snd y y).map1 ((F.snd x x).map0 (idCat A x)) (idCat B y) (p.snd.fst x)
+      compCat (Hom C z z) (q.snd.fst y) a
+  (compose A B C F G,(U,composeOplax A B C F G p.snd.snd q.snd.snd))
+
+theorem normal (A B C : StrictCat 0) (p : Prescribed.Normal A B) (q : Prescribed.Normal B C) :
+  forget A C (Prescribed.paste A B C p q) =
+    lax A B C (forget A B p) (forget B C q) := rfl
+
+theorem strictLax (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) :
+  lax A B C (include A B F) (include B C G) = include A C (G ∘ F) := rfl
+
+theorem strictOplax (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) :
+  oplax A B C (reverseStrict A B F) (reverseStrict B C G) = reverseStrict A C (G ∘ F) := rfl
+
+end LocalOperations

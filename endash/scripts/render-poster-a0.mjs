@@ -4,7 +4,7 @@
  * (`endash/scripts/render-poster-a0.mjs`).
  *
  * Generates the 1-page Portrait ISO A0 (`841 mm × 1189 mm` = `2383.94 pt × 3370.39 pt`)
- * conference poster presenting the core Formal Type Theory of `endash` (`v0.1.6` / Spec `v2.8.0`),
+ * conference poster presenting the core Formal Type Theory of `endash`,
  * rendered via offline KaTeX WOFF2 fonts + headless Playwright Chromium + `pdf-lib` + `qpdf`,
  * together with the single 300 DPI raster preview `poster-functorial-type-theory.png` (`< 10 MiB`)
  * and `poster-manifest.json`.
@@ -29,15 +29,19 @@ const endashRoot = path.resolve(__dirname, '..');
 const parentRoot = path.resolve(endashRoot, '..');
 const requireFrom = createRequire(import.meta.url);
 
+const measured = JSON.parse(fs.readFileSync(path.join(endashRoot,
+  fs.existsSync(path.join(endashRoot, 'prebuilt/measurements.json')) ? 'prebuilt' : 'dist',
+  'measurements.json'), 'utf8'));
+assert.match(measured.sourceSha256, /^[a-f0-9]{64}$/);
 export const POSTER_SPEC_PINS = Object.freeze({
-  endashVersion: '0.1.6',
-  specVersion: '2.8.0',
-  tcbLocFormatted: '37,716',
-  coreAstConstructors: 226,
+  endashVersion: measured.version,
+  specVersion: measured.kernelVersion.slice(1),
+  tcbLocFormatted: measured.totalTcbLoc.toLocaleString('en-US'),
+  coreAstConstructors: measured.coreAstTags,
   judgmentCount: 7,
-  verifiedDeclarationsFormatted: '13,175',
-  monographVolumes: 4,
-  testSuiteCount: 168,
+  verifiedDeclarationsFormatted: measured.declaredTotal.toLocaleString('en-US'),
+  monographVolumes: measured.monographVolumes,
+  activeTestFiles: measured.activeTestFiles,
   ncRange: 'NC-1..NC-52b',
 });
 
@@ -1043,7 +1047,7 @@ code.inline-code {
   <!-- ==================== ROW 1: TOP HERO BANNER ==================== -->
   <header class="hero-banner">
     <div class="hero-main">
-      <div class="hero-eyebrow">Formal Type Theory Specification &nbsp;·&nbsp; endash v${POSTER_SPEC_PINS.endashVersion} &nbsp;·&nbsp; Spec v${POSTER_SPEC_PINS.specVersion}</div>
+      <div class="hero-eyebrow">Formal Type Theory Specification &nbsp;·&nbsp; endash · v${POSTER_SPEC_PINS.endashVersion} &nbsp;·&nbsp; Spec v${POSTER_SPEC_PINS.specVersion}</div>
       <h1 class="hero-title">Functorial Type Theory: A Proof Assistant for ω-Categories</h1>
       <p class="hero-subtitle">Univalent ∞-Groupoids, Directed Strict &amp; Gray ω-Categories, Coinductive ω-Transfors, and Machine-Checked Mathematics in <strong>endash</strong></p>
       <div class="hero-pills">
@@ -1092,12 +1096,12 @@ code.inline-code {
           <h2 class="card-title">Universe Stratification &amp; Classifier ω-Categories</h2>
         </div>
         <div class="card-body">
-          <p>At universe level ${m('u \\in \\Nat')}, strict categories admit both the Gray and pseudo profiles. Each profile embeds in LaxCat.</p>
+          <p>At each level the native category profiles share strict units and composition. They differ on interchange.</p>
           <ul class="tight-list">
             <li>${m('\\Grpd(u)')}: intensional Martin-Löf ∞-groupoids; embeds faithfully into ${m('\\StrictCat(u)')} via ${m('\\Path(X)')}.</li>
             <li>${m('\\StrictCat(u)')}: strict ω-categories admitting simultaneous product composition ${m('\\Hom_C(x,y) \\times \\Hom_C(y,z) \\to \\Hom_C(x,z)')} (Godement interchange holds judgmentally).</li>
             <li>${m('\\GrayCat(u)')}: sesqui-/Gray-ω-categories with unilateral composition functors ${m('(g \\circ -)')} and ${m('(- \\circ f)')}, without simultaneous ${m('\\times')}-interchange.</li>
-            <li><strong>PseudoCat</strong> carries invertible weak constraints. <strong>LaxCat</strong> permits directed constraints. The checker classifies <code class="inline-code">CatLax 0</code> as Gray and rejects the pseudo profile.</li>
+            <li><strong>CatNatural</strong> retains paths of naturality. <strong>CatLax 0</strong> is Gray. The library supplies directed unit constraints, associators and chosen inverse witnesses.</li>
           </ul>
           <table class="spec-table">
             <thead>
@@ -1315,7 +1319,7 @@ code.inline-code {
           </div>
           <ol class="tight-list" start="3">
             <li><strong>Finite Coinductive Conversion:</strong> ${m('\\theta_1 \\equiv \\theta_2')} in ${m('\\Transf^k_m')} checks ${m('(\\theta_1)_{x_0} \\equiv (\\theta_2)_{x_0}')} in ${m('\\Hom^k_B')} and tests ${m('\\theta_{\\lax}(x_0,x_1)[\\mathbf{p}]')} at a <em>single</em> generic functorial arrow ${m('\\mathbf{p} :^{\\fun} \\Hom_A(x_0,x_1)')} per outer ${m('\\Functor_{\\lax}')} codomain layer.</li>
-            <li><strong>Height-Directed Glued NbE:</strong> Global <code class="inline-code">def</code>s carry topological height ${m('h(d) := 1 + \\max_{c \\in \\mathsf{deps}(d)} h(c)')} for speculative ${m('O(1)')} head congruence (unfolding the taller head first on mismatch); <code class="inline-code">theorem</code>s are sealed opaque.</li>
+            <li><strong>Height-Directed Glued NbE:</strong> Global <code class="inline-code">def</code>s carry topological height ${m('h(d) := 1 + \\max_{c \\in \\mathsf{deps}(d)} h(c)')} for speculative argument congruence (unfolding the taller head first on mismatch); <code class="inline-code">theorem</code>s are sealed opaque.</li>
             <li><strong>Substitution in v2.8.</strong> A naturality path can remain a nontrivial loop when its endpoints coincide. Conversion compares the supplied witness. Slice lifts preserve the base and fibre components.</li>
           </ol>
         </div>
@@ -1349,7 +1353,7 @@ code.inline-code {
             <tbody>
               <tr><td>Explicit Core checking &amp; <code class="inline-code">0</code>-axiom library (${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations across 4 volumes including Yoneda, Fibrations, Topoi, HA Heart, GRR, Hasse/Deligne Weil, Eff)</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
               <tr><td>LCF certificate solvers (<code class="inline-code">BigInt</code> Smith Normal Form, Gröbner bases, spectral sequences, trace/PCA reifiers) elaborated into Core terms</td><td><span class="status-pill-ok">Checked (LCF Core)</span></td></tr>
-              <tr><td>Consistency models (${m('(\\Nat,+,0)')} for <code class="inline-code">WalkingEnd</code>; ${m('\\neg\\IsSet(\\SOne)')}; ${m('\\neg\\IsIso(\\mathsf{loop})')}; Kraus &amp; ${m('\\WType')} guards) &amp; <code class="inline-code">${POSTER_SPEC_PINS.ncRange}</code> (${m(String(POSTER_SPEC_PINS.testSuiteCount))} suites)</td><td><span class="status-pill-ok">Checked (${POSTER_SPEC_PINS.testSuiteCount} Suites)</span></td></tr>
+              <tr><td>Consistency models (${m('(\\Nat,+,0)')} for <code class="inline-code">WalkingEnd</code>; ${m('\\neg\\IsSet(\\SOne)')}; ${m('\\neg\\IsIso(\\mathsf{loop})')}; Kraus &amp; ${m('\\WType')} guards) &amp; <code class="inline-code">${POSTER_SPEC_PINS.ncRange}</code></td><td><span class="status-pill-ok">${POSTER_SPEC_PINS.activeTestFiles} active test files</span></td></tr>
               <tr><td>General user-declared higher-dimensional directed HIT schema (positivity &amp; coherence checker)</td><td><span class="status-pill-open">Open Research</span></td></tr>
               <tr><td>Global strong normalization, canonicity, decidability of ${m('\\equiv')}, &amp; complete weak ${m('(\\infty,\\omega)')}-category semantics</td><td><span class="status-pill-open">Open Metatheory</span></td></tr>
             </tbody>
@@ -1641,6 +1645,7 @@ export async function renderPosterA0({
 
     const manifest = {
       format: 'endash-poster-a0-v1',
+      sourceSha256: measured.sourceSha256,
       version: POSTER_SPEC_PINS.endashVersion,
       specVersion: POSTER_SPEC_PINS.specVersion,
       pdfFilename: 'endash-formal-type-theory-poster-a0.pdf',

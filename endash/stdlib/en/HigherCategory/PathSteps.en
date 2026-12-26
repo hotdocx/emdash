@@ -1,0 +1,138 @@
+/- A function of types gives concrete lifts in both directions.
+   Their units and comparisons are independent applications of
+   identity elimination, preserving the orientation of each edge. -/
+import HigherCategory.SliceMaps
+import HigherCategory.PathSliceWitness
+import HigherCategory.PathSliceChange
+import HigherCategory.PathLift
+open Ambient
+open PathColumns
+namespace PathSteps
+
+def diagram : SliceMaps.Context := SliceMaps.Context.mk paths actions pathCells further
+
+def forward (X Y : Type) (k : X -> Y) :=
+  SliceMaps.underlying diagram diagram X Y (ImageModels.pathPair X Y k)
+def backward (X Y : Type) (k : X -> Y) :=
+  SliceMaps.dual diagram diagram X Y (ImageModels.pathPair X Y k)
+
+def inData (X Y : Type) (k : X -> Y) (z : X) :
+    SliceMaps.inMore diagram diagram X Y (forward X Y k) z :=
+  ((fun x y f g a => (PathSliceChange.local X Y k z x y f g a).snd),
+    ((fun p => PathSliceWitness.unitor X Y k p.fst z p.snd),
+     fun x y w g f => (PathSliceImage.compare X Y k z x y w f g).snd))
+
+def incoming (X Y : Type) (k : X -> Y) (z : X) :=
+  SliceMaps.inLift diagram diagram X Y (forward X Y k) z (inData X Y k z)
+
+theorem onChange (X Y : Type) (k : X -> Y) (z : X) (x y : points model (into X z))
+    (f g : cell model (into X z) x y) (a : cell model (hom model (into X z) x y) f g) :
+  (incoming X Y k z).snd.fst x y f g a = PathSliceChange.local X Y k z x y f g a := rfl
+
+theorem onPair (X Y : Type) (k : X -> Y) (z : X) (x y w : points model (into X z))
+    (g : cell model (into X z) y w) (f : cell model (into X z) x y) :
+  (incoming X Y k z).snd.snd.snd x y w g f = PathSliceImage.compare X Y k z x y w f g := rfl
+
+def arrow (X : Type) (w x y : X) (p : w = x) (q : w = y) (f : x = y) :=
+  q = OpenPath.paste X w x y p f
+
+def change (X : Type) (w x y : X) (p : w = x) (q : w = y)
+    (f g : x = y) (s : arrow X w x y p q f) (a : f = g) :=
+  OpenPath.paste (w = y) q (OpenPath.paste X w x y p f) (OpenPath.paste X w x y p g)
+    s (congrArg (OpenPath.paste X w x y p) a)
+
+def onArrows (X Y : Type) (k : X -> Y) (w : X) :=
+  SliceMaps.outMap diagram diagram X Y (backward X Y k) w
+
+def surface (X Y : Type) (k : X -> Y) (w x y : X) (p : w = x) (q : w = y)
+    (f g : x = y) (s : arrow X w x y p q f) (t : arrow X w x y p q g) (a : f = g) :=
+  let U : points model (outOf X w) := (x,p)
+  let V : points model (outOf X w) := (y,q)
+  let J := onArrows X Y k w
+  let K := hom model (outOf Y (k w)) (J.fst U) (J.fst V)
+  LiftWitness.fibre paths displayed K (J.snd U V (f,s)) (J.snd U V (g,t))
+    (congrArg (fun (h : x = y) => congrArg k h) a)
+
+def applyChange (X Y : Type) (k : X -> Y) (w x y : X) (p : w = x) (q : w = y)
+    (f g : x = y) (s : arrow X w x y p q f) (t : arrow X w x y p q g) (a : f = g)
+    (b : change X w x y p q f g s a = t) :
+    surface X Y k w x y p q f g s t a :=
+  let P := fun (x y : X) (p : w = x) (q : w = y) (f g : x = y)
+      (s : arrow X w x y p q f) (a : f = g) =>
+    surface X Y k w x y p q f g s (change X w x y p q f g s a) a
+  let R := fun (x y : X) (p : w = x) (f g : x = y) (a : f = g) =>
+    P x y p (OpenPath.paste X w x y p f) f g rfl a
+  let H := fun (x y : X) (p : w = x) (f : x = y) => R x y p f f rfl
+  let first := Eq.rec X w (fun x p => H x x p rfl) rfl x p
+  let second := Eq.rec X x (fun y f => H x y p f) first y f
+  let third := Eq.rec (x = y) f (fun g a => R x y p f g a) second g a
+  let last := PathLift.fromRight (w = y) (OpenPath.paste X w x y p f)
+    (fun q s => P x y p q f g s a) third q s
+  Eq.rec (arrow X w x y p q g) (change X w x y p q f g s a)
+    (fun t _ => surface X Y k w x y p q f g s t a) last t b
+
+def outChanges (X Y : Type) (k : X -> Y) (w : X) :
+    SliceMaps.outChange diagram diagram X Y (backward X Y k) w :=
+  fun U V s t m =>
+    applyChange X Y k w U.fst V.fst U.snd V.snd s.fst t.fst s.snd t.snd m.fst m.snd
+
+def unitFace (X Y : Type) (k : X -> Y) (w x : X) (p : w = x) :=
+  let U : points model (outOf X w) := (x,p)
+  let J := onArrows X Y k w
+  let D := outOf Y (k w)
+  LiftWitness.fibre paths displayed (hom model D (J.fst U) (J.fst U))
+    (J.snd U U (unit model (outOf X w) U)) (unit model D (J.fst U)) rfl
+
+def outUnits (X Y : Type) (k : X -> Y) (w : X) :
+    SliceMaps.outUnit diagram diagram X Y (backward X Y k) w :=
+  fun U => Eq.rec X w (unitFace X Y k w) rfl U.fst U.snd
+
+def pairFace (X Y : Type) (k : X -> Y) (w x y z : X) (p : w = x) (q : w = y) (r : w = z)
+    (f : x = y) (g : y = z) (a : arrow X w x y p q f) (b : arrow X w y z q r g) :=
+  let U : points model (outOf X w) := (x,p)
+  let V : points model (outOf X w) := (y,q)
+  let W : points model (outOf X w) := (z,r)
+  let J := onArrows X Y k w
+  let D := outOf Y (k w)
+  let i := J.snd U W (paste model (outOf X w) U V W (g,b) (f,a))
+  let j := paste model D (J.fst U) (J.fst V) (J.fst W) (J.snd V W (g,b)) (J.snd U V (f,a))
+  LiftWitness.fibre paths displayed (hom model D (J.fst U) (J.fst W)) i j
+    ((backward X Y k).snd.snd x y z g f)
+
+def fillPair (X Y : Type) (k : X -> Y) (w x y z : X) (p : w = x) (q : w = y) (r : w = z)
+    (f : x = y) (g : y = z) (a : arrow X w x y p q f) (b : arrow X w y z q r g) :
+    pairFace X Y k w x y z p q r f g a b :=
+  let P := fun (x y z : X) (p : w = x) (q : w = y)
+      (f : x = y) (g : y = z) (a : arrow X w x y p q f) =>
+    pairFace X Y k w x y z p q (OpenPath.paste X w y z q g) f g a rfl
+  let H := fun (x y z : X) (p : w = x) (f : x = y) (g : y = z) =>
+    P x y z p (OpenPath.paste X w x y p f) f g rfl
+  let first := Eq.rec X w (fun x p => H x x x p rfl rfl) rfl x p
+  let second := Eq.rec X x (fun y f => H x y y p f rfl) first y f
+  let third := Eq.rec X y (fun z g => H x y z p f g) second z g
+  let fixed := PathLift.fromRight (w = y) (OpenPath.paste X w x y p f)
+    (fun q a => P x y z p q f g a) third q a
+  PathLift.fromRight (w = z) (OpenPath.paste X w y z q g)
+    (fun r b => pairFace X Y k w x y z p q r f g a b) fixed r b
+
+def outPairs (X Y : Type) (k : X -> Y) (w : X) :
+    SliceMaps.outPair diagram diagram X Y (backward X Y k) w :=
+  fun U V W g f =>
+    fillPair X Y k w U.fst V.fst W.fst U.snd V.snd W.snd f.fst g.fst f.snd g.snd
+
+def outData (X Y : Type) (k : X -> Y) (w : X) :
+    SliceMaps.outMore diagram diagram X Y (backward X Y k) w :=
+  (outChanges X Y k w,(outUnits X Y k w,outPairs X Y k w))
+
+def outgoing (X Y : Type) (k : X -> Y) (w : X) :=
+  SliceMaps.liftOther diagram diagram X Y (ImageModels.pathPair X Y k) w (outData X Y k w)
+
+theorem anchor (X Y : Type) (k : X -> Y) (w : X) :
+  ((outgoing X Y k w).snd.snd.fst (w,rfl)).snd = rfl := rfl
+
+theorem earlier (X Y : Type) (k : X -> Y) (w : X) (u v t : points model (outOf X w))
+    (g : cell model (outOf X w) v t) (f : cell model (outOf X w) u v) :
+  ((outgoing X Y k w).snd.snd.snd u v t g f).fst =
+    ((ImageModels.pathPair X Y k).snd.snd u.fst v.fst t.fst f.fst g.fst).snd.fst.fst := rfl
+
+end PathSteps

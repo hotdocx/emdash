@@ -1,0 +1,43 @@
+/- Evaluate the uniform comparison on a genuine triangle of
+   composable pairs. All three edges and the filling vary. -/
+import HigherCategory.SimplicialPrisms
+open Incoming
+namespace PairInput
+
+def frame (A : StrictCat 0) (x y z : Obj A) : StrictCat 0 :=
+  ProdCat (Hom A x y) (Hom A y z)
+
+def left (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A) :
+    Functor (frame A x y z) (Hom B (F.fst.fst x) (F.fst.fst z)) :=
+  fun^f (s : frame A x y z) : Hom B (F.fst.fst x) (F.fst.fst z) =>
+    compCat B ((F.fst.snd y z).map0 s.snd) ((F.fst.snd x y).map0 s.fst)
+
+def right (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A) :
+    Functor (frame A x y z) (Hom B (F.fst.fst x) (F.fst.fst z)) :=
+  fun^f (s : frame A x y z) : Hom B (F.fst.fst x) (F.fst.fst z) =>
+    (F.fst.snd x z).map0 (compCat A s.snd s.fst)
+
+def chart (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A) :=
+  Prism.pack (frame A x y z) (Hom B (F.fst.fst x) (F.fst.fst z))
+    (left A B F x y z) (right A B F x y z) (F.snd.snd x y z)
+
+theorem onPair (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+    ((chart A B F x y z).map0 (f,g)).snd.snd = (F.snd.snd x y z).atObj (f,g) := rfl
+
+theorem onEdge (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (i j : Obj (frame A x y z)) (p : Hom (frame A x y z) i j) :
+    ((chart A B F x y z).map1 i j p).snd.snd =
+      (tlaxity (F.snd.snd x y z) i j).atObj p := rfl
+
+theorem triangle (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (i j k : Obj (frame A x y z))
+    (p : Hom (frame A x y z) i j) (q : Hom (frame A x y z) j k) (r : Hom (frame A x y z) i k)
+    (a : Hom (Hom (frame A x y z) i k) (compCat (frame A x y z) i j k q p) r) :
+    let P : StrictCat 0 := frame A x y z
+    let D : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+    let s : Label 3 P := (k,((j,q),(((i,r),(p,a)),tt)))
+    let H := chart A B F x y z
+    (send 3 P (Prism.Arrow D) H s).snd.snd.fst.snd.snd.snd.snd =
+      (tlaxity (tlaxity (F.snd.snd x y z) i k) (compCat P i j k q p) r).atObj a := rfl
+end PairInput

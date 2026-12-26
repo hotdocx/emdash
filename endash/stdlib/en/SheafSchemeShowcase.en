@@ -15,37 +15,33 @@ theorem f2_laurent_t_times_t_inv_eq_one :
     satisfy `Γ(P^1_R, O_{P^1}) ≃ R`! -/
 @[book "Ch31.P1GlobalSections", ega "II.2.5", tag "EN_GEO01" "Global Regular Functions on P^1"]
 theorem p1_global_sections_bool_equiv :
-    Geometry.P1GlobalSections Bool false ≃ Bool :=
+    Geometry.P1GlobalSections Bool false ≃ᵢ Bool :=
   Geometry.p1_global_sections_equiv_base Bool false Geometry.bool_is_set
 
 /-- Projective Line vs. Affine Line Separation (`0` axioms):
     `Γ(P^1_{F_2}, O_{P^1}) ≃ Γ(A^1_{F_2}, O_{A^1})` is refuted (`→ Empty`)! -/
 theorem p1_separated_from_affine_line_f2 :
-    (Geometry.P1GlobalSections Bool false ≃ F2Poly.Carrier) → Empty :=
+    (Geometry.P1GlobalSections Bool false ≃ᵢ F2Poly.Carrier) → Empty :=
   Geometry.p1_not_affine_line_f2
 
-/-- LCF-Certified Čech Cohomology of `O_{P^1}(-2)` over `F_2` (`5 × 4` matrix of rank `4`,
-    so `dim H^0(P^1, O(-2)) = 0` and `dim H^1(P^1, O(-2)) = 5 - 4 = 1`, spanned by `[t⁻¹]`!): -/
-theorem cech_p1_om2_snf_cert_f2 :
-    F2Field.SnfCert 5 4 Geometry.P1_Om2_d0_F2 Geometry.P1_Om2_D_F2 := by
+/-- Change of basis for the indicated finite Laurent block. -/
+theorem cech_p1_om2_basis_change_f2 :
+    F2Field.BasisChange 5 4 Geometry.P1_Om2_d0_F2 Geometry.P1_Om2_D_F2 := by
   cas_cech_p1
 
-/-- LCF-Certified Čech Cohomology of `O_{P^1}(0)` over `F_2` (`3 × 4` matrix of rank `3`,
-    Serre-dual to `O(-2)`: `dim H^0(P^1, O(0)) = 4 - 3 = 1` and `dim H^1(P^1, O(0)) = 0`!): -/
-theorem cech_p1_o0_snf_cert_f2 :
-    F2Field.SnfCert 3 4 Geometry.P1_O0_d0_F2 Geometry.P1_O0_D_F2 := by
+/-- Change of basis for the indicated finite Laurent block. -/
+theorem cech_p1_o0_basis_change_f2 :
+    F2Field.BasisChange 3 4 Geometry.P1_O0_d0_F2 Geometry.P1_O0_D_F2 := by
   cas_cech_p1
 
-/-- LCF-Certified Čech Cohomology of `O_{P^1}(+2)` over `F_2` (`5 × 8` matrix of rank `5`,
-    Riemann–Roch `dim H^0(P^1, O(2)) = 8 - 5 = 3 = 2 + 1`, `dim H^1(P^1, O(2)) = 0`!): -/
-theorem cech_p1_o2_snf_cert_f2 :
-    F2Field.SnfCert 5 8 Geometry.P1_O2_d0_F2 Geometry.P1_O2_D_F2 := by
+/-- Change of basis for the indicated finite Laurent block. -/
+theorem cech_p1_o2_basis_change_f2 :
+    F2Field.BasisChange 5 8 Geometry.P1_O2_d0_F2 Geometry.P1_O2_D_F2 := by
   cas_cech_p1
 
-/-- LCF-Certified Čech Cohomology of `O_{P^1}(-2)` over `Q` (`5 × 4` matrix of rank `4`,
-    certifying `H^1(P^1_Q, O(-2)) ≃ Q · [t⁻¹] ≠ 0` inside the trusted kernel with `0` axioms!): -/
-theorem cech_p1_om2_snf_cert_q :
-    RatRing.SnfCert 5 4 Geometry.P1_Om2_d0_Q Geometry.P1_Om2_D_Q := by
+/-- Change of basis for the indicated finite Laurent block. -/
+theorem cech_p1_om2_basis_change_q :
+    RatRing.BasisChange 5 4 Geometry.P1_Om2_d0_Q Geometry.P1_Om2_D_Q := by
   cas_cech_p1
 
 #check @Sheaf.pullback_sieve_id
@@ -62,10 +58,10 @@ theorem cech_p1_om2_snf_cert_q :
 #print axioms f2_laurent_t_times_t_inv_eq_one
 #print axioms p1_global_sections_bool_equiv
 #print axioms p1_separated_from_affine_line_f2
-#print axioms cech_p1_om2_snf_cert_f2
-#print axioms cech_p1_o0_snf_cert_f2
-#print axioms cech_p1_o2_snf_cert_f2
-#print axioms cech_p1_om2_snf_cert_q
+#print axioms cech_p1_om2_basis_change_f2
+#print axioms cech_p1_o0_basis_change_f2
+#print axioms cech_p1_o2_basis_change_f2
+#print axioms cech_p1_om2_basis_change_q
 #print axioms Sheaf.sheafify_is_sheaf
 #print axioms Sheaf.sheafify_universal_equiv
 

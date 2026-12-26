@@ -1,0 +1,125 @@
+/- Three successive swaps form the two sides of a modification
+   cylinder. Its direction matters. Two independent swaps on
+   four inputs use strict exchange after selecting the vertices. -/
+import Init.Prelude
+namespace Crossing
+def two (C D : StrictCat 0) (F G H : Functor C D)
+    (t : Hom (FunCatLax C D) F G) (u : Hom (FunCatLax C D) G H)
+    (z w : Obj C) (c : Hom C z w) :
+    let T := compCat (FunCatLax C D) F G H u t
+    Obj (Hom (Hom D (F.map0 z) (H.map0 w))
+      (compCat D (H.map1 z w c) (T.atObj z))
+      (compCat D (T.atObj w) (F.map1 z w c))) :=
+  let top := cwhiskerPre D (F.map0 z) (G.map0 z) (H.map0 w) (t.atObj z)
+    (compCat D (H.map1 c) (u.atObj z)) (compCat D (u.atObj w) (G.map1 c))
+    ((tlaxity u z w).atObj c)
+  let bot := cwhiskerPost D (F.map0 z) (G.map0 w) (H.map0 w) (u.atObj w)
+    (compCat D (G.map1 c) (t.atObj z)) (compCat D (t.atObj w) (F.map1 c))
+    ((tlaxity t z w).atObj c)
+  compCat (Hom D (F.map0 z) (H.map0 w)) bot top
+
+theorem square (C D : StrictCat 0) (F G H : Functor C D)
+    (t : Hom (FunCatLax C D) F G) (u : Hom (FunCatLax C D) G H)
+    (z w : Obj C) (c : Hom C z w) :
+    let T := compCat (FunCatLax C D) F G H u t
+    (tlaxity T z w).atObj c = two C D F G H t u z w c := rfl
+
+def braid (A B C D : StrictCat 0)
+    (H : Functor A (FunCatLax B (FunCatLax C D)))
+    (x x' : Obj A) (y y' : Obj B) (z z' : Obj C)
+    (a : Hom A x x') (b : Hom B y y') (c : Hom C z z') :
+    let E : StrictCat 0 := FunCatLax C D
+    let P := H.map0 x
+    let Q := H.map0 x'
+    let t := H.map1 x x' a
+    let u := P.map1 y y' b
+    let v := Q.map1 y y' b
+    let r := t.atObj y
+    let s := t.atObj y'
+    let F := P.map0 y
+    let G := P.map0 y'
+    let J := Q.map0 y
+    let K := Q.map0 y'
+    let L := compCat E F J K v r
+    let R := compCat E F G K s u
+    let q := (tlaxity t y y').atObj b
+    let M : StrictCat 0 := Hom D (F.map0 z) (K.map0 z')
+    let first := cwhiskerPost D (F.map0 z) (K.map0 z) (K.map0 z') (K.map1 c)
+      (L.atObj z) (R.atObj z) (q.atObj z)
+    let last := cwhiskerPre D (F.map0 z) (F.map0 z') (K.map0 z') (F.map1 c)
+      (L.atObj z') (R.atObj z') (q.atObj z')
+    Obj (Hom (Hom M (compCat D (K.map1 c) (L.atObj z)) (compCat D (R.atObj z') (F.map1 c)))
+      (compCat M (two C D F G K u s z z' c) first)
+      (compCat M last (two C D F J K r v z z' c))) :=
+  let t := H.map1 x x' a
+  let q := (tlaxity t y y').atObj b
+  (modifCylinder q z z').atObj c
+
+theorem disjoint (A B C D K : StrictCat 0)
+    (H : Functor A (FunCatLax B (FunCatLax C (FunCatLax D K))))
+    (x x' : Obj A) (y y' : Obj B) (z z' : Obj C) (w w' : Obj D)
+    (a : Hom A x x') (b : Hom B y y') (c : Hom C z z') (d : Hom D w w') :
+    let P := H.map0 x
+    let Q := H.map0 x'
+    let t := H.map1 x x' a
+    let U := (P.map0 y).map0 z
+    let V := (Q.map0 y').map0 z
+    let W := (Q.map0 y').map0 z'
+    let i := U.map0 w
+    let j := V.map0 w
+    let k := W.map0 w'
+    let L := compCat K (((Q.map1 b).atObj z).atObj w) (((t.atObj y).atObj z).atObj w)
+    let R := compCat K (((t.atObj y').atObj z).atObj w) (((P.map1 b).atObj z).atObj w)
+    let f := (Q.map0 y').map1 c
+    let S := compCat K (W.map1 d) (f.atObj w)
+    let T := compCat K (f.atObj w') (V.map1 d)
+    let p := (((tlaxity t y y').atObj b).atObj z).atObj w
+    let q := (tlaxity f w w').atObj d
+    compCat (Hom K i k)
+      (compCat K S L) (compCat K S R) (compCat K T R)
+      (cwhiskerPre K i j k R S T q)
+      (cwhiskerPost K i j k S L R p) =
+    compCat (Hom K i k)
+      (compCat K S L) (compCat K T L) (compCat K T R)
+      (cwhiskerPost K i j k T L R p)
+      (cwhiskerPre K i j k L S T q) := rfl
+
+theorem outerUnit (A B C D : StrictCat 0)
+    (H : Functor A (FunCatLax B (FunCatLax C D)))
+    (x : Obj A) (y y' : Obj B) (z z' : Obj C)
+    (b : Hom B y y') (c : Hom C z z') :
+    let P := H.map0 x
+    let f := P.map1 b
+    let F := P.map0 y
+    let G := P.map0 y'
+    let K : StrictCat 0 := Hom D (F.map0 z) (G.map0 z')
+    braid A B C D H x x y y' z z' (idCat A x) b c =
+      idCat (Hom K (compCat D (G.map1 c) (f.atObj z))
+        (compCat D (f.atObj z') (F.map1 c))) ((tlaxity f z z').atObj c) := rfl
+
+theorem innerUnit (A B C D : StrictCat 0)
+    (H : Functor A (FunCatLax B (FunCatLax C D)))
+    (x x' : Obj A) (y y' : Obj B) (z : Obj C)
+    (a : Hom A x x') (b : Hom B y y') :
+    let P := H.map0 x
+    let Q := H.map0 x'
+    let t := H.map1 x x' a
+    let K : StrictCat 0 := Hom D ((P.map0 y).map0 z) ((Q.map0 y').map0 z)
+    let p := compCat D ((Q.map1 b).atObj z) ((t.atObj y).atObj z)
+    let q := compCat D ((t.atObj y').atObj z) ((P.map1 b).atObj z)
+    braid A B C D H x x' y y' z z a b (idCat C z) =
+      idCat (Hom K p q) (((tlaxity t y y').atObj b).atObj z) := rfl
+
+theorem middleUnit (A B C D : StrictCat 0)
+    (H : Functor A (FunCatLax B (FunCatLax C D)))
+    (x x' : Obj A) (y : Obj B) (z z' : Obj C)
+    (a : Hom A x x') (c : Hom C z z') :
+    let F := (H.map0 x).map0 y
+    let G := (H.map0 x').map0 y
+    let f := (H.map1 a).atObj y
+    let K : StrictCat 0 := Hom D (F.map0 z) (G.map0 z')
+    braid A B C D H x x' y y z z' a (idCat B y) c =
+      idCat (Hom K (compCat D (G.map1 c) (f.atObj z))
+        (compCat D (f.atObj z') (F.map1 c))) ((tlaxity f z z').atObj c) := rfl
+
+end Crossing

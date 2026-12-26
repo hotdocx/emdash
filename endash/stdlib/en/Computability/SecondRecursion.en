@@ -290,7 +290,7 @@ def kleene_halts_equiv
     (cF fStar x : CodeVal)
     (kF : Nat)
     (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar) :
-    SemHaltsDomain (kleeneFixedPoint cF) x ≃ SemHaltsDomain fStar x :=
+    SemHaltsDomain (kleeneFixedPoint cF) x ≃ᵢ SemHaltsDomain fStar x :=
   let toFn : SemHaltsDomain (kleeneFixedPoint cF) x -> SemHaltsDomain fStar x :=
     PropTrunc.rec
       (halts_isProp (haltsUnivSchedule fStar x))
@@ -327,7 +327,7 @@ theorem kleene_semantic_equalizer_path
     (hF : evalUniv kF cF (kleeneFixedPoint cF) = Option.some fStar)
     (x : CodeVal) :
     SemHaltsDomain (kleeneFixedPoint cF) x = SemHaltsDomain fStar x :=
-  ua (kleene_halts_equiv cF fStar x kF hF)
+  uaInverse (kleene_halts_equiv cF fStar x kF hF)
 
 /-- Semantic homotopy equalizer `Σ (p : CodeVal), ∀ x, SemHaltsDomain p x = SemHaltsDomain (f p) x` (`@[hct "9.4"]`). -/
 def SemanticHaltsEqualizer (f : CodeVal -> CodeVal) : Type 1 :=

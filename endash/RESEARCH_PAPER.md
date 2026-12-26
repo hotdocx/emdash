@@ -3,17 +3,25 @@ title: "Functorial Type Theory Without the Profunctor Ladder: Direct Glued Norma
 authors: "The emdash and endash contributors"
 edition: "research paper"
 editionVersion: "1.1.0"
-publicationDate: "2026-12-18"
+publicationDate: "2026-12-25"
 status: "research article"
 ---
 
-> **Research-article status.** This paper presents the foundational type theory,
+> **Foundations recovery in Endash 0.2.0.** The earlier development baseline
+> admitted closed contradictions through underclassified universes and
+> lost higher endpoints. This account uses the recovered revision after
+> the v0.1.6 distribution. That checker could accept a closed term of
+> Empty through a lost comma comparison. Recheck historical proof
+> results with a corrected checker and its matching library.
+>
+> This paper presents the foundational type theory,
 > direct normalization-by-evaluation kernel, LCF-certified computer-algebra
-> bridge, and four-volume machine-checked formalization of **`endash`** (`v0.1.6`,
-> Kernel Spec `v2.8.0`). Every formal theorem cited as checked in this article is
-> verified with **zero postulated axioms** (`printAxioms === []`) across `13,175`
-> declarations by the standalone `endash` kernel (`37,716 LOC` TypeScript Trusted
-> Computing Base). Global metatheorems for the combined calculus (external
+> bridge, and four-volume formalization in **`endash` 0.2.0**
+> (Kernel Spec `v2.8.0`). Its
+> verification inventory comprises `17,123`
+> declared names across native globals, library modules and showcases.
+> The standalone `endash` kernel has a `29,715 LOC` TypeScript Trusted
+> Computing Base. Global metatheorems for the combined calculus (external
 > normalization, confluence, and categorical model completeness) and explicit
 > classical/analytic hypotheses in the arithmetic-geometry spine remain separate
 > research boundaries documented in Sections 6 and 7.
@@ -43,52 +51,41 @@ costs: reliance on an external logical-framework rewrite engine (`1,156` rewrite
 rules and `210` unification hints) and a ~3,000-line profunctor/`Q`-valued
 identity ladder mediating dependent hom-categories and iterated dualities.
 
-We introduce **`endash`**, a standalone direct proof-assistant kernel,
-Lean-compatible `.en` surface elaborator, and LCF-certified computer-algebra
-platform that eliminates both the external logical-framework detour and the
-`Q`-valued profunctor ladder. Its `37,716`-line TypeScript Trusted Computing Base
-implements a bidirectional **Normalization-by-Evaluation (NbE)** checker governed
-by six structural invariants: (1) the **2D Diamond Profile Lattice**
-$\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u), \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u)$
-uniting strict $\omega$-categories $\mathsf{StrictCat}(u)$, Gray meta-categories
-$\mathsf{GrayCat}(u)$ (preventing Godement interchange collapse on lax transformations
-while exposing whole curried Gray postcomposition `compGrayCart`, two-sided
-Crans–Gray biclosed transpose `flipGray` / `unflipGray` into `FunCatGrayOplax`,
-Crans–Gray biclosed enriched postcomposition/precomposition
-`compGray` / `compGrayOplax` / `compGrayRight` / `precompGray`, and the Gray
-diagonal `diagGrayLax`), native weak $(\infty, \omega)$-categories
-$\mathsf{PseudoCat}(u)$ (with conservative intensional `OmegaEquiv` coherators,
-native fundamental weak $\omega$-groupoids `WeakPath(X)`, and homwise-fully-faithful
-Mac Lane telescoping `TransferPseudoCat`), and 5-law Szlachányi skew categories
-$\mathsf{LaxCat}(u)$; (2) canonical
-eventually 2-periodic bitstream dualities $\mathcal{D}_{2\text{-per}} \cong \mathbb{Z}_2^* \times \mathbb{Z}_2^2$
-(`OddOpCat` = $\mathrm{op}_\omega$ and `EvenOpCat` = $\mathrm{co}_\omega$ on
-`StrictCat`/`GrayCat`/`PseudoCat`, and `TotalOp` = $O$ on directed non-pseudo `LaxCat`)
-represented without normalization passes as `{ diff: bigint, tail: boolean, evenTail: boolean }` and
-closed in $O(1)$ bitwise operations under hom-shifting and dependent-family base
-shifting; (3) bunched modal contexts separating Cartesian product bunches (`,`)
-from ordered Gray telescopes (`;`, supporting Kernel `v2.8.0` arbitrary `k`-stage
-currying into `FunCatLax`, `FunCatOplax`, and `FunCatGrayOplax`); (4) generic functorial neutral variables
-$\mathbf{x} :^f A$ deciding $\omega$-functor conversion in $O(1)$ steps without
-collapsing terminal-object categories; (5) substitution-stable Kosta Došen
-morphism spines paired with first-class whole & relative **Dependent Hom**
-$\mathrm{Homd}^{\pm}_{D, E, FF}$, `Q`-free coinductive transformations $\mathsf{Transf}^\pm$,
-2-periodic polarized Grothendieck constructions $\Sigma^\pm(K, E)$, and Street
-incoming/outgoing slices `DecIn`/`DecOut` in which
-open-family associativity and directed Yoneda $\beta$-laws hold judgmentally by
-`refl`; and (6) topological-height **Glued NbE** (`v-glued`) with speculative
-$O(1)$ same-head congruence, height-ordered fallback forcing, lazy memoized
-$\Sigma$-neutrals, and native `BigInt` numerals.
+We present **`endash`**, a proof assistant for functorial type theory.
+The `29,715`-line TypeScript trusted base checks explicit terms by
+bidirectional typing and glued normalization by evaluation. Its directed
+fragment combines dependent Hom with strict functors and six kinds of
+transformation. Each resulting Hom admits another restriction. Given
+a new signed dependent variable the movement includes a cell over the
+entire preceding movement. The two ways of extending the problem can
+be iterated independently.
+
+Composition uses typed spines. Joint functorial composition supplies
+interchange for a strict target. Ordered composition keeps a directed
+crossing, while path-natural transformations retain the supplied path
+and its laws. Two-periodic duality masks shift both at a Hom and under
+a family. The checker distinguishes an ordinary point from a generic
+functorial variable, including over a one-object category.
+
+The library represents a unit, a comparison on a pair and the data for
+a further extension at their point of use. Acting on an identity filling
+recovers the comparison when the local identity law holds. A directed
+comparison cannot in general be reversed. Indexed trees specify a
+chosen inverse with separate witnesses for its unit and counit.
+The tree producer can have larger states than the resulting evidence.
+An ordinary isomorphism generates such a witness by identity elimination.
 
 Outside this small kernel, an untrusted `.en` elaborator and `20` exact `BigInt`
 computer-algebra engines synthesize unimodular Smith Normal Form, Gröbner,
 projective-resolution, Schreier–Sims, Todd–Coxeter, Frobenius-trace, finite
 Fourier–Gauss, higher-PCA / machine-trace / Blum–Swan, and external `CaTT` globular pasting benchmark witnesses, reifying every certificate into explicit Core proof
-terms checked with zero axioms. Together, these components verify **`13,175`
-axiom-free declarations** across `138` modules (`22` native + `116` `.en`) and `12`
+terms checked with zero axioms. Together, these components verify **`17,123`
+axiom-free declarations** across `337` modules (`22` native + `315` `.en`) and `12`
 showcases, supporting a four-volume machine-checked monograph series spanning
-univalent foundations, the 2D Diamond Profile Lattice & first-class relative `Homd`, 5-law Szlachányi skew slice closure, bilateral Cayley–Yoneda self-representation, & four `0`-axiom sharpness countermodels, two-sided Crans–Gray biclosed calculus, `diagGrayLax` middle-four interchange, `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` comma $\omega$-categories & spine-normalized `StructCat` concrete `StrictCat` comprehension, & 3D Gray cubes $\mathbf{I}^{\otimes 3}$,
-native `WeakPath(X)` (including all 9 facets of Stasheff's 5-input associahedron $K_5$), untruncated all-$\omega$ `SpanPseudoCat : PseudoCat 2`, `CoherentWeakFunCat` transformations closing Bénabou's prism over strict targets, & the Qualified Coherence Triad (with `CaTT` retained strictly as an external globular comparison benchmark interpreted structurally into `WeakPath(X)`),
+univalent foundations, whole and relative dependent Hom, the five
+skew laws, both Cayley actions, and the nine facets of the five-input
+associahedron on paths. Other examples include span transfer, directed
+transformations with composition over a strict target,
 Ara–Guetta covariant/contravariant lax arrow and comma $\omega$-categories, full simplicial $\Delta$
 degeneracies, synthetic `PathOut` Street-oriental lax $\omega$-functors, Bénabou
 monads, directed `SkewCat` and `Bicat` $(a \circ -)$ Cayley–Yoneda
@@ -97,7 +94,7 @@ internal adjoint equivalences, global `YonedaStrict2Cat` biequivalence, globally
 univalent & displayed bicategories (`UnivCat1Bicat` 2D univalence & Bicategorical SIP),
 cloven Grothendieck fibration straightening–unstraightening (`ClovenDispFibration1 ↔ PseudoFunctor`,
 transport-free `NativeDispCat` & pure Regime-1 `CommaCat` / `Cat.Adjunction` Street–Chevalley adjoint fibrations `IsNativeChevalleyFibration`, the Emergent Adjoint-Mate
-`PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` / transport-free `nativePseudoFunctorOfLeftAdjoints`, & contravariant `QCoh` pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, native `StrictCat 1` `AffSchemeCat` / `RModCat` via `qcohNativeAdjunction` & `qcohNativePullbackPseudo`, and first-class `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`),
+`PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` / transport-free `nativePseudoFunctorOfLeftAdjoints`, & contravariant `QCoh` pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, native `StrictCat 1` `AffSchemeCat` / `RModCat` via `qcohNativeAdjunction` & `qcohNativePullbackPseudo`, and the library action `QCohNativePseudoFun` with target `CatNatural 1`),
 native synthetic $(\infty, 1)$-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`,
 `pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, `StructCat` Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat` & `freeForgetMonoidAdj`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`),
 all-$n$
@@ -175,18 +172,17 @@ We answer this question affirmatively in **`endash`**. Specifically:
    with the constant functor; and (iv) diagonal functorial variable substitution
    into mixed-variance positions $\mathrm{Hom}_A(x, x)$. We show how six compact
    kernel invariants eliminate all four traps structurally.
-2. **A `Q`-Free Polarized Dependent Calculus (§2.5–§2.6).** We replace the entire
-   ~3,000-line profunctor/`Q`-ladder with coinductive lax/oplax transformations
-   $\mathsf{Transf}^\pm$ obeying a strict Leibniz spine law together with a
-   **2-periodic polarized Grothendieck construction $\Sigma^\pm(K, E)$**. Under
-   this presentation, both open-family $\Sigma^\pm$ associativity and directed
-   Yoneda (`PathOut`) induction $\beta$-rules hold **judgmentally by `refl`**.
-3. **Topological-Height Glued NbE at 7,700-Declaration Scale (§3).** Scaling
+2. **Polarized dependent calculus (§2.5–§2.6).** The direct local
+   computation uses alternating positive and negative totals. The whole
+   represented action is a lax transformation on the extended context.
+   Its indexed component, variation in the base and separate strict
+   source action are computational observations.
+3. **Topological-Height Glued NbE at Library Scale (§3).** Scaling
    zero-axiom constructive algebra and real analysis (Cauchy reals, rational
    Taylor series, and 20-field algebraic structures) inside an intensional kernel
    without `Classical.choice` stresses naive NbE unfolding. Assigning each global
    definition its topological dependency height $h(d)$ and evaluating definitions
-   to lazy glued nodes (`v-glued`) with $O(1)$ speculative same-head congruence
+   to lazy glued nodes (`v-glued`) with speculative same-head congruence
    and height-ordered fallback forcing yields a **$10.4\times$ cold build speedup**,
    a **$14.3\times$ `.ensnap` re-verification speedup**, and a **$2.42\times$
    shared-DAG snapshot compaction** while preserving 100% definitional
@@ -202,10 +198,10 @@ We answer this question affirmatively in **`endash`**. Specifically:
    with zero axioms.
 5. **LCF-Certified Proof–CAS Synthesis & Four-Volume Formalization (§5–§6).**
    Twenty untrusted `BigInt` computer-algebra modules synthesize witnesses
-   outside the TCB and reify them into kernel-checked certificates (`by cas_snf`,
+   outside the TCB and reify them into kernel-checked certificates (`by cas_basis_change`,
    `by cas_spectral_seq`, `by cas_group`, `by cas_hilbert`, `by cas_derham`,
    `by cas_lefschetz`, `by cas_theta`, `by cas_smith`, `by cas_gauss`, `by cas_pca`,
-   `by cas_trace`, `by cas_realizer`, `by cas_pasting`, etc.), culminating in `13,175` `0`-axiom
+   `by cas_trace`, `by cas_realizer`, `by cas_pasting`, etc.), culminating in `17,123` `0`-axiom
    declarations across Volumes 0–III—from non-strict higher categories
    (`HomdSlicesAndSkewSharpness`, `NativeWeakPathAndSpanPseudoCat`,
    `GrayDiagonalAndDiamondUnification`, `WeakTransformationsAndCaTTComparison`,
@@ -229,29 +225,34 @@ We answer this question affirmatively in **`endash`**. Specifically:
 
 The trusted core of `endash` resides in eight TypeScript modules (`duality.ts`,
 `ast.ts`, `value.ts`, `context.ts`, `kernel_ops.ts`, `stdlib_types.ts`, `eval.ts`,
-`check.ts`) totaling `37,716 LOC` (Kernel `v2.8.0`, `226` Core AST constructors, `184` semantic `Value` tags)
+`check.ts`) totaling `29,715 LOC` (Kernel `v2.8.0`, `215` Core AST constructors, `183` semantic `Value` tags)
 with zero external runtime dependencies, zero metavariables, and zero unification
 hints. Every term checked by `checkTerm` or `inferTerm` is fully explicit. We
 present its core judgments and the six invariants that keep normalization finite,
 confluent on its structural profiles, and non-collapsing.
 
-## 2.1 Universe Stratification: $\mathsf{Grpd}(u)$ and the 2D Diamond $\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u), \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u)$
+## 2.1 Universes and strength of interchange
 
-For every cumulative predicative level $u \in \mathbb{N}$ ($u \le u + 1$), `endash`
-organizes category profiles into a **2D diamond** alongside $\mathsf{Grpd}(u)$:
+The type universe is cumulative. The native category judgments use
+strictly associative and unital composition. At a fixed universe
+level the subsumption order is
 
 $$
-\mathsf{Grpd}(u) : \mathsf{Grpd}(u + 1),
-\qquad
-\mathsf{StrictCat}(u) \le \{\mathsf{GrayCat}(u),\, \mathsf{PseudoCat}(u)\} \le \mathsf{LaxCat}(u),
+\mathsf{strict}\;\leq\;\mathsf{path\text{-}interchange}
+\;\leq\;\mathsf{gray}.
 $$
 
-with `CatLax 0 : GrayCat 1` separating the Gray and pseudo profiles.
-The interchanger can have the non-invertible component `WalkingArrow.seg`.
-The classifier rejects `CatLax 0 : PseudoCat 1` independently of the component
-calculation. In contrast, `FunCatLax WalkingArrow WalkingArrow` is strict.
-In the other direction, `WeakPath Circle` and `SpanPseudoCat` have weak units
-and associators.
+`CatCart 0`, `CatNatural 0` and `CatLax 0` illustrate these
+three strengths. Only the first licenses joint evaluation of a map
+and its input as a Cartesian functor. The second retains a naturality
+path and its two laws. In the third, a crossing can yield the generating
+arrow of the walking interval. The type `FunCatLax A B` itself
+inherits strict composition and interchange from a strict B.
+
+For a different composition law, `Ambient.Operations` supplies
+its own objects, Homs, units and composition. `Ambient.Comparisons`
+specifies the two unit constraints and associator. The caller can
+supply the higher evidence that a particular comparison is invertible.
 
 - **$\mathsf{Grpd}(u)$** classifies intensional Martin-Löf types / $\infty$-groupoids:
   $\mathsf{Empty}$, $\mathsf{Unit}$ (with judgmental $\eta$), $\mathsf{Nat}$
@@ -324,36 +325,19 @@ zero-`Value`-delta Core mechanisms (**`NC-32a`, `NC-35a`**):
    non-strict functors `HigherCategory.LaxFunctor2`, `HigherCategory.LaxFunctorBicat`,
    and `HigherCategory.PseudoFunctorBicat`.
 
-## 2.2 Canonical Bitstream Dualities $\mathcal{D} \cong \mathbb{Z}_2^\omega$ (`duality.ts`)
+## 2.2 Bitstream dualities and the two shifts
 
-An $\omega$-category admits independent arrow reversals at each positive dimension
-$d \ge 1$. In finite expressions generated by dimension-1 opposite $T = (-)^{\mathrm{op}}$
-and total all-dimension opposite $O = (-)^{\mathrm{tot\text{-}op}}$, every reversal
-profile $\sigma : \mathbb{N}_{\ge 1} \to \{0, 1\}$ is *eventually constant*.
+Each positive dimension has a reversal bit. A finite difference mask
+toggles exceptions to a tail of period two. The odd tail bit is
+`tail` and the even bit is `evenTail`, defaulting to `tail` when
+omitted. Composition applies XOR to the two masks and to the respective
+tail bits. Both shifts exchange the two tails. Hom discards the lowest
+bit. The family base shift prepends a zero, so its new mask is the old
+mask shifted left with the **old even tail bit** inserted at the bottom.
 
-Rather than introducing syntactic wrapper types `Op_cat(C)`, `TotalOp_cat(C)`,
-`CoAt2_cat(C)`, `CoAbove2_cat(C)` equipped with dozens of involution and
-distribution rewrite rules, `endash` represents $\mathcal{D}$ directly in a
-bijective, canonical **difference-from-tail** encoding:
-
-```ts
-export interface Duality {
-  readonly diff: bigint; // non-negative bitmask: bit (d - 1) is 1 iff σ(d) != tail
-  readonly tail: boolean; // eventual reversal value σ(d) for all sufficiently large d
-}
-```
-
-Because `BigInt` suppresses leading zero bits automatically, **every element of
-the group $\mathcal{D}$ has a unique normal representation with zero canonicalization
-passes**:
-
-$$
-\sigma(d) \;=\; \mathsf{tail} \;\oplus\; \bigl((\mathsf{diff} \gg (d - 1)) \mathbin{\&} 1\bigr)
-\qquad (d \ge 1).
-$$
-
-All five fundamental operations of $\omega$-categorical duality reduce to single
-bitwise instructions:
+The table specializes these formulas to the eventually constant subgroup
+𝒟, with equal odd and even tail bits. This subgroup contains the usual
+dimension-one and total opposites and all their finite shifts.
 
 | Operation | Mathematical Meaning | Exact Bitstream Formula |
 | --- | --- | --- |
@@ -384,7 +368,7 @@ $$
 identically for *all* $\sigma \in \mathcal{D}$, statically rejecting unshifted
 opposite families (Soundness Control **`NC-2`**). Semantically, every category
 evaluates to a pair `{ core: VCatCore, dual: Duality }`, absorbing nested duals
-via group multiplication in $O(1)$ time.
+via a fixed number of bitwise operations. Their cost depends on the number of bits in the finite mask.
 
 ## 2.3 Bunched Modal Contexts (`,` vs. `;`) and Variance Locks
 
@@ -420,14 +404,14 @@ $\sigma_i \in \mathcal{D}$:
      in the target slot but sees lock $T \neq \mathrm{id}_{\mathcal{D}}$ in the
      source slot, failing closed with `DUALITY_LOCK_MISMATCH` (**`NC-5`**)!
 
-## 2.4 Generic Functorial Variables $\mathbf{x} :^f A$ and $O(1)$-Step $\omega$-Conversion
+## 2.4 Generic functorial variables and conversion
 
 How should an NbE kernel decide judgmental equality $F \equiv G : \mathsf{Functor}(A, B)$
 between two functors of arbitrary $\omega$-categories when a functor has an
 infinite tower of higher cell actions ($F_0$ on objects, $F_1$ on 1-cells, $F_2$
 on 2-cells, $\dots$)?
 
-`endash` solves this via **generic functorial neutral variables**
+The checker uses **generic functorial neutral variables**
 $\mathbf{x} = \mathsf{VFunVar}(\ell, A)$. Unlike an ordinary object variable
 $v = \mathsf{VObjVar}(\ell, \mathrm{Obj}(A))$ (which collapses to $\mathsf{tt}$
 whenever $\mathrm{Obj}(A) \equiv \mathsf{Unit}$), a functorial neutral variable
@@ -441,14 +425,14 @@ $\mathbf{x} :^f A$ carries the *entire categorical identity* of $A$:
   whose neutral spine retains $F$'s action on formal morphisms of $A$ via lazy
   functorial lifting (`liftBodyToFun`).
 
-Converting $F \equiv G : \mathsf{Functor}(A, B)$ therefore allocates *one* fresh
-$\mathbf{x} = \mathsf{VFunVar}(\ell, A)$ and checks $\mathsf{convObj}(B, F(\mathbf{x}), G(\mathbf{x}))$
-in a single step! Crucially, on the one-object category $\mathsf{WalkingEnd}$
-($\mathrm{Obj}(\mathsf{WalkingEnd}) \equiv \mathsf{Unit}$, generated by a
-non-identity endomorphism $\mathsf{loop}$), evaluating $\mathrm{id}_{\mathsf{WalkingEnd}}(\mathbf{x})$
-produces $\mathbf{x}$ whereas $\mathsf{Const}(\mathsf{base})(\mathbf{x})$ produces
-$\mathsf{base}$—distinguishing $\mathrm{id}_{\mathsf{WalkingEnd}} \not\equiv \mathsf{Const}(\mathsf{base})$
-immediately without inspecting `loop` (**`NC-3`**)!
+On WalkingEnd the identity returns the generic variable. The constant
+returns the sole object. This distinguishes the two maps despite their
+agreement on objects. For some profiles the checker also observes
+arrows, comparisons or coherence data. Neither the work needed to
+normalize a generic image nor the cost of comparing it is constant.
+The method relies on each admitted operation preserving further action
+under substitution. The comma example below shows the consequences
+when that invariant fails.
 
 ## 2.5 Substitution-Stable Došen Spines and Coinductive $\mathsf{Transf}^\pm$
 
@@ -494,6 +478,128 @@ $$
 \Bigr).
 $$
 
+### Intrinsic Hom revision
+
+Endash 0.2.0 corrects an error in v0.1.6. That
+distribution could accept a closed term of Empty when a comma
+construction lost the comparison at its fourth Hom. The revised
+calculation retains the two legs and the actual comparison at every
+step. The regression requires rejection of the false identification
+and checks ordinary identity action on both inputs. Older receipts
+need a fresh check on the intended source. Zero postulates describe
+what was used by a derivation relative to a checker. They do not prove
+that checker consistent.
+
+A second failure arose when a supplied naturality path was treated
+as joint Cartesian action. In the presence of a circle loop, one
+order of evaluation kept the loop and the other erased it. Treating
+these readings as definitionally equal could prove Empty. The
+revised checker separates simultaneous evaluation in FunCatCart
+from the path comparison in FunCatNatural. CatNatural admits
+composition on functors and invertible interchange. This distinction
+preserves the loop and allows the affine pullback example to retain
+its actual local functor.
+
+The section description has a second calculation using ordinary
+Hom on signed total contexts. At the last index, the two versions
+are related by the projection and the inclusion of the chosen
+fibre. At the next Hom the sign changes. The calculation in
+HigherCategory.HomLadder retains the whole projected functor under
+an arbitrary remaining number of restrictions.
+
+The simplex construction chooses the last vertex, then continues
+in its incoming slice. Restricting a label by an ordinal map and
+preserving a repeated vertex under a lax map are different claims.
+On a marked input the action in sequence agrees with the single
+composite. Its structural inputs include the empty composite.
+For a general weak action, the comparison on a triangle also
+uses the local comparison at the two factors of the filling.
+Reversing that paste requires the corresponding inverse data.
+
+The two short edges can have opposite comparison directions.
+At their common change the image of the incoming 4-simplex
+retains an additional loop at a unit. Removing it requires a law
+on that loop. Strict promotion computes the structural reading
+and still maps an independently supplied top cell. The interval
+construction similarly retains all its earlier endpoints and
+supports independent iteration of simplex length, number of
+parameters and height of a globular change. These are results
+under the indicated hypotheses on actions and their restrictions.
+
+A family can now be applied to a movement of its entire prefix.
+In `Sigma (x : K; u : E.map0 x; v : D.map0 (x,u))` the movement that
+acts on D contains both p and a cell above p. Changing only the latter
+can change the fibre. When the family is representable, successive
+extension gives a triangle and a volume with their actual boundary
+pastes. The surface form `Hom E x u y v` leaves the signed movement
+slot open. `Hom E p u v` selects it.
+
+For the represented construction, the negative index is
+Op(FunCatLax I (Op U)). Two opposites do different jobs. This inner
+one governs the index. The outer one on the category of sections comes
+from the dimension-two shift of the first variable. The section is a
+whole lax transformation. Restriction gives both its Q-component at y
+and the forward comparison before selecting v or f. The relative
+construction restricts along the map of totals. Its comparison can
+be noninvertible even when its endpoints are fixed. No claim about a
+general composition of arbitrary profunctors by coends is needed.
+
+The ordinary parameters also live in the theory. To move them,
+let θ be a point of the type of input data and let ρ be a path to a
+second point. Transport the source directed object along ρ. The
+remaining directed movement d now lies in the target instance.
+An arrow of the total is (ρ,d). At ρ ≡ refl the full action restricts
+to the original directed action, including any explicit path axis.
+This change of instance does not add a vertex to the simplex.
+An arbitrary functor of bases calls for reindexing at
+each dependent extension.
+
+The same construction lifts the represented Hom over (K,D,E,F).
+The comparison χ at q ∶ y → z is still a transformation in v and the
+incoming index p. On an arrow a it computes F.laxity(q)[v] ∘ E[q][a].
+The two appropriate identity inputs recover F's own laxity.
+Restriction to reflexivity in the parameters gives the identity on χ.
+It leaves χ free to be noninvertible. In `HigherCategory.MovingHom` a
+path of the arrow generating F can still be observed in the recovered
+value, as can a path between two such changes.
+
+The surface binder `fun^m` turns a scoped expression into its action.
+Each dependent entry moves over the entire earlier movement. Ordinary
+parameters move along paths. Directed changes require a checked map
+or section. `onMovement` applies the available action of a map to a
+particular movement. Both forms elaborate to existing Core terms.
+
+The identity root of the dependent Hom is a Core operation. In
+`HigherCategory.DependentHom` the defined `Homd.root F` restricts
+that representation using a displayed map F. At x,u,y the residual
+is a functor on the target fibre into Cartesian index functors. It
+can be weakened to the earlier presheaf observation. The comparison
+in `Homd.along` retains the two open arguments in the Cartesian
+presentation itself.
+
+Joint composition in a strict category compares independent changes
+at the same typed cut, including after descent to further Homs.
+Reassociation uses the actual three columns and their earlier
+boundaries. An arbitrary cell between composites may have no supplied
+factorization. Its application must remain typed at the computed ends.
+The Gray diagonal has a whole local functor into a strict target,
+while its outer comparison remains directed. A separate oriented
+face can still be required for a further slice. These computations
+give no general confluence or consistency theorem.
+
+Two tests explain the scope of the rules. First, the checker must
+distinguish the open action of a functor F out of Path X from the
+action rebuilt from x ↦ F[x]. The latter uses ap. Path induction can
+relate these actions on a given path, but conversion may not silently
+identify them in an arbitrary predicate. Second, the free completion
+of Path X admits X as a retract. Assigning the completion a blanket
+1-type bound would force that bound on X and contradict the suspension
+of the circle. The former combination of unrestricted recursion and
+this bound admitted a closed Empty. Free completion now preserves
+higher paths. Its restriction and extension laws are explicit trusted
+HIT paths at the given input. A 1-type reflection requires a separate
+truncation or evidence for the particular shape.
+
 ### Naturality and substitution in version 2.8
 
 A substitution can turn an open naturality square into a loop. Replacing that
@@ -518,8 +624,9 @@ contains the mapped volume. For a displayed map, observing a transported
 edge in a flag with arbitrary tail recovers its laxity arrow. The analogous
 weak unary comparison has two associators. Its actual dependent projection
 computes by path induction for incoming lifts of weak path maps. General
-open weak maps retain comparison data. The indexed equivalence and full
-weak simplicial action remain separate questions.
+open weak maps retain comparison data. An indexed inverse witness can
+be observed at every finite depth. Acting on a larger label also
+requires the compatibility of the next comparison with projection.
 
 One conversion check is crucial here. Transport around a loop can depend
 on the entire type family. J must compare motives at a fresh endpoint and
@@ -532,13 +639,13 @@ The classifier distinction also affects weak transformations.
 provides operations on transformation data. The general proof of the
 composition prism in `vcompWeakLaxTransf_compPrism` uses a strict target,
 which includes `GrpdCat 0`. The weak path example proves coherence for the
-specific point shifts. Conversion of transfers, lax functors, equivalences
-and skew categories compares their observable inverse and law fields.
+specific point shifts. The representations retain the chosen inverses
+and the action on them. Directed cells and paths have different
+introduction rules.
 
 ## 2.6 The 2-Periodic Polarized Grothendieck Construction $\Sigma^\pm(K, E)$
 
-The decisive simplification over `emdash` v3.2's profunctor ladder is `endash`'s
-**`Q`-free 2-periodic Grothendieck construction**. A covariant family over $K$ is
+The local computation uses a **2-periodic Grothendieck construction**. A covariant family over $K$ is
 simply $E : \mathsf{Catd}(K) := \mathsf{Functor}(K, \mathsf{Cat}_{\mathrm{cart}}(u))$,
 and a displayed functor $FF : \mathsf{Functord}(E, D)$ is literally a lax
 transformation $\mathsf{Transf}^{\mathrm{lax}}(K, \mathsf{Cat}_{\mathrm{cart}}(u), E, D)$,
@@ -597,7 +704,7 @@ calculi (`< 1,000` declarations), where unfolding every transparent global `def`
 during evaluation costs milliseconds. When scaling `endash` to constructive real
 analysis (`ExactRat1`, Bishop regular `CauchyReal1`, forward-Taylor complex
 Dirichlet $\eta(s)$) and deep algebraic hierarchies (`CommRing1`, 20-field
-homological/lattice bundles, and `13,175` `0`-axiom declarations), three severe
+homological/lattice bundles, and `17,123` `0`-axiom declarations), three severe
 algorithmic bottlenecks emerge in eager NbE:
 
 1. **Deep Definition Unfolding.** Checking $f(x) \equiv f(x)$ when $f$ stands
@@ -627,13 +734,12 @@ preserving **100% of judgmental conversion** without user hints:
   $\mathsf{VGlued}(d, h(d), \vec{v}, \mathsf{forceThunk})$ storing both the
   unreduced symbolic head $(d, \vec{v})$ and a memoized lazy thunk evaluating
   $d$'s body at $\vec{v}$.
-- **Speculative $O(1)$ Congruence + Sound Fallback Forcing.** When converting two
+- **Speculative congruence and fallback forcing.** When converting two
   glued values $u = \mathsf{VGlued}(d_1, h_1, \vec{v}_1, \tau_1)$ and
   $w = \mathsf{VGlued}(d_2, h_2, \vec{v}_2, \tau_2)$:
   1. If $d_1 = d_2$ and $|\vec{v}_1| = |\vec{v}_2|$, the converter first attempts
      pairwise conversion $\vec{v}_1 \equiv \vec{v}_2$. If every argument converts,
-     `conv` returns `true` **immediately in $O(1)$ head steps without forcing
-     $\tau_1$ or $\tau_2$**!
+     `conv` returns `true` without forcing either body. The recursive argument checks have their own cost.
   2. Crucial soundness subtle point: if $d_1 = d_2$ has a *constant or
      non-injective* body (for instance `def constZero (n : Nat) : Nat := 0`),
      $\mathsf{constZero}(x)$ and $\mathsf{constZero}(y)$ have $x \not\equiv y$,
@@ -649,7 +755,7 @@ preserving **100% of judgmental conversion** without user hints:
 
 Paired with memoized `etaWrapNeutral` on `v-sigma-grpd` and compact `BigInt`
 closed numerals `v-nat-lit(n)` (with iterative `nat-elim`), Glued NbE delivered
-dramatic, measured end-to-end improvements across the 58-module `.en` library
+the following results on the historical 58-module `.en` library
 (**`NC-25a`**):
 
 | Benchmark Workload | Pre-Glued NbE (Wave 17) | Glued NbE (Wave 18) | Speedup / Reduction |
@@ -669,7 +775,7 @@ interactive `cbn`, `dsimp`, `unfold`, and `#probe` diagnostics. Simultaneously,
 
 1. **Transitive Zero-Axiom Tracking (`axiomsUsed`).** Every `declareDef`,
    `declareTheorem`, and `declareAxiom` call computes the exact transitive union
-   of postulated axioms in $O(1)$ set operations (`#print axioms`). All `13,175`
+   of postulated axioms (`#print axioms`) using the stored dependency sets. All `17,123`
    library declarations satisfy `axiomsUsed === []`.
 2. **OCaml-Style Proof/Data Separation (`THEOREM_DATA_PROJECTION`).** Computational
    `def` bodies are statically audited to forbid projecting runtime witnesses out
@@ -771,13 +877,17 @@ More generally, for any strict category $C : \mathsf{StrictCat}(u)$, the kernel
 HIT $\mathsf{Groupoidify}(C) : \mathsf{Grpd}(u)$ freely adjoins inverses to all
 morphisms via spine-homomorphic $\eta_C : C \to \mathsf{Path}(\mathsf{Groupoidify}(C))$
 satisfying $\eta_C(\mathrm{id}_x) \equiv \mathrm{refl}$ and
-$\eta_C(g \circ f) \equiv \eta_C(g) \bullet \eta_C(f)$ judgmentally. Unlike
-`emdash` v3.2 (where source functoriality of `Groupoidify` remained open),
-`endash` proves full source functoriality and packages the universal left
-adjoint **`Groupoidify ⊣ Path`**, recovering both
+$\eta_C(g \circ f) \equiv \eta_C(g) \bullet \eta_C(f)$ judgmentally. For arbitrary
+groupoidal X, the two induction laws identify Res(Ext(F)) with F and
+Ext(Res(h)) with h. These are trusted paths between whole inputs and
+their reconstructions. The resulting equivalence is between types of
+maps and strict functors. A separate homotopy method based on points
+and edges requires X to be a 1-type. The library checks source
+functoriality, two-sided naturality and the two triangles for
+**`Groupoidify ⊣ Path`**, recovering both
 $\mathsf{Groupoidify}(\mathsf{WalkingEnd}) \simeq S^1$ (group-completing
 $\mathbb{N}$ to $\mathbb{Z}$) and $\mathsf{Groupoidify}(\mathsf{WalkingArrow}) \simeq \mathsf{Unit}$
-(contracting the directed interval $\mathbf{I} = \{0 \to 1\}$) with `0` axioms!
+(contracting the directed interval $\mathbf{I} = \{0 \to 1\}$) without postulates relative to those rules.
 
 ## 4.3 Yoneda-Reindexed `Sheafify` HIT, Locality Theorem, and $\mathbb{P}^1_R$
 
@@ -825,7 +935,7 @@ $$
 
 | Tactic Family | Untrusted Solver Algorithm | Kernel-Checked Certificate Equations (`0` Axioms) | Representative Mathematical Applications |
 | --- | --- | --- | --- |
-| `cas_snf`, `cas_homology`, `cas_cech_p1` | Exact `BigInt` / $k[x]$ Hermite & Smith Normal Form, cycle/boundary lifts | $U A V = D$, $U U^{-1} = I$, $V V^{-1} = I$, $d_i \mid d_{i+1}$, $d_0 \circ d_1 = 0$ | Nonsplit 6-term Snake Lemma over $\mathbb{Z}$, $H^i(\mathbb{P}^1_k, \mathcal{O}(n))$ ($n = -2..2$ over $\mathbb{F}_2, \mathbb{Q}$) |
+| `cas_basis_change`, `cas_homology`, `cas_cech_p1` | Exact `BigInt` / $k[x]$ Hermite & Smith Normal Form, cycle/boundary lifts | $U A V = D$, $U U^{-1} = I$, $V V^{-1} = I$, $d_i \mid d_{i+1}$, $d_0 \circ d_1 = 0$ | Nonsplit 6-term Snake Lemma over $\mathbb{Z}$, $H^i(\mathbb{P}^1_k, \mathcal{O}(n))$ ($n = -2..2$ over $\mathbb{F}_2, \mathbb{Q}$) |
 | `cas_ext`, `cas_ext_mul`, `cas_spectral_seq` | Free resolutions, Yoneda chain-map lifts, exact-couple page reduction | $d^2 = 0$, $f \circ d = d' \circ f$, $E_{r+1} \cong \ker d_r / \operatorname{im} d_r$ | Multiplicative $\mathrm{Ext}^*_{\mathbb{F}_2[x]/(x^2)}$ vs. Koszul $\Lambda(e_1,e_2)$; UCSS & $KU^*(\mathbb{R}P^2)$ AHSS |
 | `cas_bar_tor`, `cas_hochschild`, `cas_cotangent`, `cas_cyclic`, `cas_derham` | Normalized Bar/Hochschild, Kähler Jacobian, Connes $(b, B)$ mixed complex | $b^2 = 0$, $bB + Bb = 0$, $d_{\mathrm{dR}}^2 = 0$, SNF rank/torsion | $\mathrm{Tor}_1^{\mathbb{Z}[C_2]} \cong \mathbb{Z}/2\mathbb{Z}$, $\Omega^1_{\mathbb{Z}[x]/(x^2)/\mathbb{Z}} \cong \mathbb{Z} \oplus \mathbb{Z}/2\mathbb{Z}$, Goodwillie $HP_*$ invariance, char-2 Cartier |
 | `cas_group` | Schreier–Sims stabilizer chain & Todd–Coxeter coset enumeration | Bijection of Schreier generators, subgroup closure, commutator words, coset table axioms | Simplicity & order of icosahedral $A_5$ ($|A_5| = |[A_5, A_5]| = 60$, $\langle r, s \mid r^2, s^3, (rs)^5 \rangle \cong A_5$) |
@@ -840,14 +950,14 @@ are deterministically rejected by `checkTerm`.
 
 # 6. Synthesis of the Four-Volume Monograph Library and Arithmetic Spine
 
-Across four monograph volumes, `418` checked evidence claims, and `155`
-kernel-checked literate `.en` blocks, the `endash` library (`13,175` `0`-axiom
+Across four monograph volumes, `420` checked evidence claims, and `160`
+kernel-checked literate `.en` blocks, the `endash` library (`17,123` `0`-axiom
 declarations) spans four interconnected volumes cross-referenced against canonical
 mathematical sources (Lurie *Higher Algebra*, *Kerodon*, *The Stacks
 Project*, EGA, SGA, Cisinski, Lean *Mathlib*, Grayson *Symmetry*, *AxiomMath/Weil*,
 the Lean RH/GRH repositories, and Sheridan / Hyland *Higher Computability & Effective Topos*):
 
-1. **Volume 0 — Foundations (`1.3.0-endash`, Chapters 1–33, `194/203` checked claims, `9` explicit research boundaries).**
+1. **Volume 0 — Foundations (`1.3.0-endash`, Chapters 1–33, `198/207` checked claims, `9` explicit research boundaries).**
    Establishes the direct calculus, Lean `Init.Data.List` subsumption via
    $\mathsf{ListCat}(C)$, finite combinatorics (`Fintype1`, Pigeonhole, Pascal,
    homomorphic permutation sign $\mathrm{sgn}$ and $|A_n| \cdot 2 = n!$),
@@ -872,12 +982,13 @@ the Lean RH/GRH repositories, and Sheridan / Hyland *Higher Computability & Effe
    all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & thin 2-complicial $(\infty, 2)$
    nerves ([SegalSpaces.en](./stdlib/en/HigherCategory/SegalSpaces.en),
    [AllNSegalAndComplicial.en](./stdlib/en/HigherCategory/AllNSegalAndComplicial.en)),
-   first-class whole & relative `Homd`, 5-law Szlachányi skew slice closure, bilateral Cayley–Yoneda, & four `0`-axiom sharpness countermodels ([HomdSlicesAndSkewSharpness.en](./stdlib/en/HigherCategory/HomdSlicesAndSkewSharpness.en)),
-   native `WeakPath(X)` with 9-facet Stasheff $K_5$ & untruncated `SpanPseudoCat : PseudoCat 2` ([NativeWeakPathAndSpanPseudoCat.en](./stdlib/en/HigherCategory/NativeWeakPathAndSpanPseudoCat.en)),
-   `diagGrayLax` middle-four interchange & full 2D Diamond separation ([GrayDiagonalAndDiamondUnification.en](./stdlib/en/HigherCategory/GrayDiagonalAndDiamondUnification.en)),
-   and `WeakFunCat` transformations, the Qualified Coherence Triad, & structural interpretation of external `CaTT` coherence terms into `WeakPath(X)` ([WeakTransformationsAndCaTTComparison.en](./stdlib/en/HigherCategory/WeakTransformationsAndCaTTComparison.en)),
+   [relative dependent Hom, the skew laws and Cayley counterexamples](./stdlib/en/HigherCategory/HomdSlicesAndSkewSharpness.en),
+   [the nine facets of the path associahedron](./stdlib/en/HigherCategory/PathAssociahedron.en),
+   [span transfer](./stdlib/en/HigherCategory/NativeWeakPathAndSpanPseudoCat.en),
+   [ordered interchange and affine pullback](./stdlib/en/HigherCategory/GrayDiagonalAndDiamondUnification.en),
+   [coherent transformations and the CaTT interpretation](./stdlib/en/HigherCategory/WeakTransformationsAndCaTTComparison.en),
    Yoneda-reindexed `Sheafify`, and `AbelianCat` 6-term Snake / Long Exact Sequence homology.
-2. **Volume I — Synthetic & Computational Higher Algebra (`1.1.0-endash`, Chapters 1–28, `92/92` checked claims, `49/49` HA items proved).**
+2. **Volume I — Synthetic & Computational Higher Algebra (`1.1.0-endash`, Chapters 1–28, `94/95` checked claims, `49/49` HA entries with checked owners).**
    Formalizes pointed spaces, wedge/smash products ($\Sigma_* X_* \simeq_* S^1_* \wedge X_*$),
    $\Omega$-spectra $\mathsf{Sp}$ and generalized cohomology, synthetic stable
    $(\infty,1)$-categories with Verdier triangulated $h\mathcal{C}$, and
@@ -901,7 +1012,7 @@ the Lean RH/GRH repositories, and Sheridan / Hyland *Higher Computability & Effe
    **choice-free spherical Behrend 3-AP-free sets (`exists_spherical_behrend_three_term_free`
    in [BehrendSparsityAndColengthDvd.en](./stdlib/en/HigherAlgebra/BehrendSparsityAndColengthDvd.en))**,
    and Hilbert–Schmidt dispersion with Wolsey submodular greedy covering.
-3. **Volume II — Synthetic & Computational Algebraic Geometry (`0.8.0-endash`, Chapters 1–26 + Appendices B & C, `90/90` checked claims, `55/55` AG items proved).**
+3. **Volume II — Synthetic & Computational Algebraic Geometry (`0.8.0-endash`, Chapters 1–26 + Appendices B & C, `90/90` checked claims, `55/55` AG entries with checked owners).**
    Develops functor-of-points $\mathrm{Spec}(A)$, Zariski `QCoh` and faithfully
    flat `fppf` Amitsur descent (paired with a `0`-axiom Classical Prime-Stalk
    Dictionary in Appendix B), glued vector bundles and
@@ -1012,54 +1123,48 @@ remaining analytic/cohomological input machine-inspectable in the type signature
 | **Cubical Agda / Arend** | Native cubical intervals & univalence | Analytic encodings over cubical types | Yes (computational univalence) | Limited |
 | **`rzk` (Riehl–Shulman)** | Simplicial topos layer | Directed simplices via tope logic | Axiomatic Segal/Rezk assumptions | No |
 | **`emdash` v3.2 (Lambdapi)** | Circle, `Groupoidify` target UMP | Native via 1,156 LF rules + `Q`-ladder | External OCaml rewrite oracle | TypeScript v3.2 bridge |
-| **`endash` (`v0.1.6` / Spec `v2.8.0`)** | Native `Grpd(u)`, `ua`/`coe`, `Trunc`, `WType`, HITs | Native 2D Diamond `StrictCat ≤ {GrayCat, PseudoCat} ≤ LaxCat` (`𝒟_{2-per}` vs. `TotalOp`, whole/relative `Homd`, `DecIn`/`DecOut`, `WeakPath(X)`, `TransferPseudoCat`, `diagGrayLax`, `flipGray`/`compGray`/`precompGray`, `DispSigma`, `CommaCat`, `StructCat`), `Q`-free $\Sigma^\pm$, ω-transfors, untruncated `SpanPseudoCat`, `WeakFunCat`, univalent `Bicat` & native $(\infty, 1)$ SIP, cloven/Chevalley/mate fibrations, all-$n$ Segal & 2-complicial (with external `CaTT` benchmark interpreter) | **`13,175` decls with `0` axioms** (`37,716 LOC` TCB) | **`18+` LCF `BigInt` CAS tactics** |
+| **`endash` (foundations recovery / Spec `v2.8.0`)** | Native `Grpd(u)`, `ua`/`coe`, `Trunc`, `WType`, HITs | Strict functors, ordered transformations and signed Hom, path-natural squares, whole local actions, weak path and span models, strict-target coherent composition, Segal and complicial nerves | **`17,123` decls with `0` axioms** (`29,715 LOC` TCB) | **`18+` LCF `BigInt` CAS tactics** |
 
 ## 7.2 Explicit Metatheoretic and Mathematical Boundaries
 
-1. **External Metatheory.** While `endash`'s `37,716 LOC` (`v2.8.0`) kernel is
-   tested across `168` suites (`NC-1` through `NC-52b`), a
-   mechanized proof of strong normalization, confluence, and categorical model
-   soundness for the full combined `Grpd` + 2D Diamond (`StrictCat` / `GrayCat` /
-   `PseudoCat` / `LaxCat`) + HIT
-   calculus in an external metatheory (such as Rocq, Agda, or Lean) remains open
-   future work.
-2. **Native 2D Diamond Weak $(\infty, \omega)$ Foundations, the Qualified Coherence Triad, and Open Research Horizons.**
-   Within the frozen `v2.8.0` kernel, `HigherCategory.*`, `CategoryTheory.*`, and
-   `AlgebraicGeometry.*` formalize `endash`'s native 2D Diamond
-   $\mathsf{StrictCat} \le \{\mathsf{GrayCat}, \mathsf{PseudoCat}\} \le \mathsf{LaxCat}$
-   and first-class whole/relative Dependent Hom $\mathrm{Homd}^{\pm}_{D, E, FF}$ (`NC-47a..49a`):
-   two-sided biclosed Crans–Gray `flipGray` / `unflipGray` / `compGray` /
-   `compGrayOplax` / `compGrayRight` / `precompGray` / `compGrayCart`
-   interchangers, `k`-stage `;` Gray currying, `diagGrayLax` middle-four interchange, & synthetic 3D Gray cubes
-   $\mathbf{I}^{\otimes 3}$ (`NC-32a`, `NC-35a..35b`, `NC-38a..38b`, `NC-48b`), Ara–Guetta
-   covariant/contravariant lax arrow/comma & `Nat`-iterated Gray cube $\omega$-categories
-   (`NC-36a`, `NC-38b`), full simplicial
-   `DeltaCat1` degeneracies & `PathOut` Street-oriental lax nerves (`NC-32b`),
-   5-law Szlachányi ($\rho_I \cdot \lambda_I = \mathrm{id}_I$) Street slice closure (`DecIn`/`DecOut`),
-   bilateral Cayley–Yoneda self-representation, & four `0`-axiom sharpness countermodels
-   (pointed-set independence of Law 5, $7 \le 5$ skew local-Hom/postcomposition obstruction,
-   $1 \le 0 + 0$ 2-lax local-action obstruction, and unilateral Cayley non-invertibility, `NC-47b`, `NC-49a`),
-   native weak $\omega$-groupoids `WeakPath(X) : PseudoCat u` (verifying all 9 facets of Stasheff's
-   5-input associahedron $K_5$ on `Circle.loop` and `FigureEight`), untruncated all-$\omega$
-   `SpanPseudoCat : PseudoCat 2` via `SliceCat (GrpdCat 0) (A × B)` into `CatCart 1` (`NC-48a`),
-   `WeakFunCat` for pseudo targets and `CoherentWeakFunCat` prism closure for strict targets (`NC-51a`),
-   native non-normal Bénabou monads, `ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`,
-   `bicatToNativePseudoCat`, & `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` (`NC-48b`),
-   globally univalent & displayed bicategories (`UnivCat1Bicat`, `totalBicat_isUnivalent`),
-   cloven/Chevalley/Adjoint-Mate fibrations (`NC-33b`, `NC-37a`, `NC-39a..40a`, `NC-41b..42a`, `NC-44b`, `NC-45b`),
-   native synthetic $(\infty, 1)$-categories & `StructCat` Algebraic SIP (`NC-42b`, `NC-45a`),
-   and all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial $(\infty, 2)$ nerves (`NC-34a`, `NC-36b`, `NC-38b`).
-   Crucially, `WeakTransformationsAndCaTTComparison.en` establishes the **Qualified Coherence Triad**
-   separating three mathematically distinct coherence regimes without conflating them:
-   (I) internal HoTT path rebracketing `rebracketWeakPath X : PseudoFun (WeakPath X) (Path X)`
-   (explicitly distinguished from external Set-based strict 3-groupoids, which cannot realize $S^2$ per Simpson's 1998 theorem);
-   (II) homwise-fully-faithful linear image embedding `spanTransferEmbed : PseudoFun SpanPseudoCat (CatCart 1)`
-   (retaining nontrivial `Circle.loop` 3-cells rather than claiming an arbitrary `PseudoCat` is equivalent to a strict $\omega$-category);
-   and (III) 2-truncated global Yoneda strictification `Bicat → YonedaStrict2Cat B`.
-   Finster–Mimram `CaTT` pasting syntax (`by cas_pasting`, `cattTermEq_sound`, `piOmegaPasting_isContr`, and `evalCatt1InWeakPath_subst`, `NC-43a`, `NC-46a`, `NC-49a`) is retained strictly as an **external globular comparison benchmark** interpreted structurally into native `WeakPath(X)`. Full
-   all-dimensional weak complicial Street-oriental $(\infty, \omega)$ model
-   adequacy and native directed $(\infty, \omega)$ saturation remain
-   open research boundaries.
+1. **External Metatheory.** The kernel and release gates use 253 active test files
+   (245 kernel, 8 release). The archive has 24 additional historical files.
+   A mechanized metatheory for the entire combined calculus,
+   including strong normalization, confluence and semantic soundness,
+   remains open.
+2. **Directed and weak structures.** The strict calculus includes
+   whole signed Hom, off-diagonal action, multi-stage currying,
+   `compGray` and `flipGray`. A judgment permitting fixed whiskering
+   need not admit Cartesian joint application. Restriction of the
+   Gray diagonal gives a local functor. Repeating an incoming lift
+   can require a face pointing against the available cylinder.
+   `GrayAction.reverse` uses a chosen equivalence for this step.
+   The noninvertible case needs explicit evidence in the required
+   direction.
+
+   Three comparisons have different mathematical content. Identity
+   elimination compares the two bracketings of paths internally.
+   The span model has type `SpanPseudoCat : CellContext.Base.{1}`. Its representation lands in `CatNatural 1`.
+   The witness for the linear representation is
+   `spanTransferEmbed : Transfer.Representation.{1,1} spanLayer SliceCatGrpd0`.
+   For two arbitrary spans, `spanTargetPair` constructs an inverse
+   tree on the whole comparison. Both cancellations compute by
+   reflexivity. For the unit we have the two whole maps and both
+   cancellations at each object. `spanTargetUnit` takes the two
+   additional paths at the whole transformations. The third construction,
+   the Yoneda biequivalence for bicategories, uses its own dimensional
+   assumptions.
+
+   `WeakFunCat` supplies types of coherent squares and operations on
+   their underlying data. `CoherentWeakFunCat` proves closure of the
+   coherent subtype for strict targets. Postcomposition of a directed
+   square needs an oppositely oriented comparison on one side.
+   The ordered example would require $7\leq5$ without this restriction.
+   The library also checks the single-sided Boolean Cayley example
+   and the clock comparison from zero to one. These applications and
+   the independent CaTT interpretation leave a general directed
+   saturation theorem and a universal native mapping category of weak
+   functors open.
 3. **General Scheme Gluing and Higher `Proj`.** Volume II proves affine `QCoh`
    and `fppf` descent together with glued invariants of $\mathbb{P}^1_R$
    ($\Gamma \simeq R$, $\mathrm{Pic} \simeq \mathbb{Z}$, $K_0 \simeq \mathbb{Z}^2$,
@@ -1069,9 +1174,10 @@ remaining analytic/cohomological input machine-inspectable in the type signature
 
 ## 7.3 Conclusion
 
-Collapsing the external logical-framework and profunctor ladder did not require
-sacrificing mathematical reach; on the contrary, it made large-scale synthetic
-and computational mathematics practical inside a single compact checker. By
+The represented ladder illustrates the importance of testing a whole
+action and its observable components together. The examples make
+different demands on the checker, from an open higher cell to a closed
+arithmetic certificate. By
 combining `StrictCat`/`GrayCat` stratification, canonical bitstream dualities,
 bunched modal contexts, generic functorial neutral variables, 2-periodic
 `Q`-free $\Sigma^\pm$, topological-height Glued NbE, and LCF-reified `BigInt`

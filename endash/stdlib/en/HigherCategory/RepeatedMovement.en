@@ -1,0 +1,96 @@
+/- A repeated vertex retains the preceding movement and the actual
+   changing cell. The operations are functors on the signed totals. -/
+import HigherCategory.StrictSlice
+import HigherCategory.BasedMovement
+
+namespace IncomingRepeat
+
+def repeat.{j} (A : StrictCat j) (z : Obj A) :
+    Functor (IncomingAction.over.{j} A z) (IncomingAction.over.{j} (IncomingAction.over.{j} A z) (IncomingAction.apex.{j} A z)) :=
+  opFun (BasedPositive.repeat.{j} (Op A) z)
+
+theorem first.{j} (A : StrictCat j) (z : Obj A) :
+    IncomingAction.forget.{j} (IncomingAction.over.{j} A z) (IncomingAction.apex.{j} A z) ∘ repeat.{j} A z = idCat (CatCart j) (IncomingAction.over.{j} A z) := rfl
+
+theorem second.{j} (A : StrictCat j) (z : Obj A) :
+    IncomingAction.lift.{j} (IncomingAction.over.{j} A z) A (IncomingAction.forget.{j} A z) (IncomingAction.apex.{j} A z) ∘ repeat.{j} A z = idCat (CatCart j) (IncomingAction.over.{j} A z) := rfl
+
+theorem natural.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+  repeat.{j} B (F.map0 z) ∘ IncomingAction.lift.{j} A B F z =
+    IncomingAction.lift.{j} (IncomingAction.over.{j} A z) (IncomingAction.over.{j} B (F.map0 z)) (IncomingAction.lift.{j} A B F z) (IncomingAction.apex.{j} A z) ∘ repeat.{j} A z := rfl
+
+def WithTip.{j} (X Y : StrictCat j) : Type j :=
+  Sigma (z : Obj Y), Functor X (IncomingAction.over.{j} Y z)
+
+theorem twice.{j} (A : StrictCat j) (z : Obj A) :
+  let B : StrictCat j := IncomingAction.over.{j} A z
+  let i := IncomingAction.apex.{j} A z
+  let C : StrictCat j := IncomingAction.over.{j} B i
+  let d := repeat.{j} A z
+  ((IncomingAction.apex.{j} B i, repeat.{j} B i ∘ d) : WithTip.{j} B C) =
+    (d.map0 i, IncomingAction.lift.{j} B C d i ∘ d) := rfl
+
+theorem arrow.{j} (A : StrictCat j) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+  (repeat.{j} A z).map1 (x,h) (y,g) (f,a) =
+    ((f,a),(a,idCat (Hom (Hom A x z) (compCat A g f) h) a)) := rfl
+
+theorem change.{j} (A : StrictCat j) (x y z : Obj A)
+    (f f' : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) (b : Hom (Hom A x z) (compCat A g f') h)
+    (p : Hom (Hom A x y) f f')
+    (u : Hom (Hom (Hom A x z) (compCat A g f) h) a (compCat (Hom A x z) b (cwhiskerPost A x y z g f f' p))) :
+  let H := homFun (repeat.{j} A z) (x,h) (y,g)
+  let T : StrictCat j := Hom (Hom A x z) (compCat A g f) h
+  let r := compCat (Hom A x z) b (cwhiskerPost A x y z g f f' p)
+  H.map1 (f,a) (f',b) (p,u) =
+    ((p,u),(u,idCat (Hom T a r) u)) := rfl
+
+end IncomingRepeat
+
+namespace OutgoingRepeat
+
+def repeat.{j} (A : StrictCat j) (z : Obj A) :
+    Functor (OutgoingAction.over.{j} A z) (OutgoingAction.over.{j} (OutgoingAction.over.{j} A z) (OutgoingAction.apex.{j} A z)) :=
+  opFun (BasedNegative.repeat.{j} (Op A) z)
+
+theorem first.{j} (A : StrictCat j) (z : Obj A) :
+    OutgoingAction.forget.{j} (OutgoingAction.over.{j} A z) (OutgoingAction.apex.{j} A z) ∘ repeat.{j} A z = idCat (CatCart j) (OutgoingAction.over.{j} A z) := rfl
+
+theorem second.{j} (A : StrictCat j) (z : Obj A) :
+    OutgoingAction.lift.{j} (OutgoingAction.over.{j} A z) A (OutgoingAction.forget.{j} A z) (OutgoingAction.apex.{j} A z) ∘ repeat.{j} A z = idCat (CatCart j) (OutgoingAction.over.{j} A z) := rfl
+
+theorem natural.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+  repeat.{j} B (F.map0 z) ∘ OutgoingAction.lift.{j} A B F z =
+    OutgoingAction.lift.{j} (OutgoingAction.over.{j} A z) (OutgoingAction.over.{j} B (F.map0 z)) (OutgoingAction.lift.{j} A B F z) (OutgoingAction.apex.{j} A z) ∘ repeat.{j} A z := rfl
+
+def WithTip.{j} (X Y : StrictCat j) : Type j :=
+  Sigma (z : Obj Y), Functor X (OutgoingAction.over.{j} Y z)
+
+theorem twice.{j} (A : StrictCat j) (z : Obj A) :
+  let B : StrictCat j := OutgoingAction.over.{j} A z
+  let i := OutgoingAction.apex.{j} A z
+  let C : StrictCat j := OutgoingAction.over.{j} B i
+  let d := repeat.{j} A z
+  ((OutgoingAction.apex.{j} B i, repeat.{j} B i ∘ d) : WithTip.{j} B C) =
+    (d.map0 i, OutgoingAction.lift.{j} B C d i ∘ d) := rfl
+
+theorem arrow.{j} (A : StrictCat j) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) h (compCat A g f)) :
+  (repeat.{j} A x).map1 (y,f) (z,h) (g,a) =
+    ((g,a),(a,idCat (Hom (Hom A x z) h (compCat A g f)) a)) := rfl
+
+theorem change.{j} (A : StrictCat j) (x y z : Obj A)
+    (f : Hom A x y) (g g' : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) h (compCat A g f)) (b : Hom (Hom A x z) h (compCat A g' f))
+    (p : Hom (Hom A y z) g g')
+    (u : Hom (Hom (Hom A x z) h (compCat A g' f)) (compCat (Hom A x z) (cwhiskerPre A x y z f g g' p) a) b) :
+  let H := homFun (repeat.{j} A x) (y,f) (z,h)
+  let T : StrictCat j := Hom (Hom A x z) h (compCat A g' f)
+  let r := compCat (Hom A x z) (cwhiskerPre A x y z f g g' p) a
+  H.map1 (g,a) (g',b) (p,u) =
+    ((p,u),(u,idCat (Hom T r b) u)) := rfl
+
+end OutgoingRepeat

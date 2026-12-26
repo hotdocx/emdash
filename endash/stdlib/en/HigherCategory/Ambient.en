@@ -1,0 +1,93 @@
+/- A model supplies categories, their objects and their own Hom
+   categories. In particular no truncation level or terminal Hom
+   is needed to ask for the next operation. -/
+import HigherCategory.IdentityComposition
+import HigherCategory.LabelMovement
+
+namespace Ambient
+
+-- The same operations at a variable universe. A map may start
+-- and end at different levels. The Hom stays in its own ambient.
+def Operations.{j} : Type (j + 2) :=
+  Sigma (K : Type (j + 1)), Sigma (O : K -> Type j),
+  Sigma (H : forall (C : K), O C -> O C -> K),
+  Sigma (_ : forall (C : K) (x : O C), O (H C x x)),
+    forall (C : K) (x y z : O C), O (H C y z) -> O (H C x y) -> O (H C x z)
+
+def Operations.mk.{j} (K : Type (j + 1)) (O : K -> Type j) (H : forall (C : K), O C -> O C -> K)
+    (u : forall (C : K) (x : O C), O (H C x x))
+    (m : forall (C : K) (x y z : O C), O (H C y z) -> O (H C x y) -> O (H C x z)) :
+    Operations.{j} := (K,(O,(H,(u,m))))
+
+def models.{j} (M : Operations.{j}) : LabelMovement.Models.{j} := (M.fst,M.snd.fst)
+
+def Kind.{j} (M : Operations.{j}) : Type (j + 1) := M.fst
+def points.{j} (M : Operations.{j}) (C : Kind.{j} M) : Type j := M.snd.fst C
+def hom.{j} (M : Operations.{j}) (C : Kind.{j} M) (x y : points.{j} M C) : Kind.{j} M := M.snd.snd.fst C x y
+def cell.{j} (M : Operations.{j}) (C : Kind.{j} M) (x y : points.{j} M C) : Type j :=
+  points.{j} M (hom.{j} M C x y)
+def unit.{j} (M : Operations.{j}) (C : Kind.{j} M) (x : points.{j} M C) : cell.{j} M C x x :=
+  M.snd.snd.snd.fst C x
+def paste.{j} (M : Operations.{j}) (C : Kind.{j} M) (x y z : points.{j} M C) :
+    cell.{j} M C y z -> cell.{j} M C x y -> cell.{j} M C x z := M.snd.snd.snd.snd C x y z
+
+def Left.{j} (M : Operations.{j}) :=
+  forall (C : Kind.{j} M) (x y : points.{j} M C) (f : cell.{j} M C x y),
+    cell.{j} M (hom.{j} M C x y) f (paste.{j} M C x y y (unit.{j} M C y) f)
+
+def Right.{j} (M : Operations.{j}) :=
+  forall (C : Kind.{j} M) (x y : points.{j} M C) (f : cell.{j} M C x y),
+    cell.{j} M (hom.{j} M C x y) (paste.{j} M C x x y f (unit.{j} M C x)) f
+
+def Assoc.{j} (M : Operations.{j}) :=
+  forall (C : Kind.{j} M) (w x y z : points.{j} M C)
+      (h : cell.{j} M C y z) (g : cell.{j} M C x y) (f : cell.{j} M C w x),
+    cell.{j} M (hom.{j} M C w z)
+      (paste.{j} M C w y z h (paste.{j} M C w x y g f))
+      (paste.{j} M C w x z (paste.{j} M C x y z h g) f)
+
+def Comparisons.{j} (M : Operations.{j}) := Sigma (_ : Left.{j} M), Sigma (_ : Right.{j} M), Assoc.{j} M
+def Comparisons.mk.{j} {M : Operations.{j}} (l : Left.{j} M) (r : Right.{j} M) (a : Assoc.{j} M) :
+    Comparisons.{j} M := (l,(r,a))
+def Comparisons.left.{j} {M : Operations.{j}} (d : Comparisons.{j} M) : Left.{j} M := d.fst
+def Comparisons.right.{j} {M : Operations.{j}} (d : Comparisons.{j} M) : Right.{j} M := d.snd.fst
+def Comparisons.assoc.{j} {M : Operations.{j}} (d : Comparisons.{j} M) : Assoc.{j} M := d.snd.snd
+
+def strict.{j} : Operations.{j} :=
+  Operations.mk.{j} (StrictCat j) (fun C => Obj C)
+    (fun C x y => Hom C x y)
+    (fun C x => idCat C x) (fun C x y z g f => compCat C x y z g f)
+
+def strictCells.{j} : Comparisons.{j} strict.{j} :=
+  @Comparisons.mk.{j} strict.{j}
+    (fun C x y f => idCat (Hom C x y) f)
+    (fun C x y f => idCat (Hom C x y) f)
+    (fun C w x y z h g f => idCat (Hom C w z) (compCat C h (compCat C g f)))
+
+def paths.{j} : Operations.{j} :=
+  Operations.mk.{j} (Type j) (fun X => X) (fun X x y => x = y)
+    (fun X x => rfl) (fun X x y z g f => OpenPath.paste.{j} X x y z f g)
+
+def pathCells.{j} : Comparisons.{j} paths.{j} :=
+  @Comparisons.mk.{j} paths.{j} OpenPath.leftUnit.{j} OpenPath.rightUnit.{j}
+    (fun X w x y z h g f => OpenPath.associate.{j} X w x y z f g h)
+
+def Boundary.{j} (M : Operations.{j}) (n : Nat) : Kind.{j} M -> Type j :=
+  Iteration.natural.{j+1} (fun _ => Kind.{j} M -> Type j)
+    (fun _ => Unit)
+    (fun _ ih C => Sigma (x : points.{j} M C), Sigma (y : points.{j} M C), ih (hom.{j} M C x y)) n
+
+def atLevel.{j} (M : Operations.{j}) (n : Nat) : forall (C : Kind.{j} M), Boundary.{j} M n C -> Kind.{j} M :=
+  Iteration.natural.{j+1} (fun k => forall (C : Kind.{j} M), Boundary.{j} M k C -> Kind.{j} M)
+    (fun C _ => C)
+    (fun _ ih C b => ih (hom.{j} M C b.fst b.snd.fst) b.snd.snd) n
+
+theorem remaining.{j} (M : Operations.{j}) (n : Nat) (C : Kind.{j} M) (x y : points.{j} M C)
+    (b : Boundary.{j} M n (hom.{j} M C x y)) :
+  atLevel.{j} M (Nat.succ n) C (x,(y,b)) = atLevel.{j} M n (hom.{j} M C x y) b := rfl
+
+theorem pathAssoc.{j} (X : Type j) (w x y z : X) (h : y = z) (g : x = y) (f : w = x) :
+    @Comparisons.assoc.{j} paths.{j} pathCells.{j} X w x y z h g f =
+      OpenPath.associate.{j} X w x y z f g h := rfl
+
+end Ambient

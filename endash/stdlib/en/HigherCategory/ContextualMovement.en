@@ -1,0 +1,146 @@
+/- A scoped action binds the source, target and their movement
+   for each coordinate. All ordinary declaration parameters here
+   stay fixed during the indicated action. -/
+import HigherCategory.DirectedContexts
+
+namespace Contextual
+
+def transport (K : StrictCat 0) (E : Functor K (CatCart 0)) :=
+  fun^m (x : K) : CatCart 0 => E.map0 x
+
+theorem atEdge (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x y : Obj K) (p : Hom K x y) :
+  transport K E x y p = (edgeAction E).atObj (x,(y,p)) := rfl
+
+-- The term u already comes with its dependent movement.
+def fibre (K : StrictCat 0) (E : Functor K (CatCart 0)) :=
+  fun^m (x : K; u : E.map0 x) : E.map0 x => u
+
+theorem whole (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x y : Obj K) (p : Hom K x y)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (a : Hom E p u v) :
+  fibre K E x y p u v a = a := rfl
+
+def negative (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) :=
+  fun^m (x : K; u : E.map0 x) : E.map0 x => u
+
+theorem opposite (K : StrictCat 0) (E : Functor (Op K) (CatCart 0))
+    (x y : Obj K) (p : Hom K x y)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (a : HomContra E p u v) :
+  negative K E x y p u v a = a := rfl
+
+-- Keeping x fixed still leaves a genuine change in its fibre.
+def relative (K : StrictCat 0) (E : Functor K (CatCart 0)) (x : Obj K) :=
+  fun^m (u : E.map0 x) : E.map0 x => u
+
+theorem vertical (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x : Obj K) (u v : Obj (E.map0 x)) (a : Hom (E.map0 x) u v) :
+  fibre K E x x (idCat K x) u v a = relative K E x u v a := rfl
+
+-- The entire earlier movement is the index of the next Hom.
+def next (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0)) :=
+  fun^m (x : K; u : D.map0 x; w : E.map0 (x,u)) : E.map0 (x,u) => w
+
+theorem nextCell (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0))
+    (x y : Obj K) (p : Hom K x y)
+    (u : Obj (D.map0 x)) (v : Obj (D.map0 y)) (a : Hom D p u v)
+    (s : Obj (E.map0 (x,u))) (t : Obj (E.map0 (y,v)))
+    (b : Hom E (x,u) s (y,v) t (p,a)) :
+  next K D E x y p u v a s t b = b := rfl
+
+def through (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0)) :=
+  fun^m (x : K; u : D.map0 x) : CatCart 0 => E.map0 (x,u)
+
+theorem middle (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0))
+    (x : Obj K) (u v : Obj (D.map0 x)) (a : Hom (D.map0 x) u v) :
+  through K D E x x (idCat K x) u v a =
+    E.map1 (x,u) (x,v) (idCat K x,a) := rfl
+
+def sectionAction (K : StrictCat 0) (E : Functor K (CatCart 0)) (s : Obj (sectionCtx E)) :=
+  fun^m (x : K) : E.map0 x => (s.atObj x).map0 tt
+
+theorem atSection (K : StrictCat 0) (E : Functor K (CatCart 0)) (s : Obj (sectionCtx E))
+    (x y : Obj K) (p : Hom K x y) :
+  sectionAction K E s x y p = ((edgeAction s).atObj (x,(y,p))).atObj tt := rfl
+
+def displayed (K : StrictCat 0) (D E : Functor K (CatCart 0))
+    (T : Hom (FunCatLax K (CatCart 0)) D E) :=
+  fun^m (x : K; u : D.map0 x) : E.map0 x => (T.atObj x).map0 u
+
+theorem extension (K : StrictCat 0) (D E : Functor K (CatCart 0))
+    (T : Hom (FunCatLax K (CatCart 0)) D E)
+    (x y : Obj K) (p : Hom K x y) (u : Obj (D.map0 x)) (v : Obj (D.map0 y))
+    (a : Hom D p u v) :
+  displayed K D E T x y p u v a = ((totalAction T).map1 (x,u) (y,v) (p,a)).snd := rfl
+
+-- A variable-length prefix is itself a permissible first binder.
+def extend (K : StrictCat 0) (n : Nat) (c : Directed.Context K n)
+    (E : Functor (Directed.total K n c) (CatCart 0)) :=
+  fun^m (x : Directed.total K n c; u : E.map0 x) : Directed.total K n c => x
+
+theorem project (K : StrictCat 0) (n : Nat) (c : Directed.Context K n)
+    (E : Functor (Directed.total K n c) (CatCart 0))
+    (x y : Obj (Directed.total K n c)) (p : Hom (Directed.total K n c) x y)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (a : Hom E p u v) :
+  extend K n c E x y p u v a = onMovement (Directed.substituteId K n c) x y p := rfl
+
+theorem substitution (K L M : StrictCat 0) (F : Functor K L) (G : Functor L M)
+    (x y : Obj K) (p : Hom K x y) :
+  onMovement (compCat (CatCart 0) K L M G F) x y p =
+    onMovement G (F.map0 x) (F.map0 y) (onMovement F x y p) := rfl
+
+theorem reindex (K L : StrictCat 0) (F : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Hom K x y) (u : Obj (E.map0 (F.map0 x))) (v : Obj (E.map0 (F.map0 y)))
+    (a : Hom (Directed.change K L F E) p u v) :
+  onMovement (Directed.lift K L F E) (x,u) (y,v) (p,a) = (onMovement F x y p,a) := rfl
+
+-- A path of parameters changes the whole fibre.
+theorem dependentPath (X : Type) (P : X -> Type) (k : forall (x : X), P x)
+    (x y : X) (p : x = y) :
+  onMovement k x y p = (pathGraph k).map1 x y p := rfl
+
+theorem cylinder (K L : StrictCat 0) (F G : Functor K L)
+    (s t : Hom (FunCatLax K L) F G) (m : Hom (Hom (FunCatLax K L) F G) s t)
+    (x y : Obj K) (p : Hom K x y) :
+  onMovement m x y p = (modifCylinder m x y).atObj p := rfl
+
+-- All three indices of the dependent Hom vary. The order in mixedCell
+-- computes. The other order needs the displayed naturality path.
+def mixed (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K) :=
+  fun^m (u : Op (E.map0 x), v : E.map0 y, p : Op (Hom K x y)) : CatCart 0 => Hom E p u v
+
+theorem mixedCell (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u u' : Obj (E.map0 x)) (a : Hom (E.map0 x) u' u)
+    (v v' : Obj (E.map0 y)) (b : Hom (E.map0 y) v v')
+    (p q : Hom K x y) (d : Hom (Hom K x y) q p)
+    (z : Hom E p u v) :
+  let A : StrictCat 0 := E.map0 y
+  let F := E.map1 x y p
+  let G := E.map1 x y q
+  let T := (homFun E x y).map1 q p d
+  (mixed K E x y u u' a v v' b p q d).map0 z =
+    compCat A b (compCat A z (compCat A (T.atObj u) (G.map1 a))) := rfl
+
+theorem otherOrder (K : StrictCat 0) (E : Functor K (CatCart 0)) (x y : Obj K)
+    (u u' : Obj (E.map0 x)) (a : Hom (E.map0 x) u' u)
+    (v v' : Obj (E.map0 y)) (b : Hom (E.map0 y) v v')
+    (p q : Hom K x y) (d : Hom (Hom K x y) q p)
+    (z : Hom E p u v) :
+  let A : StrictCat 0 := E.map0 y
+  let F := E.map1 x y p
+  let G := E.map1 x y q
+  let T := (homFun E x y).map1 q p d
+  compCat A b (compCat A z (compCat A (F.map1 a) (T.atObj u'))) =
+    (mixed K E x y u u' a v v' b p q d).map0 z :=
+  let A : StrictCat 0 := E.map0 y
+  let F := E.map1 x y p
+  let G := E.map1 x y q
+  let T := (homFun E x y).map1 q p d
+  congrArg (fun (w : Hom A (G.map0 u') (F.map0 u)) => compCat A b (compCat A z w))
+    (strictNatEq T u' u a)
+
+end Contextual

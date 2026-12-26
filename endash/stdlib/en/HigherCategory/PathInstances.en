@@ -1,0 +1,118 @@
+/- The fivefold path calculation uses both pastes of the same
+   nine facets. All higher choices belong to the actual cell.
+   Evaluate both a comparison and its associated contraction. -/
+import HigherCategory.WeakExamples
+import HigherCategory.Bracketing
+import HigherCategory.PathAssociahedron
+import HigherCategory.CaTTSemanticModelsAndPiOmega
+import HoTT.Circle
+namespace HigherCategory
+
+theorem weakPath_comp_refl_refl (X : Type) (x : X) :
+    OpenPath.paste X x x x rfl rfl = rfl := rfl
+
+theorem weakPath_lunitor_refl (X : Type) (x : X) :
+    OpenPath.leftUnit X x x rfl = rfl := rfl
+
+theorem weakPath_runitor_refl (X : Type) (x : X) :
+    OpenPath.rightUnit X x x rfl = rfl := rfl
+
+theorem weakPath_assoc_refl (X : Type) (x : X) :
+    OpenPath.associate X x x x x rfl rfl rfl = rfl := rfl
+
+theorem weakPath_szlachanyi_unitIdLaw (X : Type) (x : X) :
+    OpenPath.paste (x = x) rfl (OpenPath.paste X x x x rfl rfl) rfl
+      (OpenPath.leftUnit X x x rfl) (OpenPath.rightUnit X x x rfl) = rfl := rfl
+
+def circleWeakLoop : Circle.base = Circle.base := Circle.loop
+
+theorem circleWeakLoop_ne_id (h : circleWeakLoop = rfl) : Empty := Circle.loop_ne_refl h
+
+def circleWeakLunitorEquiv :=
+  let m := OpenPath.paste Circle Circle.base Circle.base Circle.base
+  PathWitness.path (Circle.base = Circle.base) circleWeakLoop (m circleWeakLoop rfl)
+    (OpenPath.leftUnit Circle Circle.base Circle.base circleWeakLoop)
+
+def circleWeakRunitorEquiv :=
+  let m := OpenPath.paste Circle Circle.base Circle.base Circle.base
+  PathWitness.path (Circle.base = Circle.base) (m rfl circleWeakLoop) circleWeakLoop
+    (OpenPath.rightUnit Circle Circle.base Circle.base circleWeakLoop)
+
+def circleWeakAssocEquiv :=
+  let m := OpenPath.paste Circle Circle.base Circle.base Circle.base
+  let l := circleWeakLoop
+  PathWitness.path (Circle.base = Circle.base) (m (m l l) l) (m l (m l l))
+    (OpenPath.associate Circle Circle.base Circle.base Circle.base Circle.base l l l)
+
+def rebracketWeakPath := Bracketing.rebracket
+def strictPathToWeakFun := Bracketing.weakAgain
+
+def rebracketWeakPath_comp_eq (X : Type) {x y z : X} (q : y = z) (p : x = y) :
+    Eq.trans p q = OpenPath.paste X x y z p q :=
+  ((rebracketWeakPath X).snd.snd x y z p q).fst
+
+theorem weakPathFigureEight_loops_not_comm
+    (h : OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopA fig8LoopB =
+      OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopB fig8LoopA) : Empty :=
+  WeakExamples.noncommuting h
+
+def FreeWeakChain (X : Type) : Nat -> X -> Type :=
+  Nat.rec (fun _ => X -> Type)
+    (fun (_ : X) => Unit)
+    (fun (k : Nat) (ih : X -> Type) (x : X) =>
+      Sigma (y : X), Sigma (_ : x = y), ih y)
+
+def freeWeakChainCenter (X : Type) : forall (n : Nat) (x : X), FreeWeakChain X n x :=
+  Nat.rec (fun n => forall (x : X), FreeWeakChain X n x)
+    (fun (_ : X) => tt)
+    (fun (k : Nat) (ih : forall (x : X), FreeWeakChain X k x) (x : X) =>
+      (x, (rfl, ih x)))
+
+theorem freeWeakChain_contr_to_center
+    (X : Type) :
+    forall (n : Nat) (x : X) (c : FreeWeakChain X n x),
+      freeWeakChainCenter X n x = c :=
+  Nat.rec
+    (fun n => forall (x : X) (c : FreeWeakChain X n x), freeWeakChainCenter X n x = c)
+    (fun (_ : X) (_ : Unit) => rfl)
+    (fun (k : Nat)
+      (ih : forall (x : X) (c : FreeWeakChain X k x), freeWeakChainCenter X k x = c)
+      (x : X)
+      (c : Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =>
+      let y1 : X := c.fst
+      let p1 : x = y1 := c.snd.fst
+      let tail1 : FreeWeakChain X k y1 := c.snd.snd
+      let step1 :
+          ((x, (rfl, freeWeakChainCenter X k x)) :
+            Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
+          (y1, (p1, freeWeakChainCenter X k y1)) :=
+        Eq.rec X x
+          (fun (z : X) (pz : x = z) =>
+            ((x, (rfl, freeWeakChainCenter X k x)) :
+              Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
+            (z, (pz, freeWeakChainCenter X k z)))
+          rfl
+          y1 p1
+      let step2 :
+          ((y1, (p1, freeWeakChainCenter X k y1)) :
+            Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
+          (y1, (p1, tail1)) :=
+        congrArg
+          (fun (t : FreeWeakChain X k y1) =>
+            ((y1, (p1, t)) : Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y))
+          (ih y1 tail1)
+      Eq.trans step1 step2)
+
+theorem freeWeakChain_isContr (X : Type) (n : Nat) (x0 : X) :
+    IsContr (FreeWeakChain X n x0) :=
+  (freeWeakChainCenter X n x0, freeWeakChain_contr_to_center X n x0)
+
+-- The first two terms compare the hemisphere pastes. The
+-- following two contract the associated loop formed with the
+-- selected inverse of the back hemisphere.
+def k5Circle5Loops4CellEquiv := WeakExamples.circle
+def k5FigureEightAlternating4CellEquiv := WeakExamples.figureEight
+def k5CircleContraction := WeakExamples.closeCircle
+def k5FigureEightContraction := WeakExamples.closeEight
+
+end HigherCategory

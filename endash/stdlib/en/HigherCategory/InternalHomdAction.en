@@ -1,0 +1,144 @@
+import HigherCategory.InternalHomd
+import HigherCategory.DirectedAction
+import HoTT.Circle
+
+namespace Coefficient
+
+-- The precomposition leg is itself a functor of the entire q-index.
+def advance (K : StrictCat 0) (D : Functor K U) (x : Obj K)
+    (s : Obj (sections K D x)) (y z : Obj K) :
+    Functor (Hom K y z) (Q (D.map0 y) (Hom K x z)) :=
+  let H := atY K D x s z
+  fun^f (q : Hom K y z, v : D.map0 y) : P (Hom K x z) =>
+    H.map0 ((D.map1 y z q).map0 v)
+
+theorem advanceWhole (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) :
+  advance K D x (row K D E F x u) y z = right K D E F x u y z := rfl
+
+theorem varyQ (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K)
+    (q r : Hom K y z) (b : Hom (Hom K y z) q r) :
+  (advance K D x (row K D E F x u) y z).map1 q r b = (right K D E F x u y z).map1 q r b := rfl
+
+theorem alongIndex (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y) (b : Hom (Hom K x y) q p) :
+  (presheaf K D x (row K D E F x u) y v).map1 p q b =
+    (HomdFamPlus K D E F x u y v).map1 p q b := rfl
+
+theorem higherIndex (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y) (b c : Hom (Hom K x y) q p) (m : Hom (Hom (Hom K x y) q p) b c) :
+  (homFun (presheaf K D x (row K D E F x u) y v) p q).map1 b c m =
+    (homFun (HomdFamPlus K D E F x u y v) p q).map1 b c m := rfl
+
+theorem forwardHigher (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z)
+    (v : Obj (D.map0 y)) (p : Hom K x y) (a b : Hom E p u ((F.atObj y).map0 v))
+    (m : Hom (Hom E p u ((F.atObj y).map0 v)) a b) :
+  let chi := forward K D x (row K D E F x u) y z q
+  let L := homFun (E.map1 y z q) ((E.map1 x y p).map0 u) ((F.atObj y).map0 v)
+  let eq := E.map1 y z q
+  let k := fdapp1Int K D E F y v z q
+  ((chi.atObj v).atObj p).map1 a b m =
+    cwhiskerPost (E.map0 z) (eq.map0 ((E.map1 x y p).map0 u)) (eq.map0 ((F.atObj y).map0 v))
+      ((F.atObj z).map0 ((D.map1 y z q).map0 v)) k (L.map0 a) (L.map0 b) (L.map1 a b m) := rfl
+
+def extract (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (y z : Obj K) (q : Hom K y z) (v : Obj (D.map0 y)) :=
+  let u := (F.atObj y).map0 v
+  let chi := forward K D y (row K D E F y u) y z q
+  ((chi.atObj v).atObj (idCat K y)).map0 (idCat (E.map0 y) u)
+
+theorem recovered (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (y z : Obj K) (q : Hom K y z) (v : Obj (D.map0 y)) :
+    extract K D E F y z q v = ((edgeAction F).atObj (y,(z,q))).atObj v := rfl
+
+theorem rightUnit (K : StrictCat 0) (E : Functor K U) :
+  homdInt K E E (idCat (FunCatLax K U) E) = root K E := rfl
+
+theorem targetCompose (K : StrictCat 0) (C D E : Functor K U)
+    (F : Hom (FunCatLax K U) C D) (G : Hom (FunCatLax K U) D E) :
+  targetMap K C E (compCat (FunCatLax K U) C D E G F) =
+    compCat (FunCatCart K (CatCart 2)) (target K E) (target K D) (target K C)
+      (targetMap K C D F) (targetMap K D E G) := rfl
+
+theorem relativeSourceAction (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x z : Obj K) (r : Hom K x z) (u : Obj (E.map0 x)) :
+  ((target K D).map1 x z r).map0 (row K D E F x u) =
+    row K D E F z ((E.map1 x z r).map0 u) := rfl
+
+theorem sameObservation (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+  opFun ((row K D E F x u).atObj (y,v)) = presheaf K D x (row K D E F x u) y v := rfl
+
+theorem viaTotal (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+  Sigma- (Hom K x y) (presheaf K D x (row K D E F x u) y v) =
+    Hom (tab K E) (x,u) ((totalAction F).map0 (y,v)) := rfl
+
+theorem extractedTwice (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (y z : Obj K) (q : Hom K y z) (v : Obj (D.map0 y)) :
+  extract K D E F y z q v = DirectedAction.fromIdentity K D E F y z q v := rfl
+
+def constantFamily (B : StrictCat 0) : Functor WalkingArrow U :=
+  fun^f (_ : WalkingArrow) : U => B
+
+def choose (B : StrictCat 0) (x : Obj B) : Functor TerminalCat B :=
+  fun^f (_ : TerminalCat) : B => x
+
+def moving (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+    Obj (Hom (FunCatLax WalkingArrow U) (constantFamily TerminalCat) (constantFamily B)) :=
+  walkingArrowIndLax U (constantFamily TerminalCat) (constantFamily B)
+    (choose B x) (choose B y) (constTransfStrict TerminalCat B x y a)
+
+def detect (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  extract WalkingArrow (constantFamily TerminalCat) (constantFamily B)
+    (moving B x y a) WalkingArrow.zero WalkingArrow.one WalkingArrow.seg tt
+
+theorem computes (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  detect B x y a = a := rfl
+
+theorem noninvertible (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+    (detect WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) :
+    Empty := WalkingArrow.seg_not_isIso h
+
+theorem separates (h :
+    detect (Path Circle) Circle.base Circle.base Circle.loop =
+    detect (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+theorem xCell (K : StrictCat 0) (E : Functor K U)
+    (x z : Obj K) (r s : Hom K x z) (b : Hom (Hom K x z) r s) (u : Obj (E.map0 x)) :
+  let X := (root K E).atObj z
+  let m := (homFun (target K E) x z).map1 r s b
+  m.atObj (atU K E x u) =
+    X.map1 ((E.map1 x z r).map0 u) ((E.map1 x z s).map0 u) (((homFun E x z).map1 r s b).atObj u) := rfl
+theorem rootNatural (K : StrictCat 0) (E : Functor K U)
+    (x z : Obj K) (r : Hom K x z) :
+    strictNatEq (root K E) x z r = rfl := rfl
+
+theorem forwardNatural (K : StrictCat 0) (E : Functor K U)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z)
+    (v w : Obj (E.map0 y)) (b : Hom (E.map0 y) v w) :
+    strictNatEq (forward K E x (atU K E x u) y z q) v w b = rfl := rfl
+
+theorem forwardId (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    let t := row K D E F x u
+    forward K D x t y y (idCat K y) = idCat (Q (D.map0 y) (Hom K x y)) (atY K D x t y) := rfl
+
+theorem relativeQ (K : StrictCat 0) (D E : Functor K U) (F : Hom (FunCatLax K U) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+  atY K D x (row K D E F x u) y =
+    compCat (CatCart 1) (D.map0 y) (E.map0 y) (P (Hom K x y))
+      (atY K E x (atU K E x u) y) (F.atObj y) := rfl
+
+theorem forwardIndex (K : StrictCat 0) (E : Functor K U)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z)
+    (v : Obj (E.map0 y)) (p r : Hom K x y) (b : Hom (Hom K x y) p r) :
+    let chi := (square K E x (atU K E x u) y z q).atObj v
+    strictNatEq chi p r b = rfl := rfl
+
+end Coefficient

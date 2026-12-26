@@ -1433,7 +1433,8 @@ theorem q6_realSubOne_eq_of_sum_one
        h2
        (q6_ratSub_one_swap_le (CauchyReal1.seq x k) c1 (ratTwoOverSucc k) (hx.fst k)))
 
-theorem q6_openStrip_of_realEq_const
+-- Both strict inequalities carry an explicit index n.
+def q6_openStrip_of_realEq_const
     (s : Complex1)
     (c : ExactRat1)
     (n : Nat)
@@ -1503,7 +1504,7 @@ theorem q6_openStrip_of_realEq_const
             (ratSameDenAdd 2 2 n))))
       hLtOne))
 
-theorem modelHalfLineZero_symm (s : Complex1) (hz : ModelHalfLineZero s) :
+def modelHalfLineZero_symm (s : Complex1) (hz : ModelHalfLineZero s) :
     ModelHalfLineZero (reflectComplexStrip s) := by
   have hReflEq : RealEq (realSubOne s.fst) realHalf :=
     q6_realSubOne_eq_of_sum_one s.fst ratHalf ratHalf () () hz.snd

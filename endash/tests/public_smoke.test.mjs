@@ -17,6 +17,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "prebuilt/release-ma
 const verifyHash = (p, expected) => assert.equal(createHash("sha256").update(fs.readFileSync(p)).digest("hex"), expected, "Artifact SHA-256 mismatch: " + p);
 verifyHash(cli, manifest.artifacts.cliSha256);
 verifyHash(mcp, manifest.artifacts.mcpSha256);
+verifyHash(path.join(root, "prebuilt/measurements.json"), manifest.artifacts.measurementsSha256);
 verifyHash(path.join(root, "prebuilt/endash-browser.js"), manifest.artifacts.browserSha256);
 verifyHash(path.join(root, "prebuilt/endash-stdlib-pack.js"), manifest.artifacts.stdlibPackSha256);
 verifyHash(path.join(root, "prebuilt/stdlib-core-snapshot.json"), manifest.artifacts.coreSnapshotSha256);

@@ -1,0 +1,108 @@
+import HigherCategory.PathExtension
+import HigherCategory.IdentityComposition
+import HigherCategory.LocalMaps
+
+/- The compositor on an incoming path column. Keep the two original
+   triangles and their long sides open. All four moving faces occur
+   in the type of the last component. -/
+open Ambient
+open PathColumns
+namespace PathSliceImage
+
+def object (X Y : Type) (k : X -> Y) (z : X) (u : points model (into X z)) :
+    points model (into Y (k z)) := (k u.fst,congrArg k u.snd)
+
+def act (X Y : Type) (k : X -> Y) (z : X) (u v : points model (into X z))
+    (i : cell model (into X z) u v) :
+    cell model (into Y (k z)) (object X Y k z u) (object X Y k z v) :=
+  let x := u.fst
+  let y := v.fst
+  let f := i.fst
+  let g := v.snd
+  let h := u.snd
+  let p := OpenPath.paste X x y z f g
+  let q := OpenPath.paste Y (k x) (k y) (k z) (congrArg k f) (congrArg k g)
+  (congrArg k f,OpenPath.paste (k x = k z) q (congrArg k p) (congrArg k h)
+    (LocalMaps.compare X Y k x y z g f) (congrArg (fun (a : x = z) => congrArg k a) i.snd))
+
+def Face (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) : Type :=
+  let C := into X z
+  let D := into Y (k z)
+  let F := object X Y k z
+  let L := act X Y k z
+  let a := paste model D (F u) (F v) (F w) (L v w j) (L u v i)
+  let b := L u w (paste model C u v w j i)
+  LiftWitness.fibre paths displayed (hom model D (F u) (F w)) a b
+    (LocalMaps.compare X Y k u.fst v.fst w.fst j.fst i.fst)
+
+def join (X : Type) (x y z : X) (q : y = z) (p : x = y) := OpenPath.paste X x y z p q
+
+def Faces (X Y : Type) (k : X -> Y) (w x y z : X)
+    (h : y = z) (g : x = y) (f : w = x) (b : x = z) (c : w = z)
+    (s : join X x y z h g = b) (t : join X w x z b f = c) : Type :=
+  Face X Y k z (w,c) (x,b) (y,h) (f,t) (g,s)
+
+def Chain (X Y : Type) (k : X -> Y) (w x y z : X) (h : y = z) (g : x = y) (f : w = x) : Type :=
+  let b := join X x y z h g
+  Faces X Y k w x y z h g f b (join X w x z b f) rfl rfl
+
+def chainByJ (X Y : Type) (k : X -> Y) (w x y z : X) (h : y = z) (g : x = y) (f : w = x) :
+    Chain X Y k w x y z h g f :=
+  Eq.rec X y (fun z h => Chain X Y k w x y z h g f)
+    (Eq.rec X x (fun y g => Chain X Y k w x y y rfl g f)
+      (Eq.rec X w (fun x f => Chain X Y k w x x x rfl rfl f) rfl x f)
+      y g)
+    z h
+
+-- Finally move each diagonal along its triangle. This construction only
+-- uses the boundary type and J. No projected filler is used in the proof.
+def facesByJ (X Y : Type) (k : X -> Y) (w x y z : X)
+    (h : y = z) (g : x = y) (f : w = x) (b : x = z) (c : w = z)
+    (s : join X x y z h g = b) (t : join X w x z b f = c) :
+    Faces X Y k w x y z h g f b c s t :=
+  Eq.rec (w = z) (join X w x z b f)
+    (fun c t => Faces X Y k w x y z h g f b c s t)
+    (Eq.rec (x = z) (join X x y z h g)
+      (fun b s => Faces X Y k w x y z h g f b (join X w x z b f) s rfl)
+      (chainByJ X Y k w x y z h g f) b s)
+    c t
+
+
+def compare (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :
+    let C := into X z
+    let D := into Y (k z)
+    let F := object X Y k z
+    let L := act X Y k z
+    cell model (hom model D (F u) (F w))
+      (paste model D (F u) (F v) (F w) (L v w j) (L u v i))
+      (L u w (paste model C u v w j i)) :=
+  (LocalMaps.compare X Y k u.fst v.fst w.fst j.fst i.fst,
+   facesByJ X Y k u.fst v.fst w.fst z w.snd j.fst i.fst v.snd u.snd j.snd i.snd)
+
+def goal (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :
+    Chosen.Goal model :=
+  let C := into X z
+  let D := into Y (k z)
+  let F := object X Y k z
+  let L := act X Y k z
+  let a := paste model D (F u) (F v) (F w) (L v w j) (L u v i)
+  let b := L u w (paste model C u v w j i)
+  (hom model D (F u) (F w),(a,(b,compare X Y k z u v w i j)))
+
+def witness (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :=
+  PathExtension.result (goal X Y k z u v w i j)
+
+theorem surface (X Y : Type) (k : X -> Y) (w x y z : X)
+    (h : y = z) (g : x = y) (f : w = x) (b : x = z) (c : w = z)
+    (s : join X x y z h g = b) (t : join X w x z b f = c) :
+  (compare X Y k z (w,c) (x,b) (y,h) (f,t) (g,s)).snd =
+    facesByJ X Y k w x y z h g f b c s t := rfl
+
+theorem stationary (X Y : Type) (k : X -> Y) (z : X) :
+  (compare X Y k z (z,rfl) (z,rfl) (z,rfl) (rfl,rfl) (rfl,rfl)).snd = rfl := rfl
+
+end PathSliceImage

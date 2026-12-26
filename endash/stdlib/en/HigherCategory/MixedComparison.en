@@ -1,0 +1,161 @@
+/- A mixed comparison has a specified earlier column, later
+   edges, and an agreement on the whole 4-cell. Strict promotion
+   supplies these fields. At a general normal input they are
+   hypotheses, including the equation on the unit face. -/
+import HigherCategory.MixedAction
+import HigherCategory.Later
+import HigherCategory.LocalOperations
+open MixedAction
+namespace Comparison
+
+def Slots (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A) : Type :=
+  let F := LocalOperations.forget A B T
+  let Q : StrictCat 0 := Hom A y z
+  let P : StrictCat 0 := Hom A x y
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  Obj (Hom (FunCatOplax Q (FunCatLax P K)) (lhs A B F x y z) (rhs A B F x y z))
+
+def earlier (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A) (g : Hom A y z) :
+    let F := LocalOperations.forget A B T
+    let P : StrictCat 0 := Hom A x y
+    let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+    Obj (Hom (FunCatLax P K)
+      ((lhs A B F x y z).map0 g) ((rhs A B F x y z).map0 g)) :=
+  let F := LocalOperations.forget A B T
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let insert := fun^f (f : P) : ProdCat P Q => (f,g)
+  let R := (precompGray P (ProdCat P Q) K).map0 insert
+  R.map1 (F.snd.snd x y z)
+
+theorem point (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A) (g : Hom A y z) (f : Hom A x y) :
+    (earlier A B T x y z g).atObj f = (Prescribed.compare A B T x y z).atObj (f,g) := rfl
+
+theorem first (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A) (g : Hom A y z)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) :
+    (tlaxity (earlier A B T x y z g) f p).atObj a =
+      image A B (LocalOperations.forget A B T) x y z f p g a := rfl
+
+def strict (A B : StrictCat 0) (T : Functor A B) (x y z : Obj A) :
+    Slots A B (Prescribed.fromStrict A B T) x y z :=
+  let F := LocalOperations.include A B T
+  let Q : StrictCat 0 := Hom A y z
+  let P : StrictCat 0 := Hom A x y
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  idCat (FunCatOplax Q (FunCatLax P K)) (lhs A B F x y z)
+
+def component (P Q K : StrictCat 0) (L R : Functor Q (FunCatLax P K))
+    (m : Hom (FunCatOplax Q (FunCatLax P K)) L R) (g : Obj Q) :
+    Obj (Hom (FunCatLax P K) (L.map0 g) (R.map0 g)) := m.atObj g
+
+def column (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A) (m : Slots A B T x y z) (g : Hom A y z) :=
+  let F := LocalOperations.forget A B T
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  component P Q K (lhs A B F x y z) (rhs A B F x y z) m g
+
+theorem fixed (A B : StrictCat 0) (T : Functor A B) (x y z : Obj A) (g : Hom A y z) :
+    column A B (Prescribed.fromStrict A B T) x y z (strict A B T x y z) g =
+      earlier A B (Prescribed.fromStrict A B T) x y z g := rfl
+
+def observe (P Q K : StrictCat 0) (L R : Functor Q (FunCatLax P K))
+    (m : Hom (FunCatOplax Q (FunCatLax P K)) L R)
+    (f p : Obj P) (g k : Obj Q) (a : Hom P f p) (b : Hom Q g k) :
+    Filled (Hom K ((L.map0 g).map0 f) ((R.map0 k).map0 p)) :=
+  let D : StrictCat 0 := FunCatLax P K
+  let U := L.map0 g
+  let V := R.map0 k
+  let S := compCat D U (L.map0 k) V (m.atObj k) (L.map1 b)
+  let T := compCat D U (R.map0 g) V (R.map1 b) (m.atObj g)
+  let q := (tlaxity m g k).atObj b
+  let C : StrictCat 0 := Hom K (U.map0 f) (V.map0 p)
+  let i := compCat K (V.map1 f p a) (S.atObj f)
+  let w := compCat K (T.atObj p) (U.map1 f p a)
+  let top := cwhiskerPost K (U.map0 f) (V.map0 f) (V.map0 p) (V.map1 f p a)
+    (S.atObj f) (T.atObj f) (q.atObj f)
+  let bot := cwhiskerPre K (U.map0 f) (U.map0 p) (V.map0 p) (U.map1 f p a)
+    (S.atObj p) (T.atObj p) (q.atObj p)
+  let before := compCat C ((tlaxity T f p).atObj a) top
+  let after := compCat C bot ((tlaxity S f p).atObj a)
+  ((i,(w,(before,after))),(modifCylinder q f p).atObj a)
+
+def prescribed (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (h : Aligned A B T x y z f p g k a b)
+    (u : unitFace A B T.fst x y f p a = trivial A B T.fst x y f p a) :
+    Filled (ambient A B T.fst x y z f p g k) :=
+  (rim A B T x y z f p g k a b (trivial A B T.fst x y f p a),normalize A B T x y z f p g k a b h u)
+
+def actualReading (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A)
+    (m : Slots A B T x y z)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) :=
+  let F := LocalOperations.forget A B T
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  observe P Q K (lhs A B F x y z) (rhs A B F x y z) m f p g k a b
+
+theorem onStrict (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) :
+    let T := Later.strictMap A B F
+    actualReading A B T.fst x y z (strict A B F x y z) f p g k a b =
+      prescribed A B T x y z f p g k a b rfl rfl := rfl
+
+def Edge (C : StrictCat 0) : Type :=
+  Sigma (u : Obj C), Sigma (v : Obj C), Obj (Hom C u v)
+
+def atLater (P Q K : StrictCat 0) (L R : Functor Q (FunCatLax P K))
+    (m : Hom (FunCatOplax Q (FunCatLax P K)) L R)
+    (f : Obj P) (g k : Obj Q) (b : Hom Q g k) :
+    Edge (Hom K ((L.map0 g).map0 f) ((R.map0 k).map0 f)) :=
+  let D : StrictCat 0 := FunCatLax P K
+  let S := compCat D (L.map0 g) (L.map0 k) (R.map0 k) (m.atObj k) (L.map1 b)
+  let T := compCat D (L.map0 g) (R.map0 g) (R.map0 k) (R.map1 b) (m.atObj g)
+  (S.atObj f,(T.atObj f,((tlaxity m g k).atObj b).atObj f))
+
+def LaterAt (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A) (m : Slots A B T.fst x y z)
+    (f : Hom A x y) (g k : Hom A y z) (b : Hom (Hom A y z) g k) : Type :=
+  let F := LocalOperations.forget A B T.fst
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  let L := lhs A B F x y z
+  let R := rhs A B F x y z
+  let s := compCat K ((F.snd.snd x y z).atObj (f,k)) ((L.map1 b).atObj f)
+  let t := compCat K ((R.map1 b).atObj f) ((F.snd.snd x y z).atObj (f,g))
+  atLater P Q K L R m f g k b = (s,(t,slice A B T x y z f g k b))
+
+def Compatible (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A) : Type :=
+  Sigma (m : Slots A B T.fst x y z),
+  Sigma (e : forall (g : Hom A y z), column A B T.fst x y z m g = earlier A B T.fst x y z g),
+  Sigma (l : forall (f : Hom A x y) (g k : Hom A y z) (b : Hom (Hom A y z) g k),
+    LaterAt A B T x y z m f g k b),
+  Sigma (u : forall (f p : Hom A x y) (a : Hom (Hom A x y) f p),
+    unitFace A B T.fst x y f p a = trivial A B T.fst x y f p a),
+  Sigma (law : forall (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k), Aligned A B T x y z f p g k a b),
+  forall (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k),
+    actualReading A B T.fst x y z m f p g k a b =
+      prescribed A B T x y z f p g k a b (law f p g k a b) (u f p a)
+
+def ofStrict (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A) :
+    Compatible A B (Later.strictMap A B F) x y z :=
+  (strict A B F x y z,(fixed A B F x y z,
+    ((fun f g k b => rfl),((fun f p a => rfl),((fun f p g k a b => rfl),onStrict A B F x y z)))))
+
+theorem atComponent (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (d : Compatible A B T x y z) (g : Hom A y z) (f : Hom A x y) :
+    (column A B T.fst x y z d.fst g).atObj f = (Prescribed.compare A B T.fst x y z).atObj (f,g) :=
+  let L := lhs A B (LocalOperations.forget A B T.fst) x y z
+  let R := rhs A B (LocalOperations.forget A B T.fst) x y z
+  let P : StrictCat 0 := Hom A x y
+  let K : StrictCat 0 := Hom B (T.fst.fst x) (T.fst.fst z)
+  Eq.trans (congrArg (fun (t : Obj (Hom (FunCatLax P K) (L.map0 g) (R.map0 g))) =>
+    t.atObj f) (d.snd.fst g)) (point A B T.fst x y z g f)
+end Comparison

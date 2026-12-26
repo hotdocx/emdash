@@ -1,0 +1,46 @@
+import HigherCategory.OrderedProjection
+open Ordered
+namespace OrderedColumns
+
+def Requests.{j} : Type (j + 2) := GrayCat j -> Type (j + 1)
+
+def one.{j} (R : Requests.{j}) (K : GrayCat j) (sign : Bool) : Type (j + 1) :=
+  Iteration.sign.{j+2} (fun _ => Type (j+1))
+    (Sigma (E : Functor (CoAt2 K) (CatLax j)), R (DispSigma K E))
+    (Sigma (E : Functor (CoAt2 (Op K)) (CatLax j)), R (DispSigmaContra K E)) sign
+
+def columns.{j} (n : Nat) : Requests.{j} :=
+  Iteration.natural.{j+2} (fun _ => Requests.{j})
+    (fun _ => Unit) (fun _ R K => Sigma (b : Bool), one.{j} R K b) n
+
+def Projection.{j} (K : GrayCat j) : Type (j + 1) :=
+  Sigma (T : GrayCat j), Functor T K
+
+def attach.{j} (K L : GrayCat j) (H : Functor K L) (p : Projection.{j} K) :
+    Projection.{j} L := (p.fst,H ∘ p.snd)
+
+def projection.{j} (n : Nat) : forall (K : GrayCat j), columns.{j} n K -> Projection.{j} K :=
+  Iteration.natural.{j+1} (fun k => forall (K : GrayCat j), columns.{j} k K -> Projection.{j} K)
+    (fun K _ => (K,fun^f (x : K) : K => x))
+    (fun k ih K p =>
+      Iteration.sign.{j+1} (fun b => one.{j} (columns.{j} k) K b -> Projection.{j} K)
+        (fun t => attach.{j} (DispSigma K t.fst) K (dispFst K t.fst) (ih (DispSigma K t.fst) t.snd))
+        (fun t => attach.{j} (DispSigmaContra K t.fst) K (dispFstContra K t.fst) (ih (DispSigmaContra K t.fst) t.snd))
+        p.fst p.snd) n
+
+def restrict.{j} (n k : Nat) (K : GrayCat j) (d : columns.{j} n K)
+    (r : Boundary.{j} k (projection.{j} n K d).fst) : Pair.{j} :=
+  let H := projection.{j} n K d
+  descend.{j} k H.fst K H.snd r
+
+theorem mixed.{j} (K : GrayCat j) (E : Functor (CoAt2 K) (CatLax j))
+    (D : Functor (CoAt2 (Op (DispSigma K E))) (CatLax j)) :
+  (projection.{j} 2 K (false,(E,(true,(D,tt))))).snd =
+    dispFst K E ∘ dispFstContra (DispSigma K E) D := rfl
+
+theorem other.{j} (K : GrayCat j) (D : Functor (CoAt2 (Op K)) (CatLax j))
+    (E : Functor (CoAt2 (DispSigmaContra K D)) (CatLax j)) :
+  (projection.{j} 2 K (true,(D,(false,(E,tt))))).snd =
+    dispFstContra K D ∘ dispFst (DispSigmaContra K D) E := rfl
+
+end OrderedColumns

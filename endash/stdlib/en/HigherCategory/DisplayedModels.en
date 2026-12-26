@@ -1,0 +1,260 @@
+import HigherCategory.WitnessRestriction
+import HigherCategory.DisplayedWitness
+import HigherCategory.PathWitness
+import HigherCategory.WitnessImage
+
+/- Projection and assembly for a product of two models. Each branch
+   takes both of the existing children, with no new inverse choices. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+open LiftWitness
+namespace ProductWitness
+
+def constant (M N : Operations) : System M :=
+  @System.mk M (fun _ => Kind N) (fun _ D _ => points N D)
+    (fun _ D _ u _ v => hom N D u v)
+    (fun _ D _ u => unit N D u)
+    (fun _ D _ u _ v _ w _ _ b a => paste N D u v w b a)
+
+def product (M N : Operations) := total M (constant M N)
+
+def second (M N : Operations) (t : Goal (product M N)) : Goal N :=
+  (t.fst.snd,(t.snd.fst.snd,(t.snd.snd.fst.snd,t.snd.snd.snd.snd)))
+
+def Source (M N : Operations) (r : Site M (constant M N)) := Certificate N (second M N r.fst)
+
+def step (M N : Operations) :
+    BinaryWitness.Rule (family M (constant M N)) (Source M N) :=
+  fun r w =>
+    let g := second M N r.fst
+    (inspect N g w,(higher N g w false,higher N g w true))
+
+def above (M N : Operations) (r : Site M (constant M N)) (w : Source M N r) :
+    Over M (constant M N) r :=
+  BinaryWitness.produce (family M (constant M N)) (Source M N) (step M N) r w
+
+def paired (M N : Operations) (t : Goal (product M N))
+    (a : Certificate M (base M (constant M N) t)) (b : Certificate N (second M N t)) :
+    Certificate (product M N) t :=
+  assemble M (constant M N) (t,a) (above M N (t,a) b)
+
+theorem both (M N : Operations) (t : Goal (product M N))
+    (a : Certificate M (base M (constant M N) t)) (b : Certificate N (second M N t)) :
+  let w := paired M N t a b
+  (inspect (product M N) t w).fst =
+    ((inspect M (base M (constant M N) t) a).fst,(inspect N (second M N t) b).fst) := rfl
+
+theorem actualLeft (M N : Operations) (t : Goal (product M N))
+    (a : Certificate M (base M (constant M N) t)) (b : Certificate N (second M N t)) :
+  let w := paired M N t a b
+  let left := branch (product M N) t (inspect (product M N) t w) false
+  higher (product M N) t w false =
+    paired M N left (higher M (base M (constant M N) t) a false)
+      (higher N (second M N t) b false) := rfl
+
+theorem actualRight (M N : Operations) (t : Goal (product M N))
+    (a : Certificate M (base M (constant M N) t)) (b : Certificate N (second M N t)) :
+  let w := paired M N t a b
+  let right := branch (product M N) t (inspect (product M N) t w) true
+  higher (product M N) t w true =
+    paired M N right (higher M (base M (constant M N) t) a true)
+      (higher N (second M N t) b true) := rfl
+
+end ProductWitness
+
+/- Dependent paths with composition defined by double identity
+   elimination. This family can have different types at the two
+   ends of an edge. -/
+
+open Ambient
+open DisplayedWitness
+namespace PathFamily
+
+def move (X : Type) (D : X -> Type) (x y : X) (p : x = y) (u : D x) : D y :=
+  Eq.ndrec X x D u y p
+
+def edge (X : Type) (D : X -> Type)
+    (x : X) (u : D x) (y : X) (v : D y) (p : x = y) : Type :=
+  move X D x y p u = v
+
+def compare (X : Type) (D : X -> Type) (x y z : X) (u : D x) (p : x = y) (q : y = z) :
+    move X D x z (OpenPath.paste X x y z p q) u =
+      move X D y z q (move X D x y p u) :=
+  Eq.rec X y (fun z q =>
+    move X D x z (OpenPath.paste X x y z p q) u = move X D y z q (move X D x y p u))
+    (Eq.rec X x (fun y p =>
+      move X D x y (OpenPath.paste X x y y p rfl) u = move X D y y rfl (move X D x y p u)) rfl y p) z q
+
+def join (X : Type) (D : X -> Type)
+    (x : X) (u : D x) (y : X) (v : D y) (z : X) (w : D z)
+    (q : y = z) (p : x = y)
+    (b : edge X D y v z w q) (a : edge X D x u y v p) :
+    edge X D x u z w (OpenPath.paste X x y z p q) :=
+  Eq.trans (compare X D x y z u p q) (Eq.trans (congrArg (move X D y z q) a) b)
+
+def display : System paths :=
+  @System.mk paths (fun X => X -> Type) (fun _ D => D) edge (fun X D x u => rfl) join
+
+def model := total paths display
+
+def site (X : Type) (D : X -> Type)
+    (x : X) (u : D x) (y : X) (v : D y) (p : x = y) (a : edge X D x u y v p) :
+    LiftWitness.Site paths display :=
+  (((X,D),((x,u),((y,v),(p,a)))),PathWitness.path X x y p)
+
+def atPoint (C : Kind model) (z : points model C) :=
+  site C.fst C.snd z.fst z.snd z.fst z.snd rfl rfl
+
+def state (r : LiftWitness.Site paths display) : Type 1 :=
+  Sigma (C : Kind model), Sigma (z : points model C), atPoint C z = r
+
+def seed (C : Kind model) (z : points model C) : state (atPoint C z) := (C,(z,rfl))
+
+def step (C : Kind model) (z : points model C) :
+    BinaryWitness.More.{0,1} (LiftWitness.family paths display) state (atPoint C z) :=
+  let next := seed (hom model C z z) (unit model C z)
+  ((rfl,(rfl,rfl)),(next,next))
+
+def rule : BinaryWitness.Rule.{0,1} (LiftWitness.family paths display) state :=
+  fun r w =>
+    Eq.ndrec (LiftWitness.Site paths display) (atPoint w.fst w.snd.fst)
+      (fun i => BinaryWitness.More.{0,1} (LiftWitness.family paths display) state i)
+      (step w.fst w.snd.fst) r w.snd.snd
+
+def stationary (C : Kind model) (z : points model C) :
+    LiftWitness.Over paths display (atPoint C z) :=
+  BinaryWitness.produce.{0,1} (LiftWitness.family paths display) state rule (atPoint C z) (seed C z)
+
+def follow (X : Type) (D : X -> Type)
+    (x : X) (u : D x) (y : X) (v : D y) (p : x = y) (a : edge X D x u y v p) :
+    LiftWitness.Over paths display (site X D x u y v p a) :=
+  Eq.rec X x
+    (fun y p => forall (v : D y) (a : edge X D x u y v p),
+       LiftWitness.Over paths display (site X D x u y v p a))
+    (fun v a => Eq.rec (D x) u
+      (fun w b => LiftWitness.Over paths display (site X D x u x w rfl b))
+      (stationary (X,D) (x,u)) v a) y p v a
+
+theorem stationaryStep (X : Type) (D : X -> Type) (x : X) (u : D x) :
+  follow X D x u x u rfl rfl = stationary (X,D) (x,u) := rfl
+
+theorem actualInverse (X : Type) (D : X -> Type)
+    (x : X) (u : D x) (y : X) (v : D y) (p : x = y) (a : edge X D x u y v p) :
+  let r := site X D x u y v p a
+  let d := follow X D x u y v p a
+  let e := LiftWitness.assemble paths display r d
+  (Chosen.inspect model r.fst e).fst.fst = OpenPath.reverse X x y p := rfl
+
+end PathFamily
+
+/- A family over the first opposite uses the contravariant rule.
+   At each movement the new family is the actual dependent Hom,
+   with its variance switched. -/
+open Ambient
+namespace SignedWitness
+
+def Families (K : StrictCat 0) : Type 1 :=
+  Sum (Functor K (CatCart 0)) (Functor (Op K) (CatCart 0))
+
+def positive (K : StrictCat 0) (E : Functor K (CatCart 0)) : Families K := inl E
+def negative (K : StrictCat 0) (E : Functor (Op K) (CatCart 0)) : Families K := inr E
+
+def fibre (K : StrictCat 0) (D : Families K) : Obj K -> Type := by
+  cases D with
+  | inl E => exact fun x => Obj (E.map0 x)
+  | inr E => exact fun x => Obj (E.map0 x)
+
+def column (K : StrictCat 0) (D : Families K) :
+    forall (x : Obj K) (u : fibre K D x) (y : Obj K) (v : fibre K D y), Families (Hom K x y) := by
+  cases D with
+  | inl E => exact fun x u y v => negative (Hom K x y) (Hom E x u y v)
+  | inr E => exact fun x u y v => positive (Hom K x y) (HomContra E x u y v)
+
+def identity (K : StrictCat 0) (D : Families K) :
+    forall (x : Obj K) (u : fibre K D x),
+      fibre (Hom K x x) (column K D x u x u) (idCat K x) := by
+  cases D with
+  | inl E => exact fun x u => (idCat (Sigma+ K E) (x,u)).snd
+  | inr E => exact fun x u => (idCat (Sigma- K E) (x,u)).snd
+
+def join (K : StrictCat 0) (D : Families K) :
+    forall (x : Obj K) (u : fibre K D x) (y : Obj K) (v : fibre K D y)
+      (z : Obj K) (w : fibre K D z) (g : Hom K y z) (f : Hom K x y),
+    fibre (Hom K y z) (column K D y v z w) g ->
+    fibre (Hom K x y) (column K D x u y v) f ->
+    fibre (Hom K x z) (column K D x u z w) (compCat K x y z g f) := by
+  cases D with
+  | inl E => exact fun x u y v z w g f b a =>
+      (compCat (Sigma+ K E) (x,u) (y,v) (z,w) (g,b) (f,a)).snd
+  | inr E => exact fun x u y v z w g f b a =>
+      (compCat (Sigma- K E) (x,u) (y,v) (z,w) (g,b) (f,a)).snd
+
+def display : DisplayedWitness.System strict :=
+  @DisplayedWitness.System.mk strict Families fibre column identity join
+
+def model := DisplayedWitness.total strict display
+
+theorem positiveHom (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (x y : Obj K) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  cell model (K,positive K E) (x,u) (y,v) =
+    Obj (Hom (Sigma+ K E) (x,u) (y,v)) := rfl
+
+theorem negativeHom (K : StrictCat 0) (E : Functor (Op K) (CatCart 0))
+    (x y : Obj K) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  cell model (K,negative K E) (x,u) (y,v) =
+    Obj (Hom (Sigma- K E) (x,u) (y,v)) := rfl
+
+end SignedWitness
+
+/- A tree in an existing signed total gives exactly the displayed
+   inverse, unit and counit at each step, including under further Hom. -/
+open Ambient
+open Chosen
+open SignedWitness
+namespace SignedProjection
+
+def From (K : StrictCat 0) (D : Families K) :
+    forall (x y : points model (K,D)), cell model (K,D) x y -> Type := by
+  cases D with
+  | inl E => exact fun x y f => DirectedWitness.Certificate (Sigma+ K E,(x,(y,f)))
+  | inr E => exact fun x y f => DirectedWitness.Certificate (Sigma- K E,(x,(y,f)))
+
+def Inputs (t : Goal model) :=
+  From t.fst.fst t.fst.snd t.snd.fst t.snd.snd.fst t.snd.snd.snd
+
+def step (K : StrictCat 0) (D : Families K) :
+    forall (x y : points model (K,D)) (f : cell model (K,D) x y),
+      From K D x y f -> BinaryWitness.More (scheme model) Inputs ((K,D),(x,(y,f))) := by
+  cases D with
+  | inl E => exact fun x y f v =>
+      let t : DirectedWitness.Goal := (Sigma+ K E,(x,(y,f)))
+      (DirectedWitness.inspect t v,(DirectedWitness.bound t v false,DirectedWitness.bound t v true))
+  | inr E => exact fun x y f v =>
+      let t : DirectedWitness.Goal := (Sigma- K E,(x,(y,f)))
+      (DirectedWitness.inspect t v,(DirectedWitness.bound t v false,DirectedWitness.bound t v true))
+
+def read (t : Goal model) (v : Inputs t) : Certificate model t :=
+  BinaryWitness.produce (scheme model) Inputs
+    (fun i => step i.fst.fst i.fst.snd i.snd.fst i.snd.snd.fst i.snd.snd.snd) t v
+
+def project (t : Goal model) (v : Inputs t) : Certificate strict (DisplayedWitness.base strict display t) :=
+  DisplayedWitness.forget strict display t (read t v)
+
+theorem positiveMap (K : StrictCat 0) (E : Functor K (CatCart 0))
+    (s t : Obj (Sigma+ K E)) (a : Hom (Sigma+ K E) s t)
+    (e : DirectedWitness.Certificate (Sigma+ K E,(s,(t,a)))) :
+  let c : Goal model := ((K,positive K E),(s,(t,a)))
+  let g : Goal strict := (K,(s.fst,(t.fst,a.fst)))
+  let d := WitnessImage.send (Sigma+ K E) K (sigmaFst K E) s t a e
+  inspect strict g (project c e) = inspect strict g d := rfl
+
+theorem negativeMap (K : StrictCat 0) (E : Functor (Op K) (CatCart 0))
+    (s t : Obj (Sigma- K E)) (a : Hom (Sigma- K E) s t)
+    (e : DirectedWitness.Certificate (Sigma- K E,(s,(t,a)))) :
+  let c : Goal model := ((K,negative K E),(s,(t,a)))
+  let g : Goal strict := (K,(s.fst,(t.fst,a.fst)))
+  let d := WitnessImage.send (Sigma- K E) K (sigmaFstContra K E) s t a e
+  inspect strict g (project c e) = inspect strict g d := rfl
+
+end SignedProjection

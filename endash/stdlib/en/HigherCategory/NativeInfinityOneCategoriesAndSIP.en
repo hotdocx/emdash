@@ -77,14 +77,14 @@ theorem isContr_to_isProp {A : Type} (h : IsContr A) : IsProp A :=
 theorem isContrU1_to_isPropU1 {A : Type 1} (h : IsContrU1 A) : IsPropU1 A :=
   fun (u v : A) => Eq.trans (Eq.symm (h.snd u)) (h.snd v)
 
-def IsEquivMapU1 {A B : Type 1} (f : A -> B) : Type 1 :=
+def HasQuasiInverseU1 {A B : Type 1} (f : A -> B) : Type 1 :=
   Sigma (inv : B -> A),
     ProdU1 (forall (a : A), inv (f a) = a) (forall (b : B), f (inv b) = b)
 
-def id_isEquivMapU1 (A : Type 1) : IsEquivMapU1 (fun (a : A) => a) :=
+def id_isEquivMapU1 (A : Type 1) : HasQuasiInverseU1 (fun (a : A) => a) :=
   (fun (a : A) => a, (fun (_ : A) => rfl, fun (_ : A) => rfl))
 
-def isContr_of_equiv {A B : Type} (f : A -> B) (hf : IsEquivMap f) (hA : IsContr A) :
+def isContr_of_equiv {A B : Type} (f : A -> B) (hf : HasQuasiInverse f) (hA : IsContr A) :
     IsContr B :=
   (f hA.fst,
     fun (b : B) =>
@@ -92,7 +92,7 @@ def isContr_of_equiv {A B : Type} (f : A -> B) (hf : IsEquivMap f) (hA : IsContr
         f hA.fst = f (hf.fst b) := sd4Ap f (hA.snd (hf.fst b))
         _ = b := hf.snd.snd b)
 
-def isContrU1_of_equivU1 {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (hA : IsContrU1 A) :
+def isContrU1_of_equivU1 {A B : Type 1} (f : A -> B) (hf : HasQuasiInverseU1 f) (hA : IsContrU1 A) :
     IsContrU1 B :=
   (f hA.fst,
     fun (b : B) =>
@@ -231,7 +231,7 @@ def HAEquivU1 {A B : Type 1} (f : A -> B) : Type 1 :=
       Sigma (eps : forall (b : B), f (g b) = b),
         forall (a : A), sd4Ap f (eta a) = eps (f a)
 
-def isEquivU1ToHAEquivU1 {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) : HAEquivU1 f :=
+def isEquivU1ToHAEquivU1 {A B : Type 1} (f : A -> B) (hf : HasQuasiInverseU1 f) : HAEquivU1 f :=
   let g := hf.fst
   let eta := hf.snd.fst
   let eps := hf.snd.snd
@@ -299,18 +299,18 @@ def haEquivFiberU1_isContr {A B : Type 1} (f : A -> B) (hf : HAEquivU1 f) (b : B
             rfl fib.fst (eta fib.fst)))
         b fib.snd)
 
-def equivFiber_isContr {A B : Type} (f : A -> B) (hf : IsEquivMap f) (b : B) :
+def equivFiber_isContr {A B : Type} (f : A -> B) (hf : HasQuasiInverse f) (b : B) :
     IsContr (Sigma (a : A), f a = b) :=
   let ha := isEquivU1ToHAEquivU1 f hf
   let cU1 := haEquivFiberU1_isContr f ha b
   (cU1.fst, cU1.snd)
 
-def equivFiberU1_isContr {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (b : B) :
+def equivFiberU1_isContr {A B : Type 1} (f : A -> B) (hf : HasQuasiInverseU1 f) (b : B) :
     IsContrU1 (Sigma (a : A), f a = b) :=
   haEquivFiberU1_isContr f (isEquivU1ToHAEquivU1 f hf) b
 
-def equivApU1_isEquiv {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (a1 a2 : A) :
-    IsEquivMapU1 (fun (p : a1 = a2) => sd4Ap f p) :=
+def equivApU1_isEquiv {A B : Type 1} (f : A -> B) (hf : HasQuasiInverseU1 f) (a1 a2 : A) :
+    HasQuasiInverseU1 (fun (p : a1 = a2) => sd4Ap f p) :=
   let ha := isEquivU1ToHAEquivU1 f hf
   let g := ha.fst
   let eta := ha.snd.fst
@@ -370,10 +370,10 @@ def equivApU1_isEquiv {A B : Type 1} (f : A -> B) (hf : IsEquivMapU1 f) (a1 a2 :
 
 def sigma_isEquivMap
     {A1 A2 : Type} {B1 : A1 -> Type} {B2 : A2 -> Type}
-    (alpha : A1 -> A2) (hAlpha : IsEquivMap alpha)
+    (alpha : A1 -> A2) (hAlpha : HasQuasiInverse alpha)
     (beta : forall (a1 : A1), B1 a1 -> B2 (alpha a1))
-    (hBeta : forall (a1 : A1), IsEquivMap (beta a1)) :
-    IsEquivMap (fun (p : Sigma (a1 : A1), B1 a1) => ((alpha p.fst, beta p.fst p.snd) : Sigma (a2 : A2), B2 a2)) :=
+    (hBeta : forall (a1 : A1), HasQuasiInverse (beta a1)) :
+    HasQuasiInverse (fun (p : Sigma (a1 : A1), B1 a1) => ((alpha p.fst, beta p.fst p.snd) : Sigma (a2 : A2), B2 a2)) :=
   let ha := isEquivU1ToHAEquivU1 alpha hAlpha
   let g := ha.fst
   let eta := ha.snd.fst
@@ -429,7 +429,7 @@ def sigma_isEquivMap
 def biInvMapU1_isEquiv {A B : Type 1} (f : A -> B)
     (lInv : B -> A) (hL : forall (a : A), lInv (f a) = a)
     (rInv : B -> A) (hR : forall (b : B), f (rInv b) = b) :
-    IsEquivMapU1 f :=
+    HasQuasiInverseU1 f :=
   (rInv,
     (fun (a : A) =>
       calc
@@ -443,7 +443,7 @@ def fiberwiseU1_equiv_of_total_contr
     (phi : forall (y : A), (a0 = y) -> E y)
     (hPhiRefl : phi a0 rfl = e0)
     (hContr : IsContrU1 (Sigma (y : A), E y)) :
-    forall (y : A), IsEquivMapU1 (phi y) :=
+    forall (y : A), HasQuasiInverseU1 (phi y) :=
   fun (y : A) =>
     let pathToCenter : forall (t : Sigma (z : A), E z), ((a0, e0) : Sigma (z : A), E z) = t :=
       fun (t : Sigma (z : A), E z) =>
@@ -487,7 +487,7 @@ def fiberwise_equiv_of_total_contr
     (phi : forall (y : A), (a0 = y) -> E y)
     (hPhiRefl : phi a0 rfl = e0)
     (hContr : IsContr (Sigma (y : A), E y)) :
-    forall (y : A), IsEquivMap (phi y) :=
+    forall (y : A), HasQuasiInverse (phi y) :=
   fun (y : A) =>
     let eqvU1 :=
       fiberwiseU1_equiv_of_total_contr a0 E e0 phi hPhiRefl (hContr.fst, hContr.snd) y
@@ -496,7 +496,7 @@ def fiberwise_equiv_of_total_contr
 def totalU1_contr_of_fiberwise_equiv
     {A : Type 1} (a0 : A) (E : A -> Type 1)
     (phi : forall (y : A), (a0 = y) -> E y)
-    (hEqv : forall (y : A), IsEquivMapU1 (phi y)) :
+    (hEqv : forall (y : A), HasQuasiInverseU1 (phi y)) :
     IsContrU1 (Sigma (y : A), E y) :=
   isContrU1_of_equivU1
     (fun (bp : Sigma (y : A), a0 = y) => ((bp.fst, phi bp.fst bp.snd) : Sigma (y : A), E y))
@@ -580,7 +580,7 @@ def pathCatU1_isNativeOmegaGroupoid_at (k : Nat) :
   Nat.rec
     (fun (m : Nat) => forall (G : Type 1), IsInvertibleUpToU1 m (Path G))
     (fun (G : Type 1) (u v : G) (p : u = v) => pathCat_cellIsoU1 G u v p)
-    (fun (_ : Nat) (ih : forall (G : Type 1), _) (G : Type 1) =>
+    (fun (m : Nat) (ih : forall (G : Type 1), IsInvertibleUpToU1 m (Path G)) (G : Type 1) =>
       (fun (u v : G) (p : u = v) => pathCat_cellIsoU1 G u v p,
        fun (u v : G) => ih (u = v)))
     k
@@ -672,7 +672,7 @@ def postcompStrictU1_isEquiv
     (f : Obj (Hom C x y)) (g : Obj (Hom C y x))
     (eta : compCat C g f = idCat C x)
     (eps : compCat C f g = idCat C y) :
-    IsEquivMapU1 (fun (h : Obj (Hom C z x)) => compCat C f h) :=
+    HasQuasiInverseU1 (fun (h : Obj (Hom C z x)) => compCat C f h) :=
   (fun (k : Obj (Hom C z y)) => compCat C g k,
     (fun (h : Obj (Hom C z x)) =>
       sd4Ap (fun (q : Obj (Hom C x x)) => compCat C q h) eta,
@@ -684,7 +684,7 @@ def precompStrictU1_isEquiv
     (f : Obj (Hom C x y)) (g : Obj (Hom C y x))
     (eta : compCat C g f = idCat C x)
     (eps : compCat C f g = idCat C y) :
-    IsEquivMapU1 (fun (k : Obj (Hom C y z)) => compCat C k f) :=
+    HasQuasiInverseU1 (fun (k : Obj (Hom C y z)) => compCat C k f) :=
   (fun (h : Obj (Hom C x z)) => compCat C h g,
     (fun (k : Obj (Hom C y z)) =>
       sd4Ap (fun (q : Obj (Hom C y y)) => compCat C k q) eps,
@@ -856,10 +856,10 @@ def idToNativeEquiv1U1 (C : StrictCat 1) (x y : Obj C) (p : x = y) : NativeEquiv
   Eq.ndrec (Obj C) x (fun (z : Obj C) => NativeEquiv1U1 C x z) (idNativeEquiv1U1 C x) y p
 
 def IsUnivalentNativeInfty1Cat (C : StrictCat 0) : Type :=
-  forall (x y : Obj C), IsEquivMap (idToNativeEquiv1 C x y)
+  forall (x y : Obj C), HasQuasiInverse (idToNativeEquiv1 C x y)
 
 def IsUnivalentNativeInfty1CatU1 (C : StrictCat 1) : Type 1 :=
-  forall (x y : Obj C), IsEquivMapU1 (idToNativeEquiv1U1 C x y)
+  forall (x y : Obj C), HasQuasiInverseU1 (idToNativeEquiv1U1 C x y)
 
 theorem idToNativeEquiv1_path_fst (X : Type) (x y : X) (p : x = y) :
     (idToNativeEquiv1 (Path X) x y p).fst = p :=
@@ -941,14 +941,14 @@ def walkingArrow_isUnivalentNativeInfty1Cat : IsUnivalentNativeInfty1Cat Directe
               e
               rfl))
 
-def nativeEquiv1U1ToTypeEquiv (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) : A ≃ B :=
+def nativeEquiv1U1ToTypeEquiv (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) : A ≃ᵢ B :=
   (e.fst,
     (e.snd.fst,
       (fun (a : A) => sd4Ap (fun (h : A -> A) => h a) e.snd.snd.fst,
        fun (b : B) => sd4Ap (fun (k : B -> B) => k b) e.snd.snd.snd.fst)))
 
 def uaNativeEquiv1U1 (A B : Type) (e : NativeEquiv1U1 (GrpdCat 0) A B) : A = B :=
-  ua (nativeEquiv1U1ToTypeEquiv A B e)
+  uaInverse (nativeEquiv1U1ToTypeEquiv A B e)
 
 theorem idToNativeEquiv1U1_grpd0_fst (A B : Type) (p : A = B) :
     (idToNativeEquiv1U1 (GrpdCat 0) A B p).fst = (fun (a : A) => coe p a) :=
@@ -1053,7 +1053,7 @@ theorem isBiInvCat1_isProp (E : Cat1) (p q : cObj E) (f : cHom E p q) :
         cComp E p q p gR f = cComp E p q p gL f :=
           sd4Ap (fun (k : cHom E q p) => cComp E p q p k f) (Eq.symm hEqInv)
         _ = cId E p := hL
-    let preEquiv : IsEquivMap (fun (g : cHom E q p) => cComp E p q p g f) :=
+    let preEquiv : HasQuasiInverse (fun (g : cHom E q p) => cComp E p q p g f) :=
       (fun (u : cHom E p p) => cComp E q p p u gR,
         (fun (g : cHom E q p) =>
           calc
@@ -1067,7 +1067,7 @@ theorem isBiInvCat1_isProp (E : Cat1) (p q : cObj E) (f : cHom E p q) :
               = cComp E p p p u (cComp E p q p gR f) := Eq.symm (cAssoc E p q p p u gR f)
             _ = cComp E p p p u (cId E p) := sd4Ap (cComp E p p p u) eta0
             _ = u := cIdRight E p p u))
-    let postEquiv : IsEquivMap (fun (g : cHom E q p) => cComp E q p q f g) :=
+    let postEquiv : HasQuasiInverse (fun (g : cHom E q p) => cComp E q p q f g) :=
       (fun (w : cHom E q q) => cComp E q q p gR w,
         (fun (g : cHom E q p) =>
           calc
@@ -1097,7 +1097,7 @@ def idToVertDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K) (x : Obj K)
   idToCat1Equiv (NativeDispFiberCat K D x) u v p
 
 def IsUnivalentNativeDispCat (K : StrictCat 0) (D : NativeDispCat K) : Type :=
-  forall (x : Obj K) (u v : @NativeDispCat.dObj K D x), IsEquivMap (idToVertDispEquiv1 K D x u v)
+  forall (x : Obj K) (u v : @NativeDispCat.dObj K D x), HasQuasiInverse (idToVertDispEquiv1 K D x u v)
 
 def TotalDispEquiv1 (K : StrictCat 0) (D : NativeDispCat K)
     (p q : TotalNativeDispObj K D) : Type :=
@@ -1222,7 +1222,7 @@ def nativeInfty1SIP
     (hUnivK : IsUnivalentNativeInfty1Cat K)
     (D : NativeDispCat K)
     (hUnivD : IsUnivalentNativeDispCat K D) :
-    forall (p q : TotalNativeDispObj K D), IsEquivMap (idToTotalDispEquiv1 K D p q) :=
+    forall (p q : TotalNativeDispObj K D), HasQuasiInverse (idToTotalDispEquiv1 K D p q) :=
   fun (p q : TotalNativeDispObj K D) =>
     let x := p.fst
     let u := p.snd
@@ -1392,7 +1392,7 @@ def idToVertSmallDispEquiv1U1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
 
 def IsUnivalentSmallNativeDispCatU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K) : Type 1 :=
   forall (x : Obj K) (u v : @SmallNativeDispCatU1.dObj K D x),
-    IsEquivMap (idToVertSmallDispEquiv1U1 K D x u v)
+    HasQuasiInverse (idToVertSmallDispEquiv1U1 K D x u v)
 
 def IsTotalSmallBiInvU1 (K : StrictCat 1) (D : SmallNativeDispCatU1 K)
     (p q : TotalSmallDispObjU1 K D) (fTot : TotalSmallDispHomU1 K D p q) : Type 1 :=
@@ -1477,7 +1477,7 @@ theorem isTotalSmallBiInvU1_isProp (K : StrictCat 1) (D : SmallNativeDispCatU1 K
           sd4Ap (fun (k : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D p q p k f)
             (Eq.symm hEqInv)
         _ = totalSmallDispIdU1 K D p := hL
-    let preEquiv : IsEquivMapU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D p q p g f) :=
+    let preEquiv : HasQuasiInverseU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D p q p g f) :=
       (fun (u : TotalSmallDispHomU1 K D p p) => totalSmallDispCompU1 K D q p p u gR,
         (fun (g : TotalSmallDispHomU1 K D q p) =>
           calc
@@ -1495,7 +1495,7 @@ theorem isTotalSmallBiInvU1_isProp (K : StrictCat 1) (D : SmallNativeDispCatU1 K
             _ = totalSmallDispCompU1 K D p p p u (totalSmallDispIdU1 K D p) :=
                 sd4Ap (totalSmallDispCompU1 K D p p p u) eta0
             _ = u := totalSmallDispU1_idRight K D p p u))
-    let postEquiv : IsEquivMapU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D q p q f g) :=
+    let postEquiv : HasQuasiInverseU1 (fun (g : TotalSmallDispHomU1 K D q p) => totalSmallDispCompU1 K D q p q f g) :=
       (fun (w : TotalSmallDispHomU1 K D q q) => totalSmallDispCompU1 K D q q p gR w,
         (fun (g : TotalSmallDispHomU1 K D q p) =>
           calc
@@ -1637,7 +1637,7 @@ def nativeInfty1SIPU1
     (hUnivK : IsUnivalentNativeInfty1CatU1 K)
     (D : SmallNativeDispCatU1 K)
     (hUnivD : IsUnivalentSmallNativeDispCatU1 K D) :
-    forall (p q : TotalSmallDispObjU1 K D), IsEquivMapU1 (idToTotalSmallDispEquiv1U1 K D p q) :=
+    forall (p q : TotalSmallDispObjU1 K D), HasQuasiInverseU1 (idToTotalSmallDispEquiv1U1 K D p q) :=
   fun (p q : TotalSmallDispObjU1 K D) =>
     let x := p.fst
     let u := p.snd
@@ -1799,7 +1799,7 @@ def pointedSpaceDispCat_isUnivalent :
 /-- **Pointed HoTT `(∞, 1)`-Groupoid SIP (`pointedSpace_SIP`, `0` Axioms)**! -/
 def pointedSpace_SIP :
     forall (p q : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat),
-      IsEquivMapU1 (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :=
+      HasQuasiInverseU1 (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :=
   nativeInfty1SIPU1 (GrpdCat 0) grpdCat0_isUnivalentNativeInfty1Cat
     PointedSpaceDispCat pointedSpaceDispCat_isUnivalent
 
@@ -2123,7 +2123,7 @@ theorem indiscreteBoolDisp_not_univalent
 
 theorem indiscreteBoolTotal_not_univalent
     (hTot : forall (p q : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat),
-      IsEquivMap (idToTotalDispEquiv1 TerminalCat IndiscreteBoolNativeDispCat p q)) :
+      HasQuasiInverse (idToTotalDispEquiv1 TerminalCat IndiscreteBoolNativeDispCat p q)) :
     Empty :=
   let eqv := hTot (tt, false) (tt, true)
   let pairEq : ((tt, false) : TotalNativeDispObj TerminalCat IndiscreteBoolNativeDispCat) = (tt, true) :=
@@ -2438,7 +2438,7 @@ def nativeNerveEdgeFibMap (C : StrictCat 0) (vMid : NativeNerveSimplex C 0)
    (rfl : vMid = fsSrc1 (nativeInfty1Nerve C) (xf.fst, (vMid.fst, (tt, xf.snd)))))
 
 def nativeNerveEdgeFib_isEquiv (C : StrictCat 0) (vMid : NativeNerveSimplex C 0) :
-    IsEquivMap (nativeNerveEdgeFibMap C vMid) :=
+    HasQuasiInverse (nativeNerveEdgeFibMap C vMid) :=
   ((fun (ef : Sigma (e1 : NativeNerveSimplex C 1),
         vMid = fsSrc1 (nativeInfty1Nerve C) e1) =>
       Eq.rec (NativeNerveSimplex C 0) vMid
@@ -2478,10 +2478,10 @@ def nativeNerveEdgeFibTransportedMap (C : StrictCat 0)
 
 def nativeNerveEdgeFibTransported_isEquiv (C : StrictCat 0)
     (vMid vSp : NativeNerveSimplex C 0) (hEq : vSp = vMid) :
-    IsEquivMap (nativeNerveEdgeFibTransportedMap C vMid vSp hEq) :=
+    HasQuasiInverse (nativeNerveEdgeFibTransportedMap C vMid vSp hEq) :=
   Eq.rec (NativeNerveSimplex C 0) vSp
     (fun (vM : NativeNerveSimplex C 0) (pEq : vSp = vM) =>
-      IsEquivMap (nativeNerveEdgeFibTransportedMap C vM vSp pEq))
+      HasQuasiInverse (nativeNerveEdgeFibTransportedMap C vM vSp pEq))
     (nativeNerveEdgeFib_isEquiv C vSp)
     vMid hEq
 
@@ -2493,7 +2493,7 @@ def nativeNerveSplitSimplexMap (C : StrictCat 0) (m : Nat)
    ((s.fst, s.snd.snd.snd) : Sigma (xNext : Obj C), Obj (Hom C s.snd.fst xNext)))
 
 def nativeNerveSplitSimplex_isEquiv (C : StrictCat 0) (m : Nat) :
-    IsEquivMap (nativeNerveSplitSimplexMap C m) :=
+    HasQuasiInverse (nativeNerveSplitSimplexMap C m) :=
   ((fun (pr : Sigma (sInit : NativeNerveSimplex C m),
         Sigma (xNext : Obj C), Obj (Hom C sInit.fst xNext)) =>
       ((pr.snd.fst, (pr.fst.fst, (pr.fst.snd, pr.snd.snd))) : NativeNerveSimplex C (Nat.succ m))),
@@ -2507,12 +2507,12 @@ theorem initFace_topVtx_eq_refl (k : Nat) :
     (initFace_topVtx_eq_lastEdge_src (Nat.succ k)) rfl
 
 def nativeInfty1Nerve_spinePos_isEquiv (C : StrictCat 0) (j : Nat) :
-    IsEquivMap (segalSpineMapPosPair (nativeInfty1Nerve C) j).fst :=
+    HasQuasiInverse (segalSpineMapPosPair (nativeInfty1Nerve C) j).fst :=
   let F := nativeInfty1Nerve C
   Nat.rec
-    (fun (k : Nat) => IsEquivMap (segalSpineMapPosPair F k).fst)
+    (fun (k : Nat) => HasQuasiInverse (segalSpineMapPosPair F k).fst)
     (id_isEquivMap (NativeNerveSimplex C 1))
-    (fun (k : Nat) (ih : IsEquivMap (segalSpineMapPosPair F k).fst) =>
+    (fun (k : Nat) (ih : HasQuasiInverse (segalSpineMapPosPair F k).fst) =>
       let m := Nat.succ k
       let ihFn := (segalSpineMapPosPair F k).fst
       let ihTop := (segalSpineMapPosPair F k).snd
@@ -2525,7 +2525,7 @@ def nativeInfty1Nerve_spinePos_isEquiv (C : StrictCat 0) (j : Nat) :
           (ihFn pr.fst,
             (((pr.snd.fst, (pr.fst.fst, (tt, pr.snd.snd))) : NativeNerveSimplex C 1),
              ihTop pr.fst))
-      let hDirectEquiv : IsEquivMap directFn :=
+      let hDirectEquiv : HasQuasiInverse directFn :=
         @sigma_isEquivMap
           (NativeNerveSimplex C m)
           (SegalSpinePosPair F k).fst
@@ -2594,7 +2594,7 @@ def nativeInfty1Nerve_isAllNSegalSpace (C : StrictCat 0) :
     IsAllNSegalSpace (nativeInfty1Nerve C) :=
   fun (n : Nat) =>
     Nat.rec
-      (fun (m : Nat) => IsEquivMap (segalSpineMapN (nativeInfty1Nerve C) m))
+      (fun (m : Nat) => HasQuasiInverse (segalSpineMapN (nativeInfty1Nerve C) m))
       (id_isEquivMap (NativeNerveSimplex C 0))
       (fun (k : Nat) _ => nativeInfty1Nerve_spinePos_isEquiv C k)
       n
@@ -2833,7 +2833,7 @@ def nativeEquivTotToIsoSpace (C : StrictCat 0)
   (e1, nativeEquivToIsoSimplex C e1 te.snd.snd.snd)
 
 def isoSpaceToNativeEquivTot_isEquiv (C : StrictCat 0) :
-    IsEquivMap (isoSpaceToNativeEquivTot C) :=
+    HasQuasiInverse (isoSpaceToNativeEquivTot C) :=
   let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
   (nativeEquivTotToIsoSpace C,
     (fun (u : IsoSpaceTot S2) =>
@@ -2860,7 +2860,7 @@ def diagNativeEquivTot (C : StrictCat 0) (x0 : Obj C) :
   (x0, (x0, idNativeEquiv1 C x0))
 
 def nerve0ToObj_isEquiv (C : StrictCat 0) :
-    IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => v0.fst) :=
+    HasQuasiInverse (fun (v0 : NativeNerveSimplex C 0) => v0.fst) :=
   ((fun (x0 : Obj C) => ((x0, tt) : NativeNerveSimplex C 0)),
     (fun (_ : NativeNerveSimplex C 0) => rfl,
      fun (_ : Obj C) => rfl))
@@ -2877,7 +2877,7 @@ theorem isoSpaceToNativeEquiv_on_idToIso (C : StrictCat 0) (v0 : NativeNerveSimp
       (idNativeEquiv1 C v0.fst).snd)
 
 def diagPathTot_isEquiv (C : StrictCat 0) :
-    IsEquivMap (fun (x0 : Obj C) => ((x0, (x0, rfl)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y)) :=
+    HasQuasiInverse (fun (x0 : Obj C) => ((x0, (x0, rfl)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y)) :=
   ((fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) => t.fst),
     (fun (_ : Obj C) => rfl,
      fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
@@ -2895,7 +2895,7 @@ def nativeInfty1Nerve_isComplete_of_univalent
       (Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) :=
     fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
       (t.fst, (t.snd.fst, idToNativeEquiv1 C t.fst t.snd.fst t.snd.snd))
-  let hTotalEquiv : IsEquivMap totalIdToEquiv :=
+  let hTotalEquiv : HasQuasiInverse totalIdToEquiv :=
     ((fun (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) =>
         (te.fst, (te.snd.fst, (hUniv te.fst te.snd.fst).fst te.snd.snd))),
       (fun (t : Sigma (x : Obj C), Sigma (y : Obj C), x = y) =>
@@ -2908,11 +2908,11 @@ def nativeInfty1Nerve_isComplete_of_univalent
           (fun (w : NativeEquiv1 C te.fst te.snd.fst) =>
             ((te.fst, (te.snd.fst, w)) : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y))
           ((hUniv te.fst te.snd.fst).snd.snd te.snd.snd)))
-  let hDiagEquiv : IsEquivMap (diagNativeEquivTot C) :=
+  let hDiagEquiv : HasQuasiInverse (diagNativeEquivTot C) :=
     comp_isEquivMap totalIdToEquiv
       (fun (x0 : Obj C) => ((x0, (x0, rfl)) : Sigma (x : Obj C), Sigma (y : Obj C), x = y))
       hTotalEquiv (diagPathTot_isEquiv C)
-  let hRhsEquiv : IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
+  let hRhsEquiv : HasQuasiInverse (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
     comp_isEquivMap (diagNativeEquivTot C) (fun (v0 : NativeNerveSimplex C 0) => v0.fst)
       hDiagEquiv (nerve0ToObj_isEquiv C)
   (nativeInfty1Nerve_isAllNSegalSpace C,
@@ -2928,14 +2928,14 @@ def nativeInfty1_univalent_of_completeNerve
     (C : StrictCat 0) (hComp : IsCompleteAllNSegalSpace (nativeInfty1Nerve C)) :
     IsUnivalentNativeInfty1Cat C :=
   let S2 := fullToSimplicialSpace2 (nativeInfty1Nerve C)
-  let hRhsEquiv : IsEquivMap (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
+  let hRhsEquiv : HasQuasiInverse (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst) :=
     homotopy_isEquivMap
       (fun (v0 : NativeNerveSimplex C 0) => isoSpaceToNativeEquivTot C (idToIsoTot S2 v0))
       (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst)
       (isoSpaceToNativeEquiv_on_idToIso C)
       (comp_isEquivMap (isoSpaceToNativeEquivTot C) (idToIsoTot S2)
         (isoSpaceToNativeEquivTot_isEquiv C) hComp.snd)
-  let hDiagEquiv : IsEquivMap (diagNativeEquivTot C) :=
+  let hDiagEquiv : HasQuasiInverse (diagNativeEquivTot C) :=
     twoOfThree_right_isEquivMap
       (fun (v0 : NativeNerveSimplex C 0) => v0.fst)
       (fun (v0 : NativeNerveSimplex C 0) => diagNativeEquivTot C v0.fst)
@@ -2945,7 +2945,7 @@ def nativeInfty1_univalent_of_completeNerve
       (fun (_ : NativeNerveSimplex C 0) => rfl)
   let fstProj : (Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) -> Obj C :=
     fun (te : Sigma (x : Obj C), Sigma (y : Obj C), NativeEquiv1 C x y) => te.fst
-  let hFstEquiv : IsEquivMap fstProj :=
+  let hFstEquiv : HasQuasiInverse fstProj :=
     twoOfThree_right_isEquivMap
       (diagNativeEquivTot C)
       (fun (x0 : Obj C) => x0)

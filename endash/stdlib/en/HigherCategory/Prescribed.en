@@ -1,0 +1,120 @@
+import HigherCategory.LocalHoms
+open LocalHoms
+
+namespace Prescribed
+
+def Edges.{j} (A B : StrictCat j) (T : Obj A -> Obj B) : Type j :=
+  forall (i : Sigma (_ : Obj A), Obj A),
+    Functor (Hom A i.fst i.snd) (Hom B (T i.fst) (T i.snd))
+
+def NormDomain.{j} (A B : StrictCat j) (T : Obj A -> Obj B) : Type j :=
+  WithValues (Edges.{j} A B T)
+    (fun p =>
+      let y := p.fst.snd
+      (((y,y),idCat A y),idCat B (T y)))
+    (fun p =>
+      let y := p.fst.snd
+      (((y,y),idCat A y),idCat B (T y)))
+
+def normLoad.{j} (A B : StrictCat j) (T : Obj A -> Obj B) (L : NormDomain.{j} A B T) (x y : Obj A) :
+    Functor (Hom A x y) (Hom B (T x) (T y)) :=
+  atIndex (NormDomain.{j} A B T) L (x,y)
+
+def Faces.{j} (A B : StrictCat j) (T : Obj A -> Obj B) (L : NormDomain.{j} A B T) : Type j :=
+  forall (i : Sigma (_ : Obj A), Sigma (_ : Obj A), Obj A),
+    let x := i.fst
+    let y := i.snd.fst
+    let z := i.snd.snd
+    let D : Data.{j} A B := (T,normLoad.{j} A B T L)
+    Obj (Hom (FunCatLax (arrows.{j} A x y z) (Hom B (T x) (T z)))
+      (before.{j} A B D x y z) (after.{j} A B D x y z))
+
+def NormFaces.{j} (A B : StrictCat j) (T : Obj A -> Obj B) (L : NormDomain.{j} A B T) : Type j :=
+  WithValues (Faces.{j} A B T L)
+    (fun p =>
+      let y := p.fst.snd.fst
+      let z := p.fst.snd.snd
+      let g := p.snd.snd
+      (((y,(y,z)),(idCat A y,g)),idCat (Hom B (T y) (T z)) ((normLoad.{j} A B T L y z).map0 g)))
+    (fun p =>
+      let x := p.fst.fst
+      let y := p.fst.snd.fst
+      let f := p.snd.fst
+      (((x,(y,y)),(f,idCat A y)),idCat (Hom B (T x) (T y)) ((normLoad.{j} A B T L x y).map0 f)))
+
+def normCompare.{j} (A B : StrictCat j) (T : Obj A -> Obj B) (L : NormDomain.{j} A B T)
+    (m : NormFaces.{j} A B T L) (x y z : Obj A) :=
+  atIndex (NormFaces.{j} A B T L) m (x,(y,z))
+
+def Normal.{j} (A B : StrictCat j) : Type j :=
+  Sigma (T : Obj A -> Obj B), Sigma (L : NormDomain.{j} A B T), NormFaces.{j} A B T L
+
+def data.{j} (A B : StrictCat j) (N : Normal.{j} A B) : Data.{j} A B :=
+  (N.fst,normLoad.{j} A B N.fst N.snd.fst)
+
+def compare.{j} (A B : StrictCat j) (N : Normal.{j} A B) :
+  LaxComparison.{j} A B (data.{j} A B N) :=
+  normCompare.{j} A B N.fst N.snd.fst N.snd.snd
+
+theorem unit.{j} (A B : StrictCat j) (N : Normal.{j} A B) (x : Obj A) :
+  ((data.{j} A B N).snd x x).map0 (idCat A x) = idCat B (N.fst x) := rfl
+
+theorem left.{j} (A B : StrictCat j) (N : Normal.{j} A B) (x y : Obj A) (f : Hom A x y) :
+  ((compare.{j} A B N x y y).atObj (f,idCat A y)) =
+    idCat (Hom B (N.fst x) (N.fst y)) (((data.{j} A B N).snd x y).map0 f) := rfl
+
+theorem right.{j} (A B : StrictCat j) (N : Normal.{j} A B) (x y : Obj A) (f : Hom A x y) :
+  ((compare.{j} A B N x x y).atObj (idCat A x,f)) =
+    idCat (Hom B (N.fst x) (N.fst y)) (((data.{j} A B N).snd x y).map0 f) := rfl
+
+def act.{j} (A B : StrictCat j) (N : Normal.{j} A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) :
+    let P : StrictCat j := Hom B (N.fst x) (N.fst y)
+    let L := (data.{j} A B N).snd x y
+    let m := L.map1 f p a
+    let H : StrictCat j := Hom P (L.map0 f) (L.map0 p)
+    Obj (Hom H m m) :=
+  let i := idCat A y
+  (tlaxity (compare.{j} A B N x y y) (f,i) (p,i)).atObj (a,idCat (Hom A y y) i)
+
+def put.{j} (A B : StrictCat j) (Q : Data.{j} A B)
+    (L : NormDomain.{j} A B Q.fst) (m : NormFaces.{j} A B Q.fst L) : Normal.{j} A B :=
+    (Q.fst,(L,m))
+
+def strictLocal.{j} (A B : StrictCat j) (F : Functor A B) :=
+  let T := fun (x : Obj A) => F.map0 x
+  setAt (NormDomain.{j} A B T) (fun p => homFun F p.fst p.snd)
+
+def fromStrict.{j} (A B : StrictCat j) (F : Functor A B) : Normal.{j} A B :=
+  let T := fun (x : Obj A) => F.map0 x
+  let L := strictLocal.{j} A B F
+  let m := setAt (NormFaces.{j} A B T L)
+    (fun p => forward.{j} A B F p.fst p.snd.fst p.snd.snd)
+  (T,(L,m))
+
+theorem actualImage.{j} (A B : StrictCat j) (F : Functor A B) (x y : Obj A) :
+  (data.{j} A B (fromStrict.{j} A B F)).snd x y = homFun F x y := rfl
+
+theorem strictAct.{j} (A B : StrictCat j) (F : Functor A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) :
+  act.{j} A B (fromStrict.{j} A B F) x y f p a =
+    idCat (Hom (Hom B (F.map0 x) (F.map0 y)) (F.map1 f) (F.map1 p)) ((homFun F x y).map1 a) := rfl
+
+def paste.{j} (A B C : StrictCat j) (F : Normal.{j} A B) (G : Normal.{j} B C) : Normal.{j} A C :=
+  let H := data.{j} A B F
+  let K := data.{j} B C G
+  let Q := compose.{j} A B C H K
+  let L := setAt (NormDomain.{j} A C Q.fst) (fun p => Q.snd p.fst p.snd)
+  let earlier := compare.{j} A B F
+  let later := compare.{j} B C G
+  let m := composeLax.{j} A B C H K earlier later
+  let comp := setAt (NormFaces.{j} A C Q.fst L)
+    (fun p => m p.fst p.snd.fst p.snd.snd)
+  (Q.fst,(L,comp))
+
+theorem composite.{j} (A B C : StrictCat j) (F : Normal.{j} A B) (G : Normal.{j} B C)
+    (x y z : Obj A) :
+  compare.{j} A C (paste.{j} A B C F G) x y z =
+    composeLax.{j} A B C (data.{j} A B F) (data.{j} B C G) (compare.{j} A B F) (compare.{j} B C G) x y z := rfl
+
+end Prescribed

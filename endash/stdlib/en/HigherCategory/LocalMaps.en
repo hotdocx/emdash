@@ -1,0 +1,93 @@
+/- Local actions with the two endpoints still present. A model can
+   expose only some such families. Nothing below promotes an arbitrary
+   choice of maps on objects into this type. -/
+import HigherCategory.Ambient
+open Ambient
+namespace LocalMaps
+
+structure Family (M N : Operations) where
+  maps : Kind M -> Kind N -> Type 1
+  send : forall (X : Kind M) (Y : Kind N), maps X Y -> points M X -> points N Y
+  local : forall (X : Kind M) (Y : Kind N) (F : maps X Y) (x y : points M X),
+    maps (hom M X x y) (hom N Y (send X Y F x) (send X Y F y))
+
+def arrows (M N : Operations) (D : Family M N) := @Family.maps M N D
+def value (M N : Operations) (D : Family M N) := @Family.send M N D
+def restrict (M N : Operations) (D : Family M N) := @Family.local M N D
+
+def image (M N : Operations) (D : Family M N) (X : Kind M) (Y : Kind N)
+    (F : arrows M N D X Y) (x y : points M X) :
+    cell M X x y -> cell N Y (value M N D X Y F x) (value M N D X Y F y) :=
+  value M N D (hom M X x y) (hom N Y (value M N D X Y F x) (value M N D X Y F y))
+    (restrict M N D X Y F x y)
+
+structure Lax (M N : Operations) (D : Family M N) where
+  empty : forall (X : Kind M) (Y : Kind N) (F : arrows M N D X Y) (x : points M X),
+    let u := value M N D X Y F x
+    cell N (hom N Y u u) (unit N Y u) (image M N D X Y F x x (unit M X x))
+  binary : forall (X : Kind M) (Y : Kind N) (F : arrows M N D X Y) (x y z : points M X)
+      (g : cell M X y z) (f : cell M X x y),
+    let t := value M N D X Y F
+    cell N (hom N Y (t x) (t z))
+      (paste N Y (t x) (t y) (t z) (image M N D X Y F y z g) (image M N D X Y F x y f))
+      (image M N D X Y F x z (paste M X x y z g f))
+
+def strictFamily : Family strict strict :=
+  @Family.mk strict strict (fun A B => Functor A B)
+    (fun A B F x => F.map0 x)
+    (fun A B F x y => homFun F x y)
+
+def strictCells : Lax strict strict strictFamily :=
+  @Lax.mk strict strict strictFamily
+    (fun A B F x => idCat (Hom B (F.map0 x) (F.map0 x)) (idCat B (F.map0 x)))
+    (fun A B F x y z g f => idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 x z (compCat A x y z g f)))
+
+def pathsFamily : Family paths paths :=
+  @Family.mk paths paths (fun X Y => X -> Y)
+    (fun X Y f => f) (fun X Y f x y p => congrArg f p)
+
+def weakLaw (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) : Type :=
+  OpenPath.paste Y (f x) (f y) (f z) (congrArg f p) (congrArg f q) =
+    congrArg f (OpenPath.paste X x y z p q)
+
+def compare (X Y : Type) (f : X -> Y) (x y z : X) (q : y = z) (p : x = y) :
+    weakLaw X Y f x y z p q :=
+  Eq.rec X y (fun z q => weakLaw X Y f x y z p q)
+    (Eq.rec X x (fun y p => weakLaw X Y f x y y p rfl) rfl y p) z q
+
+def pathsCells : Lax paths paths pathsFamily :=
+  @Lax.mk paths paths pathsFamily (fun X Y f x => rfl) compare
+
+def Frame (M N : Operations) (D : Family M N) : Type 1 :=
+  Sigma (X : Kind M), Sigma (Y : Kind N), arrows M N D X Y
+
+def descend (M N : Operations) (D : Family M N) (n : Nat) :
+    forall (X : Kind M) (Y : Kind N) (F : arrows M N D X Y), Boundary M n X -> Frame M N D :=
+  Nat.rec (fun k => forall (X : Kind M) (Y : Kind N) (F : arrows M N D X Y),
+      Boundary M k X -> Frame M N D)
+    (fun X Y F _ => (X,(Y,F)))
+    (fun _ ih X Y F b =>
+      let x := b.fst
+      let y := b.snd.fst
+      let t := value M N D X Y F
+      ih (hom M X x y) (hom N Y (t x) (t y)) (restrict M N D X Y F x y) b.snd.snd) n
+
+theorem next (M N : Operations) (D : Family M N) (n : Nat)
+    (X : Kind M) (Y : Kind N) (F : arrows M N D X Y)
+    (x y : points M X) (b : Boundary M n (hom M X x y)) :
+    descend M N D (Nat.succ n) X Y F (x,(y,b)) =
+    descend M N D n (hom M X x y) (hom N Y (value M N D X Y F x) (value M N D X Y F y))
+      (restrict M N D X Y F x y) b := rfl
+
+def atDepth (M N : Operations) (D : Family M N) (c : Lax M N D) (n : Nat)
+    (X : Kind M) (Y : Kind N) (F : arrows M N D X Y) (b : Boundary M n X) :=
+  let t := descend M N D n X Y F b
+  @Lax.binary M N D c t.fst t.snd.fst t.snd.snd
+
+theorem pathsAction (X Y : Type) (f : X -> Y) (x y : X) (p q : x = y)
+    (a b : p = q) (t : a = b) :
+  let F := (descend paths paths pathsFamily 2 X Y f (x,(y,(p,(q,tt))))).snd.snd
+  image paths paths pathsFamily (p = q) (congrArg f p = congrArg f q) F a b t =
+    congrArg (fun (s : p = q) => congrArg (fun r => congrArg f r) s) t := rfl
+
+end LocalMaps

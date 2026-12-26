@@ -1,0 +1,157 @@
+/- A source or target can use its own universe and its own
+   composition. Restriction stays in the same presentation. -/
+import HigherCategory.Ambient
+namespace CellContext
+
+def Base.{u} := Sigma (M : Ambient.Operations.{u}), Ambient.Kind.{u} M
+def ObjAt.{u} (A : Base.{u}) : Type u := Ambient.points.{u} A.fst A.snd
+def local.{u} (A : Base.{u}) (x y : ObjAt.{u} A) : Base.{u} := (A.fst,Ambient.hom.{u} A.fst A.snd x y)
+def Edge.{u} (A : Base.{u}) (x y : ObjAt.{u} A) := ObjAt.{u} (local.{u} A x y)
+def id.{u} (A : Base.{u}) (x : ObjAt.{u} A) : Edge.{u} A x x := Ambient.unit.{u} A.fst A.snd x
+def comp.{u} (A : Base.{u}) (x y z : ObjAt.{u} A) : Edge.{u} A y z -> Edge.{u} A x y -> Edge.{u} A x z :=
+  Ambient.paste.{u} A.fst A.snd x y z
+
+def strict.{u} (C : StrictCat u) : Base.{u} := (Ambient.strict.{u},C)
+def paths (X : Type) : Base := (Ambient.paths,X)
+
+def Left.{v} (B : Base.{v}) :=
+  forall (x y : ObjAt.{v} B) (f : Edge.{v} B x y),
+    Edge.{v} (local.{v} B x y) f (comp.{v} B x y y (id.{v} B y) f)
+def Right.{v} (B : Base.{v}) :=
+  forall (x y : ObjAt.{v} B) (f : Edge.{v} B x y),
+    Edge.{v} (local.{v} B x y) (comp.{v} B x x y f (id.{v} B x)) f
+def Back.{v} (B : Base.{v}) :=
+  forall (x y : ObjAt.{v} B) (f : Edge.{v} B x y),
+    Edge.{v} (local.{v} B x y) f (comp.{v} B x x y f (id.{v} B x))
+def Assoc.{v} (B : Base.{v}) :=
+  forall (w x y z : ObjAt.{v} B) (h : Edge.{v} B y z) (g : Edge.{v} B x y) (f : Edge.{v} B w x),
+    Edge.{v} (local.{v} B w z)
+      (comp.{v} B w y z h (comp.{v} B w x y g f))
+      (comp.{v} B w x z (comp.{v} B x y z h g) f)
+def Turn.{v} (B : Base.{v}) :=
+  forall (w x y z : ObjAt.{v} B) (h : Edge.{v} B y z) (g : Edge.{v} B x y) (f : Edge.{v} B w x),
+    Edge.{v} (local.{v} B w z)
+      (comp.{v} B w x z (comp.{v} B x y z h g) f)
+      (comp.{v} B w y z h (comp.{v} B w x y g f))
+def Pre.{v} (B : Base.{v}) :=
+  forall (x y z : ObjAt.{v} B) (f : Edge.{v} B x y) (g h : Edge.{v} B y z),
+    Edge.{v} (local.{v} B y z) g h ->
+    Edge.{v} (local.{v} B x z) (comp.{v} B x y z g f) (comp.{v} B x y z h f)
+def Post.{v} (B : Base.{v}) :=
+  forall (x y z : ObjAt.{v} B) (g : Edge.{v} B y z) (f h : Edge.{v} B x y),
+    Edge.{v} (local.{v} B x y) f h ->
+    Edge.{v} (local.{v} B x z) (comp.{v} B x y z g f) (comp.{v} B x y z g h)
+
+-- In a directed model the reverse comparisons are extra operations.
+-- A separate predicate is needed to certify them as inverse choices.
+def Pasting.{v} (B : Base.{v}) : Type v :=
+  Sigma (_ : Pre.{v} B), Sigma (_ : Post.{v} B),
+  Sigma (_ : Assoc.{v} B), Sigma (_ : Turn.{v} B),
+  Sigma (_ : Left.{v} B), Sigma (_ : Right.{v} B), Back.{v} B
+def pre.{v} (B : Base.{v}) (d : Pasting.{v} B) : Pre.{v} B := d.fst
+def post.{v} (B : Base.{v}) (d : Pasting.{v} B) : Post.{v} B := d.snd.fst
+def assoc.{v} (B : Base.{v}) (d : Pasting.{v} B) : Assoc.{v} B := d.snd.snd.fst
+def turn.{v} (B : Base.{v}) (d : Pasting.{v} B) : Turn.{v} B := d.snd.snd.snd.fst
+def left.{v} (B : Base.{v}) (d : Pasting.{v} B) : Left.{v} B := d.snd.snd.snd.snd.fst
+def right.{v} (B : Base.{v}) (d : Pasting.{v} B) : Right.{v} B := d.snd.snd.snd.snd.snd.fst
+def back.{v} (B : Base.{v}) (d : Pasting.{v} B) : Back.{v} B := d.snd.snd.snd.snd.snd.snd
+
+def fixed.{v} (B : StrictCat v) : Pasting.{v} (strict.{v} B) :=
+  let a := fun (w x y z : Obj B) (h : Hom B y z) (g : Hom B x y) (f : Hom B w x) =>
+    idCat (Hom B w z) (compCat B h (compCat B g f))
+  let i := fun (x y : Obj B) (f : Hom B x y) => idCat (Hom B x y) f
+  ((fun x y z f g h b => cwhiskerPre B x y z f g h b),
+    ((fun x y z f g h b => cwhiskerPost B x y z f g h b),(a,(a,(i,(i,i))))))
+
+def path (X : Type) : Pasting (paths X) :=
+  let a := fun (w x y z : X) (h : y = z) (g : x = y) (f : w = x) => OpenPath.associate X w x y z f g h
+  ((fun x y z f g h b => congrArg (OpenPath.paste X x y z f) b),
+   ((fun x y z g f h b => congrArg (fun (t : x = y) => OpenPath.paste X x y z t g) b),
+    (a,((fun w x y z h g f => Eq.symm (a w x y z h g f)),
+      (OpenPath.leftUnit X,(OpenPath.rightUnit X,fun x y f => Eq.symm (OpenPath.rightUnit X x y f)))))))
+
+def Map.{u,v} (A : Base.{u}) (B : Base.{v}) : Type (max u v) :=
+  Sigma (F : ObjAt.{u} A -> ObjAt.{v} B),
+    forall (x y : ObjAt.{u} A), Edge.{u} A x y -> Edge.{v} B (F x) (F y)
+
+def join.{u,v,w} (A : Base.{u}) (B : Base.{v}) (C : Base.{w}) (F : Map.{u,v} A B) (G : Map.{v,w} B C) : Map.{u,w} A C :=
+  ((fun x => G.fst (F.fst x)),fun x y f => G.snd (F.fst x) (F.fst y) (F.snd x y f))
+
+def up.{u,v} (A : StrictCat u) (B : StrictCat v) (F : Functor A B) :
+    Map.{u,v} (strict.{u} A) (strict.{v} B) :=
+  ((fun x => F.map0 x),fun x y f => F.map1 x y f)
+
+def Action.{u,v} (A : Base.{u}) (B : Base.{v}) (F : Map.{u,v} A B) :=
+  forall (x y : ObjAt.{u} A) (f g : Edge.{u} A x y),
+    Edge.{u} (local.{u} A x y) f g ->
+    Edge.{v} (local.{v} B (F.fst x) (F.fst y)) (F.snd x y f) (F.snd x y g)
+
+def UnitAt.{u,v} (A : Base.{u}) (B : Base.{v}) (F : Map.{u,v} A B) :=
+  forall (x : ObjAt.{u} A), Edge.{v} (local.{v} B (F.fst x) (F.fst x))
+    (id.{v} B (F.fst x)) (F.snd x x (id.{u} A x))
+
+def Comparison.{u,v} (A : Base.{u}) (B : Base.{v}) (F : Map.{u,v} A B) :=
+  forall (x y z : ObjAt.{u} A) (g : Edge.{u} A y z) (f : Edge.{u} A x y),
+    Edge.{v} (local.{v} B (F.fst x) (F.fst z))
+      (comp.{v} B (F.fst x) (F.fst y) (F.fst z) (F.snd y z g) (F.snd x y f))
+      (F.snd x z (comp.{u} A x y z g f))
+
+def Reverse.{u,v} (A : Base.{u}) (B : Base.{v}) (F : Map.{u,v} A B) :=
+  forall (x y z : ObjAt.{u} A) (g : Edge.{u} A y z) (f : Edge.{u} A x y),
+    Edge.{v} (local.{v} B (F.fst x) (F.fst z))
+      (F.snd x z (comp.{u} A x y z g f))
+      (comp.{v} B (F.fst x) (F.fst y) (F.fst z) (F.snd y z g) (F.snd x y f))
+
+-- These are the observations needed at the current Hom.
+def Data.{u,v} (A : Base.{u}) (B : Base.{v}) : Type (max u v) :=
+  Sigma (F : Map.{u,v} A B),
+  Sigma (_ : Action.{u,v} A B F), Sigma (_ : UnitAt.{u,v} A B F), Comparison.{u,v} A B F
+
+-- Restriction of the given data to the next pair of endpoints
+-- gives an object and edge map there. Its own comparison is
+-- separate data whenever a consumer needs one.
+def restriction.{u,v} (A : Base.{u}) (B : Base.{v}) (F : Data.{u,v} A B)
+    (x y : ObjAt.{u} A) :
+    Map.{u,v} (local.{u} A x y) (local.{v} B (F.fst.fst x) (F.fst.fst y)) :=
+  (F.fst.snd x y,F.snd.fst x y)
+
+def promote.{u,v} (A : StrictCat u) (B : StrictCat v) (F : Functor A B) :
+    Data.{u,v} (strict.{u} A) (strict.{v} B) :=
+  (up.{u,v} A B F,((fun x y f g a => (homFun F x y).map1 f g a),
+    ((fun x => idCat (Hom B (F.map0 x) (F.map0 x)) (idCat B (F.map0 x))),
+      fun x y z g f => idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)))))
+
+def composed.{u,v,w} (A : Base.{u}) (B : Base.{v}) (C : Base.{w})
+    (F : Data.{u,v} A B) (G : Data.{v,w} B C) : Data.{u,w} A C :=
+  let f := F.fst.fst
+  let g := G.fst.fst
+  let P := F.fst.snd
+  let Q := G.fst.snd
+  let L := G.snd.fst
+  let d := join.{u,v,w} A B C F.fst G.fst
+  let h : Action.{u,w} A C d := fun x y p q a =>
+    L (f x) (f y) (P x y p) (P x y q) (F.snd.fst x y p q a)
+  let u : UnitAt.{u,w} A C d := fun x =>
+    let y := f x
+    let z := g y
+    let i := P x x (id.{u} A x)
+    comp.{w} (local.{w} C z z) (id.{w} C z) (Q y y (id.{v} B y)) (Q y y i)
+      (L y y (id.{v} B y) i (F.snd.snd.fst x)) (G.snd.snd.fst y)
+  (d,(h,(u,fun x y z b a =>
+    let p := f x
+    let q := f y
+    let r := f z
+    let i := P x y a
+    let j := P y z b
+    let t := comp.{v} B p q r j i
+    let s := P x z (comp.{u} A x y z b a)
+    let w := comp.{w} C (g p) (g q) (g r) (Q q r j) (Q p q i)
+    comp.{w} (local.{w} C (g p) (g r)) w (Q p r t) (Q p r s)
+      (L p r t s (F.snd.snd.snd x y z b a)) (G.snd.snd.snd p q r j i))))
+
+def ordered.{u} : Ambient.Operations.{u} :=
+  Ambient.Operations.mk.{u} (GrayCat u) (fun C => Obj C)
+    (fun C x y => Hom C x y) (fun C x => idCat C x) (fun C x y z g f => compCat C x y z g f)
+def gray.{u} (C : GrayCat u) : Base.{u} := (ordered.{u},C)
+
+end CellContext

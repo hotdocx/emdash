@@ -1,0 +1,70 @@
+/- The public witness displays its first layer and two entire trees.
+   This lets an identity operation pass the selected children through
+   unchanged. Generation is used when building the operation from a
+   strict functor. No equality of arbitrary trees is required. -/
+import HigherCategory.WitnessImage
+open DirectedWitness
+namespace WitnessAction
+
+def Display (g : Goal) : Type := Layer Certificate g
+
+def unpack (g : Goal) (w : Certificate g) : Display g := BinaryWitness.view scheme g w
+
+def pack (g : Goal) (a : Display g) : Certificate g :=
+  BinaryWitness.pack scheme g a.fst a.snd.fst a.snd.snd
+
+theorem recover (g : Goal) (a : Display g) : unpack g (pack g a) = a := rfl
+
+def Both (g : Goal) (a : Choices g) : Type :=
+  BinaryWitness.Pair (Certificate (branch g a false)) (Certificate (branch g a true))
+
+def apply (C D : StrictCat 0) (F : Functor C D) (x y : Obj C) (f : Hom C x y) : Goal :=
+  (D,(F.map0 x,(F.map0 y,F.map1 f)))
+
+def head (C D : StrictCat 0) (F : Functor C D) (x y : Obj C) (f : Hom C x y)
+    (a : Choices (C,(x,(y,f)))) :
+    Choices (apply C D F x y f) :=
+  (F.map1 y x a.fst,
+    ((homFun F x x).map1 (idCat C x) (compCat C a.fst f) a.snd.fst,
+     (homFun F y y).map1 (compCat C f a.fst) (idCat C y) a.snd.snd))
+
+def Children (C D : StrictCat 0) (F : Functor C D) : Type :=
+  forall (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))),
+    Both (apply C D F x y f) (head C D F x y f w.fst)
+
+def lift (C D : StrictCat 0) (F : Functor C D) (r : Children C D F)
+    (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))) :
+    Display (apply C D F x y f) :=
+  (head C D F x y f w.fst,r x y f w)
+
+def induced (C D : StrictCat 0) (F : Functor C D) : Children C D F :=
+  fun x y f w =>
+    let g : Goal := (C,(x,(y,f)))
+    (unpack (apply C D F x y f) (WitnessImage.send C D F x y f (pack g w))).snd
+
+theorem actual (C D : StrictCat 0) (F : Functor C D)
+    (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))) :
+    lift C D F (induced C D F) x y f w =
+      unpack (apply C D F x y f) (WitnessImage.send C D F x y f (pack (C,(x,(y,f))) w)) := rfl
+
+def identity (C : StrictCat 0) : Children C C (idCat (CatCart 0) C) :=
+  fun x y f w => w.snd
+
+theorem same (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))) :
+  lift C C (idCat (CatCart 0) C) (identity C) x y f w = w := rfl
+
+def paste (C D E : StrictCat 0) (F : Functor C D) (G : Functor D E)
+    (r : Children C D F) (s : Children D E G) : Children C E (G ∘ F) :=
+  fun x y f w => s (F.map0 x) (F.map0 y) (F.map1 f) (lift C D F r x y f w)
+
+theorem composite (C D E : StrictCat 0) (F : Functor C D) (G : Functor D E)
+    (r : Children C D F) (s : Children D E G)
+    (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))) :
+  lift C E (G ∘ F) (paste C D E F G r s) x y f w =
+    lift D E G s (F.map0 x) (F.map0 y) (F.map1 f) (lift C D F r x y f w) := rfl
+
+theorem chosen (C D : StrictCat 0) (F : Functor C D) (r : Children C D F)
+    (x y : Obj C) (f : Hom C x y) (w : Display (C,(x,(y,f)))) :
+  (lift C D F r x y f w).fst.fst = F.map1 y x w.fst.fst := rfl
+
+end WitnessAction

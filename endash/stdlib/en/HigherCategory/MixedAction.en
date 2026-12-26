@@ -1,0 +1,327 @@
+/- Two changing short edges do not have the same orientation.
+   The comparison over the identity at the middle vertex is a
+   potentially nontrivial loop. Keep it in the source of the
+   mixed cell and specialize only under its own equation. -/
+import HigherCategory.Later
+import HigherCategory.IncomingSimplices
+import HigherCategory.IncomingData
+import HigherCategory.LocalOperations
+open IncomingAction
+open Incoming
+namespace MixedAction
+
+def lhs (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A) :=
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let H := fun^f (g : Q) : FunCatCart P K =>
+    fun^f (f : P) : K => compCat B ((F.fst.snd y z).map0 g) ((F.fst.snd x y).map0 f)
+  let V := (compGrayCart P K K).map0 (idCat (CatCart 0) K)
+  fun^f (g : Q) : FunCatLax P K => V.map0 (H.map0 g)
+
+def rhs (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A) :=
+  let P : StrictCat 0 := Hom A x y
+  let Q : StrictCat 0 := Hom A y z
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let H := fun^f (g : Q) : FunCatCart P K =>
+    fun^f (f : P) : K => (F.fst.snd x z).map0 (compCat A g f)
+  let V := (compGrayCart P K K).map0 (idCat (CatCart 0) K)
+  fun^f (g : Q) : FunCatLax P K => V.map0 (H.map0 g)
+
+def usual (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A)
+    (f : Hom A x y) (g k : Hom A y z) (b : Hom (Hom A y z) g k) :
+  let F := LocalOperations.forget A B T
+  let L : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let i := compCat B ((F.fst.snd y z).map0 g) ((F.fst.snd x y).map0 f)
+  let w := (F.fst.snd x z).map0 (compCat A k f)
+  let l := cwhiskerPre B (F.fst.fst x) (F.fst.fst y) (F.fst.fst z) ((F.fst.snd x y).map0 f)
+      ((F.fst.snd y z).map0 g) ((F.fst.snd y z).map0 k) ((F.fst.snd y z).map1 g k b)
+  let r := (F.fst.snd x z).map1 (compCat A g f) (compCat A k f) (cwhiskerPre A x y z f g k b)
+  let R := compCat L r ((F.snd.snd x y z).atObj (f,g))
+  let S := compCat L ((F.snd.snd x y z).atObj (f,k)) l
+  Obj (Hom (Hom L i w) R S) :=
+  (tlaxity (Prescribed.compare A B T x y z) (f,g) (f,k)).atObj (idCat (Hom A x y) f,b)
+
+def slice := Later.comparison
+
+def image (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (f p : Hom A x y) (g : Hom A y z) (a : Hom (Hom A x y) f p) :
+  let L : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let i := compCat B ((F.fst.snd y z).map0 g) ((F.fst.snd x y).map0 f)
+  let w := (F.fst.snd x z).map0 (compCat A g p)
+  let l := cwhiskerPost B (F.fst.fst x) (F.fst.fst y) (F.fst.fst z) ((F.fst.snd y z).map0 g)
+      ((F.fst.snd x y).map0 f) ((F.fst.snd x y).map0 p) ((F.fst.snd x y).map1 f p a)
+  let r := (F.fst.snd x z).map1 (compCat A g f) (compCat A g p) (cwhiskerPost A x y z g f p a)
+  let R := compCat L r ((F.snd.snd x y z).atObj (f,g))
+  let S := compCat L ((F.snd.snd x y z).atObj (p,g)) l
+  Obj (Hom (Hom L i w) R S) :=
+  let C : StrictCat 0 := over A z
+  let u : Obj C := (x,compCat A g p)
+  let v : Obj C := (y,g)
+  let t := cwhiskerPost A x y z g f p a
+  let H : StrictCat 0 := Hom (Hom A x z) (compCat A g f) (compCat A g p)
+  let m : Obj (Hom C u v) := (f,t)
+  let n : Obj (Hom C u v) := (p,idCat (Hom A x z) (compCat A g p))
+  ((IncomingData.local A B F.fst F.snd.snd z u v).map1 m n (a,idCat H t)).snd
+
+theorem natural (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (f p : Hom A x y) (g : Hom A y z) (a : Hom (Hom A x y) f p) :
+  image A B F x y z f p g a =
+    (tlaxity (F.snd.snd x y z) (f,g) (p,g)).atObj (a,idCat (Hom A y z) g) := rfl
+
+-- The five vertices are x,y,y,y,z. The table keeps the five
+-- tetrahedral facets fixed and the last four-cell independent.
+def Volume (A : StrictCat 0) (x y z : Obj A) (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) : Type :=
+  let X : StrictCat 0 := Hom A x y
+  let Y : StrictCat 0 := Hom A y z
+  let Z : StrictCat 0 := Hom A x z
+  let i := idCat A y
+  let ii := idCat (Hom A y y) i
+  let pf := compCat A k p
+  let r := cwhiskerPost A x y z k f p a
+  let s := cwhiskerPre A x y z p g k b
+  let q := compCat Z r (cwhiskerPre A x y z f g k b)
+  let H : StrictCat 0 := Hom Z (compCat A g f) pf
+  Obj (Hom (Hom H q q) (idCat H q) (idCat H q))
+
+def varied (A : StrictCat 0) (x y z : Obj A) (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) (o : Volume A x y z f p g k a b) : Label 5 A :=
+  let X : StrictCat 0 := Hom A x y
+  let Y : StrictCat 0 := Hom A y z
+  let Z : StrictCat 0 := Hom A x z
+  let i := idCat A y
+  let ii := idCat (Hom A y y) i
+  let pf := compCat A k p
+  let r := cwhiskerPost A x y z k f p a
+  let s := cwhiskerPre A x y z p g k b
+  let q := compCat Z r (cwhiskerPre A x y z f g k b)
+  let H : StrictCat 0 := Hom Z (compCat A g f) pf
+  (z,((y,g),
+    (((y,k),(i,b)),
+    ((((y,k),(i,b)),((i,idCat Y k),(ii,idCat (Hom Y g k) b))),
+    (((((x,pf),(p,s)),((p,idCat Z pf),(idCat X p,idCat (Hom Z (compCat A g p) pf) s))),
+    (((f,r),(a,idCat H q)),((a,idCat (Hom Z (compCat A k f) pf) r),(idCat (Hom X f p) a,o)))),tt)))))
+
+def degenerate (A : StrictCat 0) (x y z : Obj A) (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) : Volume A x y z f p g k a b :=
+  let X : StrictCat 0 := Hom A x y
+  let Y : StrictCat 0 := Hom A y z
+  let Z : StrictCat 0 := Hom A x z
+  let i := idCat A y
+  let ii := idCat (Hom A y y) i
+  let pf := compCat A k p
+  let r := cwhiskerPost A x y z k f p a
+  let s := cwhiskerPre A x y z p g k b
+  let q := compCat Z r (cwhiskerPre A x y z f g k b)
+  let H : StrictCat 0 := Hom Z (compCat A g f) pf
+  idCat (Hom H q q) (idCat H q)
+
+def At (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) : Type :=
+  let P : StrictCat 0 := Hom B (T.fst x) (T.fst y)
+  let m := ((Prescribed.data A B T).snd x y).map1 f p a
+  let H : StrictCat 0 := Hom P (((Prescribed.data A B T).snd x y).map0 f) (((Prescribed.data A B T).snd x y).map0 p)
+  Obj (Hom H m m)
+
+def unitFace (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) : At A B T x y f p a :=
+  image A B (LocalOperations.forget A B T) x y y f p (idCat A y) a
+
+def trivial (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) : At A B T x y f p a :=
+  let P : StrictCat 0 := Hom B (T.fst x) (T.fst y)
+  idCat (Hom P (((Prescribed.data A B T).snd x y).map0 f) (((Prescribed.data A B T).snd x y).map0 p)) (((Prescribed.data A B T).snd x y).map1 f p a)
+
+def Rim (C : StrictCat 0) : Type :=
+  Sigma (i : Obj C), Sigma (w : Obj C), Sigma (s : Obj (Hom C i w)), Obj (Hom C i w)
+def Top (C : StrictCat 0) (r : Rim C) : Type :=
+  Obj (Hom (Hom C r.fst r.snd.fst) r.snd.snd.fst r.snd.snd.snd)
+def Filled (C : StrictCat 0) : Type := Sigma (r : Rim C), Top C r
+
+def ambient (A B : StrictCat 0) (T : Prescribed.Normal A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z) : StrictCat 0 :=
+  let F := LocalOperations.forget A B T
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  Hom K (((lhs A B F x y z).map0 g).map0 f) (((rhs A B F x y z).map0 k).map0 p)
+
+def rim (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (e : At A B T.fst x y f p a) : Rim (ambient A B T.fst x y z f p g k) :=
+  let F := LocalOperations.forget A B T.fst
+  let K : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let P : StrictCat 0 := Hom A x y
+  let L := lhs A B F x y z
+  let R := rhs A B F x y z
+  let U := L.map0 g
+  let V := R.map0 k
+  let Xf := compCat K ((F.snd.snd x y z).atObj (f,k)) ((L.map1 g k b).atObj f)
+  let Xp := compCat K ((F.snd.snd x y z).atObj (p,k)) ((L.map1 g k b).atObj p)
+  let Yf := compCat K ((R.map1 g k b).atObj f) ((F.snd.snd x y z).atObj (f,g))
+  let Yp := compCat K ((R.map1 g k b).atObj p) ((F.snd.snd x y z).atObj (p,g))
+  let C : StrictCat 0 := Hom K (U.map0 f) (V.map0 p)
+  let i := compCat K (V.map1 f p a) Xf
+  let w := compCat K Yp (U.map1 f p a)
+  let top := cwhiskerPost K (U.map0 f) (V.map0 f) (V.map0 p) (V.map1 f p a)
+    Xf Yf (slice A B T x y z f g k b)
+  let bot := cwhiskerPre K (U.map0 f) (U.map0 p) (V.map0 p) (U.map1 f p a)
+    Xp Yp (slice A B T x y z p g k b)
+  let l := L.map0 k
+  let r := R.map0 g
+  let earlyG := cwhiskerPost K (U.map0 f) (r.map0 p) (V.map0 p) ((R.map1 g k b).atObj p)
+    (compCat K (r.map1 f p a) ((F.snd.snd x y z).atObj (f,g)))
+    (compCat K ((F.snd.snd x y z).atObj (p,g)) (U.map1 f p a))
+    (image A B F x y z f p g a)
+  let earlyK := cwhiskerPre K (U.map0 f) (l.map0 f) (V.map0 p) ((L.map1 g k b).atObj f)
+    (compCat K (V.map1 f p a) ((F.snd.snd x y z).atObj (f,k)))
+    (compCat K ((F.snd.snd x y z).atObj (p,k)) (l.map1 f p a))
+    (image A B F x y z f p k a)
+  let midG := compCat K ((R.map1 g k b).atObj p)
+    (compCat K (r.map1 f p a) ((F.snd.snd x y z).atObj (f,g)))
+  let midK := compCat K
+    (compCat K ((F.snd.snd x y z).atObj (p,k)) (l.map1 f p a))
+    ((L.map1 g k b).atObj f)
+  let N : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst y)
+  let post := fun^f (q : N) : K =>
+    compCat B (F.fst.fst x) (F.fst.fst y) (F.fst.fst z) ((F.fst.snd y z).map0 g) q
+  let m := (F.fst.snd x y).map1 f p a
+  let step := (homFun post ((F.fst.snd x y).map0 f) ((F.fst.snd x y).map0 p)).map1 m m e
+  let z0 := U.map1 f p a
+  let z1 := compCat K (U.map0 f) (U.map0 p) (r.map0 p) ((F.snd.snd x y z).atObj (p,g)) z0
+  let m1 := cwhiskerPost K (U.map0 f) (U.map0 p) (r.map0 p) ((F.snd.snd x y z).atObj (p,g)) z0 z0 step
+  let m2 := cwhiskerPost K (U.map0 f) (r.map0 p) (V.map0 p) ((R.map1 g k b).atObj p) z1 z1 m1
+  let before := compCat C i midG w earlyG top
+  let after := compCat C i midK w bot earlyK
+  (i,(w,(compCat C i w w m2 before,after)))
+
+def boundary (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (e : At A B T.fst x y f p a) : Type :=
+  Top (ambient A B T.fst x y z f p g k) (rim A B T x y z f p g k a b e)
+
+def collect (C : StrictCat 0) {x y : Obj C} {f g : Hom C x y}
+    (a : Hom (Hom C x y) f g) : Filled C :=
+  ((x,(y,(f,g))),a)
+
+def lastFace (B : StrictCat 0) (z : Obj B) (w : Obj (over B z))
+    (s t : Obj (over (over B z) w)) (a b : Hom (over (over B z) w) s t)
+    (d : Hom (Hom (over (over B z) w) s t) a b) :
+  let P : StrictCat 0 := Hom B s.fst.fst z
+  let f := compCat B t.snd.fst a.fst.fst
+  Filled (Hom P (compCat B w.snd f) s.fst.snd) :=
+  let P : StrictCat 0 := Hom B s.fst.fst z
+  let f := compCat B t.snd.fst a.fst.fst
+  collect (Hom P (compCat B w.snd f) s.fst.snd) d.snd.snd
+
+def observed (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) (o : Volume A x y z f p g k a b) :
+    Filled (ambient A B T.fst x y z f p g k) :=
+  let X : StrictCat 0 := Hom A x y
+  let Y : StrictCat 0 := Hom A y z
+  let Z : StrictCat 0 := Hom A x z
+  let i := idCat A y
+  let pf := compCat A k p
+  let r := cwhiskerPost A x y z k f p a
+  let s := cwhiskerPre A x y z p g k b
+  let q := compCat Z r (cwhiskerPre A x y z f g k b)
+  let H : StrictCat 0 := Hom Z (compCat A g f) pf
+  let D := over A z
+  let u : Obj D := (x,pf)
+  let v : Obj D := (y,k)
+  let w : Obj D := (y,g)
+  let I : Obj (Hom D u w) := (p,s)
+  let J : Obj (Hom D v w) := (i,b)
+  let M := over D w
+  let j : Obj M := (u,I)
+  let t : Obj M := (v,J)
+  let m : Obj (Hom M j t) := ((f,r),(a,idCat H q))
+  let n : Obj (Hom M j t) := ((p,idCat Z pf),(idCat X p,idCat (Hom Z (compCat A g p) pf) s))
+  let delta : Obj (Hom (Hom M j t) m n) :=
+    ((a,idCat (Hom Z (compCat A k f) pf) r),(idCat (Hom X f p) a,o))
+  let F := Prescribed.data A B T.fst
+  let E := over B (F.fst z)
+  let L := IncomingData.descend A B F (Prescribed.compare A B T.fst) z
+  let R := IncomingData.descend D E L (T.snd z).fst w
+  let H := R.snd j t
+  lastFace B (F.fst z) (L.fst w) (R.fst j) (R.fst t)
+    (H.map0 m) (H.map0 n) (H.map1 m n delta)
+
+theorem fixedBoundary (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) (o : Volume A x y z f p g k a b) :
+  (observed A B T x y z f p g k a b o).fst =
+    (observed A B T x y z f p g k a b (degenerate A x y z f p g k a b)).fst := rfl
+
+-- Check the lower faces before varying the four-cell.
+def Aligned (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) : Type :=
+  (observed A B T x y z f p g k a b (degenerate A x y z f p g k a b)).fst =
+    rim A B T x y z f p g k a b (unitFace A B T.fst x y f p a)
+
+def mapped (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (h : Aligned A B T x y z f p g k a b) (o : Volume A x y z f p g k a b) :
+    boundary A B T x y z f p g k a b (unitFace A B T.fst x y f p a) :=
+  let C := ambient A B T.fst x y z f p g k
+  let r := observed A B T x y z f p g k a b o
+  Eq.ndrec (Rim C) r.fst (Top C) r.snd
+    (rim A B T x y z f p g k a b (unitFace A B T.fst x y f p a)) h
+
+def actual (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (h : Aligned A B T x y z f p g k a b) :
+    boundary A B T x y z f p g k a b (unitFace A B T.fst x y f p a) :=
+  mapped A B T x y z f p g k a b h (degenerate A x y z f p g k a b)
+
+def normalize (A B : StrictCat 0) (T : Later.Data A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k)
+    (h : Aligned A B T x y z f p g k a b)
+    (u : unitFace A B T.fst x y f p a = trivial A B T.fst x y f p a) :
+    boundary A B T x y z f p g k a b (trivial A B T.fst x y f p a) :=
+  Eq.rec (At A B T.fst x y f p a) (unitFace A B T.fst x y f p a)
+    (fun t _ => boundary A B T x y z f p g k a b t)
+    (actual A B T x y z f p g k a b h)
+    (trivial A B T.fst x y f p a) u
+
+theorem genuine  (A B : StrictCat 0) (L : Functor A B) (x y : Obj A)
+    (f p : Hom A x y) (a : Hom (Hom A x y) f p) :
+  let T := Prescribed.fromStrict A B L
+  unitFace A B T x y f p a = trivial A B T x y f p a := rfl
+
+theorem strict (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) :
+    let T := Later.strictMap A B F
+    let M : StrictCat 0 := Hom A x z
+    let h := compCat A k p
+    let q := compCat M (compCat A g f) (compCat A k f) h
+      (cwhiskerPost A x y z k f p a) (cwhiskerPre A x y z f g k b)
+    let J : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
+    let P : StrictCat 0 := Hom J (F.map1 (compCat A g f)) (F.map1 h)
+    let t := (homFun F x z).map1 (compCat A g f) h q
+    actual A B T x y z f p g k a b rfl = idCat (Hom P t t) (idCat P t) := rfl
+
+theorem strictOnVolume (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (f p : Hom A x y) (g k : Hom A y z)
+    (a : Hom (Hom A x y) f p) (b : Hom (Hom A y z) g k) (o : Volume A x y z f p g k a b) :
+    let T := Later.strictMap A B F
+    let M : StrictCat 0 := Hom A x z
+    let h := compCat A k p
+    let q := compCat M (compCat A g f) (compCat A k f) h
+      (cwhiskerPost A x y z k f p a) (cwhiskerPre A x y z f g k b)
+    let J : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
+    let P : StrictCat 0 := Hom J (F.map1 (compCat A g f)) (F.map1 h)
+    let t := (homFun F x z).map1 (compCat A g f) h q
+    let U := homFun (homFun F x z) (compCat A g f) h
+    let H : StrictCat 0 := Hom M (compCat A g f) h
+    mapped A B T x y z f p g k a b rfl o =
+      (homFun U q q).map1 (idCat H q) (idCat H q) o := rfl
+
+end MixedAction

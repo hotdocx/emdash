@@ -1,0 +1,62 @@
+import HigherCategory.WitnessComposite
+import HigherCategory.WitnessReverse
+import HoTT.Circle
+open DirectedWitness
+
+namespace WitnessPath
+
+def Source : Type 1 := Sigma (X : Type), Sigma (x : X), Sigma (y : X), x = y
+def target (s : Source) : Goal := (Path s.fst,s.snd)
+def Input (g : Goal) : Type 1 := Sigma (s : Source), target s = g
+
+def up (X : Type) (x y : X) (p : x = y) : (rfl : x = x) = Eq.trans p (Eq.symm p) :=
+  Eq.rec X x (fun y p => (rfl : x = x) = Eq.trans p (Eq.symm p)) rfl y p
+
+def down (X : Type) (x y : X) (p : x = y) : Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec X x (fun y p => Eq.trans (Eq.symm p) p = rfl) rfl y p
+
+def advance (s : Source) : BinaryWitness.More.{0,1} scheme Input (target s) :=
+  let X := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let p := s.snd.snd.snd
+  let i := Eq.symm p
+  let u := up X x y p
+  let v := down X x y p
+  let a : Source := ((x = x),(rfl,(Eq.trans p i,u)))
+  let b : Source := ((y = y),(Eq.trans i p,(rfl,v)))
+  ((i,(u,v)),((a,rfl),(b,rfl)))
+
+def rule : BinaryWitness.Rule.{0,1} scheme Input :=
+  fun g s => Eq.ndrec Goal (target s.fst) (fun h => BinaryWitness.More.{0,1} scheme Input h)
+    (advance s.fst) g s.snd
+
+def path (X : Type) (x y : X) (p : x = y) :
+    Certificate (Path X,(x,(y,p))) :=
+  let s : Source := (X,(x,(y,p)))
+  BinaryWitness.produce.{0,1} scheme Input rule (target s) (s,rfl)
+
+theorem chosen (X : Type) (x y : X) (p : x = y) :
+  inverse (Path X,(x,(y,p))) (path X x y p) = Eq.symm p := rfl
+
+theorem childChoice (X : Type) (x y : X) (p : x = y) :
+  let g : Goal := (Path X,(x,(y,p)))
+  let w := path X x y p
+  inverse (branch g (inspect g w) false) (bound g w false) = Eq.symm (up X x y p) := rfl
+
+def point : Goal := (Path Circle,(Circle.base,(Circle.base,Circle.loop)))
+def loop : Certificate point := path Circle Circle.base Circle.base Circle.loop
+
+theorem nontrivial (p : inverse point loop = rfl) : Empty :=
+  Circle.loop_ne_refl (congrArg (fun (q : Circle.base = Circle.base) => Eq.symm q) p)
+
+theorem double (X : Type) (x y : X) (p : x = y) :
+  let g : Goal := (Path X,(x,(y,p)))
+  let w := path X x y p
+  inverse (WitnessReverse.target (g,w)) (WitnessReverse.reverse g w) = p := rfl
+
+theorem pasted (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+  let s : WitnessComposite.Source := (Path X,(x,(y,(z,((p,path X x y p),(q,path X y z q))))))
+  inverse (WitnessComposite.target s) (WitnessComposite.result s) = Eq.trans (Eq.symm q) (Eq.symm p) := rfl
+
+end WitnessPath

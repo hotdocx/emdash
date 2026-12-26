@@ -1,0 +1,55 @@
+import HigherCategory.OrderedActions
+import HigherCategory.SkewMap
+import HigherCategory.DirectedWitness
+open HigherCategory
+open SkewMap
+namespace Doubling
+
+def model : LocalSkew.Model :=
+  let D := LocalSkew.Data.mk
+    Unit
+    (fun (_ _ : Unit) => NatLeStrictCat)
+    (fun (_ _ : Unit) (p q : Obj NatLeStrictCat) => natLeStrictCat_hom_isSet p q)
+    (fun (_ : Unit) => ((tt, 0) : Obj NatLeStrictCat))
+    (fun (_ _ _ : Unit) => inr natSkewDoubleBifunctor)
+    (fun (_ _ _ _ : Unit) (a b c : Obj NatLeStrictCat) =>
+      structHomMk NatLeStrictCat
+        (tt, natSkewDouble a.snd (natSkewDouble b.snd c.snd))
+        (tt, natSkewDouble (natSkewDouble a.snd b.snd) c.snd)
+        tt
+        (natSkewDouble_assoc_le a.snd b.snd c.snd))
+    (fun (_ _ : Unit) (c : Obj NatLeStrictCat) => idCat NatLeStrictCat c)
+    (fun (_ _ : Unit) (a : Obj NatLeStrictCat) =>
+      structHomMk NatLeStrictCat
+        (tt, natSkewDouble a.snd 0)
+        a
+        tt
+        (natSkewDouble_rightUnitor_le a.snd))
+  (D,
+    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+      ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+        ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+          ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+            ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+              ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+                ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
+                 fun (_ : Unit) => natLeStrictCat_hom_isProp _ _ _ _))))))))
+
+def tick : Obj NatLeStrictCat := (tt,1)
+def op := pair model tt tt tt
+def first := op tick (op tick tick)
+def second := op (op tick tick) tick
+def directed := assoc model tt tt tt tt tick tick tick
+
+theorem sides : Prod (first = (tt,5)) (second = (tt,7)) := (rfl,rfl)
+
+theorem notStrict (h : first = second) : Empty :=
+  let p : (5 : Nat) = 7 := congrArg (fun (a : Obj NatLeStrictCat) => a.snd) h
+  Eq.ndrec Nat 5 (fun (n : Nat) => Nat.leProp n 5) (Nat.le_refl 5) 7 p
+
+def goal : DirectedWitness.Goal := (NatLeStrictCat,(first,(second,directed)))
+
+theorem noReturn (e : DirectedWitness.Certificate goal) : Empty :=
+  structHomLaw NatLeStrictCat second first (DirectedWitness.inverse goal e)
+
+end Doubling

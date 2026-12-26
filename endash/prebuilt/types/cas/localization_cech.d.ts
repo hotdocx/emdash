@@ -13,7 +13,7 @@
  */
 import { FreeKernelCertificate, SnfCertificate } from './hnf_snf';
 import { DenseMatrix } from './matrix';
-import { ReifyRingSpec, VerifiedSnfProofBundle, certifySnfInKernel } from './reify_proofs';
+import { ReifyRingSpec, VerifiedSnfProofBundle } from './reify_proofs';
 import { BigRat, ExactField, ExactRing } from './rings';
 /** Canonical formal fraction `num / denom^exp` (`exp >= 0`) in `R[denom^-1]`. */
 export interface LocFrac<T> {
@@ -167,15 +167,9 @@ export declare function buildP1TwistingCechMatrix<K>(field: ExactField<K>, twist
  * Compute `H^0(P^1_k, O(n))` and `H^1(P^1_k, O(n))` AND **verify the SNF witness inside
  * the trusted `endash` kernel (`declareTheorem`, `axiomsUsed === 0`)**!
  */
-export declare function computeAndCertifyP1TwistingCohomology<K>(spec: ReifyRingSpec<K>, field: ExactField<K>, twist: number, forgedOverrides?: {
-    readonly U?: DenseMatrix<K>;
-    readonly UInv?: DenseMatrix<K>;
-    readonly D?: DenseMatrix<K>;
-    readonly V?: DenseMatrix<K>;
-    readonly VInv?: DenseMatrix<K>;
-}): CertifiedP1TwistingCohomology<K>;
-export declare function computeAndCertifyP1TwistingCohomologyQ(twist: number, forgedOverrides?: Parameters<typeof certifySnfInKernel<BigRat>>[2]): CertifiedP1TwistingCohomology<BigRat>;
-export declare function computeAndCertifyP1TwistingCohomologyF2(twist: number, forgedOverrides?: Parameters<typeof certifySnfInKernel<bigint>>[2]): CertifiedP1TwistingCohomology<bigint>;
+export declare function computeAndCertifyP1TwistingCohomology<K>(spec: ReifyRingSpec<K>, field: ExactField<K>, twist: number): CertifiedP1TwistingCohomology<K>;
+export declare function computeAndCertifyP1TwistingCohomologyQ(twist: number): CertifiedP1TwistingCohomology<BigRat>;
+export declare function computeAndCertifyP1TwistingCohomologyF2(twist: number): CertifiedP1TwistingCohomology<bigint>;
 export interface P1SerreDualityAuditRow {
     readonly n: number;
     readonly dualTwist: number;

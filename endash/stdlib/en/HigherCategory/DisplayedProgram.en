@@ -1,0 +1,112 @@
+import HigherCategory.DisplayedImage
+import HigherCategory.WitnessProjection
+open Ambient
+open DisplayedWitness
+open LiftWitness
+open WitnessMaps
+open PseudoImages
+
+namespace DisplayedProgram
+
+/- At a comparison retain the prescribed base cell and its given
+   equivalence. A field adds only the cell and choices in the fibre. -/
+def above (N : Operations) (T : System N) (Q : Kind (total N T))
+    (x y : points (total N T) Q) (v : Entry N Q.fst x.fst y.fst) :=
+  Sigma (u : fibre N T Q x y v.fst),
+    Over N T ((Q,(x,(y,(v.fst,u)))),pack N (Q.fst,(x.fst,(y.fst,v.fst))) v.snd)
+
+def entry (N : Operations) (T : System N) (Q : Kind (total N T))
+    (x y : points (total N T) Q) (v : Entry N Q.fst x.fst y.fst)
+    (w : above N T Q x y v) : Entry (total N T) Q x y :=
+  let p : Chosen.Goal (total N T) := (Q,(x,(y,(v.fst,w.fst))))
+  let e := pack N (Q.fst,(x.fst,(y.fst,v.fst))) v.snd
+  ((v.fst,w.fst),view (total N T) p (assemble N T (p,e) w.snd))
+
+theorem projected (N : Operations) (T : System N) (Q : Kind (total N T))
+    (x y : points (total N T) Q) (v : Entry N Q.fst x.fst y.fst)
+    (w : above N T Q x y v) :
+  let u := entry N T Q x y v w
+  project N T (Q,(x,(y,u.fst))) u.snd.fst = v.snd.fst := rfl
+
+structure Index where
+  M : Operations
+  N : Operations
+  S : System M
+  T : System N
+  P : Kind (total M S)
+  Q : Kind (total N T)
+  F : Operation M N P.fst Q.fst
+
+def X (I : Index) := total (Index.M I) (Index.S I)
+def Y (I : Index) := total (Index.N I) (Index.T I)
+def Objects (I : Index) :=
+  forall (x : points (X I) (Index.P I)), @System.objects (Index.N I) (Index.T I) (Index.Q I).fst (Index.Q I).snd ((Index.F I).fst.fst x.fst)
+def object (I : Index) (U : Objects I) (x : points (X I) (Index.P I)) : points (Y I) (Index.Q I) :=
+  ((Index.F I).fst.fst x.fst,U x)
+
+def H (I : Index) := hom (X I) (Index.P I)
+def K (I : Index) (U : Objects I) (x y : points (X I) (Index.P I)) :=
+  hom (Y I) (Index.Q I) (object I U x) (object I U y)
+def local (I : Index) (x y : points (X I) (Index.P I)) :=
+  (Index.F I).fst.snd x.fst y.fst
+
+def Arrows (I : Index) (U : Objects I) :=
+  forall (x y : points (X I) (Index.P I)),
+    DisplayedImage.Points (Index.M I) (Index.N I) (Index.S I) (Index.T I) (H I x y) (K I U x y) (local I x y)
+
+def Changes (I : Index) (U : Objects I) (V : Arrows I U) :=
+  forall (x y : points (X I) (Index.P I)),
+    let A := H I x y
+    let B := K I U x y
+    let L := local I x y
+    Sigma (d : DisplayedImage.Cells (Index.M I) (Index.N I) (Index.S I) (Index.T I) A B L (V x y)),
+      DisplayedImage.Next (Index.M I) (Index.N I) (Index.S I) (Index.T I) A B L (V x y) d
+
+def act (I : Index) (U : Objects I) (V : Arrows I U) (x y : points (X I) (Index.P I)) :=
+  DisplayedImage.point (Index.M I) (Index.N I) (Index.S I) (Index.T I) (H I x y) (K I U x y) (local I x y) (V x y)
+
+def pointsAndMaps (I : Index) (U : Objects I) (V : Arrows I U) (d : Changes I U V) :
+    Data (X I) (Y I) (Index.P I) (Index.Q I) :=
+  (object I U,fun x y => DisplayedImage.lift (Index.M I) (Index.N I) (Index.S I) (Index.T I)
+    (H I x y) (K I U x y) (local I x y) (V x y) (d x y).fst (d x y).snd)
+
+def unitStart (I : Index) (U : Objects I) (x : points (X I) (Index.P I)) :=
+  unit (Y I) (Index.Q I) (object I U x)
+def unitEnd (I : Index) (U : Objects I) (V : Arrows I U) (x : points (X I) (Index.P I)) :=
+  act I U V x x (unit (X I) (Index.P I) x)
+
+def pairStart (I : Index) (U : Objects I) (V : Arrows I U)
+    (x y z : points (X I) (Index.P I)) (f : points (X I) (H I x y)) (g : points (X I) (H I y z)) :=
+  let L := object I U
+  paste (Y I) (Index.Q I) (L x) (L y) (L z) (act I U V y z g) (act I U V x y f)
+def pairEnd (I : Index) (U : Objects I) (V : Arrows I U)
+    (x y z : points (X I) (Index.P I)) (f : points (X I) (H I x y)) (g : points (X I) (H I y z)) :=
+  act I U V x z (paste (X I) (Index.P I) x y z g f)
+
+def AtOne (I : Index) (U : Objects I) (V : Arrows I U) :=
+  forall (x : points (X I) (Index.P I)),
+    above (Index.N I) (Index.T I) (K I U x x) (unitStart I U x) (unitEnd I U V x) ((Index.F I).snd.fst x.fst)
+
+def AtPair (I : Index) (U : Objects I) (V : Arrows I U) :=
+  forall (x y z : points (X I) (Index.P I)) (f : points (X I) (H I x y)) (g : points (X I) (H I y z)),
+    above (Index.N I) (Index.T I) (K I U x z) (pairStart I U V x y z f g) (pairEnd I U V x y z f g)
+      ((Index.F I).snd.snd x.fst y.fst z.fst f.fst g.fst)
+
+def lift (I : Index) (U : Objects I) (V : Arrows I U) (d : Changes I U V)
+    (a : AtOne I U V) (b : AtPair I U V) :
+    Operation (X I) (Y I) (Index.P I) (Index.Q I) :=
+  (pointsAndMaps I U V d,
+    ((fun x => entry (Index.N I) (Index.T I) (K I U x x) (unitStart I U x) (unitEnd I U V x)
+      ((Index.F I).snd.fst x.fst) (a x)),
+     fun x y z f g => entry (Index.N I) (Index.T I) (K I U x z) (pairStart I U V x y z f g)
+        (pairEnd I U V x y z f g) ((Index.F I).snd.snd x.fst y.fst z.fst f.fst g.fst) (b x y z f g)))
+
+theorem choice (I : Index) (U : Objects I) (V : Arrows I U) (d : Changes I U V)
+    (a : AtOne I U V) (b : AtPair I U V)
+    (x y z : points (X I) (Index.P I)) (f : points (X I) (H I x y)) (g : points (X I) (H I y z)) :
+  let L := lift I U V d a b
+  let w := L.snd.snd x y z f g
+  let t : Chosen.Goal (Y I) := (K I U x z,(pairStart I U V x y z f g,(pairEnd I U V x y z f g,w.fst)))
+  project (Index.N I) (Index.T I) t w.snd.fst = ((Index.F I).snd.snd x.fst y.fst z.fst f.fst g.fst).snd.fst := rfl
+
+end DisplayedProgram

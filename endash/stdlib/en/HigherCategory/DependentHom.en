@@ -1,0 +1,249 @@
+/- The displayed map is fixed once. Each cut exposes a whole
+   transformation, functor or category. The user never needs to fill
+   a naturality proof in order to move an index. -/
+import HigherCategory.InternalHomd
+
+namespace Homd
+
+def identity.{j} {K : StrictCat j} (E : Functor K (CatCart j)) :=
+  idCat (FunCatLax K (CatCart j)) E
+
+def root.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) :
+    Obj (Hom (FunCatCart K (Coefficient.U.{j+2})) (homdSource E) (homdTarget D)) :=
+  Coefficient.homdInt.{j} K D E F
+
+theorem rootIdentity.{j} {K : StrictCat j} (E : Functor K (CatCart j)) :
+  root.{j} (identity.{j} E) = homdRoot E := rfl
+
+def atX.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) (x : Obj K) :
+    Functor (Op (E.map0 x)) (Op ((homdTarget D).map0 x)) :=
+  opFun ((root.{j} F).atObj x)
+
+def row.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) (x : Obj K) (u : Obj (E.map0 x)) :
+    Obj (Op ((homdTarget D).map0 x)) :=
+  (atX.{j} F x).map0 u
+
+-- The involution acts on a Cartesian mapping category. It returns
+-- a functor on Iᵒᵖ before an object of I is supplied.
+def view.{j} (I : StrictCat j) :
+    Functor (Op (FunCatCart I (Op (CatCart j)))) (FunCatCart (Op I) (CatCart j)) :=
+  homFun (Coefficient.opOnCategories.{j+1}) I (Op (CatCart j))
+
+def target.{j} {K : StrictCat j} (D : Functor K (CatCart j))
+    (x : Obj K) (s : Obj (Op ((homdTarget D).map0 x))) (y : Obj K) :
+    Functor (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)) :=
+  let I : StrictCat j := Hom K x y
+  let B : StrictCat (j + 1) := FunCatCart I (Op (CatCart j))
+  compCat (Coefficient.U.{j+1}) (D.map0 y) (Op B) (FunCatCart (Op I) (CatCart j))
+    (view.{j} I) (opFun (Coefficient.raw.{j} K D x s y))
+
+def atY.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    Functor (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)) :=
+  target.{j} D x (row.{j} F x u) y
+
+def atV.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+    Functor (Op (Hom K x y)) (CatCart j) :=
+  (atY.{j} F x u y).map0 v
+
+def atP.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p : Hom K x y) : StrictCat j :=
+  (atV.{j} F x u y v).map0 p
+
+theorem indexed.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+  atV.{j} F x u y v = HomdFamPlus K D E F x u y v := rfl
+
+theorem direct.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) (p : Hom K x y) :
+  atP.{j} F x u y v p = Hom (E.map0 y) ((E.map1 p).map0 u) ((F.atObj y).map0 v) := rfl
+
+-- A movement of y keeps the complete functor of v and p.
+def after.{j} {K : StrictCat j} (D : Functor K (CatCart j))
+    (x : Obj K) (s : Obj (Op ((homdTarget D).map0 x))) (y z : Obj K) (q : Hom K y z) :
+    Functor (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)) :=
+  let I : StrictCat j := Hom K x y
+  let B : StrictCat (j + 1) := FunCatCart I (Op (CatCart j))
+  compCat (Coefficient.U.{j+1}) (D.map0 y) (Op B) (FunCatCart (Op I) (CatCart j))
+    (view.{j} I) (opFun (Coefficient.after.{j} K D x s y z q))
+
+def compare.{j} {K : StrictCat j} (D : Functor K (CatCart j))
+    (x : Obj K) (s : Obj (Op ((homdTarget D).map0 x))) (y z : Obj K) (q : Hom K y z) :
+    Obj (Hom (FunCatCart (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)))
+      (target.{j} D x s y) (after.{j} D x s y z q)) :=
+  let A : StrictCat j := D.map0 y
+  let I : StrictCat j := Hom K x y
+  let B : StrictCat (j + 1) := FunCatCart I (Op (CatCart j))
+  let swap := homFun (Coefficient.opOnCategories.{j+1}) (Op A) B
+  let post := fun^f (T : FunCatCart A (Op B), v : A) : FunCatCart (Op I) (CatCart j) =>
+    (view.{j} I).map0 (T.map0 v)
+  let a := Coefficient.raw.{j} K D x s y
+  let b := Coefficient.after.{j} K D x s y z q
+  post.map1 (opFun a) (opFun b) (swap.map1 a b (homdComparison D x s y z q))
+
+def along.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z) :
+    Obj (Hom (FunCatCart (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)))
+      (atY.{j} F x u y) (after.{j} D x (row.{j} F x u) y z q)) :=
+  compare.{j} D x (row.{j} F x u) y z q
+
+theorem alongAt.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) (q : Hom K y z)
+    (v : Obj (D.map0 y)) (p : Hom K x y) (a : Hom E p u ((F.atObj y).map0 v)) :
+  (((along.{j} F x u y z q).atObj v).atObj p).map0 a =
+    compCat (E.map0 z) (fdapp1Int K D E F y v z q)
+      ((E.map1 y z q).map1 ((E.map1 x y p).map0 u) ((F.atObj y).map0 v) a) := rfl
+
+theorem changeSource.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) (x z : Obj K)
+    (r : Hom K x z) (u : Obj (E.map0 x)) :
+  ((homdTarget D).map1 x z r).map0 (row.{j} F x u) =
+    row.{j} F z ((E.map1 x z r).map0 u) := rfl
+
+theorem changeU.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) (x : Obj K)
+    (u w : Obj (E.map0 x)) (a : Hom (E.map0 x) w u)
+    (y : Obj K) (v : Obj (D.map0 y)) (p : Hom K x y) (s : Hom E p u ((F.atObj y).map0 v)) :
+  let m := (atX.{j} F x).map1 u w a
+  ((m.atObj (y,v)).atObj p).map0 s =
+    compCat (E.map0 y) s ((E.map1 x y p).map1 w u a) := rfl
+
+theorem changeV.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v w : Obj (D.map0 y))
+    (a : Hom (D.map0 y) v w) (p : Hom K x y) (s : Hom E p u ((F.atObj y).map0 v)) :
+  (((atY.{j} F x u y).map1 v w a).atObj p).map0 s =
+    compCat (E.map0 y) ((F.atObj y).map1 v w a) s := rfl
+
+theorem changeP.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y) (b : Hom (Hom K x y) q p) (s : Hom E p u ((F.atObj y).map0 v)) :
+  ((atV.{j} F x u y v).map1 p q b).map0 s =
+    compCat (E.map0 y) s (((homFun E x y).map1 q p b).atObj u) := rfl
+
+theorem total.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+  Sigma- (Hom K x y) (atV.{j} F x u y v) =
+    Hom (Sigma+ K E) (x,u) ((totalAction F).map0 (y,v)) := rfl
+
+theorem recovered.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E) (y z : Obj K) (q : Hom K y z)
+    (v : Obj (D.map0 y)) :
+  let w := (F.atObj y).map0 v
+  (((along.{j} F y w y z q).atObj v).atObj (idCat K y)).map0 (idCat (E.map0 y) w) =
+    ((onMovement F y z q).atObj v) := rfl
+
+def advance.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K) :
+    Functor (Hom K y z) (FunCatCart (D.map0 y) (FunCatCart (Op (Hom K x z)) (CatCart j))) :=
+  let H := atY.{j} F x u z
+  fun^f (q : Hom K y z, v : D.map0 y) : FunCatCart (Op (Hom K x z)) (CatCart j) =>
+    H.map0 ((D.map1 y z q).map0 v)
+
+theorem changeQ.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y z : Obj K)
+    (q r : Hom K y z) (b : Hom (Hom K y z) q r) (v : Obj (D.map0 y))
+    (p : Hom K x z) (a : Hom E p u ((F.atObj z).map0 ((D.map1 y z q).map0 v))) :
+  let m := (advance.{j} F x u y z).map1 q r b
+  let d := ((homFun D y z).map1 q r b).atObj v
+  ((m.atObj v).atObj p).map0 a = compCat (E.map0 z) ((F.atObj z).map1 d) a := rfl
+
+theorem higherSource.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x z : Obj K) (r s : Hom K x z) (b : Hom (Hom K x z) r s) (u : Obj (E.map0 x)) :
+  let X := (root.{j} F).atObj z
+  let m := (homFun (homdTarget D) x z).map1 r s b
+  m.atObj (row.{j} F x u) =
+    X.map1 ((E.map1 x z r).map0 u) ((E.map1 x z s).map0 u) (((homFun E x z).map1 r s b).atObj u) := rfl
+
+theorem higherIndex.{j} {K : StrictCat j} {D E : Functor K (CatCart j)}
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y) (b c : Hom (Hom K x y) q p) (m : Hom (Hom (Hom K x y) q p) b c) :
+  (homFun (atV.{j} F x u y v) p q).map1 b c m = (homFun (HomdFamPlus K D E F x u y v) p q).map1 b c m := rfl
+
+-- For an oplax map over Op K, read the root from the other end.
+-- The base shift on the fibres is exactly TotalOp K. Swapping
+-- endpoints and dualizing the resulting index family recovers
+-- the original orientation in every subsequent Hom.
+def contraRoot.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E) :
+    Obj (Hom (FunCatCart (TotalOp K) (Coefficient.U.{j+2}))
+      (homdSource (totalOpFibres E)) (homdTarget (totalOpFibres D))) :=
+  @root.{j} (TotalOp K) (totalOpFibres D) (totalOpFibres E) (totalOpFibres F)
+
+def contraStart.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E) (y : Obj K) :
+    Functor (Op (TotalOp (E.map0 y))) (Op ((homdTarget (totalOpFibres D)).map0 y)) :=
+  opFun ((contraRoot.{j} F).atObj y)
+
+def contraRow.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) :
+    Obj (Op ((homdTarget (totalOpFibres D)).map0 y)) :=
+  (contraStart.{j} F y).map0 v
+
+def contraEnd.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) :
+    Functor (TotalOp (D.map0 x)) (FunCatCart (Op (TotalOp (Hom K x y))) (CatCart j)) :=
+  @target.{j} (TotalOp K) (totalOpFibres D) y (contraRow.{j} F y v) x
+
+def contra.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (x : Obj K) (u : Obj (D.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) :
+    Functor (Hom K x y) (CatCart j) :=
+  totalOpFibres ((contraEnd.{j} F y v x).map0 u)
+
+theorem contraFamily.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (x : Obj K) (u : Obj (D.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) :
+  contra.{j} F x u y v = HomdFamMinus K D E F x u y v := rfl
+
+theorem contraCell.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (x : Obj K) (u : Obj (D.map0 x)) (y : Obj K) (v : Obj (E.map0 y))
+    (p q : Hom K x y) (b : Hom (Hom K x y) p q)
+    (a : Hom (E.map0 x) ((F.atObj x).map0 u) ((E.map1 y x p).map0 v)) :
+  ((contra.{j} F x u y v).map1 p q b).map0 a =
+    compCat (E.map0 x) (((homFun E y x).map1 p q b).atObj v) a := rfl
+
+def contraAlong.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x w : Obj K) (r : Hom K w x) :=
+  @along.{j} (TotalOp K) (totalOpFibres D) (totalOpFibres E) (totalOpFibres F) y v x w r
+
+theorem contraAlongAt.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x w : Obj K) (r : Hom K w x)
+    (u : Obj (D.map0 x)) (p : Hom K x y)
+    (a : Hom (E.map0 x) ((F.atObj x).map0 u) ((E.map1 y x p).map0 v)) :
+  let T := contraAlong.{j} F y v x w r
+  let b := (onMovement F x w r).atObj u
+  ((T.atObj u).atObj p).map0 a =
+    compCat (E.map0 w) ((E.map1 x w r).map1 ((F.atObj x).map0 u) ((E.map1 y x p).map0 v) a) b := rfl
+
+theorem contraExtract.{j} {K : StrictCat j} {D E : Functor (Op K) (CatCart j)}
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (x w : Obj K) (r : Hom K w x) (u : Obj (D.map0 x)) :
+  let v := (F.atObj x).map0 u
+  (((contraAlong.{j} F x v x w r).atObj u).atObj (idCat K x)).map0 (idCat (E.map0 x) v) =
+    (onMovement F x w r).atObj u := rfl
+
+end Homd

@@ -1,0 +1,68 @@
+import HigherCategory.PathSliceImage
+import HigherCategory.PathExtension
+import HigherCategory.EquivalenceOperations
+import HigherCategory.WitnessProjection
+open Ambient
+open PathColumns
+open PathSliceImage
+namespace PathSliceWitness
+
+def unitFace (X Y : Type) (k : X -> Y) (x z : X) (p : x = z) : Type :=
+  let u : points model (into X z) := (x,p)
+  let v := object X Y k z u
+  LiftWitness.fibre paths displayed (hom model (into Y (k z)) v v)
+    (unit model (into Y (k z)) v) (act X Y k z u u (unit model (into X z) u)) rfl
+
+def unitor (X Y : Type) (k : X -> Y) (x z : X) (p : x = z) : unitFace X Y k x z p :=
+  Eq.rec X x (unitFace X Y k x) rfl z p
+
+def unitGoal (X Y : Type) (k : X -> Y) (z : X) (u : points model (into X z)) : Chosen.Goal model :=
+  let v := object X Y k z u
+  let a := unit model (into Y (k z)) v
+  let b := act X Y k z u u (unit model (into X z) u)
+  (hom model (into Y (k z)) v v,(a,(b,(rfl,unitor X Y k u.fst z u.snd))))
+
+def unitWitness (X Y : Type) (k : X -> Y) (z : X) (u : points model (into X z)) :=
+  PathExtension.result (unitGoal X Y k z u)
+
+def observe (g : Chosen.Goal model) :=
+  DisplayedWitness.project paths displayed g (Chosen.inspect model g (PathExtension.result g))
+
+theorem unitChoices (X Y : Type) (k : X -> Y) (z : X) (u : points model (into X z)) :
+  let r := unitGoal X Y k z u
+  observe r = ((ImageModels.pathPair X Y k).snd.fst u.fst).snd.fst := rfl
+
+theorem choices (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :
+  let r := goal X Y k z u v w i j
+  let d := (ImageModels.pathPair X Y k).snd.snd u.fst v.fst w.fst i.fst j.fst
+  observe r = d.snd.fst := rfl
+
+def column (g : Chosen.Goal model) :
+    WitnessProjection.Column paths displayed (DisplayedWitness.base paths displayed g) :=
+  (g.fst.snd,(g.snd.fst.snd,(g.snd.snd.fst.snd,g.snd.snd.snd.snd)))
+
+def abovePair (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :
+  let r := goal X Y k z u v w i j
+  let F := ImageModels.pathPair X Y k
+  let a := ImageProjection.pairIndex paths paths X Y F u.fst v.fst w.fst i.fst j.fst
+  let b := F.snd.snd u.fst v.fst w.fst i.fst j.fst
+  LiftWitness.Over paths displayed (WitnessProjection.index paths displayed a b.snd (column r)) :=
+  let g := goal X Y k z u v w i j
+  PathExtension.reconnect (PathExtension.goal g) (PathExtension.choose g)
+
+def projected (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w) :=
+  ImageProjection.compositor paths paths displayed X Y (ImageModels.pathPair X Y k)
+    u.fst v.fst w.fst i.fst j.fst (column (goal X Y k z u v w i j)) (abovePair X Y k z u v w i j)
+
+def along (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w)
+    (n : Nat) (b : Nat -> Bool) :=
+  PathExtension.every (goal X Y k z u v w i j) n b
+
+theorem origin (X Y : Type) (k : X -> Y) (x : X) :
+  unitor X Y k x x rfl = rfl := rfl
+
+end PathSliceWitness

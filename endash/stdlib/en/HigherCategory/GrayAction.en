@@ -1,0 +1,104 @@
+/- The local action of the Gray diagonal is a whole functor.
+   Its outer compositor is still the directed crossing. -/
+import HigherCategory.GrayLocalAction
+import HigherCategory.NormalTriangle
+import HigherCategory.DirectedWitness
+
+namespace GrayAction
+
+def diagonal (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) :
+    NormalTriangle.Operation A B := NormalTriangle.diagonal A B H
+
+def restrict (A B : StrictCat 0) (F : NormalTriangle.Operation A B)
+    (x y : Obj A) : Functor (Hom A x y) (Hom B (F.fst x) (F.fst y)) :=
+  NormalTriangle.local A B F x y
+
+def local (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (x y : Obj A) :
+    let D := diagonal A B H
+    Functor (Hom A x y) (Hom B (D.fst x) (D.fst y)) :=
+  restrict A B (diagonal A B H) x y
+
+-- Two independent coordinate changes within a single local Hom.
+-- The order of the outer variables is unchanged.
+def paired (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (x y : Obj A) :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let F := homFun X x y
+  let G := homFun ((flipGray A A B H).map0 y) x y
+  fun^f (p : Hom A x y) : Hom B (X.map0 x) (Y.map0 y) => compCat B (G.map0 p) (F.map0 p)
+
+theorem whole (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (x y : Obj A) :
+    local A B H x y = paired A B H x y := rfl
+
+theorem cell (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (x y : Obj A)
+    (p q : Hom A x y) (a : Hom (Hom A x y) p q) :
+    (local A B H x y).map1 p q a = HigherCategory.triangleCell A B (Diagonal.read A B H) x y p q a := rfl
+
+theorem next (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (x y : Obj A)
+    (p q : Hom A x y) (a b : Hom (Hom A x y) p q)
+    (m : Hom (Hom (Hom A x y) p q) a b) :
+    (homFun (local A B H x y) p q).map1 a b m =
+    (homFun (paired A B H x y) p q).map1 a b m := rfl
+
+def through (A B C : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (F : Functor B C) (x y : Obj A) :=
+  (LocalHoms.compose A B C (HigherCategory.diagonalData A B H) (LocalHoms.strict B C F)).snd x y
+
+theorem throughCell (A B C : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (F : Functor B C) (x y : Obj A) (p q : Hom A x y) (a : Hom (Hom A x y) p q) :
+    let D := diagonal A B H
+    (through A B C H F x y).map1 p q a =
+      (homFun F (D.fst x) (D.fst y)).map1 ((NormalTriangle.local A B D x y).map0 p) ((NormalTriangle.local A B D x y).map0 q) ((NormalTriangle.local A B D x y).map1 p q a) := rfl
+
+-- In the first varying arrow the directed cylinder arrives in
+-- the opposite order. State the required reverse at those exact ends.
+def rightHom (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (p q : Hom A x y) (g : Hom A y z) : StrictCat 0 :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let E := flipGray A A B H
+  let K : StrictCat 0 := Hom B (X.map0 y) (Y.map0 z)
+  Hom K (compCat B (Y.map1 g) ((E.map0 y).map1 p))
+    (compCat B ((E.map0 z).map1 q) (X.map1 g))
+
+def required (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (p q : Hom A x y) (a : Hom (Hom A x y) p q)
+    (g : Hom A y z) : Type :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let E := flipGray A A B H
+  let T := tlaxity (E.map1 g) x y
+  let K : StrictCat 0 := Hom B (X.map0 y) (Y.map0 z)
+  let L : Functor (Hom A x y) K :=
+    fun^f (f : Hom A x y) : K => compCat B (Y.map1 g) ((E.map0 y).map1 f)
+  let R : Functor (Hom A x y) K :=
+    fun^f (f : Hom A x y) : K => compCat B ((E.map0 z).map1 f) (X.map1 g)
+  Obj (Hom (rightHom A B H x y z p q g)
+    (compCat K (R.map1 a) (T.atObj p))
+    (compCat K (T.atObj q) (L.map1 a)))
+
+def backward (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (p q : Hom A x y) (a : Hom (Hom A x y) p q)
+    (g : Hom A y z) : DirectedWitness.Goal :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let E := flipGray A A B H
+  let T := tlaxity (E.map1 g) x y
+  let K : StrictCat 0 := Hom B (X.map0 y) (Y.map0 z)
+  let L : Functor (Hom A x y) K :=
+    fun^f (f : Hom A x y) : K => compCat B (Y.map1 g) ((E.map0 y).map1 f)
+  let R : Functor (Hom A x y) K :=
+    fun^f (f : Hom A x y) : K => compCat B ((E.map0 z).map1 f) (X.map1 g)
+  let first := compCat K (T.atObj q) (L.map1 a)
+  let last := compCat K (R.map1 a) (T.atObj p)
+  (rightHom A B H x y z p q g,(first,(last,
+    HigherCategory.diagGrayLax_compositor_cylRight3 A B H x y z p q a g)))
+
+def reverse (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (p q : Hom A x y) (a : Hom (Hom A x y) p q)
+    (g : Hom A y z)
+    (e : DirectedWitness.Certificate (backward A B H x y z p q a g)) :
+    required A B H x y z p q a g :=
+  DirectedWitness.inverse (backward A B H x y z p q a g) e
+
+end GrayAction

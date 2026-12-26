@@ -1,0 +1,443 @@
+/- The unital local operation of the Gray diagonal. The composition
+   proof uses the named middle-four interchange path. Its two directed
+   higher faces have different orientations. -/
+import Init.Prelude
+import HigherCategory.LocalHoms
+import HigherCategory.NormalTriangle
+import HigherCategory.OrderedDiagonal
+
+namespace HigherCategory
+
+-- ============================================================================
+-- 1. Synthetic Middle-Four Interchange & Gray Diagonal Theorem (the ordered diagonal)
+-- ============================================================================
+
+/-- Universe-polymorphic curried horizontal composition `u ↦ (v ↦ u ∘ v)` in any `D : StrictCat v`. -/
+def horizCompCartCurriedU.{v} (D : StrictCat v) (x y z : Obj D) :
+    Functor (Hom D y z) (FunCatCart (Hom D x y) (Hom D x z)) :=
+  fun^f (u : Hom D y z) : FunCatCart (Hom D x y) (Hom D x z) =>
+    fun^f (v : Hom D x y) : Hom D x z => compCat D x y z u v
+
+/-- **Universe-Polymorphic 1-Line Synthetic Godement Middle-Four Interchange (`0` Axioms)**:
+    In ANY `D : StrictCat v` (including `GrpdCat 0 : StrictCat 1` and `CatCart 0 : StrictCat 1`),
+    `(u1 ▷ alpha1) • (alpha2 ◁ v0) = (alpha2 ◁ v1) • (u0 ▷ alpha1)`! -/
+def strictCat_middleFourInterchangeU.{v}
+    (D : StrictCat v) {x y z : Obj D}
+    {u0 u1 : Obj (Hom D y z)} (alpha2 : Obj (Hom (Hom D y z) u0 u1))
+    {v0 v1 : Obj (Hom D x y)} (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
+    compCat (Hom D x z)
+      (cwhiskerPost D x y z u1 v0 v1 alpha1)
+      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
+    compCat (Hom D x z)
+      (cwhiskerPre D x y z v1 u0 u1 alpha2)
+      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
+  strictNatEq ((horizCompCartCurriedU.{v} D x y z).map1 alpha2) v0 v1 alpha1
+
+/-- Curried horizontal composition `u ↦ (v ↦ u ∘ v)` in any `D : StrictCat 0`. -/
+def horizCompCartCurried (D : StrictCat 0) (x y z : Obj D) :
+    Functor (Hom D y z) (FunCatCart (Hom D x y) (Hom D x z)) :=
+  fun^f (u : Hom D y z) : FunCatCart (Hom D x y) (Hom D x z) =>
+    fun^f (v : Hom D x y) : Hom D x z => compCat D x y z u v
+
+/-- **1-Line Synthetic Godement Middle-Four Interchange in Any `D : StrictCat 0` (`0` Axioms)**:
+    `(u1 ▷ alpha1) • (alpha2 ◁ v0) = (alpha2 ◁ v1) • (u0 ▷ alpha1)`! -/
+def strictCat_middleFourInterchange
+    (D : StrictCat 0) {x y z : Obj D}
+    {u0 u1 : Obj (Hom D y z)} (alpha2 : Obj (Hom (Hom D y z) u0 u1))
+    {v0 v1 : Obj (Hom D x y)} (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
+    compCat (Hom D x z)
+      (cwhiskerPost D x y z u1 v0 v1 alpha1)
+      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
+    compCat (Hom D x z)
+      (cwhiskerPre D x y z v1 u0 u1 alpha2)
+      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
+  strictNatEq ((horizCompCartCurried D x y z).map1 alpha2) v0 v1 alpha1
+
+def strictCat_middleFourInterchangeExplicit
+    (D : StrictCat 0) (x y z : Obj D)
+    (u0 u1 : Obj (Hom D y z)) (alpha2 : Obj (Hom (Hom D y z) u0 u1))
+    (v0 v1 : Obj (Hom D x y)) (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
+    compCat (Hom D x z)
+      (compCat D x y z u0 v0)
+      (compCat D x y z u1 v0)
+      (compCat D x y z u1 v1)
+      (cwhiskerPost D x y z u1 v0 v1 alpha1)
+      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
+    compCat (Hom D x z)
+      (compCat D x y z u0 v0)
+      (compCat D x y z u0 v1)
+      (compCat D x y z u1 v1)
+      (cwhiskerPre D x y z v1 u0 u1 alpha2)
+      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
+  strictNatEq ((horizCompCartCurried D x y z).map1 alpha2) v0 v1 alpha1
+
+def diagonalData (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) : LocalHoms.Data A D :=
+  let T := NormalTriangle.diagonal A D H
+  (T.fst,NormalTriangle.local A D T)
+
+def diagonalUnit (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
+    let y := Diagonal.point A D H x
+    Obj (Hom (Hom D y y) (idCat D y) ((Diagonal.local A D H x x).map0 (idCat A x))) :=
+  let y := Diagonal.point A D H x
+  idCat (Hom D y y) (idCat D y)
+
+/- The point, local action, unitor and two unit comparisons all compute. -/
+theorem diagGrayLax_map0_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
+    Diagonal.point A D H x = (H.map0 x).map0 x :=
+  rfl
+
+theorem diagGrayLax_map1_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    {x y : Obj A} (f : Obj (Hom A x y)) :
+    (Diagonal.local A D H x y).map0 f =
+      compCat D ((H.map0 x).map0 x) ((H.map0 x).map0 y) ((H.map0 y).map0 y)
+        ((H.map1 f).atObj y) ((H.map0 x).map1 f) :=
+  rfl
+
+theorem diagGrayLax_map1_id_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
+    (Diagonal.local A D H x x).map0 (idCat A x) = idCat D (Diagonal.point A D H x) :=
+  rfl
+
+theorem diagGrayLax_unitor_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
+    diagonalUnit A D H x =
+      idCat (Hom D (Diagonal.point A D H x) (Diagonal.point A D H x))
+        (idCat D (Diagonal.point A D H x)) :=
+  rfl
+
+theorem diagGrayLax_compositor_idLeft_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    {x y : Obj A} (f : Obj (Hom A x y)) :
+    Diagonal.comparison A D H x y y f (idCat A y) =
+      idCat (Hom D (Diagonal.point A D H x) (Diagonal.point A D H y))
+        ((Diagonal.local A D H x y).map0 f) :=
+  rfl
+
+theorem diagGrayLax_compositor_idRight_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    {x y : Obj A} (g : Obj (Hom A x y)) :
+    Diagonal.comparison A D H x x y (idCat A x) g =
+      idCat (Hom D (Diagonal.point A D H x) (Diagonal.point A D H y))
+        ((Diagonal.local A D H x y).map0 g) :=
+  rfl
+
+/-- **Gray Diagonal 3-Arrow Compositor Associativity Theorem (`diagGrayLax_compositor_assoc`, `0` Axioms)**:
+    For ANY `A, D : StrictCat 0`, `H : Functor A (FunCatLax A D)`, and composable 3-arrow spine
+    `w --f--> x --g--> y --k--> z` in `A`, `DH := diagonalData A D H` satisfies
+    `μ_{k ∘ g, f} • (μ_{k, g} ◁ DH(f)) = μ_{k, g ∘ f} • (DH(k) ▷ μ_{g, f})` in `D`
+    by middle-four interchange of the disjoint laxity squares `lg_k` and `lf_g`! -/
+theorem diagGrayLax_compositor_assoc
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (w x y z : Obj A)
+    (k : Obj (Hom A y z)) (g : Obj (Hom A x y)) (f : Obj (Hom A w x)) :
+    let DH := diagonalData A D H
+    let dw := DH.fst w
+    let dx := DH.fst x
+    let dy := DH.fst y
+    let dz := DH.fst z
+    let df := (DH.snd w x).map0 f
+    let dg := (DH.snd x y).map0 g
+    let dk := (DH.snd y z).map0 k
+    let kg := compCat A x y z k g
+    let gf := compCat A w x y g f
+    let dkg := (DH.snd x z).map0 kg
+    let dgf := (DH.snd w y).map0 gf
+    let dkgf := (DH.snd w z).map0 (compCat A w x z kg f)
+    compCat (Hom D dw dz)
+      (compCat D dw dx dz (compCat D dx dy dz dk dg) df)
+      (compCat D dw dx dz dkg df)
+      dkgf
+      (Diagonal.comparison A D H w x z f kg)
+      (cwhiskerPre D dw dx dz df (compCat D dx dy dz dk dg) dkg (Diagonal.comparison A D H x y z g k)) =
+    compCat (Hom D dw dz)
+      (compCat D dw dy dz dk (compCat D dw dx dy dg df))
+      (compCat D dw dy dz dk dgf)
+      dkgf
+      (Diagonal.comparison A D H w y z gf k)
+      (cwhiskerPost D dw dy dz dk (compCat D dw dx dy dg df) dgf (Diagonal.comparison A D H w x y f g)) :=
+  let Hw := H.map0 w
+  let Hx := H.map0 x
+  let Hy := H.map0 y
+  let Hz := H.map0 z
+  let hf := H.map1 f
+  let hg := H.map1 g
+  let hk := H.map1 k
+  let lg_k := (tlaxity hg y z).atObj k
+  let lf_g := (tlaxity hf x y).atObj g
+  let lf_k := (tlaxity hf y z).atObj k
+  let u0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 k) (hg.atObj y)
+  let u1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hg.atObj z) (Hx.map1 k)
+  let v0 := compCat D (Hw.map0 x) (Hx.map0 x) (Hx.map0 y) (Hx.map1 g) (hf.atObj x)
+  let v1 := compCat D (Hw.map0 x) (Hw.map0 y) (Hx.map0 y) (hf.atObj y) (Hw.map1 g)
+  let mStart := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v0
+  let mMid1 := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v0
+  let mMid2 := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v1
+  let mEnd := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v1
+  let midLhs :=
+    compCat (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mMid1 mEnd
+      (cwhiskerPost D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v0 v1 lf_g)
+      (cwhiskerPre D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) v0 u0 u1 lg_k)
+  let midRhs :=
+    compCat (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mMid2 mEnd
+      (cwhiskerPre D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) v1 u0 u1 lg_k)
+      (cwhiskerPost D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v0 v1 lf_g)
+  let midEq : midLhs = midRhs :=
+    strictCat_middleFourInterchangeExplicit D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 u1 lg_k v0 v1 lf_g
+  let hkz := hk.atObj z
+  let hwf := Hw.map1 f
+  let hwgf := compCat D (Hw.map0 w) (Hw.map0 x) (Hw.map0 y) (Hw.map1 g) hwf
+  let hkz_hgz := compCat D (Hx.map0 z) (Hy.map0 z) (Hz.map0 z) hkz (hg.atObj z)
+  let step_fk :=
+    cwhiskerPost D (Hw.map0 w) (Hx.map0 z) (Hz.map0 z) hkz_hgz
+      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
+        (compCat D (Hw.map0 y) (Hx.map0 y) (Hx.map0 z) (Hx.map1 k) (hf.atObj y)) hwgf)
+      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
+        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k)) hwgf)
+      (cwhiskerPre D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z) hwgf
+        (compCat D (Hw.map0 y) (Hx.map0 y) (Hx.map0 z) (Hx.map1 k) (hf.atObj y))
+        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k))
+        lf_k)
+  let fullStart :=
+    compCat D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z)
+      (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart) hwf
+  let fullMid :=
+    compCat D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z)
+      (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mEnd) hwf
+  let fullEnd :=
+    compCat D (Hw.map0 w) (Hx.map0 z) (Hz.map0 z) hkz_hgz
+      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
+        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k)) hwgf)
+  @congrArg
+    (Obj (Hom (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mEnd))
+    (Obj (Hom (Hom D (Hw.map0 w) (Hz.map0 z)) fullStart fullEnd))
+    (fun (m : Obj (Hom (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mEnd)) =>
+      compCat (Hom D (Hw.map0 w) (Hz.map0 z)) fullStart fullMid fullEnd
+        step_fk
+        (cwhiskerPre D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z) hwf
+          (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart)
+          (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mEnd)
+          (cwhiskerPost D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart mEnd m)))
+    midLhs
+    midRhs
+    midEq
+
+/-- **Identity and vertical composition of the ordered diagonal (`diagGrayLax_map2_id_rfl` & `diagGrayLax_map2_comp`)**! -/
+theorem diagGrayLax_map2_id_rfl
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (x y : Obj A) (f : Obj (Hom A x y)) :
+    (Diagonal.local A D H x y).map1 f f (idCat (Hom A x y) f) =
+      idCat (Hom D (Diagonal.point A D H x) (Diagonal.point A D H y))
+        ((Diagonal.local A D H x y).map0 f) :=
+  rfl
+
+theorem diagGrayLax_map2_comp
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (x y : Obj A)
+    (f0 f1 f2 : Obj (Hom A x y))
+    (theta2 : Obj (Hom (Hom A x y) f1 f2))
+    (theta1 : Obj (Hom (Hom A x y) f0 f1)) :
+    let DH := diagonalData A D H
+    let dx := DH.fst x
+    let dy := DH.fst y
+    (DH.snd x y).map1 f0 f2 (compCat (Hom A x y) f0 f1 f2 theta2 theta1) =
+      compCat (Hom D dx dy) ((DH.snd x y).map0 f0) ((DH.snd x y).map0 f1) ((DH.snd x y).map0 f2)
+        ((DH.snd x y).map1 f1 f2 theta2)
+        ((DH.snd x y).map1 f0 f1 theta1) :=
+  let Hx := H.map0 x
+  let Hy := H.map0 y
+  let HyFlip : Functor A D := (flipGray A A D H).map0 y
+  let hf0 := (H.map1 f0).atObj y
+  let hf1 := (H.map1 f1).atObj y
+  let hf2 := (H.map1 f2).atObj y
+  let hxf0 := Hx.map1 f0
+  let hxf1 := Hx.map1 f1
+  let hxf2 := Hx.map1 f2
+  let m1 := (homFun (homFun HyFlip x y) f0 f1).map0 theta1
+  let m2 := (homFun (homFun HyFlip x y) f1 f2).map0 theta2
+  let t1 := (homFun (homFun Hx x y) f0 f1).map0 theta1
+  let t2 := (homFun (homFun Hx x y) f1 f2).map0 theta2
+  let s0 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf0 hxf0
+  let s1 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf0
+  let sMidA := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf1
+  let sMidB := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf0
+  let s2 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf1
+  let s3 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf2
+  let firstLeg := cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf0 hf0 hf1 m1
+  let lastLeg := cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf1 hxf2 t2
+  let swapLhs :=
+    compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s1 sMidA s2
+      (cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf1 hf1 hf2 m2)
+      (cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf0 hxf1 t1)
+  let swapRhs :=
+    compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s1 sMidB s2
+      (cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf0 hxf1 t1)
+      (cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf0 hf1 hf2 m2)
+  let fwdEq : swapRhs = swapLhs :=
+    strictCat_middleFourInterchangeExplicit D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hf2 m2 hxf0 hxf1 t1
+  let refl0 : forall (T : Type) (a : T), a = a := fun _ _ => rfl
+  Eq.rec
+    (Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s1 s2))
+    swapRhs
+    (fun (mid : Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s1 s2)) (_ : swapRhs = mid) =>
+      compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
+        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 swapRhs firstLeg) =
+      compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
+        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 mid firstLeg))
+    (refl0
+      (Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s3))
+      (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
+        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 swapRhs firstLeg)))
+    swapLhs
+    fwdEq
+
+/-- **Emergent Directed 3-Cell Modification Cylinders of the ordered diagonal (`0` Axioms)**! -/
+def diagGrayLax_innerLaxity3
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (x y z : Obj A) (f : Obj (Hom A x y))
+    (g0 g1 : Obj (Hom A y z)) (beta : Obj (Hom (Hom A y z) g0 g1)) :
+    let Hx := H.map0 x
+    let Hy := H.map0 y
+    let hf := H.map1 f
+    let lg := tlaxity hf y z
+    Obj
+      (Hom
+        (Hom (Hom D (Hx.map0 y) (Hy.map0 z))
+          (compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y))
+          (compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)))
+        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+          (cwhiskerPost D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z)
+            (Hx.map1 g0) (Hx.map1 g1) ((homFun Hx y z).map1 beta))
+          (lg.atObj g0))
+        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+          (lg.atObj g1)
+          (cwhiskerPre D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (hf.atObj y)
+            (Hy.map1 g0) (Hy.map1 g1) ((homFun Hy y z).map1 beta)))) :=
+  (tlaxity (tlaxity (H.map1 f) y z) g0 g1).atObj beta
+
+def diagGrayLax_compositor_cylLeft3
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (x y z : Obj A) (f : Obj (Hom A x y))
+    (g0 g1 : Obj (Hom A y z)) (beta : Obj (Hom (Hom A y z) g0 g1)) :
+    let Hx := H.map0 x
+    let Hy := H.map0 y
+    let Hz := H.map0 z
+    let hf := H.map1 f
+    let hg1 := H.map1 g1
+    let hxf := Hx.map1 f
+    let lg := tlaxity hf y z
+    let p0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y)
+    let q1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)
+    let lhs2 :=
+      compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+        (cwhiskerPost D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z)
+          (Hx.map1 g0) (Hx.map1 g1) ((homFun Hx y z).map1 beta))
+        (lg.atObj g0)
+    let rhs2 :=
+      compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+        (lg.atObj g1)
+        (cwhiskerPre D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (hf.atObj y)
+          (Hy.map1 g0) (Hy.map1 g1) ((homFun Hy y z).map1 beta))
+    let preFun : Functor (Hom D (Hx.map0 y) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hy.map0 z)) :=
+      fun^f (u : Hom D (Hx.map0 y) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hy.map0 z) =>
+        compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 z) u hxf
+    let postFun : Functor (Hom D (Hx.map0 x) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hz.map0 z)) :=
+      fun^f (v : Hom D (Hx.map0 x) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hz.map0 z) =>
+        compCat D (Hx.map0 x) (Hy.map0 z) (Hz.map0 z) (hg1.atObj z) v
+    Obj
+      (Hom
+        (Hom (Hom D (Hx.map0 x) (Hz.map0 z))
+          (postFun.map0 (preFun.map0 p0))
+          (postFun.map0 (preFun.map0 q1)))
+        ((homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map0
+          ((homFun preFun p0 q1).map0 lhs2))
+        ((homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map0
+          ((homFun preFun p0 q1).map0 rhs2))) :=
+  let Hx := H.map0 x
+  let Hy := H.map0 y
+  let Hz := H.map0 z
+  let hf := H.map1 f
+  let hg1 := H.map1 g1
+  let hxf := Hx.map1 f
+  let p0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y)
+  let q1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)
+  let preFun : Functor (Hom D (Hx.map0 y) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hy.map0 z)) :=
+    fun^f (u : Hom D (Hx.map0 y) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hy.map0 z) =>
+      compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 z) u hxf
+  let postFun : Functor (Hom D (Hx.map0 x) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hz.map0 z)) :=
+    fun^f (v : Hom D (Hx.map0 x) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hz.map0 z) =>
+      compCat D (Hx.map0 x) (Hy.map0 z) (Hz.map0 z) (hg1.atObj z) v
+  (homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map1
+    ((homFun preFun p0 q1).map1 (diagGrayLax_innerLaxity3 A D H x y z f g0 g1 beta))
+
+def diagGrayLax_compositor_cylRight3
+    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
+    (x y z : Obj A)
+    (f0 f1 : Obj (Hom A x y)) (theta : Obj (Hom (Hom A x y) f0 f1))
+    (g : Obj (Hom A y z)) :
+    let Hx := H.map0 x
+    let Hy := H.map0 y
+    let evFlip := flipGray A A D H
+    let evG := tlaxity (evFlip.map1 g) x y
+    let lhsFun : Functor (Hom A x y) (Hom D (Hx.map0 y) (Hy.map0 z)) :=
+      fun^f (f : Hom A x y) : Hom D (Hx.map0 y) (Hy.map0 z) =>
+        compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g) ((evFlip.map0 y).map1 f)
+    let rhsFun : Functor (Hom A x y) (Hom D (Hx.map0 y) (Hy.map0 z)) :=
+      fun^f (f : Hom A x y) : Hom D (Hx.map0 y) (Hy.map0 z) =>
+        compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) ((evFlip.map0 z).map1 f) (Hx.map1 g)
+    Obj
+      (Hom
+        (Hom (Hom D (Hx.map0 y) (Hy.map0 z))
+          (lhsFun.map0 f0)
+          (rhsFun.map0 f1))
+        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+          (evG.atObj f1)
+          (lhsFun.map1 theta))
+        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
+          (rhsFun.map1 theta)
+          (evG.atObj f0))) :=
+  let evFlip := flipGray A A D H
+  let evG := tlaxity (evFlip.map1 g) x y
+  (tlaxity evG f0 f1).atObj theta
+
+
+-- Postcomposition maps the interchange path. Precomposition uses
+-- preservation of the composite movement in the source Hom.
+theorem grayAfter (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (K : Functor B B) (x y : Obj A) (f g h : Hom A x y)
+    (p : Hom (Hom A x y) f g) (q : Hom (Hom A x y) g h) :
+  let F := LocalHoms.compose A B B (diagonalData A B H) (LocalHoms.strict B B K)
+  (F.snd x y).map1 f h (compCat (Hom A x y) q p) =
+    compCat (Hom B (F.fst x) (F.fst y)) ((F.snd x y).map1 g h q) ((F.snd x y).map1 f g p) :=
+  let D := diagonalData A B H
+  let J : StrictCat 0 := Hom B (D.fst x) (D.fst y)
+  congrArg (fun (s : Hom J ((D.snd x y).map0 f) ((D.snd x y).map0 h)) =>
+    (homFun K (D.fst x) (D.fst y)).map1 ((D.snd x y).map0 f) ((D.snd x y).map0 h) s)
+    (diagGrayLax_map2_comp A B H x y f g h q p)
+
+theorem grayBefore (A B : StrictCat 0) (G : Functor A A)
+    (H : Functor A (FunCatLax A B)) (x y : Obj A) (f g h : Hom A x y)
+    (p : Hom (Hom A x y) f g) (q : Hom (Hom A x y) g h) :
+  let F := LocalHoms.compose A A B (LocalHoms.strict A A G) (diagonalData A B H)
+  (F.snd x y).map1 f h (compCat (Hom A x y) q p) =
+    compCat (Hom B (F.fst x) (F.fst y)) ((F.snd x y).map1 g h q) ((F.snd x y).map1 f g p) :=
+  diagGrayLax_map2_comp A B H (G.map0 x) (G.map0 y) (G.map1 f) (G.map1 g) (G.map1 h)
+    ((homFun G x y).map1 g h q) ((homFun G x y).map1 f g p)
+
+theorem grayLocalCell (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (f g : Hom A x y) (p : Hom (Hom A x y) f g) :
+  let D := diagonalData A B H
+  (D.snd x y).map1 f g p = (Diagonal.local A B H x y).map1 f g p := rfl
+
+def triangleCell (A B : StrictCat 0) (D : TriangleInput.Data A B)
+    (x y : Obj A) (f g : Hom A x y) (p : Hom (Hom A x y) f g) :=
+  let U := TriangleInput.Unital A B D.fst
+  (atIndex U D.snd.fst (x,(y,(f,g)))).map0 p
+
+theorem grayTriangleCell (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (f g : Hom A x y) (p : Hom (Hom A x y) f g) :
+  triangleCell A B (Diagonal.read A B H) x y f g p =
+    (Diagonal.local A B H x y).map1 f g p := rfl
+
+end HigherCategory

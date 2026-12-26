@@ -12,7 +12,7 @@ strict 1-categorical sense, passing to its homotopy category $h\mathcal{C}$
 produces an honest **Verdier triangulated category** ([Verdier 1996](#ref-verdier)),
 and finite-limit-preserving functors become **exact functors**.
 
-This chapter presents the `0`-axiom `endash` formalization of §§1.1.1–1.1.4
+This chapter studies selected constructions related to §§1.1.1–1.1.4
 across `Cat.StableExt`, `HigherAlgebra.ExactFunctors`, and
 `HigherAlgebra.Triangulated`, grounded on Volume 0's categorical and additive
 foundations (@vol0[chapter-2], @vol0[chapter-8], @vol0[chapter-10],
@@ -27,44 +27,68 @@ foundations (@vol0[chapter-2], @vol0[chapter-8], @vol0[chapter-10],
 >   and the octahedral axiom (TR4) on $h\mathcal{C}$ are extracted by choosing
 >   horn fillers.
 > - **Synthetic `endash` Formulation (`Cat.StableExt`, `HigherAlgebra.ExactFunctors`, `HigherAlgebra.Triangulated`, `0` axioms):**
->   `StableExt.StableCat` packages a pointed mapping carrier with zero object,
->   mutual inverse $(\Sigma, \Omega)$ shift equivalences, and fiber/cofiber
->   `ExactTriangle`s. Eckmann–Hilton commutativity on $\Omega^2$ (@vol0[chapter-8])
+>   `StableExt.StableCat` takes the mapping spaces, zero maps, shift
+>   operations and their comparison data as inputs. A separate triangle
+>   record supplies the arrows and two zero composites. Eckmann–Hilton commutativity on $\Omega^2$ (@vol0[chapter-8])
 >   transports along univalence of $\mathrm{Map}_{\mathcal{C}}(X, Y) \simeq \Omega^2\,\mathrm{Map}_{\mathcal{C}}(X, \Sigma^2 Y)$
 >   to equip $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$ directly with Volume 0's
 >   `AbGroup` structure (@vol0[chapter-31]). `TriangulatedCat` then refines
 >   Volume 0's `PreadditiveCat` with TR1–TR4.
 > - **Anti-Collapse Soundness Guards (`NC-13b` Part 1 & `NC-14a` Part 2a):**
->   1. `StableExt.pointed_grpd_not_stable` proves that unstable `PointedGrpd`
->      fails stability ($\Sigma\emptyset \simeq S^0 \not\simeq \mathbf{1}$ and
->      $\Omega\Sigma S^0 \simeq \Omega S^1 \simeq \mathbb{Z} \not\simeq \mathrm{Bool}$);
+>   1. `StableExt.pointed_grpd_not_stable` rules out a uniform
+>      choice of the loop-suspension equivalence on pointed spaces.
 >   2. `HigherAlgebra.constTrue_fails_triangle_preservation` proves that a
 >      non-zero-preserving pointed endofunctor fails exact-triangle preservation
 >      into `Empty`.
 
 ## 2.1 Synthetic Stable Categories and Non-Stability of $\mathsf{PointedGrpd}$
 
-A synthetic stable category $\mathcal{C} : \mathsf{StableExt.StableCat}$
-(@ha[1.1.1.9], @kerodon[006P]) provides:
+Which parts of stability are inputs? In the record used here a reader
+supplies the objects, mapping spaces, composition, a distinguished zero,
+zero maps, the loop and suspension operations, their comparison data
+and the laws of composition (@ha[1.1.1.9], @kerodon[006P]). For arbitrary
+pointed spaces even a uniform choice of the comparison $X \simeq
+\Omega\Sigma X$ fails. At the pointed two-element type the loop space
+of the suspension has integer components.
 
-1. objects $\mathrm{Obj}(\mathcal{C})$ and mapping groupoids
-   $\mathrm{Map}_{\mathcal{C}}(X, Y) : \mathsf{Grpd}(0)$ with composition and
-   zero object $0$;
-2. suspension $X \mapsto X[1]$ and loop $X \mapsto X[-1]$ equivalences extending
-   to integer shifts $Y[z]$ for all $z : \mathbb{Z}$; and
-3. **exact triangles** (@ha[1.1.2.8], @kerodon[017D])
-   $$
-   X \xrightarrow{\ f\ } Y \xrightarrow{\ g\ } Z \xrightarrow{\ h\ } X[1]
-   $$
-   whose adjacent morphisms compose to $0$ (`triGFZero`, `triHGZero`) and induce
-   exactness on $\mathrm{Ext}^0_{\mathcal{C}}(W, -)$ (`StableExt.exact_triangle_ext0_comp_zero`).
-
-In sharp contrast to stable categories, the unstable category $\mathsf{PointedGrpd}$
-of Chapter 1 is **not** stable: the pushout of $\mathbf{1} \leftarrow \emptyset \to \mathbf{1}$
-is $\Sigma\emptyset \simeq \mathrm{Bool}$, whereas its pullback is $\mathbf{1}$,
-and $\Omega\Sigma(\mathrm{Bool}) \simeq \Omega S^1 \simeq \mathbb{Z}$ is infinite
-rather than 2-element (`StableExt.pointed_grpd_not_stable`).
+> **Formal status — checked.** `StableExt.StableCat` gives the data type
+> and `StableExt.pointed_grpd_not_stable` gives the obstruction.
 <!-- evidence:VOL1-CH2-STABLE-CAT-NONSTABLE-GRPD -->
+
+Consider the additional data of a diagram
+$$
+X \xrightarrow{f} Y \xrightarrow{g} Z \xrightarrow{h} X[1]
+$$
+with equations $gf=0$ and $hg=0$. For $u:W\to X$, associativity
+and the zero law give $g(fu)=(gf)u=0$. On components this says
+$g_* f_*[u]=[0]$ in $\mathrm{Ext}^0(W,Z)$. In particular the image
+lies in the kernel (@ha[1.1.2.8], @kerodon[017D]).
+
+> **Formal status — checked.** `StableExt.ExactTriangle` supplies
+> the two equations. `StableExt.exact_triangle_ext0_comp_zero`
+> proves the displayed equality on components.
+<!-- evidence:VOL1-CH2-ADJACENT-ZERO -->
+
+For a map $f:A\to B$ of small types, the cofiber $1\sqcup_A B$
+has a pointed map to $\Sigma A$. Send the extra point to the north
+pole, every point of $B$ to the south pole and the gluing path at
+$a$ to the meridian at $a$.
+
+> **Formal status — checked.** Pushout recursion defines this map in
+> `Spectra.cofiber_puppe_to_susp`.
+<!-- evidence:VOL1-CH2-PUPPE-MAP -->
+
+The reverse inclusion needs additional information. Already for
+abelian groups, $0\to\mathbb Z\to0$ has zero composite and the
+middle kernel contains $1$, outside the image. This example tests
+the implication between these two conditions on a sequence.
+
+> **Research boundary.** To obtain exactness from a distinguished
+> triangle, identify $\mathrm{Map}(W,X)$ with the fiber over zero
+> of $g_*$ compatibly with $f_*$. Then prove the reverse inclusion
+> after passage to components. The separate Puppe map supplies no
+> such comparison for an arbitrary input diagram.
+<!-- evidence:VOL1-CH2-EXACTNESS-COMPARISON -->
 
 ## 2.2 Additive Homotopy Enrichment and Graded $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$
 

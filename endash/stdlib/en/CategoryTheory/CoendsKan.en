@@ -83,7 +83,7 @@ def coeq_set_universal_equiv
     (A B Z : Type)
     (hSetZ : IsSetGrpd Z)
     (f g : A -> B) :
-    (CoequalizerSet A B f g -> Z) ≃ CoeqFork A B f g Z :=
+    (CoequalizerSet A B f g -> Z) ≃ᵢ CoeqFork A B f g Z :=
   let CG := CoequalizerGrpd A B f g
   let trEqv := Spectra.trunc0_universal_equiv CG Z hSetZ
   let poEqv := Spectra.pushout_universal_equiv B B (Sum A B) Z (coeqLhs A B f g) (coeqRhs A B f g)
@@ -218,7 +218,7 @@ def end_universal_equiv
     (B : Bifunctor1 C)
     (hSetB : forall (X Y : cObj C), IsSetGrpd (bfObj C B X Y))
     (Z : Type) :
-    (Z -> EndSet C B) ≃ Wedge1 C B Z :=
+    (Z -> EndSet C B) ≃ᵢ Wedge1 C B Z :=
   let toWedge : (Z -> EndSet C B) -> Wedge1 C B Z :=
     fun k =>
       (fun c z => (k z).fst c,
@@ -305,7 +305,7 @@ def forkEquivCowedge
     (B : Bifunctor1 C)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z ≃
+    CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z ≃ᵢ
       Cowedge1 C B Z :=
   let toCw : CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z -> Cowedge1 C B Z :=
     fun w =>
@@ -328,10 +328,10 @@ def coend_universal_equiv
     (B : Bifunctor1 C)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (CoendSet C B -> Z) ≃ Cowedge1 C B Z :=
+    (CoendSet C B -> Z) ≃ᵢ Cowedge1 C B Z :=
   calc
     (CoendSet C B -> Z)
-      ≃ CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z :=
+      ≃ᵢ CoeqFork (CoendRel C B) (CoendDiag C B) (coendBoundaryLeft C B) (coendBoundaryRight C B) Z :=
         coeq_set_universal_equiv
           (CoendRel C B)
           (CoendDiag C B)
@@ -339,7 +339,7 @@ def coend_universal_equiv
           hSetZ
           (coendBoundaryLeft C B)
           (coendBoundaryRight C B)
-    _ ≃ Cowedge1 C B Z := forkEquivCowedge C B Z hSetZ
+    _ ≃ᵢ Cowedge1 C B Z := forkEquivCowedge C B Z hSetZ
 
 -- ============================================================================
 -- 3. Pointwise Left & Right Kan Extensions (`WEIGHTED-END-KAN-SEMANTICS`, `@[stacks "05R8"]`)
@@ -388,7 +388,7 @@ def lan_pointwise_universal_equiv
     (d : cObj D)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (LanObj C D K F d -> Z) ≃ Cowedge1 C (lanBifunctor C D K F d) Z :=
+    (LanObj C D K F d -> Z) ≃ᵢ Cowedge1 C (lanBifunctor C D K F d) Z :=
   coend_universal_equiv C (lanBifunctor C D K F d) Z hSetZ
 
 /-- Induce a canonical map `LanObj C D K F d -> G.fst d` from any `β : F => K^* G` (`0` axioms)! -/
@@ -479,7 +479,7 @@ def ran_kan_adjunction_equiv
     (G : Copresheaf D)
     (F : Copresheaf C)
     (hSetF : forall (c : cObj C), IsSetGrpd (F.fst c)) :
-    RanCone C D K G F ≃ CopshHom C (restrictCopsh C D K G) F :=
+    RanCone C D K G F ≃ᵢ CopshHom C (restrictCopsh C D K G) F :=
   let toRestr : RanCone C D K G F -> CopshHom C (restrictCopsh C D K G) F :=
     fun rc =>
       (fun c y => rc.fst (fObj C D K c) c y (cId D (fObj C D K c)),
@@ -558,7 +558,7 @@ def colim_universal_equiv
     (F : Copresheaf C)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (ColimSet C F -> Z) ≃ Cocone1 C F Z :=
+    (ColimSet C F -> Z) ≃ᵢ Cocone1 C F Z :=
   coend_universal_equiv C (colimBifunctor C F) Z hSetZ
 
 def restrictCocone
@@ -577,7 +577,7 @@ def restrictCocone
 def IsCofinal1 (I J : Cat1) (u : Functor1 I J) : Type 2 :=
   forall (D : Copresheaf J) (Z : Type),
     IsSetGrpd Z ->
-      Cocone1 J D Z ≃ Cocone1 I (restrictCopsh I J u D) Z
+      Cocone1 J D Z ≃ᵢ Cocone1 I (restrictCopsh I J u D) Z
 
 def cofinal_colim_map_equiv
     (I J : Cat1)
@@ -586,11 +586,11 @@ def cofinal_colim_map_equiv
     (D : Copresheaf J)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (ColimSet J D -> Z) ≃ (ColimSet I (restrictCopsh I J u D) -> Z) :=
+    (ColimSet J D -> Z) ≃ᵢ (ColimSet I (restrictCopsh I J u D) -> Z) :=
   calc
-    (ColimSet J D -> Z) ≃ Cocone1 J D Z := colim_universal_equiv J D Z hSetZ
-    _ ≃ Cocone1 I (restrictCopsh I J u D) Z := hCof D Z hSetZ
-    _ ≃ (ColimSet I (restrictCopsh I J u D) -> Z) :=
+    (ColimSet J D -> Z) ≃ᵢ Cocone1 J D Z := colim_universal_equiv J D Z hSetZ
+    _ ≃ᵢ Cocone1 I (restrictCopsh I J u D) Z := hCof D Z hSetZ
+    _ ≃ᵢ (ColimSet I (restrictCopsh I J u D) -> Z) :=
       symmEquiv
         (ColimSet I (restrictCopsh I J u D) -> Z)
         (Cocone1 I (restrictCopsh I J u D) Z)
@@ -658,7 +658,7 @@ theorem bool_three_pigeonhole
             | false =>
               exact p01_ne_10 (inj (false, true) (true, false) (pathTrans Bool (f (false, true)) false (f (true, false)) h01 (Eq.symm h10)))
 
-theorem prod_bool_not_equiv_bool (e : Prod Bool Bool ≃ Bool) : Empty :=
+theorem prod_bool_not_equiv_bool (e : Prod Bool Bool ≃ᵢ Bool) : Empty :=
   bool_three_pigeonhole e.fst (fun u v h => equiv_to_inj (Prod Bool Bool) Bool e u v h)
 
 def constUnitCopsh (C : Cat1) : Copresheaf C :=
@@ -707,7 +707,7 @@ theorem coconeUnit_left_inv_leg
   rfl
 
 def coconeDiscreteBoolEquivProd :
-    Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool ≃ Prod Bool Bool :=
+    Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool ≃ᵢ Prod Bool Bool :=
   let toP : Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool -> Prod Bool Bool :=
     fun cc => (cc.fst false (), cc.fst true ())
   let fromP : Prod Bool Bool -> Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool :=
@@ -725,7 +725,7 @@ def coconeDiscreteBoolEquivProd :
         prod_eq Bool Bool (toP (fromP pair)) pair rfl rfl)))
 
 def coconeUnitEquivBool :
-    Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool ≃ Bool :=
+    Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool ≃ᵢ Bool :=
   let Restr := restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)
   let toB : Cocone1 UnitCat1 Restr Bool -> Bool :=
     fun cc => cc.fst () ()
@@ -750,10 +750,10 @@ theorem inclFalse_not_cofinal :
     prod_bool_not_equiv_bool
       (calc
         Prod Bool Bool
-          ≃ Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool :=
+          ≃ᵢ Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool :=
             symmEquiv (Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool) (Prod Bool Bool) coconeDiscreteBoolEquivProd
-        _ ≃ Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool :=
+        _ ≃ᵢ Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool :=
             hCof (constUnitCopsh DiscreteBoolCat) Bool bool_eq_isSet
-        _ ≃ Bool := coconeUnitEquivBool)
+        _ ≃ᵢ Bool := coconeUnitEquivBool)
 
 end CategoryTheory

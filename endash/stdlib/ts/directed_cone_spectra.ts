@@ -110,7 +110,7 @@ import {
   functor1Map1,
   projAt,
 } from './cat1_additive';
-import { isIsoCellG, isSetGrpdG, mkTypeEquiv, typeEquivG } from './equiv';
+import { isIsoCellG, isSetGrpdG, mkInverseData, inverseDataG } from './equiv';
 import {
   groupoidifyMapTerm,
   installGroupoidification,
@@ -124,7 +124,6 @@ import {
 import { installNatLemmas } from './nat_lemmas';
 import { installPrelude } from './prelude';
 import { intCarrierG } from './presented_modules_bridge';
-import { boolIsSetProof } from './schemes_projective_line';
 import {
   cofiberG,
   installSpectraAndCohomology,
@@ -652,7 +651,7 @@ export const markedConeCosliceAdjEquivTy: Term = piG('C', cat1G, (C) =>
             piG('pStar', cat1Hom(E, e0, e1), (pStar) => {
               const CosE = cosliceCatRef(E, hSetE, e0);
               const cosTarget = pairG('e', cat1Obj(E), (e) => cat1Hom(E, e0, e), e1, pStar);
-              return typeEquivG(
+              return inverseDataG(
                 markedConeMap1G(C, cStar, E, hSetE, e0, e1, pStar),
                 pointedFunctor1G(C, cStar, CosE, cosTarget),
               );
@@ -918,7 +917,7 @@ export const markedAdjCoreProof: Term = lamG('C', cat1G, (C) =>
                 );
               });
 
-              return mkTypeEquiv(lhsTy, rhsTy, toFn, fromFn, leftInv, rightInv);
+              return mkInverseData(lhsTy, rhsTy, toFn, fromFn, leftInv, rightInv);
             }),
           ),
         ),
@@ -940,7 +939,7 @@ export function coneCat(A: CatTerm): CatTerm {
  * For EVERY `A : StrictCat 0`, `Groupoidify(1 ⋆ A) ≃ Unit`!
  */
 export const bareConeGroupoidifyEquivUnitTy: Term = piG('A_u', strictCatU(0), (_Au, sA) =>
-  typeEquivG(groupoidifyG(coneCat(catVar(sA))), unitG),
+  inverseDataG(groupoidifyG(coneCat(catVar(sA))), unitG),
 );
 
 export const bareConeGroupoidifyEquivUnitProof: Term = lamG('A_u', strictCatU(0), (_Au, sA) => {
@@ -1162,7 +1161,7 @@ export const bareConeGroupoidifyEquivUnitProof: Term = lamG('A_u', strictCatU(0)
     ),
   );
 
-  return mkTypeEquiv(GrpCA, unitG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(GrpCA, unitG, toFn, fromFn, leftInv, rightInv);
 });
 
 /**
@@ -1180,7 +1179,7 @@ export const relativeConeCofiberEquivSuspTy: Term = piG('A_u', strictCatU(0), (_
   const A = catVar(sA);
   const GA = groupoidifyG(A);
   const GCA = groupoidifyG(coneCat(A));
-  return typeEquivG(cofiberG(GA, GCA, coneBaseInclMapTerm(A)), suspG(GA));
+  return inverseDataG(cofiberG(GA, GCA, coneBaseInclMapTerm(A)), suspG(GA));
 });
 
 export const relativeConeCofiberEquivSuspProof: Term = lamG('A_u', strictCatU(0), (_Au, sA) => {
@@ -1207,9 +1206,9 @@ export const relativeConeCofiberEquivSuspProof: Term = lamG('A_u', strictCatU(0)
     grpdU(0),
     unitG,
     ['Cv', '_p'],
-    (Cv) => piG('fn', arrG(GA, Cv), (fn) => typeEquivG(cofiberG(GA, Cv, fn), suspG(GA))),
+    (Cv) => piG('fn', arrG(GA, Cv), (fn) => inverseDataG(cofiberG(GA, Cv, fn), suspG(GA))),
     lamG('_fn', arrG(GA, unitG), () =>
-      mkTypeEquiv(
+      mkInverseData(
         suspG(GA),
         suspG(GA),
         lamG('w', suspG(GA), (w) => w),
@@ -1233,7 +1232,7 @@ export const relativeConeCofiberEquivSuspProof: Term = lamG('A_u', strictCatU(0)
  */
 const pathBoolCat: CatTerm = pathCat(boolG);
 
-export const bareConeBoolH1EquivUnitTy: Term = typeEquivG(
+export const bareConeBoolH1EquivUnitTy: Term = inverseDataG(
   trunc0G(arrG(groupoidifyG(coneCat(pathBoolCat)), circleG)),
   unitG,
 );
@@ -1258,8 +1257,8 @@ export const bareConeBoolH1EquivUnitProof: Term = (() => {
     grpdU(0),
     unitG,
     ['Tv', '_p'],
-    (Tv) => typeEquivG(arrG(Tv, circleG), arrG(unitG, circleG)),
-    mkTypeEquiv(
+    (Tv) => inverseDataG(arrG(Tv, circleG), arrG(unitG, circleG)),
+    mkInverseData(
       arrG(unitG, circleG),
       arrG(unitG, circleG),
       lamG('h', arrG(unitG, circleG), (h) => h),
@@ -1284,7 +1283,7 @@ export const bareConeBoolH1EquivUnitProof: Term = (() => {
   );
 })();
 
-export const relativeConeBoolCofiberEquivCircleTy: Term = typeEquivG(
+export const relativeConeBoolCofiberEquivCircleTy: Term = inverseDataG(
   cofiberG(
     groupoidifyG(pathBoolCat),
     groupoidifyG(coneCat(pathBoolCat)),
@@ -1308,18 +1307,7 @@ export const relBoolCofToCircleProof: Term = (() => {
     tag: 'cat-as-term',
     cat: pathBoolCat,
   });
-  const boolIs1Grpd = lamG('x', boolG, (x) =>
-    lamG('y', boolG, (y) =>
-      appG(
-        globalRef('JoinSpectra.__propIsSet'),
-        eqG(boolG, x, y),
-        lamG('p', eqG(boolG, x, y), (p) =>
-          lamG('q', eqG(boolG, x, y), (q) => appG(boolIsSetProof, x, y, p, q)),
-        ),
-      ),
-    ),
-  );
-  const gpbEqvBool = appG(globalRef('Groupoidify.path_reflection_equiv'), boolG, boolIs1Grpd);
+  const gpbEqvBool = appG(globalRef('Groupoidify.path_reflection_equiv'), boolG);
   const uBool = uaG(
     0,
     boolG,
@@ -1333,8 +1321,8 @@ export const relBoolCofToCircleProof: Term = (() => {
     grpdU(0),
     boolG,
     ['Tv', '_p'],
-    (Tv) => typeEquivG(suspG(Tv), suspG(boolG)),
-    mkTypeEquiv(
+    (Tv) => inverseDataG(suspG(Tv), suspG(boolG)),
+    mkInverseData(
       suspG(boolG),
       suspG(boolG),
       lamG('w', suspG(boolG), (w) => w),
@@ -1359,7 +1347,7 @@ export const relBoolCofToCircleProof: Term = (() => {
   );
 })();
 
-export const relativeConeBoolH1EquivIntTy: Term = typeEquivG(
+export const relativeConeBoolH1EquivIntTy: Term = inverseDataG(
   trunc0G(
     arrG(
       cofiberG(
@@ -1393,8 +1381,8 @@ export const relativeConeBoolH1EquivIntProof: Term = (() => {
     grpdU(0),
     circleG,
     ['Tv', '_p'],
-    (Tv) => typeEquivG(arrG(Tv, circleG), arrG(circleG, circleG)),
-    mkTypeEquiv(
+    (Tv) => inverseDataG(arrG(Tv, circleG), arrG(circleG, circleG)),
+    mkInverseData(
       arrG(circleG, circleG),
       arrG(circleG, circleG),
       lamG('h', arrG(circleG, circleG), (h) => h),
@@ -1433,7 +1421,7 @@ export const diagonalCosliceFiberEquivLoopTy: Term = piG('G', grpdU(0), (G) =>
   piG('g0', G, (g0) => {
     const cosObj = sigmaG('y', G, (y) => eqG(G, g0, y));
     const fibAtG0 = sigmaG('w', cosObj, (w) => eqG(G, fstG(w), g0));
-    return typeEquivG(fibAtG0, eqG(G, g0, g0));
+    return inverseDataG(fibAtG0, eqG(G, g0, g0));
   }),
 );
 
@@ -1487,7 +1475,7 @@ export const diagonalCosliceFiberEquivLoopProof: Term = lamG('G', grpdU(0), (G) 
         p,
       );
     });
-    return mkTypeEquiv(fibAtG0, loopG, toFn, fromFn, leftInv, rightInv);
+    return mkInverseData(fibAtG0, loopG, toFn, fromFn, leftInv, rightInv);
   }),
 );
 
@@ -1515,13 +1503,13 @@ export const pointedArrowEndoG: Term = sigmaG(
 );
 
 export const naiveUnmarkedConeNotInitialTy: Term = arrG(
-  typeEquivG(pointedArrowEndoG, unitG),
+  inverseDataG(pointedArrowEndoG, unitG),
   emptyG,
 );
 
 export const naiveUnmarkedConeNotInitialProof: Term = lamG(
   'badEqv',
-  typeEquivG(pointedArrowEndoG, unitG),
+  inverseDataG(pointedArrowEndoG, unitG),
   (badEqv) => {
     const fromU = fstG(sndG(badEqv));
     const leftInv = fstG(sndG(sndG(badEqv)));
@@ -1597,7 +1585,7 @@ export const markedWalkingArrowSegNotIsoProof: Term = walkingArrowSegNotIsoProof
  * `H^1(Cone(Bool), Bool; Z) ≃ Int` is provably NOT equivalent to `H^1(Cone(Bool); Z) ≃ Unit`!
  */
 export const bareVsRelativeConeBoolH1NeqTy: Term = arrG(
-  typeEquivG(
+  inverseDataG(
     trunc0G(
       arrG(
         cofiberG(
@@ -1615,7 +1603,7 @@ export const bareVsRelativeConeBoolH1NeqTy: Term = arrG(
 
 export const bareVsRelativeConeBoolH1NeqProof: Term = lamG(
   'badEqv',
-  typeEquivG(
+  inverseDataG(
     trunc0G(
       arrG(
         cofiberG(

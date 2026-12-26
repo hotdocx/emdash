@@ -1,0 +1,69 @@
+/- Two operations with identical maps on points and paths.
+   Their comparisons go in opposite directions. Move the actual
+   two inputs of every later projection through the change of
+   composition on identity types. -/
+import HigherCategory.EquivalenceOperations
+import HigherCategory.PathPresentation
+import HigherCategory.WitnessPath
+open WitnessMaps
+open Ambient
+namespace Bracketing
+
+def tighter (X : Type) : Map paths strict X (Path X) :=
+  ((fun x => x),((fun x y p => p),fun x y p a =>
+    let t : PathWitness.Goal := (X,(x,(y,p)))
+    let u := PathPresentation.toStrict t (pack paths t a)
+    sides strict (Path X) x y p (view strict (PathPresentation.goal t) u)))
+
+def looser (X : Type) : Map strict paths (Path X) X :=
+  ((fun x => x),((fun x y p => p),fun x y p a =>
+    let t : PathWitness.Goal := (X,(x,(y,p)))
+    let u := PathPresentation.toWeak t (pack strict (PathPresentation.goal t) a)
+    sides paths X x y p (view paths t u)))
+
+def forward (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+  compCat (Path X) q p = OpenPath.paste X x y z p q :=
+  Eq.rec X y (fun z q => compCat (Path X) q p = OpenPath.paste X x y z p q)
+    (Eq.rec X x (fun y p => compCat (Path X) (rfl : y = y) p = OpenPath.paste X x y y p rfl)
+      rfl y p) z q
+
+def rebracket (X : Type) : PseudoImages.Operation paths strict X (Path X) :=
+  let f : PseudoImages.Data paths strict X (Path X) :=
+    ((fun x => x),fun x y => tighter (x = y))
+  let h : PseudoImages.Units paths strict X (Path X) f := fun x =>
+    (rfl,ImageModels.strictUnit (Path (x = x)) rfl)
+  let k : PseudoImages.Pairs paths strict X (Path X) f := fun x y z p q =>
+    let c := forward X x y z p q
+    let i := compCat (Path X) q p
+    let j := OpenPath.paste X x y z p q
+    (c,view strict (Path (x = z),(i,(j,c))) (WitnessPath.path (x = z) i j c))
+  (f,(h,k))
+
+def weakAgain (X : Type) : PseudoImages.Operation strict paths (Path X) X :=
+  let f : PseudoImages.Data strict paths (Path X) X :=
+    ((fun x => x),fun x y => looser (x = y))
+  let h : PseudoImages.Units strict paths (Path X) X f := fun x =>
+    (rfl,ImageModels.pathUnit (x = x) rfl)
+  let k : PseudoImages.Pairs strict paths (Path X) X f := fun x y z p q =>
+    let c := OpenPath.reverse (x = z) (compCat (Path X) q p) (OpenPath.paste X x y z p q) (forward X x y z p q)
+    let i := compCat (Path X) q p
+    let j := OpenPath.paste X x y z p q
+    (c,view paths ((x = z),(j,(i,c))) (PathWitness.path (x = z) j i c))
+  (f,(h,k))
+
+theorem onInverse (X : Type) (x y : X) (p : x = y) (a : For paths X x y p) :
+  (send paths strict X (Path X) (tighter X) x y p a).fst.fst = a.fst.fst := rfl
+
+theorem onUnit (X : Type) (x y : X) (p : x = y) (a : For paths X x y p) :
+  let t : PathWitness.Goal := (X,(x,(y,p)))
+  (send paths strict X (Path X) (tighter X) x y p a).snd.fst =
+    BinaryWitness.child DirectedWitness.scheme (PathPresentation.goal t)
+      (PathPresentation.toStrict t (pack paths t a)) false := rfl
+
+theorem onCounit (X : Type) (x y : X) (p : x = y) (a : For strict (Path X) x y p) :
+  let t : PathWitness.Goal := (X,(x,(y,p)))
+  (send strict paths (Path X) X (looser X) x y p a).snd.snd =
+    BinaryWitness.child PathWitness.scheme t
+      (PathPresentation.toWeak t (pack strict (PathPresentation.goal t) a)) true := rfl
+
+end Bracketing

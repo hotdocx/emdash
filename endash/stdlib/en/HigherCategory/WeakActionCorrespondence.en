@@ -1,68 +1,53 @@
 /- The dependent component over the unary compositor.
    Unitors inside weak Homs are retained even on the canonical triangles. -/
-import Init.Prelude
+import HigherCategory.PathSliceChange
+import HigherCategory.PathSliceWitness
+import HigherCategory.MarkedFilling
+import HigherCategory.IncomingEdges
 namespace WeakAction
 
-def Boundary
-    (A B : LaxCat 0) (F : LaxFun A B) (w x y z : Obj A)
-    (h : Obj (Hom A y z)) (g : Obj (Hom A x y)) (f : Obj (Hom A w x))
-    (b : Obj (Hom A x z)) (c : Obj (Hom A w z))
-    (s : Obj (Hom (Hom A x z) (compCat A h g) b))
-    (t : Obj (Hom (Hom A w z) (compCat A b f) c)) : Type :=
-  let K : LaxCat 0 := Hom B (F.map0 w) (F.map0 z)
-  let Fh := F.map1 y z h
-  let Fg := F.map1 x y g
-  let Ff := F.map1 w x f
-  let hg := compCat A h g
-  let gf := compCat A g f
-  let bf := compCat A b f
-  let hgf := compCat A h gf
-  let tF := compCat K (lfMap2 F w z bf c t) (lfCompositor F w x z b f)
-  let sF := compCat (Hom B (F.map0 x) (F.map0 z))
-      (lfMap2 F x z hg b s) (lfCompositor F x y z h g)
-  let sourcePaste := compCat (Hom A w z) t
-      (compCat (Hom A w z) (cwhiskerPre A w x z f hg b s) (cassoc A w x y z h g f))
-  let targetPaste := compCat K tF
-      (compCat K
-        (cwhiskerPre B (F.map0 w) (F.map0 x) (F.map0 z) Ff
-           (compCat B Fh Fg) (F.map1 x z b) sF)
-        (cassoc B (F.map0 w) (F.map0 x) (F.map0 y) (F.map0 z) Fh Fg Ff))
-  let rightPaste := compCat K
-      (compCat K (lfMap2 F w z hgf c sourcePaste) (lfCompositor F w y z h gf))
-      (cwhiskerPost B (F.map0 w) (F.map0 y) (F.map0 z) Fh
-        (compCat B Fg Ff) (F.map1 w y gf) (lfCompositor F w x y g f))
-  Obj (Hom (Hom K (compCat B Fh (compCat B Fg Ff)) (F.map1 w z c)) targetPaste rightPaste)
+def Boundary (D : IncomingEdges.Diagram) (z : Ambient.points (IncomingEdges.X D) (IncomingEdges.A D))
+    (u v w : IncomingEdges.Source D z)
+    (i : IncomingEdges.Arrow D z u v) (j : IncomingEdges.Arrow D z v w) :=
+  IncomingEdges.Face D z u v w i j
 
-def projected
-    (A B : LaxCat 0) (F : LaxFun A B) (w x y z : Obj A)
-    (h : Obj (Hom A y z)) (g : Obj (Hom A x y)) (f : Obj (Hom A w x))
-    (b : Obj (Hom A x z)) (c : Obj (Hom A w z))
-    (s : Obj (Hom (Hom A x z) (compCat A h g) b))
-    (t : Obj (Hom (Hom A w z) (compCat A b f) c)) :
-    Boundary A B F w x y z h g f b c s t :=
-  let U : Obj (DecIn A z) := (w,c)
-  let V : Obj (DecIn A z) := (x,b)
-  let W : Obj (DecIn A z) := (y,h)
-  let i : Obj (Hom (DecIn A z) U V) := (f,t)
-  let j : Obj (Hom (DecIn A z) V W) := (g,s)
-  (lfCompositor (decInLift F z) U V W j i).snd
+def FacesOver (D : IncomingEdges.Diagram) :=
+  forall (z : Ambient.points (IncomingEdges.X D) (IncomingEdges.A D))
+    (u v w : IncomingEdges.Source D z)
+    (i : IncomingEdges.Arrow D z u v) (j : IncomingEdges.Arrow D z v w), Boundary D z u v w i j
 
-def map (X Y : Type) (k : X -> Y) : LaxFun (WeakPath X) (WeakPath Y) :=
-  promoteToLaxFun (weakPathMap X Y k)
+def projected (D : IncomingEdges.Diagram) (p : FacesOver D)
+    (z : Ambient.points (IncomingEdges.X D) (IncomingEdges.A D))
+    (u v w : IncomingEdges.Source D z)
+    (i : IncomingEdges.Arrow D z u v) (j : IncomingEdges.Arrow D z v w) : Boundary D z u v w i j :=
+  (IncomingEdges.lift D z u v w i j (p z u v w i j)).snd
+
+def pathDiagram (X Y : Type) (k : X -> Y) : IncomingEdges.Diagram :=
+  let M := Ambient.paths
+  let F := TriangleAction.fromLocal M M LocalMaps.pathsFamily X Y k
+  let pre : IncomingEdges.Pre M :=
+    fun A x y z f g h b => congrArg (OpenPath.paste A x y z f) b
+  let post : IncomingEdges.Post M :=
+    fun A x y z g f p a => congrArg (fun (u : x = y) => OpenPath.paste A x y z u g) a
+  IncomingEdges.Diagram.mk M M X Y F (LocalMaps.compare X Y k)
+    Ambient.pathCells Ambient.pathCells pre pre post
+
+def pathFaces (X Y : Type) (k : X -> Y) : FacesOver (pathDiagram X Y k) :=
+  fun z u v w i j => (PathSliceImage.compare X Y k z u v w i j).snd
 
 def join (X : Type) (x y z : X) (q : y = z) (p : x = y) : x = z :=
-  compCat (WeakPath X) x y z q p
+  OpenPath.paste X x y z p q
 
 def Faces (X Y : Type) (k : X -> Y) (w x y z : X)
     (h : y = z) (g : x = y) (f : w = x) (b : x = z) (c : w = z)
     (s : join X x y z h g = b) (t : join X w x z b f = c) : Type :=
-  Boundary (WeakPath X) (WeakPath Y) (map X Y k) w x y z h g f b c s t
+  PathSliceImage.Faces X Y k w x y z h g f b c s t
 
 def faceImage (X Y : Type) (k : X -> Y) (w x y z : X)
     (h : y = z) (g : x = y) (f : w = x) (b : x = z) (c : w = z)
     (s : join X x y z h g = b) (t : join X w x z b f = c) :
     Faces X Y k w x y z h g f b c s t :=
-  projected (WeakPath X) (WeakPath Y) (map X Y k) w x y z h g f b c s t
+  projected (pathDiagram X Y k) (pathFaces X Y k) z (w,c) (x,b) (y,h) (f,t) (g,s)
 
 theorem origin (X Y : Type) (k : X -> Y) (w : X) :
     faceImage X Y k w w w w rfl rfl rfl rfl rfl rfl rfl = rfl := rfl
@@ -133,113 +118,28 @@ def Faces2 (X : Type) (x : X) : Type := (rfl : x = x) = rfl
 def Faces3 (X : Type) (x : X) : Type := (rfl : Faces2 X x) = rfl
 
 def diagonal (X Y : Type) (k : X -> Y) (x : X) (t : Faces2 X x) : Faces2 Y (k x) :=
-  let F := map X Y k
-  compCat (Hom (WeakPath Y) (k x) (k x)) rfl rfl rfl
-    (lfMap2 F x x rfl rfl t) (lfCompositor F x x x rfl rfl)
+  (PathSliceImage.act X Y k x (x,rfl) (x,rfl) (rfl,t)).snd
 
 def local (X Y : Type) (k : X -> Y) (x : X) (l : Faces3 X x) : Faces3 Y (k x) :=
-  let W : PseudoCat 0 := DecIn (WeakPath X) x
-  let U : Obj W := (x,rfl)
-  let i : Obj (Hom W U U) := (rfl,rfl)
-  let m : Obj (Hom (Hom W U U) i i) := (rfl,l)
-  (lfMap2 (decInLift (map X Y k) x) U U i i m).snd
+  (PathSliceChange.local X Y k x (x,rfl) (x,rfl) (rfl,rfl) (rfl,rfl) (rfl,l)).snd
 
 theorem localBeta (X Y : Type) (k : X -> Y) (x : X) (l : Faces3 X x) :
     local X Y k x l =
       Eq.rec (Faces2 X x) rfl (fun t _ => diagonal X Y k x t = rfl) rfl rfl (Eq.symm l) := rfl
 
 theorem unitAtOrigin (X Y : Type) (k : X -> Y) (x : X) :
-    let U : Obj (DecIn (WeakPath X) x) := (x,rfl)
-    (lfUnitor (decInLift (map X Y k) x) U).snd = rfl := rfl
+    PathSliceWitness.unitor X Y k x x rfl = rfl := rfl
 
 def twice (X Y : Type) (k : X -> Y) (x : X) (l : Faces3 X x) : Faces3 Y (k x) :=
-  let W : PseudoCat 0 := DecIn (WeakPath X) x
-  let U : Obj W := (x,rfl)
-  let i : Obj (Hom W U U) := (rfl,rfl)
-  let m : Obj (Hom (Hom W U U) i i) := (rfl,l)
-  let V : Obj (DecIn W U) := (U,i)
-  let a : Obj (Hom (DecIn W U) V V) := (i,m)
-  let L := decInLift (map X Y k) x
-  ((decInLift L U).map1 V V a).snd.snd
+  (PathSliceChange.twice X Y k x (x,rfl) (x,rfl) (x,rfl) (rfl,rfl) (rfl,rfl) (rfl,rfl) (rfl,l)).snd
 
 theorem twiceBeta (X Y : Type) (k : X -> Y) (x : X) (l : Faces3 X x) :
     let a := k x
-    let K : PseudoCat 0 := Hom (WeakPath Y) a a
-    let i : Obj K := rfl
-    twice X Y k x l =
-      cwhiskerPre K i i i rfl rfl rfl (local X Y k x l) := rfl
+    let L := a = a
+    let f := OpenPath.paste L rfl rfl rfl rfl
+    twice X Y k x l = congrArg f (local X Y k x l) := rfl
 
 theorem twiceRefl (X Y : Type) (k : X -> Y) (x : X) :
     twice X Y k x rfl = rfl := rfl
-
--- Two interfaces for the same triangle operation over strict ambients.
--- The extension law and the local identity are explicit. Mere normality
--- on objects does not imply either hypothesis.
-def Input (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Type :=
-  Obj (Hom (Hom B (F.map0 x) (F.map0 z)) (compCat B (F.map1 g) (F.map1 f)) (F.map1 (compCat A g f)))
-
-def Action (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Type :=
-  forall (e : Obj (Hom A x z)) (t : Obj (Hom (Hom A x z) (compCat A g f) e)),
-    Obj (Hom (Hom B (F.map0 x) (F.map0 z)) (compCat B (F.map1 g) (F.map1 f)) (F.map1 e))
-
-def build (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (mu : Input A B F x y z g f) : Action A B F x y z g f :=
-  fun e t => compCat (Hom B (F.map0 x) (F.map0 z))
-    (lfMap2 F x z (compCat A g f) e t) mu
-
-def read (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (a : Action A B F x y z g f) : Input A B F x y z g f :=
-  a (compCat A g f) (idCat (Hom A x z) (compCat A g f))
-
-def observe (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) : Action A B F x y z g f :=
-  fun e t =>
-    let U : Obj (DecIn A z) := (x,e)
-    let V : Obj (DecIn A z) := (y,g)
-    ((decInLift F z).map1 U V (f,t)).snd
-
-theorem fromLift (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
-    (e : Obj (Hom A x z)) (t : Obj (Hom (Hom A x z) (compCat A g f) e)) :
-    observe A B F x y z g f e t =
-      build A B F x y z g f (lfCompositor F x y z g f) e t := rfl
-
-theorem compositorRoundTrip (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
-    (mapId : lfMap2 F x z (compCat A g f) (compCat A g f) (idCat (Hom A x z) (compCat A g f)) =
-      idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)))
-    (mu : Input A B F x y z g f) :
-    read A B F x y z g f (build A B F x y z g f mu) = mu :=
-  let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
-  let v := F.map1 (compCat A g f)
-  congrArg (fun (a : Obj (Hom K v v)) => compCat K a mu) mapId
-
-def Extension (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y)) (a : Action A B F x y z g f) : Type :=
-  let U : StrictCat 0 := Hom A x z
-  forall (e d : Obj U) (t : Obj (Hom U (compCat A g f) e)) (q : Obj (Hom U e d)),
-    a d (compCat U q t) = compCat (Hom B (F.map0 x) (F.map0 z)) (lfMap2 F x z e d q) (a e t)
-
-theorem actionRoundTrip (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
-    (a : Action A B F x y z g f) (law : Extension A B F x y z g f a)
-    (e : Obj (Hom A x z)) (t : Obj (Hom (Hom A x z) (compCat A g f) e)) :
-    a e t = build A B F x y z g f (read A B F x y z g f a) e t :=
-  law (compCat A g f) e (idCat (Hom A x z) (compCat A g f)) t
-
-theorem buildRespectsExtension (A B : StrictCat 0) (F : LaxFun A B)
-    (x y z : Obj A) (g : Obj (Hom A y z)) (f : Obj (Hom A x y))
-    (law : forall (u v d : Obj (Hom A x z)) (p : Obj (Hom (Hom A x z) u v))
-        (q : Obj (Hom (Hom A x z) v d)),
-      lfMap2 F x z u d (compCat (Hom A x z) q p) =
-        compCat (Hom B (F.map0 x) (F.map0 z)) (lfMap2 F x z v d q) (lfMap2 F x z u v p))
-    (mu : Input A B F x y z g f) :
-    Extension A B F x y z g f (build A B F x y z g f mu) :=
-  fun e d t q =>
-    let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 z)
-    congrArg (fun (p : Obj (Hom K (F.map1 (compCat A g f)) (F.map1 d))) => compCat K p mu)
-      (law (compCat A g f) e d t q)
 
 end WeakAction

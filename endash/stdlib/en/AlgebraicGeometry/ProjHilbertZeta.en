@@ -162,7 +162,7 @@ def ProjSpacePts (k : Type) (n : Nat) : Type :=
   | Nat.succ m => Sum (AffineSpacePts k (Nat.succ m)) (ProjSpacePts k m)
 
 def projSpace_cell_decomp_equiv (k : Type) (n : Nat) :
-    ProjSpacePts k (Nat.succ n) ≃ Sum (AffineSpacePts k (Nat.succ n)) (ProjSpacePts k n) :=
+    ProjSpacePts k (Nat.succ n) ≃ᵢ Sum (AffineSpacePts k (Nat.succ n)) (ProjSpacePts k n) :=
   reflEquiv (Sum (AffineSpacePts k (Nat.succ n)) (ProjSpacePts k n))
 
 /-- Exact projective cardinality sum `∑_{i=0}^n q^i = q^n + ... + q + 1`. -/
@@ -172,9 +172,9 @@ def projCardSum (q n : Nat) : Nat :=
   | Nat.succ m => Nat.add (natPow q (Nat.succ m)) (projCardSum q m)
 
 def affineSpaceEquivFin (k : Type) (fk : Fintype1 k) (n : Nat) :
-    AffineSpacePts k n ≃ Fin (natPow fk.fst n) :=
+    AffineSpacePts k n ≃ᵢ Fin (natPow fk.fst n) :=
   Nat.rec
-    (fun m => AffineSpacePts k m ≃ Fin (natPow fk.fst m))
+    (fun m => AffineSpacePts k m ≃ᵢ Fin (natPow fk.fst m))
     fintypeUnit.snd
     (fun m ih =>
       (fintypeProd k (AffineSpacePts k m) fk (natPow fk.fst m, ih)).snd)
@@ -188,9 +188,9 @@ theorem affineSpaceFintype_card (k : Type) (fk : Fintype1 k) (n : Nat) :
   rfl
 
 def projSpaceEquivFin (k : Type) (fk : Fintype1 k) (n : Nat) :
-    ProjSpacePts k n ≃ Fin (projCardSum fk.fst n) :=
+    ProjSpacePts k n ≃ᵢ Fin (projCardSum fk.fst n) :=
   Nat.rec
-    (fun m => ProjSpacePts k m ≃ Fin (projCardSum fk.fst m))
+    (fun m => ProjSpacePts k m ≃ᵢ Fin (projCardSum fk.fst m))
     fintypeUnit.snd
     (fun m ih =>
       (fintypeSum
@@ -217,17 +217,17 @@ theorem card_p1_f2 : projCardSum 2 1 = 3 := rfl
 @[symmetry "2.24", stacks "01WR", vol0 "chapter-33", vol2 "chapter-5", tag "EN_AG_A5_08" "Constructive 7-Point Fano Plane P^2(F_2) ≃ Fin 7"]
 theorem card_fano_plane_p2_f2 : projCardSum 2 2 = 7 := rfl
 
-def fanoPlane_equiv_fin7 : ProjSpacePts Bool 2 ≃ Fin 7 :=
+def fanoPlane_equiv_fin7 : ProjSpacePts Bool 2 ≃ᵢ Fin 7 :=
   (projSpaceFintype Bool fintypeBool 2).snd
 
 theorem card_p3_f2 : projCardSum 2 3 = 15 := rfl
 
-def proj3_f2_equiv_fin15 : ProjSpacePts Bool 3 ≃ Fin 15 :=
+def proj3_f2_equiv_fin15 : ProjSpacePts Bool 3 ≃ᵢ Fin 15 :=
   (projSpaceFintype Bool fintypeBool 3).snd
 
 theorem card_p1_f3 : projCardSum 3 1 = 4 := rfl
 
-def proj1_f3_equiv_fin4 : ProjSpacePts (Fin 3) 1 ≃ Fin 4 :=
+def proj1_f3_equiv_fin4 : ProjSpacePts (Fin 3) 1 ≃ᵢ Fin 4 :=
   (projSpaceFintype (Fin 3) (fintypeFin 3) 1).snd
 
 theorem card_p2_f3 : projCardSum 3 2 = 13 := rfl
@@ -320,7 +320,7 @@ theorem conicAffineChart_left_inv (R : SetCommRing1) (pt : ConicAffineChart R) :
       rfl)
 
 def conicAffineChart_equiv_base (R : SetCommRing1) :
-    ConicAffineChart R ≃ scrCar R :=
+    ConicAffineChart R ≃ᵢ scrCar R :=
   (conicAffineChart_to R,
     (conicAffineChart_from R,
       (conicAffineChart_left_inv R,
@@ -332,14 +332,14 @@ theorem hz_prodUnitRight_left (A : Type) (p : Prod A Unit) : (p.fst, ()) = p := 
     cases u
     rfl
 
-def hz_prodUnitRightEquiv (A : Type) : Prod A Unit ≃ A :=
+def hz_prodUnitRightEquiv (A : Type) : Prod A Unit ≃ᵢ A :=
   (fun p => p.fst, (fun a => (a, ()), (hz_prodUnitRight_left A, fun _ => rfl)))
 
 def SmoothConicPts (R : SetCommRing1) : Type :=
   Sum (ConicAffineChart R) Unit
 
 def smoothConic_equiv_p1 (R : SetCommRing1) :
-    SmoothConicPts R ≃ ProjSpacePts (scrCar R) 1 :=
+    SmoothConicPts R ≃ᵢ ProjSpacePts (scrCar R) 1 :=
   sumCongrEquiv
     (ConicAffineChart R)
     (Prod (scrCar R) Unit)

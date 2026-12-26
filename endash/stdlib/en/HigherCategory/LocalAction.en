@@ -1,0 +1,110 @@
+/- Whole local actions and the comparison on both composable
+   inputs. The unit may be an independent directed cell. -/
+import HigherCategory.LocalOperations
+import HigherCategory.IncomingData
+
+open LocalHoms
+open LocalOperations
+namespace LocalAction
+
+-- A strict map is available as an object of both classifiers. The
+-- inclusion below changes the allowed transformations between maps.
+def retain (A B : StrictCat 0) :=
+  (compGrayCart A B B).map0 (idCat (CatCart 0) B)
+
+theorem recover (A B : StrictCat 0) (F : Functor A B) :
+    (retain A B).map0 F = F := rfl
+
+def atSource (A B : StrictCat 0) (F : Lax A B) (x : Obj A) :
+    forall (y : Obj A), Functor (Hom A x y) (Hom B (F.fst.fst x) (F.fst.fst y)) :=
+  F.fst.snd x
+
+def local (A B : StrictCat 0) (F : Lax A B) (x y : Obj A) :=
+  atSource A B F x y
+
+theorem whole (A B : StrictCat 0) (F : Lax A B) (x y : Obj A) :
+  local A B F x y = F.fst.snd x y := rfl
+
+theorem strictLocal (A B : StrictCat 0) (F : Functor A B) (x y : Obj A) :
+  homFun ((retain A B).map0 F) x y = local A B (include A B F) x y := rfl
+
+theorem strictComposite (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  ((include A B F).snd.snd x y z).atObj (f,g) =
+    idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)) := rfl
+
+theorem localUnit (A B : StrictCat 0) (F : Lax A B)
+    (x y : Obj A) (f : Hom A x y) :
+  let H := local A B F x y
+  H.map1 f f (idCat (Hom A x y) f) =
+    idCat (Hom B (F.fst.fst x) (F.fst.fst y)) (H.map0 f) := rfl
+
+theorem vertical (A B : StrictCat 0) (F : Lax A B)
+    (x y : Obj A) (p q r : Hom A x y)
+    (s : Hom (Hom A x y) p q) (t : Hom (Hom A x y) q r) :
+  let H := local A B F x y
+  H.map1 p r (compCat (Hom A x y) t s) =
+    compCat (Hom B (F.fst.fst x) (F.fst.fst y)) (H.map1 q r t) (H.map1 p q s) := rfl
+
+def comparison (A B : StrictCat 0) (F : Lax A B) (x y z : Obj A) :=
+  F.snd.snd x y z
+
+theorem component (A B : StrictCat 0) (F : Lax A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  (comparison A B F x y z).atObj (f,g) =
+    (fillLax A B F.fst F.snd.snd x y z f g h).map0 (idCat (Hom A x z) h) := rfl
+
+theorem outgoing (A B : StrictCat 0) (F : Oplax A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  (F.snd.snd x y z).atObj (f,g) =
+    (fillOplax A B F.fst F.snd.snd x y z f g h).map0 (idCat (Hom A x z) h) := rfl
+
+def mixed (A B : StrictCat 0) (F : Lax A B) (x y z : Obj A)
+    (f p : Hom A x y) (g q : Hom A y z) :=
+  tlaxity (comparison A B F x y z) (f,g) (p,q)
+
+def first (A B : StrictCat 0) (F : Lax A B) (x y z : Obj A)
+    (f p : Hom A x y) (g : Hom A y z) (b : Hom (Hom A x y) f p) :=
+  (mixed A B F x y z f p g g).atObj (b,idCat (Hom A y z) g)
+
+def second (A B : StrictCat 0) (F : Lax A B) (x y z : Obj A)
+    (f : Hom A x y) (g q : Hom A y z) (b : Hom (Hom A y z) g q) :=
+  (mixed A B F x y z f f g q).atObj (idCat (Hom A x y) f,b)
+
+theorem unitLeft (A B : StrictCat 0) (F : Prescribed.Normal A B) (x y : Obj A)
+    (f : Hom A x y) :
+  let p := forget A B F
+  (comparison A B p x y y).atObj (f,idCat A y) =
+    idCat (Hom B (F.fst x) (F.fst y)) ((local A B p x y).map0 f) := rfl
+
+theorem unitRight (A B : StrictCat 0) (F : Prescribed.Normal A B) (x y : Obj A)
+    (f : Hom A x y) :
+  let p := forget A B F
+  (comparison A B p x x y).atObj (idCat A x,f) =
+    idCat (Hom B (F.fst x) (F.fst y)) ((local A B p x y).map0 f) := rfl
+
+theorem identityTriangle (A B : StrictCat 0) (F : Lax A B)
+    (x y z : Obj A) (g : Hom A y z) (f : Hom A x y) :
+  let h := compCat A g f
+  let P := IncomingData.descend A B F.fst F.snd.snd z
+  ((P.snd (x,h) (y,g)).map0 (f,idCat (Hom A x z) h)).snd =
+    (comparison A B F x y z).atObj (f,g) := rfl
+
+def fromComparison (A B : StrictCat 0) (F : Lax A B)
+    (x y z : Obj A) (g : Hom A y z) (f : Hom A x y)
+    (mu : Hom (Hom B (F.fst.fst x) (F.fst.fst z))
+      (compCat B ((local A B F y z).map0 g) ((local A B F x y).map0 f))
+      ((local A B F x z).map0 (compCat A g f))) :
+  let K : StrictCat 0 := Hom A x z
+  let L : StrictCat 0 := Hom B (F.fst.fst x) (F.fst.fst z)
+  let H := local A B F x z
+  let v := fun (e : Obj K) => H.map0 e
+  let d : MarkedSite.Move K L v := fun p q s => H.map1 p q s
+  let i := compCat A g f
+  let u := compCat B ((local A B F y z).map0 g) ((local A B F x y).map0 f)
+  MarkedSite.Extends K L v d i u (MarkedSite.act K L v d i u mu) :=
+  fun e h s t => rfl
+
+end LocalAction

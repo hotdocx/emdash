@@ -1,0 +1,92 @@
+/- The same flag has n vertices over either parameter. The outer path
+   moves the data, and vertical inclusion retains the original filler. -/
+import HigherCategory.ParameterAction
+import HigherCategory.ContextualSimplexAction
+namespace MovingFlags
+def along.{u} (X : Type 1) (K : X -> StrictCat u)
+    (x : X) (a b : Obj (K x)) (h : Hom (K x) a b) :
+    Obj (Hom (ParameterAction.full.{u} X K) (x,a) (x,b)) :=
+  (ParameterAction.relative.{u} X K x).map1 a b h
+
+theorem alongAt.{u} (X : Type 1) (K : X -> StrictCat u)
+    (x : X) (a b : Obj (K x)) (h : Hom (K x) a b) :
+    along.{u} X K x a b h = (rfl,h) := rfl
+
+def retain.{u} (X : Type 1) (K : X -> StrictCat u)
+    (x : X) (a b : Obj (K x)) (h : Hom (K x) a b) :
+    Obj (Hom (K x) a b) :=
+  (along.{u} X K x a b h).snd
+
+theorem retainAt.{u} (X : Type 1) (K : X -> StrictCat u)
+    (x : X) (a b : Obj (K x)) (h : Hom (K x) a b) :
+    retain.{u} X K x a b h = h := rfl
+
+theorem liftHigher (X : Type 1) (K : X -> StrictCat 0)
+    (x : X) (a b : Obj (K x)) (h k : Hom (K x) a b) (s : Hom (Hom (K x) a b) h k) :
+    ((homFun (ParameterAction.relative X K x) a b).map1 h k s).snd = s := rfl
+
+def Site : Type 1 := Sigma (K : StrictCat 0), Obj K
+def fan (s : Site) : StrictCat 0 := PathOut s.fst s.snd
+def Edge : Type 1 := Sigma (s : Site), Obj (fan s)
+def triangles (e : Edge) : StrictCat 0 := PathOut (fan e.fst) e.snd
+
+def surface (s : Site) := ParameterAction.relative Site fan s
+
+theorem surfaceAt (s : Site) (x y : Obj (fan s)) (h : Hom (fan s) x y) :
+  (surface s).map1 x y h = (rfl,h) := rfl
+
+def volume (e : Edge) := ParameterAction.relative Edge triangles e
+
+theorem volumeAt (e : Edge) (x y : Obj (triangles e)) (h : Hom (triangles e) x y) :
+  retain Edge triangles e x y h = h :=
+  retainAt Edge triangles e x y h
+
+theorem volumeCell (e : Edge) (x y : Obj (triangles e)) (h : Hom (triangles e) x y) :
+  (retain Edge triangles e x y h).snd.snd = h.snd.snd := rfl
+
+-- Recover a nonidentity input from the volume in the larger classifier.
+def ambient : Unit -> StrictCat 2 := fun _ => PathOut Geometry.Q Geometry.X
+def observed (B : StrictCat 0) (x y : Obj B) (p : Hom B x y) :
+    Obj (Hom B x y) :=
+  let a : Obj (PathOut Geometry.Q Geometry.X) := (Geometry.X, idCat Geometry.Q Geometry.X)
+  let b := Geometry.triangle B y
+  let cell := retain.{2} Unit ambient tt a b (Geometry.concrete B x y p)
+  Geometry.extract B x y cell.snd.snd
+
+theorem observedBeta (B : StrictCat 0) (x y : Obj B) (p : Hom B x y) :
+  observed B x y p = p := rfl
+
+theorem observedLoop
+    (h : observed (Path Circle) Circle.base Circle.base Circle.loop =
+         observed (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+def move (n : Nat) (X : Type 1) (K : X -> StrictCat 0)
+    (x y : X) (p : x = y) (s : Geometry.Flags n (K x)) :
+    Geometry.Flags n (K y) :=
+  Geometry.send n (K x) (K y) (ParameterAction.change X K x y p) s
+
+theorem id (n : Nat) (X : Type 1) (K : X -> StrictCat 0)
+    (x : X) (s : Geometry.Flags n (K x)) : move n X K x x rfl s = s :=
+  Geometry.sendId n (K x) s
+
+theorem comp (n : Nat) (X : Type 1) (K : X -> StrictCat 0)
+    (x y z : X) (p : x = y) (q : y = z) (s : Geometry.Flags n (K x)) :
+    move n X K x z (Eq.trans p q) s = move n X K y z q (move n X K x y p s) :=
+  Geometry.sendComp n (K x) (K y) (K z) (ParameterAction.change X K x y p)
+    (ParameterAction.change X K y z q) s
+
+def residual (n : Nat) (X : Type 1) (K : X -> StrictCat 0)
+    (x y : X) (p : x = y) (s : Geometry.Flags n (K x)) : Geometry.Stage :=
+  Geometry.follow n (K x) (K y) (ParameterAction.change X K x y p) s
+
+theorem moveFace (X : Type 1) (K : X -> StrictCat 0)
+    (x y : X) (rho : x = y) (a b c : Obj (K x))
+    (e : Hom (K x) a b) (h : Hom (K x) a c) (p : Hom (K x) b c)
+    (s : Hom (Hom (K x) a c) (compCat (K x) p e) h) :
+  let F := ParameterAction.change X K x y rho
+  (Geometry.advance (K x) (K y) F a).map1 (b,e) (c,h) (p,s) =
+    (F.map1 b c p,(homFun F a c).map1 (compCat (K x) p e) h s) :=
+  Geometry.advanceTriangle (K x) (K y) (ParameterAction.change X K x y rho) a b c e h p s
+
+end MovingFlags

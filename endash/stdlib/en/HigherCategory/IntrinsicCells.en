@@ -1,0 +1,54 @@
+import HigherCategory.IntrinsicHom
+import HigherCategory.ContextualSimplexAction
+
+namespace Intrinsic
+
+-- A represented family turns the displayed arrow over p into a 2-cell.
+def triangle.{u} (C : StrictCat u) (z x y : Obj C)
+    (e : Hom C z x) (g : Hom C z y) (p : Hom C x y)
+    (s : Hom (Geometry.rep.{u} C z) p e g) :
+    Obj (Hom (Hom C z y) (compCat C p e) g) := s
+
+-- The next family is over the entire outgoing slice. Its movement
+-- contains the edge e₂₃ and face a₀₂₃. A filler has a further face
+-- and a 3-cell whose two sides can be observed independently.
+def top.{u}
+    (C : StrictCat u) (x0 x1 x2 x3 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2) (e03 : Hom C x0 x3)
+    (e12 : Hom C x1 x2) (e13 : Hom C x1 x3) (e23 : Hom C x2 x3)
+    (a012 : Hom (Geometry.rep.{u} C x0) e12 e01 e02)
+    (a013 : Hom (Geometry.rep.{u} C x0) e13 e01 e03)
+    (a023 : Hom (Geometry.rep.{u} C x0) e23 e02 e03)
+    (t : Hom (Geometry.rep.{u} (PathOut C x0) (x1,e01))
+       (x2,e02) (e12,a012) (x3,e03) (e13,a013) (e23,a023)) :
+    Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 t.fst))) :=
+  t.snd
+
+def read (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  let I := Geometry.I
+  let J := Geometry.point B
+  let U := idCat (Hom Geometry.A Geometry.T Geometry.T) I
+  let V := idCat (Hom Geometry.A Geometry.T Geometry.CC) J
+  Geometry.extract B x y
+    (top.{2} Geometry.A Geometry.T Geometry.T Geometry.T Geometry.CC I I J I J J
+      U (Geometry.face B y) (Geometry.face B x) (V, Geometry.filler B x y a))
+
+theorem readBeta (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  read B x y a = a := rfl
+
+theorem noninvertible
+    (iso : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+      (read WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) : Empty :=
+  WalkingArrow.seg_not_isIso iso
+
+theorem parallel
+    (h : read (Path Circle) Circle.base Circle.base Circle.loop =
+         read (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+end Intrinsic

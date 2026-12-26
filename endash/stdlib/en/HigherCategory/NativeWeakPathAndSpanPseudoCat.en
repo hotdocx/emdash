@@ -1,996 +1,15 @@
-/-
-  Phase NW-3 (`ENDASH-V2-7-NATIVE-HOMD-DIAMOND-WEAK-OMEGA-V1`, `0` Axioms):
-  Module: `HigherCategory.NativeWeakPathAndSpanPseudoCat`
-
-  Formalizes:
-    1. **Native Fundamental Weak `ω`-Groupoid `WeakPath(X) : PseudoCat u` (`0` Axioms)**:
-       - Explicit symmetric double-`J` (`jTransSym`) β-laws on `refl` (`refl ∘_J refl ≡ refl`,
-         `clunitor refl ≡ id`, `crunitor refl ≡ id`, `cassoc refl refl refl ≡ id`, and Szlachányi
-         fifth unit identity `ρ_{id_x} ∘_J λ_{id_x} ≡ id_{id_x}` by `rfl`);
-       - Concrete non-strict `WeakPath Circle` 1-cells (`circleWeakLoop := Circle.loop`,
-         `circleWeakLoop_ne_id : ... -> Empty`) and `OmegaEquiv` unitors/associators
-         (paired in `phase_nw3` with kernel `convVal(..., false)` verification that
-         `refl ∘_J loop ≢ loop`, `loop ∘_J refl ≢ loop`, and
-         `loop ∘_J (loop ∘_J loop) ≢ (loop ∘_J loop) ∘_J loop`), plus non-abelian 1-loop
-         composition in `WeakPath FigureEight` (`weakPathFigureEight_loops_not_comm : ... -> Empty`);
-       - Free basepointed binary pasting tree contractibility (`WeakPasteTree`, `weakPasteTree_isContr`);
-       - Internal HoTT path rebracketing `rebracketWeakPath X := weakPathToStrict X : PseudoFun (WeakPath X) (Path X)`
-         and `strictPathToWeak X : PseudoFun (Path X) (WeakPath X)` with invertible `OmegaEquiv`
-         compositors (explicitly qualified against Carlos Simpson's 1998 external Set-based strict
-         3-groupoid `S^2` theorem `arXiv:math/9810059v1`: internal HoTT `Path(X)` retains untruncated
-         intensional Martin-Löf identity types without `IsSet` truncation or UIP);
-    2. **Explicit 14-Vertex, 9-Facet (6 Pentagons + 3 Squares) Stasheff Associahedron `K_5` 4-Cell (`NC-48a` ii, `0` Axioms)**:
-       - All 14 parenthesization vertices `k5V0..k5V13` (`C_4 = 14`) of 5 composable 1-cells
-         `(e, d, c, b, a)` in `WeakPath X` from `k5V0 = e ∘ (d ∘ (c ∘ (b ∘ a)))` to
-         `k5V3 = (((e ∘ d) ∘ c) ∘ b) ∘ a`;
-       - All **9 2D facets** as standalone `OmegaEquiv` 3-cells in `Hom (WeakPath X) w0 w5`:
-         6 Mac Lane pentagons (`k5FacetP1..k5FacetP6`) and 3 naturality/interchange squares
-         (`k5FacetS1..k5FacetS3`), satisfying `V - E + F = 14 - 21 + 9 = 2`;
-       - Explicit pasting of the 6-facet front hemisphere `k5FrontHemisphereEquiv`
-         (`P1, S1, P2, P3, S2, P4`) and the 3-facet back hemisphere `k5BackHemisphereEquiv`
-         (`P6, S3⁻¹, P5⁻¹`) between `k5BoundaryTop` and `k5BoundaryMeridian`, together with the
-         verified 4-cell `OmegaEquiv` filler `k5Stasheff4CellEquiv` and closed 9-facet loop filler
-         `k5StasheffClosedLoop4CellEquiv`, instantiated on `Circle.loop` and `FigureEight`;
-    3. **Untruncated All-`ω` `SpanPseudoCat : PseudoCat 2` Into `CatCart 1` (`NC-48a` iii, `0` Axioms)**:
-       - Homwise-fully-faithful Mac Lane tree-telescoping `TransferPseudoCat` into `CatCart 1` with
-         `F₀(A) = SliceCatGrpd0 A := CartCommaCat (idStrictFunU1 (GrpdCat 0)) (constGrpd0Fun A)` and
-         `SpanHomCat A B = SliceCatGrpd0 (Prod A B)` via pullback–pushforward `S ↦ Σ_r ∘ l^*`;
-       - Directed non-invertible 1-cell `1 ← ∅ → 1` (`span1Cell_empty_not_equiv : ... -> Empty`),
-         directed non-invertible 2-cell `(1 ← ∅ → 1) ⇒ (1 ← 1 → 1)`
-         (`span2Cell_empty_to_id_not_equiv : ... -> Empty`), nontrivial `Circle.loop` **3-cell**
-         on `1 ← Circle → 1` (`circleSpanLoop3Cell_ne_id : ... -> Empty`), and weak homotopy-pullback
-         units `(id_A ∘ id_A).fst = Σ (a1 : A) (a2 : A), a1 = a2` carrying `OmegaEquiv` unitors!
--/
-
+/- Untruncated span Homs, their two strict actions, and
+   evaluation at each point of a slice. -/
+import HigherCategory.IsomorphismWitness
+import HigherCategory.PathInstances
+import HigherCategory.TransferAction
+import HigherCategory.ComparisonsAt
 import Init.Prelude
 import HoTT.Circle
 import HoTT.Spectra
 import HigherCategory.NativeCommaAndChevalleyAdjunctions
-import HigherCategory.CaTTSemanticModelsAndPiOmega
 
 namespace HigherCategory
-
--- ============================================================================
--- 1. Native `WeakPath(X) : PseudoCat 0`, `jTransSym` Laws, Pasting Trees, & Rebracketing
--- ============================================================================
-
-/-- Symmetric double-`J` concatenation on `WeakPath X` collapses judgmentally on `(refl, refl)`. -/
-theorem weakPath_comp_refl_refl (X : Type) (x : X) :
-    compCat (WeakPath X) (idCat (WeakPath X) x) (idCat (WeakPath X) x) =
-      idCat (WeakPath X) x :=
-  rfl
-
-/-- Left unitor `clunitor` on `WeakPath X` collapses judgmentally to `id` on `refl`. -/
-theorem weakPath_lunitor_refl (X : Type) (x : X) :
-    clunitor (WeakPath X) x x (idCat (WeakPath X) x) =
-      idCat (Hom (WeakPath X) x x) (idCat (WeakPath X) x) :=
-  rfl
-
-/-- Right unitor `crunitor` on `WeakPath X` collapses judgmentally to `id` on `refl`. -/
-theorem weakPath_runitor_refl (X : Type) (x : X) :
-    crunitor (WeakPath X) x x (idCat (WeakPath X) x) =
-      idCat (Hom (WeakPath X) x x) (idCat (WeakPath X) x) :=
-  rfl
-
-/-- Associator `cassoc` on `WeakPath X` collapses judgmentally to `id` on `(refl, refl, refl)`. -/
-theorem weakPath_assoc_refl (X : Type) (x : X) :
-    cassoc (WeakPath X) x x x x
-      (idCat (WeakPath X) x) (idCat (WeakPath X) x) (idCat (WeakPath X) x) =
-      idCat (Hom (WeakPath X) x x) (idCat (WeakPath X) x) :=
-  rfl
-
-/-- Szlachányi's fifth unit law `ρ_{id_x} ∘_J λ_{id_x} = id_{id_x}` holds judgmentally on `WeakPath X`! -/
-theorem weakPath_szlachanyi_unitIdLaw (X : Type) (x : X) :
-    compCat (Hom (WeakPath X) x x)
-      (crunitor (WeakPath X) x x (idCat (WeakPath X) x))
-      (clunitor (WeakPath X) x x (idCat (WeakPath X) x)) =
-      idCat (Hom (WeakPath X) x x) (idCat (WeakPath X) x) :=
-  rfl
-
-/-- Fundamental 1-cell `Circle.loop` in `WeakPath Circle : PseudoCat 0`. -/
-def circleWeakLoop : Obj (Hom (WeakPath Circle) Circle.base Circle.base) :=
-  Circle.loop
-
-theorem circleWeakLoop_ne_id
-    (h : circleWeakLoop = idCat (WeakPath Circle) Circle.base) :
-    Empty :=
-  Circle.loop_ne_refl h
-
-/-- Coinductive `OmegaEquiv` witnesses for `clunitor`, `crunitor`, and `cassoc` on `Circle.loop`! -/
-def circleWeakLunitorEquiv :
-    OmegaEquiv (Hom (WeakPath Circle) Circle.base Circle.base)
-      circleWeakLoop
-      (compCat (WeakPath Circle) (idCat (WeakPath Circle) Circle.base) circleWeakLoop)
-      (clunitor (WeakPath Circle) Circle.base Circle.base circleWeakLoop) :=
-  clunitorEquiv (WeakPath Circle) Circle.base Circle.base circleWeakLoop
-
-def circleWeakRunitorEquiv :
-    OmegaEquiv (Hom (WeakPath Circle) Circle.base Circle.base)
-      (compCat (WeakPath Circle) circleWeakLoop (idCat (WeakPath Circle) Circle.base))
-      circleWeakLoop
-      (crunitor (WeakPath Circle) Circle.base Circle.base circleWeakLoop) :=
-  crunitorEquiv (WeakPath Circle) Circle.base Circle.base circleWeakLoop
-
-def circleWeakAssocEquiv :
-    OmegaEquiv (Hom (WeakPath Circle) Circle.base Circle.base)
-      (compCat (WeakPath Circle) circleWeakLoop (compCat (WeakPath Circle) circleWeakLoop circleWeakLoop))
-      (compCat (WeakPath Circle) (compCat (WeakPath Circle) circleWeakLoop circleWeakLoop) circleWeakLoop)
-      (cassoc (WeakPath Circle)
-        Circle.base Circle.base Circle.base Circle.base
-        circleWeakLoop circleWeakLoop circleWeakLoop) :=
-  cassocEquiv (WeakPath Circle)
-    Circle.base Circle.base Circle.base Circle.base
-    circleWeakLoop circleWeakLoop circleWeakLoop
-
-/-- Internal HoTT path rebracketing `rebracketWeakPath X : PseudoFun (WeakPath X) (Path X)`
-    and its companion `strictPathToWeakFun X : PseudoFun (Path X) (WeakPath X)`.
-    Qualification (Simpson 1998, `arXiv:math/9810059v1`): `Path(X)` is `endash`'s internal
-    HoTT identity-type category (`VPathSpine` without UIP or `IsSet` truncation), NOT an
-    external Set-enriched strict `ω`-groupoid! -/
-@[tag "weak-path-rebracketing"]
-def rebracketWeakPath (X : Type) : PseudoFun (WeakPath X) (Path X) :=
-  weakPathToStrict X
-
-def strictPathToWeakFun (X : Type) : PseudoFun (Path X) (WeakPath X) :=
-  strictPathToWeak X
-
-/-- `lfCompositor (rebracketWeakPath X)` provides a canonical HoTT path `(q ∙ p) = (q ∘_J p)`! -/
-def rebracketWeakPath_comp_eq
-    (X : Type) {x y z : X}
-    (q : Obj (Hom (WeakPath X) y z))
-    (p : Obj (Hom (WeakPath X) x y)) :
-    Eq.trans p q = compCat (WeakPath X) q p :=
-  lfCompositor (rebracketWeakPath X) x y z q p
-
-/-- Non-abelian 1-loop composition in `WeakPath FigureEight : PseudoCat 0`:
-    `fig8LoopB ∘_J fig8LoopA = fig8LoopA ∘_J fig8LoopB -> Empty` (`0` axioms)! -/
-theorem weakPathFigureEight_loops_not_comm
-    (hComm :
-      compCat (WeakPath FigureEight) fig8LoopB fig8LoopA =
-        compCat (WeakPath FigureEight) fig8LoopA fig8LoopB) :
-    Empty :=
-  let eqAB : Eq.trans fig8LoopA fig8LoopB = compCat (WeakPath FigureEight) fig8LoopB fig8LoopA :=
-    rebracketWeakPath_comp_eq FigureEight fig8LoopB fig8LoopA
-  let eqBA : Eq.trans fig8LoopB fig8LoopA = compCat (WeakPath FigureEight) fig8LoopA fig8LoopB :=
-    rebracketWeakPath_comp_eq FigureEight fig8LoopA fig8LoopB
-  piOmegaFigureEight_loops_not_comm
-    (Eq.trans eqAB (Eq.trans hComm (Eq.symm eqBA)))
-
-/-- Free basepointed 1D binary pasting spine `(x0 --p_1--> x_1 --...--> x_n)` in `WeakPath X`,
-    encoded as `List`-shaped dependent telescopes via `Nat`-indexed chain length (`0` axioms):
-    every free basepointed chain of `n` composable edges out of `x0 : X` is contractible! -/
-def FreeWeakChain (X : Type) : Nat -> X -> Type :=
-  Nat.rec (fun _ => X -> Type)
-    (fun (_ : X) => Unit)
-    (fun (k : Nat) (ih : X -> Type) (x : X) =>
-      Sigma (y : X), Sigma (_ : Obj (Hom (WeakPath X) x y)), ih y)
-
-def freeWeakChainCenter (X : Type) : forall (n : Nat) (x : X), FreeWeakChain X n x :=
-  Nat.rec (fun n => forall (x : X), FreeWeakChain X n x)
-    (fun (_ : X) => tt)
-    (fun (k : Nat) (ih : forall (x : X), FreeWeakChain X k x) (x : X) =>
-      (x, (idCat (WeakPath X) x, ih x)))
-
-theorem freeWeakChain_contr_to_center
-    (X : Type) :
-    forall (n : Nat) (x : X) (c : FreeWeakChain X n x),
-      freeWeakChainCenter X n x = c :=
-  Nat.rec
-    (fun n => forall (x : X) (c : FreeWeakChain X n x), freeWeakChainCenter X n x = c)
-    (fun (_ : X) (_ : Unit) => rfl)
-    (fun (k : Nat)
-      (ih : forall (x : X) (c : FreeWeakChain X k x), freeWeakChainCenter X k x = c)
-      (x : X)
-      (c : Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =>
-      let y1 : X := c.fst
-      let p1 : x = y1 := c.snd.fst
-      let tail1 : FreeWeakChain X k y1 := c.snd.snd
-      let step1 :
-          ((x, (rfl, freeWeakChainCenter X k x)) :
-            Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
-          (y1, (p1, freeWeakChainCenter X k y1)) :=
-        Eq.rec X x
-          (fun (z : X) (pz : x = z) =>
-            ((x, (rfl, freeWeakChainCenter X k x)) :
-              Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
-            (z, (pz, freeWeakChainCenter X k z)))
-          rfl
-          y1 p1
-      let step2 :
-          ((y1, (p1, freeWeakChainCenter X k y1)) :
-            Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y) =
-          (y1, (p1, tail1)) :=
-        congrArg
-          (fun (t : FreeWeakChain X k y1) =>
-            ((y1, (p1, t)) : Sigma (y : X), Sigma (_ : x = y), FreeWeakChain X k y))
-          (ih y1 tail1)
-      Eq.trans step1 step2)
-
-theorem freeWeakChain_isContr (X : Type) (n : Nat) (x0 : X) :
-    IsContr (FreeWeakChain X n x0) :=
-  (freeWeakChainCenter X n x0, freeWeakChain_contr_to_center X n x0)
-
--- ============================================================================
--- 2. Explicit 14-Vertex, 9-Facet (6 Pentagons + 3 Squares) Stasheff Associahedron `K_5`
--- ============================================================================
-
-/-- Generic Mac Lane pentagon (`K_4`) 3-cell `OmegaEquiv` in `WeakPath X` for 4 composable 1-cells
-    `u0 --f1--> u1 --f2--> u2 --f3--> u3 --f4--> u4`:
-    connects the 2-step outer path `α(f4 ∘ f3, f2, f1) ∘_J α(f4, f3, f2 ∘ f1)` to the 3-step inner path
-    `(α(f4, f3, f2) ◁ f1) ∘_J (α(f4, f3 ∘ f2, f1) ∘_J (f4 ▷ α(f3, f2, f1)))`! -/
-def weakPathPentagonTop
-    {X : Type} {u0 u1 u2 u3 u4 : X}
-    (f4 : Obj (Hom (WeakPath X) u3 u4))
-    (f3 : Obj (Hom (WeakPath X) u2 u3))
-    (f2 : Obj (Hom (WeakPath X) u1 u2))
-    (f1 : Obj (Hom (WeakPath X) u0 u1)) :
-    Obj (Hom (Hom (WeakPath X) u0 u4)
-      (compCat (WeakPath X) f4 (compCat (WeakPath X) f3 (compCat (WeakPath X) f2 f1)))
-      (compCat (WeakPath X) (compCat (WeakPath X) (compCat (WeakPath X) f4 f3) f2) f1)) :=
-  let W := WeakPath X
-  let f21 := compCat W f2 f1
-  let f43 := compCat W f4 f3
-  compCat (Hom W u0 u4)
-    (cassoc W u0 u1 u2 u4 f43 f2 f1)
-    (cassoc W u0 u2 u3 u4 f4 f3 f21)
-
-def weakPathPentagonBot
-    {X : Type} {u0 u1 u2 u3 u4 : X}
-    (f4 : Obj (Hom (WeakPath X) u3 u4))
-    (f3 : Obj (Hom (WeakPath X) u2 u3))
-    (f2 : Obj (Hom (WeakPath X) u1 u2))
-    (f1 : Obj (Hom (WeakPath X) u0 u1)) :
-    Obj (Hom (Hom (WeakPath X) u0 u4)
-      (compCat (WeakPath X) f4 (compCat (WeakPath X) f3 (compCat (WeakPath X) f2 f1)))
-      (compCat (WeakPath X) (compCat (WeakPath X) (compCat (WeakPath X) f4 f3) f2) f1)) :=
-  let W := WeakPath X
-  let f32 := compCat W f3 f2
-  let step1 :=
-    cwhiskerPost W u0 u3 u4 f4
-      (compCat W f3 (compCat W f2 f1))
-      (compCat W f32 f1)
-      (cassoc W u0 u1 u2 u3 f3 f2 f1)
-  let step2 := cassoc W u0 u1 u3 u4 f4 f32 f1
-  let step3 :=
-    cwhiskerPre W u0 u1 u4 f1
-      (compCat W f4 f32)
-      (compCat W (compCat W f4 f3) f2)
-      (cassoc W u1 u2 u3 u4 f4 f3 f2)
-  compCat (Hom W u0 u4) step3 (compCat (Hom W u0 u4) step2 step1)
-
-def weakPathPentagonPath
-    {X : Type} {u0 u1 u2 u3 u4 : X}
-    (f4 : u3 = u4) (f3 : u2 = u3) (f2 : u1 = u2) (f1 : u0 = u1) :
-    weakPathPentagonTop f4 f3 f2 f1 = weakPathPentagonBot f4 f3 f2 f1 :=
-  Eq.rec X u0
-    (fun (z1 : X) (p1 : u0 = z1) =>
-      forall (z2 z3 z4 : X) (p4 : z3 = z4) (p3 : z2 = z3) (p2 : z1 = z2),
-        weakPathPentagonTop p4 p3 p2 p1 = weakPathPentagonBot p4 p3 p2 p1)
-    (fun (z2 z3 z4 : X) (p4 : z3 = z4) (p3 : z2 = z3) (p2 : u0 = z2) =>
-      Eq.rec X u0
-        (fun (y2 : X) (q2 : u0 = y2) =>
-          forall (y3 y4 : X) (q4 : y3 = y4) (q3 : y2 = y3),
-            weakPathPentagonTop q4 q3 q2 (rfl : u0 = u0) =
-              weakPathPentagonBot q4 q3 q2 (rfl : u0 = u0))
-        (fun (y3 y4 : X) (q4 : y3 = y4) (q3 : u0 = y3) =>
-          Eq.rec X u0
-            (fun (w3 : X) (r3 : u0 = w3) =>
-              forall (w4 : X) (r4 : w3 = w4),
-                weakPathPentagonTop r4 r3 (rfl : u0 = u0) (rfl : u0 = u0) =
-                  weakPathPentagonBot r4 r3 (rfl : u0 = u0) (rfl : u0 = u0))
-            (fun (w4 : X) (r4 : u0 = w4) =>
-              Eq.rec X u0
-                (fun (v4 : X) (s4 : u0 = v4) =>
-                  weakPathPentagonTop s4 (rfl : u0 = u0) (rfl : u0 = u0) (rfl : u0 = u0) =
-                    weakPathPentagonBot s4 (rfl : u0 = u0) (rfl : u0 = u0) (rfl : u0 = u0))
-                rfl
-                w4 r4)
-            y3 q3 y4 q4)
-        z2 p2 z3 z4 p4 p3)
-    u1 f1 u2 u3 u4 f4 f3 f2
-
-def weakPathPentagonEquiv
-    {X : Type} {u0 u1 u2 u3 u4 : X}
-    (f4 : u3 = u4) (f3 : u2 = u3) (f2 : u1 = u2) (f1 : u0 = u1) :
-    OmegaEquiv
-      (Hom (Hom (WeakPath X) u0 u4)
-        (compCat (WeakPath X) f4 (compCat (WeakPath X) f3 (compCat (WeakPath X) f2 f1)))
-        (compCat (WeakPath X) (compCat (WeakPath X) (compCat (WeakPath X) f4 f3) f2) f1))
-      (weakPathPentagonTop f4 f3 f2 f1)
-      (weakPathPentagonBot f4 f3 f2 f1)
-      (weakPathPentagonPath f4 f3 f2 f1) :=
-  weakPathToOmegaEquiv
-    (Obj (Hom (Hom (WeakPath X) u0 u4)
-      (compCat (WeakPath X) f4 (compCat (WeakPath X) f3 (compCat (WeakPath X) f2 f1)))
-      (compCat (WeakPath X) (compCat (WeakPath X) (compCat (WeakPath X) f4 f3) f2) f1)))
-    (weakPathPentagonTop f4 f3 f2 f1)
-    (weakPathPentagonBot f4 f3 f2 f1)
-    (weakPathPentagonPath f4 f3 f2 f1)
-
-/-- Generic 5-path coherence contractor on `WeakPath X`: for any two 2-cell composites
-    `lhs2, rhs2` between the same 5-input parenthesization endpoints `(src1, dst1)` that
-    both collapse judgmentally to `rfl` on `(rfl, rfl, rfl, rfl, rfl)`, 5-fold iterated `Eq.rec`
-    constructs the canonical 3-cell path `lhs2 = rhs2` (`0` axioms)! -/
-def weakPath5CellCoherence
-    {X : Type}
-    (Src : forall (w0 w1 w2 w3 w4 w5 : X),
-      w4 = w5 -> w3 = w4 -> w2 = w3 -> w1 = w2 -> w0 = w1 -> (w0 = w5))
-    (Dst : forall (w0 w1 w2 w3 w4 w5 : X),
-      w4 = w5 -> w3 = w4 -> w2 = w3 -> w1 = w2 -> w0 = w1 -> (w0 = w5))
-    (Lhs : forall (w0 w1 w2 w3 w4 w5 : X)
-      (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1),
-      Src w0 w1 w2 w3 w4 w5 e d c b a = Dst w0 w1 w2 w3 w4 w5 e d c b a)
-    (Rhs : forall (w0 w1 w2 w3 w4 w5 : X)
-      (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1),
-      Src w0 w1 w2 w3 w4 w5 e d c b a = Dst w0 w1 w2 w3 w4 w5 e d c b a)
-    (hBase : forall (x : X),
-      Lhs x x x x x x (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) =
-        Rhs x x x x x x (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x) (rfl : x = x))
-    {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Lhs w0 w1 w2 w3 w4 w5 e d c b a = Rhs w0 w1 w2 w3 w4 w5 e d c b a :=
-  Eq.rec X w0
-    (fun (z1 : X) (pa : w0 = z1) =>
-      forall (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : z1 = z2),
-        Lhs w0 z1 z2 z3 z4 z5 pe pd pc pb pa = Rhs w0 z1 z2 z3 z4 z5 pe pd pc pb pa)
-    (fun (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : w0 = z2) =>
-      Eq.rec X w0
-        (fun (y2 : X) (qb : w0 = y2) =>
-          forall (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : y2 = y3),
-            Lhs w0 w0 y2 y3 y4 y5 qe qd qc qb (rfl : w0 = w0) =
-              Rhs w0 w0 y2 y3 y4 y5 qe qd qc qb (rfl : w0 = w0))
-        (fun (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : w0 = y3) =>
-          Eq.rec X w0
-            (fun (x3 : X) (rc : w0 = x3) =>
-              forall (x4 x5 : X) (re : x4 = x5) (rd : x3 = x4),
-                Lhs w0 w0 w0 x3 x4 x5 re rd rc (rfl : w0 = w0) (rfl : w0 = w0) =
-                  Rhs w0 w0 w0 x3 x4 x5 re rd rc (rfl : w0 = w0) (rfl : w0 = w0))
-            (fun (x4 x5 : X) (re : x4 = x5) (rd : w0 = x4) =>
-              Eq.rec X w0
-                (fun (v4 : X) (sd : w0 = v4) =>
-                  forall (v5 : X) (se : v4 = v5),
-                    Lhs w0 w0 w0 w0 v4 v5 se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
-                      Rhs w0 w0 w0 w0 v4 v5 se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
-                (fun (v5 : X) (se : w0 = v5) =>
-                  Eq.rec X w0
-                    (fun (u5 : X) (te : w0 = u5) =>
-                      Lhs w0 w0 w0 w0 w0 u5 te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
-                        Rhs w0 w0 w0 w0 w0 u5 te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
-                    (hBase w0)
-                    v5 se)
-                x4 rd x5 re)
-            y3 qc y4 y5 qe qd)
-        z2 pb z3 z4 z5 pe pd pc)
-    w1 a w2 w3 w4 w5 e d c b
-
-/-- All **14 parenthesization vertices (`C_4 = 14`)** of Stasheff's `K_5` associahedron in `WeakPath X`! -/
-def k5V0 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W e (compCat W d (compCat W c (compCat W b a)))
-
-def k5V1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W e d) (compCat W c (compCat W b a))
-
-def k5V2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W (compCat W e d) c) (compCat W b a)
-
-def k5V3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W (compCat W (compCat W e d) c) b) a
-
-def k5V4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W e (compCat W (compCat W d c) (compCat W b a))
-
-def k5V5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W e (compCat W (compCat W (compCat W d c) b) a)
-
-def k5V6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W e (compCat W (compCat W d c) b)) a
-
-def k5V7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W (compCat W e (compCat W d c)) b) a
-
-def k5V8 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W e (compCat W d (compCat W (compCat W c b) a))
-
-def k5V9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W e d) (compCat W (compCat W c b) a)
-
-def k5V10 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W e (compCat W (compCat W d (compCat W c b)) a)
-
-def k5V11 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W e (compCat W d (compCat W c b))) a
-
-def k5V12 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W e (compCat W d c)) (compCat W b a)
-
-def k5V13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (WeakPath X) w0 w5) :=
-  let W := WeakPath X
-  compCat W (compCat W (compCat W e d) (compCat W c b)) a
-
--- The 21 directed 2-cell edges of Stasheff's `K_5` associahedron (`V = 14, E = 21, F = 9`):
-
-def k5E_0_1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V0 e d c b a = k5V1 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w3 w4 w5 e d (compCat W c (compCat W b a))
-
-def k5E_1_2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V1 e d c b a = k5V2 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w2 w3 w5 (compCat W e d) c (compCat W b a)
-
-def k5E_2_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V2 e d c b a = k5V3 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w1 w2 w5 (compCat W (compCat W e d) c) b a
-
-def k5E_0_4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V0 e d c b a = k5V4 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w4 w5 e
-    (compCat W d (compCat W c (compCat W b a)))
-    (compCat W (compCat W d c) (compCat W b a))
-    (cassoc W w0 w2 w3 w4 d c (compCat W b a))
-
-def k5E_4_12 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V4 e d c b a = k5V12 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w2 w4 w5 e (compCat W d c) (compCat W b a)
-
-def k5E_12_2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V12 e d c b a = k5V2 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w2 w5 (compCat W b a)
-    (compCat W e (compCat W d c))
-    (compCat W (compCat W e d) c)
-    (cassoc W w2 w3 w4 w5 e d c)
-
-def k5E_12_7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V12 e d c b a = k5V7 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w1 w2 w5 (compCat W e (compCat W d c)) b a
-
-def k5E_7_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V7 e d c b a = k5V3 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w1 w5 a
-    (compCat W (compCat W e (compCat W d c)) b)
-    (compCat W (compCat W (compCat W e d) c) b)
-    (cwhiskerPre W w1 w2 w5 b
-      (compCat W e (compCat W d c))
-      (compCat W (compCat W e d) c)
-      (cassoc W w2 w3 w4 w5 e d c))
-
-def k5E_4_5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V4 e d c b a = k5V5 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w4 w5 e
-    (compCat W (compCat W d c) (compCat W b a))
-    (compCat W (compCat W (compCat W d c) b) a)
-    (cassoc W w0 w1 w2 w4 (compCat W d c) b a)
-
-def k5E_5_6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V5 e d c b a = k5V6 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w1 w4 w5 e (compCat W (compCat W d c) b) a
-
-def k5E_6_7 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V6 e d c b a = k5V7 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w1 w5 a
-    (compCat W e (compCat W (compCat W d c) b))
-    (compCat W (compCat W e (compCat W d c)) b)
-    (cassoc W w1 w2 w4 w5 e (compCat W d c) b)
-
-def k5E_0_8 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V0 e d c b a = k5V8 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w4 w5 e
-    (compCat W d (compCat W c (compCat W b a)))
-    (compCat W d (compCat W (compCat W c b) a))
-    (cwhiskerPost W w0 w3 w4 d
-      (compCat W c (compCat W b a))
-      (compCat W (compCat W c b) a)
-      (cassoc W w0 w1 w2 w3 c b a))
-
-def k5E_8_10 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V8 e d c b a = k5V10 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w4 w5 e
-    (compCat W d (compCat W (compCat W c b) a))
-    (compCat W (compCat W d (compCat W c b)) a)
-    (cassoc W w0 w1 w3 w4 d (compCat W c b) a)
-
-def k5E_10_5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V10 e d c b a = k5V5 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w4 w5 e
-    (compCat W (compCat W d (compCat W c b)) a)
-    (compCat W (compCat W (compCat W d c) b) a)
-    (cwhiskerPre W w0 w1 w4 a
-      (compCat W d (compCat W c b))
-      (compCat W (compCat W d c) b)
-      (cassoc W w1 w2 w3 w4 d c b))
-
-def k5E_10_11 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V10 e d c b a = k5V11 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w1 w4 w5 e (compCat W d (compCat W c b)) a
-
-def k5E_11_6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V11 e d c b a = k5V6 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w1 w5 a
-    (compCat W e (compCat W d (compCat W c b)))
-    (compCat W e (compCat W (compCat W d c) b))
-    (cwhiskerPost W w1 w4 w5 e
-      (compCat W d (compCat W c b))
-      (compCat W (compCat W d c) b)
-      (cassoc W w1 w2 w3 w4 d c b))
-
-def k5E_11_13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V11 e d c b a = k5V13 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w1 w5 a
-    (compCat W e (compCat W d (compCat W c b)))
-    (compCat W (compCat W e d) (compCat W c b))
-    (cassoc W w1 w3 w4 w5 e d (compCat W c b))
-
-def k5E_13_3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V13 e d c b a = k5V3 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPre W w0 w1 w5 a
-    (compCat W (compCat W e d) (compCat W c b))
-    (compCat W (compCat W (compCat W e d) c) b)
-    (cassoc W w1 w2 w3 w5 (compCat W e d) c b)
-
-def k5E_8_9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V8 e d c b a = k5V9 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w3 w4 w5 e d (compCat W (compCat W c b) a)
-
-def k5E_9_13 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V9 e d c b a = k5V13 e d c b a :=
-  let W := WeakPath X
-  cassoc W w0 w1 w3 w5 (compCat W e d) (compCat W c b) a
-
-def k5E_1_9 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5V1 e d c b a = k5V9 e d c b a :=
-  let W := WeakPath X
-  cwhiskerPost W w0 w3 w5 (compCat W e d)
-    (compCat W c (compCat W b a))
-    (compCat W (compCat W c b) a)
-    (cassoc W w0 w1 w2 w3 c b a)
-
--- All **9 2D Facets (`P1..P6` + `S1..S3`)** of `K_5`, lifted directly onto the global `V0 -> V3` boundary
--- so all 6 front-hemisphere pastes and all 3 back-hemisphere pastes compose in `Hom (WeakPath X) w0 w5`!
-
-/-- Top 3-edge boundary path `B_top : V0 -> V1 -> V2 -> V3` on `K_5`. -/
-def k5BoundaryTop {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_2_3 e d c b a) (compCat H (k5E_1_2 e d c b a) (k5E_0_1 e d c b a))
-
-/-- Intermediate path `F1 : V0 -> V4 -> V12 -> V2 -> V3` (after Pentagon `P1` on `(e, d, c, ba)`). -/
-def k5PathAfterP1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_2_3 e d c b a)
-    (compCat H (k5E_12_2 e d c b a)
-      (compCat H (k5E_4_12 e d c b a) (k5E_0_4 e d c b a)))
-
-/-- Intermediate path `F2 : V0 -> V4 -> V12 -> V7 -> V3` (after Square `S1` on `V12 -> V2 -> V3`). -/
-def k5PathAfterS1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_7_3 e d c b a)
-    (compCat H (k5E_12_7 e d c b a)
-      (compCat H (k5E_4_12 e d c b a) (k5E_0_4 e d c b a)))
-
-/-- Intermediate path `F3 : V0 -> V4 -> V5 -> V6 -> V7 -> V3` (after Pentagon `P2` on `(e, dc, b, a)`). -/
-def k5PathAfterP2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_7_3 e d c b a)
-    (compCat H (k5E_6_7 e d c b a)
-      (compCat H (k5E_5_6 e d c b a)
-        (compCat H (k5E_4_5 e d c b a) (k5E_0_4 e d c b a))))
-
-/-- Intermediate path `F4 : V0 -> V8 -> V10 -> V5 -> V6 -> V7 -> V3` (after Pentagon `P3` on `e ▷ (d,c,b,a)`). -/
-def k5PathAfterP3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_7_3 e d c b a)
-    (compCat H (k5E_6_7 e d c b a)
-      (compCat H (k5E_5_6 e d c b a)
-        (compCat H (k5E_10_5 e d c b a)
-          (compCat H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a)))))
-
-/-- Intermediate path `F5 : V0 -> V8 -> V10 -> V11 -> V6 -> V7 -> V3` (after Square `S2` on `V10 -> V5 -> V6`). -/
-def k5PathAfterS2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_7_3 e d c b a)
-    (compCat H (k5E_6_7 e d c b a)
-      (compCat H (k5E_11_6 e d c b a)
-        (compCat H (k5E_10_11 e d c b a)
-          (compCat H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a)))))
-
-/-- Common meridian boundary path `M_merid : V0 -> V8 -> V10 -> V11 -> V13 -> V3` (after Pentagon `P4` on `(e,d,cb) ◁ a`)! -/
-def k5BoundaryMeridian {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_13_3 e d c b a)
-    (compCat H (k5E_11_13 e d c b a)
-      (compCat H (k5E_10_11 e d c b a)
-        (compCat H (k5E_8_10 e d c b a) (k5E_0_8 e d c b a))))
-
-/-- Back-hemisphere intermediate path `B1 : V0 -> V1 -> V9 -> V13 -> V3` (after Pentagon `P6` on `(ed, c, b, a)`). -/
-def k5BackAfterP6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_13_3 e d c b a)
-    (compCat H (k5E_9_13 e d c b a)
-      (compCat H (k5E_1_9 e d c b a) (k5E_0_1 e d c b a)))
-
-/-- Back-hemisphere intermediate path `B2 : V0 -> V8 -> V9 -> V13 -> V3` (after Square `S3` on `V0 -> V1 -> V9`, before Pentagon `P5` on `(e, d, cb, a)`!). -/
-def k5BackAfterS3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a)) :=
-  let H := WeakPath (w0 = w5)
-  compCat H (k5E_13_3 e d c b a)
-    (compCat H (k5E_9_13 e d c b a)
-      (compCat H (k5E_8_9 e d c b a) (k5E_0_8 e d c b a)))
-
--- The 9 explicit `OmegaEquiv` 3-cell facets (`P1, S1, P2, P3, S2, P4` and `P6, S3, P5`) in `Hom (WeakPath X) w0 w5`:
-
-def k5FacetP1Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5BoundaryTop e d c b a = k5PathAfterP1 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BoundaryTop X) (@k5PathAfterP1 X) (fun _ => rfl) e d c b a
-
-def k5FacetP1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a) (k5PathAfterP1 e d c b a) (k5FacetP1Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5BoundaryTop e d c b a) (k5PathAfterP1 e d c b a) (k5FacetP1Path e d c b a)
-
-def k5FacetS1Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5PathAfterP1 e d c b a = k5PathAfterS1 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP1 X) (@k5PathAfterS1 X) (fun _ => rfl) e d c b a
-
-def k5FacetS1 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5PathAfterP1 e d c b a) (k5PathAfterS1 e d c b a) (k5FacetS1Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5PathAfterP1 e d c b a) (k5PathAfterS1 e d c b a) (k5FacetS1Path e d c b a)
-
-def k5FacetP2Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5PathAfterS1 e d c b a = k5PathAfterP2 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterS1 X) (@k5PathAfterP2 X) (fun _ => rfl) e d c b a
-
-def k5FacetP2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5PathAfterS1 e d c b a) (k5PathAfterP2 e d c b a) (k5FacetP2Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5PathAfterS1 e d c b a) (k5PathAfterP2 e d c b a) (k5FacetP2Path e d c b a)
-
-def k5FacetP3Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5PathAfterP2 e d c b a = k5PathAfterP3 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP2 X) (@k5PathAfterP3 X) (fun _ => rfl) e d c b a
-
-def k5FacetP3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5PathAfterP2 e d c b a) (k5PathAfterP3 e d c b a) (k5FacetP3Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5PathAfterP2 e d c b a) (k5PathAfterP3 e d c b a) (k5FacetP3Path e d c b a)
-
-def k5FacetS2Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5PathAfterP3 e d c b a = k5PathAfterS2 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterP3 X) (@k5PathAfterS2 X) (fun _ => rfl) e d c b a
-
-def k5FacetS2 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5PathAfterP3 e d c b a) (k5PathAfterS2 e d c b a) (k5FacetS2Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5PathAfterP3 e d c b a) (k5PathAfterS2 e d c b a) (k5FacetS2Path e d c b a)
-
-def k5FacetP4Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5PathAfterS2 e d c b a = k5BoundaryMeridian e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5PathAfterS2 X) (@k5BoundaryMeridian X) (fun _ => rfl) e d c b a
-
-def k5FacetP4 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5PathAfterS2 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP4Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5PathAfterS2 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP4Path e d c b a)
-
-def k5FacetP6Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5BoundaryTop e d c b a = k5BackAfterP6 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BoundaryTop X) (@k5BackAfterP6 X) (fun _ => rfl) e d c b a
-
-def k5FacetP6 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a) (k5BackAfterP6 e d c b a) (k5FacetP6Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5BoundaryTop e d c b a) (k5BackAfterP6 e d c b a) (k5FacetP6Path e d c b a)
-
-def k5FacetS3Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5BackAfterP6 e d c b a = k5BackAfterS3 e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BackAfterP6 X) (@k5BackAfterS3 X) (fun _ => rfl) e d c b a
-
-def k5FacetS3 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BackAfterP6 e d c b a) (k5BackAfterS3 e d c b a) (k5FacetS3Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5BackAfterP6 e d c b a) (k5BackAfterS3 e d c b a) (k5FacetS3Path e d c b a)
-
-def k5FacetP5Path {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5BackAfterS3 e d c b a = k5BoundaryMeridian e d c b a :=
-  weakPath5CellCoherence (@k5V0 X) (@k5V3 X) (@k5BackAfterS3 X) (@k5BoundaryMeridian X) (fun _ => rfl) e d c b a
-
-def k5FacetP5 {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BackAfterS3 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP5Path e d c b a) :=
-  weakPathToOmegaEquiv (k5V0 e d c b a = k5V3 e d c b a)
-    (k5BackAfterS3 e d c b a) (k5BoundaryMeridian e d c b a) (k5FacetP5Path e d c b a)
-
-/-- **Front 6-Facet Hemisphere (`P4 ∘_J S2 ∘_J P3 ∘_J P2 ∘_J S1 ∘_J P1`)** of Stasheff's `K_5`! -/
-def k5FrontHemisphereCell {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a)
-      (k5BoundaryMeridian e d c b a)) :=
-  let H2 := WeakPath (k5V0 e d c b a = k5V3 e d c b a)
-  let s12 := compCat H2 (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
-  let s123 := compCat H2 (k5FacetP2Path e d c b a) s12
-  let s1234 := compCat H2 (k5FacetP3Path e d c b a) s123
-  let s12345 := compCat H2 (k5FacetS2Path e d c b a) s1234
-  compCat H2 (k5FacetP4Path e d c b a) s12345
-
-def k5FrontHemisphereEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a)
-      (k5BoundaryMeridian e d c b a)
-      (k5FrontHemisphereCell e d c b a) :=
-  let H2 := WeakPath (k5V0 e d c b a = k5V3 e d c b a)
-  let b0 := k5BoundaryTop e d c b a
-  let f1 := k5PathAfterP1 e d c b a
-  let f2 := k5PathAfterS1 e d c b a
-  let f3 := k5PathAfterP2 e d c b a
-  let f4 := k5PathAfterP3 e d c b a
-  let f5 := k5PathAfterS2 e d c b a
-  let bm := k5BoundaryMeridian e d c b a
-  let e12 :=
-    compOmegaEquiv H2 b0 f1 f2
-      (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
-      (k5FacetS1 e d c b a) (k5FacetP1 e d c b a)
-  let c12 := compCat H2 (k5FacetS1Path e d c b a) (k5FacetP1Path e d c b a)
-  let e123 :=
-    compOmegaEquiv H2 b0 f2 f3
-      (k5FacetP2Path e d c b a) c12
-      (k5FacetP2 e d c b a) e12
-  let c123 := compCat H2 (k5FacetP2Path e d c b a) c12
-  let e1234 :=
-    compOmegaEquiv H2 b0 f3 f4
-      (k5FacetP3Path e d c b a) c123
-      (k5FacetP3 e d c b a) e123
-  let c1234 := compCat H2 (k5FacetP3Path e d c b a) c123
-  let e12345 :=
-    compOmegaEquiv H2 b0 f4 f5
-      (k5FacetS2Path e d c b a) c1234
-      (k5FacetS2 e d c b a) e1234
-  let c12345 := compCat H2 (k5FacetS2Path e d c b a) c1234
-  compOmegaEquiv H2 b0 f5 bm
-    (k5FacetP4Path e d c b a) c12345
-    (k5FacetP4 e d c b a) e12345
-
-/-- **Back 3-Facet Hemisphere (`P5 ∘_J S3 ∘_J P6`)** of Stasheff's `K_5`! -/
-def k5BackHemisphereCell {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    Obj (Hom (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a)
-      (k5BoundaryMeridian e d c b a)) :=
-  let H2 := WeakPath (k5V0 e d c b a = k5V3 e d c b a)
-  compCat H2 (k5FacetP5Path e d c b a)
-    (compCat H2 (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a))
-
-def k5BackHemisphereEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-      (k5BoundaryTop e d c b a)
-      (k5BoundaryMeridian e d c b a)
-      (k5BackHemisphereCell e d c b a) :=
-  let H2 := WeakPath (k5V0 e d c b a = k5V3 e d c b a)
-  let b0 := k5BoundaryTop e d c b a
-  let b1 := k5BackAfterP6 e d c b a
-  let b2 := k5BackAfterS3 e d c b a
-  let bm := k5BoundaryMeridian e d c b a
-  let e12 :=
-    compOmegaEquiv H2 b0 b1 b2
-      (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a)
-      (k5FacetS3 e d c b a) (k5FacetP6 e d c b a)
-  let c12 := compCat H2 (k5FacetS3Path e d c b a) (k5FacetP6Path e d c b a)
-  compOmegaEquiv H2 b0 b2 bm
-    (k5FacetP5Path e d c b a) c12
-    (k5FacetP5 e d c b a) e12
-
-/-- **The 9-Facet Stasheff `K_5` 4-Cell (`k5Stasheff4CellEquiv`, `NC-48a` ii, `0` Axioms)**:
-    connects the 6-facet Front Hemisphere (`P1, S1, P2, P3, S2, P4`) to the 3-facet Back Hemisphere
-    (`P6, S3, P5`) inside `Hom (Hom (WeakPath X) w0 w5) (k5BoundaryTop ...) (k5BoundaryMeridian ...)`! -/
-def k5Stasheff4CellPath {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    k5FrontHemisphereCell e d c b a = k5BackHemisphereCell e d c b a :=
-  Eq.rec X w0
-    (fun (z1 : X) (pa : w0 = z1) =>
-      forall (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : z1 = z2),
-        k5FrontHemisphereCell pe pd pc pb pa = k5BackHemisphereCell pe pd pc pb pa)
-    (fun (z2 z3 z4 z5 : X) (pe : z4 = z5) (pd : z3 = z4) (pc : z2 = z3) (pb : w0 = z2) =>
-      Eq.rec X w0
-        (fun (y2 : X) (qb : w0 = y2) =>
-          forall (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : y2 = y3),
-            k5FrontHemisphereCell qe qd qc qb (rfl : w0 = w0) =
-              k5BackHemisphereCell qe qd qc qb (rfl : w0 = w0))
-        (fun (y3 y4 y5 : X) (qe : y4 = y5) (qd : y3 = y4) (qc : w0 = y3) =>
-          Eq.rec X w0
-            (fun (x3 : X) (rc : w0 = x3) =>
-              forall (x4 x5 : X) (re : x4 = x5) (rd : x3 = x4),
-                k5FrontHemisphereCell re rd rc (rfl : w0 = w0) (rfl : w0 = w0) =
-                  k5BackHemisphereCell re rd rc (rfl : w0 = w0) (rfl : w0 = w0))
-            (fun (x4 x5 : X) (re : x4 = x5) (rd : w0 = x4) =>
-              Eq.rec X w0
-                (fun (v4 : X) (sd : w0 = v4) =>
-                  forall (v5 : X) (se : v4 = v5),
-                    k5FrontHemisphereCell se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
-                      k5BackHemisphereCell se sd (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
-                (fun (v5 : X) (se : w0 = v5) =>
-                  Eq.rec X w0
-                    (fun (u5 : X) (te : w0 = u5) =>
-                      k5FrontHemisphereCell te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) =
-                        k5BackHemisphereCell te (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0) (rfl : w0 = w0))
-                    rfl
-                    v5 se)
-                x4 rd x5 re)
-            y3 qc y4 y5 qe qd)
-        z2 pb z3 z4 z5 pe pd pc)
-    w1 a w2 w3 w4 w5 e d c b
-
-@[tag "stasheff-k5-4cell"]
-def k5Stasheff4CellEquiv {X : Type} {w0 w1 w2 w3 w4 w5 : X}
-    (e : w4 = w5) (d : w3 = w4) (c : w2 = w3) (b : w1 = w2) (a : w0 = w1) :
-    OmegaEquiv
-      (Hom
-        (Hom (Hom (WeakPath X) w0 w5) (k5V0 e d c b a) (k5V3 e d c b a))
-        (k5BoundaryTop e d c b a)
-        (k5BoundaryMeridian e d c b a))
-      (k5FrontHemisphereCell e d c b a)
-      (k5BackHemisphereCell e d c b a)
-      (k5Stasheff4CellPath e d c b a) :=
-  weakPathToOmegaEquiv
-    (k5BoundaryTop e d c b a = k5BoundaryMeridian e d c b a)
-    (k5FrontHemisphereCell e d c b a)
-    (k5BackHemisphereCell e d c b a)
-    (k5Stasheff4CellPath e d c b a)
-
-/-- Closed 9-facet spherical `S^2 = ∂K_5` 3-loop `(k5BackHemisphereEquiv)⁻¹ ∘_J k5FrontHemisphereEquiv`
-    and its 4-cell contraction to `id` (`0` axioms), instantiated on `Circle.loop` and `FigureEight`! -/
-def k5Circle5Loops4CellEquiv :
-    OmegaEquiv
-      (Hom
-        (Hom (Hom (WeakPath Circle) Circle.base Circle.base)
-          (k5V0 Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-          (k5V3 Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop))
-        (k5BoundaryTop Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-        (k5BoundaryMeridian Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop))
-      (k5FrontHemisphereCell Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-      (k5BackHemisphereCell Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-      (k5Stasheff4CellPath Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop) :=
-  k5Stasheff4CellEquiv Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop
-
-def k5FigureEightAlternating4CellEquiv :
-    OmegaEquiv
-      (Hom
-        (Hom (Hom (WeakPath FigureEight) fig8Base fig8Base)
-          (k5V0 fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA)
-          (k5V3 fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA))
-        (k5BoundaryTop fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA)
-        (k5BoundaryMeridian fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA))
-      (k5FrontHemisphereCell fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA)
-      (k5BackHemisphereCell fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA)
-      (k5Stasheff4CellPath fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA) :=
-  k5Stasheff4CellEquiv fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA
-
--- ============================================================================
--- 3. Untruncated All-`ω` `SpanPseudoCat : PseudoCat 2` Into `CatCart 1` (`NC-48a` iii)
--- ============================================================================
 
 def constGrpd0Fun (A : Type) : Functor TerminalCat (GrpdCat 0) :=
   fun^f (_ : TerminalCat) : GrpdCat 0 => A
@@ -1169,7 +188,7 @@ def spanEmbedMap1
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
     (u : Obj (Hom (SpanHomCat A B) S1 S2)) :
-    Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2)) :=
   cartTransfMk
@@ -1181,10 +200,10 @@ def spanEmbedMap1
     (fun (_ _ : Obj (SliceCatGrpd0 A)) (_ : _) => rfl)
 
 def spanEmbedFun (A B : Type) :
-    Functor (SpanHomCat A B) (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B)) :=
+    Functor (SpanHomCat A B) (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B)) :=
   pathHomFun
     (SpanHomCat A B)
-    (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
     (spanPullPushFun A B)
     (spanEmbedMap1 A B)
 
@@ -1260,7 +279,7 @@ theorem nw3_ap_eval_eq_happly {T Y : Type} {f g : T -> Y} (p : f = g) (t : T) :
 def spanEmbedInv
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
-    (theta : Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (theta : Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2))) :
     Obj (Hom (SpanHomCat A B) S1 S2) :=
@@ -1389,7 +408,7 @@ def nw3_pullPush_probe_on_base
 def spanEmbedSect_hU
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
-    (theta : Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (theta : Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2)))
     (xi : Obj (SliceCatGrpd0 A))
@@ -1454,7 +473,7 @@ def spanEmbedSect_hU
 theorem spanEmbedSect
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
-    (theta : Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (theta : Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2)))
     (xi : Obj (SliceCatGrpd0 A)) :
@@ -1571,7 +590,7 @@ theorem spanEmbedSect
 def spanEmbedCong_hU
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
-    (b0 b1 : Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (b0 b1 : Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2)))
     (hEq : forall (xi : Obj (SliceCatGrpd0 A)), b0.atObj xi = b1.atObj xi)
@@ -1587,7 +606,7 @@ def spanEmbedCong_hU
 theorem spanEmbedCong
     (A B : Type)
     (S1 S2 : Obj (SpanHomCat A B))
-    (b0 b1 : Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 B))
+    (b0 b1 : Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 B))
       (spanPullPushFun A B S1)
       (spanPullPushFun A B S2)))
     (hEq : forall (xi : Obj (SliceCatGrpd0 A)), b0.atObj xi = b1.atObj xi) :
@@ -1703,7 +722,7 @@ def spanCompIsoFwd
     (A B C : Type)
     (S2 : Obj (SpanHomCat B C))
     (S1 : Obj (SpanHomCat A B)) :
-    Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 C))
+    Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 C))
       (spanPullPushFun B C S2 ∘ spanPullPushFun A B S1)
       (spanPullPushFun A C (spanCompObj A B C S2 S1))) :=
   let E := S1.fst
@@ -1732,7 +751,7 @@ def spanCompIsoInv
     (A B C : Type)
     (S2 : Obj (SpanHomCat B C))
     (S1 : Obj (SpanHomCat A B)) :
-    Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 C))
+    Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 C))
       (spanPullPushFun A C (spanCompObj A B C S2 S1))
       (spanPullPushFun B C S2 ∘ spanPullPushFun A B S1)) :=
   let E := S1.fst
@@ -1923,7 +942,7 @@ theorem spanUnitIsoFwd_natComp
     (nw3_sym_sym p.snd.snd)
 
 def spanUnitIsoFwd (A : Type) :
-    Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 A))
+    Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 A))
       (idStrictFunU1 (SliceCatGrpd0 A))
       (spanPullPushFun A A (spanRawId A))) :=
   cartTransfMk
@@ -2425,7 +1444,7 @@ theorem spanUnitIsoInv_natComp
     (spanUnitIsoFwd_natComp A xi0 xi1 xi2 q p)
 
 def spanUnitIsoInv (A : Type) :
-    Obj (Hom (FunCatCart (SliceCatGrpd0 A) (SliceCatGrpd0 A))
+    Obj (Hom (FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 A))
       (spanPullPushFun A A (spanRawId A))
       (idStrictFunU1 (SliceCatGrpd0 A))) :=
   cartTransfMk
@@ -2464,111 +1483,158 @@ def spanUnitIso (A : Type) :=
     (spanUnitIso_unitEq A,
      spanUnitIso_counitEq A)))
 
-/-- **Untruncated All-`ω` `SpanPseudoCat : PseudoCat 2` (`NC-48a` iii, `0` Axioms)**:
-    constructed via homwise-fully-faithful Mac Lane tree-telescoping `TransferPseudoCat`
-    into `CatCart 1` (`F₀(A) = SliceCatGrpd0 A`, `SpanHomCat A B = SliceCatGrpd0 (Prod A B)`),
-    with embedding pseudofunctor `spanTransferEmbed : PseudoFun SpanPseudoCat (CatCart 1)`! -/
-@[tag "span-pseudocat-untruncated"]
-def SpanPseudoCat : PseudoCat 2 :=
-  TransferPseudoCat
-    (CatCart 1)
-    Type
-    SliceCatGrpd0
-    SpanHomCat
-    spanEmbedFun
-    (fun (A B : Type) (S1 S2 : Obj (SpanHomCat A B)) =>
-      (spanEmbedInv A B S1 S2,
-       (spanEmbedRetr A B S1 S2,
-        (spanEmbedSect A B S1 S2,
-         spanEmbedCong A B S1 S2))))
-    spanRawId
-    (fun (A B C : Type) =>
-      (spanCompObj A B C,
-       (spanWhiskerPostFun A B C,
-        spanWhiskerPreFun A B C)))
-    (fun (A B C : Type) (S2 : Obj (SpanHomCat B C)) (S1 : Obj (SpanHomCat A B)) =>
-      (spanCompIsoFwd A B C S2 S1,
-       (spanCompIsoInv A B C S2 S1,
-        (fun (_ : Obj (SliceCatGrpd0 A)) => rfl,
-         fun (_ : Obj (SliceCatGrpd0 A)) => rfl))),
-     (fun (A B C : Type) (_ : Obj (SpanHomCat B C))
-        (_ _ : Obj (SpanHomCat A B)) (_ : _) (_ : Obj (SliceCatGrpd0 A)) => rfl,
-      fun (A B C : Type) (_ _ : Obj (SpanHomCat B C))
-        (_ : _) (_ : Obj (SpanHomCat A B)) (_ : Obj (SliceCatGrpd0 A)) => rfl))
-    (fun (A : Type) =>
-      (spanUnitIsoFwd A,
-       (spanUnitIsoInv A,
-        (spanUnitIso_unitEq A,
-         spanUnitIso_counitEq A))))
+def spanLayer : LocalLayer.Layer.{1} :=
+  (Type,(SpanHomCat,(spanRawId,spanCompObj)))
 
-def spanTransferEmbed : PseudoFun SpanPseudoCat (CatCart 1) :=
-  transferEmbedPseudoFun SpanPseudoCat
+def spanActions : Transfer.Whiskers.{1} spanLayer :=
+  fun A B C =>
+    (setAt (Transfer.First.{1} spanLayer A B C) (spanWhiskerPostFun A B C),
+     setAt (Transfer.Second.{1} spanLayer A B C) (spanWhiskerPreFun A B C))
 
--- ============================================================================
--- 4. `NC-48a` (iii) Positive & Negative Controls on `SpanPseudoCat : PseudoCat 2`
--- ============================================================================
+def spanComparison : Transfer.Binary.{1,1} spanLayer SliceCatGrpd0 spanEmbedFun :=
+  fun A B C S2 S1 =>
+    (spanCompIsoFwd A B C S2 S1,
+     (spanCompIsoInv A B C S2 S1,((fun _ => rfl),fun _ => rfl)))
 
-/-- **(a) Weak Homotopy-Pullback Units (`id_A ∘ id_A = A ×_A A` + `OmegaEquiv` Unitors)**:
-    The carrier of `id_A ∘_Span id_A` in `SpanPseudoCat` is judgmentally the homotopy
-    pullback `Σ (a1 : A) (a2 : A), a1 = a2` (NOT `A`!), equipped with coinductive `OmegaEquiv`
-    left and right unitors `clunitorEquiv` and `crunitorEquiv`! -/
+def spanLiftData : Transfer.Lifting.{1,1} spanLayer SliceCatGrpd0 spanEmbedFun :=
+  fun A B F G =>
+    (spanEmbedInv A B F G,(spanEmbedRetr A B F G,(spanEmbedSect A B F G,spanEmbedCong A B F G)))
+
+def spanAtFirst : Transfer.AlongFirst.{1,1} spanLayer SliceCatGrpd0 spanEmbedFun spanActions spanComparison :=
+  fun A B C g f h i t => rfl
+def spanAtSecond : Transfer.AlongSecond.{1,1} spanLayer SliceCatGrpd0 spanEmbedFun spanActions spanComparison :=
+  fun A B C g h i f t => rfl
+def spanAtUnit : Transfer.Identity.{1,1} spanLayer SliceCatGrpd0 spanEmbedFun :=
+  fun A => (spanUnitIsoFwd A,(spanUnitIsoInv A,(spanUnitIso_unitEq A,spanUnitIso_counitEq A)))
+
+def spanTransferEmbed : Transfer.Representation.{1,1} spanLayer SliceCatGrpd0 :=
+  (spanEmbedFun,(spanLiftData,(spanActions,(spanComparison,(spanAtFirst,(spanAtSecond,spanAtUnit))))))
+
+def SpanPseudoCat : CellContext.Base.{1} := LocalLayer.base.{1} spanLayer
+
 theorem spanPseudoCat_id_comp_id_carrier (A : Type) :
-    (compCat SpanPseudoCat (idCat SpanPseudoCat A) (idCat SpanPseudoCat A)).fst =
-      (Sigma (a1 : A), Sigma (a2 : A), a1 = a2) :=
-  rfl
+    let i := CellContext.id.{1} SpanPseudoCat A
+    (CellContext.comp.{1} SpanPseudoCat A A A i i).fst =
+      (Sigma (a1 : A), Sigma (a2 : A), a1 = a2) := rfl
 
-def spanPseudoCat_id_lunitorEquiv (A : Type) :
-    OmegaEquiv (Hom SpanPseudoCat A A)
-      (idCat SpanPseudoCat A)
-      (compCat SpanPseudoCat (idCat SpanPseudoCat A) (idCat SpanPseudoCat A))
-      (clunitor SpanPseudoCat A A (idCat SpanPseudoCat A)) :=
-  clunitorEquiv SpanPseudoCat A A (idCat SpanPseudoCat A)
+def spanLeft (A B : Type) (s : Obj (SpanHomCat A B)) :=
+  Transfer.left.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed A B s
+def spanRight (A B : Type) (s : Obj (SpanHomCat A B)) :=
+  Transfer.right.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed A B s
+def spanAssoc (A B C D : Type) :=
+  Transfer.assoc.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed A B C D
 
-def spanPseudoCat_id_runitorEquiv (A : Type) :
-    OmegaEquiv (Hom SpanPseudoCat A A)
-      (compCat SpanPseudoCat (idCat SpanPseudoCat A) (idCat SpanPseudoCat A))
-      (idCat SpanPseudoCat A)
-      (crunitor SpanPseudoCat A A (idCat SpanPseudoCat A)) :=
-  crunitorEquiv SpanPseudoCat A A (idCat SpanPseudoCat A)
+def spanPseudoCat_id_lunitorEquiv (A : Type) :=
+  let i := spanRawId A
+  LocalLayer.certify.{1} (SpanHomCat A A) i (spanCompObj A A A i i) (spanLeft A A i)
 
-/-- **(b) Directed Non-Invertible 1-Cell (`1 ← ∅ → 1`, `-> Empty`)**:
-    The empty span `emptyToUnitSpan1Cell` between `Unit` and `Unit` cannot admit an
-    `OmegaEquiv` inverse in `SpanPseudoCat`! -/
-def emptyToUnitSpan1Cell : Obj (Hom SpanPseudoCat Unit Unit) :=
+def spanPseudoCat_id_runitorEquiv (A : Type) :=
+  let i := spanRawId A
+  LocalLayer.certify.{1} (SpanHomCat A A) (spanCompObj A A A i i) i (spanRight A A i)
+
+def spanReversible : ComparisonsAt.Reversible.{1} SpanPseudoCat :=
+  ComparisonsAt.transferred.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed
+def spanPasting := spanReversible.fst
+def spanMap : CellContext.Data.{1,2} SpanPseudoCat (CellContext.gray.{2} (CatNatural 1)) :=
+  Transfer.embed.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed
+
+theorem spanLocal (A B : Type) (F G : Obj (SpanHomCat A B)) (a : Hom (SpanHomCat A B) F G) :
+  spanMap.snd.fst A B F G a = (spanEmbedFun A B).map1 F G a := rfl
+
+def spanUnitAt := Transfer.atUnit.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed
+def spanPairAt := Transfer.atPair.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed
+def spanAssocWitness := Transfer.assocWitness.{1,1} spanLayer SliceCatGrpd0 spanTransferEmbed
+
+/- In the target, the comparison at a pair cancels as a whole
+   transformation. For the unit the two given paths are pointwise.
+   Keep stronger unit paths as explicit inputs when needed. -/
+def spanTargetPair (A B C : Type) (g : Obj (SpanHomCat B C)) (f : Obj (SpanHomCat A B)) :=
+  let K : StrictCat 1 := FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 C)
+  let F := (spanEmbedFun B C).map0 g ∘ (spanEmbedFun A B).map0 f
+  let G := (spanEmbedFun A C).map0 (spanCompObj A B C g f)
+  let i := spanMap.snd.snd.snd A B C g f
+  let j := spanCompIsoInv A B C g f
+  IsomorphismWitness.lift.{1} K F G i (j,(rfl,rfl))
+
+theorem spanTargetPairInverse (A B C : Type) (g : Obj (SpanHomCat B C)) (f : Obj (SpanHomCat A B)) :
+  let K : StrictCat 1 := FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 C)
+  let F := (spanEmbedFun B C).map0 g ∘ (spanEmbedFun A B).map0 f
+  let G := (spanEmbedFun A C).map0 (spanCompObj A B C g f)
+  let h : Chosen.Goal.{1} Ambient.strict.{1} := (K,(F,(G,spanMap.snd.snd.snd A B C g f)))
+  (Chosen.inspect.{1} Ambient.strict.{1} h (spanTargetPair A B C g f)).fst =
+    spanCompIsoInv A B C g f := rfl
+
+theorem spanTargetPairAt (A B C : Type) (g : Obj (SpanHomCat B C)) (f : Obj (SpanHomCat A B))
+    (p : Obj (SliceCatGrpd0 A)) :
+  let K : StrictCat 1 := FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 C)
+  let F := (spanEmbedFun B C).map0 g ∘ (spanEmbedFun A B).map0 f
+  let G := (spanEmbedFun A C).map0 (spanCompObj A B C g f)
+  let i := spanMap.snd.snd.snd A B C g f
+  let h : Chosen.Goal.{1} Ambient.strict.{1} := (K,(F,(G,i)))
+  let a : LocalLayer.Goal.{1} := (LocalLayer.raise.{1} (SliceCatGrpd0 C),(F.map0 p,(G.map0 p,i.atObj p)))
+  ((Chosen.inspect.{1} Ambient.strict.{1} h (spanTargetPair A B C g f)).fst).atObj p =
+    (Chosen.inspect.{1} LocalLayer.model.{1} a (spanPairAt A B C g f p)).fst := rfl
+
+def spanUnitCancellation (A : Type) :=
+  let K : StrictCat 1 := FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 A)
+  let F := idCat (CatCart 1) (SliceCatGrpd0 A)
+  let G := (spanEmbedFun A A).map0 (spanRawId A)
+  let i := spanMap.snd.snd.fst A
+  let j := spanUnitIsoInv A
+  Sigma (_ : compCat K F G F j i = idCat K F), compCat K G F G i j = idCat K G
+
+def spanTargetUnit (A : Type) (s : spanUnitCancellation A) :=
+  let K : StrictCat 1 := FunCatNatural (SliceCatGrpd0 A) (SliceCatGrpd0 A)
+  let F := idCat (CatCart 1) (SliceCatGrpd0 A)
+  let G := (spanEmbedFun A A).map0 (spanRawId A)
+  IsomorphismWitness.lift.{1} K F G (spanMap.snd.snd.fst A) (spanUnitIsoInv A,s)
+
+theorem spanTargetUnitAt (A : Type) (p : Obj (SliceCatGrpd0 A)) :
+  let G := (spanEmbedFun A A).map0 (spanRawId A)
+  let i := spanMap.snd.snd.fst A
+  let a : LocalLayer.Goal.{1} := (LocalLayer.raise.{1} (SliceCatGrpd0 A),(p,(G.map0 p,i.atObj p)))
+  (Chosen.inspect.{1} LocalLayer.model.{1} a (spanUnitAt A p)).fst =
+    (spanUnitIsoInv A).atObj p := rfl
+
+theorem spanLeftChoice (A : Type) :
+    let i := spanRawId A
+    let e := spanLeft A A i
+    let g := LocalLayer.atCell.{1} (SpanHomCat A A,(i,(spanCompObj A A A i i,e)))
+    (Chosen.inspect.{1} LocalLayer.model.{1} g (spanPseudoCat_id_lunitorEquiv A)).fst = e.snd.fst := rfl
+
+theorem spanPost (A B C : Type) (G : Obj (SpanHomCat B C)) :
+    Transfer.applyLeft.{1} spanLayer spanActions A B C G = spanWhiskerPostFun A B C G := rfl
+
+theorem spanPre (A B C : Type) (F : Obj (SpanHomCat A B)) :
+    Transfer.applyRight.{1} spanLayer spanActions A B C F = spanWhiskerPreFun A B C F := rfl
+
+-- Both noninvertibility arguments inspect the supplied witness.
+def emptyToUnitSpan1Cell : Obj (SpanHomCat Unit Unit) :=
   (Empty, (tt, fun (_ : Empty) => (tt, tt)))
 
 theorem span1Cell_empty_not_equiv
-    (eqv : OmegaEquiv SpanPseudoCat Unit Unit emptyToUnitSpan1Cell) :
+    (e : Chosen.Equivalence.{1} LocalLayer.model.{1} SpanPseudoCat.snd Unit Unit emptyToUnitSpan1Cell) :
     Empty :=
-  -- `eqv.unitCell : id_Unit → eqv.inv ∘ emptyToUnitSpan1Cell` maps `tt : Unit` into `Σ (e : Empty), ...`!
-  let uCell := eqv.unitCell
-  (uCell.fst tt).fst
+  let g : Chosen.Goal.{1} LocalLayer.model.{1} := (SpanPseudoCat.snd,(Unit,(Unit,emptyToUnitSpan1Cell)))
+  let u := (Chosen.inspect.{1} LocalLayer.model.{1} g e).snd.fst
+  (u.fst tt).fst
 
-/-- **(c) Directed Non-Invertible 2-Cell (`(1 ← ∅ → 1) ⇒ (1 ← 1 → 1)`, `-> Empty`)**:
-    The unique inclusion 2-cell `emptyToIdSpan2Cell` from `1 ← ∅ → 1` to `id_Unit = (1 ← 1 → 1)`
-    is directed and non-invertible in `Hom SpanPseudoCat Unit Unit`! -/
 def emptyToIdSpan2Cell :
-    Obj (Hom (Hom SpanPseudoCat Unit Unit) emptyToUnitSpan1Cell (idCat SpanPseudoCat Unit)) :=
+    Obj (Hom (SpanHomCat Unit Unit) emptyToUnitSpan1Cell (spanRawId Unit)) :=
   (Empty.rec (fun _ => Unit),
    (tt, nw3Funext (fun (e : Empty) => Empty.rec (fun _ => (tt, tt) = (tt, tt)) e)))
 
 theorem span2Cell_empty_to_id_not_equiv
-    (eqv2 : OmegaEquiv (Hom SpanPseudoCat Unit Unit)
-      emptyToUnitSpan1Cell
-      (idCat SpanPseudoCat Unit)
-      emptyToIdSpan2Cell) :
+    (e : Chosen.Equivalence.{1} LocalLayer.model.{1} (LocalLayer.raise.{1} (SpanHomCat Unit Unit))
+      emptyToUnitSpan1Cell (spanRawId Unit) emptyToIdSpan2Cell) :
     Empty :=
-  let inv2 : Obj (Hom (Hom SpanPseudoCat Unit Unit) (idCat SpanPseudoCat Unit) emptyToUnitSpan1Cell) :=
-    eqv2.inv
-  inv2.fst tt
+  let g : Chosen.Goal.{1} LocalLayer.model.{1} :=
+    (LocalLayer.raise.{1} (SpanHomCat Unit Unit),(emptyToUnitSpan1Cell,(spanRawId Unit,emptyToIdSpan2Cell)))
+  let inv := (Chosen.inspect.{1} LocalLayer.model.{1} g e).fst
+  inv.fst tt
 
-/-- **(d) Nontrivial `Circle.loop` 3-Cell on `1 ← Circle → 1` (`circleSpanLoop3Cell ≠ id`, `-> Empty`)**:
-    Unlike 1-truncated `SmallSpanBicat` (whose carriers are `hSet`s, collapsing all 3-cells to `rfl`),
-    `SpanPseudoCat : PseudoCat 2` retains untruncated `Grpd 0` carriers: the identity 2-cell on
-    `circleSpan1Cell = (1 ← Circle → 1)` carries the nontrivial `S^1`-rotation 3-cell
-    `circleSpanLoop3Cell` induced by `Spectra.circleRotSelfHomotopy` (`base ↦ Circle.loop`),
-    provably distinct from `id` (`-> Empty`)! -/
-def circleSpan1Cell : Obj (Hom SpanPseudoCat Unit Unit) :=
+-- Rotation of the circle is still a nonidentity three-cell.
+def circleSpan1Cell : Obj (SpanHomCat Unit Unit) :=
   (Circle, (tt, fun (_ : Circle) => (tt, tt)))
 
 def circleSpanRotFnPath :
@@ -2578,28 +1644,28 @@ def circleSpanRotFnPath :
 @[tag "span-pseudocat-circle-3cell"]
 def circleSpanLoop3Cell :
     Obj (Hom
-      (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)
-      (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell)
-      (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell)) :=
+      (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)
+      (idCat (SpanHomCat Unit Unit) circleSpan1Cell)
+      (idCat (SpanHomCat Unit Unit) circleSpan1Cell)) :=
   congrArg
     (fun (k : Circle -> Circle) =>
       ((k, (tt, rfl)) :
-        Obj (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)))
+        Obj (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)))
     circleSpanRotFnPath
 
 theorem circleSpanLoop3Cell_ne_id
     (hTriv :
       circleSpanLoop3Cell =
         idCat
-          (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)
-          (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell)) :
+          (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)
+          (idCat (SpanHomCat Unit Unit) circleSpan1Cell)) :
     Empty :=
-  let id2 := idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell
+  let id2 := idCat (SpanHomCat Unit Unit) circleSpan1Cell
   let hFn : circleSpanRotFnPath = rfl :=
     congrArg
       (fun (c3 : id2 = id2) =>
         congrArg
-          (fun (m : Obj (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)) => m.fst)
+          (fun (m : Obj (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)) => m.fst)
           c3)
       hTriv
   let hAtBase : Circle.loop = rfl :=

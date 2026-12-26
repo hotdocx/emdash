@@ -15,11 +15,13 @@
  *      `typeTerm`, or smuggled `sorry` / `axiom`, loading fails closed immediately!
  */
 import { AstGraphInterner, SerializedModuleDeltaSnapshot } from '../cache/core_snapshot';
+import { ModuleAssumptions } from './assumptions';
 import { CompiledModuleSnapshot } from './loader';
 import { computeAuthoringPinSha256, computeKernelPinSha256 } from './node_fs_provider';
 export { computeAuthoringPinSha256, computeKernelPinSha256 };
 export declare function sha256Hex(content: string): string;
 export interface PackageModuleBuildEntry {
+    readonly assumptions: ModuleAssumptions;
     readonly moduleId: string;
     readonly filePath: string;
     readonly ensnapPath: string;
@@ -28,6 +30,8 @@ export interface PackageModuleBuildEntry {
     readonly sourceSha256: string;
     readonly declaredCount: number;
     readonly elapsedMs: number;
+    /** Process high-water mark through this module. Never serialized into a snapshot. */
+    readonly peakRssKiB: number;
 }
 export interface PackageBuildOptions {
     /** Root directory (or directories) containing `.en` package modules. */
@@ -76,7 +80,7 @@ export declare function buildEnPackage(opts: PackageBuildOptions): PackageBuildR
  * (`CategoryTheory.*`, `Combinatorics.*`, `GroupTheory.*`, `HigherAlgebra.*`, etc.,
  * excluding top-level `*Showcase.en` files) from scratch against the verified built-in
  * stdlib snapshot and serialize a single structurally hash-consed shared-DAG
- * `endash-en-ensnap-bundle-v1` JSON artifact (`dist/stdlib-en-ensnaps.json`).
+ * `endash-en-ensnap-bundle-v2` JSON artifact (`dist/stdlib-en-ensnaps.json`).
  */
 export declare function buildEnLibraryEnsnapBundle(opts: {
     readonly stdlibEnDir: string;
@@ -87,6 +91,7 @@ export declare function buildEnLibraryEnsnapBundle(opts: {
     readonly forceColdBuild?: boolean;
 }): {
     readonly rawBundleJson: string;
+    readonly modules: readonly PackageModuleBuildEntry[];
     readonly kernelPinSha256: string;
     readonly authoringPinSha256: string;
     readonly moduleCount: number;

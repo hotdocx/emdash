@@ -1,0 +1,17 @@
+import Init.Prelude
+
+namespace Iteration
+
+-- Eliminate into any indicated universe. Use the induction rules directly.
+def natural.{l} (P : Nat -> Type l) (z : P 0)
+    (s : forall (k : Nat), P k -> P (Nat.succ k)) (n : Nat) : P n := by
+  induction n with
+  | zero => exact z
+  | succ k ih => exact s k ih
+
+def sign.{l} (P : Bool -> Type l) (f : P false) (t : P true) (b : Bool) : P b := by
+  cases b with
+  | false => exact f
+  | true => exact t
+
+end Iteration

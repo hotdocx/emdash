@@ -83,7 +83,7 @@
       "bullets": [
         "**Judgmental Monoid Calculation**: $\\mathsf{encode} : \\operatorname{Hom}_{\\mathsf{WalkingEnd}}(\\star, \\star) \\to \\mathbb{N}$ reduces $\\mathsf{encode}(\\mathsf{loop}^3) \\equiv 3$ by `rfl`, proving $\\neg\\mathsf{IsIso}(\\mathsf{loop})$ (`0` axioms).",
         "**Group Completion**: Localization inverts $\\mathbb{N}$ into $\\mathbb{Z}$, proving $\\mathsf{Groupoidify}(\\mathsf{WalkingEnd}) \\simeq \\mathbb{S}^1$ and $\\Omega(\\mathbb{S}^1) \\simeq \\mathbb{Z}$ with `0` axioms.",
-        "**Honest Metatheoretic Boundary**: `13,175` `0`-axiom declarations & `NC-1..NC-52b` (`168` suites) machine-checked. Global NbE normalization and $\\omega$-categorical semantics remain open."
+        "**Metatheory**. The checker verified `17,123` declarations without postulates. The two gates use 253 active test files. Global NbE normalization and $\\omega$-categorical semantics remain open."
       ],
       "codeBlocks": [
         {

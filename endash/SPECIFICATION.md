@@ -14,14 +14,22 @@ For every cumulative universe level `u ∈ ℕ` (`0 ≤ u < u + 1`):
 1. **`Grpd(u)`**: Universe of intensional Martin-Löf types / ∞-groupoids at level `u`, with `Grpd(u) : Grpd(u + 1)`.
 2. **`StrictCat(u)`**: Universe of strict ω-categories at level `u`, where `Hom`-composition is strictly associative/unital and strictly functorial on Cartesian products `×` (Godement middle-four interchange holds judgmentally).
 3. **`GrayCat(u)`**: Universe of 1-strict sesqui-/Gray-ω-categories at level `u`, where `Hom`-composition is strictly associative/unital and strictly functorial *unilaterally* in precomposition `(- ∘ f)` and postcomposition `(g ∘ -)`, admitting directed Gray interchangers without simultaneous `×`-interchange.
-4. **`PseudoCat(u)`** (alias `WeakOmegaCat(u)`): Universe of weak `(∞, ω)`-categories at level `u`, where associator and unitor coherators (`cassoc`, `clunitor`, `crunitor`) are coinductively invertible (`OmegaEquiv`) without judgmental 1-strict flattening.
-5. **`LaxCat(u)`**: Top join universe of skew / lax `(∞, ω)`-categories at level `u`, where associator and unitor coherators are directed cells (`TotalOp`-invariant; bare odd-only `Op` rejected).
+4. **Path interchange.** The internal `path-interchange-u` profile
+   retains strict composition and path-valued interchange. For example,
+   `CatNatural u` has path-natural transformations between its functors.
 
-**2D Diamond Subsorting**: `StrictCat(u) ≤ {GrayCat(u), PseudoCat(u)} ≤ LaxCat(u)` (`GrayCat(u) ≰ PseudoCat(u)`, `PseudoCat(u) ≰ GrayCat(u)`), linked to `Grpd(u)` by `Groupoidify ⊣ Path ⊣ Obj` on 1-strict categories and native `WeakPath(X) : PseudoCat(u)` on weak `(∞, ω)`-categories.
+Subsumption forgets interchange strength in the order strict, path-valued,
+directed. Weak unit and associativity comparisons belong to library
+structures. `Ambient.Operations` supplies objects, Homs and composition.
+`Ambient.Comparisons` and `Chosen.Equivalence` describe additional data.
 
 **Universe Classifier ω-Categories**:
 - `Grpd_cat(u) : StrictCat(u + 1)`, with `Obj ≡ Grpd(u)` and `Hom(X, Y) ≡ Path(X → Y)`.
 - `Cat_cart(u) : StrictCat(u + 1)`, with `Obj ≡ StrictCat(u)` and `Hom(A, B) ≡ Functor_cart(A, B)` (strict ω-functors + strict natural ω-transfors).
+- `CatNatural u` has strict categories as objects and `FunCatNatural A B`
+  as Homs. Composition of functors computes strictly and interchange
+  is invertible. A supplied naturality path gives ordered evaluation.
+  Joint Cartesian evaluation requires the corresponding strict action.
 - `Cat_lax(u) : GrayCat(u + 1)` *(strictly Gray, never `StrictCat`!)*, with `Obj ≡ StrictCat(u)` and `Hom(A, B) ≡ Functor_lax(A, B)`.
 
 ---
@@ -47,7 +55,7 @@ export interface Duality {
   - `R = CO_ABOVE_2 = { diff: 1n, tail: true, evenTail: true }` (`σ(1) = 0`, `σ(d) = 1` for `d ≥ 2`)
   - `C2 = CO_AT_2 = { diff: 2n, tail: false, evenTail: false }` (`σ(2) = 1`, others `0`)
   - `Ck = dualAtDim(k)` (`diff = 1n << BigInt(k - 1)`, `tail = false`, selective `k`-cell reversal)
-- **Exact `O(1)` Operations (Zero Normalization Required)**:
+- **Exact shift and composition rules** use a bounded number of operations on integers whose bit lengths may vary.
   - Group multiplication: `compose(a, b) = { diff: a.diff ^ b.diff, tail: a.tail !== b.tail, evenTail: evenTail(a) !== evenTail(b) }`
   - Dimension query (`d ≥ 1`): `revDim(σ, d) = (d % 2 === 1 ? σ.tail : evenTail(σ)) !== Boolean((σ.diff >> BigInt(d - 1)) & 1n)`
   - Descending into `Hom`: `homShift(σ) = { diff: σ.diff >> 1n, tail: evenTail(σ), evenTail: σ.tail }` (`op_ω ↔ co_ω`)
@@ -65,21 +73,115 @@ export interface Duality {
 
 ---
 
-## 4. Coinductive ω-Transfors (`k ≥ 1`), Došen Spines, `Q`-Free `Σ±`, & Glued NbE
+### Movement of a directed context
+
+A positive family E ∶ K → CatCart acts on every base arrow p ∶ x → y.
+`Hom E p u v` computes Hom in E[y] from E[p]u to v. An identity
+movement gives the ordinary Hom. `Hom E x u y v` keeps a functor
+on the opposite base Hom. The dual family uses `HomContra`.
+A further entry of a directed `Sigma` receives the entire earlier movement.
+`ArrowCtx K` carries the generic edge. `edgeAction` projects its
+transport or comparison according to the input judgment.
+
+For a scoped expression use `fun^m (x : K; u : E.map0 x) : E.map0 x => u`.
+The result takes x,y,p followed by u,v,a. Here a belongs to
+`Hom E p u v`. A later family over the extended prefix receives
+(p,a). The elaborator checks the underlying map or section and emits
+Core. There is no need to name an arrow context. For an existing map
+use `onMovement F x y p`. Ordinary Π parameters can vary along paths.
+A directed change along p requires the appropriate map on K.
+
+The module `HigherCategory.DependentHom` supplies `Homd.root F`
+for a lax displayed map F ∶ D ⇒ E. After x,u,y the result
+`Homd.atY F x u y` is a functor on D[y]. After v it is a functor
+on Op Hom_K(x,y). The value at p is Hom in E[y] from E[p]u to F[y]v.
+`Homd.along F x u y z q` moves y while keeping v and p open.
+The native identity root underlies the defined general operation.
+`Homd.contraRoot` starts the corresponding oplax construction.
+
+The represented construction takes P(I) = Op(FunCatLax I (Op U))
+and Q(A,B) = FunCatCart A (P B). Its root is strict in the source
+variable. A displayed map can be lax. A whole comparison acts before
+the target fibre and index are chosen. The represented operations
+do not imply general composition by coends. Section 6.7 of the formal
+presentation describes the computation and its limits.
+
+### Parameters and the directed prefix
+
+Write Θ for the telescope of ordinary arguments and Δ(θ) for the
+directed prefix in an instance θ. Ordinary arguments bind in Π and λ
+inside the theory. They can change by paths. The directed binder also
+supports motion along arrows of its category.
+
+- In the full total, a movement from (θ₀,w₀) to (θ₁,w₁) is (ρ,d).
+  Here ρ ∶ θ₀ = θ₁, and d is an arrow of Δ(θ₁) from transport of w₀
+  along ρ to w₁. Each positive extension receives all of d so far.
+  For three positive entries this gives (ρ,((p,α),β)). A negative
+  extension uses the family over the opposite prefix with its own
+  induced direction. A path of Θ already accounts for dependencies
+  among its entries.
+- Relative action substitutes ρ ≡ refl. The transport becomes identity.
+  The arrow d, including an explicit Path entry, is still free to vary.
+  Variation of the parameters adds no new vertex to a represented flag.
+  A general functor between bases induces reindexing along successive
+  lifts. It need not correspond to a path of the parameters.
+- For an ordinary function f ∶ X → Y the canonical action is ap f.
+  For t ∶ Π x ∶ X. A x one can act by the graph x ↦ (x,t x).
+  For a category family over Path X a section has a comparison in
+  the target fibre from the transported source to the target
+  component. Path induction gives this comparison, its unit and
+  its composition law. For a family of functors the two legs are
+  the transports of the source and target diagrams. Each component
+  must still carry the required directed action on its own fibre.
+- `Path X` has strict composition. `Ambient.paths` uses path
+  induction to compose the same arrows. Its change of bracketing
+  has an explicit comparison. Neither operation supplies general
+  action along a noninvertible base arrow.
+
+### Strict interchange and a directed comparison
+
+In a strict category, composition acts on a product of Homs.
+The two orders of independent changes have the same image. The
+calculation also applies after further restrictions to Homs. It
+preserves the order of changes within each coordinate. Two
+endomorphisms of an identity have the additional Eckmann–Hilton
+equation. A general loop at an arbitrary arrow need not commute.
+
+`GrayCat` allows strict units and associative composition with
+separate whiskerings. The library records a directed comparison
+or a chosen inverse explicitly.
+A Gray diagonal into a strict target has a whole local functor
+at each pair of objects. Its outer compositor is still directed.
+Turning that local functor into a further incoming slice action can
+require the reverse of an independently supplied comparison. See
+`HigherCategory.GrayAction` for its exact type and a construction
+given an equivalence.
+
+## 4. Coinductive ω-Transfors (`k ≥ 1`), Došen Spines, `Σ±`, & Glued NbE
 
 1. **Coinductive ω-Transfor Tower (`k ≥ 1`)**:
-   - In `Functor_m(A, B)` (`m ∈ {cart, lax, oplax}`), 0-cells are strict ω-functors, 1-cells are 1-transfors `ε : F ⇒_m G`, and `k`-cells for **all `k ≥ 2`** are directed `k`-transfors `θ : μ ⇛_m ν` (`c-modif` at `dim = k`, never truncated to groupoidal paths!) with point components `θ_x ∈ Hom^k_B(F[x], G[x])` and (for `m ∈ {lax, oplax}`) coinductive `(k+1)`-cylinder fillers `θ_lax(x, y)` inside `Functor_lax(Hom_A(x, y), Hom_B(F[x], G[y]))`.
-   - Conversion `θ₁ ≡ θ₂` terminates finitely by testing `.laxity(x₀, x₁)` at a single generic functorial variable `𝐩 :^fun Hom_A(x₀, x₁)` per nested `Functor_lax` codomain layer.
+   - The ordinary mapping category has strict functors, lax
+     transformations and directed modifications. For a modification
+     θ from ε to η and an arrow f ∶ x → y the comparison goes from
+     `λη(f) ∘₂ (G[f] ▷ θₓ)` to `(θᵧ ◁ F[f]) ∘₂ λε(f)`.
+   - Cartesian modifications retain compatibility with the two
+     naturality paths under forward inclusion. Conversion observes
+     the components and the cylinder on a generic movement.
 2. **Substitution-Stable Došen Spines**:
    - In structural Hom categories (`𝟙_cat`, `A × B`, `Path(X)`, `Functor_m`, `Transf^k_m`, `Σ±`), morphisms normalize directly to structural values.
    - In base/neutral/HIT Hom categories, morphisms normalize to flat associative spines `[f_n, …, f_1]` with identity dropping, inward neutral fusion on compound domains, outward homomorphism on concrete/eliminator functors, sesquicategory whiskering normal form (`(g₂ ∘ g₁) ▷ α ↦ g₂ ▷ (g₁ ▷ α)`, `α ◁ (f₂ ∘ f₁) ↦ (α ◁ f₂) ◁ f₁`, `(g ▷ α) ◁ f ↦ g ▷ (α ◁ f)`), and one-sided neutral transformation unfolding (`ε[p] ≡ ε_y ∘ F[p]`) paired with `strict_nat(ε, p)` (`refl` on concrete strict transformations).
-3. **`Q`-Free Dependent Layer**:
+3. **Directed families and totals**
    - `Catd_u(K) := Functor(K, Cat_cart(u))`, `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, and `Π_K E := Transf^1_lax(K, Cat_cart(u); Const_K(𝟙_cat), E)` satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions.
-   - First-class whole & relative Dependent Hom `Homd^±_{D,E,FF}` (`homd-cat`, `homd-fam`, `fdapp1-int-cell`), Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` (over `Cat_cart(u)`), Lax/Gray totalizations `DispSigma^+(K, E)` and `DispSigma^-(B, H)` (over `Cat_lax(u)` in `GrayCat(max(u_K, u))`, with `disp-fst-fun`, `disp-intro-fun`, opCartesian/Cartesian `disp-transport-cell`, and `disp-map-fun`), native comma ω-categories `CommaCat_m(A, B, C, F, G)` (`comma-cat`, `isStrict = A.isStrict && B.isStrict && C.isStrict`, `0` new `Value` tags), spine-normalized concrete comprehension categories `StructCat(K, dObj, dHom, dHomIsProp, dId, dComp) : StrictCat` (`struct-cat`, flat substitution-stable `VStructHomSpine` + `IsSetGrpd`-verified `struct-transf`), uniform substitution-stable Street slices `DecIn`/`DecOut` (`dec-cat` / `c-dec-hom` + mode-total fiber-preserving `dec-lift-lax-fun`), native `WeakPath(X)` (`weak-path-cat`), 5-law Szlachányi `skew-lax-cat`, homwise-fully-faithful Mac Lane `transfer-pseudo-cat` (full observable-field conversion), coherent `(natId, natComp)` `cart-transf-mk` with witness-faithful `strictNatEqVal`/`convTransf`, coinductive `OmegaEquiv` & unary `LaxFun`/`NormalLaxFun`/`OplaxFun`/`PseudoFun` (`0` negative-level `n-obj-var`s), bilateral `cayley-lax-fun`, and `diag-gray-lax-fun`. Grothendieck totals alternate base variance 2-periodically across `Hom` dimensions:
+   - Whole and relative dependent Hom use `homd-cat`, `homd-fam`
+     and `fdapp1-int-cell`. In a strict ambient, both orientations
+     of the slice come from signed totals. `DispSigma` and
+     `DispSigmaContra` retain ordered variation. `CommaCat` and
+     `StructCat` have their own formation premises. The base
+     variance alternates as the Hom dimension increases.
      `Hom_{Σ^+(K, E)}((x, u), (y, v)) ≡ Σ^-(Hom_K(x, y), Homd^+_E(u, v))` (`Homd^+_E(u, v)[p] ≡ Hom_{E[y]}(E[p](u), v)`) and
      `Hom_{Σ^-(B, H)}((x, u), (y, v)) ≡ Σ^+(Hom_B(x, y), Homd^-_H(u, v))` (`Homd^-_H(u, v)[p] ≡ Hom_{H[x]}(u, H[p^op](v))`).
 4. **Topological-Height Glued NbE & `BigInt` `Nat`**:
-   - Global definitions carry topological height `h(d) = 1 + max_{c ∈ deps(d)} h(c)` and evaluate lazily to glued values (`v-glued`). Conversion attempts `O(1)` speculative same-head argument congruence first and unfolds the taller glued head on mismatch, preserving 100% definitional completeness.
+   - Global definitions carry topological height `h(d) = 1 + max_{c ∈ deps(d)} h(c)` and evaluate lazily to glued values (`v-glued`). For matching heads conversion first tries argument congruence. When that fails, unfolding by height can expose further equalities.
    - Closed `Nat` values normalize to compact `BigInt` literals (`v-nat-lit`) with iterative stack-safe `nat-elim`.
 
 ### 4.1 Directed contexts and the scope of higher action
@@ -112,7 +214,7 @@ identity in the lifted coordinate.
 
 `HigherCategory.WeakActionCorrespondence` projects the second component
 of the lifted unary compositor between two pastes involving the source
-and target associators. Incoming WeakPath maps compute by J on the three
+and target associators. Incoming maps on `Ambient.paths` compute by J on the three
 edges and the two triangle comparisons. An additional lift retains a
 whisker of the next cell. Open weak maps can carry unreduced higher data.
 Strict-target coherence of weak transformations and the general
@@ -139,7 +241,15 @@ remains a metatheoretic question.
 
 ---
 
+Free completion accepts a strict source and a whole functor into
+Path X for arbitrary X. The two inverse paths for extension and
+restriction are trusted HIT laws at the given inputs. They supply
+the mapping equivalence in `Groupoidify.universal_equiv`.
+The distinct method that extends just point and edge homotopy data
+requires a 1-type target. For arbitrary C the free object has no
+1-type bound. `Groupoidify.trunc1 C` requests that bound explicitly.
+
 ## 6. LCF Proof–CAS Verification & Extraction Hygiene
 
-- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `37,716 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
+- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `29,715 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
 - **Static Extraction & Anti-Vacuity Hygiene**: `GlobalEnv` and `comparator` enforce transitive `axiomsUsed` tracking (`#print axioms`), proof/data separation (`THEOREM_DATA_PROJECTION`), non-vacuous hypothesis checks (`VACUOUS_HYPOTHESIS`), and non-discarded proof argument audits (`DISCARDED_PROOF_ARGUMENT`).

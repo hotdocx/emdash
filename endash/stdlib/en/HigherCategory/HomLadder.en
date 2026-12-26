@@ -1,0 +1,244 @@
+/- First fix the context, then stop after any of the five
+   arguments of either relative Hom. Both ways of keeping
+   the base arrow are observed before choosing any of its cells. -/
+import HigherCategory.MovementHom
+open MovementHom
+namespace Ladder
+
+def row.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E) (x : Obj K) :
+    Functor (Op (E.map0 x)) (FunCatCart (Sigma+ K D) (CatCart j)) :=
+  positive.{j} K D E F ∘ opFun (sigmaIntro K E x)
+
+def endpoint.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) : Functor (D.map0 y) (CatCart j) :=
+  (row.{j} K D E F x).map0 u ∘ sigmaIntro K D y
+
+def displayed.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) :
+    Functor (D.map0 y) (FunCatCart (Op (Hom K x y)) (CatCart j)) :=
+  (indexed.{j} K D E F x y).map0 u
+
+def displayedContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) :
+    Functor (Op (D.map0 x)) (FunCatCart (Hom K x y) (CatCart j)) :=
+  fun^f (u : Op (D.map0 x)) : FunCatCart (Hom K x y) (CatCart j) =>
+    ((indexedContra.{j} K D E F x y).map0 u).map0 v
+
+def fibre.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+    Functor (Op (Hom K x y)) (CatCart j) :=
+  (displayed.{j} K D E F x u y).map0 v
+
+def project.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+    Functor ((endpoint.{j} K D E F x u y).map0 v) (Hom K x y) :=
+  sigmaFstContra (Hom K x y) (fibre.{j} K D E F x u y v)
+
+def insert.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) (p : Hom K x y) :
+    Functor ((fibre.{j} K D E F x u y v).map0 p) ((endpoint.{j} K D E F x u y).map0 v) :=
+  sigmaIntroContra (Hom K x y) (fibre.{j} K D E F x u y v) p
+
+theorem whole.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) (p : Hom K x y) :
+    project.{j} K D E F x u y v ∘ insert.{j} K D E F x u y v p =
+    (fun^f (_ : (fibre.{j} K D E F x u y v).map0 p) : Hom K x y => p) := rfl
+
+theorem higher.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) (p : Hom K x y)
+    (a b : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (m : Hom ((fibre.{j} K D E F x u y v).map0 p) a b) :
+    (insert.{j} K D E F x u y v p).map1 a b m = (idCat (Hom K x y) p,m) := rfl
+
+def back.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E) (y : Obj K) :
+    Functor (E.map0 y) (FunCatCart (Op (Sigma- K D)) (CatCart j)) :=
+  negative.{j} K D E F ∘ sigmaIntroContra K E y
+
+def origin.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) : Functor (Op (D.map0 x)) (CatCart j) :=
+  (back.{j} K D E F y).map0 v ∘ opFun (sigmaIntroContra K D x)
+
+def fibreContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x)) :
+    Functor (Hom K x y) (CatCart j) :=
+  (displayedContra.{j} K D E F y v x).map0 u
+
+def forget.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x)) :
+    Functor ((origin.{j} K D E F y v x).map0 u) (Hom K x y) :=
+  sigmaFst (Hom K x y) (fibreContra.{j} K D E F y v x u)
+
+def embed.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x)) (p : Hom K x y) :
+    Functor ((fibreContra.{j} K D E F y v x u).map0 p) ((origin.{j} K D E F y v x).map0 u) :=
+  sigmaIntro (Hom K x y) (fibreContra.{j} K D E F y v x u) p
+
+theorem wholeContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x)) (p : Hom K x y) :
+    forget.{j} K D E F y v x u ∘ embed.{j} K D E F y v x u p =
+    (fun^f (_ : (fibreContra.{j} K D E F y v x u).map0 p) : Hom K x y => p) := rfl
+
+theorem higherContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x)) (p : Hom K x y)
+    (a b : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (m : Hom ((fibreContra.{j} K D E F y v x u).map0 p) a b) :
+    (embed.{j} K D E F y v x u p).map1 a b m = (idCat (Hom K x y) p,m) := rfl
+
+-- The second component lies in the Hom over the chosen β.
+-- Changing β changes its type.
+def over.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    (beta : Hom (Hom K x y) p q)
+    (s : Hom ((fibre.{j} K D E F x u y v).map0 p) a
+      (((fibre.{j} K D E F x u y v).map1 q p beta).map0 b)) :
+    let T : StrictCat j := (endpoint.{j} K D E F x u y).map0 v
+    Obj (Hom T ((insert.{j} K D E F x u y v p).map0 a)
+      ((insert.{j} K D E F x u y v q).map0 b)) :=
+  (beta,s)
+
+theorem varying.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    (beta : Hom (Hom K x y) p q)
+    (s : Hom ((fibre.{j} K D E F x u y v).map0 p) a
+      (((fibre.{j} K D E F x u y v).map1 q p beta).map0 b)) :
+    (project.{j} K D E F x u y v).map1 (p,a) (q,b)
+      (over.{j} K D E F x u y v p q a b beta s) = beta := rfl
+
+def layer.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    : Functor (Hom (Hom K x y) p q) (CatCart j) :=
+  let Dp := fibre.{j} K D E F x u y v
+  fun^f (beta : Hom (Hom K x y) p q) : CatCart j =>
+    Hom (Dp.map0 p) a ((Dp.map1 q p beta).map0 b)
+
+theorem next.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    :
+    homFun (project.{j} K D E F x u y v) (p,a) (q,b) =
+      sigmaFst (Hom (Hom K x y) p q) (layer.{j} K D E F x u y v p q a b) := rfl
+
+theorem recover.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    (c : Hom ((endpoint.{j} K D E F x u y).map0 v) (p,a) (q,b)) :
+    over.{j} K D E F x u y v p q a b c.fst c.snd = c := rfl
+
+-- In the opposite convention the changing argument is on the
+-- other side, so the displayed arrow lives at q.
+def overContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    (beta : Hom (Hom K x y) p q)
+    (s : Hom ((fibreContra.{j} K D E F y v x u).map0 q)
+      (((fibreContra.{j} K D E F y v x u).map1 p q beta).map0 a) b) :
+    let T : StrictCat j := (origin.{j} K D E F y v x).map0 u
+    Obj (Hom T ((embed.{j} K D E F y v x u p).map0 a)
+      ((embed.{j} K D E F y v x u q).map0 b)) :=
+  (beta,s)
+
+theorem varyingContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    (beta : Hom (Hom K x y) p q)
+    (s : Hom ((fibreContra.{j} K D E F y v x u).map0 q)
+      (((fibreContra.{j} K D E F y v x u).map1 p q beta).map0 a) b) :
+    (forget.{j} K D E F y v x u).map1 (p,a) (q,b)
+      (overContra.{j} K D E F y v x u p q a b beta s) = beta := rfl
+
+def layerContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    : Functor (Op (Hom (Hom K x y) p q)) (CatCart j) :=
+  let Ep := fibreContra.{j} K D E F y v x u
+  fun^f (beta : Op (Hom (Hom K x y) p q)) : CatCart j =>
+    Hom (Ep.map0 q) ((Ep.map1 p q beta).map0 a) b
+
+theorem nextContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    :
+    homFun (forget.{j} K D E F y v x u) (p,a) (q,b) =
+      sigmaFstContra (Hom (Hom K x y) p q) (layerContra.{j} K D E F y v x u p q a b) := rfl
+
+theorem recoverContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    (c : Hom ((origin.{j} K D E F y v x).map0 u) (p,a) (q,b)) :
+    overContra.{j} K D E F y v x u p q a b c.fst c.snd = c := rfl
+
+theorem remaining.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (F : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y))
+    (p q : Hom K x y)
+    (a : Obj ((fibre.{j} K D E F x u y v).map0 p))
+    (b : Obj ((fibre.{j} K D E F x u y v).map0 q))
+    (n : Nat)
+    (d : Interchange.Boundary.{j} n (Hom ((endpoint.{j} K D E F x u y).map0 v) (p,a) (q,b))) :
+    let V : StrictCat j := Hom ((endpoint.{j} K D E F x u y).map0 v) (p,a) (q,b)
+    let I : StrictCat j := Hom (Hom K x y) p q
+    restrict.{j} n V d (I,homFun (project.{j} K D E F x u y v) (p,a) (q,b)) =
+      restrict.{j} n V d (I,sigmaFst I (layer.{j} K D E F x u y v p q a b)) := rfl
+
+theorem remainingContra.{j} (K : StrictCat j) (D E : Functor (Op K) (CatCart j))
+    (F : Hom (FunCatOplax (Op K) (CatCart j)) D E)
+    (y : Obj K) (v : Obj (E.map0 y)) (x : Obj K) (u : Obj (D.map0 x))
+    (p q : Hom K x y)
+    (a : Obj ((fibreContra.{j} K D E F y v x u).map0 p))
+    (b : Obj ((fibreContra.{j} K D E F y v x u).map0 q))
+    (n : Nat)
+    (d : Interchange.Boundary.{j} n (Hom ((origin.{j} K D E F y v x).map0 u) (p,a) (q,b))) :
+    let V : StrictCat j := Hom ((origin.{j} K D E F y v x).map0 u) (p,a) (q,b)
+    let I : StrictCat j := Hom (Hom K x y) p q
+    restrict.{j} n V d (I,homFun (forget.{j} K D E F y v x u) (p,a) (q,b)) =
+      restrict.{j} n V d (I,sigmaFstContra I (layerContra.{j} K D E F y v x u p q a b)) := rfl
+end Ladder

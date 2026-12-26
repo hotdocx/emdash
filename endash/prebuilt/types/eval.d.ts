@@ -4,6 +4,7 @@
  */
 import { CatTerm, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
 import { NonCartTransfMode, TransfMode } from './duality';
+import { prodPairFunVal } from './kernel_ops';
 import { Env, VCat, VFun, VTransf, Value } from './value';
 export declare function extendEnv(env: Env, varId: number, val: Value): Env;
 /**
@@ -16,14 +17,21 @@ export declare function naturalCellMentionsVar(cell: NaturalCellTerm, varId: num
 export declare function displayedBodyMentionsVar(body: DisplayedBodyTerm, varId: number): boolean;
 export declare function evalCat(env: Env, cat: CatTerm): VCat;
 export declare function evalTerm(env: Env, term: Term): Value;
-export declare function prodPairFunVal(dom: VCat, fstCat: VCat, sndCat: VCat, fstFun: VFun, sndFun: VFun): VFun;
+export { prodPairFunVal };
 export declare function fstFunVal(fstCat: VCat, sndCat: VCat): VFun;
 export declare function sndFunVal(fstCat: VCat, sndCat: VCat): VFun;
 export declare function curryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
 export declare function uncurryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
+export declare function homdDiagramVal(part: 'source' | 'target' | 'root', level: number, K: VCat, E: VFun): VFun | VTransf;
 export declare function sigmaFstFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, level?: number, isLaxFam?: boolean): VFun;
 export declare function sigmaIntroFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, baseObj: Value, level?: number, isLaxFam?: boolean): VFun;
 export declare function evalLamFunVal(env: Env, sym: VarSym, dom: VCat, cod: VCat, body: Term): VFun;
+export declare function contextualHomBody(t: Extract<CatTerm, {
+    tag: 'homd-cat';
+}>): CatTerm;
+export declare function contextualHomFamily(env: Env, t: Extract<Term, {
+    tag: 'homd-fam';
+}>): Term;
 export declare function liftBodyToFun(env: Env, sym: VarSym, domCat: VCat, codCat: VCat, body: Term, x0: Value, x1: Value): VFun;
 export interface EvalGrayStage {
     readonly sym: VarSym;

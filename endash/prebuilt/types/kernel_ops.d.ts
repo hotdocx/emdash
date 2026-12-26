@@ -3,11 +3,15 @@
  * 2-Periodic Polarized Sigma, and Type-Directed Conversion (`conv`) for `endash`.
  */
 import { CommaMode, SigmaPolarity } from './ast';
-import { DecDir, Duality, LaxFunMode, NonCartTransfMode, TransfMode } from './duality';
-import { VBaseCellCatCore, VCat, VCatCore, VCellAtom, VCellSpine, VCommaCatCore, VDecCatCore, VFun, VGluedHead, VGrpd, VGrpdWhnf, VLaxFun, VModif, VModifCatCore, VNeutral, VOmegaEquiv, VPathAtom, VPathSpine, VSkewLaxCatCore, VStructCatCore, VStructHomSpine, VTransferPseudoCatCore, VTransf, VTransfCatCore, VWeakCellVal, VWeakNeutralHomCore, Value } from './value';
+import { Duality, NonCartTransfMode, TransfMode, NaturalMode } from './duality';
+import { VBaseCellCatCore, VCat, VCatCore, VCellSpine, VCommaCatCore, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VModifCatCore, VNeutral, VPathAtom, VPathSpine, VStructCatCore, VStructHomSpine, VTransf, VTransfCatCore, Value } from './value';
+export declare function familyUniverse(cod: VCat): number;
 export declare function mkCat(core: VCatCore, dual?: Duality): VCat;
 export declare function dualizeCat(sigma: Duality, cat: VCat): VCat;
 export declare function grpdLevel(rawG: VGrpd): number;
+export declare function neutralRootObject(hom: Extract<VBaseCellCatCore, {
+    tag: 'c-neutral-hom';
+}>): VGrpd;
 export declare function evalObjGrpd(cat: VCat): VGrpd;
 export declare function homCatVal(cat: VCat, src: Value, dst: Value): VCat;
 export declare function memoThunk<T>(compute: () => T): () => T;
@@ -23,6 +27,12 @@ export declare function mkGluedDefVal(name: string, height: number, rootTy: VGrp
 export declare function extractNeutralHead(v: Value): VNeutral | undefined;
 export declare function expectCatVal(rawV: Value): VCat;
 export declare function expectGrpdVal(v: Value): VGrpd;
+export declare function totalOrigin(f: VFun): {
+    readonly tag: "v-glued";
+    readonly glued: VGluedHead;
+    readonly ty: VGrpd;
+    readonly force: () => Value;
+} | undefined;
 export declare function expectFunVal(rawV: Value): VFun;
 export declare function expectTransfVal(rawV: Value): VTransf;
 export declare function expectModifVal(rawV: Value): VModif;
@@ -43,8 +53,11 @@ export declare function mkObjVar(level: number, name: string, ty: VGrpd): Value;
  */
 export declare function mkFunVar(level: number, name: string, cat: VCat): Value;
 export declare function reflVal(ty: VGrpd, val: Value): VPathSpine;
+export declare function pairPathVal(fst: VPathSpine, snd: VPathSpine): VPathSpine;
+export declare function normalizePairedPaths(atoms: readonly VPathAtom[]): readonly VPathAtom[];
 export declare function eqTransVal(ty: VGrpd, x: Value, _y: Value, z: Value, second: VPathSpine, first: VPathSpine): VPathSpine;
 export declare function eqSymVal(ty: VGrpd, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
+export declare function formationVariable(name: string, ty: VGrpd): Value;
 export declare function eqApAtom(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, atom: VPathAtom): readonly VPathAtom[];
 export declare function eqApVal(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
 export declare function eqJVal(ty: VGrpd, base: Value, motive: (y: Value, p: Value) => VGrpd, reflCase: Value, target: Value, path: VPathSpine): Value;
@@ -93,8 +106,26 @@ export declare function truncIndVal(truncTy: Extract<VGrpd, {
 export declare function wElimVal(wTy: Extract<VGrpd, {
     tag: 'v-w-grpd';
 }>, motiveNameHint: string, motiveLevel: number, motive: (w: Value) => VGrpd, aNameHint: string, fNameHint: string, ihNameHint: string, stepCase: (a: Value, f: Value, ih: Value) => Value, rawScrutinee: Value): Value;
+type TreeType = Extract<VGrpdWhnf, {
+    tag: 'v-m-type';
+}>;
+export declare function treeFamily(base: VGrpd, level: number): VGrpd;
+export declare function treePositions(base: VGrpd, level: number, shapes: Value): VGrpd;
+export declare function treeDirections(base: VGrpd, shapes: Value, positions: Value): VGrpd;
+export declare function treeSeed(T: TreeType, states: Value): VGrpd;
+export declare function treeStep(T: TreeType, states: Value): VGrpd;
+export declare function treeOutput(T: TreeType): VGrpd;
+export declare function treeObserve(T: TreeType, value: Value): Value;
 export declare function idVal(cat: VCat, x: Value): Value;
 export declare function isIdentityCellVal(cat: VCat, src: Value, dst: Value, cell: Value, lvl?: number): boolean;
+type PairValue = Extract<Value, {
+    tag: 'v-pair';
+}>;
+type TotalPaste = NonNullable<PairValue['pasteForm']>;
+export declare function commaCompositeForQuotation(pair: PairValue): TotalPaste | undefined;
+export declare function totalProjection(value: Value): PairValue | undefined;
+export declare function trackAction(root: VFun): VFun;
+export declare function structuralImage(cell: Value): VNeutral | undefined;
 export declare function compVal(cat: VCat, x: Value, y: Value, z: Value, second: Value, first: Value): Value;
 /**
  * Substitution-stable Došen spine concatenation in diagrammatic order `first` (`x -> y`)
@@ -102,7 +133,57 @@ export declare function compVal(cat: VCat, x: Value, y: Value, z: Value, second:
  */
 export declare function concatCellSpines(homCore: VBaseCellCatCore, src: Value, dst: Value, first: VCellSpine, second: VCellSpine): VCellSpine;
 export declare function applyFunctorToObjWithCoreFusion(fun: VFun, x: Value): Value;
-export declare function neutralFunFromHead(funNe: VNeutral, dom: VCat, cod: VCat): VFun;
+export declare function totalApplicationForQuotation(pair: PairValue): {
+    fun: VFun;
+    arg: Value;
+    level: number;
+} | undefined;
+type Bound = Extract<VGrpdWhnf, {
+    tag: 'v-boundary';
+}>;
+export declare function boundInfo(type: VGrpd): {
+    I: VGrpd;
+    at: (i: Value) => ({
+        readonly tag: "v-functor-type";
+        readonly dom: VCat;
+        readonly cod: VCat;
+    } & {
+        readonly glued?: VGluedHead;
+    }) | ({
+        readonly tag: "v-transf-type";
+        readonly mode: TransfMode;
+        readonly dom: VCat;
+        readonly cod: VCat;
+        readonly src: VFun;
+        readonly dst: VFun;
+    } & {
+        readonly glued?: VGluedHead;
+    });
+    sites: {
+        readonly tag: "v-sigma-grpd";
+        readonly nameHint: string;
+        readonly fst: VGrpd;
+        readonly snd: (fstVal: Value) => VGrpd;
+    } & {
+        readonly glued?: VGluedHead;
+    };
+    out: (p: Value) => VGrpd;
+    chart: {
+        tag: "v-pi-grpd";
+        nameHint: string;
+        dom: {
+            readonly tag: "v-sigma-grpd";
+            readonly nameHint: string;
+            readonly fst: VGrpd;
+            readonly snd: (fstVal: Value) => VGrpd;
+        } & {
+            readonly glued?: VGluedHead;
+        };
+        cod: (_: Value) => VGrpd;
+    };
+};
+export declare function familyRead(T: Bound, field: Value, i: Value): Value;
+export declare function neutralFunFromHead(funNe: VNeutral, dom: VCat, cod: VCat, objectRule?: (v: Value) => Value | undefined): VFun;
 export declare function idFunVal(cat: VCat): VFun;
 export declare function compFunVal(_a: VCat, b: VCat, _c: VCat, second: VFun, first: VFun, rawSecond?: Value, rawFirst?: Value): VFun;
 export declare function constFunVal(dom: VCat, cod: VCat, val: Value): VFun;
@@ -115,29 +196,17 @@ export declare function precompFunVal(cat: VCat, x: Value, y: Value, z: Value, f
  * for `cat : StrictCat` ONLY (`NC-1`: never constructed for `CatLax`!).
  */
 export declare function compProdFunVal(cat: VCat, x: Value, y: Value, z: Value): VFun;
+export declare function cartesianEvaluation(b: VCat, c: VCat): VFun;
+export declare function prodPairFunVal(dom: VCat, fstCat: VCat, sndCat: VCat, fstFun: VFun, sndFun: VFun): VFun;
 export declare function evalModifCatAtObjKernelFunVal(modifCat: VCat, objA: Value): VFun;
 export declare function evalFunCatAtObjKernelFunVal(mode: TransfMode, domA: VCat, codB: VCat, objA: Value): VFun;
-export declare function forgetCartToLaxFunCatFunVal(targetMode: NonCartTransfMode, A: VCat, B: VCat): VFun;
+export declare function forgetCartToLaxFunCatFunVal(targetMode: 'lax', A: VCat, B: VCat): VFun;
 export declare function prewhiskerFunCatFunVal(mode: TransfMode, B: VCat, C: VCat, D: VCat, preFun: VFun): VFun;
 export declare function postwhiskerFunCatFunVal(mode: TransfMode, B: VCat, C: VCat, D: VCat, postFun: VFun): VFun;
 export declare function constIntoFunCatFunVal(mode: TransfMode, B: VCat, D: VCat): VFun;
+export declare function pairTransfIntoProdVal(mode: TransfMode, B: VCat, D1: VCat, D2: VCat, F1: VFun, G1: VFun, F2: VFun, G2: VFun, e1: VTransf, e2: VTransf): VTransf;
 export declare function pairIntoFunCatFunVal(mode: TransfMode, B: VCat, D1: VCat, D2: VCat): VFun;
-/**
- * Whole curried Gray postcomposition `[B, D]_lax -> Functor_lax([A, B]_cart, [A, D]_lax)`
- * (`B : StrictCat`, `A, D : GrayCat`). Its emergent `.laxity(F0, F1)` at `α : F0 =>_cart F1`
- * and `β : G0 =>_lax G1` recovers the directed Gray interchanger at all ω-dimensions!
- */
 export declare function compGrayCartFunVal(A: VCat, B: VCat, D: VCat): VFun;
-/**
- * Whole Crans–Gray biclosed enriched composition
- * `[B, D]_mode -> Functor_mode([A, B]_mode, [A, D]_mode)` (`mode ∈ {'lax', 'oplax'}`,
- * `A : GrayCat`, `B, D : StrictCat`).
- *
- * For two lax (or two oplax) ω-transformations `β : G0 =>_mode G1` and `α : F0 =>_mode F1`,
- * its emergent `.laxity(F0, F1)` at `α` recovers the Crans–Gray horizontal interchanger
- * modification `χ_{β, α}` with 3-cell cylinder `β_mode(α_mode(p))` matching `computeModifCylinderCore`
- * judgmentally on the nose!
- */
 export declare function compGrayFunVal(mode: NonCartTransfMode, A: VCat, B: VCat, D: VCat): VFun;
 export declare function grayCurriedCatVal(mode: NonCartTransfMode, stageDoms: readonly VCat[], finalCod: VCat): VCat;
 export declare function liftPostThroughGrayStagesVal(mode: NonCartTransfMode, stageDoms: readonly VCat[], srcLeaf: VCat, dstLeaf: VCat, leafFun: VFun): VFun;
@@ -150,23 +219,21 @@ export declare function precomposeMultiStageGrayFunVal(mode: NonCartTransfMode, 
  * (`X, Y, Z : StrictCat`), forming a judgmental isomorphism (`rfl` round-trips) at all omega-dimensions.
  */
 export declare function flipGrayFunVal(dir: 'to-right' | 'to-left', X: VCat, Y: VCat, Z: VCat, H: VFun): VFun;
-export declare function pathMapFunVal(domGrpd: VGrpd, codGrpd: VGrpd, fn: (v: Value) => Value): VFun;
+export declare function isPathProduct(cat: VCat): boolean;
+export declare function pathProductMapFunVal(dom: VCat, cod: VGrpd, fn: (v: Value) => Value): VFun;
+export declare function pathMapFunVal(domGrpd: VGrpd, codGrpd: VGrpd, fn: (v: Value) => Value, sourceDual?: Duality): VFun;
 export declare function coreInclAtomsVal(cat: VCat, src: Value, dst: Value, atoms: readonly VPathAtom[]): Value;
 export declare function coreInclFunVal(cat: VCat): VFun;
 export declare function laxityEndpoints(mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, epsAtObj: (x: Value) => Value, x: Value, y: Value): {
     readonly lhs: VFun;
     readonly rhs: VFun;
 };
-export declare function mkStrictTransfVal(dom: VCat, cod: VCat, src: VFun, dst: VFun, atObj: (x: Value) => Value, neutralHead?: VNeutral, customNatEq?: (x: Value, y: Value, p: Value) => VPathSpine, hasNeutralTransf?: boolean, structCodBaseHomIsSetFn?: Value): VTransf;
+export declare function mkStrictTransfVal(dom: VCat, cod: VCat, src: VFun, dst: VFun, atObj: (x: Value) => Value, neutralHead?: VNeutral, customNatEq?: (x: Value, y: Value, p: Value) => VPathSpine, hasNeutralTransf?: boolean, structCodBaseHomIsSetFn?: Value, mode?: NaturalMode): VTransf;
 export declare function idTransfVal(mode: TransfMode, dom: VCat, cod: VCat, fun: VFun): VTransf;
 export declare function constTransfVal(mode: TransfMode, dom: VCat, cod: VCat, srcObj: Value, dstObj: Value, arrow: Value): VTransf;
+export declare function homActionTransfVal(a: VCat, b: VCat, fun: VFun, srcObj: Value): VTransf;
 export declare function forgetStrictTransfVal(targetMode: NonCartTransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, strictTransf: VTransf): VTransf;
 export declare function strictNatEqVal(dom: VCat, cod: VCat, src: VFun, dst: VFun, strictTransf: VTransf, x: Value, y: Value, p: Value): VPathSpine;
-/**
- * Evaluate a Leibniz spine derivation `λ_ε([a_1, ..., a_n])` on `VCellSpine`
- * given `atomLaxity(u, v, atom)`.
- */
-export declare function evalLeibnizSpine(mode: NonCartTransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, epsAtObj: (x: Value) => Value, x: Value, y: Value, spine: VCellSpine, atomLaxity: (u: Value, v: Value, atom: VCellAtom) => Value): Value;
 export declare function neutralTransfFromHead(transfNe: VNeutral, mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun): VTransf;
 export declare function vcompTransfVal(mode: TransfMode, dom: VCat, cod: VCat, f: VFun, g: VFun, h: VFun, eta: VTransf, eps: VTransf, rawEta?: Value, rawEps?: Value): VTransf;
 export declare function prewhiskerTransfVal(mode: TransfMode, a0: VCat, a: VCat, b: VCat, preFun: VFun, srcFun: VFun, dstFun: VFun, transf: VTransf): VTransf;
@@ -179,7 +246,9 @@ export declare function postwhiskerTransfVal(mode: TransfMode, a: VCat, b: VCat,
 export declare function tapp1FunVal(mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, transf: VTransf, x: Value, y: Value): VFun;
 export declare function dualTransfVal(sigma: Duality, mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, transf: VTransf): VTransf;
 export declare function mkStrictModifVal(core: VModifCatCore, atObj: (x: Value) => Value, neutralHead?: VNeutral): VModif;
-export declare function mkPointwiseStrictModifFunVal(inCat: VCat, outModifCat: VCat, fibFunAt: (u: Value) => VFun): VFun;
+export declare function actionHead(root: VFun, ...pairs: readonly [Value, Value][]): VNeutral;
+export declare function mkPointwiseStrictModifFunVal(inCat: VCat, outModifCat: VCat, fibFunAt: (u: Value) => VFun, head?: VNeutral, simultaneous?: (x: Value, y: Value, p: Value) => VFun): VFun;
+export declare function computeModifCylinderCore(core: VModifCatCore, x: Value, y: Value, m: VModif): VModifCatCore;
 export declare function neutralModifFromHead(modifNe: VNeutral, core: VModifCatCore): VModif;
 export declare function idModifVal(parentCore: VTransfCatCore | VModifCatCore, target: VTransf | VModif): VModif;
 export declare function vcompModifVal(parentCore: VTransfCatCore | VModifCatCore, lhs: VTransf | VModif, mid: VTransf | VModif, rhs: VTransf | VModif, second: VModif, first: VModif): VModif;
@@ -193,10 +262,6 @@ export declare function funToConstSecVal(level: number, dom: VCat, cod: VCat, fu
 export declare function familyDualFunVal(sigma: Duality, level: number, base: VCat, fam: VFun): VFun;
 export declare function opCatCartFunVal(level: number): VFun;
 export declare function totalOpCatFunVal(level: number, cartOnly: boolean): VFun;
-/**
- * Covariant represented Hom family `Rep(C, x) = Hom_C(x, -) : Functor(C, CatCart(level))`
- * (`C : StrictCat` required by Godement interchange!).
- */
 export declare function homRepFunVal(level: number, cat: VCat, srcObj: Value): VFun;
 export declare function homContraRepFunVal(level: number, cat: VCat, dstObj: Value): VFun;
 /**
@@ -204,6 +269,7 @@ export declare function homContraRepFunVal(level: number, cat: VCat, dstObj: Val
  * ping-ponging `(+, lax) <-> (-, oplax)` to all omega-dimensions with zero `TotalOp` wrappers!
  */
 export declare function sigmaMapFunVal(pol: SigmaPolarity, level: number, base: VCat, srcFam: VFun, dstFam: VFun, funcd: VTransf, isLaxFam?: boolean): VFun;
+export declare function commaFibre(core: VCommaCatCore, a: Value, b: Value): VCat;
 export declare function buildCommaHomCatVal(core: VCommaCatCore, src: Value, dst: Value): VCat;
 export declare function commaFstFunVal(core: VCommaCatCore): VFun;
 export declare function commaSndFunVal(core: VCommaCatCore): VFun;
@@ -227,10 +293,7 @@ export declare function structTransfVal(canonStructDom: boolean, dom: VCat, codC
  * with judgmental base beta `u`, judgmental loop beta `sigma`, and Leibniz spine evaluation!
  */
 export declare function walkingIndFuncdVal(level: number, srcFam: VFun, dstFam: VFun, baseFun: VFun, loopCoherence: VTransf): VTransf;
-/**
- * Strict functor recursor `walking_arrow_rec(cod, zeroObj, oneObj, segCell) : Functor(WalkingArrow, cod)`
- * into ANY category `cod` (`StrictCat` or `GrayCat`), with judgmental object and generator beta!
- */
+/** Strict recursion on the walking arrow with judgmental endpoint and generator rules. */
 export declare function walkingArrowRecVal(cod: VCat, zeroObj: Value, oneObj: Value, segCell: Value): VFun;
 /**
  * Transformation eliminator `walking_arrow_ind_transf(mode, cod, srcFun, dstFun, zeroCell, oneCell, segCell)`
@@ -263,9 +326,6 @@ export declare function convModif(core: VModifCatCore, m1: VModif, m2: VModif, l
 export declare function convTransf(mode: TransfMode, dom: VCat, cod: VCat, src: VFun, dst: VFun, e1: VTransf, e2: VTransf, lvl: number): boolean;
 export declare function convVal(rawTy: VGrpd, v1: Value, v2: Value, lvl: number): boolean;
 export declare function convNeutral(n1: VNeutral, n2: VNeutral, lvl: number): boolean;
-export declare function expectWeakCellVal(rawV: Value): VWeakCellVal;
-export declare function expectOmegaEquivVal(rawV: Value): VOmegaEquiv;
-export declare function expectLaxFunVal(rawV: Value): VLaxFun;
 /**
  * First-class whole & relative Dependent-Hom family (`v2.7.0`):
  * - `pol === '+'`: `p : x ->_base y  |->  Hom_{dstFam[y]}(dstFam[p](srcFib), dispMap[y](dstFib))`
@@ -274,70 +334,20 @@ export declare function expectLaxFunVal(rawV: Value): VLaxFun;
  *   where `srcFib : Obj(srcFam[x])`, `dstFib : Obj(dstFam[y])`, `dispMap : srcFam => dstFam`.
  */
 export declare function homdFamVal(pol: SigmaPolarity, laxFam: boolean, uLevel: number, base: VCat, _srcFam: VFun, dstFam: VFun, dispMap: VTransf, x: Value, srcFib: Value, y: Value, dstFib: Value): VFun;
+export declare function representedHomRoot(base: VCat, total: VCat, source: VFun, target: VFun, head: VNeutral, includeAt: (x: Value) => VFun): VTransf;
+export declare function diagramActionVal(t: VTransf, x: Value, y: Value): VFun;
 export declare function homdCatVal(pol: SigmaPolarity, laxFam: boolean, uLevel: number, base: VCat, srcFam: VFun, dstFam: VFun, dispMap: VTransf, x: Value, srcFib: Value, y: Value, dstFib: Value, baseArrow: Value): VCat;
 export declare function fdapp1IntCellVal(dispMap: VTransf, x: Value, uFib: Value, y: Value, baseArrow: Value): Value;
-export declare function jTransSymVal(ty: VGrpd, x: Value, y: Value, z: Value, q: VPathSpine, p: VPathSpine): VPathSpine;
-export declare function jSymVal(ty: VGrpd, x: Value, y: Value, p: VPathSpine): VPathSpine;
-export declare function mkSkewLaxCatCoreVal(objTy: VGrpd, homFam: Value, hom2IsSet: Value, id1: Value, comp1: Value, assoc2: Value, lunitor2: Value, runitor2: Value, lawsProof: Value): VSkewLaxCatCore;
-export declare function mkTransferPseudoCatCoreVal(target: VCat, objTy: VGrpd, objMap: Value, homFam: Value, embedFun: Value, embedEquiv: Value, rawId: Value, rawComp: Value, compIso: Value, unitIso: Value): VTransferPseudoCatCore;
-export declare function evalSkewHomCatVal(core: VSkewLaxCatCore, x: Value, y: Value): VCat;
-export declare function evalSkewCompFunVal(core: VSkewLaxCatCore, x: Value, y: Value, z: Value): VFun;
-export declare function evalTransferHomCatVal(core: VTransferPseudoCatCore, x: Value, y: Value): VCat;
-export declare function evalTransferF0Val(core: VTransferPseudoCatCore, x: Value): Value;
-export declare function evalTransferEmbedFunVal(core: VTransferPseudoCatCore, x: Value, y: Value): VFun;
 export declare function pathHomFunVal(dom: VCat, cod: VCat, map0Fn: Value, map1Fn: Value): VFun;
 export declare function buildCartTransfNatIdTy(domVal: VCat, codVal: VCat, srcFun: VFun, dstFun: VFun, evalAt: (x: Value) => Value, evalNatEq: (x: Value, y: Value, p: Value) => VPathSpine): VGrpd;
 export declare function buildCartTransfNatCompTy(domVal: VCat, codVal: VCat, srcFun: VFun, dstFun: VFun, evalAt: (x: Value) => Value, evalNatEq: (x: Value, y: Value, p: Value) => VPathSpine): VGrpd;
 export declare function cartTransfMkVal(dom: VCat, cod: VCat, srcFun: VFun, dstFun: VFun, atObjFn: Value, natEqFn: Value, natIdFn: Value, natCompFn: Value): VTransf;
-export declare function hom2EqGrpdVal(M: VCat, s: Value, t: Value, lhs: Value, rhs: Value): VGrpd;
-export declare function buildTransferEmbedEquivTy(targetVal: VCat, objG: VGrpd, evalF0: (x: Value) => Value, evalHom: (x: Value, y: Value) => VCat, evalPhi: (x: Value, y: Value) => VFun): VGrpd;
-export declare function buildTransferRawCompTy(objG: VGrpd, evalHom: (x: Value, y: Value) => VCat): VGrpd;
-export declare function buildTransferIsoInTargetGrpd(M: VCat, s: Value, t: Value): VGrpd;
-export declare function evalTransferRawCompPartsVal(rawCompVal: Value, objTy: VGrpd, evalHom: (x: Value, y: Value) => VCat, x: Value, y: Value, z: Value): {
-    readonly compObj: (g: Value, f: Value) => Value;
-    readonly postFun: (g: Value) => VFun;
-    readonly preFun: (f: Value) => VFun;
-};
-export declare function buildTransferCompIsoTy(targetVal: VCat, objG: VGrpd, evalF0: (x: Value) => Value, evalHom: (x: Value, y: Value) => VCat, evalPhi: (x: Value, y: Value) => VFun, rawCompVal: Value): VGrpd;
-export declare function buildTransferUnitIsoTy(targetVal: VCat, objG: VGrpd, evalF0: (x: Value) => Value, evalPhi: (x: Value, y: Value) => VFun, evalRawId: (x: Value) => Value): VGrpd;
-export declare function buildDecHomCatVal(core: VDecCatCore, src: Value, dst: Value): VCat;
-export declare function idDecVal(core: VDecCatCore, obj: Value): Value;
-export declare function compDecVal(core: VDecCatCore, u0: Value, u1: Value, u2: Value, second: Value, first: Value): Value;
-export declare function cassocVal(cat: VCat, w: Value, x: Value, y: Value, z: Value, a: Value, b: Value, c: Value): Value;
-export declare function clunitorVal(cat: VCat, x: Value, y: Value, c: Value): Value;
-export declare function crunitorVal(cat: VCat, x: Value, y: Value, a: Value): Value;
 export declare function cwhiskerVal(side: 'post' | 'pre', cat: VCat, x: Value, y: Value, z: Value, arrow: Value, h0: Value, h1: Value, cell2: Value, higherTrail?: readonly Value[]): Value;
-export declare function neutralOmegaEquivFromHead(equivNe: VNeutral, cat: VCat, src: Value, dst: Value, cell: Value): VOmegaEquiv;
-export declare function pathToOmegaEquivVal(grpd: VGrpd, lhs: Value, rhs: Value, path: VPathSpine, weakTarget: boolean): VOmegaEquiv;
-export declare function idOmegaEquivVal(cat: VCat, obj: Value): VOmegaEquiv;
-export declare function symOmegaEquivVal(eq: VOmegaEquiv): VOmegaEquiv;
-export declare function compOmegaEquivVal(cat: VCat, x: Value, y: Value, z: Value, second: Value, first: Value, eqSecond: VOmegaEquiv, eqFirst: VOmegaEquiv): VOmegaEquiv;
-export declare function mkOmegaEquivVal(cat: VCat, src: Value, dst: Value, fwd: Value, inv: Value, unitCell: Value, counitCell: Value, hom2IsSet: Value, unitIsoInv: Value, counitIsoInv: Value, lawsProof: Value): VOmegaEquiv;
-export declare function omegaEquivProjVal(field: 'inv' | 'unit-cell' | 'counit-cell' | 'unit-equiv' | 'counit-equiv' | 'sym', eq: VOmegaEquiv): Value;
-export declare function catCoheratorEquivVal(cohKind: 'assoc' | 'lunitor' | 'runitor', cat: VCat, args: readonly Value[]): VOmegaEquiv;
-export declare function laxFunUnitorEndpoints(fmode: LaxFunMode, cod: VCat, fx: Value, fIdX: Value): {
-    readonly src: Value;
-    readonly dst: Value;
+export declare function basedEnds(pol: SigmaPolarity, ambient: VCat, anchor: Value): {
+    dom: VCat;
+    cod: VCat;
+    src: VFun;
+    dst: VFun;
 };
-export declare function laxFunCompositorEndpoints(fmode: LaxFunMode, cod: VCat, fx: Value, fy: Value, fz: Value, fg: Value, ff: Value, fgf: Value): {
-    readonly src: Value;
-    readonly dst: Value;
-};
-export declare function neutralLaxFunFromHead(funNe: VNeutral, fmode: LaxFunMode, dom: VCat, cod: VCat): VLaxFun;
-export declare function promoteLaxFunVal(fmode: LaxFunMode, srcMode: 'strict-vfun' | LaxFunMode, dom: VCat, cod: VCat, funVal: Value): VLaxFun;
-export declare function idLaxFunVal(fmode: LaxFunMode, cat: VCat): VLaxFun;
-export declare function compLaxFunVal(fmode: LaxFunMode, a: VCat, b: VCat, c: VCat, G: VLaxFun, F: VLaxFun): VLaxFun;
-export declare function lfappVal(stage: 'obj' | 'hom1' | 'hom2' | 'unitor' | 'compositor' | 'unitor-equiv' | 'compositor-equiv', fun: VLaxFun, args: readonly Value[]): Value;
-export declare function diagGrayLaxFunVal(dom: VCat, cod: VCat, H: VFun): VLaxFun;
-export declare function cayleyLaxFunVal(level: number, cat: VCat, w: Value): VLaxFun;
-export declare function mkLaxFunVal(fmode: LaxFunMode, dom: VCat, cod: VCat, map0: Value, map1Fun: Value, unitor: Value, compositor: Value, codHom2IsSet: Value, lawsProof: Value, unitorInv: Value, compositorInv: Value): VLaxFun;
-export declare function decFstLaxFunVal(dir: DecDir, ambient: VCat, anchor: Value): VLaxFun;
-export declare function decLiftLaxFunVal(dir: DecDir, fmode: LaxFunMode, dom: VCat, cod: VCat, F: VLaxFun, anchor: Value): VLaxFun;
-export declare function weakPathFunVal(wpKind: 'map' | 'to-strict' | 'from-strict' | 'core-incl' | 'transfer-embed', domGrpd: VGrpd, codGrpd: VGrpd, fnVal: Value, targetCat: VCat): VLaxFun;
-export declare function convWeakNeutralHomCore(c1: VWeakNeutralHomCore, c2: VWeakNeutralHomCore, lvl: number): boolean;
-export declare function convWeakCellVal(homCore: VWeakNeutralHomCore, w1: VWeakCellVal, w2: VWeakCellVal, lvl: number): boolean;
-export declare function convOmegaEquiv(e1: VOmegaEquiv, e2: VOmegaEquiv, lvl: number): boolean;
-export declare function convLaxFun(f1: VLaxFun, f2: VLaxFun, lvl: number): boolean;
-export declare function convLfappArgs(stage: 'obj' | 'hom1' | 'hom2' | 'unitor' | 'compositor' | 'unitor-equiv' | 'compositor-equiv', dom: VCat, a1: readonly Value[], a2: readonly Value[], lvl: number): boolean;
-export declare function convSkewLaxCatCore(c1: VSkewLaxCatCore, c2: VSkewLaxCatCore, lvl: number): boolean;
-export declare function convTransferPseudoCatCore(c1: VTransferPseudoCatCore, c2: VTransferPseudoCatCore, lvl: number): boolean;
+export declare function basedConeVal(pol: SigmaPolarity, ambient: VCat, anchor: Value): VTransf;
+export {};

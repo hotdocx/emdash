@@ -1,0 +1,127 @@
+import HigherCategory.WitnessProjection
+
+/- A map on total Homs must take the given inverse to the image
+   of that inverse. Only the two sides and their children remain
+   to be supplied above the already determined base data. -/
+open Ambient
+open Chosen
+open DisplayedWitness
+open LiftWitness
+open WitnessMaps
+namespace DisplayedImage
+
+def More (M : Operations) (S : System M) (r : Site M S) (i : inverseAt M S r) :=
+  Sigma (a : sidesAt M S r i),
+    BinaryWitness.Pair (Over M S (next M S r (i,a) false)) (Over M S (next M S r (i,a) true))
+
+def install (M : Operations) (S : System M) (r : Site M S) (i : inverseAt M S r)
+    (a : More M S r i) : Over M S r :=
+  BinaryWitness.pack (family M S) r (i,a.fst) a.snd.fst a.snd.snd
+
+def Points (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst) :=
+  forall (x : points (total M S) P), @System.objects N T Q.fst Q.snd (F.fst x.fst)
+
+def point (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (x : points (total M S) P) : points (total N T) Q :=
+  (F.fst x.fst,U x)
+
+def Cells (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) :=
+  let L := point M N S T P Q F U
+  forall (x y : points (total M S) P) (f : cell (total M S) P x y),
+    fibre N T Q (L x) (L y) (F.snd.fst x.fst y.fst f.fst)
+
+def site (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (H : Cells M N S T P Q F U)
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (w : For (total M S) P x y f) : Site N T :=
+  let g : Goal (total M S) := (P,(x,(y,f)))
+  let t := WitnessProjection.imageIndex M N S g Q.fst F
+  let d := WitnessProjection.image M N S g Q.fst F w
+  WitnessProjection.index N T t d (Q.snd,(U x,(U y,H x y f)))
+
+def Next (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (H : Cells M N S T P Q F U) :=
+  forall (x y : points (total M S) P) (f : cell (total M S) P x y)
+      (w : For (total M S) P x y f),
+    More N T (site M N S T P Q F U H x y f w) (H y x w.fst.fst)
+
+def lift (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (H : Cells M N S T P Q F U)
+    (d : Next M N S T P Q F U H) :
+    Map (total M S) (total N T) P Q :=
+  let L := point M N S T P Q F U
+  let act : WitnessMaps.Moves (total M S) (total N T) P Q L :=
+    fun x y f => (F.snd.fst x.fst y.fst f.fst,H x y f)
+  (L,(act,fun x y f w =>
+    let r := site M N S T P Q F U H x y f w
+    let e := install N T r (H y x w.fst.fst) (d x y f w)
+    let z := view (total N T) r.fst (assemble N T r e)
+    sides (total N T) Q (L x) (L y) (act x y f) z))
+
+theorem square (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (H : Cells M N S T P Q F U)
+    (d : Next M N S T P Q F U H)
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (w : For (total M S) P x y f) :
+  let a := site M N S T P Q F U H x y f w
+  let G := lift M N S T P Q F U H d
+  let r := send (total M S) (total N T) P Q G x y f w
+  project N T a.fst r.fst = (WitnessProjection.image M N S (P,(x,(y,f))) Q.fst F w).fst := rfl
+
+-- Packing the view preserves the actual child, even though a
+-- conversion identifying an arbitrary tree with its repacking is
+-- unavailable. One observation suffices before recurring.
+theorem after (M : Operations) (g : Goal M) (w : Certificate M g)
+    (b : Nat -> Bool) (n : Nat) :
+    BinaryWitness.read (scheme M) (Nat.succ n) b (g,pack M g (view M g w)) =
+      BinaryWitness.read (scheme M) (Nat.succ n) b (g,w) := by
+  induction n with
+  | zero =>
+    exact
+      let first := fun (i : Bool) =>
+        BinaryWitness.follow (scheme M) (g,pack M g (view M g w)) i =
+          BinaryWitness.follow (scheme M) (g,w) i
+      Bool.rec first rfl rfl (b 0)
+  | succ m ih =>
+    exact WitnessRestriction.ap (fun (s : BinaryWitness.State (scheme M)) =>
+      BinaryWitness.follow (scheme M) s (b (Nat.succ m))) ih
+
+theorem projectedView (M : Operations) (S : System M)
+    (g : Goal (total M S)) (w : Certificate (total M S) g) (b : Nat -> Bool) (n : Nat) :
+  let R := total M S
+  WitnessRestriction.below M S (BinaryWitness.read (scheme R) n b (g,pack R g (view R g w))) =
+    WitnessRestriction.below M S (BinaryWitness.read (scheme R) n b (g,w)) := by
+  induction n with
+  | zero => rfl
+  | succ m ih =>
+    exact WitnessRestriction.ap (WitnessRestriction.below M S) (after (total M S) g w b m)
+
+theorem every (M N : Operations) (S : System M) (T : System N)
+    (P : Kind (total M S)) (Q : Kind (total N T)) (F : Map M N P.fst Q.fst)
+    (U : Points M N S T P Q F) (H : Cells M N S T P Q F U)
+    (d : Next M N S T P Q F U H)
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (w : For (total M S) P x y f) (n : Nat) (b : Nat -> Bool) :
+  let g : Goal (total M S) := (P,(x,(y,f)))
+  let t := WitnessProjection.imageIndex M N S g Q.fst F
+  let e := WitnessProjection.image M N S g Q.fst F w
+  let G := lift M N S T P Q F U H d
+  let v := send (total M S) (total N T) P Q G x y f w
+  let r := site M N S T P Q F U H x y f w
+  WitnessRestriction.below N T (BinaryWitness.read (scheme (total N T)) n b
+      (r.fst,pack (total N T) r.fst v)) =
+    WitnessRestriction.atBase N (BinaryWitness.read (scheme N) n b (t,pack N t e)) :=
+  let r := site M N S T P Q F U H x y f w
+  let a := install N T r (H y x w.fst.fst) (d x y f w)
+  WitnessRestriction.trans (projectedView N T r.fst (assemble N T r a) b n)
+    (WitnessRestriction.every N T (r,a) n b)
+
+end DisplayedImage

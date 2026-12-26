@@ -1,0 +1,543 @@
+/- The same categories of Booleans and naturals, whiskers and
+   comparison proofs feed the native and library presentations.
+   Extensionality here uses the given local set condition. -/
+import Init.Prelude
+import Init.Nat
+import HigherCategory.PointwisePaths
+import HigherCategory.SkewCategory
+import HigherCategory.NaturalAction
+import Computability.LaxClockTransducers
+namespace HigherCategory
+open Computability
+
+theorem cartTransf0_ext
+    (C0 C1 : StrictCat 0)
+    (hSet1 : forall (u v : Obj C1), IsSetGrpd (Obj (Hom C1 u v)))
+    {F G : Functor C0 C1}
+    (t1 t2 : Obj (Hom (FunCatNatural C0 C1) F G))
+    (hPt : forall (x : Obj C0), t1.atObj x = t2.atObj x) :
+    t1 = t2 :=
+  let AtTy := forall (x : Obj C0), Obj (Hom C1 (F.map0 x) (G.map0 x))
+  let NatTy := fun (atFn : AtTy) =>
+    forall (x y : Obj C0) (m : Obj (Hom C0 x y)),
+      compCat C1 (G.map1 m) (atFn x) = compCat C1 (atFn y) (F.map1 m)
+  let natIsProp : forall (atFn : AtTy), IsProp (NatTy atFn) :=
+    fun atFn =>
+      cc3_pi_isProp (fun (x : Obj C0) =>
+        cc3_pi_isProp (fun (y : Obj C0) =>
+          cc3_pi_isProp (fun (m : Obj (Hom C0 x y)) =>
+            hSet1 (F.map0 x) (G.map0 y)
+              (compCat C1 (G.map1 m) (atFn x))
+              (compCat C1 (atFn y) (F.map1 m)))))
+  let s1 : Sigma (atFn : AtTy), NatTy atFn :=
+    (fun x => t1.atObj x, fun x y m => strictNatEq t1 x y m)
+  let s2 : Sigma (atFn : AtTy), NatTy atFn :=
+    (fun x => t2.atObj x, fun x y m => strictNatEq t2 x y m)
+  let hAt : s1.fst = s2.fst := cc3Funext hPt
+  let hSig : s1 = s2 :=
+    Eq.rec
+      AtTy
+      s1.fst
+      (fun (a2 : AtTy) (_ : s1.fst = a2) =>
+        forall (n2 : NatTy a2), s1 = ((a2, n2) : Sigma (atFn : AtTy), NatTy atFn))
+      (fun (n2 : NatTy s1.fst) =>
+        congrArg
+          (fun (n : NatTy s1.fst) => ((s1.fst, n) : Sigma (atFn : AtTy), NatTy atFn))
+          (natIsProp s1.fst s1.snd n2))
+      s2.fst
+      hAt
+      s2.snd
+  congrArg
+    (fun (s : Sigma (atFn : AtTy), NatTy atFn) =>
+      cartTransfMk C0 C1 F G s.fst s.snd
+        (fun (x : Obj C0) => hSet1 (F.map0 x) (G.map0 x) _ _ _ _)
+        (fun (x _ z : Obj C0) (_ : Obj (Hom C0 _ z)) (_ : Obj (Hom C0 x _)) =>
+          hSet1 (F.map0 x) (G.map0 z) _ _ _ _))
+    hSig
+
+def BoolLeStrictCat : StrictCat 0 :=
+  StructCat
+    TerminalCat
+    (fun (_ : Obj TerminalCat) => Bool)
+    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (a b : Bool) => BoolLe a b)
+    (fun _ _ _ a b p q => boolLe_isProp a b p q)
+    (fun _ b => boolLe_refl b)
+    (fun _ _ _ _ _ a b c hbc hab => boolLe_trans a b c hbc hab)
+
+theorem boolLeStrictCat_hom_isProp (p q : Obj BoolLeStrictCat) :
+    IsProp (Obj (Hom BoolLeStrictCat p q)) :=
+  fun (m1 m2 : Obj (Hom BoolLeStrictCat p q)) =>
+    structHomExt BoolLeStrictCat p q m1 m2 rfl
+
+theorem boolLeStrictCat_hom_isSet
+    (p q : Obj BoolLeStrictCat) :
+    IsSetGrpd (Obj (Hom BoolLeStrictCat p q)) :=
+  nw2_isProp_isSet (boolLeStrictCat_hom_isProp p q)
+
+def NatLeStrictCat : StrictCat 0 :=
+  StructCat
+    TerminalCat
+    (fun (_ : Obj TerminalCat) => Nat)
+    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (m n : Nat) => Nat.leProp m n)
+    (fun _ _ _ m n p q => natLeProp_isProp m n p q)
+    (fun _ n => Nat.le_refl n)
+    (fun _ _ _ _ _ a b c hbc hab => @Nat.le_trans a b c hab hbc)
+
+theorem natLeStrictCat_hom_isProp (p q : Obj NatLeStrictCat) :
+    IsProp (Obj (Hom NatLeStrictCat p q)) :=
+  fun (m1 m2 : Obj (Hom NatLeStrictCat p q)) =>
+    structHomExt NatLeStrictCat p q m1 m2 rfl
+
+theorem natLeStrictCat_hom_isSet (p q : Obj NatLeStrictCat) :
+    IsSetGrpd (Obj (Hom NatLeStrictCat p q)) :=
+  nw2_isProp_isSet (natLeStrictCat_hom_isProp p q)
+
+def natSkewDoubleRightFun (a : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
+  structMap
+    NatLeStrictCat
+    NatLeStrictCat
+    (fun (b : Obj NatLeStrictCat) => ((tt, natSkewDouble a.snd b.snd) : Obj NatLeStrictCat))
+    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Unit) (hb : Nat.leProp b0.snd b1.snd) =>
+      structHomMk NatLeStrictCat
+        (tt, natSkewDouble a.snd b0.snd)
+        (tt, natSkewDouble a.snd b1.snd)
+        tt
+        (@natSkewDouble_hcomp2 a.snd a.snd b0.snd b1.snd (Nat.le_refl a.snd) hb))
+    (fun (_ : Obj NatLeStrictCat) => rfl)
+    (fun (_ _ _ : Obj NatLeStrictCat) (_ _ : Unit) (_ _ : _) => rfl)
+
+def natSkewDoubleLeftFun (b : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
+  structMap
+    NatLeStrictCat
+    NatLeStrictCat
+    (fun (a : Obj NatLeStrictCat) => ((tt, natSkewDouble a.snd b.snd) : Obj NatLeStrictCat))
+    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
+      structHomMk NatLeStrictCat
+        (tt, natSkewDouble a0.snd b.snd)
+        (tt, natSkewDouble a1.snd b.snd)
+        tt
+        (@natSkewDouble_hcomp2 a0.snd a1.snd b.snd b.snd ha (Nat.le_refl b.snd)))
+    (fun (_ : Obj NatLeStrictCat) => rfl)
+    (fun (_ _ _ : Obj NatLeStrictCat) (_ _ : Unit) (_ _ : _) => rfl)
+
+def natSkewDoubleStep
+    (a0 a1 : Obj NatLeStrictCat) (ha : Nat.leProp a0.snd a1.snd) :
+    Obj (Hom (FunCatNatural NatLeStrictCat NatLeStrictCat)
+      (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a1)) :=
+  let fa : Obj (Hom NatLeStrictCat a0 a1) := structHomMk NatLeStrictCat a0 a1 tt ha
+  cartTransfMk
+    NatLeStrictCat NatLeStrictCat
+    (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a1)
+    (fun (b : Obj NatLeStrictCat) => (natSkewDoubleLeftFun b).map1 fa)
+    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat b0 b1)) =>
+      natLeStrictCat_hom_isProp
+        (tt, natSkewDouble a0.snd b0.snd)
+        (tt, natSkewDouble a1.snd b1.snd)
+        _ _)
+    (fun (b : Obj NatLeStrictCat) =>
+      natLeStrictCat_hom_isSet
+        (tt, natSkewDouble a0.snd b.snd)
+        (tt, natSkewDouble a1.snd b.snd)
+        _ _ _ _)
+    (fun (b0 _ b2 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat _ b2)) (_ : Obj (Hom NatLeStrictCat b0 _)) =>
+      natLeStrictCat_hom_isSet
+        (tt, natSkewDouble a0.snd b0.snd)
+        (tt, natSkewDouble a1.snd b2.snd)
+        _ _ _ _)
+
+def natSkewDoubleCurried : Functor NatLeStrictCat (FunCatNatural NatLeStrictCat NatLeStrictCat) :=
+  let FC : StrictCat 0 := FunCatNatural NatLeStrictCat NatLeStrictCat
+  structMap
+    NatLeStrictCat
+    FC
+    natSkewDoubleRightFun
+    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
+      natSkewDoubleStep a0 a1 ha)
+    (fun (a : Obj NatLeStrictCat) =>
+      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
+        (natSkewDoubleRightFun a) (natSkewDoubleRightFun a)
+        (natSkewDoubleStep a a (Nat.le_refl a.snd))
+        (idCat FC (natSkewDoubleRightFun a))
+        (fun (b : Obj NatLeStrictCat) =>
+          natLeStrictCat_hom_isProp (tt, natSkewDouble a.snd b.snd) (tt, natSkewDouble a.snd b.snd) _ _))
+    (fun (a0 a1 a2 : Obj NatLeStrictCat) (_ _ : Unit)
+      (hg : Nat.leProp a1.snd a2.snd) (hf : Nat.leProp a0.snd a1.snd) =>
+      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
+        (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a2)
+        (natSkewDoubleStep a0 a2 (@Nat.le_trans a0.snd a1.snd a2.snd hf hg))
+        (compCat FC (natSkewDoubleStep a1 a2 hg) (natSkewDoubleStep a0 a1 hf))
+        (fun (b : Obj NatLeStrictCat) =>
+          natLeStrictCat_hom_isProp (tt, natSkewDouble a0.snd b.snd) (tt, natSkewDouble a2.snd b.snd) _ _))
+
+def natSkewDoubleBifunctor : Functor NatLeStrictCat (FunCatNatural NatLeStrictCat NatLeStrictCat) :=
+  natSkewDoubleCurried
+
+def boolOrOp (a b : Bool) : Bool :=
+  if a then true else b
+
+theorem boolOr_mono {a0 a1 b0 b1 : Bool} (ha : BoolLe a0 a1) (hb : BoolLe b0 b1) :
+    BoolLe (boolOrOp a0 b0) (boolOrOp a1 b1) :=
+  Bool.rec
+    (fun u0 => forall (u1 : Bool), BoolLe u0 u1 -> BoolLe (boolOrOp u0 b0) (boolOrOp u1 b1))
+    (fun u1 _ =>
+      Bool.rec
+        (fun v1 => BoolLe b0 (boolOrOp v1 b1))
+        hb
+        (Bool.rec (fun w => BoolLe w true) tt tt b0)
+        u1)
+    (fun u1 hu =>
+      Bool.rec
+        (fun v1 => BoolLe true v1 -> BoolLe true (boolOrOp v1 b1))
+        (fun e => Empty.rec (fun _ => BoolLe true b1) e)
+        (fun _ => tt)
+        u1 hu)
+    a0 a1 ha
+
+def boolOrRightFun (a : Obj BoolLeStrictCat) : Functor BoolLeStrictCat BoolLeStrictCat :=
+  structMap
+    BoolLeStrictCat BoolLeStrictCat
+    (fun (b : Obj BoolLeStrictCat) => ((tt, boolOrOp a.snd b.snd) : Obj BoolLeStrictCat))
+    (fun (b0 b1 : Obj BoolLeStrictCat) (_ : Unit) (hb : BoolLe b0.snd b1.snd) =>
+      structHomMk BoolLeStrictCat
+        (tt, boolOrOp a.snd b0.snd) (tt, boolOrOp a.snd b1.snd) tt
+        (@boolOr_mono a.snd a.snd b0.snd b1.snd (boolLe_refl a.snd) hb))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def boolOrLeftFun (b : Obj BoolLeStrictCat) : Functor BoolLeStrictCat BoolLeStrictCat :=
+  structMap
+    BoolLeStrictCat BoolLeStrictCat
+    (fun (a : Obj BoolLeStrictCat) => ((tt, boolOrOp a.snd b.snd) : Obj BoolLeStrictCat))
+    (fun (a0 a1 : Obj BoolLeStrictCat) (_ : Unit) (ha : BoolLe a0.snd a1.snd) =>
+      structHomMk BoolLeStrictCat
+        (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a1.snd b.snd) tt
+        (@boolOr_mono a0.snd a1.snd b.snd b.snd ha (boolLe_refl b.snd)))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def boolOrStep
+    (a0 a1 : Obj BoolLeStrictCat) (ha : BoolLe a0.snd a1.snd) :
+    Obj (Hom (FunCatNatural BoolLeStrictCat BoolLeStrictCat)
+      (boolOrRightFun a0) (boolOrRightFun a1)) :=
+  let fa : Obj (Hom BoolLeStrictCat a0 a1) := structHomMk BoolLeStrictCat a0 a1 tt ha
+  cartTransfMk
+    BoolLeStrictCat BoolLeStrictCat
+    (boolOrRightFun a0) (boolOrRightFun a1)
+    (fun (b : Obj BoolLeStrictCat) => (boolOrLeftFun b).map1 fa)
+    (fun (b0 b1 : Obj BoolLeStrictCat) (_ : Obj (Hom BoolLeStrictCat b0 b1)) =>
+      boolLeStrictCat_hom_isProp (tt, boolOrOp a0.snd b0.snd) (tt, boolOrOp a1.snd b1.snd) _ _)
+    (fun (b : Obj BoolLeStrictCat) =>
+      boolLeStrictCat_hom_isSet (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a1.snd b.snd) _ _ _ _)
+    (fun (b0 _ b2 : Obj BoolLeStrictCat) (_ : Obj (Hom BoolLeStrictCat _ b2)) (_ : Obj (Hom BoolLeStrictCat b0 _)) =>
+      boolLeStrictCat_hom_isSet (tt, boolOrOp a0.snd b0.snd) (tt, boolOrOp a1.snd b2.snd) _ _ _ _)
+
+def boolOrCurried : Functor BoolLeStrictCat (FunCatNatural BoolLeStrictCat BoolLeStrictCat) :=
+  let FC : StrictCat 0 := FunCatNatural BoolLeStrictCat BoolLeStrictCat
+  structMap
+    BoolLeStrictCat
+    FC
+    boolOrRightFun
+    (fun (a0 a1 : Obj BoolLeStrictCat) (_ : Unit) (ha : BoolLe a0.snd a1.snd) =>
+      boolOrStep a0 a1 ha)
+    (fun (a : Obj BoolLeStrictCat) =>
+      @cartTransf0_ext BoolLeStrictCat BoolLeStrictCat boolLeStrictCat_hom_isSet
+        (boolOrRightFun a) (boolOrRightFun a)
+        (boolOrStep a a (boolLe_refl a.snd))
+        (idCat FC (boolOrRightFun a))
+        (fun (b : Obj BoolLeStrictCat) =>
+          boolLeStrictCat_hom_isProp (tt, boolOrOp a.snd b.snd) (tt, boolOrOp a.snd b.snd) _ _))
+    (fun (a0 a1 a2 : Obj BoolLeStrictCat) (_ _ : Unit)
+      (hg : BoolLe a1.snd a2.snd) (hf : BoolLe a0.snd a1.snd) =>
+      @cartTransf0_ext BoolLeStrictCat BoolLeStrictCat boolLeStrictCat_hom_isSet
+        (boolOrRightFun a0) (boolOrRightFun a2)
+        (boolOrStep a0 a2 (boolLe_trans a0.snd a1.snd a2.snd hg hf))
+        (compCat FC (boolOrStep a1 a2 hg) (boolOrStep a0 a1 hf))
+        (fun (b : Obj BoolLeStrictCat) =>
+          boolLeStrictCat_hom_isProp (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a2.snd b.snd) _ _))
+
+def boolOrBifunctor : Functor BoolLeStrictCat (FunCatNatural BoolLeStrictCat BoolLeStrictCat) :=
+  boolOrCurried
+
+theorem boolOr_assoc_le (a b c : Bool) :
+    BoolLe (boolOrOp a (boolOrOp b c)) (boolOrOp (boolOrOp a b) c) :=
+  Bool.rec
+    (fun u => BoolLe (boolOrOp u (boolOrOp b c)) (boolOrOp (boolOrOp u b) c))
+    (boolLe_refl (boolOrOp b c))
+    tt
+    a
+
+theorem boolOr_rightUnit_le (a : Bool) :
+    BoolLe (boolOrOp a false) a :=
+  Bool.rec (fun u => BoolLe (boolOrOp u false) u) tt tt a
+
+theorem natEq_isProp : forall (m n : Nat), IsProp (m = n) :=
+  let encode : Nat -> Nat -> Type :=
+    fun (m n : Nat) =>
+      Nat.rec
+        (fun _ => Nat -> Type)
+        (Nat.rec (fun _ => Type) Unit (fun _ _ => Empty))
+        (fun _ ih => Nat.rec (fun _ => Type) Empty (fun np _ => ih np))
+        m n
+  let encodeIsProp : forall (m n : Nat), IsProp (encode m n) :=
+    Nat.rec
+      (fun m => forall (n : Nat), IsProp (encode m n))
+      (Nat.rec (fun n => IsProp (encode 0 n))
+        (fun p q => rfl)
+        (fun _ _ e => Empty.rec (fun _ => forall q, e = q) e))
+      (fun mp ih =>
+        Nat.rec
+          (fun n => IsProp (encode (Nat.succ mp) n))
+          (fun e => Empty.rec (fun _ => forall q, e = q) e)
+          (fun np _ => ih np))
+  let reflCode : forall (m : Nat), encode m m :=
+    Nat.rec (fun m => encode m m) tt (fun _ ih => ih)
+  let decode : forall (m n : Nat), encode m n -> m = n :=
+    Nat.rec
+      (fun m => forall (n : Nat), encode m n -> m = n)
+      (Nat.rec (fun n => encode 0 n -> 0 = n)
+        (fun _ => rfl)
+        (fun np _ e => Empty.rec (fun _ => 0 = Nat.succ np) e))
+      (fun mp ih =>
+        Nat.rec
+          (fun n => encode (Nat.succ mp) n -> Nat.succ mp = n)
+          (fun e => Empty.rec (fun _ => Nat.succ mp = 0) e)
+          (fun np _ c => congrArg Nat.succ (ih np c)))
+  fun (m n : Nat) (p q : m = n) =>
+    let toCode : m = n -> encode m n :=
+      fun (r : m = n) =>
+        Eq.ndrec Nat m (fun k => encode m k) (reflCode m) n r
+    let retr : forall (r : m = n), decode m n (toCode r) = r :=
+      fun (r : m = n) =>
+        Eq.rec Nat m
+          (fun (k : Nat) (rk : m = k) =>
+            decode m k (Eq.ndrec Nat m (fun z => encode m z) (reflCode m) k rk) = rk)
+          (Nat.rec
+            (fun (k : Nat) => decode k k (reflCode k) = (rfl : k = k))
+            rfl
+            (fun kp ih =>
+              calc
+                congrArg Nat.succ (decode kp kp (reflCode kp))
+                  = congrArg Nat.succ (rfl : kp = kp) :=
+                    congrArg (fun u => congrArg Nat.succ u) ih
+                _ = rfl := rfl)
+            m)
+          n r
+    calc
+      p = decode m n (toCode p) := Eq.symm (retr p)
+      _ = decode m n (toCode q) := congrArg (decode m n) (encodeIsProp m n (toCode p) (toCode q))
+      _ = q := retr q
+
+theorem natEq_isSet (m n : Nat) : IsSetGrpd (m = n) :=
+  nw2_isProp_isSet (natEq_isProp m n)
+
+def NatEqStrictCat : StrictCat 0 :=
+  StructCat
+    TerminalCat
+    (fun (_ : Obj TerminalCat) => Nat)
+    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (m n : Nat) => m = n)
+    (fun _ _ _ m n p q => natEq_isProp m n p q)
+    (fun _ _ => rfl)
+    (fun _ _ _ _ _ _ _ _ q p => Eq.trans p q)
+
+theorem natEqStrictCat_hom_isProp (p q : Obj NatEqStrictCat) :
+    IsProp (Obj (Hom NatEqStrictCat p q)) :=
+  fun (m1 m2 : Obj (Hom NatEqStrictCat p q)) =>
+    structHomExt NatEqStrictCat p q m1 m2 rfl
+
+theorem natEqStrictCat_hom_isSet (p q : Obj NatEqStrictCat) :
+    IsSetGrpd (Obj (Hom NatEqStrictCat p q)) :=
+  nw2_isProp_isSet (natEqStrictCat_hom_isProp p q)
+
+def natEqAddRightFun (a : Obj NatEqStrictCat) : Functor NatEqStrictCat NatEqStrictCat :=
+  structMap
+    NatEqStrictCat NatEqStrictCat
+    (fun (b : Obj NatEqStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatEqStrictCat))
+    (fun (b0 b1 : Obj NatEqStrictCat) (_ : Unit) (hb : b0.snd = b1.snd) =>
+      structHomMk NatEqStrictCat
+        (tt, Nat.add a.snd b0.snd) (tt, Nat.add a.snd b1.snd) tt
+        (congrArg (fun (n : Nat) => Nat.add a.snd n) hb))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def natEqAddLeftFun (b : Obj NatEqStrictCat) : Functor NatEqStrictCat NatEqStrictCat :=
+  structMap
+    NatEqStrictCat NatEqStrictCat
+    (fun (a : Obj NatEqStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatEqStrictCat))
+    (fun (a0 a1 : Obj NatEqStrictCat) (_ : Unit) (ha : a0.snd = a1.snd) =>
+      structHomMk NatEqStrictCat
+        (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) tt
+        (congrArg (fun (m : Nat) => Nat.add m b.snd) ha))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def natEqAddStep
+    (a0 a1 : Obj NatEqStrictCat) (ha : a0.snd = a1.snd) :
+    Obj (Hom (FunCatNatural NatEqStrictCat NatEqStrictCat)
+      (natEqAddRightFun a0) (natEqAddRightFun a1)) :=
+  let fa : Obj (Hom NatEqStrictCat a0 a1) := structHomMk NatEqStrictCat a0 a1 tt ha
+  cartTransfMk
+    NatEqStrictCat NatEqStrictCat
+    (natEqAddRightFun a0) (natEqAddRightFun a1)
+    (fun (b : Obj NatEqStrictCat) => (natEqAddLeftFun b).map1 fa)
+    (fun (b0 b1 : Obj NatEqStrictCat) (_ : Obj (Hom NatEqStrictCat b0 b1)) =>
+      natEqStrictCat_hom_isProp (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b1.snd) _ _)
+    (fun (b : Obj NatEqStrictCat) =>
+      natEqStrictCat_hom_isSet (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) _ _ _ _)
+    (fun (b0 _ b2 : Obj NatEqStrictCat) (_ : Obj (Hom NatEqStrictCat _ b2)) (_ : Obj (Hom NatEqStrictCat b0 _)) =>
+      natEqStrictCat_hom_isSet (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b2.snd) _ _ _ _)
+
+def natEqAddCurried : Functor NatEqStrictCat (FunCatNatural NatEqStrictCat NatEqStrictCat) :=
+  let FC : StrictCat 0 := FunCatNatural NatEqStrictCat NatEqStrictCat
+  structMap
+    NatEqStrictCat
+    FC
+    natEqAddRightFun
+    (fun (a0 a1 : Obj NatEqStrictCat) (_ : Unit) (ha : a0.snd = a1.snd) =>
+      natEqAddStep a0 a1 ha)
+    (fun (a : Obj NatEqStrictCat) =>
+      @cartTransf0_ext NatEqStrictCat NatEqStrictCat natEqStrictCat_hom_isSet
+        (natEqAddRightFun a) (natEqAddRightFun a)
+        (natEqAddStep a a (rfl : a.snd = a.snd))
+        (idCat FC (natEqAddRightFun a))
+        (fun (b : Obj NatEqStrictCat) =>
+          natEqStrictCat_hom_isProp (tt, Nat.add a.snd b.snd) (tt, Nat.add a.snd b.snd) _ _))
+    (fun (a0 a1 a2 : Obj NatEqStrictCat) (_ _ : Unit)
+      (hg : a1.snd = a2.snd) (hf : a0.snd = a1.snd) =>
+      @cartTransf0_ext NatEqStrictCat NatEqStrictCat natEqStrictCat_hom_isSet
+        (natEqAddRightFun a0) (natEqAddRightFun a2)
+        (natEqAddStep a0 a2 (Eq.trans hf hg))
+        (compCat FC (natEqAddStep a1 a2 hg) (natEqAddStep a0 a1 hf))
+        (fun (b : Obj NatEqStrictCat) =>
+          natEqStrictCat_hom_isProp (tt, Nat.add a0.snd b.snd) (tt, Nat.add a2.snd b.snd) _ _))
+
+def natEqAddBifunctor : Functor NatEqStrictCat (FunCatNatural NatEqStrictCat NatEqStrictCat) :=
+  natEqAddCurried
+
+def natLeAddRightFun (a : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
+  structMap
+    NatLeStrictCat NatLeStrictCat
+    (fun (b : Obj NatLeStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatLeStrictCat))
+    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Unit) (hb : Nat.leProp b0.snd b1.snd) =>
+      structHomMk NatLeStrictCat
+        (tt, Nat.add a.snd b0.snd) (tt, Nat.add a.snd b1.snd) tt
+        (@natLe_add_compat a.snd a.snd b0.snd b1.snd (Nat.le_refl a.snd) hb))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def natLeAddLeftFun (b : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
+  structMap
+    NatLeStrictCat NatLeStrictCat
+    (fun (a : Obj NatLeStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatLeStrictCat))
+    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
+      structHomMk NatLeStrictCat
+        (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) tt
+        (@natLe_add_compat a0.snd a1.snd b.snd b.snd ha (Nat.le_refl b.snd)))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+def natLeAddStep
+    (a0 a1 : Obj NatLeStrictCat) (ha : Nat.leProp a0.snd a1.snd) :
+    Obj (Hom (FunCatNatural NatLeStrictCat NatLeStrictCat)
+      (natLeAddRightFun a0) (natLeAddRightFun a1)) :=
+  let fa : Obj (Hom NatLeStrictCat a0 a1) := structHomMk NatLeStrictCat a0 a1 tt ha
+  cartTransfMk
+    NatLeStrictCat NatLeStrictCat
+    (natLeAddRightFun a0) (natLeAddRightFun a1)
+    (fun (b : Obj NatLeStrictCat) => (natLeAddLeftFun b).map1 fa)
+    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat b0 b1)) =>
+      natLeStrictCat_hom_isProp (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b1.snd) _ _)
+    (fun (b : Obj NatLeStrictCat) =>
+      natLeStrictCat_hom_isSet (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) _ _ _ _)
+    (fun (b0 _ b2 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat _ b2)) (_ : Obj (Hom NatLeStrictCat b0 _)) =>
+      natLeStrictCat_hom_isSet (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b2.snd) _ _ _ _)
+
+def natLeAddCurried : Functor NatLeStrictCat (FunCatNatural NatLeStrictCat NatLeStrictCat) :=
+  let FC : StrictCat 0 := FunCatNatural NatLeStrictCat NatLeStrictCat
+  structMap
+    NatLeStrictCat
+    FC
+    natLeAddRightFun
+    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
+      natLeAddStep a0 a1 ha)
+    (fun (a : Obj NatLeStrictCat) =>
+      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
+        (natLeAddRightFun a) (natLeAddRightFun a)
+        (natLeAddStep a a (Nat.le_refl a.snd))
+        (idCat FC (natLeAddRightFun a))
+        (fun (b : Obj NatLeStrictCat) =>
+          natLeStrictCat_hom_isProp (tt, Nat.add a.snd b.snd) (tt, Nat.add a.snd b.snd) _ _))
+    (fun (a0 a1 a2 : Obj NatLeStrictCat) (_ _ : Unit)
+      (hg : Nat.leProp a1.snd a2.snd) (hf : Nat.leProp a0.snd a1.snd) =>
+      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
+        (natLeAddRightFun a0) (natLeAddRightFun a2)
+        (natLeAddStep a0 a2 (@Nat.le_trans a0.snd a1.snd a2.snd hf hg))
+        (compCat FC (natLeAddStep a1 a2 hg) (natLeAddStep a0 a1 hf))
+        (fun (b : Obj NatLeStrictCat) =>
+          natLeStrictCat_hom_isProp (tt, Nat.add a0.snd b.snd) (tt, Nat.add a2.snd b.snd) _ _))
+
+def natLeAddBifunctor : Functor NatLeStrictCat (FunCatNatural NatLeStrictCat NatLeStrictCat) :=
+  natLeAddCurried
+
+def nw4Div2StepPair : Nat -> Prod Nat Nat :=
+  Nat.rec
+    (fun _ => Prod Nat Nat)
+    (0, 0)
+    (fun (_ : Nat) (prev : Prod Nat Nat) => (prev.snd, Nat.succ prev.fst))
+
+def nw4ClockDiv2 (n : Nat) : Nat :=
+  (nw4Div2StepPair n).fst
+
+theorem nw4ClockDiv2_mono_step_pair : forall (n : Nat),
+    Prod
+      (Nat.leProp (nw4ClockDiv2 n) (nw4ClockDiv2 (Nat.succ n)))
+      (Nat.leProp (nw4ClockDiv2 (Nat.succ n)) (nw4ClockDiv2 (Nat.succ (Nat.succ n)))) :=
+  Nat.rec
+    (fun n =>
+      Prod
+        (Nat.leProp (nw4ClockDiv2 n) (nw4ClockDiv2 (Nat.succ n)))
+        (Nat.leProp (nw4ClockDiv2 (Nat.succ n)) (nw4ClockDiv2 (Nat.succ (Nat.succ n)))))
+    (tt, tt)
+    (fun _ ih => (ih.snd, ih.fst))
+
+theorem nw4ClockDiv2_superadditive_pair : forall (m : Nat),
+    Prod
+      (forall (n : Nat),
+        Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)))
+      (forall (n : Nat),
+        Nat.leProp
+          (Nat.add (nw4ClockDiv2 (Nat.succ m)) (nw4ClockDiv2 n))
+          (nw4ClockDiv2 (Nat.add (Nat.succ m) n))) :=
+  Nat.rec
+    (fun m =>
+      Prod
+        (forall (n : Nat),
+          Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)))
+        (forall (n : Nat),
+          Nat.leProp
+            (Nat.add (nw4ClockDiv2 (Nat.succ m)) (nw4ClockDiv2 n))
+            (nw4ClockDiv2 (Nat.add (Nat.succ m) n))))
+    (fun (n : Nat) => Nat.le_refl (nw4ClockDiv2 n),
+     fun (n : Nat) => (nw4ClockDiv2_mono_step_pair n).fst)
+    (fun _ ih => (ih.snd, fun (n : Nat) => ih.fst n))
+
+theorem nw4ClockDiv2_superadditive (m n : Nat) :
+    Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)) :=
+  (nw4ClockDiv2_superadditive_pair m).fst n
+
+def clockDiv2HomFun : Functor NatEqStrictCat NatLeStrictCat :=
+  structMap
+    NatEqStrictCat NatLeStrictCat
+    (fun (p : Obj NatEqStrictCat) => ((tt, nw4ClockDiv2 p.snd) : Obj NatLeStrictCat))
+    (fun (p0 p1 : Obj NatEqStrictCat) (_ : Unit) (hp : p0.snd = p1.snd) =>
+      structHomMk NatLeStrictCat
+        (tt, nw4ClockDiv2 p0.snd)
+        (tt, nw4ClockDiv2 p1.snd)
+        tt
+        (Eq.ndrec Nat p0.snd
+          (fun (k : Nat) => Nat.leProp (nw4ClockDiv2 p0.snd) (nw4ClockDiv2 k))
+          (Nat.le_refl (nw4ClockDiv2 p0.snd))
+          p1.snd hp))
+    (fun _ => rfl)
+    (fun _ _ _ _ _ _ _ => rfl)
+
+end HigherCategory

@@ -1,0 +1,108 @@
+/- Reversing an arrow and reversing a comparison between arrows are
+   independent choices. Both the transformation of a directed law and
+   any use of an inverse should be visible at its actual Hom. -/
+import HigherCategory.Chosen
+open Ambient
+open Chosen
+namespace Oriented
+
+def total.{u} (M : Operations.{u}) : Operations.{u} :=
+  Operations.mk.{u} (Kind.{u} M) (points.{u} M)
+    (fun C x y => hom.{u} M C y x) (unit.{u} M)
+    (fun C x y z g f => paste.{u} M C z y x f g)
+
+def totalCells.{u} (M : Operations.{u}) (d : Comparisons.{u} M) : Comparisons.{u} (total.{u} M) :=
+  @Comparisons.mk.{u} (total.{u} M)
+    (fun C x y f => @Comparisons.right.{u} M d C y x f)
+    (fun C x y f => @Comparisons.left.{u} M d C y x f)
+    (fun C w x y z h g f => @Comparisons.assoc.{u} M d C z y x w f g h)
+
+theorem twice.{u} (M : Operations.{u}) : total.{u} (total.{u} M) = M := rfl
+theorem twiceCells.{u} (M : Operations.{u}) (d : Comparisons.{u} M) :
+  totalCells.{u} (total.{u} M) (totalCells.{u} M d) = d := rfl
+
+def axis.{u} (M : Operations.{u}) (s : Bool) (C : Kind.{u} M) (x y : points.{u} M C) :=
+  Iteration.sign.{u+1} (fun _ => Kind.{u} M) (hom.{u} M C x y) (hom.{u} M C y x) s
+
+def edge.{u} (M : Operations.{u}) (s : Bool) (C : Kind.{u} M) (x y : points.{u} M C) :=
+  points.{u} M (axis.{u} M s C x y)
+
+def id.{u} (M : Operations.{u}) (s : Bool) (C : Kind.{u} M) (x : points.{u} M C) :=
+  Iteration.sign.{u} (fun b => edge.{u} M b C x x) (unit.{u} M C x) (unit.{u} M C x) s
+
+def join.{u} (M : Operations.{u}) (s : Bool) (C : Kind.{u} M) (x y z : points.{u} M C) :=
+  Iteration.sign.{u} (fun b => edge.{u} M b C y z -> edge.{u} M b C x y -> edge.{u} M b C x z)
+    (paste.{u} M C x y z) (fun g f => paste.{u} M C z y x f g) s
+
+def Mask := Nat -> Bool
+def tail (d : Mask) : Mask := fun k => d (Nat.succ k)
+
+def model.{u} (M : Operations.{u}) : Operations.{u} :=
+  Operations.mk.{u} (Sigma (_ : Mask), Kind.{u} M) (fun P => points.{u} M P.snd)
+    (fun P x y => (tail P.fst,axis.{u} M (P.fst 0) P.snd x y))
+    (fun P => id.{u} M (P.fst 0) P.snd) (fun P => join.{u} M (P.fst 0) P.snd)
+
+theorem shift.{u} (M : Operations.{u}) (d : Mask) (C : Kind.{u} M) (x y : points.{u} M C) :
+  hom.{u} (model.{u} M) (d,C) x y = (tail d,axis.{u} M (d 0) C x y) := rfl
+
+-- A change of sign needs the reverse cell, even at a fixed triple.
+def LeftAt.{u} (M : Operations.{u}) (s t : Bool) :=
+  forall (C : Kind.{u} M) (x y : points.{u} M C) (f : edge.{u} M s C x y),
+    edge.{u} M t (axis.{u} M s C x y) f (join.{u} M s C x y y (id.{u} M s C y) f)
+
+def RightAt.{u} (M : Operations.{u}) (s t : Bool) :=
+  forall (C : Kind.{u} M) (x y : points.{u} M C) (f : edge.{u} M s C x y),
+    edge.{u} M t (axis.{u} M s C x y) (join.{u} M s C x x y f (id.{u} M s C x)) f
+
+def AssocAt.{u} (M : Operations.{u}) (s t : Bool) :=
+  forall (C : Kind.{u} M) (w x y z : points.{u} M C)
+      (h : edge.{u} M s C y z) (g : edge.{u} M s C x y) (f : edge.{u} M s C w x),
+    edge.{u} M t (axis.{u} M s C w z)
+      (join.{u} M s C w y z h (join.{u} M s C w x y g f))
+      (join.{u} M s C w x z (join.{u} M s C x y z h g) f)
+
+def Laws.{u} (M : Operations.{u}) (s t : Bool) :=
+  Sigma (_ : LeftAt.{u} M s t), Sigma (_ : RightAt.{u} M s t), AssocAt.{u} M s t
+
+def flipped.{u} (M : Operations.{u}) (b : Laws.{u} M false true) : Laws.{u} M true false :=
+  ((fun C x y f => b.snd.fst C y x f),
+   ((fun C x y f => b.fst C y x f),fun C w x y z h g f => b.snd.snd C z y x w f g h))
+
+def select.{u} (M : Operations.{u}) (d : Comparisons.{u} M) (r : Laws.{u} M false true)
+    (s t : Bool) : Laws.{u} M s t :=
+  Iteration.sign.{u+1} (fun a => Laws.{u} M a t)
+    (Iteration.sign.{u+1} (Laws.{u} M false) d r t)
+    (Iteration.sign.{u+1} (Laws.{u} M true) (flipped.{u} M r) (totalCells.{u} M d) t) s
+
+def comparisons.{u} (M : Operations.{u}) (d : Comparisons.{u} M) (r : Laws.{u} M false true) :
+    Comparisons.{u} (model.{u} M) :=
+  @Comparisons.mk.{u} (model.{u} M)
+    (fun P => (select.{u} M d r (P.fst 0) (P.fst 1)).fst P.snd)
+    (fun P => (select.{u} M d r (P.fst 0) (P.fst 1)).snd.fst P.snd)
+    (fun P => (select.{u} M d r (P.fst 0) (P.fst 1)).snd.snd P.snd)
+
+def ChoicesAt.{u} (M : Operations.{u}) (d : Comparisons.{u} M) :=
+  Sigma (_ : forall (C : Kind.{u} M) (x y : points.{u} M C) (f : cell.{u} M C x y),
+    Equivalence.{u} M (hom.{u} M C x y) f (paste.{u} M C x y y (unit.{u} M C y) f)
+      (@Comparisons.left.{u} M d C x y f)),
+  Sigma (_ : forall (C : Kind.{u} M) (x y : points.{u} M C) (f : cell.{u} M C x y),
+    Equivalence.{u} M (hom.{u} M C x y) (paste.{u} M C x x y f (unit.{u} M C x)) f
+      (@Comparisons.right.{u} M d C x y f)), Associative.{u} M d
+
+def reverse.{u} (M : Operations.{u}) (d : Comparisons.{u} M) (e : ChoicesAt.{u} M d) :
+    Laws.{u} M false true :=
+  ((fun C x y f =>
+    let a := paste.{u} M C x y y (unit.{u} M C y) f
+    let g : Goal.{u} M := (hom.{u} M C x y,(f,(a,@Comparisons.left.{u} M d C x y f)))
+    (inspect.{u} M g (e.fst C x y f)).fst),
+   ((fun C x y f =>
+    let a := paste.{u} M C x x y f (unit.{u} M C x)
+    let g : Goal.{u} M := (hom.{u} M C x y,(a,(f,@Comparisons.right.{u} M d C x y f)))
+    (inspect.{u} M g (e.snd.fst C x y f)).fst),
+    fun C w x y z h g f =>
+      let a := paste.{u} M C w y z h (paste.{u} M C w x y g f)
+      let b := paste.{u} M C w x z (paste.{u} M C x y z h g) f
+      let t : Goal.{u} M := (hom.{u} M C w z,(a,(b,@Comparisons.assoc.{u} M d C w x y z h g f)))
+      (inspect.{u} M t (e.snd.snd C w x y z h g f)).fst))
+
+end Oriented

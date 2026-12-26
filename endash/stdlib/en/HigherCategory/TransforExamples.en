@@ -1,0 +1,148 @@
+/- Tests at the two substitutions of the represented action. The same
+   walking transformation also supplies the crossing of a Gray square. -/
+import HigherCategory.TransforAction
+import HigherCategory.OrderedDiagonal
+import Cat.WalkingArrow
+import HoTT.Circle
+
+namespace Transfor
+
+namespace Product
+def A := ProdCat (Path Bool) TerminalCat
+def B := Path Bool
+
+theorem comparison (F : Functor A B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  cell A B F F (idCat (FunCatLax A B) F) x y z f g =
+    (TriangleInput.strict A B F).snd.snd x y z f g := rfl
+
+theorem composition (F : Functor A B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  compCat B (F.map1 g) (F.map1 f) = F.map1 (compCat A g f) :=
+    cell A B F F (idCat (FunCatLax A B) F) x y z f g
+
+theorem right (F G : Functor A B) (a : Hom (FunCatLax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  ((backward A B F G a z).atObj (y,(x,f))).atObj g =
+    idCat (Hom B (F.map0 x) (G.map0 z)) (a.onCell (compCat A g f)) := rfl
+end Product
+
+namespace Cartesian
+
+def inclusion (A B : StrictCat 0) : Functor (FunCatCart A B) (FunCatLax A B) :=
+  (compGrayCart A B B).map0 (idCat (CatCart 0) B)
+
+def lower (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatCart A B) F G) (m : Hom (Hom (FunCatCart A B) F G) a b) :
+    Obj (Hom (Hom (FunCatLax A B) F G) (forgetStrictLax a) (forgetStrictLax b)) :=
+  (homFun (inclusion A B) F G).map1 a b m
+
+theorem atPoint (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatCart A B) F G) (m : Hom (Hom (FunCatCart A B) F G) a b) (x : Obj A) :
+  (lower A B F G a b m).atObj x = m.atObj x := rfl
+
+theorem natural (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatCart A B) F G) (x y : Obj A) (p : Hom A x y) :
+  cell A B F G (forgetStrictLax a) x x y (idCat A x) p =
+    (coreIncl (Hom B (F.map0 x) (G.map0 y))).map1
+      (compCat B (G.map1 p) (a.atObj x))
+      (compCat B (a.atObj y) (F.map1 p)) (strictNatEq a x y p) := rfl
+
+def F : Functor (Path Circle) (GrpdCat 0) :=
+  fun^f (_ : Path Circle) : GrpdCat 0 => Unit
+def G : Functor (Path Circle) (GrpdCat 0) :=
+  fun^f (_ : Path Circle) : GrpdCat 0 => Circle
+def choose (x : Circle) : Unit -> Circle := fun _ => x
+
+def rotation : Obj (Hom (FunCatNatural (Path Circle) (GrpdCat 0)) F G) :=
+  cartTransfMk (Path Circle) (GrpdCat 0) F G choose
+    (fun _ _ p => congrArg choose p) (fun _ => rfl) (fun _ _ _ _ _ => rfl)
+
+def read (p : Circle.base = Circle.base) : Circle.base = Circle.base :=
+  congrArg (fun (k : Unit -> Circle) => k tt)
+    (cell.{1} (Path Circle) (GrpdCat 0) F G (forgetStrictLax rotation)
+      Circle.base Circle.base Circle.base rfl p)
+
+theorem retains (p : Circle.base = Circle.base) : read p = p := rfl
+theorem unit : read rfl = rfl := rfl
+theorem distinct (h : read Circle.loop = read rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+end Cartesian
+
+namespace Generator
+def I := WalkingArrow
+def square := ProdCat I I
+def point (C : StrictCat 0) (x : Obj C) : Functor TerminalCat C :=
+  fun^f (_ : TerminalCat) : C => x
+def diag (C : StrictCat 0) : Functor I (CatCart 0) :=
+  fun^f (_ : I) : CatCart 0 => C
+def transformation (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :=
+  walkingArrowIndLax (CatCart 0) (diag TerminalCat) (diag C)
+    (point C x) (point C y) (constTransfStrict TerminalCat C x y a)
+
+def represented (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :=
+  cell.{1} I (CatCart 0) (diag TerminalCat) (diag C) (transformation C x y a)
+    WalkingArrow.zero WalkingArrow.zero WalkingArrow.one
+    (idCat I WalkingArrow.zero) WalkingArrow.seg
+
+def read (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) : Obj (Hom C x y) :=
+  (represented C x y a).atObj tt
+
+theorem returns (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) : read C x y a = a := rfl
+theorem directed (h : IsIso I WalkingArrow.zero WalkingArrow.one
+    (read I WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) : Empty :=
+  WalkingArrow.seg_not_isIso h
+
+def along (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :=
+  walkingArrowRec (FunCatLax I (CatCart 0)) (diag TerminalCat) (diag C) (transformation C x y a)
+def second : Functor square I := fun^f (u : square) : I => u.snd
+def restrict := (precompGray square I (CatCart 0)).map0 second
+def matrix (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
+    Functor square (FunCatLax square (CatCart 0)) :=
+  fun^f (u : square) : FunCatLax square (CatCart 0) =>
+    restrict.map0 ((along C x y a).map0 u.fst)
+
+def X : Obj square := (WalkingArrow.zero,WalkingArrow.zero)
+def Y : Obj square := (WalkingArrow.one,WalkingArrow.zero)
+def Z : Obj square := (WalkingArrow.one,WalkingArrow.one)
+def f : Obj (Hom square X Y) := (WalkingArrow.seg,idCat I WalkingArrow.zero)
+def g : Obj (Hom square Y Z) := (idCat I WalkingArrow.one,WalkingArrow.seg)
+
+def crossing (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :=
+  Diagonal.comparison.{0,1} square (CatCart 0) (matrix C x y a) X Y Z f g
+
+theorem sameCell (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
+  represented C x y a = crossing C x y a := rfl
+
+def viaSlice (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) : Obj (Hom C x y) :=
+  let F := Diagonal.read.{0,1} square (CatCart 0) (matrix C x y a)
+  let u : Obj (IncomingAction.over square Z) := (X,compCat square g f)
+  let v : Obj (IncomingAction.over square Z) := (Y,g)
+  let t : Obj (Hom (IncomingAction.over square Z) u v) := (f,idCat (Hom square X Z) (compCat square g f))
+  ((TriangleInput.apply.{0,1} square (CatCart 0) F Z u v t).snd).atObj tt
+
+theorem sameResult (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
+  viaSlice C x y a = read C x y a := rfl
+
+def change (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p : a = b) :
+    read C x y a = read C x y b :=
+  (edgeAction (read C x y)).atObj (a,(b,p))
+
+theorem firstChange (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p : a = b) :
+  change C x y a b p = p := rfl
+
+theorem nextChange (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p q : a = b) (r : p = q) :
+  (edgeAction (change C x y a b)).atObj (p,(q,r)) = r := rfl
+
+def parallel (p : Circle.base = Circle.base) :=
+  transformation (Path Circle) Circle.base Circle.base p
+theorem fixedStart (p : Circle.base = Circle.base) :
+  (parallel p).atObj WalkingArrow.zero = point (Path Circle) Circle.base := rfl
+theorem fixedEnd (p : Circle.base = Circle.base) :
+  (parallel p).atObj WalkingArrow.one = point (Path Circle) Circle.base := rfl
+theorem fixedDiagonal (p : Circle.base = Circle.base) :
+  (parallel p).onCell WalkingArrow.seg = point (Path Circle) Circle.base := rfl
+theorem different (h : read (Path Circle) Circle.base Circle.base Circle.loop =
+    read (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+end Generator
+end Transfor

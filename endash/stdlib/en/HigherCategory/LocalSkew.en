@@ -1,0 +1,117 @@
+/- A strict local operation may be joint or curried with an
+   explicit naturality path. Both have the same point and arrow
+   interface. The proof in the second case uses the actual square. -/
+import HigherCategory.NaturalAction
+import HigherCategory.SkewCategory
+import HigherCategory.Enriched
+open HigherCategory
+namespace LocalSkew
+
+def Binary (A B C : StrictCat 0) : Type :=
+  Sum (Functor (ProdCat A B) C) (Functor A (FunCatNatural B C))
+
+def point (A B C : StrictCat 0) (m : Binary A B C) : Obj A -> Obj B -> Obj C := by
+  cases m with
+  | inl F => exact fun x y => F.map0 (x,y)
+  | inr H => exact fun x y => (H.map0 x).map0 y
+
+def both (A B C : StrictCat 0) (m : Binary A B C) :
+    forall (a b : Obj A) (x y : Obj B), Obj (Hom A a b) -> Obj (Hom B x y) ->
+      Obj (Hom C (point A B C m a x) (point A B C m b y)) := by
+  cases m with
+  | inl F => exact fun a b x y p q => F.map1 (a,x) (b,y) (p,q)
+  | inr H => exact fun a b x y p q => @Natural.ordered A B C H a b x y p q
+
+def units (A B C : StrictCat 0) (m : Binary A B C) :
+    forall (a : Obj A) (x : Obj B),
+    both A B C m a a x x (idCat A a) (idCat B x) = idCat C (point A B C m a x) := by
+  cases m with
+  | inl F => exact fun a x => rfl
+  | inr H => exact @Natural.orderedId A B C H
+
+def exchange (A B C : StrictCat 0) (m : Binary A B C) :
+    forall (a b c : Obj A) (x y z : Obj B) (q : Hom A b c) (p : Hom A a b)
+      (s : Hom B y z) (r : Hom B x y),
+    both A B C m a c x z (compCat A q p) (compCat B s r) =
+      compCat C (point A B C m a x) (point A B C m b y) (point A B C m c z)
+        (both A B C m b c y z q s) (both A B C m a b x y p r) := by
+  cases m with
+  | inl F => exact fun a b c x y z q p s r => rfl
+  | inr H => exact fun a b c x y z q p s r =>
+      Eq.symm (@Natural.orderedComp A B C H a b c x y z p q r s)
+
+def category (A : StrictCat 0) : Cat1 :=
+  (Obj A,((fun x y => Obj (Hom A x y)),
+    ((fun x => idCat A x),((fun x y z g f => compCat A x y z g f),
+      ((fun x y f => rfl),((fun x y f => rfl),fun w x y z h g f => rfl))))))
+
+structure Data where
+  obj : Type
+  H : obj -> obj -> StrictCat 0
+  sets : forall (x y : obj) (f g : Obj (H x y)), IsSetGrpd (Obj (Hom (H x y) f g))
+  one : forall (x : obj), Obj (H x x)
+  multiply : forall (x y z : obj), Binary (H y z) (H x y) (H x z)
+  assoc : forall (w x y z : obj) (h : Obj (H y z)) (g : Obj (H x y)) (f : Obj (H w x)),
+    Obj (Hom (H w z)
+      (point (H y z) (H w y) (H w z) (multiply w y z) h
+        (point (H x y) (H w x) (H w y) (multiply w x y) g f))
+      (point (H x z) (H w x) (H w z) (multiply w x z)
+        (point (H y z) (H x y) (H x z) (multiply x y z) h g) f))
+  left : forall (x y : obj) (f : Obj (H x y)),
+    Obj (Hom (H x y) f (point (H y y) (H x y) (H x y) (multiply x y y) (one y) f))
+  right : forall (x y : obj) (f : Obj (H x y)),
+    Obj (Hom (H x y) (point (H x y) (H x x) (H x y) (multiply x x y) f (one x)) f)
+
+def project (D : Data) : SkewCatData :=
+  let H := Data.H D
+  let m := Data.multiply D
+  let op := fun (x y z : Data.obj D) => point (H y z) (H x y) (H x z) (m x y z)
+  let hor := fun (x y z : Data.obj D) => both (H y z) (H x y) (H x z) (m x y z)
+  (Data.obj D,((fun x y => category (H x y)),(Data.sets D,
+    (Data.one D,(op,(hor,(Data.assoc D,(Data.left D,Data.right D))))))))
+
+-- Horizontal identity and interchange are supplied by the two
+-- operations above. Retain all the remaining skew laws, including
+-- the extra compatibility at the identity.
+def Laws (D : Data) : Type :=
+  let K := project D
+  Prod (SkewAssocNatLaw K)
+    (Prod (SkewLeftUnitorNatLaw K)
+      (Prod (SkewRightUnitorNatLaw K)
+        (Prod (SkewPentagonLaw K)
+          (Prod (SkewTriangleLaw K)
+            (Prod (SkewLeftUnitCohLaw K)
+              (Prod (SkewRightUnitCohLaw K)
+                (forall (x : Data.obj D),
+                  let u := Data.one D x
+                  compCat (Data.H D x x) (Data.right D x x u) (Data.left D x x u) =
+                    idCat (Data.H D x x) u)))))))
+
+def Model : Type 1 := Sigma (D : Data), Laws D
+
+def lower (C : Model) : SkewCat :=
+  let D := C.fst
+  let H := Data.H D
+  let law := C.snd
+  let last := law.snd.snd.snd.snd.snd.snd
+  let laws : SkewCatLaws (project D) :=
+    ((fun x y z => units (H y z) (H x y) (H x z) (Data.multiply D x y z)),
+      ((fun x y z => exchange (H y z) (H x y) (H x z) (Data.multiply D x y z)),
+        (law.fst,(law.snd.fst,(law.snd.snd.fst,(law.snd.snd.snd.fst,
+        (law.snd.snd.snd.snd.fst,(law.snd.snd.snd.snd.snd.fst,last.fst))))))))
+  (project D,laws)
+
+def layer : Enriched.Layer Ambient.strict :=
+  @Enriched.Layer.mk Ambient.strict Model
+    (fun C => Data.obj C.fst) (fun C => Data.H C.fst) (fun C => Data.one C.fst)
+    (fun C => skdComp1 (project C.fst))
+    (fun C => Data.left C.fst) (fun C => Data.right C.fst) (fun C => Data.assoc C.fst)
+
+def model := Enriched.extend Ambient.strict layer
+def diagrams := Enriched.comparisons Ambient.strict layer Ambient.strictCells
+def code (C : Model) := Enriched.new Ambient.strict layer C
+
+theorem local (C : Model) (x y : Data.obj C.fst) :
+    Ambient.hom model (code C) x y = Enriched.base Ambient.strict layer (Data.H C.fst x y) := rfl
+
+end LocalSkew

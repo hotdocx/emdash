@@ -51,7 +51,7 @@ open AlgebraicGeometry
 
 -- Projective line K_0(P^1_R) ≃ Z ⊕ Z ≃ Z[ε]/(ε^2) (SGA 6 IV.2 / Stacks 0B0F):
 def live_k0_p1_iso_dual_int :
-    K0GluedP1 ≃ HigherAlgebra.crCar (DualNumbers1 IntCommRing1) :=
+    K0GluedP1 ≃ᵢ HigherAlgebra.crCar (DualNumbers1 IntCommRing1) :=
   k0_p1_ring_equiv_int_dualNumbers
 
 -- Unipotent relation ([O(1)] - [O(0)])^2 = 0 vs. NC-19b non-vanishing [O(1)] != [O(0)]:

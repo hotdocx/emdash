@@ -95,7 +95,7 @@ theorem pointedFinSetCore_round_right (n : Nat) (q : Perm (FinSum n)) :
 /-- **Segal Pointed-Finite-Set Core Equivalence (`Aut_{Fin_*}(⟨n⟩_*) ≃ Σ_n`, `0` axioms)**! -/
 @[ha "2.1.3.1", symmetry "4.7", vol1 "chapter-13", tag "EN_HA_Y4_03" "Segal Pointed Finite-Set Core Equivalence"]
 theorem pointedFinSetCore_equiv_perm (n : Nat) :
-    PointedFinSetCore n ≃ Perm (FinSum n) :=
+    PointedFinSetCore n ≃ᵢ Perm (FinSum n) :=
   (pointedFinSetCoreToPerm n,
     (permToPointedFinSetCore n,
       (pointedFinSetCore_round_left n, pointedFinSetCore_round_right n)))
@@ -217,7 +217,7 @@ theorem orbits_left_adjoint_triv
     (X Z : Type)
     (aX : GAction1 G gG X)
     (hSetZ : IsSetGrpd Z) :
-    (HomotopyOrbits0 G gG X aX -> Z) ≃
+    (HomotopyOrbits0 G gG X aX -> Z) ≃ᵢ
     GSetHom1 G gG X Z aX (trivialGAction1 G gG Z hSetZ) :=
   transEquiv
     (HomotopyOrbits0 G gG X aX -> Z)
@@ -297,7 +297,7 @@ theorem fixed_right_adjoint_triv
     (Z X : Type)
     (hSetZ : IsSetGrpd Z)
     (aX : GAction1 G gG X) :
-    GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX ≃
+    GSetHom1 G gG Z X (trivialGAction1 G gG Z hSetZ) aX ≃ᵢ
     (Z -> FixedPoints1 G gG X aX) :=
   (trivHomToFixedMap G gG Z X hSetZ aX,
     (fixedMapToTrivHom G gG Z X hSetZ aX,
@@ -315,16 +315,23 @@ structure AbGrp1 (M : Type) where
 
 def abGrp (M : Type) (abM : AbGrp1 M) : Grp1 M := @AbGrp1.grpM M abM
 def abSet (M : Type) (abM : AbGrp1 M) : IsSetGrpd M := gSet M (abGrp M abM)
+
+namespace AbGrp1
+
 def abZero (M : Type) (abM : AbGrp1 M) : M := gOne M (abGrp M abM)
 def abAdd (M : Type) (abM : AbGrp1 M) : M -> M -> M := gMul M (abGrp M abM)
 def abNeg (M : Type) (abM : AbGrp1 M) : M -> M := gInv M (abGrp M abM)
-def abAssoc (M : Type) (abM : AbGrp1 M) :
-    forall (a b c : M), abAdd M abM (abAdd M abM a b) c = abAdd M abM a (abAdd M abM b c) :=
-  gAssoc M (abGrp M abM)
 def abZeroAdd (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM (abZero M abM) a = a :=
   gOneMul M (abGrp M abM)
 def abAddZero (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM a (abZero M abM) = a :=
   gMulOne M (abGrp M abM)
+end AbGrp1
+
+open HigherAlgebra.AbGrp1
+
+def abAssoc (M : Type) (abM : AbGrp1 M) :
+    forall (a b c : M), abAdd M abM (abAdd M abM a b) c = abAdd M abM a (abAdd M abM b c) :=
+  gAssoc M (abGrp M abM)
 def abNegAdd (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM (abNeg M abM a) a = abZero M abM :=
   gInvMul M (abGrp M abM)
 def abAddNeg (M : Type) (abM : AbGrp1 M) : forall (a : M), abAdd M abM a (abNeg M abM a) = abZero M abM :=
@@ -1031,7 +1038,7 @@ theorem z1_equiv_semidirect_sections
     (gG : Grp1 G)
     (abM : AbGrp1 M)
     (modM : GModule1 G gG M abM) :
-    CocycleZ1 G M gG abM modM ≃ SemidirectSection1 G M gG abM modM :=
+    CocycleZ1 G M gG abM modM ≃ᵢ SemidirectSection1 G M gG abM modM :=
   (cocycleToSemidirectSection G M gG abM modM,
     (semidirectSectionToCocycle G M gG abM modM,
       (z1_semidirect_round_left G M gG abM modM,
@@ -1222,7 +1229,7 @@ theorem h1_c2_f2_round_right (a : Bool) :
 /-- **Complete Classification `Z^1(C_2, F_2) ≃ F_2` (with `B^1 = 0`, so `H^1(C_2; F_2) ≃ F_2`)**! -/
 @[symmetry "8.2", stacks "01Z2", vol1 "chapter-13", tag "EN_HA_Y4_12" "Classification H^1(C_2; F_2) ≃ F_2"]
 theorem h1_c2_f2_classification_equiv :
-    CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod ≃ Bool :=
+    CocycleZ1 Bool Bool boolC2Grp1 boolF2AbGrp1 trivBoolC2F2Mod ≃ᵢ Bool :=
   (fun c => c.fst true,
     (boolToCocycleC2F2,
       (h1_c2_f2_round_left, h1_c2_f2_round_right)))

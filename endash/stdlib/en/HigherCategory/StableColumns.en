@@ -1,0 +1,425 @@
+/- Act over an arbitrary earlier label. More adds a directed
+   arrow at its last entry. Folding two such extensions takes place
+   in the comma of that whole earlier context. -/
+import HigherCategory.LabelTransport
+import HigherCategory.SimplicialPrisms
+import Cat.WalkingArrow
+open Incoming
+open Simplicial
+open LabelTransport
+
+namespace Column
+
+def More (P B : StrictCat 0) (F : Functor P B) : StrictCat 0 :=
+  CommaCat F (Prism.identity B)
+def base (P B : StrictCat 0) (F : Functor P B) : Functor (More P B F) P :=
+  commaFst F (Prism.identity B)
+def top (P B : StrictCat 0) (F : Functor P B) : Functor (More P B F) B :=
+  commaSnd F (Prism.identity B)
+def insert (P B : StrictCat 0) (F : Functor P B) : Functor P (More P B F) :=
+  commaLift F (Prism.identity B) (Prism.identity P) F (idCat (FunCatLax P B) F)
+
+def leg (P B C : StrictCat 0) (F : Functor P B) (H : Functor C (More P B F)) :
+    Obj (Hom (FunCatLax C B) (F ∘ (base P B F ∘ H)) (top P B F ∘ H)) :=
+  (unflipGray WalkingArrow C B (commaArrow F (Prism.identity B) ∘ H)).map1 WalkingArrow.seg
+
+def Two (P B : StrictCat 0) (F : Functor P B) : StrictCat 0 :=
+  More (More P B F) B (top P B F)
+def fold (P B : StrictCat 0) (F : Functor P B) : Functor (Two P B F) (More P B F) :=
+  let H : StrictCat 0 := More P B F
+  let S : StrictCat 0 := Two P B F
+  let G := top P B F
+  let Q := base H B G
+  let U := base P B F ∘ Q
+  let T := top H B G
+  let c := compCat (FunCatLax S B) (F ∘ U) (G ∘ Q) T
+      (leg H B S G (Prism.identity S)) (leg P B S F Q)
+  commaLift F (Prism.identity B) U T c
+
+theorem after (P B : StrictCat 0) (F : Functor P B) :
+    fold P B F ∘ insert (More P B F) B (top P B F) = Prism.identity (More P B F) := rfl
+
+theorem interval (B : StrictCat 0) : fold B B (Prism.identity B) = Prism.paste B := rfl
+
+def change (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B) :
+    Functor (More P B (F ∘ R)) (More Q B F) :=
+  let G := F ∘ R
+  let H : StrictCat 0 := More P B G
+  commaLift F (Prism.identity B) (R ∘ base P B G) (top P B G)
+    (leg P B H G (Prism.identity H))
+
+theorem atTop (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B) :
+    top Q B F ∘ change P Q B R F = top P B (F ∘ R) := rfl
+
+theorem before (P B : StrictCat 0) (F : Functor P B) :
+    fold P B F ∘ change P (More P B F) B (insert P B F) (top P B F) =
+      Prism.identity (More P B F) := rfl
+
+theorem earlier (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B) :
+    change P Q B R F ∘ insert P B (F ∘ R) = insert Q B F ∘ R := rfl
+
+theorem past (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B) :
+    change P Q B R F ∘ fold P B (F ∘ R) =
+    fold Q B F ∘ change (More P B (F ∘ R)) (More Q B F) B (change P Q B R F) (top Q B F) := rfl
+
+theorem associate (P B : StrictCat 0) (F : Functor P B) :
+    fold P B F ∘ fold (More P B F) B (top P B F) =
+    fold P B F ∘ change (Two P B F) (More P B F) B (fold P B F) (top P B F) := rfl
+
+-- Covers retains the old input. Stable permits a change of the
+-- earlier context, including the path at the boundary.
+def Move (n : Nat) (B : StrictCat 0) (x y : Label n B) : Type 1 :=
+  forall (P : StrictCat 0) (F : Functor P B), Over n P B F x ->
+    Over n (More P B F) B (top P B F) y
+
+def Covers (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y) : Type 1 :=
+  forall (P : StrictCat 0) (F : Functor P B) (r : Over n P B F x),
+    send n (More P B F) P (base P B F) (t P F r).fst = r.fst
+
+def Stable (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y) : Type 1 :=
+  forall (P Q : StrictCat 0) (R : Functor P Q) (F : Functor Q B) (r : Over n P B (F ∘ R) x),
+    reindex n (More P B (F ∘ R)) (More Q B F) B (change P Q B R F) (top Q B F) y (t P (F ∘ R) r) =
+      t Q F (reindex n P Q B R F x r)
+
+def stay (n : Nat) (B : StrictCat 0) (x : Label n B) : Move n B x x :=
+  fun P F r => reindex n P (More P B F) B (insert P B F) (top P B F) x r
+
+def compose (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) : Move n B x z :=
+  fun P F r =>
+    let H : StrictCat 0 := More P B F
+    let G := top P B F
+    reindex n (Two P B F) H B (fold P B F) G z (u H G (t P F r))
+
+theorem stayCovers (n : Nat) (B : StrictCat 0) (x : Label n B) : Covers n B x x (stay n B x) :=
+  fun P F r =>
+    Eq.trans (Eq.symm (sentPaste n P (More P B F) P (insert P B F) (base P B F) r.fst))
+      (sentId n P r.fst)
+
+theorem composeCovers (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) (c : Covers n B x y t) (d : Covers n B y z u) :
+    Covers n B x z (compose n B x y z t u) :=
+  fun P F r =>
+    let H : StrictCat 0 := More P B F
+    let S : StrictCat 0 := Two P B F
+    let G := top P B F
+    let p := t P F r
+    let q := u H G p
+    let R := base P B F
+    Eq.trans (Eq.symm (sentPaste n S H P (fold P B F) R q.fst))
+      (Eq.trans (sentPaste n S H P (base H B G) R q.fst)
+        (Eq.trans (congrArg (send n H P R) (d H G p)) (c P F r)))
+
+theorem stayStable (n : Nat) (B : StrictCat 0) (x : Label n B) : Stable n B x x (stay n B x) :=
+  fun P Q R F r =>
+    let G := F ∘ R
+    let D : StrictCat 0 := More P B G
+    let E : StrictCat 0 := More Q B F
+    Eq.trans
+      (Eq.symm (pasteOver n P D E B (insert P B G) (change P Q B R F) (top Q B F) x r))
+      (pasteOver n P Q E B R (insert Q B F) (top Q B F) x r)
+
+theorem composeStable (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) (c : Stable n B x y t) (d : Stable n B y z u) :
+    Stable n B x z (compose n B x y z t u) :=
+  fun P Q R F r =>
+    let G := F ∘ R
+    let D : StrictCat 0 := More P B G
+    let E : StrictCat 0 := More Q B F
+    let H : StrictCat 0 := Two P B G
+    let K : StrictCat 0 := Two Q B F
+    let U := top P B G
+    let V := top Q B F
+    let X := change P Q B R F
+    let Y := change D E B X V
+    let p := t P G r
+    let q := u D U p
+    Eq.trans (Eq.symm (pasteOver n H D E B (fold P B G) X V z q))
+      (Eq.trans (pasteOver n H K E B Y (fold Q B F) V z q)
+        (congrArg (reindex n K E B (fold Q B F) V z)
+          (Eq.trans (d D E X V p) (congrArg (u E V) (c P Q R F r)))))
+
+theorem right (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y)
+    (P : StrictCat 0) (F : Functor P B) (r : Over n P B F x) :
+    compose n B x y y t (stay n B y) P F r = t P F r :=
+  let D : StrictCat 0 := More P B F
+  let H : StrictCat 0 := Two P B F
+  let G := top P B F
+  let p := t P F r
+  Eq.trans (Eq.symm (pasteOver n D H D B (insert D B G) (fold P B F) G y p))
+    (reflOver n D B G y p)
+
+theorem left (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y)
+    (c : Stable n B x y t)
+    (P : StrictCat 0) (F : Functor P B) (r : Over n P B F x) :
+    compose n B x x y (stay n B x) t P F r = t P F r :=
+  let D : StrictCat 0 := More P B F
+  let H : StrictCat 0 := Two P B F
+  let G := top P B F
+  let p := t P F r
+  let I := insert P B F
+  Eq.trans (congrArg (reindex n H D B (fold P B F) G y) (Eq.symm (c P D I G r)))
+    (Eq.trans (Eq.symm (pasteOver n D H D B (change P D B I G) (fold P B F) G y p))
+      (reflOver n D B G y p))
+
+theorem assoc (n : Nat) (B : StrictCat 0) (x y z w : Label n B)
+    (t : Move n B x y) (u : Move n B y z) (v : Move n B z w)
+    (c : Stable n B z w v) (P : StrictCat 0) (F : Functor P B) (r : Over n P B F x) :
+    compose n B x z w (compose n B x y z t u) v P F r =
+    compose n B x y w t (compose n B y z w u v) P F r :=
+  let D : StrictCat 0 := More P B F
+  let H : StrictCat 0 := Two P B F
+  let G := top P B F
+  let K : StrictCat 0 := Two D B G
+  let J := top D B G
+  let q := u D G (t P F r)
+  let a := v H J q
+  let M := fold P B F
+  let X := change H D B M G
+  Eq.trans (congrArg (reindex n H D B M G w) (Eq.symm (c H D M G q)))
+    (Eq.trans (Eq.symm (pasteOver n K H D B X M G w a))
+      (pasteOver n K H D B (fold D B G) M G w a))
+
+-- Read a movement at the identity prefix. Its value on that prefix
+-- supplies the earlier argument of a separately given movement.
+def start (n : Nat) (B : StrictCat 0) (x : Label n B) : Over n B B (Prism.identity B) x :=
+  (x, sentId n B x)
+
+theorem slide (X : Type) (f : X -> X) (h : forall (x : X), f x = x)
+    (x y : X) (p : x = y) :
+    Eq.trans (congrArg f p) (h y) = Eq.trans (h x) p :=
+  Eq.rec X x (fun z q => Eq.trans (congrArg f q) (h z) = Eq.trans (h x) q) rfl y p
+
+theorem center (n : Nat) (B : StrictCat 0) (x : Label n B) (d : Over n B B (Prism.identity B) x) :
+    d = start n B x :=
+  let X := Label n B
+  let f := send n B B (Prism.identity B)
+  let h := sentId n B
+  let v := d.fst
+  let p := Eq.symm (h v)
+  Eq.rec X (f v) (fun y q =>
+    ((v,q) : Over n B B (Prism.identity B) y) = start n B y)
+    (LabelTransport.change X X f (f v) (v,rfl) (start n B (f v)) p
+      (Eq.symm (Eq.trans (slide X f h v (f v) p) (cancellation X (f v) v (h v))))) x d.snd
+
+def read (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y) :
+    Label n (Prism.Arrow B) := (t B (Prism.identity B) (start n B x)).fst
+
+def sides (n : Nat) (B : StrictCat 0) (x y : Label n B) (t : Move n B x y) (h : Covers n B x y t) :
+    RelativeAction.On n B x y :=
+  let u := t B (Prism.identity B) (start n B x)
+  (u.fst,(h B (Prism.identity B) (start n B x),u.snd))
+
+def glue (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) : Label n (Prism.Pair B) :=
+  let p := t B (Prism.identity B) (start n B x)
+  (u (Prism.Arrow B) (Prism.endAt B) p).fst
+
+theorem earlierSide (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) (c : Covers n B y z u) :
+    send n (Prism.Pair B) (Prism.Arrow B) (Prism.first B) (glue n B x y z t u) =
+      read n B x y t :=
+  c (Prism.Arrow B) (Prism.endAt B) (t B (Prism.identity B) (start n B x))
+
+theorem laterSide (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) (c : Stable n B y z u) :
+    send n (Prism.Pair B) (Prism.Arrow B) (Prism.second B) (glue n B x y z t u) =
+      read n B y z u :=
+  let I := Prism.identity B
+  let D : StrictCat 0 := Prism.Arrow B
+  let G := Prism.endAt B
+  let p := t B I (start n B x)
+  let q := reindex n D B B G I y p
+  congrArg (fun (w : Over n D B G z) => w.fst)
+    (Eq.trans (c D B G I p) (congrArg (u B I) (center n B y q)))
+
+theorem paste (n : Nat) (B : StrictCat 0) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z) :
+    read n B x z (compose n B x y z t u) =
+      (RelativeAction.vertical n B (glue n B x y z t u)).fst := rfl
+
+-- Transport in the final object commutes with changes of prefix.
+def mapEnd (n : Nat) (P B C : StrictCat 0) (F : Functor P B) (G : Functor B C)
+    (x : Label n B) (s : Over n P B F x) : Over n P C (G ∘ F) (send n B C G x) :=
+  (s.fst,Eq.trans (sentPaste n P B C F G s.fst) (congrArg (send n B C G) s.snd))
+
+theorem mapNatural (n : Nat) (P Q B C : StrictCat 0) (R : Functor P Q) (F : Functor Q B)
+    (G : Functor B C) (x : Label n B) (s : Over n P B (F ∘ R) x) :
+    reindex n P Q C R (G ∘ F) (send n B C G x) (mapEnd n P B C (F ∘ R) G x s) =
+      mapEnd n Q B C F G x (reindex n P Q B R F x s) :=
+  let t := send n P Q R s.fst
+  let h := send n B C G
+  let L := send n P C (G ∘ (F ∘ R)) s.fst
+  let V := h (send n P B (F ∘ R) s.fst)
+  let W := send n Q C (G ∘ F) t
+  let U := h (send n Q B F t)
+  let a := sentPaste n P B C (F ∘ R) G s.fst
+  let b := congrArg h (sentPaste n P Q B R F s.fst)
+  let c := sentPaste n P Q C R (G ∘ F) s.fst
+  let d := sentPaste n Q B C F G t
+  congrArg (fun (j : W = h x) => ((t,j) : Over n Q C (G ∘ F) (h x)))
+    (square (Label n C) L V W U (h x) a b c d (congrArg h s.snd)
+      (coherence n P Q B C R F G s.fst))
+
+def addArrow (P B : StrictCat 0) (F : Functor P B) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) : Functor P (More P B F) :=
+  let k := Prism.pack B B (Prism.identity B) G u
+  commaLift F (Prism.identity B) (Prism.identity P) (G ∘ F)
+    (Prism.read P B (k ∘ F))
+
+def actEnd (n : Nat) (B : StrictCat 0) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) (x : Label n B) :
+    Move n B x (send n B B G x) :=
+  fun P F s =>
+    reindex n P (More P B F) B (addArrow P B F G u) (top P B F) (send n B B G x)
+      (mapEnd n P B B F G x s)
+
+theorem endCovers (n : Nat) (B : StrictCat 0) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) (x : Label n B) :
+    Covers n B x (send n B B G x) (actEnd n B G u x) :=
+  fun P F s =>
+    Eq.trans (Eq.symm (sentPaste n P (More P B F) P (addArrow P B F G u) (base P B F) s.fst))
+      (sentId n P s.fst)
+
+theorem endStable (n : Nat) (B : StrictCat 0) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) (x : Label n B) :
+    Stable n B x (send n B B G x) (actEnd n B G u x) :=
+  fun P Q R F s =>
+    let D : StrictCat 0 := More P B (F ∘ R)
+    let E : StrictCat 0 := More Q B F
+    let V := top Q B F
+    let y := send n B B G x
+    let a := addArrow P B (F ∘ R) G u
+    let b := addArrow Q B F G u
+    let t := mapEnd n P B B (F ∘ R) G x s
+    Eq.trans (Eq.symm (pasteOver n P D E B a (change P Q B R F) V y t))
+      (Eq.trans (pasteOver n P Q E B R b V y t)
+        (congrArg (reindex n Q E B b V y) (mapNatural n P Q B B R F G x s)))
+
+-- Carry this operation through every face of the input simplex.
+def Related (n p : Nat) (i : FaceCode p n) (B : StrictCat 0)
+    (x y : Label n B) (a b : Label p B) (e : face n p i B x = a) (h : face n p i B y = b)
+    (t : Move n B x y) (v : Move p B a b) : Type 1 :=
+  forall (P : StrictCat 0) (F : Functor P B) (r : Over n P B F x),
+    FaceTransport.restrict n p i (More P B F) B (top P B F) y b h (t P F r) =
+      v P F (FaceTransport.restrict n p i P B F x a e r)
+
+theorem stayRelated (n p : Nat) (i : FaceCode p n) (B : StrictCat 0)
+    (x : Label n B) (a : Label p B) (e : face n p i B x = a) :
+    Related n p i B x x a a e e (stay n B x) (stay p B a) :=
+  fun P F r => FaceTransport.under n p i P (More P B F) B (insert P B F) (top P B F) x a e r
+
+theorem composeRelated (n p : Nat) (i : FaceCode p n) (B : StrictCat 0)
+    (x y z : Label n B) (a b c : Label p B) (e : face n p i B x = a)
+    (h : face n p i B y = b) (k : face n p i B z = c)
+    (t : Move n B x y) (u : Move n B y z) (v : Move p B a b) (w : Move p B b c)
+    (l : Related n p i B x y a b e h t v) (r : Related n p i B y z b c h k u w) :
+    Related n p i B x z a c e k (compose n B x y z t u) (compose p B a b c v w) :=
+  fun P F s =>
+    let D : StrictCat 0 := More P B F
+    let E : StrictCat 0 := Two P B F
+    let G := top P B F
+    let A := t P F s
+    let U := u D G A
+    Eq.trans (FaceTransport.under n p i E D B (fold P B F) G z c k U)
+      (congrArg (reindex p E D B (fold P B F) G c) (Eq.trans (r D G A) (congrArg (w D G) (l P F s))))
+
+def endFace (n p : Nat) (i : FaceCode p n) (B C : StrictCat 0) (G : Functor B C)
+    (x : Label n B) (y : Label p B) (e : face n p i B x = y) :
+    face n p i C (send n B C G x) = send p B C G y :=
+  Eq.trans (sentFace n p i B C G x) (congrArg (send p B C G) e)
+
+theorem mapFace (n p : Nat) (i : FaceCode p n) (P B C : StrictCat 0)
+    (F : Functor P B) (G : Functor B C)
+    (x : Label n B) (y : Label p B) (e : face n p i B x = y) (s : Over n P B F x) :
+    FaceTransport.restrict n p i P C (G ∘ F) (send n B C G x) (send p B C G y)
+      (endFace n p i B C G x y e) (mapEnd n P B C F G x s) =
+    mapEnd p P B C F G y (FaceTransport.restrict n p i P B F x y e s) :=
+  let X := Label p C
+  let m := send n P B F s.fst
+  let v := face n p i P s.fst
+  let g := send p B C G
+  let a := face n p i C (send n P C (G ∘ F) s.fst)
+  let b := g (face n p i B m)
+  let c := send p P C (G ∘ F) v
+  let d := g (send p P B F v)
+  let u := congrArg (face n p i C) (sentPaste n P B C F G s.fst)
+  let w := congrArg g (sentFace n p i P B F s.fst)
+  let l := sentFace n p i P C (G ∘ F) s.fst
+  let r := sentPaste p P B C F G v
+  let h := sentFace n p i B C G
+  let f := fun (z : Label n B) => face n p i C (send n B C G z)
+  let t := fun (z : Label n B) => g (face n p i B z)
+  let step := FaceTransport.move f t h m x s.snd
+  let final := congrArg g (Eq.trans (congrArg (face n p i B) s.snd) e)
+  let rewrite := congrArg (fun (q : f m = t x) =>
+      Eq.trans (Eq.symm l) (Eq.trans u (Eq.trans q (congrArg g e)))) step
+  let law := square X a b c d (g y) (Eq.trans u (h m)) w l r final
+    (FaceTransport.all n p i P B C F G s.fst)
+  congrArg (fun (q : c = g y) => ((v,q) : Over p P C (G ∘ F) (g y))) (Eq.trans rewrite law)
+
+theorem endRelated (n p : Nat) (i : FaceCode p n) (B : StrictCat 0)
+    (G : Functor B B) (u : Hom (FunCatLax B B) (Prism.identity B) G)
+    (x : Label n B) (y : Label p B) (e : face n p i B x = y) :
+    Related n p i B x (send n B B G x) y (send p B B G y) e
+      (endFace n p i B B G x y e) (actEnd n B G u x) (actEnd p B G u y) :=
+  fun P F s =>
+    let Q : StrictCat 0 := More P B F
+    let I := addArrow P B F G u
+    let T := top P B F
+    let a := send n B B G x
+    let b := send p B B G y
+    Eq.trans
+      (FaceTransport.under n p i P Q B I T a b (endFace n p i B B G x y e) (mapEnd n P B B F G x s))
+      (congrArg (reindex p P Q B I T b) (mapFace n p i P B B F G x y e s))
+
+def Arrow (n : Nat) (B : StrictCat 0) (x y : Label n B) : Type 1 :=
+  Sigma (t : Move n B x y), Sigma (_ : Covers n B x y t), Stable n B x y t
+
+def id (n : Nat) (B : StrictCat 0) (x : Label n B) : Arrow n B x x :=
+  (stay n B x,(stayCovers n B x,stayStable n B x))
+def join (n : Nat) (B : StrictCat 0) (x y z : Label n B) (s : Arrow n B x y) (t : Arrow n B y z) :
+    Arrow n B x z :=
+  (compose n B x y z s.fst t.fst,
+   (composeCovers n B x y z s.fst t.fst s.snd.fst t.snd.fst,
+    composeStable n B x y z s.fst t.fst s.snd.snd t.snd.snd))
+def evaluate (n : Nat) (B : StrictCat 0) (x y : Label n B) (s : Arrow n B x y) :
+    RelativeAction.On n B x y := sides n B x y s.fst s.snd.fst
+
+def fromEnd (n : Nat) (B : StrictCat 0) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) (x : Label n B) :
+    Arrow n B x (send n B B G x) :=
+  (actEnd n B G u x,(endCovers n B G u x,endStable n B G u x))
+
+theorem fromEndRead (n : Nat) (B : StrictCat 0) (G : Functor B B)
+    (u : Hom (FunCatLax B B) (Prism.identity B) G) (x : Label n B) :
+    (evaluate n B x (send n B B G x) (fromEnd n B G u x)).fst =
+      send n B (Prism.Arrow B) (Prism.pack B B (Prism.identity B) G u) x := rfl
+
+def stop : Functor WalkingArrow WalkingArrow :=
+  fun^f (_ : WalkingArrow) : WalkingArrow => WalkingArrow.one
+
+def moving : Obj (Hom (FunCatLax WalkingArrow WalkingArrow) (Prism.identity WalkingArrow) stop) :=
+  walkingArrowIndLax WalkingArrow (Prism.identity WalkingArrow) stop
+    WalkingArrow.seg (idCat WalkingArrow WalkingArrow.one)
+    (idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg)
+
+def firstPoint : Label 1 WalkingArrow := (WalkingArrow.zero,tt)
+def lastPoint : Label 1 WalkingArrow := send 1 WalkingArrow WalkingArrow stop firstPoint
+
+def action : Arrow 1 WalkingArrow firstPoint lastPoint :=
+  fromEnd 1 WalkingArrow stop moving firstPoint
+
+theorem atZero : (evaluate 1 WalkingArrow firstPoint lastPoint action).fst.fst.snd.snd = WalkingArrow.seg := rfl
+
+theorem composed :
+    (evaluate 1 WalkingArrow firstPoint lastPoint
+      (join 1 WalkingArrow firstPoint firstPoint lastPoint (id 1 WalkingArrow firstPoint) action)).fst.fst.snd.snd =
+        WalkingArrow.seg := rfl
+
+theorem notInvertible
+    (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+      (evaluate 1 WalkingArrow firstPoint lastPoint action).fst.fst.snd.snd) : Empty :=
+  WalkingArrow.seg_not_isIso h
+
+end Column

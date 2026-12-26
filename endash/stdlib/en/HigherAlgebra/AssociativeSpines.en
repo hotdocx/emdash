@@ -27,7 +27,7 @@ def spineNatural (A B : GroupoidCore1) (F H : GMap A B) (s : GNatural A B F H)
     (fun k ih => gTimesNatural A (spine A k) B (spine B k) F H (spineMap A B F k) (spineMap A B H k) s ih)
     n
 
-def ks5ReflEquiv (T : Type) : T ≃ T :=
+def ks5ReflEquiv (T : Type) : T ≃ᵢ T :=
   (fun (t : T) => t, (fun (t : T) => t, (fun (_ : T) => rfl, fun (_ : T) => rfl)))
 
 /-- A choice of object coordinates, with the normalized groupoid levels and
@@ -36,7 +36,7 @@ def ks5ReflEquiv (T : Type) : T ≃ T :=
 structure ReducedAssocSegalGroupoid where
   core : PointedOneObjGroupoidMonoid
   Xn : Nat -> Type
-  segalSpineEquiv : forall (n : Nat), Xn n ≃ Carrier (spine (baseG core) n)
+  segalSpineEquiv : forall (n : Nat), Xn n ≃ᵢ Carrier (spine (baseG core) n)
 
 def reducedSegalToOneObj (X : ReducedAssocSegalGroupoid) : PointedOneObjGroupoidMonoid :=
   @ReducedAssocSegalGroupoid.core X
@@ -51,7 +51,7 @@ theorem reducedSegal_oneObj_roundtrip_rfl (A : PointedOneObjGroupoidMonoid) :
 def ReducedAssocSegalGroupoid.X1 (X : ReducedAssocSegalGroupoid) : GroupoidCore1 :=
   baseG (reducedSegalToOneObj X)
 def ReducedAssocSegalGroupoid.reduced0Equiv (X : ReducedAssocSegalGroupoid) :
-    @ReducedAssocSegalGroupoid.Xn X 0 ≃ Unit := @ReducedAssocSegalGroupoid.segalSpineEquiv X 0
+    @ReducedAssocSegalGroupoid.Xn X 0 ≃ᵢ Unit := @ReducedAssocSegalGroupoid.segalSpineEquiv X 0
 
 def ReducedAssocSegalGroupoid.s0Deg (X : ReducedAssocSegalGroupoid)
     (_ : @ReducedAssocSegalGroupoid.Xn X 0) : Carrier (@ReducedAssocSegalGroupoid.X1 X) :=
@@ -89,7 +89,7 @@ theorem splitMapRoundTrip (A B : PointedOneObjGroupoidMonoid) (F : SplitMap A B)
     (fun l p => oneObjMapToSegalMap A B F.fst = (F.fst,(l,p))) rfl F.snd.fst F.snd.snd
 
 def mapEquiv (A B : PointedOneObjGroupoidMonoid) :
-    PointedOneObjMonoidalMap A B ≃ SplitMap A B :=
+    PointedOneObjMonoidalMap A B ≃ᵢ SplitMap A B :=
   (oneObjMapToSegalMap A B,(segalMapToOneObjMap A B,(fun _ => rfl,splitMapRoundTrip A B)))
 
 def LevelTransformation (A B : PointedOneObjGroupoidMonoid) (l r : Levels A B) : Type :=
@@ -124,7 +124,7 @@ theorem splitIconRoundTrip (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A
     (fun v p => liftIcon A B F H t.fst = (t.fst,(v,p))) rfl t.snd.fst t.snd.snd
 
 def iconEquiv (A B : PointedOneObjGroupoidMonoid) (F H : SplitMap A B) :
-    OneObjMonoidalNatIso A B F.fst H.fst ≃ SplitIcon A B F H :=
+    OneObjMonoidalNatIso A B F.fst H.fst ≃ᵢ SplitIcon A B F H :=
   (liftIcon A B F H,((fun t => t.fst),(fun _ => rfl,splitIconRoundTrip A B F H)))
 
 def splitId (A : PointedOneObjGroupoidMonoid) : SplitMap A A :=

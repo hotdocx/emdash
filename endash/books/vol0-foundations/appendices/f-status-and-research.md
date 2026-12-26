@@ -24,7 +24,7 @@ developments of **Volume I**.
 | Simplicial, cubical, & Kan | `PathOut` tetrahedra, inner-face nerve composition, simplicial/cubical codegeneracies (`intervalCodegS0`, `cubeCodeg2_0/1`), `homdc`, & groupoidal `hcomp2` vs. directed horn non-filling | Full all-dimensional $\Delta$ degeneracy/Segal/Rezk nerve equivalence |
 | LCCC, HITs, `AbelianCat`, & CAS | $\Sigma_u \dashv u^* \dashv \Pi_u$, `LCCC.frobenius_equiv`, `Pushout`, `Trunc0`, `AbelianCat` 6-Term Snake & LES (`< 1.5 s`), & LCF `BigInt` SNF/Gröbner/syzygy certificates | Unbounded derived $\infty$-categories (continued in **Volume I** via synthetic stable categories & t-structure hearts!) |
 | Directed cone spectra (Ch. 32) | Marked Cone–Coslice $L_1 : \mathsf{Cat}_+ \to \mathsf{Cat}^{\langle\to\rangle} \dashv R_1$, bare-cone collapse, & relative cone-pair $H^1(\mathrm{Cone}(\mathrm{Bool}), \mathrm{Bool}; \mathbb{Z}) \simeq \mathbb{Z}$ | Higher directed stabilization $L_n \dashv R_n$ ($n \ge 2$) and directed smash products |
-| `.en` surface, packages, & MathOps | `.en` parser/elaborator/tactics (`calc`, `obtain`, `ext`, `congr`, `universe`), incremental `.ensnap` builder, `< 190 KiB` gz zero-CDN browser prover, Challenge Comparator, & verified multi-volume book compiler | Formalized metatheory (confluence, strong normalization, canonicity) |
+| `.en` surface, packages, & MathOps | `.en` parser/elaborator/tactics (`calc`, `obtain`, `ext`, `congr`, `universe`), incremental `.ensnap` builder, zero-CDN browser prover, Challenge Comparator, & verified multi-volume book compiler | Formalized metatheory (confluence, strong normalization, canonicity) |
 
 ## F.2 Continuation In Volume I (*Synthetic & Computational Higher Algebra*)
 

@@ -54,14 +54,14 @@ def live_nisnevich_excision_kernel
     (resU : RModHom1 R FU FW)
     (resV : RModHom1 R FV FW) :
     (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
-      rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW) ≃
+      rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW) ≃ᵢ
     (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
       resU.fst uv.fst = resV.fst uv.snd) :=
   cdExcision_kernel_equiv R FU FV FW hSetFW resU resV
 
 theorem live_f2_naive_base_change_refuted
     (hIso :
-      rmCar1 F2CommRing1 (sierpIStar F2CommRing1 (sierpJLowerStar F2CommRing1 (regularRMod1 F2CommRing1))) ≃
+      rmCar1 F2CommRing1 (sierpIStar F2CommRing1 (sierpJLowerStar F2CommRing1 (regularRMod1 F2CommRing1))) ≃ᵢ
         rmCar1 F2CommRing1 (sierpIStar F2CommRing1 (sierpJShriek F2CommRing1 (regularRMod1 F2CommRing1)))) :
     Empty :=
   sierpinski_naive_base_change_fails F2CommRing1 CategoryTheory.bool_false_ne_true hIso

@@ -1,0 +1,155 @@
+/- Ordinary dependent functions act by paths. The graph and directed
+   section are compared on the actual underlying movement. -/
+import HoTT.Circle
+namespace ParameterSection
+
+def graph (X : Type) (A : X -> Type) (t : forall (x : X), A x) :
+    Functor (Path X) (Path (Sigma (x : X), A x)) :=
+  fun^f (x : Path X) : Path (Sigma (x : X), A x) => (x, t x)
+
+def project (X : Type) (A : X -> Type) :
+    Functor (Path (Sigma (x : X), A x)) (Path X) :=
+  fun^f (z : Path (Sigma (x : X), A x)) : Path X => z.fst
+
+theorem sectionLaw (X : Type) (A : X -> Type) (t : forall (x : X), A x) :
+  compCat (CatCart 0) (Path X) (Path (Sigma (x : X), A x)) (Path X)
+    (project X A) (graph X A t) = idCat (CatCart 0) (Path X) := rfl
+
+theorem projected (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+  (project X A).map1 (x,t x) (y,t y) ((graph X A t).map1 x y p) = p := rfl
+
+def family (X : Type) (A : X -> Type) : Functor (Path X) (CatCart 0) :=
+  fun^f (x : Path X) : CatCart 0 => Path (A x)
+
+def elements (X : Type) (A : X -> Type) :=
+  Ctx (x : Path X; u : Path (A x))
+
+theorem asSum (X : Type) (A : X -> Type) :
+  elements X A = (Sigma+ (x : Path X), Path (A x)) := rfl
+
+theorem asFamily (X : Type) (A : X -> Type) :
+  elements X A = Sigma+ (Path X) (family X A) := rfl
+
+def lift (X : Type) (A : X -> Type) (t : forall (x : X), A x) :
+    Obj (sectionCtx (family X A)) :=
+  fun^f (x : Path X) : Path (A x) => t x
+
+def action (X : Type) (A : X -> Type) (t : forall (x : X), A x) :=
+  edgeAction (lift X A t)
+
+theorem atPoint (X : Type) (A : X -> Type) (t : forall (x : X), A x) (x : X) :
+  ((lift X A t).atObj x).map0 tt = t x := rfl
+
+def over (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : Obj (Hom (family X A) x (t x) y (t y) p) :=
+  ((action X A t).atObj (x,(y,p))).atObj tt
+
+theorem atArrow (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+  over X A t x y p = ((tlaxity (lift X A t) x y).atObj p).atObj tt := rfl
+
+theorem atId (X : Type) (A : X -> Type) (t : forall (x : X), A x) (x : X) :
+  over X A t x x rfl = rfl := rfl
+
+def directed (X : Type) (E : Functor (Path X) (CatCart 0))
+    (s : forall (x : X), Obj (E.map0 x)) : Obj (sectionCtx E) :=
+  fun^f (x : Path X) : E.map0 x => s x
+
+def compare (X : Type) (E : Functor (Path X) (CatCart 0))
+    (s : forall (x : X), Obj (E.map0 x)) (x y : X) (p : x = y) :
+    Obj (Hom E x (s x) y (s y) p) :=
+  ((edgeAction (directed X E s)).atObj (x,(y,p))).atObj tt
+
+theorem directedId (X : Type) (E : Functor (Path X) (CatCart 0))
+    (s : forall (x : X), Obj (E.map0 x)) (x : X) :
+  compare X E s x x rfl = idCat (E.map0 x) (s x) := rfl
+
+def sent (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : Obj (Hom (elements X A) (x, t x) (y, t y)) :=
+  (totalAction (lift X A t)).map1 (x,tt) (y,tt) (p,tt)
+
+theorem sentPair (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+    sent X A t x y p = (p, over X A t x y p) := rfl
+
+def included (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : Obj (Hom (elements X A) (x, t x) (y, t y)) :=
+  (coreIncl (elements X A)).map1 (x, t x) (y, t y)
+    ((graph X A t).map1 x y p)
+
+theorem graphAgreement (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : included X A t x y p = sent X A t x y p :=
+  Eq.rec X x (fun z q => included X A t x z q = sent X A t x z q) rfl y p
+
+theorem constant (X Y : Type) (t : X -> Y) (x y : X) (p : x = y) :
+    over X (fun _ => Y) t x y p = congrArg t p :=
+  Eq.rec X x (fun z q => over X (fun _ => Y) t x z q = congrArg t q) rfl y p
+
+theorem loopDetected (h : over Circle (fun _ => Circle) (fun z => z)
+    Circle.base Circle.base Circle.loop = rfl) : Empty :=
+  Circle.loop_ne_refl (Eq.trans (Eq.symm
+    (constant Circle Circle (fun z => z) Circle.base Circle.base Circle.loop)) h)
+
+def higher (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p q : x = y) (r : p = q) :=
+  ((tlaxity (tlaxity (lift X A t) x y) p q).atObj r).atObj tt
+
+theorem automaticGraph (X : Type) (A : X -> Type) (t : forall (x : X), A x) :
+    pathGraph t = graph X A t := rfl
+
+theorem automaticAction (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+    (edgeAction t).atObj (x,(y,p)) = (graph X A t).map1 x y p := rfl
+
+theorem ordinaryAction (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
+    (edgeAction f).atObj (x,(y,p)) = congrArg f p := rfl
+
+theorem underReindex (W X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (f : W -> X) (x y : W) (p : x = y) :
+    (pathGraph (fun (w : W) => t (f w))).map1 x y p =
+      congrArg (fun (w : W) => ((w, t (f w)) : Sigma (i : W), A (f i))) p := rfl
+
+theorem constantGraph (X Y : Type) (t : X -> Y) :
+    pathGraph t = graph X (fun _ => Y) t := rfl
+
+theorem higherId (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : higher X A t x y p p rfl = rfl := rfl
+
+theorem composeOpen (X : Type) (E : Functor (Path X) (CatCart 0))
+    (x y z : X) (p : x = y) (q : y = z) (a : Obj (E.map0 x)) :
+    (E.map1 x z (Eq.trans p q)).map0 a =
+      (E.map1 y z q).map0 ((E.map1 x y p).map0 a) := rfl
+
+theorem composeCell (X : Type) (E : Functor (Path X) (CatCart 0))
+    (x y z : X) (p : x = y) (q : y = z) (a b : Obj (E.map0 x)) (f : Hom (E.map0 x) a b) :
+    (E.map1 x z (Eq.trans p q)).map1 a b f =
+      (E.map1 y z q).map1 ((E.map1 x y p).map0 a) ((E.map1 x y p).map0 b)
+        ((E.map1 x y p).map1 a b f) := rfl
+
+theorem functorPathId (C D : StrictCat 0) (p : C = D) :
+    (homFun (coreIncl (CatCart 0)) C D).map1 p p rfl =
+      idCat (FunCatCart C D) ((coreIncl (CatCart 0)).map1 C D p) := rfl
+
+def imageAt (C D : StrictCat 0) (p q : C = D) (s : p = q) (x : Obj C) :
+    Obj (Hom D (((coreIncl (CatCart 0)).map1 C D p).map0 x)
+               (((coreIncl (CatCart 0)).map1 C D q).map0 x)) :=
+  ((homFun (coreIncl (CatCart 0)) C D).map1 p q s).atObj x
+
+theorem imageAtId (C D : StrictCat 0) (p : C = D) (x : Obj C) :
+    imageAt C D p p rfl x = idCat D (((coreIncl (CatCart 0)).map1 C D p).map0 x) := rfl
+
+-- Fresh open path and constant-fibre controls.
+theorem checkAgain (X : Type) (E : Functor (Path X) (CatCart 0))
+    (t : forall (x : X), Obj (E.map0 x)) :
+    (fun^f (x : Path X) : E.map0 x => t x) = directed X E t := rfl
+
+def D (X : Type) : Functor (Path X) (CatCart 0) := fun^f (_ : Path X) : CatCart 0 => TerminalCat
+def trivial (X : Type) (s : X -> Unit) : Obj (sectionCtx (D X)) :=
+  fun^f (x : Path X) : (D X).map0 x => s x
+
+theorem includeComp (C D E : StrictCat 0) (p : C = D) (q : D = E) :
+  (coreIncl (CatCart 0)).map1 C E (Eq.trans p q) =
+    compCat (CatCart 0) ((coreIncl (CatCart 0)).map1 D E q) ((coreIncl (CatCart 0)).map1 C D p) := rfl
+
+end ParameterSection

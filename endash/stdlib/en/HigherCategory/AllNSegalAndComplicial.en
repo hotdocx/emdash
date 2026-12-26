@@ -53,17 +53,17 @@ theorem gf4_funext {A B : Type} (f g : A -> B) (h : forall (x : A), f x = g x) :
   funext x
   exact h x
 
-def id_isEquivMap (A : Type) : IsEquivMap (fun (a : A) => a) :=
+def id_isEquivMap (A : Type) : HasQuasiInverse (fun (a : A) => a) :=
   (fun (a : A) => a, (fun (_ : A) => rfl, fun (_ : A) => rfl))
 
-def inv_isEquivMap {A B : Type} (f : A -> B) (hf : IsEquivMap f) :
-    IsEquivMap hf.fst :=
+def inv_isEquivMap {A B : Type} (f : A -> B) (hf : HasQuasiInverse f) :
+    HasQuasiInverse hf.fst :=
   (f, (hf.snd.snd, hf.snd.fst))
 
 def comp_isEquivMap {A B C : Type}
     (g : B -> C) (f : A -> B)
-    (hg : IsEquivMap g) (hf : IsEquivMap f) :
-    IsEquivMap (fun (a : A) => g (f a)) :=
+    (hg : HasQuasiInverse g) (hf : HasQuasiInverse f) :
+    HasQuasiInverse (fun (a : A) => g (f a)) :=
   (fun (c : C) => hf.fst (hg.fst c),
     (fun (a : A) =>
       calc
@@ -79,8 +79,8 @@ def comp_isEquivMap {A B C : Type}
 def homotopy_isEquivMap {A B : Type}
     (f1 f2 : A -> B)
     (hEq : forall (a : A), f1 a = f2 a)
-    (hf1 : IsEquivMap f1) :
-    IsEquivMap f2 :=
+    (hf1 : HasQuasiInverse f1) :
+    HasQuasiInverse f2 :=
   (hf1.fst,
     (fun (a : A) =>
       calc
@@ -95,10 +95,10 @@ def homotopy_isEquivMap {A B : Type}
 
 def twoOfThree_right_isEquivMap {G A B : Type}
     (alpha : G -> A) (beta : G -> B) (f : A -> B)
-    (hAlpha : IsEquivMap alpha)
-    (hBeta : IsEquivMap beta)
+    (hAlpha : HasQuasiInverse alpha)
+    (hBeta : HasQuasiInverse beta)
     (hComm : forall (x : G), f (alpha x) = beta x) :
-    IsEquivMap f :=
+    HasQuasiInverse f :=
   homotopy_isEquivMap
     (fun (a : A) => beta (hAlpha.fst a))
     f
@@ -111,10 +111,10 @@ def twoOfThree_right_isEquivMap {G A B : Type}
 
 def twoOfThree_first_isEquivMap {G B C : Type}
     (beta : G -> B) (p : B -> C) (gamma : G -> C)
-    (hP : IsEquivMap p)
-    (hGamma : IsEquivMap gamma)
+    (hP : HasQuasiInverse p)
+    (hGamma : HasQuasiInverse gamma)
     (hComm : forall (x : G), p (beta x) = gamma x) :
-    IsEquivMap beta :=
+    HasQuasiInverse beta :=
   homotopy_isEquivMap
     (fun (x : G) => hP.fst (gamma x))
     beta
@@ -398,10 +398,10 @@ def segalSpineMapN (F : FullSimplicialSpace) (n : Nat) : F.fst n -> SegalSpineN 
     n
 
 def IsAllNSegalSpace (F : FullSimplicialSpace) : Type :=
-  forall (n : Nat), IsEquivMap (segalSpineMapN F n)
+  forall (n : Nat), HasQuasiInverse (segalSpineMapN F n)
 
 def IsCompleteAllNSegalSpace (F : FullSimplicialSpace) : Type :=
-  Prod (IsAllNSegalSpace F) (IsEquivMap (idToIsoTot (fullToSimplicialSpace2 F)))
+  Prod (IsAllNSegalSpace F) (HasQuasiInverse (idToIsoTot (fullToSimplicialSpace2 F)))
 
 -- ============================================================================
 -- 3. All-`n` Fundamental `∞`-Groupoid `fullPathSpace G` (Incl. Untruncated `Circle`!) (`0` Axioms)
@@ -463,7 +463,7 @@ def gToFullPathSimplex (G : Type) (n : Nat) (x : G) : FullPathSimplex G n :=
   (x, vec1Const (BasedPath G x) n (x, rfl))
 
 def gToFullPathSimplex_isEquiv (G : Type) (n : Nat) :
-    IsEquivMap (gToFullPathSimplex G n) :=
+    HasQuasiInverse (gToFullPathSimplex G n) :=
   (fun (s : FullPathSimplex G n) => s.fst,
     (fun (_ : G) => rfl,
      fun (s : FullPathSimplex G n) =>
@@ -515,7 +515,7 @@ theorem fullPathFiber_contr (G : Type)
 def fullPathSpineProj_isEquiv (G : Type) (j : Nat) :
     let prev := SegalSpinePosPair (fullPathSpace G) j
     let cur := SegalSpinePosPair (fullPathSpace G) (Nat.succ j)
-    IsEquivMap (fun (p : cur.fst) => p.fst) :=
+    HasQuasiInverse (fun (p : cur.fst) => p.fst) :=
   let prev := SegalSpinePosPair (fullPathSpace G) j
   let cur := SegalSpinePosPair (fullPathSpace G) (Nat.succ j)
   (fun (sp : prev.fst) =>
@@ -529,16 +529,16 @@ def fullPathSpineProj_isEquiv (G : Type) (j : Nat) :
      fun (_ : prev.fst) => rfl))
 
 def gToFullPathSpinePos_isEquiv (G : Type) (k : Nat) :
-    IsEquivMap (fun (x : G) =>
+    HasQuasiInverse (fun (x : G) =>
       (segalSpineMapPosPair (fullPathSpace G) k).fst (gToFullPathSimplex G (Nat.succ k) x)) :=
   Nat.rec
     (fun (j : Nat) =>
-      IsEquivMap (fun (x : G) =>
+      HasQuasiInverse (fun (x : G) =>
         (segalSpineMapPosPair (fullPathSpace G) j).fst (gToFullPathSimplex G (Nat.succ j) x)))
     (gToFullPathSimplex_isEquiv G 1)
     (fun (j : Nat)
          (ih :
-           IsEquivMap (fun (x : G) =>
+           HasQuasiInverse (fun (x : G) =>
              (segalSpineMapPosPair (fullPathSpace G) j).fst (gToFullPathSimplex G (Nat.succ j) x))) =>
       let m := Nat.succ j
       let betaNext := fun (x : G) =>
@@ -592,7 +592,7 @@ def gToFullPathSpinePos_isEquiv (G : Type) (k : Nat) :
 def fullPathSpace_isAllNSegalSpace (G : Type) : IsAllNSegalSpace (fullPathSpace G) :=
   fun (n : Nat) =>
     Nat.rec
-      (fun (m : Nat) => IsEquivMap (segalSpineMapN (fullPathSpace G) m))
+      (fun (m : Nat) => HasQuasiInverse (segalSpineMapN (fullPathSpace G) m))
       (id_isEquivMap (FullPathSimplex G 0))
       (fun (k : Nat) _ =>
         twoOfThree_right_isEquivMap
@@ -608,7 +608,7 @@ def fullPathSpace_isAllNSegalSpace (G : Type) : IsAllNSegalSpace (fullPathSpace 
 def fullPathSpace_isCompleteAllNSegalSpace (G : Type) :
     IsCompleteAllNSegalSpace (fullPathSpace G) :=
   let S2 := fullToSimplicialSpace2 (fullPathSpace G)
-  let hDeg0Equiv : IsEquivMap (ssDeg0 S2) :=
+  let hDeg0Equiv : HasQuasiInverse (ssDeg0 S2) :=
     twoOfThree_right_isEquivMap
       (gToFullPathSimplex G 0)
       (gToFullPathSimplex G 1)
@@ -632,7 +632,7 @@ def fullPathSpace_isCompleteAllNSegalSpace (G : Type) :
           (ssDeg0_isIsoSimplex S2 (gToFullPathSimplex G 0 x))
           e
           he)
-  let hFstIsoEquiv : IsEquivMap fstIso :=
+  let hFstIsoEquiv : HasQuasiInverse fstIso :=
     (invFstIso,
       (fun (u : IsoSpaceTot S2) =>
         seg_sigma_prop_ext
@@ -1243,7 +1243,7 @@ theorem cat1Simplex0_edge_eq (C : Cat1) (s : Cat1FullSimplex C 0)
 
 def cat1Simplex0_equiv_obj (C : Cat1)
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
-    IsEquivMap (fun (s : Cat1FullSimplex C 0) => s.fst.fst) :=
+    HasQuasiInverse (fun (s : Cat1FullSimplex C 0) => s.fst.fst) :=
   (cat1ObjToSimplex0 C,
     (fun (s : Cat1FullSimplex C 0) =>
       cat1FullSimplex_sameVtx_ext C hSetHom 0 s.fst.fst
@@ -1369,7 +1369,7 @@ theorem cat1Simplex1_leftInv_edge (C : Cat1) (s : Cat1FullSimplex C 1)
 
 def cat1Simplex1_equiv_edge (C : Cat1)
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
-    IsEquivMap (cat1Simplex1ToEdge C) :=
+    HasQuasiInverse (cat1Simplex1ToEdge C) :=
   (edgeToCat1Simplex1 C,
     (fun (s : Cat1FullSimplex C 1) =>
       cat1FullSimplex_sameVtx_ext C hSetHom 1 s.fst.fst
@@ -1589,7 +1589,7 @@ def restrictCat1Simplex_isEquiv (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (m : Nat) :
-    IsEquivMap (restrictCat1Simplex C m) :=
+    HasQuasiInverse (restrictCat1Simplex C m) :=
   (extendCat1Simplex C m,
     (fun (s : Cat1FullSimplex C (Nat.succ m)) =>
       let s' := extendCat1Simplex C m (restrictCat1Simplex C m s)
@@ -1775,7 +1775,7 @@ theorem cat1StepGlue_bwdHX0 (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (j : Nat)
-    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
     (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
     (cat1Simplex1ToEdge C p.snd.fst).fst =
       vec1Top (cObj C) (Nat.succ j) (ih.fst p.fst).fst.fst :=
@@ -1805,7 +1805,7 @@ def cat1StepGlue_bwd (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (j : Nat)
-    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
     (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
     Cat1StepGlue C (Nat.succ j) :=
   let m := Nat.succ j
@@ -1820,7 +1820,7 @@ theorem cat1StepGlue_leftInv (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (j : Nat)
-    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
     (g : Cat1StepGlue C (Nat.succ j)) :
     cat1StepGlue_bwd C hSetObj hSetHom j ih (cat1StepGlue_fwd C hSetObj hSetHom j g) = g :=
   let m := Nat.succ j
@@ -1856,7 +1856,7 @@ theorem cat1StepGlue_rightInv (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (j : Nat)
-    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+    (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
     (p : (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst) :
     cat1StepGlue_fwd C hSetObj hSetHom j (cat1StepGlue_bwd C hSetObj hSetHom j ih p) = p :=
   let F := fullCat1Nerve C hSetObj hSetHom
@@ -1968,13 +1968,13 @@ def cat1StepGlue_equiv_spinePos (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (j : Nat)
-    (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) :
+    (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) :
     Sigma
       (fwd :
         Cat1StepGlue C (Nat.succ j) ->
         (SegalSpinePosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst),
       Prod
-        (IsEquivMap fwd)
+        (HasQuasiInverse fwd)
         (forall (s : Cat1FullSimplex C (Nat.succ (Nat.succ j))),
           fwd (restrictCat1Simplex C (Nat.succ j) s) =
             (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) (Nat.succ j)).fst s) :=
@@ -1988,13 +1988,13 @@ def fullCat1NervePos_isEquiv (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y))
     (k : Nat) :
-    IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) k).fst :=
+    HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) k).fst :=
   Nat.rec
     (fun (j : Nat) =>
-      IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
+      HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst)
     (id_isEquivMap (Cat1FullSimplex C 1))
     (fun (j : Nat)
-         (ih : IsEquivMap (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) =>
+         (ih : HasQuasiInverse (segalSpineMapPosPair (fullCat1Nerve C hSetObj hSetHom) j).fst) =>
       let m := Nat.succ j
       let step := cat1StepGlue_equiv_spinePos C hSetObj hSetHom j ih
       homotopy_isEquivMap
@@ -2014,7 +2014,7 @@ def fullCat1Nerve_isAllNSegalSpace (C : Cat1)
     IsAllNSegalSpace (fullCat1Nerve C hSetObj hSetHom) :=
   fun (n : Nat) =>
     Nat.rec
-      (fun (m : Nat) => IsEquivMap (segalSpineMapN (fullCat1Nerve C hSetObj hSetHom) m))
+      (fun (m : Nat) => HasQuasiInverse (segalSpineMapN (fullCat1Nerve C hSetObj hSetHom) m))
       (id_isEquivMap (Cat1FullSimplex C 0))
       (fun (k : Nat) _ => fullCat1NervePos_isEquiv C hSetObj hSetHom k)
       n

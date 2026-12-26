@@ -149,7 +149,7 @@ export declare const T: {
      */
     obtain: (names: readonly string[], exprSurface: ElabTerm | string, tySurface?: ElabTerm) => Tactic;
     /** Discharge the current goal with a tracked `sorry` axiom placeholder (`NC-9a`). */
-    sorry: (label?: string) => Tactic;
+    sorry: (label?: string, placeholder?: "sorry" | "goal") => Tactic;
     /** Invoke a user/AI-registered custom tactic by name (`env.registerCustomTactic`) or built-in domain tactic (`cat_assoc`). */
     custom: (name: string, ...args: readonly unknown[]) => Tactic;
     /**

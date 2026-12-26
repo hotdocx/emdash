@@ -1,0 +1,26 @@
+/- The same movement action on the endomorphism category. -/
+import HigherAlgebra.DirectedEndomorphismAction
+import HigherCategory.DependentHom
+
+namespace AlgebraAction
+
+def tensorMovement (B : StrictCat 0) (h f : Obj (End B)) :=
+  fun^m (x : End B; a : (regular B f).map0 x) : (imageModule B h f).map0 x =>
+    ((represented B h f).atObj x).map0 a
+
+def tensorIndex (B : StrictCat 0) (f x y : Obj (End B))
+    (a : Hom (End B) f x) (b : Hom (End B) f y) :=
+  Homd.atV (Homd.identity (regular B f)) x a y b
+
+theorem tensorAction (B : StrictCat 0) (h f x y : Obj (End B)) (p : Hom (End B) x y)
+    (a : Hom (End B) f x) (b : Hom (End B) f y)
+    (s : Obj ((tensorIndex B f x y a b).map0 p)) :
+  tensorMovement B h f x y p a b s =
+    (homFun ((product B).map0 h) f y).map1 (compCat (End B) p a) b s := rfl
+
+theorem tensorTotal (B : StrictCat 0) (h f x y : Obj (End B)) (p : Hom (End B) x y)
+    (a : Hom (End B) f x) (b : Hom (End B) f y)
+    (s : Obj ((tensorIndex B f x y a b).map0 p)) :
+  tensorMovement B h f x y p a b s = tensorOver B h f x y p a b s := rfl
+
+end AlgebraAction

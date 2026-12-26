@@ -10,6 +10,7 @@ export declare class OperatorTable {
     static standard(): OperatorTable;
     clone(): OperatorTable;
     register(spec: OperatorSpec): void;
+    mergeImported(other: OperatorTable): void;
     getInfix(symbol: string): OperatorSpec | undefined;
     getPrefix(symbol: string): OperatorSpec | undefined;
     allSpecs(): readonly OperatorSpec[];

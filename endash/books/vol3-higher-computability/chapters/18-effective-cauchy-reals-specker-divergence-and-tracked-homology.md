@@ -9,7 +9,7 @@ Within recursive analysis and $\mathcal{E}\!\mathit{ff}$, real numbers carry exp
 computable approximations and moduli of convergence (@hct[16.3],
 @eff[EffectiveTopos.Analysis.Specker]); exact equality with $0$ ceases to be decidable
 (`NC-30` Part v), while integral chain complexes over finitely presented modules retain
-exact LCF-certified Smith Normal Form and torsion cycle homology!
+explicit witnesses for the following matrix equations.
 
 > **Alignment Box 18.1 — Effective Dyadic Cauchy Reals, Zero-Test Obstruction, & Tracked Homology (@hct[16.3] / @eff[EffectiveTopos.Analysis.Specker]).**
 >
@@ -22,8 +22,8 @@ exact LCF-certified Smith Normal Form and torsion cycle homology!
 >   proves `IsZeroDyadicReal` iff $\neg\mathsf{Halts}$ without Markov's Principle, and
 >   `Realizability.effective_real_zero_test_obstruction` (`NC-30` Part v) refutes
 >   `Realizability.EffRealZeroDecider` (`-> Empty`).
-> - **Cross-Volume Homology Bridge (`Algebra.CAS`):** `Realizability.trackedChainBoundary_snf_cert`
->   (`by cas_snf`) and `Realizability.trackedTorsionCycle_lift_cert` (`by cas_homology`)
+> - **Cross-Volume Homology Bridge (`Algebra.CAS`):** `Realizability.trackedChainBoundary_basisChange`
+>   (`by cas_basis_change`) and `Realizability.trackedTorsionCycle_lift_cert` (`by cas_homology`)
 >   certify integral chain differentials and torsion cycle lifts inside the same `0`-axiom kernel.
 
 ## 18.1 Regular Dyadic Halting-Jump Reals and Undecidability of Real Zero-Testing
@@ -45,15 +45,15 @@ from which `Realizability.effective_real_zero_test_obstruction` refutes any comp
 exact real zero-decider (`EffRealZeroDecider -> Empty`).
 <!-- evidence:VOL3-CH18-EFFECTIVE-CAUCHY-ZERO-OBSTRUCTION -->
 
-## 18.2 Cross-Volume Certified Smith Normal Form and Torsion Homology
+## 18.2 A boundary matrix and a torsion cycle lift
 
-Whereas analytical zero-testing on infinite Cauchy streams encounters halting
-obstructions, discrete finite-rank integral chain complexes remain completely decidable
-and LCF-certifiable (@vol0[chapter-30]). Importing `Algebra.CAS` directly alongside
-`Realizability.ClassifierObstruction`, `Realizability.trackedChainBoundary_snf_cert`
-certifies the $2 \times 2$ integer boundary diagonalization $\bigl(\begin{smallmatrix}3 & 6 \\ 0 & 6\end{smallmatrix}\bigr) \sim \mathrm{diag}(3, 6)$
-via `by cas_snf`, and `Realizability.trackedTorsionCycle_lift_cert` synthesizes a
-kernel-checked torsion cycle lift via `by cas_homology`.
+How can one check a proposed diagonalization without trusting the choice
+of row operations? For the matrix $M=\bigl(\begin{smallmatrix}3 & 6 \\ 0 & 6\end{smallmatrix}\bigr)$,
+supply two changes of basis and their inverses. The checker evaluates both
+inverse equations for each basis and $UMV=\mathrm{diag}(3,6)$.
+The cycle lift is a separate linear equation (@vol0[chapter-30]).
+The formal witnesses are `Realizability.trackedChainBoundary_basisChange`
+and `Realizability.trackedTorsionCycle_lift_cert`.
 <!-- evidence:VOL3-CH18-TRACKED-HOMOLOGY-BRIDGE -->
 
 ```en

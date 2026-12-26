@@ -68,6 +68,7 @@ import {
 import { E, ElabTerm } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
+import { installEquivalenceOperations } from './equivalence_api';
 import {
   MType,
   P,
@@ -83,6 +84,7 @@ import { installComputabilityTacticsOnly } from '../../prebuilt/types/cas/comput
 import '../elab/typeclass';
 
 export function installPrelude(env: ElabEnv): ElabEnv {
+  installEquivalenceOperations(env);
   // ==========================================================================
   // 1. Logic, Equality Helpers & Explicit `IsProp` / `IsSetGrpd`
   // ==========================================================================

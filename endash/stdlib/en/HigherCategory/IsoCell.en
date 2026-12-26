@@ -1,0 +1,53 @@
+/- Inverse laws in one strict Hom. The objects and the
+   comparison cells may have higher identity types. -/
+import HigherCategory.Chosen
+open Ambient
+namespace IsoCell
+
+def Inverse.{u} (C : StrictCat u) (x y : Obj C) (f : Hom C x y) (g : Hom C y x) :=
+  Sigma (_ : compCat C g f = idCat C x), compCat C f g = idCat C y
+def Iso.{u} (C : StrictCat u) (x y : Obj C) :=
+  Sigma (f : Obj (Hom C x y)), Sigma (g : Obj (Hom C y x)), Inverse.{u} C x y f g
+
+def congr.{u} (X Y : Type u) (F : X -> Y) (x y : X) (p : x = y) : F x = F y :=
+  Eq.rec.{u,u} X x (fun z _ => F x = F z) rfl y p
+def chain.{u} (X : Type u) (x y z : X) (p : x = y) (q : y = z) : x = z :=
+  Eq.rec.{u,u} X y (fun z _ => x = z) p z q
+def sym.{u} (X : Type u) (x y : X) (p : x = y) : y = x :=
+  Eq.rec.{u,u} X x (fun y _ => y = x) rfl y p
+
+def shrink.{u} (C : StrictCat u) (x y z : Obj C) (f : Hom C x y) (g : Hom C y x)
+    (a : Hom C y z) (b : Hom C z y) (p : compCat C g f = idCat C x)
+    (q : compCat C b a = idCat C y) :
+    compCat C (compCat C g b) (compCat C a f) = idCat C x :=
+  let h := Eq.rec.{u,u} (Obj (Hom C y y)) (compCat C b a)
+    (fun t _ => compCat C g (compCat C (compCat C b a) f) = compCat C g (compCat C t f))
+    rfl (idCat C y) q
+  chain.{u} (Obj (Hom C x x)) (compCat C (compCat C g b) (compCat C a f))
+    (compCat C g f) (idCat C x) h p
+
+def join.{u} (C : StrictCat u) (x y z : Obj C) (s : Iso.{u} C x y) (t : Iso.{u} C y z) : Iso.{u} C x z :=
+  (compCat C t.fst s.fst,(compCat C s.snd.fst t.snd.fst,
+    (shrink.{u} C x y z s.fst s.snd.fst t.fst t.snd.fst s.snd.snd.fst t.snd.snd.fst,
+     shrink.{u} C z y x t.snd.fst t.fst s.snd.fst s.fst t.snd.snd.snd s.snd.snd.snd)))
+
+def image.{u,v} (A : StrictCat u) (B : StrictCat v) (F : Functor A B) (x y : Obj A) (e : Iso.{u} A x y) :
+    Iso.{v} B (F.map0 x) (F.map0 y) :=
+  let f := e.fst
+  let g := e.snd.fst
+  (F.map1 f,(F.map1 g,
+    (Eq.rec.{u,v} (Obj (Hom A x x)) (compCat A g f) (fun t _ =>
+       compCat B (F.map1 g) (F.map1 f) = F.map1 x x t) rfl (idCat A x) e.snd.snd.fst,
+     Eq.rec.{u,v} (Obj (Hom A y y)) (compCat A f g) (fun t _ =>
+       compCat B (F.map1 f) (F.map1 g) = F.map1 y y t) rfl (idCat A y) e.snd.snd.snd)))
+
+def ofPath.{u} (C : StrictCat u) (x y : Obj C) (p : x = y) : Iso.{u} C x y :=
+  let F := coreIncl C
+  (F.map1 x y p,(F.map1 y x (sym.{u} (Obj C) x y p),
+    Eq.rec.{u,u} (Obj C) x (fun y p => Inverse.{u} C x y
+      (F.map1 x y p) (F.map1 y x (sym.{u} (Obj C) x y p))) (rfl,rfl) y p))
+
+theorem onPaths (X : Type) (x y : X) (p : x = y) :
+    (ofPath (Path X) x y p).fst = p := rfl
+
+end IsoCell

@@ -1,0 +1,379 @@
+/- A monotone map can use a vertex again. First derive restriction
+   for a diagonal with four laws. Then check each law for the
+   diagonal which inserts an identity at the selected apex. -/
+import HigherCategory.IncomingSimplices
+import HigherCategory.RepeatedMovement
+import HigherCategory.SimplicialLaxNerve
+open Simplicial
+open HigherCategory
+
+namespace Incoming
+
+def top (A : StrictCat 0) (z : Obj A) : Obj (IncomingAction.over A z) := (z,idCat A z)
+def Diagonal : Type 1 :=
+  forall (A : StrictCat 0) (z : Obj A),
+    Functor (IncomingAction.over A z) (IncomingAction.over (IncomingAction.over A z) (top A z))
+
+def again (D : Diagonal) (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    Label (Nat.succ n) (IncomingAction.over A s.fst) :=
+  LabelMovement.again StrictSlice.C StrictSlice.into StrictSlice.P StrictSlice.inStep top D n A s
+
+def Cap (D : Diagonal) : Type 1 := forall (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A),
+  drop n (IncomingAction.over A s.fst) (again D n A s) = s.snd
+
+def Project (D : Diagonal) : Type 1 := forall (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A),
+  send (Nat.succ n) (IncomingAction.over A s.fst) A (omit A s.fst) (again D n A s) = s
+
+def Twice (D : Diagonal) : Type 1 := forall (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A),
+  let B := IncomingAction.over A s.fst
+  again D n B (again D n A s) =
+    send (Nat.succ n) B (IncomingAction.over B (top A s.fst)) (D A s.fst) (again D n A s)
+
+def MapAgain (D : Diagonal) : Type 1 :=
+  forall (n : Nat) (A B : StrictCat 0) (F : Functor A B) (s : Label (Nat.succ n) A),
+    again D n B (send (Nat.succ n) A B F s) =
+      send (Nat.succ n) (IncomingAction.over A s.fst) (IncomingAction.over B (F.map0 s.fst)) (lift A B F s.fst)
+        (again D n A s)
+
+-- Skip deletes the last vertex and shortens the target. Take fixes
+-- that vertex in the result. It shortens the source and leaves the
+-- same vertex available to the preceding position.
+def select (D : Diagonal) (n : Nat) :
+    forall (p : Nat), SimplexMapAug p n -> forall (A : StrictCat 0), Label n A -> Label p A :=
+  Nat.rec (fun k => forall (p : Nat), SimplexMapAug p k -> forall (A : StrictCat 0), Label k A -> Label p A)
+    (fun p => Nat.rec (fun i => SimplexMapAug i 0 -> forall (A : StrictCat 0), Label 0 A -> Label i A)
+      (fun _ _ _ => tt)
+      (fun i _ e A _ => noFace (Label (Nat.succ i) A) e) p)
+    (fun k ih p =>
+      Nat.rec (fun i => SimplexMapAug i (Nat.succ k) -> forall (A : StrictCat 0), Label (Nat.succ k) A -> Label i A)
+        (fun _ _ _ => tt)
+        (fun i prev f A s =>
+           sumCases (fun (skip : SimplexMapAug (Nat.succ i) k) => ih (Nat.succ i) skip A (drop k A s))
+             (fun (take : SimplexMapAug i (Nat.succ k)) =>
+                ((s.fst,prev take (IncomingAction.over A s.fst) (again D k A s)) : Label (Nat.succ i) A)) f) p)
+    n
+
+theorem skip (D : Diagonal) (n p : Nat) (f : SimplexMapAug p n) (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    select D (Nat.succ n) p (mapSkip p n f) A s = select D n p f A (drop n A s) := by
+  cases p with
+  | zero =>
+    cases n with
+    | zero => rfl
+    | succ k => rfl
+  | succ i => rfl
+
+theorem take (D : Diagonal) (n p : Nat) (f : SimplexMapAug p (Nat.succ n))
+    (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    select D (Nat.succ n) (Nat.succ p) (mapTake p n f) A s =
+      (s.fst,select D (Nat.succ n) p f (IncomingAction.over A s.fst) (again D n A s)) := rfl
+
+theorem selectId (D : Diagonal) (cap : Cap D) (n : Nat) :
+    forall (A : StrictCat 0) (s : Label n A), select D n n (mapIdAug n) A s = s := by
+  induction n with
+  | zero =>
+    intro A s
+    rfl
+  | succ k ih =>
+    intro A s
+    exact congrArg (fun (t : Label k (IncomingAction.over A s.fst)) => ((s.fst,t) : Label (Nat.succ k) A))
+      (Eq.trans (skip D k k (mapIdAug k) (IncomingAction.over A s.fst) (again D k A s))
+        (Eq.trans (ih (IncomingAction.over A s.fst) (drop k (IncomingAction.over A s.fst) (again D k A s)))
+          (cap k A s)))
+
+def Upper (D : Diagonal) : Type 1 := forall (A : StrictCat 0) (z : Obj A),
+  let B := IncomingAction.over A z
+  (omit B (top A z)) ∘ (D A z) = idCat (CatCart 0) B
+
+def Lower (D : Diagonal) : Type 1 := forall (A : StrictCat 0) (z : Obj A),
+  let B := IncomingAction.over A z
+  (lift B A (omit A z) (top A z)) ∘ (D A z) = idCat (CatCart 0) B
+
+def Square (D : Diagonal) : Type 1 := forall (A B : StrictCat 0) (F : Functor A B) (z : Obj A),
+  let G := lift A B F z
+  (D B (F.map0 z)) ∘ G =
+    (lift (IncomingAction.over A z) (IncomingAction.over B (F.map0 z)) G (top A z)) ∘ (D A z)
+
+def Over (B C : StrictCat 0) : Type := Sigma (z : Obj C), Functor B (IncomingAction.over C z)
+
+-- Keep the ambient and both tips open before specializing the two maps.
+def followForRepeat (X Y Z : StrictCat 0) (u : Functor X Y) (v : Functor Y Z) :
+    Functor X Z := v ∘ u
+
+def sameLiftedTip (B C : StrictCat 0) (i : Obj B) (d : Functor B C)
+    (j : Obj C) (e : Functor C (IncomingAction.over C j))
+    (p : Functor C (IncomingAction.over C (d.map0 i))) : Type :=
+  ((j,followForRepeat B C (IncomingAction.over C j) d e) : Over B C) =
+  ((d.map0 i,followForRepeat B C (IncomingAction.over C (d.map0 i)) d p) : Over B C)
+
+def Overlap (D : Diagonal) : Type 1 := forall (A : StrictCat 0) (z : Obj A),
+  let B : StrictCat 0 := IncomingAction.over A z
+  let i := top A z
+  let C : StrictCat 0 := IncomingAction.over B i
+  sameLiftedTip B C i (D A z) (top B i) (D B i) (lift B C (D A z) i)
+
+theorem capLaw (D : Diagonal) (h : Upper D) : Cap D :=
+  fun n A s =>
+    let z := s.fst
+    let B := IncomingAction.over A z
+    let i := top A z
+    let C := IncomingAction.over B i
+    Eq.trans (Eq.symm (composition n B C B (D A z) (omit B i) s.snd))
+      (Eq.trans (congrArg (fun (f : Functor B B) => send n B B f s.snd) (h A z))
+        (identity n B s.snd))
+
+theorem projectLaw (D : Diagonal) (h : Lower D) : Project D :=
+  fun n A s =>
+    let z := s.fst
+    let B := IncomingAction.over A z
+    let i := top A z
+    let C := IncomingAction.over B i
+    congrArg (fun (t : Label n B) => ((z,t) : Label (Nat.succ n) A))
+      (Eq.trans (Eq.symm (composition n B C B (D A z) (lift B A (omit A z) i) s.snd))
+        (Eq.trans (congrArg (fun (f : Functor B B) => send n B B f s.snd) (h A z))
+          (identity n B s.snd)))
+
+theorem mapLaw (D : Diagonal) (h : Square D) : MapAgain D :=
+  fun n A B F s =>
+    let x := s.fst
+    let y := F.map0 x
+    let X := IncomingAction.over A x
+    let Y := IncomingAction.over B y
+    let i := top A x
+    let j := top B y
+    let C := IncomingAction.over X i
+    let P := IncomingAction.over Y j
+    let G := lift A B F x
+    congrArg (fun (t : Label n P) => ((j,t) : Label (Nat.succ n) Y))
+      (Eq.trans (Eq.symm (composition n X Y P G (D B y) s.snd))
+        (Eq.trans (congrArg (fun (f : Functor X P) => send n X P f s.snd) (h A B F x))
+          (composition n X C P (D A x) (lift X Y G i) s.snd)))
+
+def mapTipPath (X Y : Type) (w : X -> Y) (a b : X) (e : a = b) : w a = w b :=
+  congrArg w e
+
+def combineTipPaths (X : Type) (a b c d : X) (p : b = a) (q : b = c) (r : c = d) : a = d :=
+  Eq.trans (Eq.symm p) (Eq.trans q r)
+
+def sendWithTip (n : Nat) (B C : StrictCat 0) (s : Label n B) (w : Over B C) :
+    Label (Nat.succ n) C :=
+  (w.fst,send n B (IncomingAction.over C w.fst) w.snd s)
+
+def withTop (n : Nat) (C : StrictCat 0) (z : Obj C) (s : Label n (IncomingAction.over C z)) :
+    Label (Nat.succ n) C := (z,s)
+
+theorem sendWithTipComp (n : Nat) (B C : StrictCat 0) (d : Functor B C)
+    (j : Obj C) (e : Functor C (IncomingAction.over C j)) (s : Label n B) :
+    sendWithTip n B C s (j,followForRepeat B C (IncomingAction.over C j) d e) =
+      withTop n C j (send n C (IncomingAction.over C j) e (send n B C d s)) :=
+  mapTipPath (Label n (IncomingAction.over C j)) (Label (Nat.succ n) C) (withTop n C j)
+    (send n B (IncomingAction.over C j) (followForRepeat B C (IncomingAction.over C j) d e) s)
+    (send n C (IncomingAction.over C j) e (send n B C d s))
+    (composition n B C (IncomingAction.over C j) d e s)
+
+theorem equalTippedImages (n : Nat) (B C : StrictCat 0) (i : Obj B) (d : Functor B C)
+    (j : Obj C) (e : Functor C (IncomingAction.over C j)) (p : Functor C (IncomingAction.over C (d.map0 i)))
+    (h : sameLiftedTip B C i d j e p) (s : Label n B) :
+    ((j,send n C (IncomingAction.over C j) e (send n B C d s)) : Label (Nat.succ n) C) =
+    ((d.map0 i,send n C (IncomingAction.over C (d.map0 i)) p (send n B C d s)) : Label (Nat.succ n) C) :=
+  let k := d.map0 i
+  let u : Over B C := (j,followForRepeat B C (IncomingAction.over C j) d e)
+  let v : Over B C := (k,followForRepeat B C (IncomingAction.over C k) d p)
+  let w := sendWithTip n B C s
+  let q := mapTipPath (Over B C) (Label (Nat.succ n) C) w u v h
+  let t := send n B C d s
+  combineTipPaths (Label (Nat.succ n) C)
+    (withTop n C j (send n C (IncomingAction.over C j) e t)) (w u) (w v)
+    (withTop n C k (send n C (IncomingAction.over C k) p t))
+    (sendWithTipComp n B C d j e s) q (sendWithTipComp n B C d k p s)
+
+theorem twiceLaw (D : Diagonal) (h : Overlap D) : Twice D :=
+  fun n A s =>
+    let z := s.fst
+    let B : StrictCat 0 := IncomingAction.over A z
+    let i := top A z
+    let C : StrictCat 0 := IncomingAction.over B i
+    let d := D A z
+    equalTippedImages n B C i d (top B i) (D B i) (lift B C d i) (h A z) s.snd
+
+theorem selectMap (D : Diagonal) (law : MapAgain D) (n : Nat) :
+    forall (p : Nat) (f : SimplexMapAug p n) (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+    select D n p f B (send n A B F s) = send p A B F (select D n p f A s) := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i =>
+      intro f
+      cases f
+  | succ k ih =>
+    intro p
+    induction p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i ip =>
+      intro f
+      cases f with
+      | inl g =>
+        intro A B F s
+        exact Eq.trans (congrArg (select D k (Nat.succ i) g B) (dropMap k A B F s))
+          (ih (Nat.succ i) g A B F (drop k A s))
+      | inr g =>
+        intro A B F s
+        exact congrArg (fun (t : Label i (IncomingAction.over B (F.map0 s.fst))) =>
+          ((F.map0 s.fst,t) : Label (Nat.succ i) B))
+          (Eq.trans (congrArg (select D (Nat.succ k) i g (IncomingAction.over B (F.map0 s.fst)))
+               (law k A B F s))
+            (ip g (IncomingAction.over A s.fst) (IncomingAction.over B (F.map0 s.fst)) (lift A B F s.fst) (again D k A s)))
+
+theorem projectTake (D : Diagonal) (law : MapAgain D) (proj : Project D)
+    (n m : Nat) (g : SimplexMapAug m (Nat.succ n)) (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    drop m A (select D (Nat.succ n) (Nat.succ m) (mapTake m n g) A s) =
+      select D (Nat.succ n) m g A s :=
+  Eq.trans (Eq.symm (selectMap D law (Nat.succ n) m g (IncomingAction.over A s.fst) A
+    (omit A s.fst) (again D n A s)))
+    (congrArg (select D (Nat.succ n) m g A) (proj n A s))
+
+theorem againTake (D : Diagonal) (law : MapAgain D) (double : Twice D)
+    (n m : Nat) (g : SimplexMapAug m (Nat.succ n)) (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    select D (Nat.succ n) (Nat.succ m) (mapTake m n g) (IncomingAction.over A s.fst) (again D n A s) =
+      again D m A (select D (Nat.succ n) (Nat.succ m) (mapTake m n g) A s) :=
+  let B := IncomingAction.over A s.fst
+  let t := top A s.fst
+  let C := IncomingAction.over B t
+  congrArg (fun (x : Label m C) => ((t,x) : Label (Nat.succ m) B))
+    (Eq.trans (congrArg (select D (Nat.succ n) m g C) (double n A s))
+      (selectMap D law (Nat.succ n) m g B C (D A s.fst) (again D n A s)))
+
+theorem selectPaste (D : Diagonal) (law : MapAgain D) (proj : Project D) (double : Twice D)
+    (n : Nat) :
+    forall (q p : Nat) (g : SimplexMapAug q n) (f : SimplexMapAug p q) (A : StrictCat 0) (s : Label n A),
+    select D n p (mapCompAug p q n g f) A s =
+      select D q p f A (select D n q g A s) := by
+  induction n with
+  | zero =>
+    intro q
+    cases q with
+    | zero =>
+      intro p
+      cases p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i =>
+        intro g f
+        cases f
+    | succ j =>
+      intro p g
+      cases g
+  | succ k ih =>
+    intro q
+    induction q with
+    | zero =>
+      intro p
+      cases p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i =>
+        intro g f
+        cases f
+    | succ j iq =>
+      intro p
+      induction p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i ip =>
+        intro g f
+        cases g with
+        | inl outer =>
+          intro A s
+          exact ih (Nat.succ j) (Nat.succ i) outer f A (drop k A s)
+        | inr outer =>
+          cases f with
+          | inl inner =>
+            intro A s
+            exact Eq.trans (iq (Nat.succ i) outer inner A s)
+              (congrArg (select D j (Nat.succ i) inner A)
+                 (Eq.symm (projectTake D law proj k j outer A s)))
+          | inr inner =>
+            intro A s
+            exact congrArg (fun (t : Label i (IncomingAction.over A s.fst)) => ((s.fst,t) : Label (Nat.succ i) A))
+              (Eq.trans (ip (mapTake j k outer) inner (IncomingAction.over A s.fst) (again D k A s))
+                (congrArg (select D (Nat.succ j) i inner (IncomingAction.over A s.fst))
+                   (againTake D law double k j outer A s)))
+
+theorem restrictFace (D : Diagonal) (cap : Cap D) (n : Nat) :
+    forall (p : Nat) (f : FaceCode p n) (A : StrictCat 0) (s : Label n A),
+      select D n p (embedFaceAug p n f) A s = face n p f A s := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A s
+      rfl
+    | succ i =>
+      intro f
+      cases f
+  | succ k ih =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A s
+      rfl
+    | succ i =>
+      intro f
+      cases f with
+      | inl g =>
+        intro A s
+        exact ih (Nat.succ i) g A (drop k A s)
+      | inr g =>
+        intro A s
+        exact congrArg (fun (t : Label i (IncomingAction.over A s.fst)) => ((s.fst,t) : Label (Nat.succ i) A))
+          (Eq.trans (skip D k i (embedFaceAug i k g) (IncomingAction.over A s.fst) (again D k A s))
+            (Eq.trans (congrArg (select D k i (embedFaceAug i k g) (IncomingAction.over A s.fst)) (cap k A s)) (ih i g (IncomingAction.over A s.fst) s.snd)))
+
+def restriction (D : Diagonal) (n p : Nat) (f : SimplexMapAug p n) (A : StrictCat 0) (t : Table n A) : Table p A :=
+  decode p A (select D n p f A (build n A t))
+
+theorem restrictionRead (D : Diagonal) (n p : Nat) (f : SimplexMapAug p n) (A : StrictCat 0) (s : Label n A) :
+    restriction D n p f A (decode n A s) = decode p A (select D n p f A s) :=
+  congrArg (fun (t : Label n A) => decode p A (select D n p f A t)) (buildRead n A s)
+
+theorem restrictionBuild (D : Diagonal) (n p : Nat) (f : SimplexMapAug p n) (A : StrictCat 0) (t : Table n A) :
+    build p A (restriction D n p f A t) = select D n p f A (build n A t) :=
+  buildRead p A (select D n p f A (build n A t))
+
+theorem restrictionId (D : Diagonal) (cap : Cap D) (n : Nat) (A : StrictCat 0) (t : Table n A) :
+    restriction D n n (mapIdAug n) A t = t :=
+  Eq.trans (congrArg (decode n A) (selectId D cap n A (build n A t))) (readBuild n A t)
+
+theorem restrictionComp (D : Diagonal) (law : MapAgain D) (proj : Project D) (twice : Twice D) (n q p : Nat) (g : SimplexMapAug q n) (f : SimplexMapAug p q)
+    (A : StrictCat 0) (t : Table n A) :
+    restriction D n p (mapCompAug p q n g f) A t = restriction D q p f A (restriction D n q g A t) :=
+  Eq.trans (congrArg (decode p A) (selectPaste D law proj twice n q p g f A (build n A t)))
+    (Eq.symm (restrictionRead D q p f A (select D n q g A (build n A t))))
+
+-- These four comparisons are at the whole functor or dependent
+-- pair of functors. All earlier movements remain available.
+def duplicate : Diagonal := IncomingRepeat.repeat
+theorem upperProjection : Upper duplicate := fun A z => rfl
+theorem lowerProjection : Lower duplicate := fun A z => rfl
+theorem square : Square duplicate := fun A B F z => rfl
+theorem coherent : Overlap duplicate := fun A z => rfl
+
+def read (n p : Nat) (f : SimplexMapAug p n) (A : StrictCat 0) (s : Label n A) : Label p A :=
+  select duplicate n p f A s
+theorem round (n : Nat) (A : StrictCat 0) (s : Label n A) : read n n (mapIdAug n) A s = s :=
+  selectId duplicate (capLaw duplicate upperProjection) n A s
+theorem paste (n q p : Nat) (g : SimplexMapAug q n) (f : SimplexMapAug p q) (A : StrictCat 0) (s : Label n A) :
+    read n p (mapCompAug p q n g f) A s = read q p f A (read n q g A s) :=
+  selectPaste duplicate (mapLaw duplicate square) (projectLaw duplicate lowerProjection)
+    (twiceLaw duplicate coherent) n q p g f A s
+
+end Incoming

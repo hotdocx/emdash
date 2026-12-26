@@ -9,12 +9,15 @@
  *   typechecker (`checkTerm` / `declareDef` / `declareTheorem`).
  */
 import { CatTerm, CommaMode, SigmaPolarity, Term, VarSym } from '../ast';
-import { DecDir, Duality, NonCartTransfMode, TransfMode } from '../duality';
+import type { SourceSpan } from '../parser/span';
+import { Duality, NonCartTransfMode, TransfMode } from '../duality';
 export type EndashElabErrorCode = 'UNKNOWN_IDENT' | 'AMBIGUOUS_IDENT' | 'DUPLICATE_DECL' | 'UNIFICATION_MISMATCH' | 'META_OCCURS_CHECK' | 'META_SCOPE_ESCAPE' | 'META_NOT_PATTERN' | 'UNSOLVED_META' | 'PLICITY_MISMATCH' | 'EXPECTED_GRPD' | 'EXPECTED_FUNCTION' | 'EXPECTED_PAIR_OR_STRUCT' | 'EXPECTED_CAT' | 'EXPECTED_FUNCTOR' | 'EXPECTED_TRANSF' | 'EXPECTED_HOM_CELL' | 'LAX_DIAGONAL_FORBIDDEN' | 'TYPECLASS_MISSING' | 'TYPECLASS_AMBIGUOUS' | 'TYPECLASS_CYCLE' | 'TYPECLASS_FUEL_EXHAUSTED' | 'NON_EXHAUSTIVE_MATCH' | 'INVALID_MATCH_PATTERN' | 'SUBTYPE_EXT_REQUIRES_ISPROP' | 'TACTIC_FAILURE' | 'AXIOM_TAINTED' | 'DUPLICATE_TAG' | 'UNKNOWN_TAG';
 export declare class EndashElabError extends Error {
     readonly code: EndashElabErrorCode;
     constructor(code: EndashElabErrorCode, message: string);
 }
+/** Retain a narrower source location when the command wraps an elaboration error. */
+export declare function atSource<T>(span: SourceSpan | undefined, check: () => T): T;
 export type Plicity = 'explicit' | 'implicit' | 'instance';
 export interface ElabBinder {
     readonly name: string;
@@ -41,14 +44,6 @@ export type ElabCatTerm = {
 } | {
     readonly tag: 'ec-path';
     readonly grpd: ElabTerm;
-} | {
-    readonly tag: 'ec-weak-path';
-    readonly grpd: ElabTerm;
-} | {
-    readonly tag: 'ec-dec';
-    readonly dir: DecDir;
-    readonly ambient: ElabCatTerm;
-    readonly anchor: ElabTerm;
 } | {
     readonly tag: 'ec-product';
     readonly fst: ElabCatTerm;
@@ -105,29 +100,6 @@ export type ElabCatTerm = {
     readonly yObj: ElabTerm;
     readonly dstFib: ElabTerm;
     readonly baseArrow: ElabTerm;
-} | {
-    readonly tag: 'ec-skew-lax';
-    readonly objTy: ElabTerm;
-    readonly homFam: ElabTerm;
-    readonly hom2IsSet: ElabTerm;
-    readonly id1: ElabTerm;
-    readonly comp1: ElabTerm;
-    readonly assoc2: ElabTerm;
-    readonly lunitor2: ElabTerm;
-    readonly runitor2: ElabTerm;
-    readonly lawsProof: ElabTerm;
-} | {
-    readonly tag: 'ec-transfer-pseudo';
-    readonly target: ElabCatTerm;
-    readonly objTy: ElabTerm;
-    readonly objMap: ElabTerm;
-    readonly homFam: ElabTerm;
-    readonly embedFun: ElabTerm;
-    readonly embedEquiv: ElabTerm;
-    readonly rawId: ElabTerm;
-    readonly rawComp: ElabTerm;
-    readonly compIso: ElabTerm;
-    readonly unitIso: ElabTerm;
 };
 export type ElabTerm = {
     /** Local variable or namespace-resolved global symbol (`@name` sets `explicitAll: true`). */
@@ -150,12 +122,6 @@ export type ElabTerm = {
     readonly level: number;
 } | {
     readonly tag: 'e-gray-cat-u';
-    readonly level: number;
-} | {
-    readonly tag: 'e-pseudo-cat-u';
-    readonly level: number;
-} | {
-    readonly tag: 'e-lax-cat-u';
     readonly level: number;
 } | {
     readonly tag: 'e-empty';
@@ -216,6 +182,12 @@ export type ElabTerm = {
     readonly tag: 'e-ann';
     readonly term: ElabTerm;
     readonly ty: ElabTerm;
+} | {
+    readonly tag: 'e-equiv-type';
+    readonly raw: boolean;
+    readonly left: ElabTerm;
+    readonly right: ElabTerm;
+    readonly map?: ElabTerm;
 } | {
     /** Identity type `lhs = rhs` with optional/inferred carrier type `ty`. */
     readonly tag: 'e-eq';
@@ -282,6 +254,48 @@ export type ElabTerm = {
     readonly dst?: ElabTerm;
     readonly cell: ElabTerm;
 } | {
+    readonly tag: 'e-based-cone';
+    readonly pol: SigmaPolarity;
+    readonly ambient: ElabCatTerm;
+    readonly anchor: ElabTerm;
+} | {
+    readonly tag: 'e-boundary-family';
+    readonly schema: ElabTerm;
+    readonly left: ElabTerm;
+    readonly right: ElabTerm;
+} | {
+    readonly tag: 'e-boundary-intro';
+    readonly type: ElabTerm;
+    readonly body: ElabTerm;
+} | {
+    readonly tag: 'e-boundary-read';
+    readonly type: ElabTerm;
+    readonly field: ElabTerm;
+    readonly index: ElabTerm;
+} | {
+    readonly tag: 'e-m-type';
+    readonly level: number;
+    readonly base: ElabTerm;
+    readonly shapes: ElabTerm;
+    readonly positions: ElabTerm;
+    readonly next: ElabTerm;
+    readonly index: ElabTerm;
+} | {
+    readonly tag: 'e-m-corec';
+    readonly level: number;
+    readonly type: ElabTerm;
+    readonly states: ElabTerm;
+    readonly step: ElabTerm;
+    readonly seed: ElabTerm;
+} | {
+    readonly tag: 'e-m-out';
+    readonly type: ElabTerm;
+    readonly tree: ElabTerm;
+} | {
+    readonly tag: 'e-m-in';
+    readonly type: ElabTerm;
+    readonly entry: ElabTerm;
+} | {
     readonly tag: 'e-hom-action';
     readonly fun: ElabTerm;
     readonly anchor: ElabTerm;
@@ -336,7 +350,26 @@ export type ElabTerm = {
     readonly z: ElabCatTerm;
     readonly fun: ElabTerm;
 } | {
-    /** Ordered `k`-stage `;` Gray tensor currying `fun^f (x_1 : A_1 ; ... ; x_k : A_k) : D => body`. */
+    /** A directed total. Explicit Sigma signs constrain each extension. */
+    readonly tag: 'e-directed-context';
+    readonly pol?: SigmaPolarity;
+    readonly stages: readonly {
+        readonly name: string;
+        readonly dom: ElabCatTerm;
+    }[];
+} | {
+    readonly tag: 'e-movement';
+    readonly stages: readonly {
+        readonly name: string;
+        readonly dom: ElabCatTerm;
+        readonly span?: SourceSpan;
+    }[];
+    readonly cartesian: boolean;
+    readonly cod: ElabCatTerm;
+    readonly body: ElabTerm;
+    readonly codSpan: SourceSpan;
+    readonly span: SourceSpan;
+} | {
     readonly tag: 'e-lam-gray-fun';
     readonly mode: NonCartTransfMode;
     readonly stages: readonly {
@@ -358,6 +391,12 @@ export type ElabTerm = {
     readonly fun: ElabTerm;
     readonly src: ElabTerm;
     readonly dst: ElabTerm;
+} | {
+    /** Project the compatibility of an already checked higher cell. */
+    readonly tag: 'e-modif-cylinder';
+    readonly modification: ElabTerm;
+    readonly srcObj: ElabTerm;
+    readonly dstObj: ElabTerm;
 } | {
     /** Emergent laxity transformation `tlaxity α x y` on `Hom_A(x, y) -> Hom_B(F0 x, F1 y)`. */
     readonly tag: 'e-cat-tlaxity';
@@ -487,8 +526,9 @@ export type ElabTerm = {
     readonly natEq: ElabTerm;
     readonly codBaseHomIsSet?: ElabTerm;
 } | {
-    /** Polymorphic `v2.7.0` weak `(∞, ω)` & Dependent-Hom surface operator (`src/elab/elab_weak_ops.ts`). */
-    readonly tag: 'e-weak-op';
+    /** Polymorphic directed operation. */
+    readonly tag: 'e-directed-op';
+    readonly span?: SourceSpan;
     readonly op: string;
     readonly cats: readonly ElabCatTerm[];
     readonly args: readonly ElabTerm[];
@@ -510,8 +550,6 @@ export declare const E: {
     grpd: (level?: number) => ElabTerm;
     strictCat: (level?: number) => ElabTerm;
     grayCat: (level?: number) => ElabTerm;
-    pseudoCat: (level?: number) => ElabTerm;
-    laxCat: (level?: number) => ElabTerm;
     empty: () => ElabTerm;
     unit: () => ElabTerm;
     tt: () => ElabTerm;
@@ -548,8 +586,6 @@ export declare const E: {
     catCore: (cat: CatTerm) => ElabCatTerm;
     catTerm: (term: ElabTerm) => ElabCatTerm;
     catPath: (grpd: ElabTerm) => ElabCatTerm;
-    catWeakPath: (grpd: ElabTerm) => ElabCatTerm;
-    catDec: (dir: DecDir, ambient: ElabCatTerm, anchor: ElabTerm) => ElabCatTerm;
     catPathOut: (cat: ElabCatTerm, src: ElabTerm) => ElabCatTerm;
     catSigma: (pol: SigmaPolarity, base: ElabCatTerm, fam: ElabTerm, binder?: string) => ElabCatTerm;
     catDispSigma: (pol: SigmaPolarity, base: ElabCatTerm, fam: ElabTerm) => ElabCatTerm;
@@ -598,6 +634,6 @@ export declare const E: {
     walkingArrowRec: (cod: ElabCatTerm, zeroObj: ElabTerm, oneObj: ElabTerm, segCell: ElabTerm) => ElabTerm;
     walkingArrowIndTransf: (mode: NonCartTransfMode, cod: ElabCatTerm, srcFun: ElabTerm, dstFun: ElabTerm, zeroCell: ElabTerm, oneCell: ElabTerm, segCell: ElabTerm) => ElabTerm;
     core: (term: Term) => ElabTerm;
-    weakOp: (op: string, cats: readonly ElabCatTerm[], args: readonly ElabTerm[]) => ElabTerm;
+    directedOp: (op: string, cats: readonly ElabCatTerm[], args: readonly ElabTerm[]) => ElabTerm;
     by: (tactic: unknown) => ElabTerm;
 };

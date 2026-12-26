@@ -1,0 +1,52 @@
+import HigherCategory.DisplayedProgram
+import HigherCategory.RetainImage
+import HigherCategory.PathExtension
+import HigherCategory.EquivalenceOperations
+
+open Ambient
+open PathColumns
+open DisplayedProgram
+namespace PathIdentity
+
+def frame (A : Kind model) : Index :=
+  Index.mk paths paths displayed displayed A A (PseudoImages.one paths ImageModels.pathUnit A.fst)
+
+def pointsAt (A : Kind model) : Objects (frame A) := fun x => x.snd
+
+def arrowsAt (A : Kind model) : Arrows (frame A) (pointsAt A) :=
+  fun x y f => f.snd
+
+def changesAt (A : Kind model) : Changes (frame A) (pointsAt A) (arrowsAt A) :=
+  fun x y =>
+    let P := hom model A x y
+    (RetainImage.atCell paths displayed P,RetainImage.keep paths displayed P)
+
+def identity (A : Kind model) (x : points model A) :
+    above paths displayed A x x (rfl,ImageModels.pathUnit A.fst x.fst) :=
+  let g : Chosen.Goal model := (A,(x,(x,unit model A x)))
+  ((unit model A x).snd,PathExtension.reconnect (PathExtension.goal g) (PathExtension.choose g))
+
+def atUnit (A : Kind model) : AtOne (frame A) (pointsAt A) (arrowsAt A) :=
+  fun x => identity (hom model A x x) (unit model A x)
+
+def atPair (A : Kind model) : AtPair (frame A) (pointsAt A) (arrowsAt A) :=
+  fun x y z f g => identity (hom model A x z) (paste model A x y z g f)
+
+def action (A : Kind model) : PseudoImages.Operation model model A A :=
+  lift (frame A) (pointsAt A) (arrowsAt A) (changesAt A) (atUnit A) (atPair A)
+
+theorem local (A : Kind model) (x y : points model A) (f g : cell model A x y)
+    (s : cell model (hom model A x y) f g)
+    (w : WitnessMaps.For model (hom model A x y) f g s) :
+    (WitnessOperations.local model model A A (action A) x y f g s w).fst = w.fst := rfl
+
+theorem pair (A : Kind model) (x y z : points model A)
+    (f : cell model A x y) (g : cell model A y z) :
+  ((action A).snd.snd x y z f g).fst =
+    unit model (hom model A x z) (paste model A x y z g f) := rfl
+
+def projectedPair (A : Kind model) (x y z : points model A)
+    (f : cell model A x y) (g : cell model A y z) :=
+  choice (frame A) (pointsAt A) (arrowsAt A) (changesAt A) (atUnit A) (atPair A) x y z f g
+
+end PathIdentity

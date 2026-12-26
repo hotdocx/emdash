@@ -15,7 +15,7 @@ open Realizability
 
 /-- 1. Constructive Rosolini Halting Equivalence (`FirstHit s ≃ PropTrunc (Σ n, s n = true)`, `0` axioms)! -/
 theorem rosolini_first_hit_equiv (s : SemidecProp) :
-    CanonicalHit s ≃ Halts s :=
+    CanonicalHit s ≃ᵢ Halts s :=
   canonicalHit_equiv_halts s
 
 /-- 2. Directed `WalkingEnd` Mealy Clock Irreversibility (`WalkingEnd.loop` has NO inverse)! -/
@@ -68,7 +68,7 @@ theorem internal_church_thesis_nat (f : AsmMorphism NatAssembly NatAssembly) :
 theorem full_witness_no_classifier
     (Q : Type)
     (El : Q -> Type)
-    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ F q) :
+    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ᵢ F q) :
     Empty :=
   classifier_obstruction_unconditional Q El classify
 

@@ -1,0 +1,124 @@
+import HigherCategory.TriangleAction
+open Ambient
+open TriangleAction
+open HigherCategory
+
+namespace IncomingEdges
+
+def Object (M : Operations) (A : Kind M) (t : points M A) :=
+  Sigma (x : points M A), cell M A x t
+
+def Edge (M : Operations) (A : Kind M) (t : points M A) (u v : Object M A t) :=
+  Sigma (f : cell M A u.fst v.fst),
+    cell M (hom M A u.fst t) (paste M A u.fst v.fst t v.snd f) u.snd
+
+def Pre (M : Operations) :=
+  forall (A : Kind M) (x y z : points M A) (f : cell M A x y),
+    Filling.Action M M (hom M A y z) (hom M A x z) (fun g => paste M A x y z g f)
+
+def Post (M : Operations) :=
+  forall (A : Kind M) (x y z : points M A) (g : cell M A y z),
+    Filling.Action M M (hom M A x y) (hom M A x z) (paste M A x y z g)
+
+def identity (M : Operations) (d : Comparisons M)
+    (A : Kind M) (t : points M A) (u : Object M A t) : Edge M A t u u :=
+  (unit M A u.fst,@Comparisons.right M d A u.fst t u.snd)
+
+def compose (M : Operations) (d : Comparisons M) (pre : Pre M)
+    (A : Kind M) (t : points M A) (u v w : Object M A t)
+    (i : Edge M A t u v) (j : Edge M A t v w) : Edge M A t u w :=
+  let x := u.fst
+  let y := v.fst
+  let z := w.fst
+  let f := i.fst
+  let g := j.fst
+  let K := hom M A x t
+  let p := paste M A x z t w.snd (paste M A x y z g f)
+  let q := paste M A x y t (paste M A y z t w.snd g) f
+  let r := paste M A x y t v.snd f
+  let k := pre A x y t f (paste M A y z t w.snd g) v.snd j.snd
+  (paste M A x y z g f,
+   paste M K p r u.snd i.snd (paste M K p q r k (@Comparisons.assoc M d A x y z t w.snd g f)))
+
+def Above (M : Operations) (post : Post M)
+    (A : Kind M) (t : points M A) (u v : Object M A t) (i j : Edge M A t u v)
+    (p : cell M (hom M A u.fst v.fst) i.fst j.fst) : Type :=
+  let x := u.fst
+  let y := v.fst
+  let D := hom M A x t
+  let a := paste M A x y t v.snd i.fst
+  let b := paste M A x y t v.snd j.fst
+  let R := post A x y t v.snd i.fst j.fst p
+  cell M (hom M D a u.snd) i.snd (paste M D a b u.snd j.snd R)
+
+def Change (M : Operations) (post : Post M)
+    (A : Kind M) (t : points M A) (u v : Object M A t) (i j : Edge M A t u v) :=
+  Sigma (p : cell M (hom M A u.fst v.fst) i.fst j.fst), Above M post A t u v i j p
+
+def Marks (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B) :=
+  forall (x y z : points M A) (g : cell M A y z) (f : cell M A x y), Forward M N A B F x y z g f
+
+def point (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (t : points M A) (u : Object M A t) : Object N B (F.fst t) :=
+  (F.fst u.fst,F.snd.fst u.fst t u.snd)
+
+def image (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B)
+    (m : Marks M N A B F) (t : points M A) (u v : Object M A t) (i : Edge M A t u v) :
+  let G := point M N A B F t
+  Edge N B (F.fst t) (G u) (G v) :=
+  let x := u.fst
+  let y := v.fst
+  (F.snd.fst x y i.fst,
+   readInLift M N A B F x y t v.snd i.fst (m x y t v.snd i.fst) u.snd i.snd)
+
+structure Diagram where
+  source : Operations
+  target : Operations
+  start : Kind source
+  finish : Kind target
+  maps : Data source target start finish
+  marks : Marks source target start finish maps
+  sourceCells : Comparisons source
+  targetCells : Comparisons target
+  sourcePre : Pre source
+  targetPre : Pre target
+  targetPost : Post target
+
+def X := Diagram.source
+def Y := Diagram.target
+def A := Diagram.start
+def B := Diagram.finish
+def F := Diagram.maps
+def U (D : Diagram) := point (X D) (Y D) (A D) (B D) (F D)
+def V (D : Diagram) := image (X D) (Y D) (A D) (B D) (F D) (Diagram.marks D)
+def Source (D : Diagram) := Object (X D) (A D)
+def Arrow (D : Diagram) := Edge (X D) (A D)
+
+def first (D : Diagram) (t : points (X D) (A D)) (u v w : Source D t)
+    (i : Arrow D t u v) (j : Arrow D t v w) :=
+  let s := U D t
+  compose (Y D) (Diagram.targetCells D) (Diagram.targetPre D) (B D) ((F D).fst t)
+    (s u) (s v) (s w) (V D t u v i) (V D t v w j)
+
+def last (D : Diagram) (t : points (X D) (A D)) (u v w : Source D t)
+    (i : Arrow D t u v) (j : Arrow D t v w) :=
+  V D t u w (compose (X D) (Diagram.sourceCells D) (Diagram.sourcePre D) (A D) t u v w i j)
+
+def Face (D : Diagram) (t : points (X D) (A D)) (u v w : Source D t)
+    (i : Arrow D t u v) (j : Arrow D t v w) :=
+  let s := U D t
+  Above (Y D) (Diagram.targetPost D) (B D) ((F D).fst t) (s u) (s w)
+    (first D t u v w i j) (last D t u v w i j) (Diagram.marks D u.fst v.fst w.fst j.fst i.fst)
+
+def lift (D : Diagram) (t : points (X D) (A D)) (u v w : Source D t)
+    (i : Arrow D t u v) (j : Arrow D t v w) (a : Face D t u v w i j) :
+  let s := U D t
+  Change (Y D) (Diagram.targetPost D) (B D) ((F D).fst t) (s u) (s w)
+    (first D t u v w i j) (last D t u v w i j) :=
+  (Diagram.marks D u.fst v.fst w.fst j.fst i.fst,a)
+
+theorem projected (D : Diagram) (t : points (X D) (A D)) (u v w : Source D t)
+    (i : Arrow D t u v) (j : Arrow D t v w) (a : Face D t u v w i j) :
+  (lift D t u v w i j a).fst = Diagram.marks D u.fst v.fst w.fst j.fst i.fst := rfl
+
+end IncomingEdges

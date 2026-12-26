@@ -80,7 +80,7 @@ import {
 
 const sharedToCat1 = (C: CatTerm): Term =>
   appG(globalRef('WeightedLimits.__toCat1'), catAsTerm(C));
-import { isSetGrpdG, mkTypeEquiv, typeEquivG } from './equiv';
+import { composeInverseData, isSetGrpdG, mkInverseData, inverseDataG } from './equiv';
 import { walkingArrowHom10EmptyProof } from './eckmann_hilton_gray';
 
 // ============================================================================
@@ -166,40 +166,11 @@ export function isSetCat1G(C: Term): Term {
   );
 }
 
-/** Compose `e1 : TypeEquiv(A, B)` and `e2 : TypeEquiv(B, C)` into `TypeEquiv(A, C)`. */
-export const compTypeEquivDefFn: Term = lamG('A', grpdU(0), (A) =>
-  lamG('B', grpdU(0), (B) =>
-    lamG('C', grpdU(0), (C) =>
-      lamG('e1', typeEquivG(A, B), (e1) =>
-        lamG('e2', typeEquivG(B, C), (e2) => {
-          const to1 = fstG(e1);
-          const from1 = fstG(sndG(e1));
-          const left1 = fstG(sndG(sndG(e1)));
-          const right1 = sndG(sndG(sndG(e1)));
-
-          const to2 = fstG(e2);
-          const from2 = fstG(sndG(e2));
-          const left2 = fstG(sndG(sndG(e2)));
-          const right2 = sndG(sndG(sndG(e2)));
-
-          const to = lamG('a', A, (a) => appG(to2, appG(to1, a)));
-          const from = lamG('c', C, (c) => appG(from1, appG(from2, c)));
-          const leftInv = lamG('a', A, (a) => {
-            const stepOuter = eqAp(B, A, from1, appG(from2, appG(to2, appG(to1, a))), appG(to1, a), appG(left2, appG(to1, a)));
-            const stepInner = appG(left1, a);
-            return eqTrans(A, appG(from1, appG(from2, appG(to2, appG(to1, a)))), appG(from1, appG(to1, a)), a, stepInner, stepOuter);
-          });
-          const rightInv = lamG('c', C, (c) => {
-            const stepOuter = eqAp(B, C, to2, appG(to1, appG(from1, appG(from2, c))), appG(from2, c), appG(right1, appG(from2, c)));
-            const stepInner = appG(right2, c);
-            return eqTrans(C, appG(to2, appG(to1, appG(from1, appG(from2, c)))), appG(to2, appG(from2, c)), c, stepInner, stepOuter);
-          });
-          return mkTypeEquiv(A, C, to, from, leftInv, rightInv);
-        }),
-      ),
-    ),
-  ),
-);
+// The weighted constructions use the selected inverse in both directions.
+export const compTypeEquivDefFn: Term = lamG('A', grpdU(0), A =>
+  lamG('B', grpdU(0), B => lamG('C', grpdU(0), C =>
+    lamG('e1', inverseDataG(A, B), e1 => lamG('e2', inverseDataG(B, C), e2 =>
+      composeInverseData(A, B, C, e1, e2))))));
 
 export function compTypeEquiv(A: Term, B: Term, C: Term, e1: Term, e2: Term): Term {
   return appG(globalRef('WeightedLimits.__compTypeEquiv'), A, B, C, e1, e2);
@@ -381,7 +352,7 @@ export const cowedgeAsHomEndEquivTy: Term = piG('J', cat1G, (J) =>
     piG('T', grpdU(0), (T) =>
       arrG(
         isSetGrpdG(T),
-        typeEquivG(cowedgeInto1G(J, H, T), end1G(J, homResidualBifam1(J, H, T))),
+        inverseDataG(cowedgeInto1G(J, H, T), end1G(J, homResidualBifam1(J, H, T))),
       ),
     ),
   ),
@@ -515,7 +486,7 @@ export const cowedgeAsHomEndEquivProof: Term = lamG('J', cat1G, (J) =>
         // `λ j jp u. piFunext(λ z. piHapply(din j jp u, z))`!
         const rightInv = lamG('e', endTy, (e) => refl(endTy, e));
         void leftInv;
-        return mkTypeEquiv(cwTy, endTy, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(cwTy, endTy, toFn, fromFn, leftInv, rightInv);
       }),
     ),
   ),
@@ -720,7 +691,7 @@ export const weightedLimit1DefFn: Term = lamG('C', cat1G, (C) =>
     lamG('W', weightFam1G(J), (W) =>
       lamG('D', functor1G(J, C), (D) =>
         sigmaG('L', cat1Obj(C), (L) =>
-          piG('b', cat1Obj(C), (b) => typeEquivG(cat1Hom(C, b, L), weightedCone1G(C, J, W, D, b))),
+          piG('b', cat1Obj(C), (b) => inverseDataG(cat1Hom(C, b, L), weightedCone1G(C, J, W, D, b))),
         ),
       ),
     ),
@@ -771,7 +742,7 @@ export function weightedCoconeLawG(
 export const grpdCotensorUnivEquivTy: Term = piG('X', grpdU(0), (X) =>
   piG('B', grpdU(0), (B) =>
     piG('Y', grpdU(0), (Y) =>
-      typeEquivG(arrG(B, arrG(X, Y)), arrG(X, arrG(B, Y))),
+      inverseDataG(arrG(B, arrG(X, Y)), arrG(X, arrG(B, Y))),
     ),
   ),
 );
@@ -783,7 +754,7 @@ export const grpdCotensorUnivEquivProof: Term = lamG('X', grpdU(0), (X) =>
       const rhsTy = arrG(X, arrG(B, Y));
       const flipLR = lamG('f', lhsTy, (f) => lamG('x', X, (x) => lamG('b', B, (b) => appG(f, b, x))));
       const flipRL = lamG('g', rhsTy, (g) => lamG('b', B, (b) => lamG('x', X, (x) => appG(g, x, b))));
-      return mkTypeEquiv(
+      return mkInverseData(
         lhsTy,
         rhsTy,
         flipLR,
@@ -1035,7 +1006,7 @@ export const rightAdjointPreservesWeightedLimitsProof: Term = lamG('A_u', strict
                         const coneATy = weightedCone1G(CA, J, W, GDiag, a);
 
                         // 1. `Hom_A(a, G[L]) ≃ Hom_B(F[a], L)` via mate transposition
-                        const eq1 = mkTypeEquiv(
+                        const eq1 = mkInverseData(
                           homAGL,
                           homFaL,
                           lamG('h', homAGL, (h) => adjMateLeft(A, B, F, G, adj, a, L, h)),
@@ -1244,7 +1215,7 @@ export const rightAdjointPreservesWeightedLimitsProof: Term = lamG('A_u', strict
                           );
                         });
 
-                        const eq3 = mkTypeEquiv(coneBTy, coneATy, conePhi, conePsi, leftConeInv, rightConeInv);
+                        const eq3 = mkInverseData(coneBTy, coneATy, conePhi, conePsi, leftConeInv, rightConeInv);
                         const eq12 = compTypeEquiv(homAGL, homFaL, coneBTy, eq1, eq2);
                         return compTypeEquiv(homAGL, coneBTy, coneATy, eq12, eq3);
                       });
@@ -1252,7 +1223,7 @@ export const rightAdjointPreservesWeightedLimitsProof: Term = lamG('A_u', strict
                       return pairG(
                         'L',
                         cat1Obj(CA),
-                        (Lv) => piG('b', cat1Obj(CA), (b) => typeEquivG(cat1Hom(CA, b, Lv), weightedCone1G(CA, J, W, GDiag, b))),
+                        (Lv) => piG('b', cat1Obj(CA), (b) => inverseDataG(cat1Hom(CA, b, Lv), weightedCone1G(CA, J, W, GDiag, b))),
                         GL,
                         repA,
                       );
@@ -1399,7 +1370,7 @@ export const nonRightAdjointConst0FailsTerminalLimitTy: Term = (() => {
   const D = emptyDiagram1(CW);
   const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), tt);
   return arrG(
-    piG('b', cat1Obj(CW), (b) => typeEquivG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b))),
+    piG('b', cat1Obj(CW), (b) => inverseDataG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b))),
     emptyG,
   );
 })();
@@ -1410,7 +1381,7 @@ export const nonRightAdjointConst0FailsTerminalLimitProof: Term = (() => {
   const D = emptyDiagram1(CW);
   const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), tt);
   const repTy = piG('b', cat1Obj(CW), (b) =>
-    typeEquivG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b)),
+    inverseDataG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b)),
   );
   const alphaEmpty = lamG('j', emptyG, (j) =>
     emptyExFalso(arrG(weight0(W, j), cat1Hom(CW, walkingArrowOne, functor1Map0(D, j))), j),
@@ -1452,7 +1423,7 @@ export const nonRightAdjointConst0FailsTerminalLimitProof: Term = (() => {
 const compTypeEquivTy: Term = piG('A', grpdU(0), (A) =>
   piG('B', grpdU(0), (B) =>
     piG('C', grpdU(0), (C) =>
-      arrG(typeEquivG(A, B), arrG(typeEquivG(B, C), typeEquivG(A, C))),
+      arrG(inverseDataG(A, B), arrG(inverseDataG(B, C), inverseDataG(A, C))),
     ),
   ),
 );

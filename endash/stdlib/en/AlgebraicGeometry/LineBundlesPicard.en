@@ -400,21 +400,21 @@ def addEffectiveCartier_congr
     CartierEquiv R (addEffectiveCartier R a1 b1) (addEffectiveCartier R a2 b2) :=
   let RR := scrRing R
   let rng := crRing RR
-  let ua := ea.fst.fst
+  let uaInverse := ea.fst.fst
   let ub := eb.fst.fst
   (unitMul R ea.fst eb.fst,
     calc
-      crMul RR (crMul RR ua ub) (crMul RR a1.fst b1.fst)
-        = crMul RR ua (crMul RR ub (crMul RR a1.fst b1.fst)) :=
-          AssocRing1.mulAssoc rng ua ub (crMul RR a1.fst b1.fst)
-      _ = crMul RR ua (crMul RR (crMul RR ub a1.fst) b1.fst) :=
-          congrArg (crMul RR ua) (Eq.symm (AssocRing1.mulAssoc rng ub a1.fst b1.fst))
-      _ = crMul RR ua (crMul RR (crMul RR a1.fst ub) b1.fst) :=
-          congrArg (fun z => crMul RR ua (crMul RR z b1.fst)) (CommRing1.mulComm RR ub a1.fst)
-      _ = crMul RR ua (crMul RR a1.fst (crMul RR ub b1.fst)) :=
-          congrArg (crMul RR ua) (AssocRing1.mulAssoc rng a1.fst ub b1.fst)
-      _ = crMul RR (crMul RR ua a1.fst) (crMul RR ub b1.fst) :=
-          Eq.symm (AssocRing1.mulAssoc rng ua a1.fst (crMul RR ub b1.fst))
+      crMul RR (crMul RR uaInverse ub) (crMul RR a1.fst b1.fst)
+        = crMul RR uaInverse (crMul RR ub (crMul RR a1.fst b1.fst)) :=
+          AssocRing1.mulAssoc rng uaInverse ub (crMul RR a1.fst b1.fst)
+      _ = crMul RR uaInverse (crMul RR (crMul RR ub a1.fst) b1.fst) :=
+          congrArg (crMul RR uaInverse) (Eq.symm (AssocRing1.mulAssoc rng ub a1.fst b1.fst))
+      _ = crMul RR uaInverse (crMul RR (crMul RR a1.fst ub) b1.fst) :=
+          congrArg (fun z => crMul RR uaInverse (crMul RR z b1.fst)) (CommRing1.mulComm RR ub a1.fst)
+      _ = crMul RR uaInverse (crMul RR a1.fst (crMul RR ub b1.fst)) :=
+          congrArg (crMul RR uaInverse) (AssocRing1.mulAssoc rng a1.fst ub b1.fst)
+      _ = crMul RR (crMul RR uaInverse a1.fst) (crMul RR ub b1.fst) :=
+          Eq.symm (AssocRing1.mulAssoc rng uaInverse a1.fst (crMul RR ub b1.fst))
       _ = crMul RR a2.fst (crMul RR ub b1.fst) :=
           congrArg (fun z => crMul RR z (crMul RR ub b1.fst)) ea.snd
       _ = crMul RR a2.fst b2.fst :=
@@ -735,7 +735,7 @@ theorem twist_dual_right_inv
     _ = L := twist_zero_id R L
 
 def laurentMulPowEquiv (R : SetCommRing1) (n : Int) :
-    (Int -> scrCar R) ≃ (Int -> scrCar R) :=
+    (Int -> scrCar R) ≃ᵢ (Int -> scrCar R) :=
   (laurentMulPow R n,
     (laurentMulPow R (Int.neg n),
       (twist_dual_left_inv R n, twist_dual_right_inv R n)))
@@ -821,7 +821,7 @@ theorem o0_round_chart1
   | succ k => exact s.snd (Int.negSucc k)
 
 def o0_global_sections_equiv (R : SetCommRing1) :
-    TwistingP1Sections R (Int.ofNat 0) ≃ scrCar R :=
+    TwistingP1Sections R (Int.ofNat 0) ≃ᵢ scrCar R :=
   let toR : TwistingP1Sections R (Int.ofNat 0) -> scrCar R :=
     fun s => s.fst.fst 0
   let fromR : scrCar R -> TwistingP1Sections R (Int.ofNat 0) :=
@@ -889,7 +889,7 @@ theorem o1_round_chart1
     gluing `a + b t` on `U_0` to `b + a u` on `U_1` (`t^1 · (b + a t^{-1}) = a + b t`)! -/
 @[ega "II.2.5", stacks "01X0", vol2 "chapter-2"]
 def o1_global_sections_equiv (R : SetCommRing1) :
-    TwistingP1Sections R (Int.ofNat 1) ≃ Prod (scrCar R) (scrCar R) :=
+    TwistingP1Sections R (Int.ofNat 1) ≃ᵢ Prod (scrCar R) (scrCar R) :=
   let toPair : TwistingP1Sections R (Int.ofNat 1) -> Prod (scrCar R) (scrCar R) :=
     fun s => (s.fst.fst 0, s.fst.fst 1)
   let fromPair : Prod (scrCar R) (scrCar R) -> TwistingP1Sections R (Int.ofNat 1) :=
@@ -1057,7 +1057,7 @@ theorem picRound_fork_fn_eq (R : SetCommRing1) :
   exact picClassO_eq_proj R x.fst x.snd
 
 /-- **Equivalence `Pic^{glued}(P^1_R) ≃ Z` (`picGluedP1_equiv_int`, `@[ega "II.2.5"]`, `@[stacks "01X0"]`, `0` axioms!)**! -/
-def picGluedP1_equiv_int (R : SetCommRing1) : PicGluedP1 R ≃ Int :=
+def picGluedP1_equiv_int (R : SetCommRing1) : PicGluedP1 R ≃ᵢ Int :=
   let hSetPic : IsSetGrpd (PicGluedP1 R) :=
     Trunc0.isSet
       (AlgCoeqGrpd (PicGaugeRel R) (LaurentMonomialUnit R) (picGaugeLhs R) (picGaugeRhs R))
@@ -1245,7 +1245,7 @@ def zeroTwistingNegSection (R : SetCommRing1) (k : Nat) :
           Eq.symm (embedZeroChartPoly_eq_zero R (Int.neg (intShift z (Int.neg (Int.negSucc k))))))
 
 def twisting_neg_global_sections_contractible (R : SetCommRing1) (k : Nat) :
-    TwistingP1Sections R (Int.negSucc k) ≃ Unit :=
+    TwistingP1Sections R (Int.negSucc k) ≃ᵢ Unit :=
   (fun _ => (),
     (fun _ => zeroTwistingNegSection R k,
       (fun s =>
@@ -1298,12 +1298,12 @@ theorem nat_four_ne_two (h : 4 = 2) : Empty := by
     `|Γ(P^1_{F_2}, O(1))| = |Bool × Bool| = 4` whereas `|Γ(P^1_{F_2}, O(0))| = |Bool| = 2`,
     so any equivalence `Γ(O(1)) ≃ Γ(O(0))` would yield `Fin 4 ≃ Fin 2`, refuted by `fin_card_unique`! -/
 theorem o1_global_sections_not_equiv_o0_f2
-    (e : TwistingP1Sections F2SetCommRing1 (Int.ofNat 1) ≃
+    (e : TwistingP1Sections F2SetCommRing1 (Int.ofNat 1) ≃ᵢ
          TwistingP1Sections F2SetCommRing1 (Int.ofNat 0)) :
     Empty :=
   let ftO0 : Fintype1 Bool := fintypeBool
   let ftO1 : Fintype1 (Prod Bool Bool) := fintypeProd Bool Bool fintypeBool fintypeBool
-  let eqO1ToBool : Prod Bool Bool ≃ Bool :=
+  let eqO1ToBool : Prod Bool Bool ≃ᵢ Bool :=
     transEquiv
       (Prod Bool Bool)
       (TwistingP1Sections F2SetCommRing1 (Int.ofNat 1))
@@ -1316,7 +1316,7 @@ theorem o1_global_sections_not_equiv_o0_f2
         Bool
         e
         (o0_global_sections_equiv F2SetCommRing1))
-  let eqFin4ToFin2 : Fin 4 ≃ Fin 2 :=
+  let eqFin4ToFin2 : Fin 4 ≃ᵢ Fin 2 :=
     transEquiv
       (Fin 4)
       (Prod Bool Bool)

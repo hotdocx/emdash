@@ -1,0 +1,77 @@
+/- Observe a transformation into CatCart through its represented
+   comparison, the actual total, and the dependent Hom coefficient. -/
+import HigherCategory.TransforAction
+import HigherCategory.InternalHomdAction
+import HigherCategory.ParameterAction
+
+namespace Transfor
+
+theorem useWhole (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x z : Obj A)
+    (P : Functor (Hom A x z) (Hom B (F.map0 x) (G.map0 z)) -> Type)
+    (w : P ((pre A B F G a z).atObj x)) :
+    P (residual A B F G a x z) := w
+
+def displayed (K : StrictCat 1) (D E : Functor K Coefficient.U)
+    (a : Hom (FunCatLax K Coefficient.U) D E) (x y : Obj K) (p : Hom K x y)
+    (u : Obj (D.map0 x)) :
+    Obj (Hom (E.map0 y) ((E.map1 p).map0 ((a.atObj x).map0 u))
+      ((a.atObj y).map0 ((D.map1 p).map0 u))) :=
+  (cell.{1} K Coefficient.U D E a x x y (idCat K x) p).atObj u
+
+theorem viaCoefficient (K : StrictCat 0) (D E : Functor K Coefficient.U)
+    (a : Hom (FunCatLax K Coefficient.U) D E) (x y : Obj K) (p : Hom K x y)
+    (u : Obj (D.map0 x)) :
+  displayed K D E a x y p u = Coefficient.extract K D E a x y p u := rfl
+
+theorem viaTotal (K : StrictCat 0) (D E : Functor K Coefficient.U)
+    (a : Hom (FunCatLax K Coefficient.U) D E) (x y : Obj K) (p : Hom K x y)
+    (u : Obj (D.map0 x)) :
+  let w := (D.map1 p).map0 u
+  ((totalAction a).map1 (x,u) (y,w) (p,idCat (D.map0 y) w)).snd =
+    displayed K D E a x y p u := rfl
+
+theorem withPredicate (K : StrictCat 0) (D E : Functor K Coefficient.U)
+    (a : Hom (FunCatLax K Coefficient.U) D E) (x y : Obj K) (p : Hom K x y)
+    (u : Obj (D.map0 x))
+    (P : Obj (Hom (E.map0 y) ((E.map1 p).map0 ((a.atObj x).map0 u))
+      ((a.atObj y).map0 ((D.map1 p).map0 u))) -> Type)
+    (w : P (Coefficient.extract K D E a x y p u)) :
+    P (displayed K D E a x y p u) := w
+
+def along (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (i : X), Functor (K i) (L i)) (i j : X) (rho : i = j)
+    (u : Obj (K i)) :=
+  displayed (Path X) (ParameterAction.diagram X K) (ParameterAction.diagram X L)
+    (ParameterAction.moving X K L F) i j rho u
+
+theorem overChange (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (i : X), Functor (K i) (L i)) (i j : X) (rho : i = j)
+    (u : Obj (K i)) :
+  along X K L F i j rho u = ParameterAction.witness X K L F i j rho u := rfl
+
+theorem relative (X : Type 1) (K L : X -> StrictCat 0)
+    (F : forall (i : X), Functor (K i) (L i)) (i : X)
+    (u v : Obj (K i)) (d : Hom (K i) u v) :
+  ((ParameterAction.map X K L F).map1 (i,u) (i,v) (rfl,d)).snd =
+    (F i).map1 u v d := rfl
+
+def select (i : Circle) : Functor TerminalCat (Path Circle) :=
+  fun^f (_ : TerminalCat) : Path Circle => i
+
+def movingLoop (rho : Circle.base = Circle.base) : Circle.base = Circle.base :=
+  along Circle (fun _ => TerminalCat) (fun _ => Path Circle) select Circle.base Circle.base rho tt
+
+-- The moving comparison comes from path induction on the family.
+-- Its value at the constant path computes, and the general law follows by J.
+theorem retainsMotion (rho : Circle.base = Circle.base) : movingLoop rho = rho :=
+  Eq.rec Circle Circle.base
+    (fun i q => along Circle (fun _ => TerminalCat) (fun _ => Path Circle)
+      select Circle.base i q tt = q)
+    rfl Circle.base rho
+
+theorem motionMatters (h : movingLoop Circle.loop = movingLoop rfl) : Empty :=
+  Circle.loop_ne_refl (Eq.trans (Eq.symm (retainsMotion Circle.loop))
+    (Eq.trans h (retainsMotion rfl)))
+
+end Transfor

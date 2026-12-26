@@ -72,7 +72,7 @@ theorem live_triangulated_shift_neg
       abNeg G (@TriangulatedK0Receptor.cls TC G R X) :=
   triangulatedK0_shift_neg TC G R X
 
-def live_k0_p1_chern : K0GluedP1 ≃ Prod Int Int :=
+def live_k0_p1_chern : K0GluedP1 ≃ᵢ Prod Int Int :=
   k0_p1_rank_c1_equiv
 
 theorem live_k0_tau_unipotent_yet_nonzero :

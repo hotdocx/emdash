@@ -1,0 +1,98 @@
+import HigherCategory.Prescribed
+import HigherCategory.OrderedDiagonal
+import HigherCategory.TriangleInput
+
+/- A locally functorial normal action can compare a given pair
+   without a transformation on varying pairs. Prescribe its two
+   unit values at the individual arrows. -/
+open Prescribed
+namespace NormalTriangle
+
+def Slot (A : StrictCat 0) :=
+  Sigma (x : Obj A), Sigma (y : Obj A), Sigma (z : Obj A),
+    Sigma (_ : Obj (Hom A x y)), Obj (Hom A y z)
+
+def shape (A B : StrictCat 0) (P : Obj A -> Obj B) (L : NormDomain A B P) :=
+  forall (i : Slot A),
+    let x := i.fst
+    let y := i.snd.fst
+    let z := i.snd.snd.fst
+    let f := i.snd.snd.snd.fst
+    let g := i.snd.snd.snd.snd
+    let l := normLoad A B P L
+    Functor TerminalCat (Hom (Hom B (P x) (P z))
+      (compCat B ((l y z).map0 g) ((l x y).map0 f)) ((l x z).map0 (compCat A g f)))
+
+def faces (A B : StrictCat 0) (P : Obj A -> Obj B) (L : NormDomain A B P) :=
+  WithValues (shape A B P L)
+    (fun p =>
+      let i := p.fst
+      let y := i.snd.fst
+      let z := i.snd.snd.fst
+      let g := i.snd.snd.snd.snd
+      (((y,(y,(z,(idCat A y,g)))),tt),idCat (Hom B (P y) (P z)) ((normLoad A B P L y z).map0 g)))
+    (fun p =>
+      let i := p.fst
+      let x := i.fst
+      let y := i.snd.fst
+      let f := i.snd.snd.snd.fst
+      (((x,(y,(y,(f,idCat A y)))),tt),idCat (Hom B (P x) (P y)) ((normLoad A B P L x y).map0 f)))
+
+def Operation (A B : StrictCat 0) : Type :=
+  Sigma (P : Obj A -> Obj B), Sigma (L : NormDomain A B P), faces A B P L
+
+def local (A B : StrictCat 0) (T : Operation A B) := normLoad A B T.fst T.snd.fst
+
+def atPair (A B : StrictCat 0) (T : Operation A B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :=
+  let W := faces A B T.fst T.snd.fst
+  (atIndex W T.snd.snd (x,(y,(z,(f,g))))).map0 tt
+
+theorem normal (A B : StrictCat 0) (T : Operation A B) (x : Obj A) :
+    (local A B T x x).map0 (idCat A x) = idCat B (T.fst x) := rfl
+
+theorem left (A B : StrictCat 0) (T : Operation A B) (x y : Obj A) (f : Hom A x y) :
+    atPair A B T x y y f (idCat A y) =
+      idCat (Hom B (T.fst x) (T.fst y)) ((local A B T x y).map0 f) := rfl
+
+theorem right (A B : StrictCat 0) (T : Operation A B) (x y : Obj A) (f : Hom A x y) :
+    atPair A B T x x y (idCat A x) f =
+      idCat (Hom B (T.fst x) (T.fst y)) ((local A B T x y).map0 f) := rfl
+
+def action (A B : StrictCat 0) (T : Operation A B) : TriangleInput.Data A B :=
+  TriangleInput.pack A B T.fst (local A B T) (atPair A B T)
+
+def components (A B : StrictCat 0) (P : Obj A -> Obj B) (l : NormDomain A B P)
+    (m : TriangleInput.Comparisons A B (TriangleInput.points A B P (normLoad A B P l))) :
+    shape A B P l :=
+  let L := normLoad A B P l
+  fun i =>
+    let x := i.fst
+    let y := i.snd.fst
+    let z := i.snd.snd.fst
+    let f := i.snd.snd.snd.fst
+    let g := i.snd.snd.snd.snd
+    let K : StrictCat 0 := Hom B (P x) (P z)
+    let Q : StrictCat 0 := Hom K (compCat B ((L y z).map0 g) ((L x y).map0 f))
+      ((L x z).map0 (compCat A g f))
+    fun^f (_ : TerminalCat) : Q => m x y z f g
+
+def forget (A B : StrictCat 0) (T : Normal A B) : Operation A B :=
+  let l := T.snd.fst
+  let W := faces A B T.fst l
+  let c := components A B T.fst l (fun x y z f g => (Prescribed.compare A B T x y z).atObj (f,g))
+  (T.fst,(l,setAt W c))
+
+def diagonal (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) : Operation A B :=
+  let P := Diagonal.point A B H
+  let L := Diagonal.local A B H
+  let l := setAt (NormDomain A B P) (fun i => L i.fst i.snd)
+  (P,(l,setAt (faces A B P l) (components A B P l (Diagonal.comparison A B H))))
+
+theorem retained (A B : StrictCat 0) (T : Normal A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  atPair A B (forget A B T) x y z f g = (Prescribed.compare A B T x y z).atObj (f,g) := rfl
+
+theorem original (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) :
+  action A B (diagonal A B H) = Diagonal.read A B H := rfl
+
+end NormalTriangle

@@ -1,0 +1,35 @@
+/- Free completion keeps paths of every dimension. Truncation is explicit. -/
+import HoTT.Spectra
+namespace Completion
+
+def free (X : Type) := Groupoidify.Carrier (Path X)
+def point (X : Type) : X -> free X := Groupoidify.pt (Path X)
+def recover (X : Type) : free X -> X := (Groupoidify.path_reflection_equiv X).fst
+
+theorem recoverPoint (X : Type) (x : X) :
+    recover X (point X x) = x := rfl
+
+theorem unitPath (X : Type) (x y : X) (p : x = y) :
+    (Groupoidify.unitFun (Path X)).map1 x y p = congrArg (point X) p := rfl
+
+theorem unitHigher (X : Type) (x y : X) (p q : x = y) (s : p = q) :
+    (homFun (Groupoidify.unitFun (Path X)) x y).map1 p q s =
+      congrArg (fun (r : x = y) => congrArg (point X) r) s := rfl
+
+-- The old rule would have provided h for every X.
+def reflectBound (X : Type) (h : Groupoidify.IsGroupoidGrpd (free X)) :
+    Groupoidify.IsGroupoidGrpd X :=
+  fun x y p q s t =>
+    let i := fun (r : x = y) => congrArg (point X) r
+    let j := fun (r : point X x = point X y) => congrArg (recover X) r
+    let ii := fun (a : p = q) => congrArg i a
+    let jj := fun (b : i p = i q) => congrArg j b
+    congrArg jj (h (point X x) (point X y) (i p) (i q) (ii s) (ii t))
+
+theorem sphere (h : Groupoidify.IsGroupoidGrpd (free (Spectra.Susp Circle))) : Empty :=
+  Spectra.susp_circle_not_isGroupoid (reflectBound (Spectra.Susp Circle) h)
+
+theorem truncated (K : StrictCat 0) : Groupoidify.IsGroupoidGrpd (Groupoidify.trunc1 K) :=
+  Groupoidify.trunc1_isGroupoid K
+
+end Completion

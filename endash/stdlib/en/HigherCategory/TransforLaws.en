@@ -1,0 +1,103 @@
+import HigherCategory.TransforAction
+import HigherCategory.TriangleInput
+namespace Transfor
+
+-- These two identity substitutions have different results.
+theorem recover (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (y z : Obj A) (g : Hom A y z) :
+  cell A B F G a y y z (idCat A y) g = (tlaxity a y z).atObj g := rfl
+
+theorem rightUnit (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y : Obj A) (f : Hom A x y) :
+  cell A B F G a x y y f (idCat A y) =
+    idCat (Hom B (F.map0 x) (G.map0 y)) (a.onCell f) := rfl
+
+theorem atIdentity (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x : Obj A) :
+  (residual A B F G a x x).map0 (idCat A x) = a.atObj x := rfl
+
+theorem compositor (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  cell A B F F (idCat (FunCatLax A B) F) x y z f g =
+    idCat (Hom B (F.map0 x) (F.map0 z)) (F.map1 (compCat A g f)) := rfl
+
+theorem promoted (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  cell A B F F (idCat (FunCatLax A B) F) x y z f g =
+    (TriangleInput.strict A B F).snd.snd x y z f g := rfl
+
+theorem postComparison (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  cell A B F G a x y z f g =
+    cwhiskerPre B (F.map0 x) (F.map0 y) (G.map0 z) (F.map1 f)
+      (compCat B (G.map1 g) (a.atObj y)) (compCat B (a.atObj z) (F.map1 g))
+      ((tlaxity a y z).atObj g) := rfl
+
+theorem preComparison (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  ((backward A B F G a z).atObj (y,(x,f))).atObj g =
+    idCat (Hom B (F.map0 x) (G.map0 z)) (a.onCell (compCat A g f)) := rfl
+
+theorem sameHom (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x z : Obj A) (f g : Hom A x z) :
+  homFun ((pre A B F G a z).atObj x) f g =
+    homFun (residual A B F G a x z) f g := rfl
+
+theorem transported (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  ((total A B F G a x).map1 (y,f) (z,h)
+    (g,idCat (Hom A x z) h)).snd = cell A B F G a x y z f g := rfl
+
+theorem totalMovement (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatLax A B) F G) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (h : Hom A x z) (p : Hom (Hom A x z) (compCat A g f) h) :
+  ((total A B F G a x).map1 (y,f) (z,h) (g,p)).snd =
+    compCat (Hom B (F.map0 x) (G.map0 z))
+      ((residual A B F G a x z).map1 (compCat A g f) h p)
+      (cell A B F G a x y z f g) := rfl
+
+theorem modificationAt (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b) (x y : Obj A) (f : Hom A x y) :
+  ((onModification A B F G a b m x).atObj y).atObj f =
+    cwhiskerPre B (F.map0 x) (F.map0 y) (G.map0 y) (F.map1 f)
+      (a.atObj y) (b.atObj y) (m.atObj y) := rfl
+
+theorem cylinder (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b) (x y : Obj A) (p : Hom A x y) :
+  ((higher A B F G a b m x).atObj (x,(y,p))).atObj (idCat A x) =
+    (edgeAction m).atObj (x,(y,p)) := rfl
+
+theorem compositeCylinder (A B : StrictCat 0) (F G : Functor A B)
+    (a b c : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b)
+    (n : Hom (Hom (FunCatLax A B) F G) b c) (x y : Obj A) (p : Hom A x y) :
+  let mn := compCat (Hom (FunCatLax A B) F G) a b c n m
+  ((higher A B F G a c mn x).atObj (x,(y,p))).atObj (idCat A x) =
+    (modifCylinder mn x y).atObj p := rfl
+
+theorem reindexed (C A B : StrictCat 0) (H : Functor C A) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m : Hom (Hom (FunCatLax A B) F G) a b) (x y : Obj C) (p : Hom C x y) :
+  let R := (precompGray C A B).map0 H
+  let M := (homFun R F G).map1 a b m
+  ((higher C B (R.map0 F) (R.map0 G) (R.map1 F G a) (R.map1 F G b) M x).atObj (x,(y,p))).atObj (idCat C x) =
+    (modifCylinder m (H.map0 x) (H.map0 y)).atObj (H.map1 p) := rfl
+
+theorem nextPoint (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m n : Hom (Hom (FunCatLax A B) F G) a b)
+    (u : Hom (Hom (Hom (FunCatLax A B) F G) a b) m n) (x : Obj A) :
+  (((nextHom A B F G a b m n x).map0 u).atObj x).atObj (idCat A x) = u.atObj x := rfl
+
+theorem nextCylinder (A B : StrictCat 0) (F G : Functor A B)
+    (a b : Hom (FunCatLax A B) F G)
+    (m n : Hom (Hom (FunCatLax A B) F G) a b)
+    (u : Hom (Hom (Hom (FunCatLax A B) F G) a b) m n)
+    (x y : Obj A) (p : Hom A x y) :
+  ((modifCylinder ((nextHom A B F G a b m n x).map0 u) x y).atObj p).atObj (idCat A x) =
+    (modifCylinder u x y).atObj p := rfl
+
+end Transfor

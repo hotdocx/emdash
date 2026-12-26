@@ -1,0 +1,78 @@
+import HigherCategory.OrientedColumn
+import HigherCategory.LocalMaps
+import HigherCategory.IdentityComposition
+
+open Ambient
+open OrientedColumn
+namespace PathColumns
+
+def actions : Actions paths :=
+  @Actions.mk paths (fun _ _ _ _ => Unit)
+    (fun _ _ _ _ _ => tt)
+    (fun _ _ _ _ _ => tt)
+    (fun _ _ _ F _ x y p => congrArg F p)
+    (fun _ _ _ _ _ _ _ _ => tt)
+    (fun _ _ _ _ _ _ _ _ => tt)
+
+def negative (X : Type) (d : Map paths actions false X) :
+    Join paths actions X (minus paths actions X d) :=
+  fun x u y v z w q p b a =>
+    let Y := d.fst
+    let t := d.snd.fst
+    let F := d.snd.snd.fst
+    let i := congrArg F p
+    let j := congrArg F q
+    let first := congrArg (fun (k : F y = t) => OpenPath.paste Y (F x) (F y) t i k) b
+    let mid := Eq.symm (OpenPath.associate Y (F x) (F y) (F z) t i j w)
+    let last := congrArg (fun (k : F x = F z) => OpenPath.paste Y (F x) (F z) t k w)
+      (LocalMaps.compare X Y F x y z q p)
+    Eq.trans a (Eq.trans first (Eq.trans mid last))
+
+def positive (X : Type) (d : Map paths actions true X) :
+    Join paths actions X (plus paths actions X d) :=
+  fun x u y v z w q p b a =>
+    let Y := d.fst
+    let t := d.snd.fst
+    let F := d.snd.snd.fst
+    let i := congrArg F p
+    let j := congrArg F q
+    let first := congrArg (fun (k : F x = F z) => OpenPath.paste Y t (F x) (F z) u k)
+      (Eq.symm (LocalMaps.compare X Y F x y z q p))
+    let mid := Eq.symm (OpenPath.associate Y t (F x) (F y) (F z) u i j)
+    let last := congrArg (fun (k : t = F y) => OpenPath.paste Y t (F y) (F z) k j) a
+    Eq.trans first (Eq.trans mid (Eq.trans last b))
+
+def further : Further paths actions :=
+  @Further.mk paths actions
+    (fun X d x u => Eq.symm (OpenPath.rightUnit d.fst (d.snd.snd.fst x) d.snd.fst u))
+    (fun X d x u => Eq.symm (OpenPath.leftUnit d.fst d.snd.fst (d.snd.snd.fst x) u))
+    negative positive
+
+def displayed := system paths actions pathCells further
+def model := DisplayedWitness.total paths displayed
+def into (X : Type) (z : X) : Kind model := (X,incoming paths actions X z)
+def outOf (X : Type) (z : X) : Kind model := (X,outgoing paths actions X z)
+
+theorem inUnit (X : Type) (x z : X) (f : x = z) :
+  unit model (into X z) (x,f) = (rfl,OpenPath.rightUnit X x z f) := rfl
+
+theorem outUnit (X : Type) (x z : X) (f : z = x) :
+  unit model (outOf X z) (x,f) = (rfl,OpenPath.leftUnit X z x f) := rfl
+
+theorem triangle (X : Type) (x y z : X) (f : x = y) (g : y = z) (h : x = z) :
+  LiftWitness.fibre paths displayed (into X z) (x,h) (y,g) f =
+    (OpenPath.paste X x y z f g = h) := rfl
+
+theorem dual (X : Type) (x y z : X) (f : x = y) (g : y = z) (h : x = z) :
+  LiftWitness.fibre paths displayed (outOf X x) (y,f) (z,h) g =
+    (h = OpenPath.paste X x y z f g) := rfl
+
+def read (X : Type) (D : Code paths actions X) (n : Nat)
+    (s : Boundary model n (X,D)) : Kind model := atLevel model n (X,D) s
+
+theorem remaining (X : Type) (D : Code paths actions X) (n : Nat)
+    (x y : points model (X,D)) (s : Boundary model n (hom model (X,D) x y)) :
+  read X D (Nat.succ n) (x,(y,s)) =
+    read (x.fst = y.fst) (shift paths actions X D x.fst x.snd y.fst y.snd) n s := rfl
+
+end PathColumns

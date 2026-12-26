@@ -583,7 +583,7 @@ def hh0_universal_equiv
     (A : AssocRing1)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (HH0Set A -> Z) ≃ AlgCoeqFork (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A) Z :=
+    (HH0Set A -> Z) ≃ᵢ AlgCoeqFork (HH0Rel A) (arCar A) (hh0RelLeft A) (hh0RelRight A) Z :=
   algCoeq_universal_equiv (HH0Rel A) (arCar A) Z hSetZ (hh0RelLeft A) (hh0RelRight A)
 
 /-- Concrete `AssocRing1` instance on `F_2` (`Bool`, `m4Xor`, `Bool.and`). -/

@@ -1,0 +1,87 @@
+/- Postcompose a supplied action by an arbitrary strict map.
+   No existence, normality or universal property of that action
+   is required for these calculations. -/
+import HigherCategory.LocalHoms
+import HigherCategory.MovementHom
+open LocalHoms
+namespace StrictPresentation
+
+def action (A R B : StrictCat 0) (J : Data A R) (H : Functor R B) :=
+  compose A R B J (strict R B H)
+
+def comparison (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H : Functor R B) : LaxComparison A B (action A R B J H) :=
+  composeLax A R B J (strict R B H) m (forward R B H)
+
+theorem along (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H : Functor R B) (x y z : Obj A) :
+  let P := arrows A x y z
+  let K : StrictCat 0 := Hom R (J.fst x) (J.fst z)
+  let L : StrictCat 0 := Hom B (H.map0 (J.fst x)) (H.map0 (J.fst z))
+  let T := (compGray P K L).map0 (homFun H (J.fst x) (J.fst z))
+  comparison A R B J m H x y z = T.map1 (m x y z) := rfl
+
+theorem onFillings (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H : Functor R B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :
+  let i := (before A R J x y z).map0 (f,g)
+  let k := (J.snd x z).map0 h
+  let L := homFun (homFun H (J.fst x) (J.fst z)) i k
+  fillLax A B (action A R B J H) (comparison A R B J m H) x y z f g h =
+    L ∘ fillLax A R J m x y z f g h := rfl
+
+theorem atIdentity (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H : Functor R B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  let Q := fillLax A B (action A R B J H) (comparison A R B J m H) x y z f g h
+  Q.map0 (idCat (Hom A x z) h) =
+    (homFun H (J.fst x) (J.fst z)).map1 ((m x y z).atObj (f,g)) := rfl
+
+def change (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H G : Functor R B) (T : Hom (FunCatLax R B) H G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z) :=
+  let i := (before A R J x y z).map0 (f,g)
+  let k := (J.snd x z).map0 h
+  let U := tlaxity T (J.fst x) (J.fst z)
+  let Q := fillLax A R J m x y z f g h
+  ((compGray (Hom (Hom A x z) (compCat A g f) h)
+    (Hom (Hom R (J.fst x) (J.fst z)) i k)
+    (Hom (Hom B (H.map0 (J.fst x)) (G.map0 (J.fst z))) (compCat B (G.map1 i) (T.atObj (J.fst x))) (compCat B (T.atObj (J.fst z)) (H.map1 k)))).map1
+    (tlaxity U i k)).atObj Q
+
+theorem changed (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H G : Functor R B) (T : Hom (FunCatLax R B) H G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+  let i := (before A R J x y z).map0 (f,g)
+  let k := (J.snd x z).map0 h
+  let U := tlaxity T (J.fst x) (J.fst z)
+  let Q := fillLax A R J m x y z f g h
+  (change A R B J m H G T x y z f g h).atObj a =
+    (tlaxity U i k).atObj (Q.map0 a) := rfl
+
+theorem changedAgain (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H G : Functor R B) (T : Hom (FunCatLax R B) H G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a b : Hom (Hom A x z) (compCat A g f) h)
+    (s : Hom (Hom (Hom A x z) (compCat A g f) h) a b) :
+  let i := (before A R J x y z).map0 (f,g)
+  let k := (J.snd x z).map0 h
+  let U := tlaxity T (J.fst x) (J.fst z)
+  let Q := fillLax A R J m x y z f g h
+  let V := tlaxity U i k
+  (tlaxity (change A R B J m H G T x y z f g h) a b).atObj s =
+    (tlaxity V (Q.map0 a) (Q.map0 b)).atObj (Q.map1 a b s) := rfl
+
+theorem restrict (n : Nat) (A R B : StrictCat 0) (J : Data A R) (m : LaxComparison A R J)
+    (H : Functor R B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (t : Interchange.Boundary n (Hom (Hom A x z) (compCat A g f) h)) :
+  let i := (before A R J x y z).map0 (f,g)
+  let k := (J.snd x z).map0 h
+  let L := homFun (homFun H (J.fst x) (J.fst z)) i k
+  let K : StrictCat 0 := Hom (Hom A x z) (compCat A g f) h
+  let C : StrictCat 0 := Hom (Hom B (H.map0 (J.fst x)) (H.map0 (J.fst z))) (H.map1 i) (H.map1 k)
+  let P := fillLax A B (action A R B J H) (comparison A R B J m H) x y z f g h
+  MovementHom.restrict n K t (C,P) =
+    MovementHom.restrict n K t (C,L ∘ fillLax A R J m x y z f g h) := rfl
+
+end StrictPresentation

@@ -7,10 +7,33 @@ This repository provides everything an AI/LLM agent needs to author, inspect, re
 - `prebuilt/endash-cli.cjs` — Standalone Node.js CLI (`check`, `goals`, `axioms`, `eval`, `cas`, `tags`, `pkg build`, `book check|build|query`, `compare-challenge`, `stdlib`).
 - `prebuilt/endash-mcp.cjs` — Zero-dependency JSON-RPC 2.0 STDIO Model Context Protocol (MCP) server exposing 8 agentic tools (`endash_check_module`, `endash_goals_at`, `endash_run_tactic_probe`, `endash_cas_certify`, `endash_list_stdlib`, `endash_query_tags`, `endash_verify_challenge`, `endash_query_book`).
 - `prebuilt/types/sdk.d.ts` — Full TypeScript `.d.ts` interface definitions for programmatic AST/elaborator/CAS usage and native library inspection.
-- `stdlib/en/` — **128 plain-source `.en` files** (`116` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `Computability/`, `GroupTheory/`, `HigherAlgebra/`, `HigherCategory/`, `Realizability/` + `12` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
-- `stdlib/ts/` — **40 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
+- `stdlib/en/` — **327 plain-source `.en` files** (`315` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `Computability/`, `GroupTheory/`, `HigherAlgebra/`, `HigherCategory/`, `Realizability/` + `12` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
+- `stdlib/ts/` — **42 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
 - `books/` — Source Markdown, `evidence.json`, and literature catalogs for Volumes `0`, `I`, `II`, and `III`, plus rendered PDFs in `books/pdf/`.
 - `LANGUAGE_AND_TOOLING_GUIDE.md`, `SPECIFICATION.md`, & `RESEARCH_PAPER.md` — Complete `.en` grammar, tactic catalog, attribute syntax, type-theoretic rules, and research article.
+
+A strict check requires a completed proof, including all imports.
+Inspect the `assumptions` field and the reported status. Goal state
+inspection is for editing. The release manifest records the exact
+version, build mode, source digest and two checker inputs. Use
+`prebuilt/measurements.json` for the populations counted by that build.
+
+Use `A ≃ B` for a map with contractible fibres. Use `A ≃ᵢ B` for
+inverse data with two chosen homotopies. The ordinary higher action is
+in `HigherCategory.TransforAction` and the unary interface is in
+`HigherCategory.LocalAction`. For a matrix, `cas_basis_change` supplies
+the five basis equations. The CLI Smith check adds the diagonal,
+normalization, rank and divisibility conditions.
+
+Use `fun^m` for the movement of a scoped expression and `onMovement`
+for an existing map. `HigherCategory.ContextualMovement` gives examples
+of signed binders. `HigherCategory.DependentHom` starts at `Homd.root`
+and retains the maps left at each argument. `HigherCategory.HomLadder`
+builds the two projections by ordinary Hom on signed contexts.
+`HigherCategory.IncomingSimplices` retains the changing cells over
+all earlier faces. For a moving tetrahedron see
+`HigherCategory.MovementGeometry`. Check the type of a movement
+with `#movement` before trying to fill a directed comparison.
 
 ## 2. Recommended Agent Loop for Authoring `.en` Proofs
 

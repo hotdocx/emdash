@@ -44,7 +44,7 @@
     {
       "id": "executive-tour",
       "title": "Executive Overview: Direct Glued NbE & the Four-Volume Monograph",
-      "summary": "A concise introduction to how Endash verifies 13,175 zero-axiom declarations across directed type theory, higher algebra, algebraic geometry, and higher computability.",
+      "summary": "A concise introduction to how Endash verifies 17,123 declarations without postulates across directed type theory, higher algebra, algebraic geometry, and higher computability.",
       "targetUnitIds": [
         "L0-endash-architecture",
         "L0-vol0-directed-foundations",

@@ -3,7 +3,7 @@
  * for `.en` Modules, Expressions, Patterns & Tactics (`endash/src/parser/parser.ts`).
  */
 import { OperatorTable } from './pratt';
-import { SurfaceExpr, SurfaceModule, SurfaceTactic } from './surface_ast';
+import { SurfaceCommand, SurfaceExpr, SurfaceModule, SurfaceTactic } from './surface_ast';
 interface ParseContextOpts {
     /** Minimum column strictly greater than enclosing block/field indentation when inside `where`/`by`/`match`. */
     readonly minLineCol?: number;
@@ -33,6 +33,9 @@ export declare class EndashParser {
     private expectPunct;
     private expectIdent;
     private parseDottedName;
+    parseImportPrefix(): Extract<SurfaceCommand, {
+        tag: 'sc-import';
+    }>[];
     parseModule(): SurfaceModule;
     parseStandaloneExpr(): SurfaceExpr;
     parseStandaloneTactics(): readonly SurfaceTactic[];
@@ -49,12 +52,14 @@ export declare class EndashParser {
     private parseParenBinderGroup;
     private parseBraceBinderGroup;
     private parseBracketInstanceBinder;
+    private hasOrderedBinders;
     private parseBunchedStages;
     parseExpr(opts: ParseContextOpts): SurfaceExpr;
     private shouldStopAtLineBoundary;
     private parsePrattExpr;
     private parseLeadExpr;
     private looksLikeBarePiTelescope;
+    private parseUniverseLiteral;
     private parseLevelAtom;
     private parseLevelExpr;
     private looksLikeParenLevelExpr;

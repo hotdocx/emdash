@@ -1,0 +1,92 @@
+/- The transferred action and its two restrictions. The first
+   uses the specified left and right functors on each actual Hom.
+   The second retains the embedding as a whole functor. -/
+import HigherCategory.Transfer
+open LocalLayer
+namespace Transfer
+
+def faces.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T) :
+    CellContext.Pasting.{u} (base.{u} D) :=
+  let a := d.snd.snd.fst
+  ((fun x y z f g h i => (applyRight.{u} D a x y z f).map1 g h i),
+   ((fun x y z g f h i => (applyLeft.{u} D a x y z g).map1 f h i),
+    ((fun w x y z h g f => (assoc.{u,v} D T d w x y z h g f).fst),
+     ((fun w x y z h g f => (assoc.{u,v} D T d w x y z h g f).snd.fst),
+      ((fun x y f => (left.{u,v} D T d x y f).fst),
+       ((fun x y f => (right.{u,v} D T d x y f).fst),
+        fun x y f => (right.{u,v} D T d x y f).snd.fst))))))
+
+def leftWitness.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v)
+    (d : Representation.{u,v} D T) (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    Chosen.Equivalence.{u} model.{u} (raise.{u} (H.{u} D x y))
+      f (comp.{u} D x y y (unit.{u} D y) f)
+      (CellContext.left.{u} (base.{u} D) (faces.{u,v} D T d) x y f) :=
+  certify.{u} (H.{u} D x y) f (comp.{u} D x y y (unit.{u} D y) f) (left.{u,v} D T d x y f)
+
+def rightWitness.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v)
+    (d : Representation.{u,v} D T) (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    Chosen.Equivalence.{u} model.{u} (raise.{u} (H.{u} D x y))
+      (comp.{u} D x x y f (unit.{u} D x)) f
+      (CellContext.right.{u} (base.{u} D) (faces.{u,v} D T d) x y f) :=
+  certify.{u} (H.{u} D x y) (comp.{u} D x x y f (unit.{u} D x)) f (right.{u,v} D T d x y f)
+
+def assocWitness.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v)
+    (d : Representation.{u,v} D T) (w x y z : Point.{u} D)
+    (h : Obj (H.{u} D y z)) (g : Obj (H.{u} D x y)) (f : Obj (H.{u} D w x)) :
+    Chosen.Equivalence.{u} model.{u} (raise.{u} (H.{u} D w z))
+      (comp.{u} D w y z h (comp.{u} D w x y g f)) (comp.{u} D w x z (comp.{u} D x y z h g) f)
+      (CellContext.assoc.{u} (base.{u} D) (faces.{u,v} D T d) w x y z h g f) :=
+  certify.{u} (H.{u} D w z)
+    (comp.{u} D w y z h (comp.{u} D w x y g f)) (comp.{u} D w x z (comp.{u} D x y z h g) f)
+    (assoc.{u,v} D T d w x y z h g f)
+
+def embed.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T) :
+    CellContext.Data.{u,v+1} (base.{u} D) (CellContext.gray.{v+1} (CatNatural v)) :=
+  let F := d.fst
+  let c := d.snd.snd.snd.fst
+  let i := d.snd.snd.snd.snd.snd.snd
+  ((T,fun x y f => (F x y).map0 f),
+   ((fun x y f g a => (F x y).map1 f g a),
+    ((fun x => (i x).fst),fun x y z g f => (c x y z g f).fst)))
+
+theorem image.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x y : Point.{u} D) (f g : Obj (H.{u} D x y)) (s : Hom (H.{u} D x y) f g) :
+  (embed.{u,v} D T d).snd.fst x y f g s = (d.fst x y).map1 f g s := rfl
+
+-- Both equations hold in the actual component Hom. If those
+-- equations reflect to paths of whole transformations, an
+-- isomorphism of transformations also follows. Reflection is
+-- an explicit extra assumption for this last construction.
+def atUnit.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x : Point.{u} D) (i : Obj (T x)) :=
+  let F := (d.fst x x).map0 (unit.{u} D x)
+  let e := d.snd.snd.snd.snd.snd.snd x
+  let a := PointIso.each.{v} (T x) (T x) (idCat (CatCart v) (T x)) F e i
+  certify.{v} (T x) i (F.map0 i) a
+
+def atPair.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f : Obj (H.{u} D x y)) (i : Obj (T x)) :=
+  let F := (d.fst y z).map0 g ∘ (d.fst x y).map0 f
+  let G := (d.fst x z).map0 (comp.{u} D x y z g f)
+  let e := d.snd.snd.snd.fst x y z g f
+  let a := PointIso.each.{v} (T x) (T z) F G e i
+  certify.{v} (T z) (F.map0 i) (G.map0 i) a
+
+def extensional.{v} (A B : StrictCat v)
+    (ext : forall (F G : Functor A B) (i j : PointIso.Arrow.{v} A B F G),
+      PointIso.EqAt.{v} A B F G i j -> i = j)
+    (F G : Functor A B) (e : PointIso.Iso.{v} A B F G) :
+    IsoCell.Iso.{v} (FunCatNatural A B) F G :=
+  let K : StrictCat v := FunCatNatural A B
+  (e.fst,(e.snd.fst,(ext F F (compCat K e.snd.fst e.fst) (idCat K F) e.snd.snd.fst,
+    ext G G (compCat K e.fst e.snd.fst) (idCat K G) e.snd.snd.snd)))
+
+theorem atChoice.{u,v} (D : Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f : Obj (H.{u} D x y)) (i : Obj (T x)) :
+  let F := (d.fst y z).map0 g ∘ (d.fst x y).map0 f
+  let G := (d.fst x z).map0 (comp.{u} D x y z g f)
+  let e := d.snd.snd.snd.fst x y z g f
+  let u : Goal.{v} := (raise.{v} (T z),(F.map0 i,(G.map0 i,e.fst.atObj i)))
+  (Chosen.inspect.{v} model.{v} u (atPair.{u,v} D T d x y z g f i)).fst = e.snd.fst.atObj i := rfl
+
+end Transfer

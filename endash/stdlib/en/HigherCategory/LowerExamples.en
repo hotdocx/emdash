@@ -1,0 +1,31 @@
+import HigherCategory.LocalExamples
+import Computability.LaxClockTransducers
+open HigherCategory
+open Computability
+open LocalExamples
+namespace Concrete
+
+def F := clockDiv2LaxFunctor
+def count := edge WalkingEndStrict2Cat NatLePoset2Cat F tt tt
+
+theorem first : count WalkingEnd.loop = 0 := rfl
+theorem second : count (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) = 1 := rfl
+
+def ticking : Nat.leProp 0 1 :=
+  comparison WalkingEndStrict2Cat NatLePoset2Cat F tt tt tt WalkingEnd.loop WalkingEnd.loop
+
+theorem strict (h : Nat.add (count WalkingEnd.loop) (count WalkingEnd.loop) =
+    count (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop)) : Empty :=
+  clockDiv2_refutes_strict h
+
+theorem forwardOnly (h : IsPseudoLax2 WalkingEndStrict2Cat NatLePoset2Cat F) : Empty :=
+  clockDiv2_not_pseudo h
+
+def option := comparison Terminal2Cat OptionTowerEndo2Cat optionTerminalLaxFunctor
+theorem unitNotNormal
+    (h : forall (x : s2Obj Terminal2Cat),
+      edge Terminal2Cat OptionTowerEndo2Cat optionTerminalLaxFunctor x x (s2Id1 Terminal2Cat x) =
+        s2Id1 OptionTowerEndo2Cat (laxMap0 Terminal2Cat OptionTowerEndo2Cat optionTerminalLaxFunctor x)) :
+    Empty := optionTerminalLax_not_normal h
+
+end Concrete

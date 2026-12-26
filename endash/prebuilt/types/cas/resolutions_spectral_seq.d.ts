@@ -8,7 +8,7 @@
  *      via `Z_r^{p,q} / (Z_{r-1}^{p+1,q-1} + B_r^{p,q})` over `Z`, `F_2`, `Q`), UCSS solver, and
  *      Cellular Atiyah–Hirzebruch Spectral Sequence (AHSS) models on `S^1`, `T^2`, `RP^2`, `CP^2`;
  *   4. Air-tight LCF Kernel `CohomologyCert` (`dOut * dIn = 0`, `dOut * Z = 0`, `Z * RH = dIn`,
- *      `SnfCert(dOut)`, `SnfCert(RH)`) & `.en` tactics **`cas_ext`** and **`cas_spectral_seq`**,
+ *      `BasisChange(dOut)`, `BasisChange(RH)`) & `.en` tactics **`cas_ext`** and **`cas_spectral_seq`**,
  *      deterministically rejecting forged `d_r ∘ d_r != 0` or wrong invariant factors (`NC-13b` Part 2)!
  *
  * **`0 LOC` TCB delta**; **`0` axioms** (`axiomsUsed.size === 0`).

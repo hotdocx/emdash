@@ -1249,7 +1249,7 @@ theorem cc5BoolNot_invol (b : Bool) : cc5BoolNot (cc5BoolNot b) = b :=
   Bool.rec (fun (u : Bool) => cc5BoolNot (cc5BoolNot u) = u) rfl rfl b
 
 def cc5BoolNotPath : Bool = Bool :=
-  ua (cc5BoolNot, (cc5BoolNot, (cc5BoolNot_invol, cc5BoolNot_invol)))
+  uaInverse (cc5BoolNot, (cc5BoolNot, (cc5BoolNot_invol, cc5BoolNot_invol)))
 
 def circleDoubleCover : Circle -> Type :=
   Circle.recU1 (Type 0) Bool cc5BoolNotPath
@@ -1336,10 +1336,10 @@ theorem threeSwap12_invol (u : Three) : threeSwap12 (threeSwap12 u) = u := by
     | true => exact rfl
 
 def threeSwap01Path : Three = Three :=
-  ua (threeSwap01, (threeSwap01, (threeSwap01_invol, threeSwap01_invol)))
+  uaInverse (threeSwap01, (threeSwap01, (threeSwap01_invol, threeSwap01_invol)))
 
 def threeSwap12Path : Three = Three :=
-  ua (threeSwap12, (threeSwap12, (threeSwap12_invol, threeSwap12_invol)))
+  uaInverse (threeSwap12, (threeSwap12, (threeSwap12_invol, threeSwap12_invol)))
 
 def fig8LeftCover : Circle -> Type :=
   Circle.recU1 (Type 0) Three threeSwap01Path

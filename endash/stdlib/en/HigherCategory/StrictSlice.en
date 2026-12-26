@@ -1,0 +1,130 @@
+/- The first opposite changes the grouping of a triangle. The displayed
+   signs and the directions on its freely changing face remain distinct. -/
+import HigherCategory.SignedAction
+import HigherCategory.LabelMovement
+
+namespace IncomingAction
+
+def family.{j} (A : StrictCat j) (z : Obj A) : Functor (Op A) (CatCart j) :=
+  fun^f (x : Op A) : CatCart j => Hom A x z
+
+def over.{j} (A : StrictCat j) (z : Obj A) : StrictCat j :=
+  Op (Sigma+ (Op A) (family.{j} A z))
+
+def forget.{j} (A : StrictCat j) (z : Obj A) : Functor (over.{j} A z) A :=
+  opFun (sigmaFst (Op A) (family.{j} A z))
+
+def apex.{j} (A : StrictCat j) (z : Obj A) : Obj (over.{j} A z) := (z,idCat A z)
+
+def lift.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+    Functor (over.{j} A z) (over.{j} B (F.map0 z)) :=
+  opFun (SignedPlus.whole.{j} (Op A) (Op B) (opFun F)
+    (family.{j} A z) (family.{j} B (F.map0 z))
+    (forgetStrictLax (homAction (opFun F) z)))
+
+theorem project.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+    forget.{j} B (F.map0 z) ∘ lift.{j} A B F z = F ∘ forget.{j} A z := rfl
+
+theorem top.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+    (lift.{j} A B F z).map0 (apex.{j} A z) = apex.{j} B (F.map0 z) := rfl
+
+theorem identity.{j} (A : StrictCat j) (z : Obj A) :
+    lift.{j} A A (idCat (CatCart j) A) z = idCat (CatCart j) (over.{j} A z) := rfl
+
+theorem composite.{j} (A B C : StrictCat j) (F : Functor A B) (G : Functor B C) (z : Obj A) :
+    lift.{j} A C (G ∘ F) z = lift.{j} B C G (F.map0 z) ∘ lift.{j} A B F z := rfl
+
+theorem triangle.{j} (A B : StrictCat j) (F : Functor A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) :
+    (lift.{j} A B F z).map1 (x,h) (y,g) (f,a) =
+      (F.map1 f,(homFun F x z).map1 (compCat A g f) h a) := rfl
+
+theorem surface.{j} (A B : StrictCat j) (F : Functor A B) (x y z : Obj A)
+    (f f' : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) (compCat A g f) h) (b : Hom (Hom A x z) (compCat A g f') h)
+    (p : Hom (Hom A x y) f f')
+    (u : Hom (Hom (Hom A x z) (compCat A g f) h) a (compCat (Hom A x z) b (cwhiskerPost A x y z g f f' p))) :
+  let H := homFun (lift.{j} A B F z) (x,h) (y,g)
+  let J := homFun (homFun F x z) (compCat A g f) h
+  H.map1 (f,a) (f',b) (p,u) =
+    ((homFun F x y).map1 f f' p,J.map1 a (compCat (Hom A x z) b (cwhiskerPost A x y z g f f' p)) u) := rfl
+
+end IncomingAction
+
+namespace OutgoingAction
+
+def family.{j} (A : StrictCat j) (x : Obj A) : Functor A (CatCart j) :=
+  fun^f (z : A) : CatCart j => Hom A x z
+
+def over.{j} (A : StrictCat j) (x : Obj A) : StrictCat j :=
+  Op (Sigma- (Op A) (family.{j} A x))
+
+def forget.{j} (A : StrictCat j) (x : Obj A) : Functor (over.{j} A x) A :=
+  opFun (sigmaFstContra (Op A) (family.{j} A x))
+
+def apex.{j} (A : StrictCat j) (x : Obj A) : Obj (over.{j} A x) := (x,idCat A x)
+
+def lift.{j} (A B : StrictCat j) (F : Functor A B) (x : Obj A) :
+    Functor (over.{j} A x) (over.{j} B (F.map0 x)) :=
+  opFun (SignedMinus.whole.{j} (Op A) (Op B) (opFun F)
+    (family.{j} A x) (family.{j} B (F.map0 x))
+    (forgetStrictOplax (homAction F x)))
+
+theorem project.{j} (A B : StrictCat j) (F : Functor A B) (x : Obj A) :
+    forget.{j} B (F.map0 x) ∘ lift.{j} A B F x = F ∘ forget.{j} A x := rfl
+
+theorem top.{j} (A B : StrictCat j) (F : Functor A B) (x : Obj A) :
+    (lift.{j} A B F x).map0 (apex.{j} A x) = apex.{j} B (F.map0 x) := rfl
+
+theorem identity.{j} (A : StrictCat j) (x : Obj A) :
+    lift.{j} A A (idCat (CatCart j) A) x = idCat (CatCart j) (over.{j} A x) := rfl
+
+theorem composite.{j} (A B C : StrictCat j) (F : Functor A B) (G : Functor B C) (x : Obj A) :
+    lift.{j} A C (G ∘ F) x = lift.{j} B C G (F.map0 x) ∘ lift.{j} A B F x := rfl
+
+theorem triangle.{j} (A B : StrictCat j) (F : Functor A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) h (compCat A g f)) :
+    (lift.{j} A B F x).map1 (y,f) (z,h) (g,a) =
+      (F.map1 g,(homFun F x z).map1 h (compCat A g f) a) := rfl
+
+theorem surface.{j} (A B : StrictCat j) (F : Functor A B) (x y z : Obj A)
+    (f : Hom A x y) (g g' : Hom A y z) (h : Hom A x z)
+    (a : Hom (Hom A x z) h (compCat A g f)) (b : Hom (Hom A x z) h (compCat A g' f))
+    (p : Hom (Hom A y z) g g')
+    (u : Hom (Hom (Hom A x z) h (compCat A g' f)) (compCat (Hom A x z) (cwhiskerPre A x y z f g g' p) a) b) :
+  let H := homFun (lift.{j} A B F x) (y,f) (z,h)
+  let J := homFun (homFun F x z) h (compCat A g' f)
+  H.map1 (g,a) (g',b) (p,u) =
+    ((homFun F y z).map1 g g' p,J.map1 (compCat (Hom A x z) (cwhiskerPre A x y z f g g' p) a) b u) := rfl
+
+end OutgoingAction
+
+open LabelMovement
+namespace StrictSlice
+
+def C.{j} : Models.{j} := (StrictCat j, fun A => Obj A)
+def P.{j} : Maps.{j} C.{j} := fun A B => Functor A B
+def into.{j} : Next.{j} C.{j} := IncomingAction.over.{j}
+def outOf.{j} : Next.{j} C.{j} := OutgoingAction.over.{j}
+
+def inStep.{j} : Step.{j} C.{j} into.{j} P.{j} P.{j} :=
+  fun A B F => ((fun x => F.map0 x), IncomingAction.lift.{j} A B F)
+def outStep.{j} : Step.{j} C.{j} outOf.{j} P.{j} P.{j} :=
+  fun A B F => ((fun x => F.map0 x), OutgoingAction.lift.{j} A B F)
+
+def incoming.{j} := action.{j} C.{j} into.{j} P.{j} inStep.{j}
+def outgoing.{j} := action.{j} C.{j} outOf.{j} P.{j} outStep.{j}
+
+theorem nextIn.{j} (n : Nat) (A B : StrictCat j) (F : Functor A B) (z : Obj A)
+    (s : Sites.{j} C.{j} into.{j} n (into.{j} A z)) :
+  incoming.{j} (Nat.succ n) A B F (z,s) =
+    incoming.{j} n (into.{j} A z) (into.{j} B (F.map0 z)) (IncomingAction.lift.{j} A B F z) s := rfl
+
+theorem nextOut.{j} (n : Nat) (A B : StrictCat j) (F : Functor A B) (x : Obj A)
+    (s : Sites.{j} C.{j} outOf.{j} n (outOf.{j} A x)) :
+  outgoing.{j} (Nat.succ n) A B F (x,s) =
+    outgoing.{j} n (outOf.{j} A x) (outOf.{j} B (F.map0 x)) (OutgoingAction.lift.{j} A B F x) s := rfl
+
+end StrictSlice

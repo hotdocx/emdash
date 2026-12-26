@@ -1,0 +1,88 @@
+import HigherCategory.OutgoingExtension
+open OutgoingAction
+open OutgoingData
+open OutgoingExtension
+open LocalHoms
+namespace OutgoingTree
+
+def Frame.{j} : Type (j + 1) :=
+  Sigma (A : StrictCat j), Sigma (B : StrictCat j), Operation.{j} A B
+
+def shape.{j} (s : Frame.{j}) : Type j :=
+  let A := s.fst
+  let B := s.snd.fst
+  let F := s.snd.snd
+  forall (z : Obj A),
+    let G := descend.{j} A B F.fst F.snd z
+    Sigma (t : OplaxComparison.{j} (over.{j} A z) (over.{j} B (F.fst.fst z)) G),
+      Boundary.{j} A B F.fst F.snd z t
+
+def next.{j} (s : Frame.{j}) (u : shape.{j} s) (z : Obj s.fst) : Frame.{j} :=
+  let A := s.fst
+  let B := s.snd.fst
+  let F := s.snd.snd
+  (over.{j} A z,(over.{j} B (F.fst.fst z),(descend.{j} A B F.fst F.snd z,(u z).fst)))
+
+def Witness.{j} (s : Frame.{j}) : Type j :=
+  MType j (Frame.{j}) shape.{j} (fun i _ => Obj i.fst) next.{j} s
+
+def certificate.{j} : Evidence.{j} := fun A B F => Witness.{j} (A,(B,F))
+
+def extend.{j} : Continue.{j} certificate.{j} :=
+  fun A B F e z =>
+    let a := observeM (Witness.{j} (A,(B,F))) e
+    ((a.fst z).fst,((a.fst z).snd,a.snd z))
+
+def unfold.{j,l} (P : Frame.{j} -> Type l)
+    (step : forall (s : Frame.{j}), P s -> Sigma (u : shape.{j} s),
+      forall (z : Obj s.fst), P (next.{j} s u z))
+    (s : Frame.{j}) (p : P s) : Witness.{j} s :=
+  coiter l (Witness.{j} s) P step p
+
+def generate.{j} (R : Evidence.{j}) (read : Continue.{j} R)
+    (A B : StrictCat j) (F : Operation.{j} A B) (e : R A B F) :
+    Witness.{j} (A,(B,F)) :=
+  unfold.{j,j+1} (fun s => R s.fst s.snd.fst s.snd.snd)
+    (fun s r =>
+       let f := read s.fst s.snd.fst s.snd.snd r
+       ((fun z => ((f z).fst,(f z).snd.fst)),fun z => (f z).snd.snd)) (A,(B,F)) e
+
+theorem residual.{j} (R : Evidence.{j}) (read : Continue.{j} R)
+    (A B : StrictCat j) (F : Operation.{j} A B) (e : R A B F) (z : Obj A) :
+    let v := read A B F e z
+    let G := descend.{j} A B F.fst F.snd z
+    (extend.{j} A B F (generate.{j} R read A B F e) z).snd.snd =
+      generate.{j} R read (over.{j} A z) (over.{j} B (F.fst.fst z)) (G,v.fst) v.snd.snd := rfl
+
+def strictCertificate.{j} (A B : StrictCat j) (F : Functor A B) :
+    Witness.{j} (A,(B,include.{j} A B F)) :=
+  generate.{j} Strict.{j} fromStrict.{j} A B (include.{j} A B F) (F,rfl)
+
+theorem strictChild.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+  (extend.{j} A B (include.{j} A B F) (strictCertificate.{j} A B F) z).snd.snd =
+    strictCertificate.{j} (over.{j} A z) (over.{j} B (F.map0 z)) (lift.{j} A B F z) := rfl
+
+def certify.{j} (R : Evidence.{j}) (read : Continue.{j} R)
+    (A B : StrictCat j) (u : Program.{j} R A B) : Program.{j} certificate.{j} A B :=
+  (u.fst,generate.{j} R read A B u.fst u.snd)
+
+theorem acts.{j} (R : Evidence.{j}) (read : Continue.{j} R) (n : Nat) :
+    forall (A B : StrictCat j) (u : Program.{j} R A B)
+      (s : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.outOf.{j} n A),
+    send.{j} certificate.{j} extend.{j} n A B (certify.{j} R read A B u) s =
+      send.{j} R read n A B u s :=
+  Iteration.natural.{j+1} (fun k =>
+    forall (A B : StrictCat j) (u : Program.{j} R A B)
+      (s : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.outOf.{j} k A),
+    send.{j} certificate.{j} extend.{j} k A B (certify.{j} R read A B u) s =
+      send.{j} R read k A B u s)
+    (fun _ _ _ _ => rfl)
+    (fun k ih A B u s =>
+      let z := s.fst
+      let w := u.fst.fst.fst z
+      let Y := over.{j} B w
+      congruence.{j} (fun (t : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.outOf.{j} k Y) =>
+        ((w,t) : LabelMovement.Sites.{j} StrictSlice.C.{j} StrictSlice.outOf.{j} (Nat.succ k) B))
+        (ih (over.{j} A z) Y ((OutgoingExtension.step.{j} R read A B u).snd z) s.snd)) n
+
+end OutgoingTree

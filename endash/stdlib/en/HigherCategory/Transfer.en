@@ -1,0 +1,132 @@
+/- Start from the actual local Homs. Each composition has
+   two separately functorial actions, at the given object
+   operation. The mixed laws live at the image of each leg. -/
+import HigherCategory.LocalLayer
+import HigherCategory.TransferIso
+namespace Transfer
+
+def InOne.{u} (I : Type u) (A B : StrictCat u) (f : I -> Obj A -> Obj B) : Type u :=
+  WithValues (forall (_ : I), Functor A B)
+    (fun t => (t,f t.fst t.snd)) (fun t => (t,f t.fst t.snd))
+
+def Point.{u} (D : LocalLayer.Layer.{u}) := D.fst
+def H.{u} (D : LocalLayer.Layer.{u}) := D.snd.fst
+def unit.{u} (D : LocalLayer.Layer.{u}) := D.snd.snd.fst
+def comp.{u} (D : LocalLayer.Layer.{u}) := D.snd.snd.snd
+
+def First.{u} (D : LocalLayer.Layer.{u}) (x y z : Point.{u} D) :=
+  let K := H.{u} D
+  InOne.{u} (Obj (K y z)) (K x y) (K x z) (comp.{u} D x y z)
+
+def Second.{u} (D : LocalLayer.Layer.{u}) (x y z : Point.{u} D) :=
+  let K := H.{u} D
+  InOne.{u} (Obj (K x y)) (K y z) (K x z) (fun f g => comp.{u} D x y z g f)
+
+def Whiskers.{u} (D : LocalLayer.Layer.{u}) :=
+  forall (x y z : Point.{u} D), Sigma (_ : First.{u} D x y z), Second.{u} D x y z
+
+def applyLeft.{u} (D : LocalLayer.Layer.{u}) (a : Whiskers.{u} D)
+    (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) : Functor (H.{u} D x y) (H.{u} D x z) :=
+  atIndex (First.{u} D x y z) (a x y z).fst g
+def applyRight.{u} (D : LocalLayer.Layer.{u}) (a : Whiskers.{u} D)
+    (x y z : Point.{u} D) (f : Obj (H.{u} D x y)) : Functor (H.{u} D y z) (H.{u} D x z) :=
+  atIndex (Second.{u} D x y z) (a x y z).snd f
+
+theorem onPair.{u} (D : LocalLayer.Layer.{u}) (a : Whiskers.{u} D)
+    (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f : Obj (H.{u} D x y)) :
+    (applyLeft.{u} D a x y z g).map0 f = (applyRight.{u} D a x y z f).map0 g := rfl
+
+def HomAction.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) :=
+  forall (x y : Point.{u} D), Functor (H.{u} D x y) (FunCatNatural (T x) (T y))
+
+def Lifting.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (F : HomAction.{u,v} D T) :=
+  forall (x y : Point.{u} D) (f g : Obj (H.{u} D x y)),
+    PointIso.Lifting.{u,v} (T x) (T y) (H.{u} D x y) (F x y) f g
+
+def Identity.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (F : HomAction.{u,v} D T) :=
+  forall (x : Point.{u} D), PointIso.Iso.{v} (T x) (T x)
+    (idCat (CatCart v) (T x)) ((F x x).map0 (unit.{u} D x))
+
+def Binary.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (F : HomAction.{u,v} D T) :=
+  forall (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f : Obj (H.{u} D x y)),
+    PointIso.Iso.{v} (T x) (T z) ((F y z).map0 g ∘ (F x y).map0 f)
+      ((F x z).map0 (comp.{u} D x y z g f))
+
+def AlongFirst.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v)
+    (F : HomAction.{u,v} D T) (a : Whiskers.{u} D) (c : Binary.{u,v} D T F) :=
+  forall (x y z : Point.{u} D) (g : Obj (H.{u} D y z)) (f h : Obj (H.{u} D x y))
+      (i : Hom (H.{u} D x y) f h),
+    let L := (F y z).map0 g
+    let J := applyLeft.{u} D a x y z g
+    let K : StrictCat v := FunCatNatural (T x) (T z)
+    let p := L ∘ (F x y).map0 f
+    let q := L ∘ (F x y).map0 h
+    let r := (F x z).map0 (J.map0 f)
+    let s := (F x z).map0 (J.map0 h)
+    let m := (PointIso.past.{v} (T x) (T y) (T z) L).map1 ((F x y).map1 i)
+    PointIso.EqAt.{v} (T x) (T z) p s
+      (compCat K p r s ((F x z).map1 (J.map1 i)) (c x y z g f).fst)
+      (compCat K p q s (c x y z g h).fst m)
+
+def AlongSecond.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v)
+    (F : HomAction.{u,v} D T) (a : Whiskers.{u} D) (c : Binary.{u,v} D T F) :=
+  forall (x y z : Point.{u} D) (g h : Obj (H.{u} D y z)) (i : Hom (H.{u} D y z) g h) (f : Obj (H.{u} D x y)),
+    let L := (F x y).map0 f
+    let J := applyRight.{u} D a x y z f
+    let K : StrictCat v := FunCatNatural (T x) (T z)
+    let p := (F y z).map0 g ∘ L
+    let q := (F y z).map0 h ∘ L
+    let r := (F x z).map0 (J.map0 g)
+    let s := (F x z).map0 (J.map0 h)
+    let m := (PointIso.along.{v} (T x) (T y) (T z) L).map1 ((F y z).map1 i)
+    PointIso.EqAt.{v} (T x) (T z) p s
+      (compCat K p r s ((F x z).map1 (J.map1 i)) (c x y z g f).fst)
+      (compCat K p q s (c x y z h f).fst m)
+
+def Representation.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) :=
+  Sigma (F : HomAction.{u,v} D T),
+  Sigma (_ : Lifting.{u,v} D T F),
+  Sigma (a : Whiskers.{u} D),
+  Sigma (c : Binary.{u,v} D T F),
+  Sigma (_ : AlongFirst.{u,v} D T F a c),
+  Sigma (_ : AlongSecond.{u,v} D T F a c), Identity.{u,v} D T F
+
+def left.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    IsoCell.Iso.{u} (H.{u} D x y) f (comp.{u} D x y y (unit.{u} D y) f) :=
+  let i := unit.{u} D y
+  let F := d.fst
+  let m := comp.{u} D x y y i f
+  let c := d.snd.snd.snd.fst x y y i f
+  let w := d.snd.snd.snd.snd.snd.snd y
+  let e := TransferIso.left.{v} (T x) (T y) ((F x y).map0 f) ((F y y).map0 i) ((F x y).map0 m) w c
+  PointIso.pull.{u,v} (T x) (T y) (H.{u} D x y) (F x y) (d.snd.fst x y) f m e
+
+def right.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (x y : Point.{u} D) (f : Obj (H.{u} D x y)) :
+    IsoCell.Iso.{u} (H.{u} D x y) (comp.{u} D x x y f (unit.{u} D x)) f :=
+  let i := unit.{u} D x
+  let F := d.fst
+  let m := comp.{u} D x x y f i
+  let c := d.snd.snd.snd.fst x x y f i
+  let w := d.snd.snd.snd.snd.snd.snd x
+  let e := TransferIso.right.{v} (T x) (T y) ((F x y).map0 f) ((F x x).map0 i) ((F x y).map0 m) w c
+  PointIso.pull.{u,v} (T x) (T y) (H.{u} D x y) (F x y) (d.snd.fst x y) m f e
+
+def assoc.{u,v} (D : LocalLayer.Layer.{u}) (T : Point.{u} D -> StrictCat v) (d : Representation.{u,v} D T)
+    (w x y z : Point.{u} D) (h : Obj (H.{u} D y z)) (g : Obj (H.{u} D x y)) (f : Obj (H.{u} D w x)) :
+    IsoCell.Iso.{u} (H.{u} D w z)
+      (comp.{u} D w y z h (comp.{u} D w x y g f)) (comp.{u} D w x z (comp.{u} D x y z h g) f) :=
+  let F := d.fst
+  let c := d.snd.snd.snd.fst
+  let p := comp.{u} D w x y g f
+  let q := comp.{u} D x y z h g
+  let l := comp.{u} D w y z h p
+  let r := comp.{u} D w x z q f
+  let e := TransferIso.assoc.{v} (T w) (T x) (T y) (T z)
+    ((F w x).map0 f) ((F x y).map0 g) ((F y z).map0 h)
+    ((F w y).map0 p) ((F x z).map0 q) ((F w z).map0 l) ((F w z).map0 r)
+    (c w y z h p) (c w x y g f) (c x y z h g) (c w x z q f)
+  PointIso.pull.{u,v} (T w) (T z) (H.{u} D w z) (F w z) (d.snd.fst w z) l r e
+
+end Transfer

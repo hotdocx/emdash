@@ -1,0 +1,56 @@
+/- Any strict ambient and actual unit and counit branches. -/
+import HigherCategory.Iteration
+namespace DirectedChoice
+
+def Goal.{j} : Type (j + 1) :=
+  Sigma (K : StrictCat j), Sigma (x : Obj K), Sigma (y : Obj K), Obj (Hom K x y)
+
+def data.{j} (g : Goal.{j}) : Type j :=
+  let K := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  Sigma (i : Obj (Hom K y x)),
+    Sigma (_ : Obj (Hom (Hom K x x) (idCat K x) (compCat K i f))),
+    Obj (Hom (Hom K y y) (compCat K f i) (idCat K y))
+
+def child.{j} (g : Goal.{j}) (a : data.{j} g) (b : Bool) : Goal.{j} :=
+  let K := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  Iteration.sign.{j+1} (fun _ => Goal.{j})
+    ((Hom K x x),(idCat K x,(compCat K a.fst f,a.snd.fst)))
+    ((Hom K y y),(compCat K f a.fst,(idCat K y,a.snd.snd))) b
+
+def Certificate.{j} (g : Goal.{j}) : Type j :=
+  MType j Goal.{j} data.{j} (fun _ _ => Bool) child.{j} g
+
+def view.{j} (g : Goal.{j}) (q : Certificate.{j} g) :=
+  observeM (Certificate.{j} g) q
+
+def pack.{j} (g : Goal.{j}) (a : data.{j} g)
+    (l : Certificate.{j} (child.{j} g a false))
+    (r : Certificate.{j} (child.{j} g a true)) : Certificate.{j} g :=
+  nodeM (Certificate.{j} g) (a,Iteration.sign.{j} (fun b => Certificate.{j} (child.{j} g a b)) l r)
+
+def Layer.{j,l} (P : Goal.{j} -> Type l) (g : Goal.{j}) :=
+  Sigma (a : data.{j} g), forall (b : Bool), P (child.{j} g a b)
+
+def generate.{j,l} (P : Goal.{j} -> Type l) (step : forall (h : Goal.{j}), P h -> Layer.{j,l} P h)
+    (g : Goal.{j}) (q : P g) : Certificate.{j} g :=
+  coiter l (Certificate.{j} g) P step q
+
+theorem recover.{j,l} (P : Goal.{j} -> Type l) (step : forall (h : Goal.{j}), P h -> Layer.{j,l} P h)
+    (g : Goal.{j}) (q : P g) (b : Bool) :
+  let d := step g q
+  (view.{j} g (generate.{j,l} P step g q)).snd b =
+    generate.{j,l} P step (child.{j} g d.fst b) (d.snd b) := rfl
+
+theorem retain.{j} (g : Goal.{j}) (a : data.{j} g)
+    (l : Certificate.{j} (child.{j} g a false))
+    (r : Certificate.{j} (child.{j} g a true)) :
+  let v := view.{j} g (pack.{j} g a l r)
+  Sigma (_ : v.snd false = l), v.snd true = r := (rfl,rfl)
+
+end DirectedChoice

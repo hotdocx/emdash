@@ -329,7 +329,7 @@ def dispTransport_opCartesian_equiv
     (q : Obj (Hom K y z))
     (u : Obj (E.map0 x))
     (w : Obj (E.map0 z)) :
-    Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w) ≃
+    Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w) ≃ᵢ
       Sigma (m : Obj (Hom (DispSigma K E) (x, u) (z, w))), m.fst = compCat K q p :=
   (fun (gamma : Obj (Hom (E.map0 z) ((E.map1 q).map0 ((E.map1 p).map0 u)) w)) =>
     let liftP : Obj (Hom (DispSigma K E) (x, u) (y, (E.map1 p).map0 u)) := dispTransport K E x y p u
@@ -799,7 +799,7 @@ def nativeClovenCartesianToChevalley
     `ChevalleyFibration E K p ≃ NativeClovenCartesianFibration E K p`! -/
 def chevalleyFibration_equiv_nativeClovenCartesian
     (E K : StrictCat 0) (p : Functor E K) :
-    ChevalleyFibration E K p ≃ NativeClovenCartesianFibration E K p :=
+    ChevalleyFibration E K p ≃ᵢ NativeClovenCartesianFibration E K p :=
   (chevalleyToNativeClovenCartesian E K p,
    (nativeClovenCartesianToChevalley E K p,
     (fun (_ : ChevalleyFibration E K p) => rfl,

@@ -1,0 +1,72 @@
+/- Change the unit image on the whole comparison before evaluating
+   at a particular edge. Afterwards, the two component paths are
+   independent inputs. Neither step identifies a higher loop. -/
+import HigherCategory.LocalHoms
+open LocalHoms
+namespace UnitAction
+
+def post (X B : StrictCat 0) (x y : Obj B) (F : Functor X (Hom B x y))
+    (u : Hom B y y) : Functor X (Hom B x y) :=
+  fun^f (a : X) : Hom B x y => compCat B x y y u (F.map0 a)
+
+def entries (X B : StrictCat 0) (x y : Obj B) (F : Functor X (Hom B x y))
+    (u : Hom B y y) : Type :=
+  Obj (Hom (FunCatLax X (Hom B x y)) (post X B x y F u) F)
+
+def atUnit (A B : StrictCat 0) (F : Data A B) (m : LaxComparison A B F) (x y : Obj A) :
+    entries (Hom A x y) B (F.fst x) (F.fst y) (F.snd x y)
+      ((F.snd y y).map0 (idCat A y)) :=
+  let P : StrictCat 0 := Hom A x y
+  let R : StrictCat 0 := Hom A y y
+  let K : StrictCat 0 := Hom B (F.fst x) (F.fst y)
+  let ins := fun^f (f : P) : ProdCat P R => (f,idCat A y)
+  let pre := (precompGray P (ProdCat P R) K).map0 ins
+  pre.map1 (m x y y)
+
+def Units (A B : StrictCat 0) (F : Data A B) :=
+  forall (x : Obj A), (F.snd x x).map0 (idCat A x) = idCat B (F.fst x)
+
+def change (A B : StrictCat 0) (F : Data A B) (m : LaxComparison A B F) (u : Units A B F)
+    (x y : Obj A) :
+  let P : StrictCat 0 := Hom A x y
+  let K : StrictCat 0 := Hom B (F.fst x) (F.fst y)
+  Obj (Hom (FunCatLax P K) (F.snd x y) (F.snd x y)) :=
+  let t := (F.snd y y).map0 (idCat A y)
+  Eq.ndrec (Obj (Hom B (F.fst y) (F.fst y))) t
+    (entries (Hom A x y) B (F.fst x) (F.fst y) (F.snd x y))
+    (atUnit A B F m x y) (idCat B (F.fst y)) (u y)
+
+def Components (X K : StrictCat 0) (F : Functor X K)
+    (a : Hom (FunCatLax X K) F F) :=
+  forall (f : Obj X), a.atObj f = idCat K (F.map0 f)
+
+def over (D : StrictCat 0) (u v u' v' : Obj D) (s : u = u') (t : v = v')
+    (a : Hom D u v) : Obj (Hom D u' v') :=
+  Eq.ndrec (Obj D) v (fun r => Obj (Hom D u' r))
+    (Eq.ndrec (Obj D) u (fun r => Obj (Hom D r v)) a u' s) v' t
+
+def keep (X K : StrictCat 0) (F : Functor X K)
+    (t : Hom (FunCatLax X K) F F) (p : Components X K F t)
+    (f g : Obj X) (a : Hom X f g) :
+  Obj (Hom (Hom K (F.map0 f) (F.map0 g)) (F.map1 a) (F.map1 a)) :=
+  let x := F.map0 f
+  let y := F.map0 g
+  let m := F.map1 f g a
+  let L : StrictCat 0 := Hom K x y
+  over L (compCat K m (t.atObj f)) (compCat K (t.atObj g) m) m m
+    (congrArg (fun (b : Hom K x x) => compCat K m b) (p f))
+    (congrArg (fun (b : Hom K y y) => compCat K b m) (p g))
+    ((tlaxity t f g).atObj a)
+
+def actual (A B : StrictCat 0) (F : Data A B) (m : LaxComparison A B F) (u : Units A B F)
+    (x y : Obj A) :=
+  keep (Hom A x y) (Hom B (F.fst x) (F.fst y)) (F.snd x y) (change A B F m u x y)
+
+theorem strictFace (A B : StrictCat 0) (F : Functor A B) (x y : Obj A)
+    (f g : Hom A x y) (a : Hom (Hom A x y) f g) :
+  let H := homFun F x y
+  let K : StrictCat 0 := Hom B (F.map0 x) (F.map0 y)
+  actual A B (strict A B F) (forward A B F) (fun _ => rfl) x y (fun _ => rfl) f g a =
+    idCat (Hom K (F.map1 f) (F.map1 g)) (H.map1 f g a) := rfl
+
+end UnitAction

@@ -80,7 +80,7 @@ def w3IdFunctor (C : Cat1) : Functor1 C C :=
       (fun (_ : cObj C) => rfl,
        fun (X Y Z : cObj C) (_ : cHom C Y Z) (_ : cHom C X Y) => rfl)))
 
-def transEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+def transEquiv (A B C : Type) (e1 : A ≃ᵢ B) (e2 : B ≃ᵢ C) : A ≃ᵢ C :=
   (fun (a : A) => e2.fst (e1.fst a),
     (fun (c : C) => e1.snd.fst (e2.snd.fst c),
       (fun (a : A) =>
@@ -123,7 +123,7 @@ def w3IsoPostcompEquiv
     (C : Cat1)
     (A B1 B2 : cObj C)
     (e : Iso1 C B1 B2) :
-    cHom C A B1 ≃ cHom C A B2 :=
+    cHom C A B1 ≃ᵢ cHom C A B2 :=
   (fun (f : cHom C A B1) => cComp C A B1 B2 e.fst f,
     (fun (g : cHom C A B2) => cComp C A B2 B1 e.snd.fst g,
       (fun (f : cHom C A B1) =>
@@ -147,7 +147,7 @@ def w3IsoPrecompEquiv
     (C : Cat1)
     (A1 A2 B : cObj C)
     (e : Iso1 C A1 A2) :
-    cHom C A2 B ≃ cHom C A1 B :=
+    cHom C A2 B ≃ᵢ cHom C A1 B :=
   (fun (g : cHom C A2 B) => cComp C A1 A2 B g e.fst,
     (fun (f : cHom C A1 B) => cComp C A2 A1 B f e.snd.fst,
       (fun (g : cHom C A2 B) =>
@@ -176,7 +176,7 @@ def w3IsoPrecompEquiv
 structure HomAdjunction1 (C D : Cat1) (L : Functor1 C D) (R : Functor1 D C) where
   homEquiv :
     forall (X : cObj C) (Y : cObj D),
-      cHom D (fObj C D L X) Y ≃ cHom C X (fObj D C R Y)
+      cHom D (fObj C D L X) Y ≃ᵢ cHom C X (fObj D C R Y)
 
 /-- Adjunctions compose contravariantly on right adjoints: `(L_2 ∘ L_1) ⊣ (R_1 ∘ R_2)`! -/
 def compHomAdjunction1
@@ -235,7 +235,7 @@ def sixFunctor_projection_formula_hom_equiv
     mcHom MY
       (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF)
         (mcTen MX A (fObj (mcCat MY) (mcCat MX) (@SixFunctorMorphism1.fUpperStar MX MY CX CY SF) B)))
-      C ≃
+      C ≃ᵢ
     mcHom MY
       (mcTen MY
         (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) A)
@@ -435,7 +435,7 @@ def dep_projection_formula_equiv
     (A : X -> Type)
     (B : Y -> Type)
     (y : Y) :
-    depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y ≃
+    depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y ≃ᵢ
       Prod (depSigmaFam X Y f A y) (B y) :=
   (fun (w : depSigmaFam X Y f (fun (x : X) => Prod (A x) (depPullbackFam X Y f B x)) y) =>
     ((w.fst, (w.snd.fst, w.snd.snd.fst)),
@@ -715,7 +715,7 @@ def cdExcision_kernel_equiv
     (resU : RModHom1 R FU FW)
     (resV : RModHom1 R FV FW) :
     (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
-      rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW) ≃
+      rmAdd1 R FW (resU.fst uv.fst) (@RMod1.neg R FW (resV.fst uv.snd)) = rmZero1 R FW) ≃ᵢ
     (Sigma (uv : Prod (rmCar1 R FU) (rmCar1 R FV)),
       resU.fst uv.fst = resV.fst uv.snd) :=
   (fun w => (w.fst, w3_rmod_sub_zero_imp_eq R FW (resU.fst w.fst.fst) (resV.fst w.fst.snd) w.snd),
@@ -764,7 +764,7 @@ def verdier_hom_symm_equiv
     (S : SymmetricMonoidalCat1 M)
     (C : ClosedMonoidalCat1 M)
     (omegaX A B : mcObj M) :
-    mcHom M A (verdierDualObj M C omegaX B) ≃
+    mcHom M A (verdierDualObj M C omegaX B) ≃ᵢ
       mcHom M B (verdierDualObj M C omegaX A) :=
   transEquiv
     (mcHom M A (verdierDualObj M C omegaX B))
@@ -810,7 +810,7 @@ def verdier_intertwines_shriek_star_hom_equiv
     mcHom MY
       A
       (verdierDualObj MY CY omegaY
-        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F)) ≃
+        (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerShriek MX MY CX CY SF) F)) ≃ᵢ
     mcHom MY
       A
       (fObj (mcCat MX) (mcCat MY) (@SixFunctorMorphism1.fLowerStar MX MY CX CY SF)
@@ -961,7 +961,7 @@ theorem sierpinski_naive_base_change_fails
     (R : CommRing1)
     (hNonTriv : crZero R = crOne R -> Empty)
     (hIso :
-      rmCar1 R (sierpIStar R (sierpJLowerStar R (regularRMod1 R))) ≃
+      rmCar1 R (sierpIStar R (sierpJLowerStar R (regularRMod1 R))) ≃ᵢ
         rmCar1 R (sierpIStar R (sierpJShriek R (regularRMod1 R)))) :
     Empty :=
   hNonTriv
@@ -971,7 +971,7 @@ theorem sierpinski_naive_base_change_fails
       _ = hIso.snd.fst (hIso.fst (crOne R)) := rfl
       _ = crOne R := hIso.snd.snd.fst (crOne R))
 
-theorem w3_bool_not_equiv_unit (h : Bool ≃ Unit) : Empty :=
+theorem w3_bool_not_equiv_unit (h : Bool ≃ᵢ Unit) : Empty :=
   CategoryTheory.bool_false_ne_true
     (calc
       false = h.snd.fst (h.fst false) := Eq.symm (h.snd.snd.fst false)
@@ -1010,7 +1010,7 @@ theorem z2ToZLinear_eq_zero (phi : Z2ToZLinear) : phi = z2DualZero :=
     (z2ToZLinear_fn_eq_zero phi)
 
 /-- `Hom_Z(Z/2Z, Z) ≃ Unit` (`0` axioms!) — the unshifted linear / Verdier dual vanishes! -/
-def z2_dual_over_Z_equiv_unit : Z2ToZLinear ≃ Unit :=
+def z2_dual_over_Z_equiv_unit : Z2ToZLinear ≃ᵢ Unit :=
   (fun (_ : Z2ToZLinear) => (),
     (fun (_ : Unit) => z2DualZero,
       (fun (phi : Z2ToZLinear) => Eq.symm (z2ToZLinear_eq_zero phi),
@@ -1034,7 +1034,7 @@ theorem z2Bidual_fn_eq_zero (w : Z2BidualOverZ) :
   ext phi
   exact Eq.symm (z2Bidual_always_zero w phi)
 
-def z2_bidual_over_Z_equiv_unit : Z2BidualOverZ ≃ Unit :=
+def z2_bidual_over_Z_equiv_unit : Z2BidualOverZ ≃ᵢ Unit :=
   (fun (_ : Z2BidualOverZ) => (),
     (fun (_ : Unit) => z2BidualZero,
       (fun (w : Z2BidualOverZ) =>
@@ -1052,7 +1052,7 @@ def z2_bidual_over_Z_equiv_unit : Z2BidualOverZ ≃ Unit :=
     demonstrating why derived `RHom_Z(RHom_Z(Z/2Z, Z), Z) ≃ Z/2Z` (`Ext^1_Z(Z/2Z, Z) ≅ Z/2Z`)
     requires the full derived / stable category rather than underived `Hom_Z`! -/
 @[sga "4.XVIII.3", stacks "0A9P", ha "7.2.2.7", vol1 "chapter-18", vol2 "chapter-11", tag "EN_NC20B_Z2_VERDIER_BIDUALITY_FAILS" "NC-20b Failure of Unshifted Biduality on Non-Dualizable Z/2Z Over Z"]
-theorem z2_verdier_biduality_fails (hBidual : Z2BidualOverZ ≃ Bool) : Empty :=
+theorem z2_verdier_biduality_fails (hBidual : Z2BidualOverZ ≃ᵢ Bool) : Empty :=
   w3_bool_not_equiv_unit
     (transEquiv
       Bool

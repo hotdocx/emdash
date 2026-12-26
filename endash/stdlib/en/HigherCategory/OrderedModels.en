@@ -1,0 +1,62 @@
+/- The ordered examples keep the directed comparisons at
+   their actual Homs. Each attempted inverse has an impossible
+   underlying inequality. -/
+import HigherCategory.Doubling
+import HigherCategory.BooleanClosure
+import HigherCategory.Divider
+import HigherCategory.DirectedMonads
+namespace HigherCategory
+
+def asDirected (C : LocalSkew.Model) : Directed :=
+  ((LocalSkew.model,LocalSkew.code C),
+    (SkewMap.fixedSecond C,(SkewMap.fixedFirst C,(SkewMap.assoc C,(SkewMap.left C,SkewMap.right C)))))
+
+def monadAt (C : LocalSkew.Model) (M : TerminalAction.Monad C) : NativeMonad (asDirected C) := M
+
+def toMonad (C : LocalSkew.Model) (M : NativeMonad (asDirected C)) := TerminalAction.construct C M
+
+theorem fromMonad (C : LocalSkew.Model) (M : NativeMonad (asDirected C)) :
+  monadAt C (TerminalAction.extract C (toMonad C M)) = M := rfl
+
+def NatDoublingNativeLaxCat := Doubling.model
+def natDoublingOne1 := Doubling.tick
+
+theorem natDoublingNative_five_vs_seven_rfl :
+  Prod (Doubling.first = (tt,5)) (Doubling.second = (tt,7)) := (rfl,rfl)
+theorem natDoublingNative_not_1strict (h : Doubling.first = Doubling.second) : Empty :=
+  Doubling.notStrict h
+theorem natDoublingNative_assoc_non_omegaEquiv (e : DirectedWitness.Certificate Doubling.goal) : Empty :=
+  Doubling.noReturn e
+
+def OrderedBoolOrCat := BooleanExample.disjunction
+def boolOrClosureNativeMonad : NativeMonad (asDirected OrderedBoolOrCat) := BooleanExample.monad
+def boolOrClosureLaxFun := toMonad OrderedBoolOrCat boolOrClosureNativeMonad
+
+theorem boolOrClosureLaxFun_non_normal
+    (h : (boolOrClosureLaxFun.fst.snd tt tt).map0 tt =
+      SkewMap.one OrderedBoolOrCat (boolOrClosureLaxFun.fst.fst tt)) : Empty :=
+  BooleanExample.notNormal h
+
+theorem boolOrClosureLaxFun_unitor_non_omegaEquiv
+    (e : DirectedWitness.Certificate (BoolLeStrictCat,((tt,false),((tt,true),boolOrClosureLaxFun.snd.fst tt)))) : Empty :=
+  BooleanExample.noInverse e
+
+def DiscreteNatAddCat := Divider.C
+def OrderedNatAddCat := Divider.D
+def ClockDiv2Native : NormalSkew.Normal DiscreteNatAddCat OrderedNatAddCat := Divider.normal
+
+def clockAction := NormalSkew.forget DiscreteNatAddCat OrderedNatAddCat ClockDiv2Native
+theorem clockDiv2Native_unitor_rfl :
+    clockAction.snd.fst tt = idCat NatLeStrictCat (tt,0) := rfl
+theorem clockDiv2Native_one_plus_one_rfl :
+    let n := (clockAction.fst.snd tt tt).map0 Divider.tick
+    let m := SkewMap.pair DiscreteNatAddCat tt tt tt Divider.tick Divider.tick
+    Prod (SkewMap.pair OrderedNatAddCat tt tt tt n n = (tt,0))
+      ((clockAction.fst.snd tt tt).map0 m = (tt,1)) := (rfl,rfl)
+
+theorem clockDiv2Native_compositor_non_omegaEquiv
+    (e : DirectedWitness.Certificate (NatLeStrictCat,((tt,0),((tt,1),
+      clockAction.snd.snd.fst tt tt tt Divider.tick Divider.tick)))) : Empty :=
+  Divider.noReturn e
+
+end HigherCategory

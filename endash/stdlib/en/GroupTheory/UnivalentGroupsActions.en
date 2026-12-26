@@ -286,7 +286,7 @@ theorem grpHom_map_inv
 
 /-- Group isomorphism `GrpIso1 G H gG gH` (`G ≃ H` preserving multiplication). -/
 def GrpIso1 (G H : Type) (gG : Grp1 G) (gH : Grp1 H) : Type :=
-  Sigma (e : G ≃ H),
+  Sigma (e : G ≃ᵢ H),
     forall (x y : G), e.fst (gMul G gG x y) = gMul H gH (e.fst x) (e.fst y)
 
 def grpIsoToHom (G H : Type) (gG : Grp1 G) (gH : Grp1 H) (iso : GrpIso1 G H gG gH) : GrpHom1 G H gG gH :=
@@ -654,7 +654,7 @@ theorem gSetHom_equiv_deloopNatTrans
     (X Y : Type)
     (aX : GAction1 G gG X)
     (aY : GAction1 G gG Y) :
-    GSetHom1 G gG X Y aX aY ≃
+    GSetHom1 G gG X Y aX aY ≃ᵢ
     CategoryTheory.CopshHom
       (deloopGrpCat1 G gG)
       (gActionToDeloopCopresheaf G gG X aX)
@@ -748,7 +748,7 @@ theorem orbitSet_universal_equiv
     (X Z : Type)
     (aX : GAction1 G gG X)
     (hSetZ : IsSetGrpd Z) :
-    (OrbitSet1 G gG X aX -> Z) ≃
+    (OrbitSet1 G gG X aX -> Z) ≃ᵢ
     CategoryTheory.CoeqFork
       (Prod G X) X
       (fun p => gaAct G gG X aX p.fst p.snd)
@@ -781,7 +781,7 @@ theorem principal_torsor_equiv
     (X : Type)
     (aX : GAction1 G gG X)
     (tor : IsPrincipalTorsor1 G gG X aX) :
-    Sigma (e : G ≃ X),
+    Sigma (e : G ≃ᵢ X),
       forall (g h : G), e.fst (gMul G gG g h) = gaAct G gG X aX g (e.fst h) :=
   let x0 := tor.fst
   let hFree := tor.snd.fst
@@ -811,7 +811,7 @@ theorem gSetHom_from_regular_equiv
     (gG : Grp1 G)
     (Y : Type)
     (aY : GAction1 G gG Y) :
-    GSetHom1 G gG G Y (regularGAction1 G gG) aY ≃ Y :=
+    GSetHom1 G gG G Y (regularGAction1 G gG) aY ≃ᵢ Y :=
   ((fun (phi : GSetHom1 G gG G Y (regularGAction1 G gG) aY) => phi.fst (gOne G gG)),
     ((fun (y0 : Y) =>
         (fun g => gaAct G gG Y aY g y0,

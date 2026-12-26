@@ -1,0 +1,55 @@
+/- Successive choices in a model of directed composition. The two
+   children belong to the actual endomorphism Homs at the two ends. -/
+import HigherCategory.Ambient
+import HigherCategory.BinaryWitness
+import HigherCategory.Iteration
+
+open Ambient
+namespace Chosen
+
+def Goal.{u} (M : Operations.{u}) : Type (u + 1) :=
+  Sigma (C : Kind.{u} M), Sigma (x : points.{u} M C), Sigma (y : points.{u} M C), cell.{u} M C x y
+
+def Choices.{u} (M : Operations.{u}) (g : Goal.{u} M) : Type u :=
+  let C := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  Sigma (i : cell.{u} M C y x),
+    Sigma (_ : cell.{u} M (hom.{u} M C x x) (unit.{u} M C x) (paste.{u} M C x y x i f)),
+      cell.{u} M (hom.{u} M C y y) (paste.{u} M C y x y f i) (unit.{u} M C y)
+
+def branch.{u} (M : Operations.{u}) (g : Goal.{u} M) (d : Choices.{u} M g) (b : Bool) : Goal.{u} M :=
+  let C := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  Iteration.sign.{u+1} (fun _ => Goal.{u} M)
+    ((hom.{u} M C x x),(unit.{u} M C x,(paste.{u} M C x y x d.fst f,d.snd.fst)))
+    ((hom.{u} M C y y),(paste.{u} M C y x y f d.fst,(unit.{u} M C y,d.snd.snd))) b
+
+def scheme.{u} (M : Operations.{u}) :=
+  BinaryWitness.Scheme.mk.{u} (Goal.{u} M) (Choices.{u} M) (branch.{u} M)
+
+def Certificate.{u} (M : Operations.{u}) (g : Goal.{u} M) : Type u := BinaryWitness.Witness.{u} (scheme.{u} M) g
+
+def Equivalence.{u} (M : Operations.{u}) (C : Kind.{u} M) (x y : points.{u} M C) (f : cell.{u} M C x y) : Type u :=
+  Certificate.{u} M (C,(x,(y,f)))
+
+def inspect.{u} (M : Operations.{u}) (g : Goal.{u} M) (e : Certificate.{u} M g) : Choices.{u} M g :=
+  BinaryWitness.root.{u} (scheme.{u} M) g e
+
+def higher.{u} (M : Operations.{u}) (g : Goal.{u} M) (e : Certificate.{u} M g) (b : Bool) :
+    Certificate.{u} M (branch.{u} M g (inspect.{u} M g e) b) :=
+  BinaryWitness.child.{u} (scheme.{u} M) g e b
+
+-- Invertibility of a selected associator doesn’t truncate the higher.{u} data.
+def Associative.{u} (M : Operations.{u}) (c : Comparisons.{u} M) : Type (u + 1) :=
+  forall (C : Kind.{u} M) (w x y z : points.{u} M C)
+      (h : cell.{u} M C y z) (g : cell.{u} M C x y) (f : cell.{u} M C w x),
+    Equivalence.{u} M (hom.{u} M C w z)
+      (paste.{u} M C w y z h (paste.{u} M C w x y g f))
+      (paste.{u} M C w x z (paste.{u} M C x y z h g) f)
+      (@Comparisons.assoc.{u} M c C w x y z h g f)
+
+end Chosen

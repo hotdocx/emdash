@@ -12,9 +12,10 @@
       "kerodonTag": "006P",
       "stacksTag": "05R0",
       "mathlibRef": "CategoryTheory.Triangulated.Pretriangulated",
-      "title": "Stable Infinity-Categories via Zero Object and Fiber-Cofiber Equivalence",
+      "title": "Pointed mapping data with supplied stability equivalences",
       "classicalMechanism": "Pointed quasicategory with finite limits/colimits where squares are pullbacks iff pushouts (inner-horn fillers + straightening).",
-      "syntheticEndashMechanism": "Synthetic pointed category carrier equipped with zero object, fiber/cofiber triangles, and mutual inverse loop/suspension equivalences (0 axioms).",
+      "syntheticEndashMechanism": "The carrier takes mapping spaces, composition, a designated zero, loop and suspension data, comparison equivalences and laws as input. A separate theorem excludes a uniform stability unit for pointed spaces.",
+      "formalScope": "Stability is input. The pointed groupoid example rules out the proposed uniform stability construction.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-2",
@@ -38,9 +39,10 @@
     {
       "haRef": "1.1.2.8",
       "kerodonTag": "017D",
-      "title": "Fiber and Cofiber Sequences and Exactness of Ext^0",
+      "title": "Adjacent zero composites on Ext⁰ and a separate Puppe map",
       "classicalMechanism": "Simplicial homotopy cofiber/fiber triangles inducing exact sequences on homotopy mapping sets.",
-      "syntheticEndashMechanism": "Synthetic ExactTriangle(X, Y, Z) with adjacent composition annihilation on π_0 Map_C(-, W) and Puppe cofiber sequences.",
+      "syntheticEndashMechanism": "A triangle includes two zero composites. On π₀ Map(W,−) the first two induced maps compose to zero. Separately, pushout recursion gives a map from a cofiber to a suspension. Exactness would require a comparison with a fiber and passage to components.",
+      "formalScope": "The triangle supplies mapping data. The checked Ext-zero composite vanishes. Full exactness requires a separate argument.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -72,6 +74,7 @@
       "title": "Rotation of Exact Triangles and Octahedral Cofiber Composition",
       "classicalMechanism": "Iterated pushout rectangles in a stable quasicategory rotating X -> Y -> Z -> X[1] and composing cofibers.",
       "syntheticEndashMechanism": ".en-authored TriangleRotationData (rotateForward / rotateBackward) and OctahedralCofiberData in HigherAlgebra.Triangulated.",
+      "formalScope": "Rotation data are supplied. The rotated Ext-zero composite vanishes.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -107,6 +110,7 @@
       "title": "Additive Homotopy Groups and Graded Ext^n_C(X, Y)",
       "classicalMechanism": "Eckmann-Hilton abelian group structure on π_0 Map_C(X, Y) via double loop spaces in a stable quasicategory.",
       "syntheticEndashMechanism": "0-axiom AbGroup structure on π_0 Map_C(X, Y[n]) via loop-space group multiplication and spectrum mapping equivalence π_{-n} map_C(X, Y).",
+      "formalScope": "The abelian group operations use the supplied stable mapping data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-8",
@@ -138,6 +142,7 @@
       "title": "Multiplicative Graded Ext Yoneda-Product Algebra",
       "classicalMechanism": "Composition in the homotopy category hC inducing graded ring structure on Ext*_C(X, X) and module Ext*_R(k, k).",
       "syntheticEndashMechanism": "Synthetic Yoneda cup composition + LCF-certified chain-map lifting `by cas_ext_mul` separating polynomial F_2[x]/(x^2) from exterior Koszul F_2[x,y].",
+      "formalScope": "The Yoneda product and a finite nonzero square have separate witnesses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-31"
@@ -179,6 +184,7 @@
       "title": "Verdier Triangulated Structure on the Homotopy Category hC",
       "classicalMechanism": "Passage from stable quasicategory C to its homotopy category hC equipped with shift [1] and distinguished triangles (TR1-TR4).",
       "syntheticEndashMechanism": ".en-authored TriangulatedCat package in HigherAlgebra.Triangulated assembling shift equivalence, identity/cofiber triangles, rotation, and octahedral axiom.",
+      "formalScope": "The triangulated structure is supplied. The checked pair of maps composes to zero.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-10",
@@ -216,6 +222,7 @@
       "title": "Exact Functors Preserve Zero Objects, Triangles, Shifts, and Ext Addition",
       "classicalMechanism": "Finite-limit-preserving functors between stable quasicategories commute with suspension and induce additive maps on hC.",
       "syntheticEndashMechanism": ".en-authored ExactFunctor(C, D) in HigherAlgebra.ExactFunctors proving preservation of exact triangles and AbGroup homomorphisms on Ext^n (with NC-14a non-exact refutation).",
+      "formalScope": "The composition construction acts on functors with the specified exactness data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -253,6 +260,7 @@
       "title": "t-Structures, Hom-Orthogonality, and Truncation Functors",
       "classicalMechanism": "Subcategories (C_{>=0}, C_{<=0}) closed under shifts with Hom(X, Y[-1]) = 0 and truncation fiber sequences τ_{>=0} X -> X -> τ_{<= -1} X.",
       "syntheticEndashMechanism": ".en-authored TStructure(C) in HigherAlgebra.TStructureHeart with orthogonality, truncations, and degree-shift non-collapse A in C^♡ -> A[1] in C_{<=0} -> A ≃ 0 (NC-14a).",
+      "formalScope": "The identity vanishing result assumes the stated t-structure and heart conditions.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-7",
@@ -291,6 +299,7 @@
       "title": "Constructive Truncated Fiber/Cofiber Heart Kernels and Cokernels",
       "classicalMechanism": "Beilinson-Bernstein-Deligne / Lurie proof that τ_{>=0} fib(f) and τ_{<=0} cofib(f) compute categorical kernels and cokernels in C^♡.",
       "syntheticEndashMechanism": ".en-authored derive_heart_kernel_from_trunc_fiber & derive_heart_cokernel_from_trunc_cofiber deriving KernelData and CokernelData directly from fiber/cofiber lifting + t-structure orthogonality.",
+      "formalScope": "Kernel data are derived from the supplied truncated fibre specification.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -328,6 +337,7 @@
       "title": "The Heart C^♡ of a t-Structure Is an Abelian Category",
       "classicalMechanism": "Beilinson-Bernstein-Deligne / Lurie proof that C^♡ = C_{>=0} ∩ C_{<=0} has kernels τ_{>=0} fib(f), cokernels τ_{<=0} cofib(f), and Coim(f) ≃ Im(f).",
       "syntheticEndashMechanism": ".en-authored heartToAbelianCat in HigherAlgebra.TStructureHeart instantiating Volume 0's AbelianCat directly so C^♡ inherits the 6-Term Snake Lemma and LES with 0 axioms!",
+      "formalScope": "The heart construction and coimage comparison use the stated heart hypotheses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -364,6 +374,7 @@
       "title": "Massey Exact Couples, Filtered Complexes, and Spectral Sequences",
       "classicalMechanism": "t-structure tower / filtered-object spectral sequences with differential d_r = j ∘ k^{-1} and d_r^2 = 0.",
       "syntheticEndashMechanism": "0-axiom Massey ExactCouple in AbelianCat (d^2 = 0, derived couple E_{r+1}) + LCF-certified `by cas_spectral_seq` UCSS and AHSS torsion computations.",
+      "formalScope": "The differential squares to zero for the supplied exact couple.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-31"
@@ -395,6 +406,7 @@
       "title": "Simplicial Abelian Groups, Moore Normalization, and the Dold–Kan Correspondence",
       "classicalMechanism": "Equivalence N : Fun(Δ^op, Ab) ⇄ Ch_{>=0}(Ab) : Γ quotienting degenerate simplices via alternating face boundaries.",
       "syntheticEndashMechanism": "Constructive bounded Dold–Kan N ⇄ Γ (doldKan_N_Gamma_equiv, doldKan_Gamma_N_splitting_equiv, boundary compatibility) + NC-15a unnormalized degeneracy non-vanishing.",
+      "formalScope": "The normalization and denormalization maps apply to the displayed simplicial data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-29",
@@ -436,6 +448,7 @@
       "title": "Derived Functors Ext^n_R(M, N) and Tor_n^R(M, N) via Projective Resolutions",
       "classicalMechanism": "Derived category D^-(R) equivalence identifying stable Hom(M, N[n]) with classical projective-resolution cohomology.",
       "syntheticEndashMechanism": "Constructive chain-homotopy Ext recovery on Z/2Z and Koszul k[x] + LCF-certified `by cas_ext` projective resolutions over Z and F_2[x,y].",
+      "formalScope": "The Bockstein and Koszul calculations concern the displayed coefficient examples.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -469,6 +482,7 @@
       "title": "Gabriel–Zisman Calculus of Fractions W^{-1}C, Bousfield Reflectors, and Quasi-Iso 2-out-of-3",
       "classicalMechanism": "Dwyer–Kan / Gabriel–Zisman localization inverting quasi-isomorphisms to present the derived category D(A) = Ch(A)[W_{qis}^{-1}].",
       "syntheticEndashMechanism": "Left multiplicative systems, Ore roof composition, reflective Bousfield localization Hom(LX, Y) ≃ Hom(X, ιY), full quasi-iso 2-out-of-3, & NC-15a non-Ore / non-quasi-iso refutations.",
+      "formalScope": "The roof construction uses the Ore data of the supplied multiplicative system.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -515,6 +529,7 @@
       "title": "Omega-Spectra Sp, Suspension-Loop Adjunction, and Generalized Cohomology E^n(T)",
       "classicalMechanism": "Stabilization of pointed spaces via homotopy limits of loop functors, Σ^∞ ⊣ Ω^∞, and E^n(T) = [Σ^∞ T_+, Σ^n E]_Sp.",
       "syntheticEndashMechanism": "HoTT Pushout/Trunc0 HITs, Σ_* ⊣ Ω_*, disjoint basepoint T_+ ⊣ Forget_*, OmegaSpectrum, and E^n(T) ≃ [Σ^∞ T_+, Σ^n E]_Sp ≃ π_{-n} map_Sp(Σ^∞ T_+, E) evaluated on 1, S^0, S^1.",
+      "formalScope": "The suspension and mapping calculations use the encoded spectrum structure.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -547,6 +562,7 @@
       "title": "Monoidal, Braided, Symmetric, and Closed Monoidal Categories",
       "classicalMechanism": "CoCartesian fibrations C^⊗ -> Fin_* encoding homotopy-coherent associative and commutative tensor products.",
       "syntheticEndashMechanism": "1-truncated MonoidalCat1, BraidedMonoidalCat1, SymmetricMonoidalCat1, & ClosedMonoidalCat1 (+ NC-15b non-braided refutation); v2.8.0 compares pointed monoidal data with reduced Segal spines in every arity. Maps use the extracted monoidal data. H^2 and H^3 distinguish binary and associator choices. Fin_* factorization is unique up to the commuting pointed bijection.",
+      "formalScope": "The records specify the monoidal structure and its coherent operations.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -595,6 +611,7 @@
       "title": "Day Convolution Tensor Product F ⊛ G and Day Internal Hom",
       "classicalMechanism": "Operadic Kan extension inducing Day convolution monoidal structure on Fun(C, D) when D has colimits preserved by ⊗.",
       "syntheticEndashMechanism": "Synthetic DayConvObj via Volume 0 CoendSet (Pushout/Trunc0), universal bilinear correspondence dayConv_universal_equiv, unit intro, & Day internal Hom adjunction.",
+      "formalScope": "The comparison uses the specified Day convolution object and its universal property.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-13",
@@ -633,6 +650,7 @@
       "title": "Tensor Product A ⊗ B as Categorical Coproduct in CommAlg(C)",
       "classicalMechanism": "Symmetric monoidal tensor product furnishing finite coproducts in CAlg(C) via operadic pushouts.",
       "syntheticEndashMechanism": "The set-level development proves the coproduct equivalence for CommAlg and non-commutativity of M_2(F_2). The v2.8.0 list examples now use lawful groupoid maps and natural comparisons. Composition preserves the monoidal laws. The split spine comparison includes map and icon equivalences and arrow action at every arity. The homomorphism universal property has set targets. Chapter 8 separately treats recursive word extensions into spaces.",
+      "formalScope": "The algebra construction uses the supplied multiplication and commutativity laws.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -710,6 +728,7 @@
       "title": "Modules LMod_A, Relative Tensor Product M ⊗_A N, Scalar Extension, & Two-Sided Bar Tor^A_*",
       "classicalMechanism": "Geometric realization |Bar_*(M, A, N)| of the simplicial two-sided Bar construction computing relative tensor products in Mod_A.",
       "syntheticEndashMechanism": "0-truncated LMod/RMod/BMod, free-forgetful adjunction, RelTensorSet via Pushout+Trunc0, scalar extension-restriction adjunction, & `by cas_bar_tor` Bar homology; complemented in v2.8.0 by 0-connected ConnectedInfinityGrp family G-actions BG -> Grpd u, non-faithful EquivMap FamilyMaps separation over Circle, & uaBoolFlip monodromy.",
+      "formalScope": "The free-module comparison and the relation defining the tensor product have separate owners.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -764,6 +783,7 @@
       "title": "Dualizable Objects, Symmetric Monoidal Traces tr(f), and Dennis Trace into HH_0(A)",
       "classicalMechanism": "Right/left duality zig-zag triangles in symmetric monoidal infinity-categories, trace endomorphisms of the unit, and Hattori-Stallings / Dennis trace into HH_0(A) = A/[A, A].",
       "syntheticEndashMechanism": ".en-authored DualityDatum1, symmetric biduality, symMonTrace, general categorical cyclicity symMonTrace_cyclic : tr(g ∘ f) = tr(f ∘ g), Pushout+Trunc0 HH0Set, Dennis trace on M_2(F_2), & [E_11] != [0].",
+      "formalScope": "The trace construction consumes duality data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -813,6 +833,7 @@
       "title": "Barr–Beck Monadicity via U-Split Coequalizers and Beck–Chevalley Mate Transformation",
       "classicalMechanism": "Lurie–Barr–Beck monadicity theorem identifying D ≃ LMod_T(C) for conservative functors preserving U-split simplicial colimits.",
       "syntheticEndashMechanism": "EilenbergMooreCat1, SplitCoequalizer1 universal property, canonical EM U-split presentation, conservative counit reflection, Beck–Chevalley mate, & NC-15b non-conservative refutation.",
+      "formalScope": "The coequalizer calculation concerns the displayed algebra of the monad.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -854,6 +875,7 @@
       "title": "Pointed Wedge X ∨ Y, Smash Product X ∧ Y, and Σ_* X ≃_* S^1 ∧ X",
       "classicalMechanism": "Symmetric monoidal smash product on pointed spaces with unit S^0, internal pointed mapping adjunction, and circle-smash suspension.",
       "syntheticEndashMechanism": "HoTT Pushout wedge X ∨ Y, cofiber smash X ∧ Y, unit S^0 ∧ X ≃_* X, symmetry, Map_*(X ∧ Y, Z) ≃ Map_*(X, Map_*(Y, Z)), Σ_* X ≃_* S^1 ∧ X, & S^0 × S^0 ≄ S^0 ∧ S^0 (NC-14b).",
+      "formalScope": "The mapping comparison and circle-smash calculation concern pointed spaces.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -896,6 +918,7 @@
       "title": "Cyclic Hochschild Homology HH_*(A) and Smooth/Étale vs. Singular Separation",
       "classicalMechanism": "Factorization homology ∫_{S^1} A ≃ A ⊗^L_{A ⊗ A^op} A computing Hochschild homology, vanishing in positive degrees on étale algebras (HKR).",
       "syntheticEndashMechanism": "Normalized cyclic Hochschild complex + LCF-certified `by cas_hochschild` separating étale HH_1(R × R) = HH_2(R × R) = 0 from periodic dual numbers & Z[x]/(x^2) 2-torsion (NC-15b Part 3).",
+      "formalScope": "The vanishing calculation uses the stated finite algebra over the field with two elements.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -938,6 +961,7 @@
       "title": "Sphere Spectrum Unit S := Σ^∞ S^0_* and Symmetric Monoidal Smash Pairing on Spectra",
       "classicalMechanism": "Day-convolution symmetric monoidal smash product on Sp with sphere spectrum S as unit corepresenting Ω^∞.",
       "syntheticEndashMechanism": "SpherePrespectrum := Σ^∞ S^0_*, left/right levelwise smash unit equivalences, graded smash symmetry, bidegree Day smash-mapping adjunction (qualified: bidegree space-level DaySpectrumPairing extended in v2.8.0 by CoherentDaySpectrumPairing with a chosen left assembly and pointwise left-bond homotopy), & Ω^∞ corepresentability.",
+      "formalScope": "The unit calculation uses the specified sphere prespectrum.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-17",
@@ -986,6 +1010,7 @@
       "title": "Finitely Generated Projective Modules Coincide with Dualizable R-Modules",
       "classicalMechanism": "Dual-basis characterization identifying finitely generated projective discrete R-modules (retracts of R^n) with dualizable objects in Mod_R.",
       "syntheticEndashMechanism": ".en-authored dualizableRMod_implies_fgProjective & fgProjective_implies_dualizableRMod, Hattori-Stallings trace projectiveEndoTrace_regular_id, & NC-16b Part 1 z2_not_dualizable_over_Z.",
+      "formalScope": "The two implications use the stated module, duality and projectivity witnesses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-14",
@@ -1029,6 +1054,7 @@
       "title": "Cotangent Transitivity Fiber Sequence, Conormal Exactness, and Smooth Jacobian Rank",
       "classicalMechanism": "Exact transitivity sequence C ⊗^L_B L_{B/A} -> L_{C/A} -> L_{C/B} and conormal truncation I/I^2 -> B ⊗_R Ω^1_{R/A} -> Ω^1_{B/A} -> 0.",
       "syntheticEndashMechanism": ".en-authored transitivity_derivation_kernel_equiv, conormal_derivation_vanishes_on_I_sq, & LCF-certified smooth Laurent Jacobian `by cas_cotangent` (H_0 rank 1, H_1 = 0).",
+      "formalScope": "The kernel comparison and conormal calculation concern the supplied derivations.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -1072,6 +1098,7 @@
       "title": "Derivations, Trivial Square-Zero Extensions B ⊕ M, Kähler Differentials Ω^1_{B/A}, & HKR Torsion Match",
       "classicalMechanism": "Corepresentability Map_{CAlg_{A//B}}(B, B ⊕ M) ≃ Map_{Mod_B}(L_{B/A}, M) recovering Der_A(B, M) ≃ Hom_B(Ω^1_{B/A}, M) on discrete modules.",
       "syntheticEndashMechanism": ".en-authored Derivation1, TrivSqZeroExt1, derivation_equiv_sqZero_section, kaehler_hom_equiv_sqZero_section, & LCF-certified Ω^1_{Z[x]/(x^2)/Z} ≅ Z ⊕ Z/2Z matching Wave 8 HKR HH_1!",
+      "formalScope": "The construction equips the specified square-zero extension with its operations.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -1119,6 +1146,7 @@
       "title": "Square-Zero Deformation Der_A(B, I)-Torsor & Singular Obstruction Theory",
       "classicalMechanism": "Classification of square-zero extensions and algebra lifts via Ext^1_B(L_{B/A}, I) obstructions and Der_A(B, I) torsors.",
       "syntheticEndashMechanism": ".en-authored SqZeroExt1, sqZeroLift_act_by_derivation, NC-16b Part 2 obstructed dual-numbers lift singular_dualNumbers_sqZero_lift_obstructed, & NC-16b Part 3 H_1(L_{Z[x]/(x^2)/Z}) ≅ Z != 0.",
+      "formalScope": "The action changes a supplied lift by a derivation.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -1161,6 +1189,7 @@
       "title": "Étale Algebra Square-Zero Lifting Invariance and Cotangent Vanishing L_{B/A} ≃ 0",
       "classicalMechanism": "Vanishing relative cotangent complex L_{B/A} ≃ 0 for étale algebras inducing unique homotopy-coherent lifting across square-zero / Postnikov extensions.",
       "syntheticEndashMechanism": ".en-authored f2Etale_is_formally_unramified, constructive Hensel square-zero lifting equivalence etale_f2_sqZero_lifting_equiv, & certified H_0(L) = H_1(L) = 0 on R[e]/(e^2 - e) over F_2, Z, Q.",
+      "formalScope": "The lifting equivalence concerns the displayed algebra over the field with two elements.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-14",
@@ -1204,6 +1233,7 @@
       "title": "Pointed Finite Sets Fin_*, Symmetric Group Cores BΣ_n, and ∞-Group Loop Recovery",
       "classicalMechanism": "Segal operator category Fin_* whose pointed core on ⟨n⟩_* has automorphism group Σ_n, classifying symmetric monoidal / E_∞ structures and ∞-group deloopings.",
       "syntheticEndashMechanism": "Pointed InfinityGrp1 loop recovery infGrpToGrp1 (qualified in v2.8.0 via ConnectedInfinityGrp 0-connectedness + disconnected Bool countermodel) + PointedFinSetCore n ≃ Perm(FinSum n) + full category Fin_* with inert projections, active-not-inert separation, unique active/inert factorization, & Segal decomposition (0 axioms).",
+      "formalScope": "The comparison uses the encoded finite-set and group structures.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -1257,6 +1287,7 @@
       "title": "Equivariant Homotopy Orbits X_{hG} vs. Fixed Points X^{hG}, Norm Map Nm_G, & Tate Survival",
       "classicalMechanism": "Kan extensions along pt -> BG yielding colim_{BG} ⊣ triv_G ⊣ lim_{BG} and the norm/ambidexterity map X_{hG} -> X^{hG} whose cofiber computes Tate cohomology.",
       "syntheticEndashMechanism": "orbits_left_adjoint_triv, fixed_right_adjoint_triv, normHomotopyOrbitsToFixed, Maschke norm_retraction_when_card_invertible, & NC-17b Part 2 char-2 norm vanishing normMap_f2_c2_not_equiv.",
+      "formalScope": "The mapping equivalences concern the specified orbit and fixed point constructions.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -1301,6 +1332,7 @@
       "title": "Delooped Group Extensions, Semidirect H^1(BG; M) Classification, & Certified Icosahedral Perfection [A_5, A_5] = A_5",
       "classicalMechanism": "Pointed maps BG -> B(M ⋊_φ G) classifying split group extensions via crossed homomorphisms Z^1(G, M) / H^1(BG; M), paired with finite simple group invariants of A_5.",
       "syntheticEndashMechanism": "z1_equiv_semidirect_sections, h1_c2_f2_classification_equiv, & LCF `by cas_group` Schreier–Sims / Todd–Coxeter certificates for |A_5| = 60, |[A_5, A_5]| = 60, and ⟨r,s | r^2, s^3, (rs)^5⟩ ≅ A_5.",
+      "formalScope": "The section comparison is general in its inputs. The classification instance uses the cyclic group of order two.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-27",
@@ -1350,6 +1382,7 @@
       "title": "Constructive Morita Equivalence Mod_R ≃ Mod_{M_2(R)}, Center Z(M_2(R)) ≃ R, & Azumaya Separability",
       "classicalMechanism": "Schwede–Shipley / Lurie derived Morita classification of module categories via compact generator endomorphism algebras and Azumaya enveloping isomorphisms.",
       "syntheticEndashMechanism": "Explicit row/column progenerator equivalences morita_unit_equiv / morita_counit_equiv, center mat2_center_equiv_base, HH_0 invariance, Azumaya sandwich azumaya_mat2_sandwich_equiv, & NC-19b f2Prod_not_morita_equiv_f2.",
+      "formalScope": "The unit and counit compare the stated matrix-module constructions.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -1400,6 +1433,7 @@
       "title": "Universal Grothendieck K_0 of Stable & Exact Categories, Euler–Poincaré, and K_0(P^1_R) ≃ Z ⊕ Z",
       "classicalMechanism": "Abelian group completion of exact/cofiber sequences satisfying [Y] = [X] + [Z], [X[1]] = -[X], and projective bundle decomposition K_0(P^1) ≅ Z[τ]/(τ^2).",
       "syntheticEndashMechanism": "exactK0_zero, euler_poincare_three_term, triangulatedK0_shift_neg, K0GluedP1 First Chern Character equivalence k0_p1_rank_c1_equiv, unipotence k0_p1_tau_sq_zero, & NC-19b k0_p1_tau_nonzero.",
+      "formalScope": "The Euler calculation uses the encoded exact sequence and Grothendieck relations.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-23",
@@ -1449,6 +1483,7 @@
       "title": "Connes' Cyclic (b, B)-Mixed Complex, HKR Antisymmetrization, and LCF Algebraic de Rham / Cartier Cohomology",
       "classicalMechanism": "Circle S^1-action on HH_*(B/A) inducing Connes' B-operator intertwined with Kahler-de Rham d_{dR} via HKR, paired with characteristic-p Cartier cohomology.",
       "syntheticEndashMechanism": "deRham_d_sq_zero, deRham_mixedComplex, hkr_intertwines_connesB0_d0, hkr_proj_vanishes_on_b2, & LCF DeRhamAlg.DeRhamCert (`by cas_derham`) across A^2_Q, G_{m,Q} residue, char-2 Cartier F_2[x], & singular cusp.",
+      "formalScope": "The certificate computes the stated characteristic-two class in a specific complex.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-21",
@@ -1497,6 +1532,7 @@
       "title": "Synthetic Free Loop Space LX = X^{S^1}, Conjugacy Inertia Σ_{x:X}(x=x), and LCF Goodwillie Periodic Cyclic Homology",
       "classicalMechanism": "S^1-equivariant circle action on Map(S^1, X) / HH_*(A) computing HC_*, Hodge-filtered HC^-_*, and 2-periodic HP_* with Goodwillie char-0 nilpotent invariance.",
       "syntheticEndashMechanism": "freeLoopSpace_equiv_sigma_loops, isSet_freeLoop_equiv_base, PeriodicMixedComplex1 D_{cyc}^2 = 0, & LCF CyclicAlg.CyclicCert (`by cas_cyclic`) separating Goodwillie HP_*(Q[x]/(x^2)) = [1, 0] from char-2 survival [2, 1].",
+      "formalScope": "The comparison presents a free loop as a point equipped with a loop.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-26",
@@ -1546,6 +1582,7 @@
       "title": "Six-Functor Closed Monoidal Projection Formula, Proper Base Change Pasting, & Nisnevich Excision",
       "classicalMechanism": "Closed symmetric monoidal mate exchange [f^* B, f^! C] ≃ f^![B, C] yielding f_!(A ⊗ f^* B) ≃ f_! A ⊗ B and composable Beck-Chevalley proper base change squares.",
       "syntheticEndashMechanism": "SixFunctorMorphism1, sixFunctor_projection_formula_hom_equiv, dep_projection_formula_equiv, properBaseChange_paste_vertical / horizontal, & cdExcision_kernel_equiv.",
+      "formalScope": "The Hom comparison assumes the operations of the given six-functor structure.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-12",
@@ -1590,6 +1627,7 @@
       "title": "Open–Closed Recollement (j_! ⊣ j^* ⊣ j_*) and Universal Verdier Duality Intertwining D_Y(f_! F) ≃ f_* D_X(F)",
       "classicalMechanism": "BBD / Lurie recollement of stable categories along complementary open/closed immersions paired with SGA 4 XVIII Verdier duality.",
       "syntheticEndashMechanism": "Recollement1, SierpinskiSheaf localization exactness, verdier_intertwines_shriek_star_hom_equiv, & NC-20b sierpinski_naive_base_change_fails + z2_verdier_biduality_fails.",
+      "formalScope": "The zero calculation uses the named recollement and Sierpiński example.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-10",
@@ -1632,6 +1670,7 @@
       "title": "Supermodular (rk, deg) Lattices, Exact-Sequence Slope Seesaw, and Harder–Narasimhan Polygon Concavity",
       "classicalMechanism": "Real-valued Harder-Narasimhan slope filtrations μ(E) = deg(E)/rk(E) on vector bundles and filtered objects.",
       "syntheticEndashMechanism": "Denominator-free cross-multiplied integer slopes proving ses_slope_seesaw, DegSupermodLattice1 destabilizing join closure, twist_shift_preserves_slope_le, hnPolygon_two_step_concave, & NC-21b o1_plus_om1_same_k0_yet_hn_unstable.",
+      "formalScope": "The slope comparison requires the supplied sequence and rank and degree hypotheses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-31"
@@ -1678,6 +1717,7 @@
       "title": "Bost's Slope Inequality and Slope Vanishing Theorem μ_min(L) > μ_max(M) + Δ ⇒ φ = 0",
       "classicalMechanism": "Arakelov / Harder-Narasimhan slope vanishing inequality for bounded morphisms between normed lattices or vector bundles.",
       "syntheticEndashMechanism": "BoundedSlopeMor1 positive-rank image factorization proving bost_slope_inequality, bost_slope_vanishing, & NC-21b critical-threshold sharpness bost_slope_bound_sharp_on_p1.",
+      "formalScope": "The inequality assumes the bounds of the specified slope morphism.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-31"
@@ -1714,6 +1754,7 @@
       "title": "Fock–Gram Positivity, Finite Heisenberg–Weil / Poisson Summation, & Inductive m-Step Rallis Seesaw (`by cas_theta`)",
       "classicalMechanism": "Weil metaplectic representation, lattice theta Poisson self-duality, and Rallis seesaw period adjointness across dual-pair towers.",
       "syntheticEndashMechanism": "fockGram_self_nonneg, fockGram2_unit_cauchy_schwarz, poisson_summation_z2_trivialSub, inductive m-step iterated_theta_seesaw_chain_adj / iterated_seesaw_nonzero_pullback, & LCF ThetaAlg.ThetaSeesawCert (`by cas_theta`).",
+      "formalScope": "The inner-product computations concern the supplied Fock and Gram data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -1767,6 +1808,7 @@
       "title": "Constructive Smith Normal Form (`by cas_smith`), DVR Cokernel Valuation-Length Additivity, & Arakelov Quotient Slope Bounds",
       "classicalMechanism": "Invariant-factor diagonalization UAV = diag(d_1,...,d_r) over PIDs/DVRs, length(coker A) = v(det A), and Arakelov sublattice/quotient Bost slope bounds.",
       "syntheticEndashMechanism": "SmithFactorization1, smith_unimodular_image_iff, smith_det_valuation_eq_coker_length, quotient_slope_bounds_from_smith_gains, pointwise_ask_le_main_plus_err_of_bost_slope, LCF SmithAlg.SmithDvrCert (`by cas_smith`), & NC-22a non_smith_pair_4_6_fails_divisibility + pointwise_ask_bound_fails_without_divisor_gain.",
+      "formalScope": "The valuation equation assumes a Smith factorization with its stated properties.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -1819,6 +1861,7 @@
       "title": "Finite-Field Gauss Operator Inversion (`by cas_gauss`), Stabilizer-Weighted Genus Theta Independence, & Multi-Scale `GrowthSizeBound`",
       "classicalMechanism": "Gauss sum inversion on zero-sum F_q^× vectors, Siegel genus-class representative independence of weighted theta lifts, 4-character translate isolation, and SizeWindows ramp cancellation.",
       "syntheticEndashMechanism": "gaussOp_dual_comp_on_zero_sum, latLift_indep_of_class_reps, thick_part_translate_mean_four_char, growth_inequality_form_of_hypotheses, growth_size_bound_of_size_windows, LCF SmithAlg.GaussGrowthCert (`by cas_gauss`), & NC-22b gaussOp_fails_on_invariant_vector + unweighted_genus_sum_rep_dependent.",
+      "formalScope": "The inversion and independence results use the given finite group and lattice data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-11",
@@ -1870,6 +1913,7 @@
       "title": "Exact Rationals `ExactRat1`, Bishop Regular `CauchyReal1` Tightness, Abscissa Separator, Paired Dirichlet Eta, & von Mangoldt Ramp",
       "classicalMechanism": "Classical real/complex critical-strip arithmetic, analytic continuation of ζ(s) via (1 - 2^(1-s))^-1 η(s), and Chebyshev/von Mangoldt ramp sums.",
       "syntheticEndashMechanism": "Choice-free ExactRat1, CauchyReal1, LEM-free Bishop tightness real_eq_of_not_lt_and_not_gt, extract_rational_abscissa_separator, IsNontrivialZetaZero, eta_real_strip_pos, primePowerBase, & arithRampRat (0 axioms, 0 Classical.choice).",
+      "formalScope": "The arithmetic construction uses exact rational and regular Cauchy data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-5",
@@ -1922,6 +1966,7 @@
       "title": "Unconditional Odd-Prime Binomial LTE, General Finite-Group Gauss Operator Inversion, & Rational `GrowthSizeBound`",
       "classicalMechanism": "p-adic Lifting-the-Exponent v_p(u^i - 1) = v_p(u - 1) + v_p(i) for odd primes p >= 3, Fourier-Gauss q-inversion over general F_q^×, and rational SizeWindows cancellation with additive error.",
       "syntheticEndashMechanism": "p_dvd_choose_prime, lte_unit_int_odd_prime, gaussOp_dual_comp_general_finite_group, rational_growth_size_bound_with_additive_err, & NC-23b lte_prime_two_counterexample_u3 + gaussOp_general_fails_on_nonzero_sum_f5.",
+      "formalScope": "The divisibility and lifting results retain the stated prime and unit hypotheses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -1963,6 +2008,7 @@
       "title": "Centered Prime Remainder R_{d,q}(x), Mertens Upper Bound, 26/y Floor Interpolation, & Two-Scale OneSidedBound",
       "classicalMechanism": "Centered von Mangoldt arithmetic-progression remainder with refining log precision, Mertens first theorem, and sublinear rpow window reduction feeding Landau polar criterion.",
       "syntheticEndashMechanism": "primeRemainderReal, sum_vonMangoldt_div_le, dvd_two_mul_succ_and_not_dvd_succ, primeRemainder_sub_primeRemainder_floor_le, eventually_primeRemainder_le_rpow, LFunction_ne_zero_of_primeRemainder_le, & NC-24b uncentered_cesaro_fails_sublinear_rpow.",
+      "formalScope": "The upper estimate is conditional on its stated prime-remainder data.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -2004,6 +2050,7 @@
       "title": "Exact Rational Product Formula, Choice-Free Norm-Witness HeightLe, TwistedLattice1, & Sernau star_inequality",
       "classicalMechanism": "Adelic logarithmic product formula over Q^x, norm-based height nonnegativity without Steinitz field isomorphisms, twisted-lattice Gram covolume bounds, and Sernau main inequality.",
       "syntheticEndashMechanism": "log_product_formula, HeightLe_nonneg_of_one, TwistedLattice1, covolume_add_index_nonneg, integral_forms_long, star_inequality, & NC-24b omitted_prime_two_breaks_product_formula + rank_share_zero_breaks_star_division.",
+      "formalScope": "The product and height bounds use the supplied arithmetic laws.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -2045,6 +2092,7 @@
       "title": "Generalized (d, q0) Prime Remainders, PrimeSums Seam Closure, Hilbert-Schmidt Dispersion, Wolsey Greedy, & LongForms",
       "classicalMechanism": "Bipartite double-sum main-term cancellation, Cauchy-Schwarz trace dispersion, Wolsey submodular greedy set-cover contraction, and LongForms basis-completion height closure.",
       "syntheticEndashMechanism": "dvd_two_mul_succ_and_not_dvd_succ_of_cong, imprimitive_euler_nonvanishing_right_of_imag_axis, c1_chowla_selberg_sign_relation, totalRemainder_eq_primeRemainder_diff, oneSidedPrimeData_of_star_and_gaussFiltration, enough_forms_of_hs_dispersion, long_forms_height_closure, & NC-25c imag_axis_imprimitive_euler_vanishes + greedy_contraction_fails_without_submodularity.",
+      "formalScope": "The nonvanishing argument retains its dispersion and Euler hypotheses.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",
@@ -2092,6 +2140,7 @@
       "title": "Spherical Behrend 3-Term-Free Sparsity, ColengthDvd DVR/SNF Calculus, & Glued-NbE Controlled Unfolding",
       "classicalMechanism": "Behrend (1946) constant-norm sphere convexity for 3-AP-free exponent sets, carry-free base-(L*H) encoding, and DVR Smith invariant-factor colength divisibility.",
       "syntheticEndashMechanism": "exists_sphere_slice_pigeonhole, exists_spherical_behrend_three_term_free, sparse_bPlaces_of_lte_order, ColengthDvd, colengthDvd_endomorphism_prod, dvr_colength_le_val_of_smith, & NC-25b flat_cube_admits_three_term_progression + carry_overflow_breaks_base_encoding.",
+      "formalScope": "The pigeonhole construction and divisibility results retain the displayed finite parameters.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-30",

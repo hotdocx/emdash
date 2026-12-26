@@ -18,7 +18,7 @@ export declare function mkPos(offset: number, line: number, column: number): Sou
 export declare function mkSpan(file: string, start: SourcePos, end: SourcePos): SourceSpan;
 export declare function mergeSpans(a: SourceSpan, b: SourceSpan): SourceSpan;
 export declare function formatSpan(span: SourceSpan): string;
-export type EndashParseErrorCode = 'LEX_ERROR' | 'UNCLOSED_COMMENT' | 'UNEXPECTED_TOKEN' | 'UNEXPECTED_EOF' | 'INVALID_BINDER' | 'INVALID_PATTERN' | 'INVALID_TACTIC' | 'INVALID_COMMAND' | 'INVALID_PRECEDENCE';
+export type EndashParseErrorCode = 'LEX_ERROR' | 'UNCLOSED_COMMENT' | 'UNEXPECTED_TOKEN' | 'UNEXPECTED_EOF' | 'INVALID_UNIVERSE_LEVEL' | 'INVALID_BINDER' | 'INVALID_PATTERN' | 'INVALID_TACTIC' | 'INVALID_COMMAND' | 'INVALID_PRECEDENCE';
 export declare class EndashParseError extends Error {
     readonly code: EndashParseErrorCode;
     readonly span: SourceSpan;

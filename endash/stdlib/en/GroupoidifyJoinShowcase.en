@@ -12,7 +12,7 @@ namespace Showcase.GroupoidifyJoin
     freely adjoins inverses and recovers the HoTT `Circle` (`S^1`, `Ω(S^1) ≃ Int`)! -/
 @[book "Ch27.Theorem27_2", tag "EN_GRP01" "Groupoidify(WalkingEnd) ≃ Circle"]
 def walking_end_groupoidification_equiv_circle :
-    Groupoidify.Carrier WalkingEnd ≃ Circle :=
+    Groupoidify.Carrier WalkingEnd ≃ᵢ Circle :=
   Groupoidify.walking_end_equiv_circle
 
 /-- `NC-12a` Guard: `Groupoidify(WalkingEnd)` is a genuine non-trivial 1-groupoid (`¬ IsSet`),
@@ -25,7 +25,7 @@ theorem walking_end_groupoidification_not_set :
     Groupoidifying the directed interval `WalkingArrow` (`0 → 1`) contracts the segment to an
     invertible path and recovers `Unit`! -/
 def walking_arrow_groupoidification_equiv_unit :
-    Groupoidify.Carrier WalkingArrow ≃ Unit :=
+    Groupoidify.Carrier WalkingArrow ≃ᵢ Unit :=
   Groupoidify.walking_arrow_equiv_unit
 
 /-- `NC-12a` Directed Join Guard (`0` axioms):

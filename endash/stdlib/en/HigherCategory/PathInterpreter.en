@@ -1,0 +1,294 @@
+/- Basepointed interpretation of CaTT variables, identities and
+   binary composition, including substitution. Check the globular
+   ends and witnesses at two unitors and the associator. This
+   fragment makes no claim about the remaining syntax. -/
+import HigherCategory.CaTTSemanticModelsAndPiOmega
+import HigherCategory.PathPresentation
+namespace HigherCategory
+
+def WeakPathBataninCtx (T : BataninTree) (X : Type) (x0 : X) : Type :=
+  FreeBataninPasting T X x0
+
+theorem weakPathBataninCtx_isContr (T : BataninTree) (X : Type) (x0 : X) :
+    IsContr (WeakPathBataninCtx T X x0) :=
+  piOmegaPasting_isContr T X x0
+
+def evalCatt1WeakPathStep
+    (X : Type) (x0 : X)
+    (tag : CattNodeTag) :
+    (cattNodeArity tag -> CattTerm) ->
+    (cattNodeArity tag ->
+      List (x0 = x0) ->
+      Prod (x0 = x0) (List (x0 = x0))) ->
+    List (x0 = x0) ->
+    Prod (x0 = x0) (List (x0 = x0)) := by
+  cases tag with
+  | inl code =>
+    cases code with
+    | zero =>
+      exact
+        (fun _ _ _ =>
+          ((rfl : x0 = x0), ([] : List (x0 = x0))))
+    | succ c1 =>
+      cases c1 with
+      | zero =>
+        exact
+          (fun _ ih env =>
+            ((rfl : x0 = x0), (ih false env).fst :: (ih true env).snd))
+      | succ varId =>
+        exact
+          (fun _ _ env =>
+            (cattListNth (rfl : x0 = x0) env varId,
+             ([] : List (x0 = x0))))
+  | inr hdr =>
+    exact
+      (fun _ ih env =>
+        let subVals := (ih (inr tt) env).snd
+        let ctxLen := cattListLen hdr.fst
+        let mor :=
+          if cattNatEq ctxLen 1 then
+            (rfl : x0 = x0)
+          else
+            if cattNatEq ctxLen 5 then
+              let fMor := cattListNth (rfl : x0 = x0) subVals 2
+              let gMor := cattListNth (rfl : x0 = x0) subVals 4
+              OpenPath.paste X x0 x0 x0 fMor gMor
+            else
+              (rfl : x0 = x0)
+        (mor, ([] : List (x0 = x0))))
+
+def evalCatt1WeakPathPair
+    (X : Type) (x0 : X)
+    (t : CattTerm)
+    (env : List (x0 = x0)) :
+    Prod (x0 = x0) (List (x0 = x0)) :=
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun _ =>
+      List (x0 = x0) ->
+      Prod (x0 = x0) (List (x0 = x0)))
+    (evalCatt1WeakPathStep X x0)
+    t
+    env
+
+@[tag "catt-weak-path-interpreter"]
+def evalCatt1InWeakPath
+    (X : Type) (x0 : X)
+    (env : List (x0 = x0))
+    (t : CattTerm) :
+    (x0 = x0) :=
+  (evalCatt1WeakPathPair X x0 t env).fst
+
+def evalCattSubInWeakPath
+    (X : Type) (x0 : X)
+    (env : List (x0 = x0))
+    (sub : CattTerm) :
+    List (x0 = x0) :=
+  (evalCatt1WeakPathPair X x0 sub env).snd
+
+def evalCattArgsInWeakPath
+    (X : Type) (x0 : X)
+    (env : List (x0 = x0))
+    (args : List CattTerm) :
+    List (x0 = x0) :=
+  cattListRec
+    (fun _ => List (x0 = x0))
+    ([] : List (x0 = x0))
+    (fun (h : CattTerm) (_ : List CattTerm) (acc : List (x0 = x0)) =>
+      evalCatt1InWeakPath X x0 env h :: acc)
+    args
+
+theorem evalCattNth_map_fb
+    (X : Type) (x0 : X)
+    (env : List (x0 = x0))
+    (fb : CattTerm)
+    (args : List CattTerm) :
+    forall (idx : Nat),
+      evalCatt1InWeakPath X x0 env (cattListNth fb args idx) =
+        cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env args) idx :=
+  cattListRec
+    (fun (xs : List CattTerm) =>
+      forall (idx : Nat),
+        evalCatt1InWeakPath X x0 env (cattListNth fb xs idx) =
+          cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env xs) idx)
+    (fun (_ : Nat) => rfl)
+    (fun (h : CattTerm) (tail : List CattTerm)
+      (ih :
+        forall (idx : Nat),
+          evalCatt1InWeakPath X x0 env (cattListNth fb tail idx) =
+            cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env tail) idx)
+      (idx : Nat) =>
+      Nat.rec
+        (fun (k : Nat) =>
+          evalCatt1InWeakPath X x0 env (cattListNth fb (h :: tail) k) =
+            cattListNth (evalCatt1InWeakPath X x0 env fb) (evalCattArgsInWeakPath X x0 env (h :: tail)) k)
+        rfl
+        (fun (k : Nat) _ => ih k)
+        idx)
+    args
+
+theorem evalCattWeakPathPair_subst
+    (X : Type) (x0 : X)
+    (args : List CattTerm)
+    (hArgs :
+      forall (i : Nat),
+        evalCattSubInWeakPath X x0 ([] : List (x0 = x0))
+          (cattListNth (cattVar i) args i) =
+        ([] : List (x0 = x0)))
+    (t : CattTerm) :
+    let nilEnv := ([] : List (x0 = x0))
+    evalCatt1WeakPathPair X x0 (cattSubst args t) nilEnv =
+      evalCatt1WeakPathPair X x0 t (evalCattArgsInWeakPath X x0 nilEnv args) :=
+  let nilEnv := ([] : List (x0 = x0))
+  WType.rec
+    CattNodeTag
+    cattNodeArity
+    (fun (u : CattTerm) =>
+      evalCatt1WeakPathPair X x0 (cattSubst args u) nilEnv =
+        evalCatt1WeakPathPair X x0 u (evalCattArgsInWeakPath X x0 nilEnv args))
+    (fun (tag : CattNodeTag) => by
+      cases tag with
+      | inl code =>
+        cases code with
+        | zero => exact (fun _ _ => rfl)
+        | succ c1 =>
+          cases c1 with
+          | zero =>
+            exact
+              (fun _ ih =>
+                let PairTy := Prod (x0 = x0) (List (x0 = x0))
+                congrArg
+                  (fun (p : PairTy) =>
+                    ((rfl : x0 = x0), p.fst :: p.snd))
+                  (PathPresentation.joinTwo
+                    (congrArg (fun (q : PairTy) => q.fst) (ih false))
+                    (congrArg (fun (q : PairTy) => q.snd) (ih true))))
+          | succ varId =>
+            exact
+              (fun _ _ =>
+                PathPresentation.joinTwo
+                  (evalCattNth_map_fb X x0 nilEnv (cattVar varId) args varId)
+                  (hArgs varId))
+      | inr hdr =>
+        exact
+          (fun _ ih =>
+            let PairTy := Prod (x0 = x0) (List (x0 = x0))
+            congrArg
+              (fun (subVals : List (x0 = x0)) =>
+                let ctxLen := cattListLen hdr.fst
+                let mor :=
+                  if cattNatEq ctxLen 1 then
+                    (rfl : x0 = x0)
+                  else
+                    if cattNatEq ctxLen 5 then
+                      let fMor := cattListNth (rfl : x0 = x0) subVals 2
+                      let gMor := cattListNth (rfl : x0 = x0) subVals 4
+                      OpenPath.paste X x0 x0 x0 fMor gMor
+                    else
+                      (rfl : x0 = x0)
+                (mor, ([] : List (x0 = x0))))
+              (congrArg (fun (q : PairTy) => q.snd) (ih (inr tt)))))
+    t
+
+theorem evalCatt1InWeakPath_subst
+    (X : Type) (x0 : X)
+    (args : List CattTerm)
+    (hArgs :
+      forall (i : Nat),
+        evalCattSubInWeakPath X x0 ([] : List (x0 = x0))
+          (cattListNth (cattVar i) args i) =
+        ([] : List (x0 = x0)))
+    (t : CattTerm) :
+    let nilEnv := ([] : List (x0 = x0))
+    evalCatt1InWeakPath X x0 nilEnv (cattSubst args t) =
+      evalCatt1InWeakPath X x0 (evalCattArgsInWeakPath X x0 nilEnv args) t :=
+  congrArg
+    (fun (q : Prod (x0 = x0) (List (x0 = x0))) => q.fst)
+    (evalCattWeakPathPair_subst X x0 args hArgs t)
+
+-- Preserve the actual globular boundaries at each selected coherator.
+
+def mkWeakPathArrowEnv (X : Type) (x0 : X) (f : (x0 = x0)) :
+    List (x0 = x0) :=
+  (rfl : x0 = x0) :: (rfl : x0 = x0) :: f :: []
+
+def mkWeakPathComp1Env (X : Type) (x0 : X) (f g : (x0 = x0)) :
+    List (x0 = x0) :=
+  (rfl : x0 = x0) :: (rfl : x0 = x0) :: f :: (rfl : x0 = x0) :: g :: []
+
+def mkWeakPathChain3Env (X : Type) (x0 : X) (f g h : (x0 = x0)) :
+    List (x0 = x0) :=
+  (rfl : x0 = x0) :: (rfl : x0 = x0) :: f ::
+    (rfl : x0 = x0) :: g :: (rfl : x0 = x0) :: h :: []
+
+def evalCatt2_weakUnit1Equiv (X : Type) (x0 : X) :
+    let env := (rfl : x0 = x0) :: []
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxPoint cattWeakUnit1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxPoint cattWeakUnit1SynthCert.fst)
+    Sigma (cell2 : src1 = dst1),
+      PathWitness.Witness (x0 = x0) src1 dst1 cell2 :=
+  (rfl,PathWitness.path (x0 = x0) rfl rfl rfl)
+
+def evalCatt2_weakUnitRight1Equiv
+    (X : Type) (x0 : X) (f : (x0 = x0)) :
+    let env := mkWeakPathArrowEnv X x0 f
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxArrow cattWeakUnitRight1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxArrow cattWeakUnitRight1SynthCert.fst)
+    Sigma (cell2 : src1 = dst1),
+      PathWitness.Witness (x0 = x0) src1 dst1 cell2 :=
+  let v := OpenPath.rightUnit X x0 x0 f
+  (v,PathWitness.path (x0 = x0) (OpenPath.paste X x0 x0 x0 rfl f) f v)
+
+def evalCatt2_weakUnitLeft1Cell
+    (X : Type) (x0 : X) (f : (x0 = x0)) :
+    let env := mkWeakPathArrowEnv X x0 f
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxArrow cattWeakUnitLeft1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxArrow cattWeakUnitLeft1SynthCert.fst)
+    src1 = dst1 :=
+  OpenPath.reverse (x0 = x0) f (OpenPath.paste X x0 x0 x0 f rfl) (OpenPath.leftUnit X x0 x0 f)
+
+def evalCatt2_assoc1Equiv
+    (X : Type) (x0 : X) (f g h : (x0 = x0)) :
+    let env := mkWeakPathChain3Env X x0 f g h
+    let src1 := evalCatt1InWeakPath X x0 env (globSrc psCtxChain3 cattAssoc1SynthCert.fst)
+    let dst1 := evalCatt1InWeakPath X x0 env (globDst psCtxChain3 cattAssoc1SynthCert.fst)
+    Sigma (cell2 : src1 = dst1),
+      PathWitness.Witness (x0 = x0) src1 dst1 cell2 :=
+  let m := OpenPath.paste X x0 x0 x0
+  let a := OpenPath.associate X x0 x0 x0 x0 f g h
+  (a,PathWitness.path (x0 = x0) (m (m f g) h) (m f (m g h)) a)
+
+theorem evalCatt_circle_assoc1_boundaries_rfl :
+    let m := OpenPath.paste Circle Circle.base Circle.base Circle.base
+    let env := mkWeakPathChain3Env Circle Circle.base Circle.loop Circle.loop Circle.loop
+    Prod
+      (evalCatt1InWeakPath Circle Circle.base env (globSrc psCtxChain3 cattAssoc1SynthCert.fst) =
+        m (m Circle.loop Circle.loop) Circle.loop)
+      (evalCatt1InWeakPath Circle Circle.base env (globDst psCtxChain3 cattAssoc1SynthCert.fst) =
+        m Circle.loop (m Circle.loop Circle.loop)) :=
+  (rfl, rfl)
+
+theorem evalCatt_circle_loop_ne_id
+    (hTriv :
+      evalCatt1InWeakPath Circle Circle.base
+        (mkWeakPathArrowEnv Circle Circle.base Circle.loop)
+        cattVar2 =
+      (rfl : Circle.base = Circle.base)) :
+    Empty :=
+  Circle.loop_ne_refl hTriv
+
+theorem evalCatt_figureEight_comp1_noncomm
+    (hComm :
+      evalCatt1InWeakPath FigureEight fig8Base
+        (mkWeakPathComp1Env FigureEight fig8Base fig8LoopA fig8LoopB)
+        cattComp1SynthCert.fst =
+      evalCatt1InWeakPath FigureEight fig8Base
+        (mkWeakPathComp1Env FigureEight fig8Base fig8LoopB fig8LoopA)
+        cattComp1SynthCert.fst) :
+    Empty :=
+  let f := PathPresentation.agreement FigureEight fig8Base fig8Base fig8Base
+  piOmegaFigureEight_loops_not_comm
+    (Eq.trans (Eq.symm (f fig8LoopA fig8LoopB)) (Eq.trans hComm (f fig8LoopB fig8LoopA)))
+
+end HigherCategory

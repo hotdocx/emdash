@@ -26,7 +26,7 @@
         "**Chapters 21–28**: Smith normal form, Gauss sums, Cauchy reals & Dirichlet $\\eta$, centered prime remainders, norm heights, Wolsey submodularity, and spherical Behrend bounds."
       ],
       "narration": "Volume One develops synthetic and computational higher algebra across twenty-eight chapters. The first half formalizes stable categories, t-structures, spectral sequences, and the cotangent complex, achieving complete forty-nine out of forty-nine coverage of our Higher Algebra concordance. The second half builds the exact rational, Cauchy-real, Fourier-Gauss, and combinatorial engines required by number theory.",
-      "bookProse": "Volume I (`1.1.0-endash`) links abstract categorical stability directly to executable `BigInt` CAS proof-reification tactics (`by cas_snf`, `by cas_gauss`, `by cas_cgt`).",
+      "bookProse": "Volume I (`1.1.0-endash`) links abstract categorical stability directly to executable `BigInt` CAS proof-reification tactics (`by cas_basis_change`, `by cas_gauss`, `by cas_cgt`).",
       "crossRefs": ["endash:Cat.SpectralSeq"]
     }
   ]

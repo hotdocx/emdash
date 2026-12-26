@@ -1,0 +1,72 @@
+/- Apply the square calculations to the chosen witnesses. Here
+   each operation computes in the strict or open path model. -/
+import HigherCategory.WeakSquares
+import HigherCategory.ChosenReverse
+import HigherCategory.EquivalenceOperations
+open WeakSquare
+open CellContext
+namespace SquareModels
+
+def strictChain (B : StrictCat 0) : Chain (CellContext.strict B) (selected (CellContext.strict B)) :=
+  fun x y => ImageModels.strictPaste (Hom B x y)
+
+def pathChain (X : Type) : Chain (paths X) (selected (paths X)) :=
+  fun x y => ImageModels.pathPaste (x = y)
+
+def chosen (X : Type) (x y : X) (p : x = y) :=
+  WitnessMaps.view Ambient.paths (X,(x,(y,p))) (PathWitness.path X x y p)
+
+def strictId (A : Base) (B : StrictCat 0) (F : Map A (CellContext.strict B)) :
+    Invertible A (CellContext.strict B) F F (identity A (CellContext.strict B) (fixed B) F) :=
+  identityWitness A (CellContext.strict B) (fixed B) (selected (CellContext.strict B)) (strictChain B)
+    (fun x y f => ImageModels.strictUnit (Hom B x y) f)
+    (fun x y f => ImageModels.strictUnit (Hom B x y) f) F
+
+def pathId (A : Base) (X : Type) (F : Map A (paths X)) :
+    Invertible A (paths X) F F (identity A (paths X) (path X) F) :=
+  identityWitness A (paths X) (path X) (selected (paths X)) (pathChain X)
+    (fun x y f => chosen (x = y) f (OpenPath.paste X x y y f rfl) (OpenPath.leftUnit X x y f))
+    (fun x y f => chosen (x = y) (OpenPath.paste X x x y rfl f) f (OpenPath.rightUnit X x y f)) F
+
+def strictPaste (A : Base) (B : StrictCat 0) :=
+  verticalWitness A (CellContext.strict B) (fixed B) (selected (CellContext.strict B)) (strictChain B)
+    (fun x y z f => WitnessOperations.pre Ambient.strict B x y z f (WitnessLegs.left B x y z f))
+    (fun x y z g => WitnessOperations.post Ambient.strict B x y z g (WitnessLegs.right B x y z g))
+    (fun w x y z h g f => ImageModels.strictUnit (Hom B w z) (compCat B h (compCat B g f)))
+    (fun w x y z h g f => ImageModels.strictUnit (Hom B w z) (compCat B h (compCat B g f)))
+
+def pathPaste (A : Base) (X : Type) :=
+  verticalWitness A (paths X) (path X) (selected (paths X)) (pathChain X)
+    (fun x y z f => WitnessOperations.pre Ambient.paths X x y z f (WitnessLegs.weakPre X x y z f))
+    (fun x y z g => WitnessOperations.post Ambient.paths X x y z g (WitnessLegs.weakPost X x y z g))
+    (fun w x y z h g f => chosen (w = z) (OpenPath.paste X w y z (OpenPath.paste X w x y f g) h)
+      (OpenPath.paste X w x z f (OpenPath.paste X x y z g h)) (OpenPath.associate X w x y z f g h))
+    (fun w x y z h g f => chosen (w = z) (OpenPath.paste X w x z f (OpenPath.paste X x y z g h))
+      (OpenPath.paste X w y z (OpenPath.paste X w x y f g) h) (Eq.symm (OpenPath.associate X w x y z f g h)))
+
+def image (A B C : Base) (chain : Chain C (selected C)) (F G : Map A B) (t : Components A B F G)
+    (H : PseudoImages.Operation B.fst C.fst B.snd C.snd) (e : Invertible A B F G t) :=
+  let U := H.fst.fst
+  let D := H.fst.snd
+  let K : Map B C := (U,fun p q => (D p q).fst)
+  let L : Action B C K := fun p q => (D p q).snd.fst
+  let i : Comparison B C K := fun p q r g f => (H.snd.snd p q r f g).fst
+  let j : Reverse B C K := fun p q r g f => (H.snd.snd p q r f g).snd.fst.fst
+  retained A B C (selected B) (selected C) chain F G t K L i j
+    (fun p q => WitnessOperations.local B.fst C.fst B.snd C.snd H p q)
+    (fun p q r g f => (H.snd.snd p q r f g).snd)
+    (fun p q r g f =>
+      let J := local C (U p) (U r)
+      let s := comp C (U p) (U q) (U r) (K.snd q r g) (K.snd p q f)
+      let b := K.snd p r (comp B p q r g f)
+      ChosenReverse.swap C.fst (J.snd,(s,(b,i p q r g f))) (H.snd.snd p q r f g).snd) e
+
+def strictImage (A : Base) (B C : StrictCat 0) (F G : Map A (CellContext.strict B))
+    (t : Components A (CellContext.strict B) F G) (H : PseudoOperations.Pseudo B C) :=
+  image A (CellContext.strict B) (CellContext.strict C) (strictChain C) F G t (ImageModels.keep B C H)
+
+def pathImage (A : Base) (X Y : Type) (F G : Map A (paths X))
+    (t : Components A (paths X) F G) (h : X -> Y) :=
+  image A (paths X) (paths Y) (pathChain Y) F G t (ImageModels.pathPair X Y h)
+
+end SquareModels

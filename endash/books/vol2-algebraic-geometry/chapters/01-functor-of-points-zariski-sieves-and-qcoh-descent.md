@@ -119,8 +119,10 @@ pseudofunctor in Kernel `v2.6.0` (`CategoryTheory.NativeStrictAdjointMatesAndQCo
 directly to native `StrictCat 1` categories `HigherCategory.CommRingCat`,
 `HigherCategory.AffSchemeCat`, and `HigherCategory.RModCat` via `StructCat`
 comprehension (`CategoryTheory.qcohNativeAdjunction`,
-`CategoryTheory.qcohNativePullbackPseudo`) and Kernel `v2.7.0`'s first-class
-native `PseudoFun` type (`HigherCategory.QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`,
+`CategoryTheory.qcohNativePullbackPseudo`). The local functors in
+`HigherCategory.qcohDiagram` supply the action on higher cells.
+`HigherCategory.QCohNativePseudoFun` records the resulting point,
+edge, change, unit and pair data with target `CatNatural 1`,
 retaining non-identity twisted-mate coherence in
 `HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`) with `0` base-associativity transports.
 

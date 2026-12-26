@@ -61,7 +61,7 @@ theorem bool_isSet : IsSetGrpd Bool :=
 theorem bool_false_ne_true (h : false = true) : Empty :=
   Eq.ndrec Bool false (fun (b : Bool) => Bool.rec (fun _ => Type) Unit Empty b) tt true h
 
-theorem bool_true_ne_false (h : true = false) : Empty :=
+theorem spanTrueNeFalse (h : true = false) : Empty :=
   bool_false_ne_true (Eq.symm h)
 
 def HSet0 : Type 1 :=
@@ -456,7 +456,7 @@ theorem boolSpanUnitPullback_carrier_eq :
 /-- Canonical left-unitor `TypeEquiv` between `Bool` (`2` elements) and the unit pullback
     `Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2` (`0` axioms). -/
 def boolSpanUnitPullback_equiv_bool :
-    Bool ≃ (Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2) :=
+    Bool ≃ᵢ (Sigma (b1 : Bool), Sigma (b2 : Bool), b1 = b2) :=
   ((hsetSpanLeftUnitorFwd BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0)).fst,
     ((hsetSpanLeftUnitorInv BoolHSet0 BoolHSet0 (idHSetSpan BoolHSet0)).fst,
       (fun (_ : Bool) => rfl,
@@ -1666,7 +1666,7 @@ theorem smallSpanBool_id_comp_id_ne_id
         (skId1 SmallSpanSkewCat BoolSmallSet) =
       skId1 SmallSpanSkewCat BoolSmallSet) :
     Empty :=
-  bool_true_ne_false
+  spanTrueNeFalse
     (congrArg (fun (S : SmallSpan BoolSmallSet BoolSmallSet) => S.fst 4) hStrict)
 
 /-- Instantiation of `(a ∘ -)` Pseudo-Functor Self-Representation on `SmallSpanBicat` (`0` axioms). -/

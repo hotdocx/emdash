@@ -1,0 +1,59 @@
+import HigherCategory.CategoricalLayer
+import HigherCategory.LaxFunctor
+import HigherCategory.EnrichedMaps
+open HigherCategory
+open Ambient
+open LocalMaps
+open CategoricalLayer
+namespace LocalExamples
+
+def functors : EnrichedMaps.Data paths paths categories categories pathsFamily :=
+  @EnrichedMaps.Data.mk paths paths categories categories pathsFamily
+    Functor1 f1Obj f1Mor
+
+def functorCells : EnrichedMaps.OnRoot paths paths categories categories pathsFamily functors :=
+  @EnrichedMaps.OnRoot.mk paths paths categories categories pathsFamily functors
+    (fun C D F x => Eq.symm (f1Id C D F x))
+    (fun C D F x y z g f => Eq.symm (f1Comp C D F x y z g f))
+
+def ordinaryMaps := EnrichedMaps.family paths paths categories categories pathsFamily functors
+def ordinaryLax := EnrichedMaps.close paths paths categories categories pathsFamily functors pathsCells functorCells
+
+def two : Enriched.Layer ordinary :=
+  @Enriched.Layer.mk ordinary Strict2Cat s2Obj
+    (fun C x y => category (s2HomCat C x y)) s2Id1 s2Comp1
+    (fun C x y f => s2EqToHom2 C x y f (s2Comp1 C x y y (s2Id1 C y) f) (Eq.symm (s2Id1Left C x y f)))
+    (fun C x y f => s2EqToHom2 C x y (s2Comp1 C x x y f (s2Id1 C x)) f (s2Id1Right C x y f))
+    (fun C w x y z h g f => s2EqToHom2 C w z
+      (s2Comp1 C w y z h (s2Comp1 C w x y g f)) (s2Comp1 C w x z (s2Comp1 C x y z h g) f)
+      (s2Assoc1 C w x y z h g f))
+
+def model := Enriched.extend ordinary two
+def cells := Enriched.comparisons ordinary two ordinaryCells
+def code (C : Strict2Cat) := Enriched.new ordinary two C
+
+def local (A B : Strict2Cat) (F : LaxFunctor2 A B) (x y : s2Obj A) :
+    Functor1 (s2HomCat A x y) (s2HomCat B (laxMap0 A B F x) (laxMap0 A B F y)) :=
+  (laxMap1 A B F x y,(laxMap2 A B F x y,(F.snd.fst x y,F.snd.snd.fst x y)))
+
+def twoMaps : EnrichedMaps.Data ordinary ordinary two two ordinaryMaps :=
+  @EnrichedMaps.Data.mk ordinary ordinary two two ordinaryMaps LaxFunctor2 laxMap0 local
+
+def newCells : EnrichedMaps.OnRoot ordinary ordinary two two ordinaryMaps twoMaps :=
+  @EnrichedMaps.OnRoot.mk ordinary ordinary two two ordinaryMaps twoMaps laxUnitor laxCompositor
+
+def operation := EnrichedMaps.family ordinary ordinary two two ordinaryMaps twoMaps
+def action := EnrichedMaps.close ordinary ordinary two two ordinaryMaps twoMaps ordinaryLax newCells
+
+def edge (A B : Strict2Cat) (F : LaxFunctor2 A B) := image model model operation (code A) (code B) F
+def comparison (A B : Strict2Cat) (F : LaxFunctor2 A B) := atDepth model model operation action 0 (code A) (code B) F tt
+
+theorem component (A B : Strict2Cat) (F : LaxFunctor2 A B) (x y z : s2Obj A) (g : s2Hom1 A y z) (f : s2Hom1 A x y) :
+    comparison A B F x y z g f = laxCompositor A B F x y z g f := rfl
+
+theorem further (A B : Strict2Cat) (F : LaxFunctor2 A B) (x y : s2Obj A)
+    (p q r : s2Hom1 A x y) (b : s2Hom2 A x y q r) (a : s2Hom2 A x y p q) :
+  atDepth model model operation action 1 (code A) (code B) F (x,(y,tt)) p q r b a =
+    Eq.symm (F.snd.snd.fst x y p q r b a) := rfl
+
+end LocalExamples

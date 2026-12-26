@@ -103,7 +103,7 @@ import {
   proveAbAddRightNeg,
 } from './cat1_additive';
 import { grpdEckmannHiltonProof } from './eckmann_hilton_gray';
-import { isSetGrpdG, mkTypeEquiv, pathRightInvCancel, typeEquivG } from './equiv';
+import { isSetGrpdG, mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
 import { boolIsSetProof } from './schemes_projective_line';
 import { installHottCircle } from './hott_circle';
 import {
@@ -516,7 +516,7 @@ export function compPointedEquivTerm(
   );
   return pairG(
     'eqv',
-    typeEquivG(X, Z),
+    inverseDataG(X, Z),
     (ev) => eqG(Z, appG(fstG(ev), x0), z0),
     compEqv,
     ptComp,
@@ -688,7 +688,7 @@ export const stableCatG: Term = sigmaG('Obj', grpdU(0), (Obj) =>
                               'suspLoopAdj',
                               piG('X', Obj, (X) =>
                                 piG('Y', Obj, (Y) =>
-                                  typeEquivG(
+                                  inverseDataG(
                                     appG(MapFn, appG(SuspFn, X), Y),
                                     appG(MapFn, X, appG(LoopFn, Y)),
                                   ),
@@ -713,7 +713,7 @@ export const stableCatG: Term = sigmaG('Obj', grpdU(0), (Obj) =>
                                       'stabCounit',
                                       piG('X', Obj, (X) =>
                                         piG('Z', Obj, (Z) =>
-                                          typeEquivG(
+                                          inverseDataG(
                                             appG(MapFn, X, appG(SuspFn, appG(LoopFn, Z))),
                                             appG(MapFn, X, Z),
                                           ),
@@ -785,7 +785,7 @@ export const stSuspComp = (C: Term, X: Term, Y: Term, Z: Term, g: Term, f: Term)
 /** Concrete inhabitance witness `zeroStableCatDef : StableCat` (`0` axioms, anti-vacuity!). */
 export const zeroStableCatDef: Term = (() => {
   const eqUnit = eqG(unitG, tt, tt);
-  const unitToLoopEqv = mkTypeEquiv(
+  const unitToLoopEqv = mkInverseData(
     unitG,
     eqUnit,
     lamG('_u', unitG, () => refl(unitG, tt)),
@@ -803,7 +803,7 @@ export const zeroStableCatDef: Term = (() => {
       ),
     ),
   );
-  const idUnitEqv = mkTypeEquiv(
+  const idUnitEqv = mkInverseData(
     unitG,
     unitG,
     lamG('u', unitG, (u) => u),
@@ -824,7 +824,7 @@ export const zeroStableCatDef: Term = (() => {
     lamG('_Z', unitG, () =>
       pairG(
         'eqv',
-        typeEquivG(unitG, eqUnit),
+        inverseDataG(unitG, eqUnit),
         (ev) => eqG(eqUnit, appG(fstG(ev), tt), refl(unitG, tt)),
         unitToLoopEqv,
         refl(eqUnit, refl(unitG, tt)),
@@ -836,7 +836,7 @@ export const zeroStableCatDef: Term = (() => {
     lamG('_Z', unitG, () =>
       pairG(
         'eqv',
-        typeEquivG(unitG, unitG),
+        inverseDataG(unitG, unitG),
         (ev) => eqG(unitG, appG(fstG(ev), tt), tt),
         idUnitEqv,
         refl(unitG, tt),
@@ -925,7 +925,7 @@ export const zeroStableCatDef: Term = (() => {
   const t12 = stableCatLawsG(unitG, MapFn, idFn, compFn, zeroMorFn, SuspFn, suspMapFn);
   const f12 = pairG(
     'stabCounit',
-    piG('X', unitG, () => piG('Z', unitG, () => typeEquivG(unitG, unitG))),
+    piG('X', unitG, () => piG('Z', unitG, () => inverseDataG(unitG, unitG))),
     () => t12,
     stabCounit,
     laws,
@@ -938,7 +938,7 @@ export const zeroStableCatDef: Term = (() => {
     () =>
       sigmaG(
         'stabCounit',
-        piG('X', unitG, () => piG('Z', unitG, () => typeEquivG(unitG, unitG))),
+        piG('X', unitG, () => piG('Z', unitG, () => inverseDataG(unitG, unitG))),
         () => t12,
       ),
     stabUnit,
@@ -946,7 +946,7 @@ export const zeroStableCatDef: Term = (() => {
   );
   const f10 = pairG(
     'suspLoopAdj',
-    piG('X', unitG, () => piG('Y', unitG, () => typeEquivG(unitG, unitG))),
+    piG('X', unitG, () => piG('Y', unitG, () => inverseDataG(unitG, unitG))),
     () =>
       sigmaG(
         'stabUnit',
@@ -956,7 +956,7 @@ export const zeroStableCatDef: Term = (() => {
         () =>
           sigmaG(
             'stabCounit',
-            piG('X', unitG, () => piG('Z', unitG, () => typeEquivG(unitG, unitG))),
+            piG('X', unitG, () => piG('Z', unitG, () => inverseDataG(unitG, unitG))),
             () => t12,
           ),
       ),
@@ -971,7 +971,7 @@ export const zeroStableCatDef: Term = (() => {
     () =>
       sigmaG(
         'suspLoopAdj',
-        piG('X', unitG, () => piG('Y', unitG, () => typeEquivG(unitG, unitG))),
+        piG('X', unitG, () => piG('Y', unitG, () => inverseDataG(unitG, unitG))),
         () =>
           sigmaG(
             'stabUnit',
@@ -981,7 +981,7 @@ export const zeroStableCatDef: Term = (() => {
             () =>
               sigmaG(
                 'stabCounit',
-                piG('X', unitG, () => piG('Z', unitG, () => typeEquivG(unitG, unitG))),
+                piG('X', unitG, () => piG('Z', unitG, () => inverseDataG(unitG, unitG))),
                 () => t12,
               ),
           ),
@@ -1013,7 +1013,7 @@ export const zeroStableCatDef: Term = (() => {
         sigmaG(
           'suspLoopAdj',
           piG('X', O, (X) =>
-            piG('Y', O, (Y) => typeEquivG(appG(M, appG(SF, X), Y), appG(M, X, appG(LF, Y)))),
+            piG('Y', O, (Y) => inverseDataG(appG(M, appG(SF, X), Y), appG(M, X, appG(LF, Y)))),
           ),
           () =>
             sigmaG(
@@ -1034,7 +1034,7 @@ export const zeroStableCatDef: Term = (() => {
                   'stabCounit',
                   piG('X', O, (X) =>
                     piG('Z', O, (Z) =>
-                      typeEquivG(appG(M, X, appG(SF, appG(LF, Z))), appG(M, X, Z)),
+                      inverseDataG(appG(M, X, appG(SF, appG(LF, Z))), appG(M, X, Z)),
                     ),
                   ),
                   () => stableCatLawsG(O, M, idF, cF, zM, SF, sMF),
@@ -1336,7 +1336,7 @@ export const extEquivPiNegMapSpectrumTy: Term = piG('C', stableCatG, (C) =>
   piG('n', natG, (n) =>
     piG('X', stObj(C), (X) =>
       piG('Y', stObj(C), (Y) =>
-        typeEquivG(
+        inverseDataG(
           stableExtG(C, inl(natG, natG, n), X, Y),
           spectrumPiNegG(n, appG(globalRef('StableExt.mapSpectrum'), C, X, Y)),
         ),
@@ -1350,7 +1350,7 @@ export const extEquivPiNegMapSpectrumProof: Term = lamG('C', stableCatG, (C) =>
     lamG('X', stObj(C), (X) =>
       lamG('Y', stObj(C), (Y) => {
         const E = stableExtG(C, inl(natG, natG, n), X, Y);
-        return mkTypeEquiv(
+        return mkInverseData(
           E,
           E,
           lamG('u', E, (u) => u),
@@ -1443,8 +1443,8 @@ export const stableHomAbGroupDef: Term = lamG('C', stableCatG, (C) =>
         ptG,
         mkPt0(M1, z1),
         ['Pv', '_p'],
-        (Pv) => typeEquivG(eqG(M1, z1, z1), eqG(fstG(Pv), sndG(Pv), sndG(Pv))),
-        mkTypeEquiv(
+        (Pv) => inverseDataG(eqG(M1, z1, z1), eqG(fstG(Pv), sndG(Pv), sndG(Pv))),
+        mkInverseData(
           eqG(M1, z1, z1),
           eqG(M1, z1, z1),
           lamG('p', eqG(M1, z1, z1), (p) => p),
@@ -2023,7 +2023,7 @@ export const extNeg1DiscreteVanishesTy: Term = piG('H0', grpdU(0), (H0) =>
     piG('z1', H1, (z1) =>
       piG('dStar', arrG(H0, H1), (dStar) =>
         piG('Q1', grpdU(0), (Q1) =>
-          typeEquivG(derivedExt1ModG(H0, H1, z1, dStar, Q1, inr(natG, natG, zero)), unitG),
+          inverseDataG(derivedExt1ModG(H0, H1, z1, dStar, Q1, inr(natG, natG, zero)), unitG),
         ),
       ),
     ),
@@ -2042,7 +2042,7 @@ export const extNeg1DiscreteVanishesProof: Term = lamG('H0', grpdU(0), () =>
         lamG('z1', H1, () =>
           lamG('dStar', arrG(H0, H1), () =>
             lamG('Q1', grpdU(0), () =>
-              mkTypeEquiv(
+              mkInverseData(
                 unitG,
                 unitG,
                 lamG('u', unitG, (u) => u),
@@ -2085,7 +2085,7 @@ export const ext0Z2Z2Ty: Term = sigmaG('b', boolG, (b) =>
 /** Cokernel of `d* = 0 : Bool -> Bool` (`c` mod `im(d*) = {false}` is canonically `Bool`!). */
 export const ext1Z2Z2CokerG: Term = sigmaG('c', boolG, () => unitG);
 
-export const ext0Z2Z2EquivBoolTy: Term = typeEquivG(
+export const ext0Z2Z2EquivBoolTy: Term = inverseDataG(
   derivedExt1ModG(boolG, boolG, boolFalse, dStarZ2Z2Fn, ext1Z2Z2CokerG, inl(natG, natG, zero)),
   boolG,
 );
@@ -2114,10 +2114,10 @@ export const ext0Z2Z2EquivBoolProof: Term = (() => {
       refl(boolG, fstG(w)),
     ),
   );
-  return mkTypeEquiv(dom, boolG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(dom, boolG, toFn, fromFn, leftInv, rightInv);
 })();
 
-export const ext1Z2Z2EquivBoolTy: Term = typeEquivG(
+export const ext1Z2Z2EquivBoolTy: Term = inverseDataG(
   derivedExt1ModG(
     boolG,
     boolG,
@@ -2129,7 +2129,7 @@ export const ext1Z2Z2EquivBoolTy: Term = typeEquivG(
   boolG,
 );
 
-export const ext1Z2Z2EquivBoolProof: Term = mkTypeEquiv(
+export const ext1Z2Z2EquivBoolProof: Term = mkInverseData(
   ext1Z2Z2CokerG,
   boolG,
   lamG('w', ext1Z2Z2CokerG, (w) => fstG(w)),
@@ -2249,7 +2249,7 @@ export const intMod2CanonG: Term = sigmaG('b', boolG, (b) =>
   ),
 );
 
-export const ext1Z2ZEquivBoolTy: Term = typeEquivG(intMod2CanonG, boolG);
+export const ext1Z2ZEquivBoolTy: Term = inverseDataG(intMod2CanonG, boolG);
 
 export const ext1Z2ZEquivBoolProof: Term = (() => {
   const rep = (b: Term): Term => ifBool(intCarrierG, b, intOneTerm, intZeroTerm);
@@ -2296,7 +2296,7 @@ export const ext1Z2ZEquivBoolProof: Term = (() => {
       fibEq,
     );
   });
-  return mkTypeEquiv(intMod2CanonG, boolG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(intMod2CanonG, boolG, toFn, fromFn, leftInv, rightInv);
 })();
 
 /**
@@ -2311,7 +2311,7 @@ export const koszulSelfExt0EquivTy: Term = piG('K', grpdU(0), (K) =>
   piG('zeroK', K, (zeroK) =>
     arrG(
       isSetGrpdG(K),
-      typeEquivG(
+      inverseDataG(
         derivedExt1ModG(K, K, zeroK, lamG('_c', K, () => zeroK), K, inl(natG, natG, zero)),
         K,
       ),
@@ -2339,12 +2339,12 @@ export const koszulSelfExt0EquivProof: Term = lamG('K', grpdU(0), (K) =>
           refl(K, fstG(w)),
         ),
       );
-      return mkTypeEquiv(dom, K, toFn, fromFn, leftInv, rightInv);
+      return mkInverseData(dom, K, toFn, fromFn, leftInv, rightInv);
     }),
   ),
 );
 
-export const koszulF2xExt1EquivBoolTy: Term = typeEquivG(
+export const koszulF2xExt1EquivBoolTy: Term = inverseDataG(
   derivedExt1ModG(
     boolG,
     boolG,
@@ -2356,7 +2356,7 @@ export const koszulF2xExt1EquivBoolTy: Term = typeEquivG(
   boolG,
 );
 
-export const koszulF2xExt1EquivBoolProof: Term = mkTypeEquiv(
+export const koszulF2xExt1EquivBoolProof: Term = mkInverseData(
   boolG,
   boolG,
   lamG('b', boolG, (b) => b),
@@ -2367,7 +2367,7 @@ export const koszulF2xExt1EquivBoolProof: Term = mkTypeEquiv(
 
 export const koszulQxExt1EquivRatTy: Term = (() => {
   const ratZero = pairNonDepG(intCarrierG, natG, intZeroTerm, zero);
-  return typeEquivG(
+  return inverseDataG(
     derivedExt1ModG(
       ratCarrierG,
       ratCarrierG,
@@ -2380,7 +2380,7 @@ export const koszulQxExt1EquivRatTy: Term = (() => {
   );
 })();
 
-export const koszulQxExt1EquivRatProof: Term = mkTypeEquiv(
+export const koszulQxExt1EquivRatProof: Term = mkInverseData(
   ratCarrierG,
   ratCarrierG,
   lamG('r', ratCarrierG, (r) => r),
@@ -2394,7 +2394,7 @@ export const koszulQxExt1EquivRatProof: Term = mkTypeEquiv(
 // ============================================================================
 
 /** `NC-13b.1a`: `Susp(Empty) = Pushout(1 <- ∅ -> 1) ≃ Bool` (`S^0`, `0` axioms!). */
-export const suspEmptyEquivBoolTy: Term = typeEquivG(suspG(emptyG), boolG);
+export const suspEmptyEquivBoolTy: Term = inverseDataG(suspG(emptyG), boolG);
 
 export const suspEmptyEquivBoolProof: Term = (() => {
   const SE = suspG(emptyG);
@@ -2470,13 +2470,13 @@ export const suspEmptyEquivBoolProof: Term = (() => {
   void pushoutInl;
   void pushoutInr;
   void pushoutRecGlueEqApTerm;
-  return mkTypeEquiv(SE, boolG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(SE, boolG, toFn, fromFn, leftInv, rightInv);
 })();
 
 /** `NC-13b.1b`: `TypeEquiv(Bool, Unit) -> Empty` (`Pushout(1 <- ∅ -> 1) ≄ Pullback(1 -> 1 <- 1) = 1`!). */
-export const boolNotEquivUnitTy: Term = arrG(typeEquivG(boolG, unitG), emptyG);
+export const boolNotEquivUnitTy: Term = arrG(inverseDataG(boolG, unitG), emptyG);
 
-export const boolNotEquivUnitProof: Term = lamG('eqv', typeEquivG(boolG, unitG), (eqv) => {
+export const boolNotEquivUnitProof: Term = lamG('eqv', inverseDataG(boolG, unitG), (eqv) => {
   const fromU = fstG(sndG(eqv));
   const leftInv = fstG(sndG(sndG(eqv)));
   const eqF = appG(leftInv, boolFalse); // `fromU(tt) = false`
@@ -2501,7 +2501,7 @@ export const boolNotEquivUnitProof: Term = lamG('eqv', typeEquivG(boolG, unitG),
 });
 
 /** `NC-13b.1c`: `(north =_{Susp Bool} north) ≃ Int` (`Ω_*(Σ_* S^0) ≃ Z`, `0` axioms via `ua`!). */
-export const loopSuspBoolEquivIntTy: Term = typeEquivG(
+export const loopSuspBoolEquivIntTy: Term = inverseDataG(
   eqG(suspG(boolG), suspNorth(boolG), suspNorth(boolG)),
   intCarrierG,
 );
@@ -2534,7 +2534,7 @@ export const loopSuspBoolEquivIntProof: Term = (() => {
     ptG,
     mkPt0(circleG, circleBase),
     ['Pv', '_p'],
-    (Pv) => typeEquivG(eqG(fstG(Pv), sndG(Pv), sndG(Pv)), intCarrierG),
+    (Pv) => inverseDataG(eqG(fstG(Pv), sndG(Pv), sndG(Pv)), intCarrierG),
     globalRef('Circle.loopSpaceEquivInt'),
     mkPt0(SB, N),
     ptEq,
@@ -2542,9 +2542,9 @@ export const loopSuspBoolEquivIntProof: Term = (() => {
 })();
 
 /** `NC-13b.1d`: `TypeEquiv(Bool, Int) -> Empty` (`0` axioms, 3-point pigeonhole on `0, 1, 2 : Int`!). */
-export const boolNotEquivIntTy: Term = arrG(typeEquivG(boolG, intCarrierG), emptyG);
+export const boolNotEquivIntTy: Term = arrG(inverseDataG(boolG, intCarrierG), emptyG);
 
-export const boolNotEquivIntProof: Term = lamG('eqv', typeEquivG(boolG, intCarrierG), (eqv) => {
+export const boolNotEquivIntProof: Term = lamG('eqv', inverseDataG(boolG, intCarrierG), (eqv) => {
   const f = fstG(eqv); // `Bool -> Int`
   const g = fstG(sndG(eqv)); // `Int -> Bool`
   const sect = sndG(sndG(sndG(eqv))); // `Π z : Int, f(g z) = z`
@@ -2764,7 +2764,7 @@ export const boolNotEquivIntProof: Term = lamG('eqv', typeEquivG(boolG, intCarri
  */
 export const pointedGrpdNotStableTy: Term = arrG(
   piG('Xpt', pointedGrpdG(0), (Xpt) =>
-    typeEquivG(fstG(Xpt), fstG(loopPointedG(suspPointedG(Xpt), 0))),
+    inverseDataG(fstG(Xpt), fstG(loopPointedG(suspPointedG(Xpt), 0))),
   ),
   emptyG,
 );
@@ -2772,7 +2772,7 @@ export const pointedGrpdNotStableTy: Term = arrG(
 export const pointedGrpdNotStableProof: Term = lamG(
   'allStab',
   piG('Xpt', pointedGrpdG(0), (Xpt) =>
-    typeEquivG(fstG(Xpt), fstG(loopPointedG(suspPointedG(Xpt), 0))),
+    inverseDataG(fstG(Xpt), fstG(loopPointedG(suspPointedG(Xpt), 0))),
   ),
   (allStab) => {
     const s0Pt = mkPt0(boolG, boolFalse);

@@ -1,0 +1,240 @@
+/- Successive outgoing slices describe directed simplex data.
+   The globular operation below fixes a parallel pair instead.
+   Both operations leave the next functor available. -/
+import HigherCategory.ContextualSimplexAction
+import HigherCategory.DependentHom
+import HigherCategory.Interchange
+import HigherCategory.TriangleInput
+import HigherCategory.OrderedDiagonal
+import HigherCategory.LocalAction
+
+namespace Moving
+
+-- An outgoing arrow varies in its target and in the Hom over it.
+def face.{j} (C : StrictCat j) (x0 : Obj C) :=
+  fun^m (x : C; e : Hom C x0 x) : Hom C x0 x => e
+
+theorem faceAt.{j} (C : StrictCat j) (x0 x1 x2 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2) (e12 : Hom C x1 x2)
+    (a012 : Hom (Hom C x0 x2) (compCat C e12 e01) e02) :
+  face.{j} C x0 x1 x2 e12 e01 e02 a012 = a012 := rfl
+
+-- The next binder is an entire arrow in the first outgoing slice.
+-- Its movement contains a face and an independently variable 3-cell.
+def overFace.{j} (C : StrictCat j) (x0 x1 : Obj C) (e01 : Hom C x0 x1) :=
+  fun^m (x : C; e : Hom C x0 x; t : Hom (PathOut C x0) (x1,e01) (x,e)) :
+    Hom (PathOut C x0) (x1,e01) (x,e) => t
+
+def alongEdge.{j} (C : StrictCat j) (x0 w x1 : Obj C)
+    (d : Hom C x0 w) (r : Hom C w x1) :=
+  let P : StrictCat j := PathOut C x0
+  let e01 := compCat C r d
+  let a : Obj (Hom P (w,d) (x1,e01)) := (r,idCat (Hom C x0 x1) e01)
+  let h := Geometry.through.{j} P (w,d) (x1,e01) a
+  fun^m (x : C; e : Hom C x0 x; t : Hom P (x1,e01) (x,e)) :
+    PathOut P (w,d) => h.map0 ((x,e),t)
+
+-- The triangle Hom with both its target and edge still open.
+def triangles (C : StrictCat 0) (x0 x1 x2 : Obj C) (e01 : Hom C x0 x1) :=
+  Homd.atY (Homd.identity (Geometry.rep C x0)) x1 e01 x2
+
+theorem atTriangle (C : StrictCat 0) (x0 x1 x2 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2) (e12 : Hom C x1 x2) :
+  ((triangles C x0 x1 x2 e01).map0 e02).map0 e12 =
+    Hom (Hom C x0 x2) (compCat C e12 e01) e02 := rfl
+
+theorem changeEdge (C : StrictCat 0) (x0 x1 x2 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2)
+    (f g : Hom C x1 x2) (b : Hom (Hom C x1 x2) g f)
+    (a : Hom (Hom C x0 x2) (compCat C f e01) e02) :
+  let p := (triangles C x0 x1 x2 e01).map0 e02
+  (onMovement p f g b).map0 a =
+    compCat (Hom C x0 x2) a (cwhiskerPre C x0 x1 x2 e01 g f b) := rfl
+
+def lower.{j} (C : StrictCat j) (x0 x1 x2 x3 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2) (e03 : Hom C x0 x3)
+    (e12 : Hom C x1 x2) (e23 : Hom C x2 x3)
+    (a012 : Hom (Geometry.rep.{j} C x0) e12 e01 e02)
+    (a023 : Hom (Geometry.rep.{j} C x0) e23 e02 e03) :=
+  compCat (Hom C x0 x3) a023
+    (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 e01) e02 a012)
+
+def upper.{j} (C : StrictCat j) (x0 x1 x2 x3 : Obj C)
+    (e01 : Hom C x0 x1) (e03 : Hom C x0 x3)
+    (e12 : Hom C x1 x2) (e13 : Hom C x1 x3) (e23 : Hom C x2 x3)
+    (a013 : Hom (Geometry.rep.{j} C x0) e13 e01 e03)
+    (a123 : Hom (Geometry.rep.{j} C x1) e23 e12 e13) :=
+  compCat (Hom C x0 x3) a013
+    (cwhiskerPre C x0 x1 x3 e01 (compCat C e23 e12) e13 a123)
+
+-- The domain of the final movement is the whole dependent Hom.
+-- Read its two boundaries by different pairs of face operations.
+def top.{j} (C : StrictCat j) (x0 x1 x2 x3 : Obj C)
+    (e01 : Hom C x0 x1) (e02 : Hom C x0 x2) (e03 : Hom C x0 x3)
+    (e12 : Hom C x1 x2) (e13 : Hom C x1 x3) (e23 : Hom C x2 x3)
+    (a012 : Hom (Geometry.rep.{j} C x0) e12 e01 e02)
+    (a013 : Hom (Geometry.rep.{j} C x0) e13 e01 e03)
+    (a023 : Hom (Geometry.rep.{j} C x0) e23 e02 e03)
+    (t : Hom (Geometry.rep.{j} (PathOut C x0) (x1,e01))
+       (x2,e02) (e12,a012) (x3,e03) (e13,a013) (e23,a023)) :
+    Obj (Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 e01)) e03)
+      (lower.{j} C x0 x1 x2 x3 e01 e02 e03 e12 e23 a012 a023)
+      (upper.{j} C x0 x1 x2 x3 e01 e03 e12 e13 e23 a013 t.fst)) :=
+  (overFace.{j} C x0 x1 e01 x2 x3 e23 e02 e03 a023 (e12,a012) (e13,a013) t).snd
+
+-- The face opposite x0 and the 3-cell are distinct inputs. Neither
+-- one is reconstructed by identifying parallel edges.
+theorem moving.{j} (C : StrictCat j) (x0 w x1 x2 x3 : Obj C)
+    (d : Hom C x0 w) (r : Hom C w x1) (e02 : Hom C x0 x2) (e03 : Hom C x0 x3)
+    (e12 : Hom C x1 x2) (e13 : Hom C x1 x3) (e23 : Hom C x2 x3)
+    (a012 : Hom (Geometry.rep.{j} C x0) e12 (compCat C r d) e02)
+    (a013 : Hom (Geometry.rep.{j} C x0) e13 (compCat C r d) e03)
+    (a023 : Hom (Geometry.rep.{j} C x0) e23 e02 e03)
+    (a123 : Hom (Geometry.rep.{j} C x1) e23 e12 e13)
+    (omega : Hom
+      (Hom (Hom C x0 x3) (compCat C e23 (compCat C e12 (compCat C r d))) e03)
+      (compCat (Hom C x0 x3) a023
+        (cwhiskerPost C x0 x2 x3 e23 (compCat C e12 (compCat C r d)) e02 a012))
+      (compCat (Hom C x0 x3) a013
+        (cwhiskerPre C x0 x1 x3 (compCat C r d) (compCat C e23 e12) e13 a123))) :
+  alongEdge.{j} C x0 w x1 d r x2 x3 e23 e02 e03 a023 (e12,a012) (e13,a013) (a123,omega) =
+    ((e23,a023),(cwhiskerPre C w x1 x3 r (compCat C e23 e12) e13 a123,omega)) := rfl
+
+-- Here the top filling contains a given arrow in any B. The
+-- comparison takes place after changing the first vertex.
+def observe (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  let M := Geometry.through.{2} Geometry.Q Geometry.W Geometry.X Geometry.displayed
+  let P := Geometry.X
+  let R := Geometry.triangle B y
+  let v := Geometry.concrete B x y a
+  let act := fun^m (s : Geometry.Q; t : Hom Geometry.Q P s) : PathOut Geometry.Q Geometry.W =>
+    M.map0 (s,t)
+  let moved := act P R.fst v.fst (idCat Geometry.Q P) R.snd v.snd
+  Geometry.extract B x y moved.snd.snd
+
+theorem observeBeta (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  observe B x y a = a := rfl
+
+theorem crossing (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+    (observe WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) :
+    Empty := WalkingArrow.seg_not_isIso h
+
+theorem loop (h : observe (Path Circle) Circle.base Circle.base Circle.loop =
+                  observe (Path Circle) Circle.base Circle.base rfl) :
+    Empty := Circle.loop_ne_refl h
+
+-- A triangle image is obtained by projecting an actual slice
+-- movement. Its base action and local action remain available.
+def carry (A B : StrictCat 0) (T : TriangleInput.Data A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (s : Hom (Geometry.rep A x) g f h) :
+    let F := T.fst
+    Obj (Hom (Geometry.rep B (F.fst x)) (F.snd y z g) (F.snd x y f) (F.snd x z h)) :=
+  (TriangleInput.apply A B T z (x,h) (y,g) (f,s)).snd
+
+def compare (A B : StrictCat 0) (T : TriangleInput.Data A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :=
+  let h := compCat A g f
+  carry A B T x y z f g h (idCat (Hom A x z) h)
+
+def local (A B : StrictCat 0) (F : LocalOperations.Lax A B) : TriangleInput.Data A B :=
+  TriangleInput.pack A B F.fst.fst (LocalAction.atSource A B F)
+    (fun x y z f g => (LocalAction.comparison A B F x y z).atObj (f,g))
+
+theorem comparison (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  compare A B (local A B F) x y z f g = (LocalAction.comparison A B F x y z).atObj (f,g) := rfl
+
+theorem carryAt (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (s : Hom (Geometry.rep A x) g f h) :
+  carry A B (local A B F) x y z f g h s =
+    compCat (Hom B (F.fst.fst x) (F.fst.fst z))
+      (onMovement (LocalAction.atSource A B F x z) (compCat A g f) h s)
+      ((LocalAction.comparison A B F x y z).atObj (f,g)) := rfl
+
+theorem atStrict (A B : StrictCat 0) (F : Functor A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  compare A B (local A B (LocalOperations.include A B F)) x y z f g =
+    idCat (Hom B (F.map0 x) (F.map0 z)) (compCat B (F.map1 g) (F.map1 f)) := rfl
+
+theorem atGray (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  compare A B (Diagonal.read A B H) x y z f g = Diagonal.comparison A B H x y z f g := rfl
+
+-- A flag fixes one new vertex in the most recent outgoing slice.
+-- A globe fixes two parallel endpoints in the most recent Hom.
+def Globes (n : Nat) : StrictCat 0 -> Type := Interchange.Boundary.{0} n
+
+def descend (n : Nat) :
+    forall (S : Geometry.Stage), Globes n S.fst -> Geometry.Stage :=
+  Nat.rec (fun k => forall (S : Geometry.Stage), Globes k S.fst -> Geometry.Stage)
+    (fun S _ => S)
+    (fun _ ih S t =>
+      let x := t.fst
+      let y := t.snd.fst
+      let F := S.snd.snd
+      ih (Hom S.fst x y, (Hom S.snd.fst (F.map0 x) (F.map0 y),homFun F x y)) t.snd.snd) n
+
+def flag (n : Nat) (S : Geometry.Stage) (t : Geometry.Flags n S.fst) : Geometry.Stage :=
+  Geometry.follow n S.fst S.snd.fst S.snd.snd t
+
+def action (S : Geometry.Stage) (x y : Obj S.fst) :=
+  onMovement S.snd.snd x y
+
+theorem globeStep (n : Nat) (S : Geometry.Stage) (x y : Obj S.fst) (t : Globes n (Hom S.fst x y)) :
+  let F := S.snd.snd
+  descend (Nat.succ n) S (x,(y,t)) =
+    descend n (Hom S.fst x y, (Hom S.snd.fst (F.map0 x) (F.map0 y),homFun F x y)) t := rfl
+
+theorem flagStep (n : Nat) (S : Geometry.Stage) (x : Obj S.fst)
+    (t : Geometry.Flags n (PathOut S.fst x)) :
+  let F := S.snd.snd
+  flag (Nat.succ n) S (x,t) =
+    flag n (PathOut S.fst x,(PathOut S.snd.fst (F.map0 x),Geometry.advance S.fst S.snd.fst F x)) t := rfl
+
+-- Both lengths are internal variables. The result can enter either
+-- construction again, with no chosen last dimension.
+def residual (n m : Nat) (S : Geometry.Stage) (t : Geometry.Flags n S.fst)
+    (u : Globes m (flag n S t).fst) : Geometry.Stage :=
+  descend m (flag n S t) u
+
+theorem followAction (n m : Nat) (S : Geometry.Stage) (t : Geometry.Flags n S.fst)
+    (u : Globes m (flag n S t).fst)
+    (x y : Obj (residual n m S t u).fst)
+    (a : Hom (residual n m S t u).fst x y) :
+  let R := residual n m S t u
+  action R x y a = (homFun R.snd.snd x y).map0 a := rfl
+
+theorem residualUnit (n m : Nat) (S : Geometry.Stage) (t : Geometry.Flags n S.fst)
+    (u : Globes m (flag n S t).fst) (x : Obj (residual n m S t u).fst) :
+  let R := residual n m S t u
+  action R x x (idCat R.fst x) = idCat R.snd.fst (R.snd.snd.map0 x) := rfl
+
+theorem residualComp (n m : Nat) (S : Geometry.Stage) (t : Geometry.Flags n S.fst)
+    (u : Globes m (flag n S t).fst)
+    (x y z : Obj (residual n m S t u).fst)
+    (p : Hom (residual n m S t u).fst x y) (q : Hom (residual n m S t u).fst y z) :
+  let R := residual n m S t u
+  action R x z (compCat R.fst q p) = compCat R.snd.fst (action R y z q) (action R x y p) := rfl
+
+-- Reindex an entire parameterized diagram before descending.
+def stages (X : Type) (A B : X -> StrictCat 0) (F : forall (x : X), Functor (A x) (B x)) :
+    X -> Geometry.Stage :=
+  fun x => (A x,(B x,F x))
+
+theorem parameter (X : Type) (A B : X -> StrictCat 0) (F : forall (x : X), Functor (A x) (B x))
+    (x y : X) (p : x = y) :
+  onMovement (stages X A B F) x y p =
+    (fun^m (v : Path X) : Path Geometry.Stage => stages X A B F v) x y p := rfl
+
+theorem lift (K L : StrictCat 0) (F : Functor K L) (E : Functor L (CatCart 0))
+    (x y : Obj K) (p : Hom K x y) (u : Obj (E.map0 (F.map0 x))) (v : Obj (E.map0 (F.map0 y)))
+    (a : Hom (Directed.change K L F E) p u v) :
+  let A := Directed.lift K L F E
+  let moved := fun^m (i : K; w : (Directed.change K L F E).map0 i) :
+    Sigma+ L E => A.map0 (i,w)
+  moved x y p u v a = (F.map1 x y p,a) := rfl
+
+end Moving

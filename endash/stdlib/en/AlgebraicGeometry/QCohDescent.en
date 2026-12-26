@@ -198,7 +198,7 @@ def affine_spec_yoneda_equiv
     (U : Type)
     (ringAt : U -> SetCommRing1)
     (uA uB : U) :
-    SpecFunctorHom U ringAt (ringAt uB) (ringAt uA) ≃
+    SpecFunctorHom U ringAt (ringAt uB) (ringAt uA) ≃ᵢ
       CommRingHom1 (scrRing (ringAt uA)) (scrRing (ringAt uB)) :=
   let A := ringAt uA
   let B := ringAt uB
@@ -317,7 +317,7 @@ theorem zariskiOpen_ext
 /-- **`D(1_A) ≃ Spec(A)` (`zariskiOpen_one_equiv_spec`, `0` axioms!)**! -/
 @[ega "I.1.2.6", stacks "01HR", vol2 "chapter-1"]
 def zariskiOpen_one_equiv_spec (A R : SetCommRing1) :
-    ZariskiOpenPts A R (crOne (scrRing A)) ≃ SpecPts A R :=
+    ZariskiOpenPts A R (crOne (scrRing A)) ≃ᵢ SpecPts A R :=
   let oneUnit : forall (x : SpecPts A R), CrIsUnit (scrRing R) (x.fst (crOne (scrRing A))) :=
     fun x =>
       (crOne (scrRing R),
@@ -332,7 +332,7 @@ def zariskiOpen_one_equiv_spec (A R : SetCommRing1) :
        fun (_ : SpecPts A R) => rfl)))
 
 def crIsUnit_mul_equiv (R : SetCommRing1) (r s : scrCar R) :
-    CrIsUnit (scrRing R) (crMul (scrRing R) r s) ≃
+    CrIsUnit (scrRing R) (crMul (scrRing R) r s) ≃ᵢ
       Prod (CrIsUnit (scrRing R) r) (CrIsUnit (scrRing R) s) :=
   let RR := scrRing R
   let rng := crRing RR
@@ -379,7 +379,7 @@ def crIsUnit_mul_equiv (R : SetCommRing1) (r s : scrCar R) :
 /-- **`D(f * g)(R) ≃ { x : Spec(A)(R) | x(f) ∈ R^× × x(g) ∈ R^× }` (`zariskiOpen_mul_inter_equiv`, `0` axioms!)**! -/
 @[ega "I.1.2.6", stacks "01HR", vol2 "chapter-1"]
 def zariskiOpen_mul_inter_equiv (A R : SetCommRing1) (f g : scrCar A) :
-    ZariskiOpenPts A R (crMul (scrRing A) f g) ≃
+    ZariskiOpenPts A R (crMul (scrRing A) f g) ≃ᵢ
       Sigma (x : SpecPts A R),
         Prod (CrIsUnit (scrRing R) (x.fst f)) (CrIsUnit (scrRing R) (x.fst g)) :=
   let RR := scrRing R
@@ -471,7 +471,7 @@ def zariskiOpen_representable_by_localization
     (locHom : CommRingHom1 (scrRing A) (scrRing Af))
     (R : SetCommRing1)
     (loc : UniversalLocalization1 A f Af locHom R) :
-    SpecPts Af R ≃ ZariskiOpenPts A R f :=
+    SpecPts Af R ≃ᵢ ZariskiOpenPts A R f :=
   let uAf := @UniversalLocalization1.unitWitness A f Af locHom R loc
   let liftFn := @UniversalLocalization1.liftHom A f Af locHom R loc
   let toOpen : SpecPts Af R -> ZariskiOpenPts A R f :=
@@ -624,7 +624,7 @@ def qcoh_pullback_pushforward_adj_equiv
     (M : RMod1 A)
     (N : RMod1 B)
     (hSetN : IsSetGrpd (rmCar1 B N)) :
-    PullbackQCohHom A B phi M N ≃ RModHom1 A M (qcohPushforwardMod A B phi N) :=
+    PullbackQCohHom A B phi M N ≃ᵢ RModHom1 A M (qcohPushforwardMod A B phi N) :=
   let fStarN := qcohPushforwardMod A B phi N
   let toPush : PullbackQCohHom A B phi M N -> RModHom1 A M fStarN :=
     fun Phi =>
@@ -690,7 +690,7 @@ def qcoh_spec_hom_equiv_rmod_hom
     (A : CommRing1)
     (M N : RMod1 A)
     (hSetN : IsSetGrpd (rmCar1 A N)) :
-    AffineQCohHom A M N ≃ RModHom1 A M N :=
+    AffineQCohHom A M N ≃ᵢ RModHom1 A M N :=
   let baseEqv := qcoh_pullback_pushforward_adj_equiv A A (idCommRingHom1 A) M N hSetN
   let idPush := qcohPushforwardMod A A (idCommRingHom1 A) N
   (fun (Phi : AffineQCohHom A M N) =>
@@ -718,7 +718,7 @@ def qcoh_spec_global_sections_equiv
     (A : CommRing1)
     (M : RMod1 A)
     (hSetM : IsSetGrpd (rmCar1 A M)) :
-    RModHom1 A (regularRMod1 A) M ≃ rmCar1 A M :=
+    RModHom1 A (regularRMod1 A) M ≃ᵢ rmCar1 A M :=
   let fromElem : rmCar1 A M -> RModHom1 A (regularRMod1 A) M :=
     fun m =>
       (fun (a : crCar A) => rmSmul1 A M a m,
@@ -1015,7 +1015,7 @@ def gluedQCohGlobalRMod
 /-- **Structure Sheaf Global Sections on `P^1_R`: `Γ(P^1_R, O_{P^1_R}) ≃ R` (`structureSheaf_p1_global_equiv`, `0` axioms!)**! -/
 @[ega "II.2.5", stacks "01X0", vol0 "chapter-31", vol2 "chapter-1", tag "EN_AG_A2_08" "Projective Line Structure Sheaf Global Sections Γ(P^1_R, O) ≃ R"]
 def structureSheaf_p1_global_equiv (R : SetCommRing1) :
-    Geometry.P1GlobalSections (scrCar R) (crZero (scrRing R)) ≃ scrCar R :=
+    Geometry.P1GlobalSections (scrCar R) (crZero (scrRing R)) ≃ᵢ scrCar R :=
   Geometry.p1_global_sections_equiv_base (scrCar R) (crZero (scrRing R)) (scrSet R)
 
 /-- Trivial constant glued bundle `(M, M, M, id, id, id)` on a 2-chart cover recovers `M` (`trivialGluedQCoh_sections_equiv`)! -/
@@ -1033,7 +1033,7 @@ def trivialGluedQCoh_sections_equiv
     (R : CommRing1)
     (M : RMod1 R)
     (hSetM : IsSetGrpd (rmCar1 R M)) :
-    GluedQCohSections R (trivialTwoChartQCoh R M) ≃ rmCar1 R M :=
+    GluedQCohSections R (trivialTwoChartQCoh R M) ≃ᵢ rmCar1 R M :=
   (fun s => s.fst.fst,
     (fun m => ((m, m), rfl),
       (fun s =>
@@ -1114,7 +1114,7 @@ def agEmptyElim (A : Type) (e : Empty) : A := by
 def zariskiOpen_zero_equiv_empty
     (A R : SetCommRing1)
     (hNonTrivR : IsNonTrivialRing (scrRing R)) :
-    ZariskiOpenPts A R (crZero (scrRing A)) ≃ Empty :=
+    ZariskiOpenPts A R (crZero (scrRing A)) ≃ᵢ Empty :=
   (zariskiOpen_zero_empty A R hNonTrivR,
     (agEmptyElim (ZariskiOpenPts A R (crZero (scrRing A))),
       (fun (pt : ZariskiOpenPts A R (crZero (scrRing A))) =>

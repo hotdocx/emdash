@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const endashRoot = path.resolve(__dirname, '..');
+const standalone = fs.existsSync(path.join(endashRoot, 'prebuilt/measurements.json'));
 const parentRoot = path.resolve(endashRoot, '..');
 const requireFrom = createRequire(import.meta.url);
 
@@ -48,9 +49,12 @@ const { mod: pdfLib } = resolveToolModule('pdf-lib');
 const rawCliArgs = process.argv.slice(2);
 const posCliArgs = [];
 let requestedPort = 0;
+let htmlOnly = false;
 let onlyTargetId = null;
 for (let i = 0; i < rawCliArgs.length; i++) {
-  if (rawCliArgs[i] === '--port' && rawCliArgs[i + 1]) {
+  if (rawCliArgs[i] === '--prepare-html') {
+    htmlOnly = true;
+  } else if (rawCliArgs[i] === '--port' && rawCliArgs[i + 1]) {
     requestedPort = Number(rawCliArgs[++i]);
   } else if (rawCliArgs[i] === '--only' && rawCliArgs[i + 1]) {
     onlyTargetId = rawCliArgs[++i];
@@ -89,7 +93,11 @@ if (!fs.existsSync(researchPaperMdPath)) {
   throw new Error(`Missing research paper Markdown source at ${researchPaperMdPath}`);
 }
 
-fs.mkdirSync(pdfOutDir, { recursive: true });
+// The private build prepares the exact HTML and fonts before sealing
+// the receipt. A later PDF render reads those files without rewriting
+// the verified site. An exported standalone checkout can rebuild its site.
+const prepare = standalone || htmlOnly;
+if (!htmlOnly) fs.mkdirSync(pdfOutDir, { recursive: true });
 
 // ----------------------------------------------------------------------------
 // 1. Copy local KaTeX WOFF2 fonts & prepare relative CSS (zero external URLs)
@@ -97,11 +105,15 @@ fs.mkdirSync(pdfOutDir, { recursive: true });
 const katexDistDir = path.dirname(katexEntry);
 const katexFontsSrc = path.join(katexDistDir, 'fonts');
 const outFontsDir = path.join(booksOutDir, 'fonts');
-fs.mkdirSync(outFontsDir, { recursive: true });
+if (prepare) fs.mkdirSync(outFontsDir, { recursive: true });
 
 for (const f of fs.readdirSync(katexFontsSrc)) {
   if (f.endsWith('.woff2')) {
-    fs.copyFileSync(path.join(katexFontsSrc, f), path.join(outFontsDir, f));
+    const src = path.join(katexFontsSrc, f), font = path.join(outFontsDir, f);
+    if (prepare) fs.copyFileSync(src, font);
+    else if (!fs.readFileSync(src).equals(fs.readFileSync(font))) {
+      throw new Error('[BOOK_FONT_DRIFT] ' + f);
+    }
   }
 }
 
@@ -295,7 +307,6 @@ const katexErrors = [];
 function renderKatexSafe(rawEscapedTex, displayMode, contextLabel = 'unknown') {
   const decoded = normalizeTexInput(unescapeHtml(rawEscapedTex).trim());
   if (!decoded) return '';
-  renderedMathCount++;
   const rendered = katex.renderToString(decoded, {
     displayMode,
     throwOnError: false,
@@ -874,35 +885,37 @@ function renderMarkdownArticleToHtml(mdSource, options) {
 `;
 }
 
-upgradeHtmlFileWithKatex(path.join(booksOutDir, 'index.html'), './fonts');
-for (const slug of ['vol0', 'vol1', 'vol2', 'vol3']) {
-  const p = path.join(booksOutDir, slug, 'index.html');
-  if (fs.existsSync(p)) {
-    upgradeHtmlFileWithKatex(p, '../fonts');
+if (prepare) {
+  upgradeHtmlFileWithKatex(path.join(booksOutDir, 'index.html'), './fonts');
+  for (const slug of ['vol0', 'vol1', 'vol2', 'vol3']) {
+    const p = path.join(booksOutDir, slug, 'index.html');
+    if (fs.existsSync(p)) {
+      upgradeHtmlFileWithKatex(p, '../fonts');
+    }
   }
+
+  const overviewHtmlDir = path.join(booksOutDir, 'overview');
+  fs.mkdirSync(overviewHtmlDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(overviewHtmlDir, 'index.html'),
+    renderMarkdownArticleToHtml(fs.readFileSync(overviewMdPath, 'utf8'), {
+      label: 'overview/index.html',
+      fallbackTitle: 'endash — Executive Overview Outline (1.0.0)',
+    }),
+    'utf8',
+  );
+
+  const paperHtmlDir = path.join(booksOutDir, 'paper');
+  fs.mkdirSync(paperHtmlDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(paperHtmlDir, 'index.html'),
+    renderMarkdownArticleToHtml(fs.readFileSync(researchPaperMdPath, 'utf8'), {
+      label: 'paper/index.html',
+      fallbackTitle: 'Functorial Type Theory Without the Profunctor Ladder — endash Research Paper (1.0.0)',
+    }),
+    'utf8',
+  );
 }
-
-const overviewHtmlDir = path.join(booksOutDir, 'overview');
-fs.mkdirSync(overviewHtmlDir, { recursive: true });
-fs.writeFileSync(
-  path.join(overviewHtmlDir, 'index.html'),
-  renderMarkdownArticleToHtml(fs.readFileSync(overviewMdPath, 'utf8'), {
-    label: 'overview/index.html',
-    fallbackTitle: 'endash — Executive Overview Outline (1.0.0)',
-  }),
-  'utf8',
-);
-
-const paperHtmlDir = path.join(booksOutDir, 'paper');
-fs.mkdirSync(paperHtmlDir, { recursive: true });
-fs.writeFileSync(
-  path.join(paperHtmlDir, 'index.html'),
-  renderMarkdownArticleToHtml(fs.readFileSync(researchPaperMdPath, 'utf8'), {
-    label: 'paper/index.html',
-    fallbackTitle: 'Functorial Type Theory Without the Profunctor Ladder — endash Research Paper (1.0.0)',
-  }),
-  'utf8',
-);
 
 if (katexErrors.length > 0) {
   throw new Error(
@@ -923,14 +936,26 @@ for (const rel of [
   'paper/index.html',
 ]) {
   const full = path.join(booksOutDir, rel);
-  if (!fs.existsSync(full)) continue;
   const content = fs.readFileSync(full, 'utf8');
+  if (!rel.startsWith('paper/') && !rel.startsWith('overview/') && !content.includes('/* katex-local-injected */')) {
+    throw new Error('[BOOK_HTML_NOT_PREPARED] ' + rel);
+  }
+  renderedMathCount += (content.match(/<span class="katex">/g) ?? []).length;
   extUrlRe.lastIndex = 0;
   const m = extUrlRe.exec(content);
   if (m) {
     throw new Error(`Forbidden external asset URL '${m[1] || m[2]}' in ${rel}`);
   }
 }
+
+// ----------------------------------------------------------------------------
+if (htmlOnly) {
+  console.log('[endash books] prepared seven HTML documents with ' + renderedMathCount + ' math expressions');
+  process.exit(0);
+}
+const { sourceSha256 } = JSON.parse(fs.readFileSync(path.join(endashRoot,
+  standalone ? 'prebuilt' : 'dist', 'measurements.json'), 'utf8'));
+if (!/^[a-f0-9]{64}$/.test(sourceSha256)) throw new Error('Expected a completed book build');
 
 // ----------------------------------------------------------------------------
 // 4. Ephemeral Local Static Server + Playwright Chromium -> `pdf-lib` -> `qpdf`
@@ -1318,7 +1343,7 @@ try {
   if (!onlyTargetId) {
     fs.writeFileSync(
       path.join(pdfOutDir, 'pdf-manifest.json'),
-      JSON.stringify({ format: 'endash-pdf-manifest-v2', renderedMathCount, files: summary }, null, 2) +
+      JSON.stringify({ format: 'endash-pdf-manifest-v2', sourceSha256, renderedMathCount, files: summary }, null, 2) +
         '\n',
       'utf8',
     );

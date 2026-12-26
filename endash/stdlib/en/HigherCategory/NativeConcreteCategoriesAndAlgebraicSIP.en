@@ -20,7 +20,7 @@
        - `AffSchemeCat : StrictCat 1 := Op CommRingCat`
        - `RModCat (R : Obj CommRingCat) : StrictCat 1` (with lossless bridge to `HigherAlgebra.RMod1`)
     3. **Native `StrictCat 1` Došen Adjunction Calculus (`NativeAdjunctionU1`) & `FreeMonoidFun ⊣ ForgetMonoidFun`**:
-       - Defines transparent `NativeAdjunctionU1 A B F G` over native `FunCatCart` (`StrictCat 1`), proving
+       - Defines transparent `NativeAdjunctionU1 A B F G` over native `FunCatNatural` (`StrictCat 1`), proving
          `nativeAdjMateLeftRightU1`, `nativeAdjMateRightLeftU1`, `nativeAdjHomEquivU1`,
          `nativeAdj_dosen_cut_leftU1`, and `nativeAdj_dosen_cut_rightU1`;
        - Proves HoTT encode-decode `list_isSet : ∀ X, IsSetGrpd X → IsSetGrpd (List X)`, constructs
@@ -41,6 +41,7 @@
            and `(BoolXorMonoid = BoolAndMonoid) -> Empty`!
 -/
 
+import HigherCategory.PointwisePaths
 import HigherCategory.NativeInfinityOneCategoriesAndSIP
 
 namespace HigherCategory
@@ -48,14 +49,6 @@ namespace HigherCategory
 -- ============================================================================
 -- 1. Constructive `hProp` / `hSet` Closure & Encode-Decode `list_isSet` (`0` Axioms)
 -- ============================================================================
-
-theorem cc3Funext
-    {A : Type} {B : A -> Type}
-    {f g : forall (a : A), B a}
-    (h : forall (a : A), f a = g a) :
-    f = g := by
-  ext a
-  exact h a
 
 def cc3Happly
     {A : Type} {B : A -> Type}
@@ -105,10 +98,6 @@ theorem cc3_prod_isSet {A B : Type} (hA : IsSetGrpd A) (hB : IsSetGrpd B) : IsSe
       _ = cc3_prod_eq u v qf1 qf2 :=
           congrArg (fun (e2 : u.snd = v.snd) => cc3_prod_eq u v qf1 e2) (hB u.snd v.snd pf2 qf2)
       _ = q := cc3_prod_eq_eta u v q
-
-theorem cc3_pi_isProp {A : Type} {B : A -> Type} (hB : forall (a : A), IsProp (B a)) :
-    IsProp (forall (a : A), B a) :=
-  fun (f g : forall (a : A), B a) => cc3Funext (fun (a : A) => hB a (f a) (g a))
 
 theorem cc3_isProp_of_retract
     {P Q : Type} (toQ : P -> Q) (fromQ : Q -> P)
@@ -283,7 +272,7 @@ def structHom_eq_equiv_baseEq
       dHom Y Z g v w -> dHom X Y f u v -> dHom X Z (fun (x : X) => g (f x)) u w)
     (P Q : Obj (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp))
     (m1 m2 : Obj (Hom (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp) P Q)) :
-    (m1 = m2) ≃
+    (m1 = m2) ≃ᵢ
       ((structForget (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp)).map1 m1 =
        (structForget (StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp)).map1 m2) :=
   let C := StructCat (GrpdCat 0) dObj dHom dHomIsProp dId dComp
@@ -676,10 +665,10 @@ def rmodCat_isNativeInfty1Cat (R : Obj CommRingCat) : IsNativeInfty1CatU1 (RModC
 def idFunU1 (C : StrictCat 1) : Functor C C :=
   fun^f (x : C) : C => x
 
-/-- Transparent Došen adjunction between large native `StrictCat 1` ω-categories (`FunCatCart` units/counits!). -/
+/-- Transparent Došen adjunction between large native `StrictCat 1` ω-categories (`FunCatNatural` units/counits!). -/
 def NativeAdjunctionU1 (A B : StrictCat 1) (F : Functor A B) (G : Functor B A) : Type 1 :=
-  Sigma (unit : Obj (Hom (FunCatCart A A) (idFunU1 A) (G ∘ F))),
-    Sigma (counit : Obj (Hom (FunCatCart B B) (F ∘ G) (idFunU1 B))),
+  Sigma (unit : Obj (Hom (FunCatNatural A A) (idFunU1 A) (G ∘ F))),
+    Sigma (counit : Obj (Hom (FunCatNatural B B) (F ∘ G) (idFunU1 B))),
       ProdU1
         (forall (a : Obj A),
           compCat B (counit.atObj (F.map0 a)) (F.map1 (unit.atObj a)) = idCat B (F.map0 a))
@@ -895,7 +884,7 @@ theorem freeMonoid_map_comp_rfl (S T U : Obj SetCat)
   rfl
 
 def freeMonoidUnit :
-    Obj (Hom (FunCatCart SetCat SetCat) (idFunU1 SetCat) (ForgetMonoidFun ∘ FreeMonoidFun)) :=
+    Obj (Hom (FunCatNatural SetCat SetCat) (idFunU1 SetCat) (ForgetMonoidFun ∘ FreeMonoidFun)) :=
   structTransf
     SetCat
     SetCat
@@ -942,7 +931,7 @@ theorem listFoldMonoid_hom_nat
             congrArg (monMul N.snd (f h)) ih)
 
 def freeMonoidCounit :
-    Obj (Hom (FunCatCart MonoidCat MonoidCat) (FreeMonoidFun ∘ ForgetMonoidFun) (idFunU1 MonoidCat)) :=
+    Obj (Hom (FunCatNatural MonoidCat MonoidCat) (FreeMonoidFun ∘ ForgetMonoidFun) (idFunU1 MonoidCat)) :=
   structTransf
     MonoidCat
     MonoidCat
@@ -1016,7 +1005,7 @@ def idToStructVertIso (K : StrictCat 1) (dObj : Obj K -> Type)
 def IsUnivalentStructFiber (K : StrictCat 1) (dObj : Obj K -> Type)
     (dHom : forall (x y : Obj K), Obj (Hom K x y) -> dObj x -> dObj y -> Type)
     (dId : forall (x : Obj K) (u : dObj x), dHom x x (idCat K x) u u) : Type 1 :=
-  forall (x : Obj K) (u v : dObj x), IsEquivMap (idToStructVertIso K dObj dHom dId x u v)
+  forall (x : Obj K) (u v : dObj x), HasQuasiInverse (idToStructVertIso K dObj dHom dId x u v)
 
 /-- **Universal Transport-Free Regime-1 `StructCat` Structure Identity Principle
     (`structCat_isUnivalentNativeInfty1CatU1`, `0` Axioms)**:

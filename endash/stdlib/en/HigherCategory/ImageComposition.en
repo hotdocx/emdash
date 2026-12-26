@@ -1,0 +1,101 @@
+import HigherCategory.WitnessImage
+import HigherCategory.WitnessRestriction
+
+/- A strict map transports the original witness through every Hom.
+   Compare two successive images with the image of the composite
+   on each possible sequence of unit and counit observations. -/
+open DirectedWitness
+open WitnessImage
+namespace ImageComposition
+
+def Input := Sigma (s : Source), Sigma (E : StrictCat 0), Functor s.snd.snd.fst E
+
+def side (i : Input) (b : Bool) : Input :=
+  let s := i.fst
+  let g := s.fst
+  let F := s.snd.snd.snd
+  let E := i.snd.fst
+  let G := i.snd.snd
+  let a := F.map0 g.snd.fst
+  let c := F.map0 g.snd.snd.fst
+  let k := (advance s).snd
+  BinaryWitness.choose.{1} (fun _ => Input)
+    (k.fst.fst,(Hom E (G.map0 a) (G.map0 a),homFun G a a))
+    (k.snd.fst,(Hom E (G.map0 c) (G.map0 c),homFun G c c)) b
+
+def State := BinaryWitness.State scheme
+
+def once (i : Input) : State :=
+  let s := i.fst
+  let a : Source := (s.fst,(s.snd.fst,(i.snd.fst,i.snd.snd ∘ s.snd.snd.snd)))
+  (target a,result a)
+
+def twice (i : Input) : State :=
+  let s := i.fst
+  let a : Source := (target s,(result s,i.snd))
+  (target a,result a)
+
+def observe (s : State) := WitnessRestriction.atBase Ambient.strict s
+
+def along (i : Input) (n : Nat) (p : Nat -> Bool) :=
+  Nat.rec (fun _ => Input) i (fun k j => side j (p k)) n
+
+def respects (m : Input -> State) :=
+  forall (i : Input) (b : Bool), m (side i b) = BinaryWitness.follow scheme (m i) b
+
+theorem onceStep : respects once := by
+  intro i b
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem twiceStep : respects twice := by
+  intro i b
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem same (i : Input) : observe (twice i) = observe (once i) := rfl
+
+theorem commute (m : Input -> State) (h : respects m)
+    (i : Input) (p : Nat -> Bool) (n : Nat) :
+    m (along i n p) = BinaryWitness.read scheme n p (m i) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact WitnessRestriction.trans (h (along i k p) (p k))
+      (WitnessRestriction.ap (fun (s : State) => BinaryWitness.follow scheme s (p k)) ih)
+
+theorem every (i : Input) (p : Nat -> Bool) (n : Nat) :
+    observe (BinaryWitness.read scheme n p (twice i)) =
+      observe (BinaryWitness.read scheme n p (once i)) := by
+  rw [<- commute twice twiceStep i p n]
+  rw [<- commute once onceStep i p n]
+  exact same (along i n p)
+
+def sym {X : Type 1} {x y : X} (p : x = y) : y = x := by
+  rw [p]
+  rfl
+
+def input (C D E : StrictCat 0) (F : Functor C D) (G : Functor D E)
+    (x y : Obj C) (s : Hom C x y) (w : Certificate (C,(x,(y,s)))) : Input :=
+  (((C,(x,(y,s))),(w,(D,F))),(E,G))
+
+def read (i : Input) (n : Nat) (p : Nat -> Bool) :=
+  observe (BinaryWitness.read scheme n p (twice i))
+
+theorem square (C D D' E : StrictCat 0)
+    (F : Functor C D) (G : Functor D E) (P : Functor C D') (Q : Functor D' E)
+    (h : G ∘ F = Q ∘ P)
+    (x y : Obj C) (s : Hom C x y) (w : Certificate (C,(x,(y,s))))
+    (n : Nat) (p : Nat -> Bool) :
+  read (input C D E F G x y s w) n p = read (input C D' E P Q x y s w) n p :=
+  let i := input C D E F G x y s w
+  let j := input C D' E P Q x y s w
+  let obs := fun (H : Functor C E) =>
+    let r : Source := ((C,(x,(y,s))),(w,(E,H)))
+    observe (BinaryWitness.read scheme n p (target r,result r))
+  WitnessRestriction.trans (every i p n)
+    (WitnessRestriction.trans (WitnessRestriction.ap obs h) (sym (every j p n)))
+
+end ImageComposition

@@ -1,0 +1,170 @@
+import HigherCategory.Chosen
+
+/- A consumer of a local map needs its effect on arrows and the
+   remaining data over the mapped inverse. Identity passes through
+   both complete children. Composition uses the previous image. -/
+open Ambient
+open Chosen
+namespace WitnessMaps
+
+def Display (M : Operations) (g : Goal M) := BinaryWitness.More (scheme M) (Certificate M) g
+
+def view (M : Operations) (g : Goal M) (e : Certificate M g) : Display M g :=
+  BinaryWitness.view (scheme M) g e
+
+def pack (M : Operations) (g : Goal M) (w : Display M g) :=
+  BinaryWitness.pack (scheme M) g w.fst w.snd.fst w.snd.snd
+
+theorem same (M : Operations) (g : Goal M) (w : Display M g) :
+    view M g (pack M g w) = w := rfl
+
+def For (M : Operations) (C : Kind M) (x y : points M C) (f : cell M C x y) :=
+  Display M (C,(x,(y,f)))
+
+def Sides (M : Operations) (C : Kind M) (x y : points M C)
+    (f : cell M C x y) (i : cell M C y x) : Type :=
+  let g : Goal M := (C,(x,(y,f)))
+  Sigma (a : BinaryWitness.Pair
+    (cell M (hom M C x x) (unit M C x) (paste M C x y x i f))
+    (cell M (hom M C y y) (paste M C y x y f i) (unit M C y))),
+    BinaryWitness.Pair (Certificate M (branch M g (i,a) false)) (Certificate M (branch M g (i,a) true))
+
+def sides (M : Operations) (C : Kind M) (x y : points M C)
+    (f : cell M C x y) (e : For M C x y f) : Sides M C x y f e.fst.fst :=
+  (e.fst.snd,e.snd)
+
+def Moves (M N : Operations) (C : Kind M) (D : Kind N) (F : points M C -> points N D) :=
+  forall (x y : points M C), cell M C x y -> cell N D (F x) (F y)
+
+def Higher (M N : Operations) (C : Kind M) (D : Kind N)
+    (F : points M C -> points N D) (H : Moves M N C D F) :=
+  forall (x y : points M C) (f : cell M C x y) (e : For M C x y f),
+    Sides N D (F x) (F y) (H x y f) (H y x e.fst.fst)
+
+def Map (M N : Operations) (C : Kind M) (D : Kind N) : Type :=
+  Sigma (F : points M C -> points N D), Sigma (H : Moves M N C D F), Higher M N C D F H
+
+def send (M N : Operations) (C : Kind M) (D : Kind N) (F : Map M N C D)
+    (x y : points M C) (f : cell M C x y) (e : For M C x y f) :
+    For N D (F.fst x) (F.fst y) (F.snd.fst x y f) :=
+  let w := F.snd.snd x y f e
+  ((F.snd.fst y x e.fst.fst,w.fst),w.snd)
+
+def id (M : Operations) (C : Kind M) : Map M M C C :=
+  ((fun x => x),((fun x y f => f),fun x y f e => sides M C x y f e))
+
+def compose (M N P : Operations) (C : Kind M) (D : Kind N) (E : Kind P)
+    (F : Map M N C D) (G : Map N P D E) : Map M P C E :=
+  ((fun x => G.fst (F.fst x)),
+    ((fun x y f => G.snd.fst (F.fst x) (F.fst y) (F.snd.fst x y f)),
+     fun x y f e =>
+       G.snd.snd (F.fst x) (F.fst y) (F.snd.fst x y f) (send M N C D F x y f e)))
+
+theorem identity (M : Operations) (C : Kind M)
+    (x y : points M C) (f : cell M C x y) (e : For M C x y f) :
+  send M M C C (id M C) x y f e = e := rfl
+
+theorem sequential (M N P : Operations) (C : Kind M) (D : Kind N) (E : Kind P)
+    (F : Map M N C D) (G : Map N P D E)
+    (x y : points M C) (f : cell M C x y) (e : For M C x y f) :
+  send M P C E (compose M N P C D E F G) x y f e =
+    send N P D E G (F.fst x) (F.fst y) (F.snd.fst x y f) (send M N C D F x y f e) := rfl
+
+theorem inverse (M N : Operations) (C : Kind M) (D : Kind N) (F : Map M N C D)
+    (x y : points M C) (f : cell M C x y) (e : For M C x y f) :
+  (send M N C D F x y f e).fst.fst = F.snd.fst y x e.fst.fst := rfl
+
+end WitnessMaps
+
+/- These operations consume the equivalence witnesses of units and
+   comparisons, and the entire local image operation. Each model
+   supplies its own identity and composition of chosen witnesses. -/
+open Ambient
+open WitnessMaps
+namespace PseudoImages
+
+def Neutral (M : Operations) :=
+  forall (A : Kind M) (x : points M A), For M A x x (unit M A x)
+
+def Pasting (M : Operations) :=
+  forall (A : Kind M) (x y z : points M A)
+    (f : cell M A x y) (g : cell M A y z),
+    For M A x y f -> For M A y z g -> For M A x z (paste M A x y z g f)
+
+def Entry (M : Operations) (A : Kind M) (x y : points M A) :=
+  Sigma (u : cell M A x y), For M A x y u
+
+def follow (M N : Operations) (A : Kind M) (B : Kind N) (F : Map M N A B)
+    (x y : points M A) (e : Entry M A x y) :
+    Entry N B (F.fst x) (F.fst y) :=
+  (F.snd.fst x y e.fst,send M N A B F x y e.fst e.snd)
+
+def join (M : Operations) (h : Pasting M) (A : Kind M) (x y z : points M A)
+    (p : Entry M A x y) (q : Entry M A y z) :
+    Entry M A x z :=
+  (paste M A x y z q.fst p.fst,h A x y z p.fst q.fst p.snd q.snd)
+
+def Data (M N : Operations) (A : Kind M) (B : Kind N) : Type :=
+  Sigma (F : points M A -> points N B),
+    forall (x y : points M A), Map M N (hom M A x y) (hom N B (F x) (F y))
+
+def Units (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B) : Type :=
+  forall (x : points M A),
+    let y := F.fst x
+    Entry N (hom N B y y) (unit N B y) ((F.snd x x).fst (unit M A x))
+
+def Pairs (M N : Operations) (A : Kind M) (B : Kind N) (F : Data M N A B) : Type :=
+  forall (x y z : points M A) (f : cell M A x y) (g : cell M A y z),
+    Entry N (hom N B (F.fst x) (F.fst z))
+      (paste N B (F.fst x) (F.fst y) (F.fst z) ((F.snd y z).fst g) ((F.snd x y).fst f))
+      ((F.snd x z).fst (paste M A x y z g f))
+
+def Operation (M N : Operations) (A : Kind M) (B : Kind N) : Type :=
+  Sigma (F : Data M N A B), Sigma (_ : Units M N A B F), Pairs M N A B F
+
+def one (M : Operations) (e : Neutral M) (A : Kind M) : Operation M M A A :=
+  (((fun x => x),fun x y => WitnessMaps.id M (hom M A x y)),
+    ((fun x => (unit M (hom M A x x) (unit M A x),e (hom M A x x) (unit M A x))),
+      fun x y z f g =>
+        let p := paste M A x y z g f
+        (unit M (hom M A x z) p,e (hom M A x z) p)))
+
+def actions (M N R : Operations) (A : Kind M) (B : Kind N) (C : Kind R)
+    (F : Data M N A B) (G : Data N R B C) : Data M R A C :=
+  ((fun x => G.fst (F.fst x)),
+    fun x y => compose M N R (hom M A x y) (hom N B (F.fst x) (F.fst y))
+      (hom R C (G.fst (F.fst x)) (G.fst (F.fst y))) (F.snd x y) (G.snd (F.fst x) (F.fst y)))
+
+def combine (M N R : Operations) (h : Pasting R)
+    (A : Kind M) (B : Kind N) (C : Kind R)
+    (p : Operation M N A B) (q : Operation N R B C) : Operation M R A C :=
+  let F := p.fst
+  let G := q.fst
+  let L := actions M N R A B C F G
+  let first : Units M R A C L := fun x =>
+    let y := F.fst x
+    let z := G.fst y
+    let K := hom N B y y
+    let T := hom R C z z
+    let a := unit N B y
+    let b := (F.snd x x).fst (unit M A x)
+    let H := G.snd y y
+    let u := follow N R K T H a b (p.snd.fst x)
+    join R h T (unit R C z) (H.fst a) (H.fst b) (q.snd.fst y) u
+  let second : Pairs M R A C L := fun x y z f g =>
+    let a := F.fst x
+    let b := F.fst y
+    let c := F.fst z
+    let i := (F.snd x y).fst f
+    let j := (F.snd y z).fst g
+    let u := paste N B a b c j i
+    let v := (F.snd x z).fst (paste M A x y z g f)
+    let K := hom N B a c
+    let T := hom R C (G.fst a) (G.fst c)
+    let H := G.snd a c
+    let d := follow N R K T H u v (p.snd.snd x y z f g)
+    let k := paste R C (G.fst a) (G.fst b) (G.fst c) ((G.snd b c).fst j) ((G.snd a b).fst i)
+    join R h T k (H.fst u) (H.fst v) (q.snd.snd a b c i j) d
+  (L,(first,second))
+
+end PseudoImages

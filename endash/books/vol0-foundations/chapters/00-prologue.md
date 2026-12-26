@@ -64,9 +64,8 @@ $$
 $$
 
 > **Formal status — checked.** Evidence `WE-HOM-NAT-CARRIER`. The
-> current package is a `TypeEquiv`, together with a native
-> equality-valued facade. A monoid or hom-category equivalence is not being
-> asserted here.
+> checked maps give inverse data on the two underlying types.
+> Compatibility with multiplication is a further statement.
 
 ## Measuring An Abstract Arrow
 
@@ -184,7 +183,7 @@ Encoding sends `ell` to one and the identity to zero. Consequently
 the generator is not the identity. If an arrow `r` were a right
 inverse, then encoding $\ell\circ r=\mathrm{id}$ would force a
 successor to equal zero. Hence no right inverse exists, and in particular
-`ell` carries no native omega-equivalence evidence.
+`ell` has no recursive inverse witness either. Chapter 8 explains the role of discreteness.
 
 <!-- evidence:WE-LOOP-NOT-IDENTITY -->
 <!-- evidence:WE-LOOP-NO-RIGHT-INVERSE -->

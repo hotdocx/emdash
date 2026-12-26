@@ -2502,7 +2502,7 @@ theorem pair_to_disk2_leftInv (p : Prod Bool Bool) :
     disk2OnJet2F2ToPair (pairToDisk2OnJet2F2 p) = p := rfl
 
 theorem r2_equiv_inj_pair
-    (h : Prod Bool Bool ≃ Bool)
+    (h : Prod Bool Bool ≃ᵢ Bool)
     (p1 p2 : Prod Bool Bool)
     (hf : h.fst p1 = h.fst p2) :
     p1 = p2 :=
@@ -2511,7 +2511,7 @@ theorem r2_equiv_inj_pair
     _ = h.snd.fst (h.fst p2) := congrArg h.snd.fst hf
     _ = p2 := h.snd.snd.fst p2
 
-theorem bool_prod_not_equiv_bool (h : Prod Bool Bool ≃ Bool) : Empty := by
+theorem bool_prod_not_equiv_bool (h : Prod Bool Bool ≃ᵢ Bool) : Empty := by
   cases hb00 : h.fst (false, false) with
   | false =>
     cases hb01 : h.fst (false, true) with
@@ -2572,7 +2572,7 @@ theorem boolToDisk1OnJet2F2_rightInv (b : Bool) :
 
 @[ega "IV.16.8", sga "7.XVII.2", vol2 "chapter-15", tag "EN_NC21A_THICKDISK2_NE_DISK1" "NC-21a Second-Order Thick-Disk D_2 Not Equivalent to First-Order Disk D_1"]
 theorem thickDisk2_not_equiv_disk1_on_jet2F2
-    (hEquiv : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ SqZeroElem1 (Jet2SetRing1 F2SetCommRing1)) :
+    (hEquiv : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ᵢ SqZeroElem1 (Jet2SetRing1 F2SetCommRing1)) :
     Empty := by
   have cubeZeroExt :
       forall (u v : CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1)), u.fst = v.fst -> u = v :=
@@ -2616,9 +2616,9 @@ theorem thickDisk2_not_equiv_disk1_on_jet2F2
               | true =>
                 have hBad : true = false := congrArg (fun (z : Jet2Car F2CommRing1) => z.fst) hx
                 exact r2EmptyElim (CategoryTheory.bool_false_ne_true (Eq.symm hBad))
-  have eqPair : Prod Bool Bool ≃ CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) :=
+  have eqPair : Prod Bool Bool ≃ᵢ CubeZeroElem1 (Jet2SetRing1 F2SetCommRing1) :=
     (pairToDisk2OnJet2F2, (disk2OnJet2F2ToPair, (pair_to_disk2_leftInv, disk2Roundtrip)))
-  have eqBool : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ Bool :=
+  have eqBool : SqZeroElem1 (Jet2SetRing1 F2SetCommRing1) ≃ᵢ Bool :=
     (disk1OnJet2F2ToBool, (boolToDisk1OnJet2F2, (disk1OnJet2F2_roundtrip, boolToDisk1OnJet2F2_rightInv)))
   exact
     bool_prod_not_equiv_bool

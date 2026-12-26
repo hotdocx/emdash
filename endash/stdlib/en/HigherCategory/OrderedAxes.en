@@ -1,0 +1,157 @@
+/- Postcomposition on a new column preserves its two ends, its
+   unit and its ordered paste. Fixed is the form used at a
+   globular side. The prefix is still variable in this condition. -/
+import HigherCategory.IndexedPrisms
+open Incoming
+open LabelTransport
+
+namespace Column
+
+def map (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    Functor (More P B F) (More P C (Q ∘ F)) :=
+  let D : StrictCat 0 := More P B F
+  let T := (compGray D B C).map0 Q
+  let p := base P B F
+  let h := top P B F
+  let v := T.map1 (F ∘ p) h (leg P B D F (Prism.identity D))
+  commaLift (Q ∘ F) (Prism.identity C) p (Q ∘ h) v
+
+def act (B C : StrictCat 0) (Q : Functor B C) : Functor (Prism.Arrow B) (Prism.Arrow C) :=
+  commaLift (Prism.identity C) (Prism.identity C) (Q ∘ Prism.start B) (Q ∘ Prism.endAt B)
+    (leg B C (More B B (Prism.identity B)) Q (map B B C (Prism.identity B) Q))
+
+theorem project (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    base P C (Q ∘ F) ∘ map P B C F Q = base P B F := rfl
+
+theorem final (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    top P C (Q ∘ F) ∘ map P B C F Q = Q ∘ top P B F := rfl
+
+theorem insertMap (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    map P B C F Q ∘ insert P B F = insert P C (Q ∘ F) := rfl
+
+def combine (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    Functor (More (More P B F) C (Q ∘ top P B F)) (More P C (Q ∘ F)) :=
+  let D : StrictCat 0 := More P B F
+  let E : StrictCat 0 := More P C (Q ∘ F)
+  fold P C (Q ∘ F) ∘ change D E C (map P B C F Q) (top P C (Q ∘ F))
+
+theorem mapPaste (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    map P B C F Q ∘ fold P B F =
+    combine P B C F Q ∘ map (More P B F) B C (top P B F) Q := rfl
+
+theorem mapUnit (P B C : StrictCat 0) (F : Functor P B) (Q : Functor B C) :
+    combine P B C F Q ∘ insert (More P B F) C (Q ∘ top P B F) =
+    map P B C F Q := rfl
+
+theorem arrowUnit (B C : StrictCat 0) (Q : Functor B C) :
+    act B C Q ∘ Prism.Units B = Prism.Units C ∘ Q := rfl
+
+theorem arrowId (B : StrictCat 0) :
+    act B B (Prism.identity B) = Prism.identity (Prism.Arrow B) := rfl
+
+theorem arrowPaste (A B C : StrictCat 0) (R : Functor A B) (Q : Functor B C) :
+    act A C (Q ∘ R) = act B C Q ∘ act A B R := rfl
+
+def Fixed (n : Nat) (B C : StrictCat 0) (Q : Functor B C) (x y : Label n B)
+    (t : Move n B x y) : Type 1 :=
+  forall (P : StrictCat 0) (F : Functor P B) (s : Over n P B F x),
+    send n (More P B F) (More P C (Q ∘ F)) (map P B C F Q) (t P F s).fst =
+      send n P (More P C (Q ∘ F)) (insert P C (Q ∘ F)) s.fst
+
+theorem stayFixed (n : Nat) (B C : StrictCat 0) (Q : Functor B C) (x : Label n B) :
+    Fixed n B C Q x x (stay n B x) :=
+  fun P F s => Eq.symm (sentPaste n P (More P B F) (More P C (Q ∘ F))
+    (insert P B F) (map P B C F Q) s.fst)
+
+theorem composeFixed (n : Nat) (B C : StrictCat 0) (Q : Functor B C) (x y z : Label n B)
+    (t : Move n B x y) (u : Move n B y z)
+    (a : Fixed n B C Q x y t) (b : Fixed n B C Q y z u) :
+    Fixed n B C Q x z (compose n B x y z t u) :=
+  fun P F r =>
+    let D : StrictCat 0 := More P B F
+    let G := top P B F
+    let U : StrictCat 0 := More P C (Q ∘ F)
+    let V : StrictCat 0 := More D C (Q ∘ G)
+    let W : StrictCat 0 := Two P B F
+    let M := combine P B C F Q
+    let p := t P F r
+    let q := u D G p
+    let g := map P B C F Q
+    Eq.trans (Eq.symm (sentPaste n W D U (fold P B F) g q.fst))
+      (Eq.trans (sentPaste n W V U (map D B C G Q) M q.fst)
+        (Eq.trans (congrArg (send n V U M) (b D G p))
+          (Eq.trans (Eq.symm (sentPaste n D V U (insert D C (Q ∘ G)) M p.fst)) (a P F r))))
+
+def Follow (P B : StrictCat 0) (F : Functor P B) :
+    Functor (More P B F) (Prism.Arrow B) :=
+  change P B B F (Prism.identity B)
+
+theorem restriction (n : Nat) (B C : StrictCat 0) (Q : Functor B C) (x y : Label n B)
+    (t : Move n B x y) (a : Fixed n B C Q x y t) :
+    let I := Prism.identity B
+    let r : Over n B B I x := (x, sentId n B x)
+    send n (Prism.Arrow B) (Prism.Arrow C) (act B C Q) (t B I r).fst =
+      send n B (Prism.Arrow C) (Prism.Units C ∘ Q) x :=
+  let I := Prism.identity B
+  let r : Over n B B I x := (x, sentId n B x)
+  let H : StrictCat 0 := More B C Q
+  let U : StrictCat 0 := Prism.Arrow B
+  let V : StrictCat 0 := Prism.Arrow C
+  let g := Follow B C Q
+  Eq.trans (sentPaste n U H V (map B B C I Q) g (t B I r).fst)
+    (Eq.trans (congrArg (send n H V g) (a B I r))
+      (Eq.symm (sentPaste n B H V (insert B C Q) g x)))
+
+end Column
+
+namespace Axes
+
+def both (B C : StrictCat 0) (Q : Functor B C) : Functor (Prism.Pair B) (Prism.Pair C) :=
+  let D : StrictCat 0 := Prism.Arrow B
+  let E : StrictCat 0 := Prism.Arrow C
+  Column.change D E C (Column.act B C Q) (Prism.endAt C) ∘ Column.map D B C (Prism.endAt B) Q
+
+theorem first (B C : StrictCat 0) (Q : Functor B C) :
+    Prism.first C ∘ both B C Q = Column.act B C Q ∘ Prism.first B := rfl
+
+theorem second (B C : StrictCat 0) (Q : Functor B C) :
+    Prism.second C ∘ both B C Q = Column.act B C Q ∘ Prism.second B := rfl
+
+theorem natural (B C : StrictCat 0) (Q : Functor B C) :
+    Prism.paste C ∘ both B C Q = Column.act B C Q ∘ Prism.paste B := rfl
+
+theorem unit (B : StrictCat 0) : both B B (Prism.identity B) = Prism.identity (Prism.Pair B) := rfl
+theorem compound (A B C : StrictCat 0) (R : Functor A B) (Q : Functor B C) :
+    both A C (Q ∘ R) = both B C Q ∘ both A B R := rfl
+
+def tower (k : Nat) (B : StrictCat 0) : StrictCat 0 :=
+  Nat.rec (fun _ => StrictCat 0) B (fun _ C => Prism.Arrow C) k
+
+def move (k : Nat) (B C : StrictCat 0) (Q : Functor B C) : Functor (tower k B) (tower k C) :=
+  Nat.rec (fun i => Functor (tower i B) (tower i C)) Q
+    (fun i prev => Column.act (tower i B) (tower i C) prev) k
+
+theorem exchange (k : Nat) (B : StrictCat 0) :
+    let C : StrictCat 0 := tower k (Prism.Pair B)
+    let D : StrictCat 0 := tower k (Prism.Arrow B)
+    let Q := move k (Prism.Pair B) (Prism.Arrow B) (Prism.paste B)
+    Prism.paste D ∘ both C D Q = Column.act C D Q ∘ Prism.paste C := rfl
+
+theorem sendExchange (k n : Nat) (B : StrictCat 0) (s : Label n (Prism.Pair (tower k (Prism.Pair B)))) :
+    let C : StrictCat 0 := tower k (Prism.Pair B)
+    let D : StrictCat 0 := tower k (Prism.Arrow B)
+    let Q := move k (Prism.Pair B) (Prism.Arrow B) (Prism.paste B)
+    send n (Prism.Pair D) (Prism.Arrow D) (Prism.paste D)
+      (send n (Prism.Pair C) (Prism.Pair D) (both C D Q) s) =
+    send n (Prism.Arrow C) (Prism.Arrow D) (Column.act C D Q)
+      (send n (Prism.Pair C) (Prism.Arrow C) (Prism.paste C) s) :=
+  let C : StrictCat 0 := tower k (Prism.Pair B)
+  let D : StrictCat 0 := tower k (Prism.Arrow B)
+  let Q := move k (Prism.Pair B) (Prism.Arrow B) (Prism.paste B)
+  Eq.trans
+    (Eq.symm (composition n (Prism.Pair C) (Prism.Pair D) (Prism.Arrow D)
+      (both C D Q) (Prism.paste D) s))
+    (composition n (Prism.Pair C) (Prism.Arrow C) (Prism.Arrow D)
+      (Prism.paste C) (Column.act C D Q) s)
+
+end Axes

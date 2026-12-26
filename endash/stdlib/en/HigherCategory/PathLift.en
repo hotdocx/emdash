@@ -1,0 +1,135 @@
+import HigherCategory.PathColumns
+import HigherCategory.PathWitness
+import HigherCategory.WitnessRestriction
+
+/- The state records a fixed point and the moving function, with
+   every boundary at reflexivity. The two child sites are computed
+   Homs, so the same generator applies again with the other sign. -/
+open Ambient
+open OrientedColumn
+open PathColumns
+open LiftWitness
+namespace PathLift
+
+def SiteHere := Site paths displayed
+def data := family paths displayed
+def Witness := Over paths displayed
+
+def Frame : Type 1 :=
+  Sigma (X : Type), Sigma (_ : X), Sigma (Y : Type), Sigma (_ : X -> Y), Bool
+
+def negativeAt (X : Type) (x : X) (Y : Type) (F : X -> Y) : SiteHere :=
+  let d : Map paths actions false X := (Y,(F x,(F,tt)))
+  let K : Kind model := (X,minus paths actions X d)
+  ((K,((x,rfl),((x,rfl),(rfl,rfl)))),PathWitness.path X x x rfl)
+
+def positiveAt (X : Type) (x : X) (Y : Type) (F : X -> Y) : SiteHere :=
+  let d : Map paths actions true X := (Y,(F x,(F,tt)))
+  let K : Kind model := (X,plus paths actions X d)
+  ((K,((x,rfl),((x,rfl),(rfl,rfl)))),PathWitness.path X x x rfl)
+
+def atSign (X : Type) (x : X) (Y : Type) (F : X -> Y) (b : Bool) : SiteHere :=
+  Bool.rec (fun _ => SiteHere) (negativeAt X x Y F) (positiveAt X x Y F) b
+
+def site (s : Frame) : SiteHere :=
+  atSign s.fst s.snd.fst s.snd.snd.fst s.snd.snd.snd.fst s.snd.snd.snd.snd
+
+def State (i : SiteHere) : Type 1 := Sigma (s : Frame), site s = i
+
+def step (X : Type) (x : X) (Y : Type) (F : X -> Y) (b : Bool) :
+    BinaryWitness.More.{0,1} data State (atSign X x Y F b) := by
+  cases b with
+  | false => exact
+      let G := fun (p : x = x) => OpenPath.paste Y (F x) (F x) (F x) (congrArg F p) rfl
+      let s : Frame := (x = x,(rfl,(F x = F x,(G,true))))
+      ((rfl,(rfl,rfl)),((s,rfl),(s,rfl)))
+  | true => exact
+      let G := fun (p : x = x) => OpenPath.paste Y (F x) (F x) (F x) rfl (congrArg F p)
+      let s : Frame := (x = x,(rfl,(F x = F x,(G,false))))
+      ((rfl,(rfl,rfl)),((s,rfl),(s,rfl)))
+
+def rule : BinaryWitness.Rule.{0,1} data State :=
+  fun i w =>
+    let s := w.fst
+    Eq.ndrec SiteHere (site s) (fun j => BinaryWitness.More.{0,1} data State j)
+      (step s.fst s.snd.fst s.snd.snd.fst s.snd.snd.snd.fst s.snd.snd.snd.snd) i w.snd
+
+def stationary (s : Frame) : Witness (site s) :=
+  BinaryWitness.produce.{0,1} data State rule (site s) (s,rfl)
+
+def incomingSite (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : OpenPath.paste X x y z p q = h) : SiteHere :=
+  ((into X z,((x,h),((y,q),(p,a)))),PathWitness.path X x y p)
+
+def outgoingSite (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : h = OpenPath.paste X x y z p q) : SiteHere :=
+  ((outOf X x,((y,p),((z,h),(q,a)))),PathWitness.path X y z q)
+
+def firstIn (X : Type) (x : X) : Witness (incomingSite X x x x rfl rfl rfl rfl) :=
+  let G := fun (p : x = x) => OpenPath.paste X x x x p rfl
+  let w := stationary (x = x,(rfl,(x = x,(G,false))))
+  BinaryWitness.pack data (incomingSite X x x x rfl rfl rfl rfl) (rfl,(rfl,rfl)) w w
+
+def firstOut (X : Type) (x : X) : Witness (outgoingSite X x x x rfl rfl rfl rfl) :=
+  let G := OpenPath.paste X x x x rfl
+  let w := stationary (x = x,(rfl,(x = x,(G,true))))
+  BinaryWitness.pack data (outgoingSite X x x x rfl rfl rfl rfl) (rfl,(rfl,rfl)) w w
+
+def incoming (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : OpenPath.paste X x y z p q = h) :
+    Witness (incomingSite X x y z p q h a) :=
+  let T := fun (y : X) (p : x = y) (z : X) (q : y = z) =>
+    Witness (incomingSite X x y z p q (OpenPath.paste X x y z p q) rfl)
+  let t := Eq.rec X x
+    (fun y p => forall (z : X) (q : y = z), T y p z q)
+    (fun z q => Eq.rec X x (T x rfl) (firstIn X x) z q) y p z q
+  Eq.rec (x = z) (OpenPath.paste X x y z p q)
+    (fun h a => Witness (incomingSite X x y z p q h a)) t h a
+
+def fromRight (X : Type) (x : X) (P : forall (y : X), y = x -> Type)
+    (t : P x rfl) (y : X) (p : y = x) : P y p :=
+  let law := Eq.rec X y (fun z q => Eq.symm (Eq.symm q) = q) rfl x p
+  let v := Eq.rec X x (fun y r => P y (Eq.symm r)) t y (Eq.symm p)
+  Eq.ndrec (y = x) (Eq.symm (Eq.symm p)) (P y) v p law
+
+def outgoing (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : h = OpenPath.paste X x y z p q) :
+    Witness (outgoingSite X x y z p q h a) :=
+  let T := fun (y : X) (p : x = y) (z : X) (q : y = z) =>
+    Witness (outgoingSite X x y z p q (OpenPath.paste X x y z p q) rfl)
+  let t := Eq.rec X x
+    (fun y p => forall (z : X) (q : y = z), T y p z q)
+    (fun z q => Eq.rec X x (T x rfl) (firstOut X x) z q) y p z q
+  fromRight (x = z) (OpenPath.paste X x y z p q)
+    (fun h a => Witness (outgoingSite X x y z p q h a)) t h a
+
+def observe (r : SiteHere) (u : Witness r) :=
+  Chosen.inspect model r.fst (assemble paths displayed r u)
+
+theorem firstSide (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : OpenPath.paste X x y z p q = h) :
+  let r := incomingSite X x y z p q h a
+  (observe r (incoming X x y z p q h a)).fst.fst = OpenPath.reverse X x y p := rfl
+
+theorem lastSide (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : h = OpenPath.paste X x y z p q) :
+  let r := outgoingSite X x y z p q h a
+  (observe r (outgoing X x y z p q h a)).fst.fst = OpenPath.reverse X y z q := rfl
+
+theorem computeIn (X : Type) (x : X) :
+  incoming X x x x rfl rfl rfl rfl = firstIn X x := rfl
+
+theorem computeOut (X : Type) (x : X) :
+  outgoing X x x x rfl rfl rfl rfl = firstOut X x := rfl
+
+def allIn (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : OpenPath.paste X x y z p q = h) (n : Nat) (choice : Nat -> Bool) :=
+  WitnessRestriction.every paths displayed
+    (incomingSite X x y z p q h a,incoming X x y z p q h a) n choice
+
+def allOut (X : Type) (x y z : X) (p : x = y) (q : y = z)
+    (h : x = z) (a : h = OpenPath.paste X x y z p q) (n : Nat) (choice : Nat -> Bool) :=
+  WitnessRestriction.every paths displayed
+    (outgoingSite X x y z p q h a,outgoing X x y z p q h a) n choice
+
+end PathLift

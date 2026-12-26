@@ -1,0 +1,46 @@
+/- Change bracketing in a strict target using the four supplied
+   comparisons. The inverse choices occur at the two inner steps. -/
+import HigherCategory.ReflectIso
+open IsoCell
+namespace StrictImage
+
+def along.{v} (K : StrictCat v) (x y z : Obj K) (f : Hom K x y) :
+    Functor (Hom K y z) (Hom K x z) :=
+  fun^f (g : Hom K y z) : Hom K x z => compCat K g f
+def past.{v} (K : StrictCat v) (x y z : Obj K) (g : Hom K y z) :
+    Functor (Hom K x y) (Hom K x z) :=
+  fun^f (f : Hom K x y) : Hom K x z => compCat K g f
+
+def left.{v} (K : StrictCat v) (A B : Obj K) (F : Hom K A B) (I : Hom K B B) (L : Hom K A B)
+    (i : Iso.{v} (Hom K B B) (idCat K B) I) (c : Iso.{v} (Hom K A B) (compCat K I F) L) :
+    Iso.{v} (Hom K A B) F L :=
+  let j := image.{v,v} (Hom K B B) (Hom K A B) (along.{v} K A B B F) (idCat K B) I i
+  join.{v} (Hom K A B) F (compCat K I F) L j c
+
+def right.{v} (K : StrictCat v) (A B : Obj K) (F : Hom K A B) (I : Hom K A A) (R : Hom K A B)
+    (i : Iso.{v} (Hom K A A) (idCat K A) I) (c : Iso.{v} (Hom K A B) (compCat K F I) R) :
+    Iso.{v} (Hom K A B) R F :=
+  let H : StrictCat v := Hom K A B
+  let j := image.{v,v} (Hom K A A) H (past.{v} K A A B F) (idCat K A) I i
+  let f := compCat K F I
+  join.{v} H R f F (ReflectIso.swap.{v} H f R c) (ReflectIso.swap.{v} H F f j)
+
+def assoc.{v} (K : StrictCat v) (A B C D : Obj K)
+    (f : Hom K A B) (g : Hom K B C) (h : Hom K C D)
+    (p : Hom K A C) (q : Hom K B D) (l r : Hom K A D)
+    (a : Iso.{v} (Hom K A D) (compCat K h p) l)
+    (b : Iso.{v} (Hom K A C) (compCat K g f) p)
+    (c : Iso.{v} (Hom K B D) (compCat K h g) q)
+    (d : Iso.{v} (Hom K A D) (compCat K q f) r) :
+    Iso.{v} (Hom K A D) l r :=
+  let L : StrictCat v := Hom K A D
+  let s := compCat K (compCat K h g) f
+  let i := ReflectIso.swap.{v} L (compCat K h p) l a
+  let j := image.{v,v} (Hom K A C) L (past.{v} K A C D h) p (compCat K g f)
+    (ReflectIso.swap.{v} (Hom K A C) (compCat K g f) p b)
+  let k := image.{v,v} (Hom K B D) L (along.{v} K A B D f) (compCat K h g) q c
+  let first := join.{v} L l (compCat K h p) s i j
+  let next := join.{v} L l s (compCat K q f) first k
+  join.{v} L l (compCat K q f) r next d
+
+end StrictImage

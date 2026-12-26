@@ -59,10 +59,10 @@ import {
 import {
   homToPath,
   isIsoCellG,
-  isSetFromEquiv,
+  isSetFromInverseData,
   isSetGrpdG,
-  mkTypeEquiv,
-  typeEquivG,
+  mkInverseData,
+  inverseDataG,
 } from './equiv';
 import { natIsSetProof, natZeroNeqSuccProof, succMapG } from './nat_set';
 
@@ -355,9 +355,9 @@ export const walkingEncodePowerRoundtripProof: Term = lamG('n', natG, (n) =>
  * Full Equivalence Theorem (`walkingHomNatEquiv`):
  *   `TypeEquiv(Obj(Hom(WalkingEnd, base, base)), Nat)`
  */
-export const walkingHomNatEquivTy: Term = typeEquivG(homBaseBaseG, natG);
+export const walkingHomNatEquivTy: Term = inverseDataG(homBaseBaseG, natG);
 
-export const walkingHomNatEquivProof: Term = mkTypeEquiv(
+export const walkingHomNatEquivProof: Term = mkInverseData(
   homBaseBaseG,
   natG,
   walkingEncodeBase,
@@ -371,7 +371,7 @@ export const walkingHomIsSetTy: Term = isSetGrpdG(homBaseBaseG);
 export const walkingHomIsSetFromDimProof: Term = fstG(walkingHomBaseDiscrete);
 
 /** `IsSetGrpd(Obj(Hom(WalkingEnd, base, base)))` transferred from `IsSetGrpd(Nat)` via `walkingHomNatEquiv`! */
-export const walkingHomIsSetFromEquivProof: Term = isSetFromEquiv(
+export const walkingHomIsSetFromEquivProof: Term = isSetFromInverseData(
   homBaseBaseG,
   natG,
   walkingHomNatEquivProof,

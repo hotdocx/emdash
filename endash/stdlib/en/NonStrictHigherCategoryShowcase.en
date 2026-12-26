@@ -82,11 +82,11 @@ theorem street_threshold_refutes_strict :
 
 -- 3. Slice-Action Lax Functors, Bénabou Monads, & 2x Clock Divider (`NS-3`)
 def normalLax_slice_action_equiv (A B : Strict2Cat) :
-    NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B :=
+    NormalLaxFunctor2 A B ≃ᵢ InternalizedSliceLaxAction2 A B :=
   normalLax_equiv_internalizedSliceAction A B
 
 def benabou_terminal_lax_equiv_monad (C : Strict2Cat) :
-    LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C :=
+    LaxFunctor2 Terminal2Cat C ≃ᵢ MonadIn2Cat C :=
   benabou_laxFunctor_terminal_equiv_monad C
 
 theorem option_terminal_lax_not_normal :
@@ -125,7 +125,7 @@ theorem cayley_yoneda_extracts_left_unitor_rfl
   rfl
 
 def strict_associativity_equiv_self_rep_strict (B : SkewCat) :
-    SkewCatStrictAssoc B ≃ SelfRepPointwiseStrictComp B :=
+    SkewCatStrictAssoc B ≃ᵢ SelfRepPointwiseStrictComp B :=
   skewCat_strictAssoc_equiv_selfRep_strictComp B
 
 theorem nat_doubling_skew_not_bicat :
@@ -147,7 +147,7 @@ theorem small_span_bool_id_comp_id_ne_id :
 
 def bicat_yoneda_local_2cell_equiv (B : Bicat) (x y : skObj B.fst)
     (f1 f2 : skHom1 B.fst x y) :
-    skHom2 B.fst x y f1 f2 ≃
+    skHom2 B.fst x y f1 f2 ≃ᵢ
       BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2) :=
   bicatYonedaEmbed_fullFaithful_equiv B x y f1 f2
 
@@ -170,7 +170,7 @@ theorem two_cell_nerve_not_one_segal :
 
 -- 6. Biclosed `compGray`, 3-Stage `;` Telescopes, & 3D Gray Cube `𝕀^{⊗ 3}` (`GF-1, GF-2`)
 def crans_gray_3var_universal_equiv (A B C : Cat1) (D : Strict2Cat) :
-    CubicalGrayMap3 A B C D ≃ CurriedGray3Functor A B C D :=
+    CubicalGrayMap3 A B C D ≃ᵢ CurriedGray3Functor A B C D :=
   cubicalGrayMap3_equiv_curried A B C D
 
 theorem lax_over_lax_horiz_paths_ne :
@@ -267,7 +267,7 @@ theorem odd_even_2periodic_hom_duality_rfl (C : StrictCat 0) (x y : Obj C) :
   oddOpCat_hom_eq_evenOpCat_rfl C x y
 
 def biclosed_flipGray_equiv (X Y Z : StrictCat 0) :
-    Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z) :=
+    Functor X (FunCatLax Y Z) ≃ᵢ Functor Y (FunCatGrayOplax X Z) :=
   nativeFlipGray_equiv X Y Z
 
 theorem precompGray_horiz_paths_ne :
@@ -284,7 +284,7 @@ def small_span_weak_bicat_thin_2complicial : Thin2ComplicialSpace :=
 -- 11. Globally Univalent Bicategories, `UnivCat1Bicat` 2D Univalence, & Displayed Bicategorical SIP (`BG-3`)
 def global_bicat_univalence_equiv
     (B : Bicat) (hGlob : IsGloballyUnivalentBicat B) (x y : skObj B.fst) :
-    (x = y) ≃ AdjEquivBicat B x y :=
+    (x = y) ≃ᵢ AdjEquivBicat B x y :=
   univalentBicat_eq_equiv_adjEquiv B hGlob x y
 
 def univ_cat1_bicat_is_univalent (hUniv0 : Type0Univalence) :
@@ -352,7 +352,7 @@ def qcoh_extend_scalars_pushforward_adj_equiv
     (M : HigherAlgebra.RMod1 A)
     (N : HigherAlgebra.RMod1 B)
     (hSetN : IsSetGrpd (HigherAlgebra.rmCar1 B N)) :
-    HigherAlgebra.RModHom1 B (AlgebraicGeometry.extendScalarsRMod1 A B phi M) N ≃
+    HigherAlgebra.RModHom1 B (AlgebraicGeometry.extendScalarsRMod1 A B phi M) N ≃ᵢ
       HigherAlgebra.RModHom1 A M (AlgebraicGeometry.qcohPushforwardMod A B phi N) :=
   AlgebraicGeometry.extendScalars_adj_equiv A B phi M N hSetN
 
@@ -456,7 +456,7 @@ def path_cat_is_univalent_native_infty1 (X : Type) :
 
 def transport_free_pointed_space_native_sip :
     forall (p q : TotalSmallDispObjU1 (GrpdCat 0) PointedSpaceDispCat),
-      IsEquivMapU1 (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :=
+      HasQuasiInverseU1 (idToTotalSmallDispEquiv1U1 (GrpdCat 0) PointedSpaceDispCat p q) :=
   pointedSpace_SIP
 
 def native_infty1_univalent_iff_complete_all_n_segal (C : StrictCat 0) :
@@ -490,7 +490,7 @@ theorem catt_strict_cat_weak_unit_realization_sound (C : StrictCat 0) (x : Obj C
 -- 18. Native `CommaCat` Universal Lax Square & Regime-1 Street–Chevalley Fibrations (`CC-2`)
 def native_comma_universal_equiv
     (D A B C : StrictCat 0) (F : Functor A C) (G : Functor B C) :
-    Functor D (CommaCat F G) ≃
+    Functor D (CommaCat F G) ≃ᵢ
       Sigma (P : Functor D A),
         Sigma (Q : Functor D B),
           Obj (Hom (FunCatLax D C) (F ∘ P) (G ∘ Q)) :=
@@ -534,7 +534,7 @@ def native_strict_cat_pseudofunctor_of_left_adjoints
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f)) :
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f)) :
     CategoryTheory.NativeStrictCatContravariantPseudo0 K :=
   CategoryTheory.nativePseudoFunctorOfLeftAdjoints K R L adj
 
@@ -579,7 +579,7 @@ theorem szlachanyi_fifth_law_pointed_set_independence
   pointedSet4Law_refutes_unitIdLaw h5
 
 def bilateral_cayley_yoneda_two_sided_strict_equiv (B : SkewCat) :
-    SkewCatTwoSidedStrict B ≃ BilateralCayleyPointwiseStrict B :=
+    SkewCatTwoSidedStrict B ≃ᵢ BilateralCayleyPointwiseStrict B :=
   skewCat_twoSidedStrict_equiv_bilateralCayleyStrict B
 
 theorem skew_local_hom_7_le_5_obstruction
@@ -590,33 +590,26 @@ theorem skew_local_hom_7_le_5_obstruction
     Empty :=
   natDoubling_localHom_7_le_5_empty hRev
 
--- 23. Native `WeakPath(X)`, 9-Facet Stasheff `K_5`, & Untruncated `SpanPseudoCat : PseudoCat 2` (`NW-3`)
+-- 23. Rebracketing paths, fivefold comparison and untruncated spans
 def weak_path_internal_hott_rebracketing (X : Type) :
-    PseudoFun (WeakPath X) (Path X) :=
+    PseudoImages.Operation Ambient.paths Ambient.strict X (Path X) :=
   rebracketWeakPath X
 
-def stasheff_k5_circle_5loops_4cell_equiv :
-    OmegaEquiv
-      (Hom
-        (Hom (Hom (WeakPath Circle) Circle.base Circle.base)
-          (k5V0 Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-          (k5V3 Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop))
-        (k5BoundaryTop Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-        (k5BoundaryMeridian Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop))
-      (k5FrontHemisphereCell Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-      (k5BackHemisphereCell Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop)
-      (k5Stasheff4CellPath Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop) :=
-  k5Circle5Loops4CellEquiv
+def stasheff_k5_circle_5loops_4cell_equiv := k5Circle5Loops4CellEquiv
+def stasheff_k5_circle_contraction := k5CircleContraction
 
-def untruncated_span_native_pseudo_cat : PseudoCat 2 :=
+def untruncated_span_native_pseudo_cat : CellContext.Base.{1} :=
   SpanPseudoCat
+
+def span_linear_action : CellContext.Data.{1,2} SpanPseudoCat (CellContext.gray.{2} (CatNatural 1)) :=
+  spanMap
 
 theorem untruncated_span_circle_3cell_nontrivial
     (hTriv :
       circleSpanLoop3Cell =
         idCat
-          (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)
-          (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell)) :
+          (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)
+          (idCat (SpanHomCat Unit Unit) circleSpan1Cell)) :
     Empty :=
   circleSpanLoop3Cell_ne_id hTriv
 
@@ -625,94 +618,80 @@ theorem gray_diagonal_middle_four_compositor_assoc
     (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
     (w x y z : Obj A)
     (k : Obj (Hom A y z)) (g : Obj (Hom A x y)) (f : Obj (Hom A w x)) :
-    let DH := diagGrayLax A D H
-    let dw := DH.map0 w
-    let dx := DH.map0 x
-    let dy := DH.map0 y
-    let dz := DH.map0 z
-    let df := DH.map1 f
-    let dg := DH.map1 g
-    let dk := DH.map1 k
+    let DH := diagonalData A D H
+    let dw := DH.fst w
+    let dx := DH.fst x
+    let dy := DH.fst y
+    let dz := DH.fst z
+    let df := (DH.snd w x).map0 f
+    let dg := (DH.snd x y).map0 g
+    let dk := (DH.snd y z).map0 k
     let kg := compCat A x y z k g
     let gf := compCat A w x y g f
-    let dkg := DH.map1 kg
-    let dgf := DH.map1 gf
-    let dkgf := DH.map1 (compCat A w x z kg f)
+    let dkg := (DH.snd x z).map0 kg
+    let dgf := (DH.snd w y).map0 gf
+    let dkgf := (DH.snd w z).map0 (compCat A w x z kg f)
     compCat (Hom D dw dz)
       (compCat D dw dx dz (compCat D dx dy dz dk dg) df)
       (compCat D dw dx dz dkg df)
       dkgf
-      (lfCompositor DH w x z kg f)
-      (cwhiskerPre D dw dx dz df (compCat D dx dy dz dk dg) dkg (lfCompositor DH x y z k g)) =
+      (Diagonal.comparison A D H w x z f kg)
+      (cwhiskerPre D dw dx dz df (compCat D dx dy dz dk dg) dkg (Diagonal.comparison A D H x y z g k)) =
     compCat (Hom D dw dz)
       (compCat D dw dy dz dk (compCat D dw dx dy dg df))
       (compCat D dw dy dz dk dgf)
       dkgf
-      (lfCompositor DH w y z k gf)
-      (cwhiskerPost D dw dy dz dk (compCat D dw dx dy dg df) dgf (lfCompositor DH w x y g f)) :=
+      (Diagonal.comparison A D H w y z gf k)
+      (cwhiskerPost D dw dy dz dk (compCat D dw dx dy dg df) dgf (Diagonal.comparison A D H w x y f g)) :=
   diagGrayLax_compositor_assoc A D H w x y z k g f
 
 theorem diamond_gray_interchanger_non_omega_equiv
-    (eqv : OmegaEquiv (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1)
+    (eqv : ComparisonsAt.Ordered.{1} (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1)
       gf2B0Path1 gf2B0Path2 gf2B0Mu) :
     Empty :=
   diamondGrayInterchanger_non_omegaEquiv eqv
 
 def native_clock_divider_normal_lax_fun :
-    NormalLaxFun DiscreteNatAddCat OrderedNatAddCat :=
+    NormalSkew.Normal DiscreteNatAddCat OrderedNatAddCat :=
   ClockDiv2Native
 
 theorem native_clock_divider_compositor_non_omega_equiv
-    (eqv :
-      OmegaEquiv (Hom OrderedNatAddCat tt tt)
-        (compCat OrderedNatAddCat tt tt tt
-          (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat))
-          (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat)))
-        (ClockDiv2Native.map1
-          (compCat DiscreteNatAddCat tt tt tt
-            ((tt, 1) : Obj NatEqStrictCat) ((tt, 1) : Obj NatEqStrictCat)))
-        (lfCompositor ClockDiv2Native tt tt tt
-          ((tt, 1) : Obj NatEqStrictCat) ((tt, 1) : Obj NatEqStrictCat))) :
+    (eqv : DirectedWitness.Certificate (NatLeStrictCat,((tt,0),((tt,1),
+      clockAction.snd.snd.fst tt tt tt Divider.tick Divider.tick)))) :
     Empty :=
   clockDiv2Native_compositor_non_omegaEquiv eqv
 
 def native_qcoh_pullback_pseudo_fun :
-    PseudoFun (Op AffSchemeCat) (CatCart 1) :=
+    CellContext.Data.{1,2} (CellContext.strict.{1} (Op AffSchemeCat)) (CellContext.gray.{2} (CatNatural 1)) :=
   QCohNativePseudoFun
 
 theorem z2_twisted_native_pseudo_fun_compositor_ne_id
     (hId :
-      lfCompositor Z2TwistedNativePseudoFun BoolSetObj BoolSetObj BoolSetObj
+      Z2TwistedNativePseudoFun.snd.snd.snd BoolSetObj BoolSetObj BoolSetObj
         (idCat (Op SetCat) BoolSetObj) (idCat (Op SetCat) BoolSetObj) =
       idCat
-        (FunCatCart CategoryTheory.Z2SetCat CategoryTheory.Z2SetCat)
+        (FunCatNatural CategoryTheory.Z2SetCat CategoryTheory.Z2SetCat)
         (idFunU1 CategoryTheory.Z2SetCat)) :
     Empty :=
   z2TwistedNativePseudoFun_compositor_ne_id hId
 
--- 25. `WeakFunCat` Over `PseudoCat` Targets, Qualified Coherence Triad, & External `CaTT` Benchmark (`NW-5`)
+-- 25. Signed comparisons, transfer and the CaTT example
 theorem weak_fun_cat_skew_postcomp_7_le_5_obstruction
-    (m :
-      Obj
-        (Hom
-          (Hom NatDoublingNativeLaxCat tt tt)
-          (compCat NatDoublingNativeLaxCat tt tt tt
-            (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
-            natDoublingOne1)
-          (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingThree1))) :
-    Empty :=
+    (m : Hom NatLeStrictCat (Doubling.op (Doubling.op natDoublingOne1 natDoublingOne1) natDoublingOne1)
+      (Doubling.op natDoublingOne1 natDoublingThree1)) : Empty :=
   natDoubling_skewPostcomp_7_le_5_empty m
 
-def weak_fun_cat_over_pseudo_target (A : LaxCat 0) (B : PseudoCat 0) :
-    WeakFunCat A B :=
-  mkWeakFunCat A B
+def weak_fun_cat_over_pseudo_target (A B : CellContext.Base) (d : CellContext.Pasting B)
+    (P : Type) (r : P -> CellContext.Data A B) :
+    WeakFunCat A B d P r :=
+  mkWeakFunCat A B d P r
 
 def coherence_triad_untruncated_span_linear_embed :
-    Sigma (_ : PseudoFun SpanPseudoCat (CatCart 1)),
+    Sigma (_ : Transfer.Representation.{1,1} spanLayer SliceCatGrpd0),
       (circleSpanLoop3Cell =
         idCat
-          (Hom (Hom SpanPseudoCat Unit Unit) circleSpan1Cell circleSpan1Cell)
-          (idCat (Hom SpanPseudoCat Unit Unit) circleSpan1Cell) -> Empty) :=
+          (Hom (SpanHomCat Unit Unit) circleSpan1Cell circleSpan1Cell)
+          (idCat (SpanHomCat Unit Unit) circleSpan1Cell) -> Empty) :=
   coherenceTriad_II_untruncatedSpanLinearEmbed
 
 theorem external_catt_figure_eight_weak_path_noncomm
@@ -726,7 +705,7 @@ theorem external_catt_figure_eight_weak_path_noncomm
     Empty :=
   evalCatt_figureEight_comp1_noncomm hComm
 
--- 26. Kernel `v2.8.0` Fiber-Preserving Slice Lifts, Variable-Depth `Homd` Descent, `CatLax 0` Diamond Witness, & Prism-Closed `CoherentWeakFunCat.{u, v}` (`KS-2` & `KS-3`)
+-- 26. Iterated Homs, projection and composition of coherent transformations
 theorem homd_tower_depth1_recovers_fdapp1_rfl
     (K : StrictCat 0)
     (E D : Functor K (CatCart 0))
@@ -747,26 +726,26 @@ theorem dec_in_lift_id_preserves_3cell_rfl
           (Hom (Hom A x x) (idCat A x) (idCat A x))
           (idCat (Hom A x x) (idCat A x))
           (idCat (Hom A x x) (idCat A x)))) :
-    let pt : Obj (DecIn A x) := (x, idCat A x)
-    let t : Obj (Hom (DecIn A x) pt pt) := idCat (DecIn A x) pt
-    let m : Obj (Hom (Hom (DecIn A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
-    lfMap2 (decInLift (idLaxFun A) x) pt pt t t m = m :=
+    let pt : Obj (IncomingAction.over A x) := (x, idCat A x)
+    let t : Obj (Hom (IncomingAction.over A x) pt pt) := idCat (IncomingAction.over A x) pt
+    let m : Obj (Hom (Hom (IncomingAction.over A x) pt pt) t t) := (idCat (Hom A x x) (idCat A x), h)
+    (homFun (IncomingAction.lift A A (idCat (CatCart 0) A) x) pt pt).map1 t t m = m :=
   decInLift_id_preserves_3cell_rfl A x h
 
 def diamond_region2_cat_lax0_witness : GrayCat 1 :=
   diamondRegion2_CatLax0
 
 theorem diamond_region2_cat_lax0_non_omega_equiv
-    (eqv : OmegaEquiv diamondRegion2_CatLax0 (Path Empty) TerminalCat diamondRegion2_catLax0_emptyToTerminal) :
+    (eqv : ComparisonsAt.Ordered.{1} diamondRegion2_CatLax0 (Path Empty) TerminalCat diamondRegion2_catLax0_emptyToTerminal) :
     Empty :=
   diamondRegion2_catLax0_1cell_non_omegaEquiv eqv
 
 def prism_closed_weak_transf_vcomp
-    (A : LaxCat 0) (B : StrictCat 0) {F G H : LaxFun A B}
-    (tau : WeakLaxTransf.{0, 0} A B G H)
-    (eps : WeakLaxTransf.{0, 0} A B F G) :
-    WeakLaxTransf.{0, 0} A B F H :=
-  @vcompWeakLaxTransf.{0, 0} A B F G H tau eps
+    (A : CellContext.Base) (B : StrictCat 0) {F G H : CellContext.Data A (CellContext.strict B)}
+    (tau : WeakLaxTransf A (CellContext.strict B) (CellContext.fixed B) G H)
+    (eps : WeakLaxTransf A (CellContext.strict B) (CellContext.fixed B) F G) :
+    WeakLaxTransf A (CellContext.strict B) (CellContext.fixed B) F H :=
+  @vcompWeakLaxTransf A B F G H tau eps
 
 #check @grayCurriedPostcomp
 #check @benabou_terminal_lax_equiv_monad

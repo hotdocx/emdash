@@ -33,6 +33,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "pushout-spectra-cohomology",
           "file": "tests/phase_s1_pushout_spectra_cohomology.test.ts",
           "symbol": "Spectra.susp_loop_adj_equiv"
         }
@@ -65,6 +66,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smash-product-and-ext-algebra",
           "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
           "symbol": "Smash.smash_map_adj_equiv"
         }
@@ -89,6 +91,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smash-product-and-ext-algebra",
           "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
           "symbol": "Smash.susp_equiv_circle_smash"
         }
@@ -109,6 +112,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smash-product-and-ext-algebra",
           "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
           "symbol": "Smash.s0_prod_not_equiv_s0_smash"
         }
@@ -137,6 +141,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "pushout-spectra-cohomology",
           "file": "tests/phase_s1_pushout_spectra_cohomology.test.ts",
           "symbol": "Spectra.cohomology_equiv_pi_neg_map_spectrum"
         }
@@ -144,19 +149,11 @@
     },
     "VOL1-CH2-STABLE-CAT-NONSTABLE-GRPD": {
       "status": "checked",
-      "statement": "Synthetic stable categories (HA Def. 1.1.1.9) provide zero objects, mutual inverse suspension/loop shifts, and exact triangles annihilating on Ext^0_C(-, W) (HA §1.1.2.8), whereas the ambient category PointedGrpd of pointed spaces is provably not stable (NC-13b Part 1).",
+      "statement": "StableCat takes pointed mapping spaces, shifts, equivalence data and laws as input. A uniform inverse package from each pointed carrier to the loops on its suspension would imply Empty.",
       "owners": [
         {
           "module": "Cat.StableExt",
           "symbol": "StableExt.StableCat"
-        },
-        {
-          "module": "Cat.StableExt",
-          "symbol": "StableExt.ExactTriangle"
-        },
-        {
-          "module": "Cat.StableExt",
-          "symbol": "StableExt.exact_triangle_ext0_comp_zero"
         },
         {
           "module": "Cat.StableExt",
@@ -165,10 +162,55 @@
       ],
       "reviewers": [
         {
+          "caseId": "stable-categories-and-ext",
           "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
           "symbol": "StableExt.pointed_grpd_not_stable"
         }
       ]
+    },
+    "VOL1-CH2-ADJACENT-ZERO": {
+      "status": "checked",
+      "statement": "Given a StableCat and the three arrows and two zero composites of ExactTriangle, postcomposition by the first two arrows sends every class in Ext⁰(W,X) to the zero class in Ext⁰(W,Z).",
+      "owners": [
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.ExactTriangle"
+        },
+        {
+          "module": "Cat.StableExt",
+          "symbol": "StableExt.exact_triangle_ext0_comp_zero"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "stable-categories-and-ext",
+          "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
+          "symbol": "StableExt.exact_triangle_ext0_comp_zero"
+        }
+      ]
+    },
+    "VOL1-CH2-PUPPE-MAP": {
+      "status": "checked",
+      "statement": "For small types A and B and a map f from A to B, pushout recursion constructs a pointed map from its cofiber to the suspension of A.",
+      "owners": [
+        {
+          "module": "HoTT.Spectra",
+          "symbol": "Spectra.cofiber_puppe_to_susp"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "pushout-spectra-cohomology",
+          "file": "tests/phase_s1_pushout_spectra_cohomology.test.ts",
+          "symbol": "Spectra.cofiber_puppe_to_susp"
+        }
+      ]
+    },
+    "VOL1-CH2-EXACTNESS-COMPARISON": {
+      "status": "research-boundary",
+      "statement": "Full exactness for a supplied triangle requires a mapping-space fiber comparison compatible with its named arrows and a proof on components identifying the kernel with the image.",
+      "owners": [],
+      "reviewers": []
     },
     "VOL1-CH2-ABGROUP-EXT-ENRICHMENT": {
       "status": "checked",
@@ -189,6 +231,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "stable-categories-and-ext",
           "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
           "symbol": "StableExt.homAbGroup"
         }
@@ -217,6 +260,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.ExactFunctor"
         }
@@ -237,6 +281,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.constTrue_fails_triangle_preservation"
         }
@@ -269,6 +314,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.TriangulatedCat"
         }
@@ -297,6 +343,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.TStructure"
         }
@@ -321,6 +368,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.heart_shifted_in_heart_iso_zero"
         }
@@ -353,6 +401,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.heartToAbelianCat"
         }
@@ -385,6 +434,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "ha-triangulated-and-tstructure-heart",
           "file": "tests/phase_b4_ha_triangulated_and_tstructure_heart.test.ts",
           "symbol": "HigherAlgebra.heart_representable_snake_six_term_exact"
         }
@@ -413,6 +463,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "resolutions-and-spectral-sequences",
           "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
           "symbol": "SpectralSeq.exact_couple_diff_sq_zero"
         }
@@ -433,6 +484,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "resolutions-and-spectral-sequences",
           "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
           "symbol": "SpectralSeq.ucss_rp2_h2_torsion_cert"
         }
@@ -465,6 +517,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "resolutions-and-spectral-sequences",
           "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
           "symbol": "SpectralSeq.ahss_ku_rp2_torsion_cert"
         }
@@ -497,6 +550,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "stable-categories-and-ext",
           "file": "tests/phase_s2_stable_categories_and_ext.test.ts",
           "symbol": "StableExt.ext1_Z_Z2_Z2_bockstein_nonsplit"
         }
@@ -525,6 +579,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "resolutions-and-spectral-sequences",
           "file": "tests/phase_s3_resolutions_and_spectral_sequences.test.ts",
           "symbol": "SpectralSeq.koszul_f2xy_ext2_cert"
         }
@@ -549,6 +604,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smash-product-and-ext-algebra",
           "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
           "symbol": "HigherAlgebra.f2_dual_yoneda_v_sq_nonzero"
         }
@@ -585,6 +641,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smash-product-and-ext-algebra",
           "file": "tests/phase_b5_smash_product_and_ext_algebra.test.ts",
           "symbol": "HigherAlgebra.koszul_f2xy_yoneda_e1_e2_nonzero"
         }
@@ -609,6 +666,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "symmetric-monoidal-day-and-spectra",
           "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
           "symbol": "HigherAlgebra.SpherePrespectrum"
         }
@@ -641,6 +699,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "localization-dold-kan-and-heart-kernels",
           "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
           "symbol": "CategoryTheory.composeLeftRoof_ore_commutes"
         }
@@ -669,6 +728,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "localization-dold-kan-and-heart-kernels",
           "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
           "symbol": "CategoryTheory.quasiIso_two_out_of_three_right"
         }
@@ -697,6 +757,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "localization-dold-kan-and-heart-kernels",
           "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
           "symbol": "HigherAlgebra.derive_heart_kernel_from_trunc_fiber"
         }
@@ -733,6 +794,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "localization-dold-kan-and-heart-kernels",
           "file": "tests/phase_m2_localization_dold_kan_and_heart_kernels.test.ts",
           "symbol": "HigherAlgebra.doldKan_N_Gamma_equiv"
         }
@@ -769,6 +831,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "symmetric-monoidal-day-and-spectra",
           "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
           "symbol": "CategoryTheory.endoBoolMonoidal_not_braided"
         }
@@ -801,6 +864,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "symmetric-monoidal-day-and-spectra",
           "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
           "symbol": "CategoryTheory.dayConv_universal_equiv"
         }
@@ -853,10 +917,12 @@
       ],
       "reviewers": [
         {
+          "caseId": "symmetric-monoidal-day-and-spectra",
           "file": "tests/phase_m3_symmetric_monoidal_day_and_spectra.test.ts",
           "symbol": "HigherAlgebra.day_spectrum_bidegree_adj_equiv"
         },
         {
+          "caseId": "higher-algebra-cocycles-and-finset",
           "file": "tests/phase_ks5_higher_algebra_cocycles_and_finset.test.ts",
           "symbol": "HigherAlgebra.finStarFactorization_mediating_unique"
         }
@@ -905,10 +971,12 @@
       ],
       "reviewers": [
         {
+          "caseId": "algebras-modules-and-barr-beck",
           "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
           "symbol": "HigherAlgebra.commAlg_tensor_coproduct_universal_equiv"
         },
         {
+          "caseId": "higher-algebra-cocycles-and-finset",
           "file": "tests/phase_ks5_higher_algebra_cocycles_and_finset.test.ts",
           "symbol": "HigherAlgebra.dwAssociator_no_id_trivialization"
         }
@@ -941,6 +1009,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "algebras-modules-and-barr-beck",
           "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
           "symbol": "HigherAlgebra.relTensor_universal_equiv"
         }
@@ -977,6 +1046,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "algebras-modules-and-barr-beck",
           "file": "tests/phase_m4_algebras_modules_and_barr_beck.test.ts",
           "symbol": "HigherAlgebra.barr_beck_reflect_counit_iso"
         }
@@ -1009,6 +1079,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "bar-resolution-and-hochschild-cas",
           "file": "tests/phase_m5_bar_resolution_and_hochschild_cas.test.ts",
           "symbol": "HigherAlgebra.z_c2_bar_tor1_group_homology_z2"
         }
@@ -1049,6 +1120,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "bar-resolution-and-hochschild-cas",
           "file": "tests/phase_m5_bar_resolution_and_hochschild_cas.test.ts",
           "symbol": "HigherAlgebra.f2_etale_hh1_vanishes"
         }
@@ -1077,6 +1149,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cotangent-square-zero-and-etale",
           "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
           "symbol": "HigherAlgebra.etale_f2_sqZero_lifting_equiv"
         }
@@ -1105,6 +1178,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dualizability-traces-and-projectives",
           "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
           "symbol": "HigherAlgebra.DualityDatum1"
         }
@@ -1145,6 +1219,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dualizability-traces-and-projectives",
           "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
           "symbol": "HigherAlgebra.symMonTrace_cyclic"
         }
@@ -1181,6 +1256,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "dualizability-traces-and-projectives",
           "file": "tests/phase_d3_dualizability_traces_and_projectives.test.ts",
           "symbol": "HigherAlgebra.z2_not_dualizable_over_Z"
         }
@@ -1217,6 +1293,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cotangent-square-zero-and-etale",
           "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
           "symbol": "HigherAlgebra.derivation_equiv_sqZero_section"
         }
@@ -1245,6 +1322,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cotangent-square-zero-and-etale",
           "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
           "symbol": "HigherAlgebra.sqZeroLift_act_by_derivation"
         }
@@ -1277,6 +1355,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cotangent-square-zero-and-etale",
           "file": "tests/phase_d4_cotangent_square_zero_and_etale.test.ts",
           "symbol": "HigherAlgebra.singular_dualNumbers_sqZero_lift_obstructed"
         }
@@ -1317,6 +1396,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "certified-cotangent-and-hkr-cas",
           "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
           "symbol": "HigherAlgebra.z_etale_cotangent_h0_vanishes"
         }
@@ -1361,6 +1441,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "certified-cotangent-and-hkr-cas",
           "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
           "symbol": "HigherAlgebra.z_dual_hkr_hh1_omega1_torsion_match"
         }
@@ -1385,6 +1466,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "certified-cotangent-and-hkr-cas",
           "file": "tests/phase_d5_certified_cotangent_and_hkr_cas.test.ts",
           "symbol": "Cotangent.f2_dual_dx_derivation_cert"
         }
@@ -1429,10 +1511,12 @@
       ],
       "reviewers": [
         {
+          "caseId": "equivariant-orbits-semidirect-and-h1",
           "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
           "symbol": "HigherAlgebra.pointedFinSetCore_equiv_perm"
         },
         {
+          "caseId": "delooping-family-actions",
           "file": "tests/phase_ks4_delooping_family_actions.test.ts",
           "symbol": "HigherAlgebra.familyMaps_varying_ne_constant"
         }
@@ -1465,6 +1549,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "equivariant-orbits-semidirect-and-h1",
           "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
           "symbol": "HigherAlgebra.normMap_f2_c2_not_equiv"
         }
@@ -1497,6 +1582,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "equivariant-orbits-semidirect-and-h1",
           "file": "tests/phase_y4_equivariant_orbits_semidirect_and_h1.test.ts",
           "symbol": "HigherAlgebra.z1_equiv_semidirect_sections"
         }
@@ -1537,6 +1623,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "schreier-sims-and-todd-coxeter-cgt",
           "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
           "symbol": "PermGroup.a5_icosahedral_order_60_cert"
         }
@@ -1585,6 +1672,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "schreier-sims-and-todd-coxeter-cgt",
           "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
           "symbol": "PermGroup.a5_perfect_commutator_order_60_cert"
         }
@@ -1613,6 +1701,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "schreier-sims-and-todd-coxeter-cgt",
           "file": "tests/phase_y5_schreier_sims_and_todd_coxeter_cgt.test.ts",
           "symbol": "PermGroup.a5_odd_swap01_nonmember_cert"
         }
@@ -1645,6 +1734,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.morita_unit_equiv"
         }
@@ -1673,6 +1763,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.azumaya_mat2_sandwich_equiv"
         }
@@ -1701,6 +1792,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "morita-progenerators-and-azumaya",
           "file": "tests/phase_f4_morita_progenerators_and_azumaya.test.ts",
           "symbol": "HigherAlgebra.f2Prod_not_morita_equiv_f2"
         }
@@ -1725,6 +1817,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.euler_poincare_three_term"
         }
@@ -1757,6 +1850,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.triangulatedK0_shift_neg"
         }
@@ -1785,6 +1879,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "grothendieck-k0-and-certified-derham-hkr",
           "file": "tests/phase_f5_grothendieck_k0_and_certified_derham_hkr.test.ts",
           "symbol": "AlgebraicGeometry.k0_p1_rank_c1_equiv"
         }
@@ -1813,6 +1908,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "loop-space-mixed-complex-and-cyclic-homology",
           "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
           "symbol": "HigherAlgebra.freeLoopSpace_equiv_sigma_loops"
         }
@@ -1837,6 +1933,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "loop-space-mixed-complex-and-cyclic-homology",
           "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
           "symbol": "HigherAlgebra.circle_loop_fiber_not_unit"
         }
@@ -1889,6 +1986,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "loop-space-mixed-complex-and-cyclic-homology",
           "file": "tests/phase_w2_loop_space_mixed_complex_and_cyclic_homology.test.ts",
           "symbol": "HigherAlgebra.dual_numbers_q_goodwillie_invariance"
         }
@@ -1925,6 +2023,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.sixFunctor_projection_formula_hom_equiv"
         }
@@ -1961,6 +2060,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.verdier_intertwines_shriek_star_hom_equiv"
         }
@@ -1981,6 +2081,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "six-functors-recollement-and-verdier-duality",
           "file": "tests/phase_w3_six_functors_recollement_and_verdier_duality.test.ts",
           "symbol": "HigherAlgebra.z2_verdier_biduality_fails"
         }
@@ -2013,6 +2114,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "harder-narasimhan-and-bost-slope-vanishing",
           "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
           "symbol": "HigherAlgebra.degSupermod_destabilizing_join"
         }
@@ -2037,6 +2139,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "harder-narasimhan-and-bost-slope-vanishing",
           "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
           "symbol": "HigherAlgebra.bost_slope_vanishing"
         }
@@ -2061,6 +2164,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "harder-narasimhan-and-bost-slope-vanishing",
           "file": "tests/phase_r3_harder_narasimhan_and_bost_slope_vanishing.test.ts",
           "symbol": "HigherAlgebra.o1_plus_om1_same_k0_yet_hn_unstable"
         }
@@ -2081,6 +2185,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "fock-gram-poisson-weil-and-rallis-seesaw",
           "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
           "symbol": "HigherAlgebra.fockGram_self_nonneg"
         }
@@ -2125,6 +2230,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "fock-gram-poisson-weil-and-rallis-seesaw",
           "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
           "symbol": "HigherAlgebra.iterated_theta_seesaw_chain_adj"
         }
@@ -2161,6 +2267,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "fock-gram-poisson-weil-and-rallis-seesaw",
           "file": "tests/phase_r4_fock_gram_poisson_weil_and_rallis_seesaw.test.ts",
           "symbol": "HigherAlgebra.theta_f5_z6_poisson_gauss_seesaw"
         }
@@ -2193,6 +2300,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smith-normal-form-dvr-cokernels-and-quotient-slopes",
           "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
           "symbol": "HigherAlgebra.smith_det_valuation_eq_coker_length"
         }
@@ -2217,6 +2325,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smith-normal-form-dvr-cokernels-and-quotient-slopes",
           "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
           "symbol": "HigherAlgebra.pointwise_ask_le_main_plus_err_of_bost_slope"
         }
@@ -2257,6 +2366,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "smith-normal-form-dvr-cokernels-and-quotient-slopes",
           "file": "tests/phase_n2_smith_normal_form_dvr_cokernels_and_quotient_slopes.test.ts",
           "symbol": "HigherAlgebra.non_smith_pair_4_6_fails_divisibility"
         }
@@ -2277,6 +2387,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "gauss-duality-genus-theta-and-growth-windows",
           "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
           "symbol": "HigherAlgebra.gaussOp_dual_comp_on_zero_sum"
         }
@@ -2305,6 +2416,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "gauss-duality-genus-theta-and-growth-windows",
           "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
           "symbol": "HigherAlgebra.growth_size_bound_of_size_windows"
         }
@@ -2345,6 +2457,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "gauss-duality-genus-theta-and-growth-windows",
           "file": "tests/phase_n4_gauss_duality_genus_theta_and_growth_windows.test.ts",
           "symbol": "HigherAlgebra.gaussOp_fails_on_invariant_vector"
         }
@@ -2377,6 +2490,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cauchy-reals-complex-eta-and-von-mangoldt-ramp",
           "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
           "symbol": "HigherAlgebra.real_eq_of_not_lt_and_not_gt"
         }
@@ -2421,6 +2535,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cauchy-reals-complex-eta-and-von-mangoldt-ramp",
           "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
           "symbol": "HigherAlgebra.extract_rational_abscissa_separator"
         }
@@ -2453,6 +2568,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "cauchy-reals-complex-eta-and-von-mangoldt-ramp",
           "file": "tests/phase_q2_cauchy_reals_complex_eta_and_von_mangoldt_ramp.test.ts",
           "symbol": "HigherAlgebra.quarter_not_gt_half_and_not_eq_half"
         }
@@ -2493,6 +2609,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "genuine-lte-valmult-smith-gauss-and-rational-growth",
           "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
           "symbol": "AlgebraicGeometry.lte_unit_int_odd_prime"
         }
@@ -2517,6 +2634,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "genuine-lte-valmult-smith-gauss-and-rational-growth",
           "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
           "symbol": "AlgebraicGeometry.gaussOp_dual_comp_general_finite_group"
         }
@@ -2537,6 +2655,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "genuine-lte-valmult-smith-gauss-and-rational-growth",
           "file": "tests/phase_q4_genuine_lte_valmult_smith_gauss_and_rational_growth.test.ts",
           "symbol": "AlgebraicGeometry.lte_prime_two_counterexample_u3"
         }
@@ -2577,6 +2696,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "centered-prime-remainder-mertens-and-onesided-bound",
           "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
           "symbol": "HigherAlgebra.sum_vonMangoldt_div_le"
         }
@@ -2617,6 +2737,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "centered-prime-remainder-mertens-and-onesided-bound",
           "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
           "symbol": "HigherAlgebra.eventually_primeRemainder_le_rpow"
         }
@@ -2645,6 +2766,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "centered-prime-remainder-mertens-and-onesided-bound",
           "file": "tests/phase_z3_centered_prime_remainder_mertens_and_onesided_bound.test.ts",
           "symbol": "HigherAlgebra.uncentered_cesaro_fails_sublinear_rpow"
         }
@@ -2681,6 +2803,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "constructive-heights-twisted-lattice-and-star-inequality",
           "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
           "symbol": "HigherAlgebra.log_product_formula"
         }
@@ -2721,6 +2844,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "constructive-heights-twisted-lattice-and-star-inequality",
           "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
           "symbol": "HigherAlgebra.star_inequality"
         }
@@ -2745,6 +2869,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "constructive-heights-twisted-lattice-and-star-inequality",
           "file": "tests/phase_z4_constructive_heights_twisted_lattice_and_star_inequality.test.ts",
           "symbol": "HigherAlgebra.omitted_prime_two_breaks_product_formula"
         }
@@ -2785,6 +2910,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "primesums-seam-closure-dispersion-and-wolsey",
           "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
           "symbol": "HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration"
         }
@@ -2817,6 +2943,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "primesums-seam-closure-dispersion-and-wolsey",
           "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
           "symbol": "HigherAlgebra.enough_forms_of_hs_dispersion"
         }
@@ -2837,6 +2964,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "primesums-seam-closure-dispersion-and-wolsey",
           "file": "tests/phase_u5_primesums_seam_closure_dispersion_and_wolsey.test.ts",
           "symbol": "HigherAlgebra.imag_axis_imprimitive_euler_vanishes"
         }
@@ -2869,6 +2997,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "spherical-behrend-sparsity-and-colength-dvd",
           "file": "tests/phase_u4_spherical_behrend_sparsity_and_colength_dvd.test.ts",
           "symbol": "HigherAlgebra.exists_spherical_behrend_three_term_free"
         }
@@ -2905,6 +3034,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "simpl-nomatch-probe-extraction-lint-and-unlocking",
           "file": "tests/phase_u2_simpl_nomatch_probe_extraction_lint_and_unlocking.test.ts",
           "symbol": "auditTheoremDataProjections"
         }
@@ -2925,6 +3055,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "spherical-behrend-sparsity-and-colength-dvd",
           "file": "tests/phase_u4_spherical_behrend_sparsity_and_colength_dvd.test.ts",
           "symbol": "HigherAlgebra.carry_overflow_breaks_base_encoding"
         }

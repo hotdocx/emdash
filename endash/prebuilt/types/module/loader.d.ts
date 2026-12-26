@@ -7,10 +7,10 @@
  * `ElabEnv` deduplication, cyclic-import detection (`NC-9b`), and content-keyed
  * snapshot caching.
  */
-import { SerializedModuleDeltaSnapshot, VerifiedEnEnsnapBundleCache, VerifiedStdlibBundleCache } from '../cache/core_snapshot';
+import { GlobalDeclKind, SerializedModuleDeltaSnapshot, VerifiedEnEnsnapBundleCache, VerifiedStdlibBundleCache } from '../cache/core_snapshot';
 import { ElabEnv } from '../elab/env';
 import { OperatorTable } from '../parser/pratt';
-import { CommandOutput } from './desugar';
+import { CommandOutput, ModuleRunOptions, ModuleRunResult } from './desugar';
 import { attachBuiltinStdlibCrossRefTags, attachBuiltinStdlibRuntimeHooks } from './stdlib_tactic_hooks';
 export { attachBuiltinStdlibCrossRefTags, attachBuiltinStdlibRuntimeHooks };
 export type EndashModuleErrorCode = 'MODULE_NOT_FOUND' | 'CYCLIC_IMPORT' | 'DUPLICATE_MODULE';
@@ -87,14 +87,33 @@ export interface CompiledModuleSnapshot {
     readonly outputs: readonly CommandOutput[];
     readonly declaredNames: readonly string[];
 }
+export interface SourceReceipt {
+    readonly moduleId: string;
+    readonly sourceKey: string;
+    readonly declarations: readonly {
+        readonly name: string;
+        readonly kind: GlobalDeclKind;
+        readonly typeSha256: string;
+        readonly bodySha256?: string;
+    }[];
+    readonly metadataSha256: string;
+}
 export declare class ModuleLoader {
     private readonly _providers;
     private readonly _compiledCache;
-    private readonly _cacheKeys;
+    private readonly _headers;
     constructor(providers?: readonly ModuleSourceProvider[]);
     private resolveEntry;
+    prepareSource(id: string, source: string, frozen?: ElabEnv, file?: string): {
+        base: ElabEnv;
+        parsed: import("..").SurfaceModule;
+        check: (options?: Pick<ModuleRunOptions, "allowIncompleteProofs" | "onTacticStep">) => ModuleRunResult;
+    };
     evictModule(moduleId: string): void;
     loadModuleReadOnly(moduleId: string): CompiledModuleSnapshot;
+    /** Independently elaborate the entire source dependency graph, even
+     * if a valid but different Core proof was supplied in a cached delta. */
+    verifySourceCorrespondence(snapshot: CompiledModuleSnapshot): SourceReceipt;
     /**
      * Load and kernel-verify `moduleId` and all its transitive `import`s, detecting
      * any import cycle (`CYCLIC_IMPORT`, `NC-9b`) and caching compiled snapshots.
@@ -102,7 +121,7 @@ export declare class ModuleLoader {
     loadModule(moduleId: string, activeStack?: readonly string[]): CompiledModuleSnapshot;
     private loadModuleInternal;
 }
-export declare function scanLeadingImports(source: string): {
+export declare function scanLeadingImports(source: string, file?: string): {
     readonly moduleId: string;
     readonly line: number;
     readonly col: number;

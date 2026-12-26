@@ -6,7 +6,7 @@
     1. Voevodsky Half-Adjoint Equivalences, Bi-Invertibility Propositionality (`isBiInvEquiv_isProp`),
        & Global Bicategorical Univalence (`0` Axioms):
        - Constructive HoTT half-adjointification (`adjointifyRinv`, `adjointify_coh`), general `∞`-groupoid
-         dependent base change `sigmaBaseEquivGeneral`, contractible homotopy fibers `equivFiber_isContr`,
+         dependent base change `sigmaBaseEquivGeneral`, contractible homotopy fibers `explicitEquivFiberIsContr`,
          and unconditional propositionality `isBiInvEquiv_isProp` (HoTT Book Theorem 4.3.2),
        - `idAdjEquivBicat`, `idToAdjEquivBicat`, `IsGloballyUnivalentBicat`, `IsUnivalentBicat`,
          propositional formulation `IsUnivalentBicatProp` (`isUnivalentBicatProp_isProp`),
@@ -97,7 +97,7 @@ def bg3BasedHtpyContr
   congrArg splitFn (bg3FunextDep A Sing c0 c1 phi)
 
 def bg3FunextEquiv (A B : Type) (f g : A -> B) :
-    (f = g) ≃ (forall (a : A), f a = g a) :=
+    (f = g) ≃ᵢ (forall (a : A), f a = g a) :=
   let toFn : forall (g0 : A -> B), (f = g0) -> (forall (a : A), f a = g0 a) :=
     fun g0 p a =>
       Eq.rec (A -> B) f (fun k _ => f a = k a) rfl g0 p
@@ -118,10 +118,10 @@ def bg3FunextEquiv (A B : Type) (f g : A -> B) :
           (bg3BasedHtpyContr A (fun _ => B) f g h)
           rfl)))
 
-def bg3SymEquiv (A B : Type) (e : A ≃ B) : B ≃ A :=
+def bg3SymEquiv (A B : Type) (e : A ≃ᵢ B) : B ≃ᵢ A :=
   (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
 
-def bg3CompEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+def bg3CompEquiv (A B C : Type) (e1 : A ≃ᵢ B) (e2 : B ≃ᵢ C) : A ≃ᵢ C :=
   (fun a => e2.fst (e1.fst a),
     (fun c => e1.snd.fst (e2.snd.fst c),
       (fun a =>
@@ -138,7 +138,7 @@ def bg3CompEquiv (A B C : Type) (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
 theorem bg3HomotopyLeft
     (A B : Type) (f g : A -> B)
     (htpy : forall (a : A), f a = g a)
-    (he : IsEquivMap f)
+    (he : HasQuasiInverse f)
     (a : A) :
     he.fst (g a) = a :=
   calc
@@ -148,7 +148,7 @@ theorem bg3HomotopyLeft
 theorem bg3HomotopyRight
     (A B : Type) (f g : A -> B)
     (htpy : forall (a : A), f a = g a)
-    (he : IsEquivMap f)
+    (he : HasQuasiInverse f)
     (b : B) :
     g (he.fst b) = b :=
   calc
@@ -158,7 +158,7 @@ theorem bg3HomotopyRight
 def bg3SigmaEqEquiv
     (A : Type) (P : A -> Type)
     (u v : Sigma (a : A), P a) :
-    (u = v) ≃ (Sigma (p : u.fst = v.fst), bg3PathTr A P u.fst v.fst p u.snd = v.snd) :=
+    (u = v) ≃ᵢ (Sigma (p : u.fst = v.fst), bg3PathTr A P u.fst v.fst p u.snd = v.snd) :=
   let S := Sigma (a : A), P a
   let T : S -> Type := fun w => Sigma (p : u.fst = w.fst), bg3PathTr A P u.fst w.fst p u.snd = w.snd
   let toFn : forall (w : S), (u = w) -> T w :=
@@ -193,8 +193,8 @@ def bg3SigmaEqEquiv
 
 def bg3SigmaFibEquiv
     (A : Type) (P Q : A -> Type)
-    (e : forall (a : A), P a ≃ Q a) :
-    (Sigma (a : A), P a) ≃ (Sigma (a : A), Q a) :=
+    (e : forall (a : A), P a ≃ᵢ Q a) :
+    (Sigma (a : A), P a) ≃ᵢ (Sigma (a : A), Q a) :=
   let toFn : (Sigma (a : A), P a) -> (Sigma (a : A), Q a) :=
     fun s => (s.fst, (e s.fst).fst s.snd)
   let fromFn : (Sigma (a : A), Q a) -> (Sigma (a : A), P a) :=
@@ -316,8 +316,8 @@ theorem adjointify_coh (A B : Type) (f : A -> B) (g : B -> A)
     For **arbitrary** types `A, B : Type` (at any homotopy level) and any family `Q : B -> Type`,
     any equivalence `e : A ≃ B` induces `(Sigma (a : A), Q (e.fst a)) ≃ (Sigma (b : B), Q b)`! -/
 def sigmaBaseEquivGeneral
-    (A B : Type) (Q : B -> Type) (e : A ≃ B) :
-    (Sigma (a : A), Q (e.fst a)) ≃ (Sigma (b : B), Q b) :=
+    (A B : Type) (Q : B -> Type) (e : A ≃ᵢ B) :
+    (Sigma (a : A), Q (e.fst a)) ≃ᵢ (Sigma (b : B), Q b) :=
   let f := e.fst
   let g := e.snd.fst
   let eta := e.snd.snd.fst
@@ -358,7 +358,7 @@ def sigmaBaseEquivGeneral
           (pairMoveA (g (f s.fst)) s.fst (eta s.fst) s.snd),
        fun (t : SB) => pairMoveB (f (g t.fst)) t.fst (eps t.fst) t.snd)))
 
-def equivFiber_isContr (A B : Type) (f : A -> B) (he : IsEquivMap f) (b : B) :
+def explicitEquivFiberIsContr (A B : Type) (f : A -> B) (he : HasQuasiInverse f) (b : B) :
     Sigma (c : Sigma (a : A), f a = b), forall (w : Sigma (a : A), f a = b), c = w :=
   let g := he.fst
   let eta := he.snd.fst
@@ -381,8 +381,8 @@ def equivFiber_isContr (A B : Type) (f : A -> B) (he : IsEquivMap f) (b : B) :
           (stepA (g (f w.fst)) w.fst (eta w.fst)))
         b w.snd)
 
-def postcomp_isEquiv (X A B : Type) (f : A -> B) (he : IsEquivMap f) :
-    @IsEquivMap (X -> A) (X -> B) (fun (h : X -> A) (x : X) => f (h x)) :=
+def postcomp_isEquiv (X A B : Type) (f : A -> B) (he : HasQuasiInverse f) :
+    @HasQuasiInverse (X -> A) (X -> B) (fun (h : X -> A) (x : X) => f (h x)) :=
   let g := he.fst
   (fun (k : X -> B) (x : X) => g (k x),
     (fun (h : X -> A) =>
@@ -390,8 +390,8 @@ def postcomp_isEquiv (X A B : Type) (f : A -> B) (he : IsEquivMap f) :
      fun (k : X -> B) =>
       (bg3FunextEquiv X B (fun x => f (g (k x))) k).snd.fst (fun x => he.snd.snd (k x))))
 
-def precomp_isEquiv (A B X : Type) (f : A -> B) (he : IsEquivMap f) :
-    @IsEquivMap (B -> X) (A -> X) (fun (h : B -> X) (a : A) => h (f a)) :=
+def precomp_isEquiv (A B X : Type) (f : A -> B) (he : HasQuasiInverse f) :
+    @HasQuasiInverse (B -> X) (A -> X) (fun (h : B -> X) (a : A) => h (f a)) :=
   let g := he.fst
   (fun (k : A -> X) (b : B) => k (g b),
     (fun (h : B -> X) =>
@@ -406,10 +406,10 @@ def IsBiInvEquiv (A B : Type) (f : A -> B) : Type :=
     (Sigma (g : B -> A), forall (a : A), g (f a) = a)
     (Sigma (h : B -> A), forall (b : B), f (h b) = b)
 
-def isEquivMap_to_isBiInv (A B : Type) (f : A -> B) (he : IsEquivMap f) : IsBiInvEquiv A B f :=
+def isEquivMap_to_isBiInv (A B : Type) (f : A -> B) (he : HasQuasiInverse f) : IsBiInvEquiv A B f :=
   ((he.fst, he.snd.fst), (he.fst, he.snd.snd))
 
-def isBiInv_to_isEquivMap (A B : Type) (f : A -> B) (hb : IsBiInvEquiv A B f) : IsEquivMap f :=
+def isBiInv_to_isEquivMap (A B : Type) (f : A -> B) (hb : IsBiInvEquiv A B f) : HasQuasiInverse f :=
   let g := hb.fst.fst
   let hg := hb.fst.snd
   let h := hb.snd.fst
@@ -428,12 +428,12 @@ theorem isBiInvEquiv_isProp (A B : Type) (f : A -> B) : IsProp (IsBiInvEquiv A B
   fun u v =>
     let he := isBiInv_to_isEquivMap A B f u
     let cPre :=
-      equivFiber_isContr (B -> A) (A -> A)
+      explicitEquivFiberIsContr (B -> A) (A -> A)
         (fun (g : B -> A) (a : A) => g (f a))
         (precomp_isEquiv A B A f he)
         (fun a => a)
     let cPost :=
-      equivFiber_isContr (B -> A) (B -> B)
+      explicitEquivFiberIsContr (B -> A) (B -> B)
         (fun (h : B -> A) (b : B) => f (h b))
         (postcomp_isEquiv B A B f he)
         (fun b => b)
@@ -472,7 +472,7 @@ theorem isBiInvEquiv_isProp (A B : Type) (f : A -> B) : IsProp (IsBiInvEquiv A B
 /-- When the target `B` is an `hSet`, `IsEquivMap f` itself is already `IsProp` (`0` axioms). -/
 theorem bg3IsEquivMap_intoSet_isProp
     (A B : Type) (hSetB : IsSetGrpd B) (f : A -> B) :
-    IsProp (IsEquivMap f) :=
+    IsProp (HasQuasiInverse f) :=
   fun e1 e2 =>
     let hSetA : IsSetGrpd A :=
       fun a1 a2 p1 p2 =>
@@ -532,14 +532,14 @@ def IsGloballyUnivalentBicat (B : Bicat) : Type :=
 
 def mkIsGloballyUnivalentBicat
     (B : Bicat)
-    (hEqv : forall (x y : skObj B.fst), IsEquivMap (idToAdjEquivBicat B x y)) :
+    (hEqv : forall (x y : skObj B.fst), HasQuasiInverse (idToAdjEquivBicat B x y)) :
     IsGloballyUnivalentBicat B :=
   fun x y => isEquivMap_to_isBiInv (x = y) (AdjEquivBicat B x y) (idToAdjEquivBicat B x y) (hEqv x y)
 
 def globallyUnivalent_isEquivMap
     (B : Bicat) (hGlob : IsGloballyUnivalentBicat B)
     (x y : skObj B.fst) :
-    IsEquivMap (idToAdjEquivBicat B x y) :=
+    HasQuasiInverse (idToAdjEquivBicat B x y) :=
   isBiInv_to_isEquivMap (x = y) (AdjEquivBicat B x y) (idToAdjEquivBicat B x y) (hGlob x y)
 
 def IsUnivalentBicat (B : Bicat) : Type :=
@@ -577,7 +577,7 @@ theorem isUnivalentBicat_isProp (B : Bicat) : IsProp (IsUnivalentBicat B) :=
     In any globally univalent bicategory `B`, `(x = y) ≃ AdjEquivBicat B x y`! -/
 def univalentBicat_eq_equiv_adjEquiv
     (B : Bicat) (hGlob : IsGloballyUnivalentBicat B) (x y : skObj B.fst) :
-    (x = y) ≃ AdjEquivBicat B x y :=
+    (x = y) ≃ᵢ AdjEquivBicat B x y :=
   (idToAdjEquivBicat B x y, globallyUnivalent_isEquivMap B hGlob x y)
 
 /-- **`J`-Style Adjoint-Equivalence Induction (`adjEquivIndBicat`, Ahrens et al. Thm. 3.17, `0` Axioms)**:
@@ -841,13 +841,13 @@ def FunctorNatCat1 (C D : SetCat1Obj) : Cat1 :=
 
 -- Unconditional Local Univalence of `FunctorNatCat1 C D` for Univalent `D` (`0` Hypotheses!)
 
-def bg3PropIffEquiv (P Q : Type) (hP : IsProp P) (hQ : IsProp Q) (toFn : P -> Q) (fromFn : Q -> P) : P ≃ Q :=
+def bg3PropIffEquiv (P Q : Type) (hP : IsProp P) (hQ : IsProp Q) (toFn : P -> Q) (fromFn : Q -> P) : P ≃ᵢ Q :=
   (toFn, (fromFn, (fun p => hP (fromFn (toFn p)) p, fun q => hQ (toFn (fromFn q)) q)))
 
 def bg3PiCongrEquiv
     (X : Type) (A B : X -> Type)
-    (e : forall (x : X), A x ≃ B x) :
-    (forall (x : X), A x) ≃ (forall (x : X), B x) :=
+    (e : forall (x : X), A x ≃ᵢ B x) :
+    (forall (x : X), A x) ≃ᵢ (forall (x : X), B x) :=
   let toFn : (forall (x : X), A x) -> (forall (x : X), B x) :=
     fun f x => (e x).fst (f x)
   let fromFn : (forall (x : X), B x) -> (forall (x : X), A x) :=
@@ -959,7 +959,7 @@ def pointwiseToNatIso (C D : SetCat1Obj) (F G : Functor1 C.fst D.fst)
        bg3NatTrans1_ext C0 D0 D.snd G G (cComp FN G F G fwd bwd) (cId FN G) (fun x => (pw.fst x).snd.snd.snd))))
 
 def natIso1_equiv_pointwiseIso (C D : SetCat1Obj) (F G : Functor1 C.fst D.fst) :
-    Iso1 (FunctorNatCat1 C D) F G ≃ PointwiseNatIso1 C.fst D.fst F G :=
+    Iso1 (FunctorNatCat1 C D) F G ≃ᵢ PointwiseNatIso1 C.fst D.fst F G :=
   let C0 := C.fst
   let D0 := D.fst
   let hSetD := D.snd
@@ -1005,7 +1005,7 @@ theorem bg3Functor1Laws_isProp
 def bg3SubtypeEqEquiv
     (A : Type) (P : A -> Type) (hProp : forall (a : A), IsProp (P a))
     (u v : Sigma (a : A), P a) :
-    (u = v) ≃ (u.fst = v.fst) :=
+    (u = v) ≃ᵢ (u.fst = v.fst) :=
   let eqv := bg3SigmaEqEquiv A P u v
   let toBase : (u = v) -> (u.fst = v.fst) := fun q => (eqv.fst q).fst
   let fromBase : (u.fst = v.fst) -> (u = v) :=
@@ -1130,7 +1130,7 @@ theorem bg3NatIsoPred_to_morEq
 def functorEqEquivNatIso
     (C : SetCat1Obj) (D : UnivCat1Obj)
     (F G : Functor1 C.fst D.fst.fst) :
-    (F = G) ≃ Iso1 (FunctorNatCat1 C D.fst) F G :=
+    (F = G) ≃ᵢ Iso1 (FunctorNatCat1 C D.fst) F G :=
   let C0 := C.fst
   let D0 := D.fst.fst
   let hSetD := D.fst.snd
@@ -1140,10 +1140,10 @@ def functorEqEquivNatIso
   let hSetMorG := bg3FunctorMorFam_isSet C0 D0 hSetD G.fst
   let NatIsoPred := PointwiseNatIsoLaw C0 D0 F G
   let hPropNatIso := bg3PointwiseNatIsoLaw_isProp C0 D0 hSetD F G
-  let eqv1 : (F = G) ≃ Sigma (p0 : F.fst = G.fst), bg3PathTr _ FullTail F.fst G.fst p0 F.snd = G.snd :=
+  let eqv1 : (F = G) ≃ᵢ Sigma (p0 : F.fst = G.fst), bg3PathTr _ FullTail F.fst G.fst p0 F.snd = G.snd :=
     bg3SigmaEqEquiv (cObj C0 -> cObj D0) FullTail F G
   let eqv2 :
-      (Sigma (p0 : F.fst = G.fst), bg3PathTr _ FullTail F.fst G.fst p0 F.snd = G.snd) ≃
+      (Sigma (p0 : F.fst = G.fst), bg3PathTr _ FullTail F.fst G.fst p0 F.snd = G.snd) ≃ᵢ
         (Sigma (p0 : F.fst = G.fst), bg3PathTr _ MorFam F.fst G.fst p0 F.snd.fst = G.snd.fst) :=
     bg3SigmaFibEquiv
       (F.fst = G.fst)
@@ -1179,7 +1179,7 @@ def functorEqEquivNatIso
         (forall (x : cObj C0), Iso1 D0 (F.fst x) (G.fst x)) :=
     fun q x => eqToIso1 D0 (F.fst x) (G.fst x) (q x)
   let eqv3 :
-      (Sigma (p0 : F.fst = G.fst), bg3PathTr _ MorFam F.fst G.fst p0 F.snd.fst = G.snd.fst) ≃
+      (Sigma (p0 : F.fst = G.fst), bg3PathTr _ MorFam F.fst G.fst p0 F.snd.fst = G.snd.fst) ≃ᵢ
         (Sigma (p0 : F.fst = G.fst), NatIsoPred (isoMapFromPt (funext0.fst p0))) :=
     bg3SigmaFibEquiv
       (F.fst = G.fst)
@@ -1194,7 +1194,7 @@ def functorEqEquivNatIso
           (bg3MorEq_to_natIsoPred C0 D0 F G p0)
           (bg3NatIsoPred_to_morEq C0 D0 F G p0))
   let baseChain :
-      (F.fst = G.fst) ≃ (forall (x : cObj C0), Iso1 D0 (F.fst x) (G.fst x)) :=
+      (F.fst = G.fst) ≃ᵢ (forall (x : cObj C0), Iso1 D0 (F.fst x) (G.fst x)) :=
     bg3CompEquiv
       (F.fst = G.fst)
       (forall (x : cObj C0), F.fst x = G.fst x)
@@ -1205,7 +1205,7 @@ def functorEqEquivNatIso
         (fun x => Iso1 D0 (F.fst x) (G.fst x))
         (fun x => (eqToIso1 D0 (F.fst x) (G.fst x), hUnivD (F.fst x) (G.fst x))))
   let eqv4 :
-      (Sigma (p0 : F.fst = G.fst), NatIsoPred (baseChain.fst p0)) ≃
+      (Sigma (p0 : F.fst = G.fst), NatIsoPred (baseChain.fst p0)) ≃ᵢ
         PointwiseNatIso1 C0 D0 F G :=
     sigmaBaseEquivGeneral
       (F.fst = G.fst)
@@ -1886,7 +1886,7 @@ theorem univCat1AdjEquiv_to_isStrongCatIso
   let pwEta := natIsoToPointwise C.fst C.fst (idFunctor1 C0) (compFunctor1 C0 D0 C0 G F) eta
   let pwEps := natIsoToPointwise D.fst D.fst (compFunctor1 D0 C0 D0 F G) (idFunctor1 D0) eps
   let pwEpsInv := natIsoToPointwise D.fst D.fst (idFunctor1 D0) (compFunctor1 D0 C0 D0 F G) epsInv
-  let objEqv : IsEquivMap F.fst :=
+  let objEqv : HasQuasiInverse F.fst :=
     (G.fst,
       (fun (a : cObj C0) =>
         (hUnivC (G.fst (F.fst a)) a).fst (invIso1 C0 a (G.fst (F.fst a)) (pwEta.fst a)),
@@ -2375,7 +2375,7 @@ def isStrongCatIso1_to_univCat1AdjEquiv
     `LargeAdjEquiv UnivCat1Bicat C D` is unconditionally equivalent to the type of strong categorical
     isomorphisms `StrongCatIso1 C.fst.fst D.fst.fst`! -/
 def univCat1AdjEquiv_equiv_strongCatIso (C D : UnivCat1Obj) :
-    LargeAdjEquiv UnivCat1Bicat C D ≃ StrongCatIso1 C.fst.fst D.fst.fst :=
+    LargeAdjEquiv UnivCat1Bicat C D ≃ᵢ StrongCatIso1 C.fst.fst D.fst.fst :=
   bg3SigmaFibEquiv
     (Functor1 C.fst.fst D.fst.fst)
     (IsLargeAdjEquiv UnivCat1Bicat C D)
@@ -2413,7 +2413,7 @@ def Type0Univalence : Type 1 :=
       Sigma (sect : forall (p : A = B), inv (idToBiInvEquiv A B p) = p),
         forall (e : BiInvEquiv A B), idToBiInvEquiv A B (inv e) = e
 
-def bg3LiftEquiv0To10 (A B : Type) (e : A ≃ B) : LargeEquiv10 A B :=
+def bg3LiftEquiv0To10 (A B : Type) (e : A ≃ᵢ B) : LargeEquiv10 A B :=
   (e.fst, (e.snd.fst, (e.snd.snd.fst, e.snd.snd.snd)))
 
 def bg3PathTr11 (X : Type 1) (P : X -> Type 1) (x1 x2 : X) (p : x1 = x2) (y1 : P x1) : P x2 :=
@@ -3083,12 +3083,12 @@ def FiberStrongCatIso1 (C0 D0 : Cat1) (e0 : BiInvEquiv (cObj C0) (cObj D0)) : Ty
 
 def bg3FixedIso_equiv_fiberStrong
     (C0 D0 : Cat1) (pObj : cObj C0 = cObj D0) :
-    FixedObjCatIso1 (cObj D0) (bg3PathTr11 Type Cat1Tail (cObj C0) (cObj D0) pObj C0.snd) D0.snd ≃
+    FixedObjCatIso1 (cObj D0) (bg3PathTr11 Type Cat1Tail (cObj C0) (cObj D0) pObj C0.snd) D0.snd ≃ᵢ
       FiberStrongCatIso1 C0 D0 (idToBiInvEquiv (cObj C0) (cObj D0) pObj) :=
   Eq.rec Type (cObj C0)
     (fun (Y : Type) (qObj : cObj C0 = Y) =>
       forall (dTail : Cat1Tail Y),
-        FixedObjCatIso1 Y (bg3PathTr11 Type Cat1Tail (cObj C0) Y qObj C0.snd) dTail ≃
+        FixedObjCatIso1 Y (bg3PathTr11 Type Cat1Tail (cObj C0) Y qObj C0.snd) dTail ≃ᵢ
           FiberStrongCatIso1 C0 (Y, dTail) (idToBiInvEquiv (cObj C0) Y qObj))
     (fun (dTail : Cat1Tail (cObj C0)) =>
       (fun z => z, (fun z => z, (fun _ => rfl, fun _ => rfl))))
@@ -3127,7 +3127,7 @@ def bg3UnivCat1Eq_equiv_strongCatIso
       (fun e0 => FiberStrongCatIso1 C0 D0 e0)
       objBaseEqv
   let reassoc :
-      (Sigma (e0 : BiInvEquiv (cObj C0) (cObj D0)), FiberStrongCatIso1 C0 D0 e0) ≃
+      (Sigma (e0 : BiInvEquiv (cObj C0) (cObj D0)), FiberStrongCatIso1 C0 D0 e0) ≃ᵢ
         StrongCatIso1 C0 D0 :=
     (fun s =>
       ((s.fst.fst, (fun a b => (s.snd.fst a b).fst, s.snd.snd)),
@@ -3855,7 +3855,7 @@ def totalIso2_equiv_dispIso2
     (B : Bicat) (D : DispBicat B)
     (x y : skObj B.fst) (xx : dispObj B D x) (yy : dispObj B D y)
     (f g : skHom1 B.fst x y) (ff : dispHom1 B D x y xx yy f) (gg : dispHom1 B D x y xx yy g) :
-    Iso1 (skHomCat (TotalBicat B D).fst (x, xx) (y, yy)) (f, ff) (g, gg) ≃
+    Iso1 (skHomCat (TotalBicat B D).fst (x, xx) (y, yy)) (f, ff) (g, gg) ≃ᵢ
       Sigma (m : Iso1 (skHomCat B.fst x y) f g), DispIso2 B D x y xx yy f g ff gg m :=
   (totalIso2_toFn B D x y xx yy f g ff gg,
     (totalIso2_fromFn B D x y xx yy f g ff gg,
@@ -3887,7 +3887,7 @@ def idToDispIso2
 def IsLocallyUnivalentDispBicat (B : Bicat) (D : DispBicat B) : Type :=
   forall (x y : skObj B.fst) (xx : dispObj B D x) (yy : dispObj B D y)
     (f : skHom1 B.fst x y) (ff gg : dispHom1 B D x y xx yy f),
-    IsEquivMap (idToDispIso2 B D x y xx yy f ff gg)
+    HasQuasiInverse (idToDispIso2 B D x y xx yy f ff gg)
 
 def idToDispIso2OverPath
     (B : Bicat) (D : DispBicat B)
@@ -3909,22 +3909,22 @@ def dispLocUnivOverPath_equiv
     (x y : skObj B.fst) (xx : dispObj B D x) (yy : dispObj B D y)
     (f g : skHom1 B.fst x y) (pf : f = g)
     (ff : dispHom1 B D x y xx yy f) (gg : dispHom1 B D x y xx yy g) :
-    (bg3PathTr (skHom1 B.fst x y) (dispHom1 B D x y xx yy) f g pf ff = gg) ≃
+    (bg3PathTr (skHom1 B.fst x y) (dispHom1 B D x y xx yy) f g pf ff = gg) ≃ᵢ
       DispIso2 B D x y xx yy f g ff gg (eqToIso1 (skHomCat B.fst x y) f g pf) :=
   (idToDispIso2OverPath B D x y xx yy f g pf ff gg,
    Eq.rec (skHom1 B.fst x y) f
      (fun (g0 : skHom1 B.fst x y) (qf : f = g0) =>
        forall (gg0 : dispHom1 B D x y xx yy g0),
-         IsEquivMap (idToDispIso2OverPath B D x y xx yy f g0 qf ff gg0))
+         HasQuasiInverse (idToDispIso2OverPath B D x y xx yy f g0 qf ff gg0))
      (fun (gg0 : dispHom1 B D x y xx yy f) => hLocD x y xx yy f ff gg0)
      g pf gg)
 
 def bg3IsEquivMapOfHtpy
     (A B0 : Type)
-    (tot : A ≃ B0)
+    (tot : A ≃ᵢ B0)
     (g : A -> B0)
     (htpy : forall (a : A), tot.fst a = g a) :
-    IsEquivMap g :=
+    HasQuasiInverse g :=
   (tot.snd.fst,
     (bg3HomotopyLeft A B0 tot.fst g htpy tot.snd,
      bg3HomotopyRight A B0 tot.fst g htpy tot.snd))
@@ -4340,7 +4340,7 @@ theorem totalAdjEquiv_retr
 def totalAdjEquiv_equiv_sigmaDispAdjEquiv
     (B : Bicat) (D : DispBicat B)
     (x y : skObj B.fst) (xx : dispObj B D x) (yy : dispObj B D y) :
-    AdjEquivBicat (TotalBicat B D) (x, xx) (y, yy) ≃
+    AdjEquivBicat (TotalBicat B D) (x, xx) (y, yy) ≃ᵢ
       Sigma (e : AdjEquivBicat B x y), DispAdjEquivOver B D x y xx yy e :=
   (totalAdjEquiv_toFn B D x y xx yy,
     (totalAdjEquiv_fromFn B D x y xx yy,
@@ -4406,13 +4406,13 @@ def dispGlobUnivOverBasePath_equiv
     (B : Bicat) (D : DispBicat B) (hGlobD : IsGloballyUnivalentDispBicat B D)
     (x y : skObj B.fst) (p : x = y)
     (xx : dispObj B D x) (yy : dispObj B D y) :
-    (bg3PathTr (skObj B.fst) (dispObj B D) x y p xx = yy) ≃
+    (bg3PathTr (skObj B.fst) (dispObj B D) x y p xx = yy) ≃ᵢ
       DispAdjEquivOver B D x y xx yy (idToAdjEquivBicat B x y p) :=
   (idToDispAdjEquivOverBasePath B D x y p xx yy,
    Eq.rec (skObj B.fst) x
      (fun (y0 : skObj B.fst) (q : x = y0) =>
        forall (yy0 : dispObj B D y0),
-         IsEquivMap (idToDispAdjEquivOverBasePath B D x y0 q xx yy0))
+         HasQuasiInverse (idToDispAdjEquivOverBasePath B D x y0 q xx yy0))
      (fun (yy0 : dispObj B D x) =>
        isBiInv_to_isEquivMap
          (xx = yy0)
@@ -5027,7 +5027,7 @@ theorem pointedIso_equiv_roundtrip
 def pointedIso_equiv_baseIsoAndCoh
     (u v : PointedUnivCat1Obj)
     (P Q : PointedFunctor1 u v) :
-    Iso1 (PointedFunctorNatCat1 u v) P Q ≃
+    Iso1 (PointedFunctorNatCat1 u v) P Q ≃ᵢ
       Sigma (aIso : Iso1 (FunctorNatCat1 u.fst.fst v.fst.fst) P.fst Q.fst),
         cComp v.fst.fst.fst (P.fst.fst u.snd) (Q.fst.fst u.snd) v.snd Q.snd.fst (aIso.fst.fst u.snd) = P.snd.fst :=
   (pointedIso_toFn u v P Q,
@@ -5040,7 +5040,7 @@ theorem bg3PointedTrIso_iff_coh
     (pF : P.fst = Q.fst) :
     (bg3PathTr (Functor1 u.fst.fst.fst v.fst.fst.fst)
       (fun F => Iso1 v.fst.fst.fst (F.fst u.snd) v.snd)
-      P.fst Q.fst pF P.snd = Q.snd) ≃
+      P.fst Q.fst pF P.snd = Q.snd) ≃ᵢ
     (cComp v.fst.fst.fst (P.fst.fst u.snd) (Q.fst.fst u.snd) v.snd Q.snd.fst
       ((eqToIso1 (FunctorNatCat1 u.fst.fst v.fst.fst) P.fst Q.fst pF).fst.fst u.snd) = P.snd.fst) :=
   let C0 := u.fst.fst.fst
@@ -5789,7 +5789,7 @@ theorem pointedAdjEquiv_equiv_roundtrip (u v : PointedUnivCat1Obj) :
         t.fst.snd))
 
 def pointedAdjEquiv_equiv_baseAndIso (u v : PointedUnivCat1Obj) :
-    LargeAdjEquiv PointedUnivCat1Bicat u v ≃
+    LargeAdjEquiv PointedUnivCat1Bicat u v ≃ᵢ
       Sigma (e : LargeAdjEquiv UnivCat1Bicat u.fst v.fst), Iso1 v.fst.fst.fst (e.fst.fst u.snd) v.snd :=
   (pointedAdjEquiv_toFn u v,
     (pointedAdjEquiv_fromFn u v,
@@ -5798,12 +5798,12 @@ def pointedAdjEquiv_equiv_baseAndIso (u v : PointedUnivCat1Obj) :
 def bg3PointedFiberEq_equiv_isoOverBasePath
     (u v : PointedUnivCat1Obj)
     (pC : u.fst = v.fst) :
-    (bg3PathTr10 UnivCat1Obj (fun C => cObj C.fst.fst) u.fst v.fst pC u.snd = v.snd) ≃
+    (bg3PathTr10 UnivCat1Obj (fun C => cObj C.fst.fst) u.fst v.fst pC u.snd = v.snd) ≃ᵢ
       Iso1 v.fst.fst.fst ((idToLargeAdjEquiv UnivCat1Bicat u.fst v.fst pC).fst.fst u.snd) v.snd :=
   Eq.rec UnivCat1Obj u.fst
     (fun (D : UnivCat1Obj) (qC : u.fst = D) =>
       forall (v0 : cObj D.fst.fst),
-        (bg3PathTr10 UnivCat1Obj (fun C => cObj C.fst.fst) u.fst D qC u.snd = v0) ≃
+        (bg3PathTr10 UnivCat1Obj (fun C => cObj C.fst.fst) u.fst D qC u.snd = v0) ≃ᵢ
           Iso1 D.fst.fst ((idToLargeAdjEquiv UnivCat1Bicat u.fst D qC).fst.fst u.snd) v0)
     (fun (v0 : cObj u.fst.fst.fst) =>
       (eqToIso1 u.fst.fst.fst u.snd v0, u.fst.snd u.snd v0))

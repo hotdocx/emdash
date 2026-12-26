@@ -1,0 +1,36 @@
+import HigherCategory.WitnessPath
+open DirectedWitness
+namespace WitnessChoices
+
+def select (X : Type) (x : X) (u v : (rfl : x = x) = rfl) :
+    Certificate (atId (Path X) x) :=
+  BinaryWitness.pack scheme (atId (Path X) x) (rfl,(u,v))
+    (WitnessPath.path (x = x) rfl rfl u)
+    (WitnessPath.path (x = x) rfl rfl v)
+
+theorem point (X : Type) (x : X) (u v : (rfl : x = x) = rfl) :
+    inspect (atId (Path X) x) (select X x u v) = (rfl,(u,v)) := rfl
+
+theorem next (X : Type) (x : X) (u v : (rfl : x = x) = rfl) :
+  let g := atId (Path X) x
+  let w := select X x u v
+  inverse (branch g (inspect g w) true) (bound g w true) = Eq.symm v := rfl
+
+theorem image (X Y : Type) (f : X -> Y) (x : X) (u v : (rfl : x = x) = rfl) :
+  let T := fun^f (a : Path X) : Path Y => f a
+  let g := atId (Path Y) (f x)
+  let w := WitnessImage.send (Path X) (Path Y) T x x rfl (select X x u v)
+  (inspect g w).snd.fst = congrArg (fun (p : x = x) => congrArg f p) u := rfl
+
+-- The inverse varies in a general witness. Compose the two paths
+-- before projecting to a fixed type.
+def loop (X : Type) (x : X) (w : Certificate (atId (Path X) x)) :
+    (rfl : x = x) = rfl :=
+  let a := inspect (atId (Path X) x) w
+  Eq.trans a.snd.fst a.snd.snd
+
+theorem unequal (X : Type) (x : X) (p q : (rfl : x = x) = rfl)
+    (h : select X x p rfl = select X x q rfl) : p = q :=
+  congrArg (loop X x) h
+
+end WitnessChoices

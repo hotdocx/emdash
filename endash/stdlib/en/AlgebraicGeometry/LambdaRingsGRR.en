@@ -484,10 +484,10 @@ def k0P1Neg (x : K0GluedP1) : K0GluedP1 :=
 def k0P1Mul (x y : K0GluedP1) : K0GluedP1 :=
   k0FromRankChern (chowMulP1 (k0P1RankChern x) (k0P1RankChern y))
 
-def k0EqvAdd (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
+def k0EqvAdd (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
   eqv.snd.fst (chowAddP1 (eqv.fst x) (eqv.fst y))
 
-def k0EqvMul (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
+def k0EqvMul (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (x y : K0GluedP1) : K0GluedP1 :=
   eqv.snd.fst (chowMulP1 (eqv.fst x) (eqv.fst y))
 
 def k0P1OneClass : K0GluedP1 :=
@@ -496,7 +496,7 @@ def k0P1OneClass : K0GluedP1 :=
 theorem w4_k0_eq_of_rankChern (x y : K0GluedP1) (h : k0P1RankChern x = k0P1RankChern y) : x = y :=
   alg_equiv_to_inj K0GluedP1 (Prod Int Int) k0_p1_rank_c1_equiv x y h
 
-theorem w4_eqv_inj (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) (h : eqv.fst x = eqv.fst y) : x = y :=
+theorem w4_eqv_inj (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (x y : K0GluedP1) (h : eqv.fst x = eqv.fst y) : x = y :=
   alg_equiv_to_inj K0GluedP1 (Prod Int Int) eqv x y h
 
 theorem w4_rankChern_lineClass (n : Int) :
@@ -553,7 +553,7 @@ def chowLambda2P1 (u : Prod Int Int) : Prod Int Int :=
 def k0P1Lambda2 (x : K0GluedP1) : K0GluedP1 :=
   k0FromRankChern (chowLambda2P1 (k0P1RankChern x))
 
-def k0EqvLambda2 (eqv : K0GluedP1 ≃ Prod Int Int) (x : K0GluedP1) : K0GluedP1 :=
+def k0EqvLambda2 (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (x : K0GluedP1) : K0GluedP1 :=
   eqv.snd.fst (chowLambda2P1 (eqv.fst x))
 
 /-- **`λ^2([O(n)]) = 0` for Every Line Bundle `O(n)` (`k0P1Lambda2_lineBundle`, `0` axioms!)**! -/
@@ -661,7 +661,7 @@ theorem chowLambda2P1_whitney (u v : Prod Int Int) :
     (intBinom2_add u.fst v.fst)
     (w4_lambda2_chern_whitney u.fst u.snd v.fst v.snd)
 
-theorem k0P1Lambda2_whitney_add (eqv : K0GluedP1 ≃ Prod Int Int) (x y : K0GluedP1) :
+theorem k0P1Lambda2_whitney_add (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (x y : K0GluedP1) :
     k0EqvLambda2 eqv (k0EqvAdd eqv x y) =
       k0EqvAdd eqv (k0EqvAdd eqv (k0EqvLambda2 eqv x) (k0EqvMul eqv x y)) (k0EqvLambda2 eqv y) :=
   w4_eqv_inj eqv
@@ -717,7 +717,7 @@ def chowAdamsP1 (k : Int) (u : Prod Int Int) : Prod Int Int :=
 def adamsP1 (k : Int) (x : K0GluedP1) : K0GluedP1 :=
   k0FromRankChern (chowAdamsP1 k (k0P1RankChern x))
 
-def k0EqvAdams (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x : K0GluedP1) : K0GluedP1 :=
+def k0EqvAdams (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (k : Int) (x : K0GluedP1) : K0GluedP1 :=
   eqv.snd.fst (chowAdamsP1 k (eqv.fst x))
 
 /-- **Adams Power Law on Twisting Sheaves (`adamsP1_on_lineBundle`, `0` axioms!)**:
@@ -761,7 +761,7 @@ theorem chowAdamsP1_mul (k : Int) (u v : Prod Int Int) :
                 _ = f3IntMul u.fst (f3IntMul k v.snd) := f3IntMul_assoc u.fst k v.snd)
               (Eq.symm (f3IntMul_assoc k u.snd v.fst))))
 
-theorem adamsP1_mul (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP1) :
+theorem adamsP1_mul (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (k : Int) (x y : K0GluedP1) :
     k0EqvAdams eqv k (k0EqvMul eqv x y) =
       k0EqvMul eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y) :=
   w4_eqv_inj eqv
@@ -789,7 +789,7 @@ theorem adamsP1_mul (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP
                       (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst x)))
                       (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst y))))))
 
-theorem adamsP1_add (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP1) :
+theorem adamsP1_add (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (k : Int) (x y : K0GluedP1) :
     k0EqvAdams eqv k (k0EqvAdd eqv x y) =
       k0EqvAdd eqv (k0EqvAdams eqv k x) (k0EqvAdams eqv k y) :=
   w4_eqv_inj eqv
@@ -823,7 +823,7 @@ theorem adamsP1_add (eqv : K0GluedP1 ≃ Prod Int Int) (k : Int) (x y : K0GluedP
                       (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst x)))
                       (eqv.snd.snd.snd (chowAdamsP1 k (eqv.fst y))))))
 
-theorem adamsP1_comp (eqv : K0GluedP1 ≃ Prod Int Int) (m k : Int) (x : K0GluedP1) :
+theorem adamsP1_comp (eqv : K0GluedP1 ≃ᵢ Prod Int Int) (m k : Int) (x : K0GluedP1) :
     k0EqvAdams eqv m (k0EqvAdams eqv k x) = k0EqvAdams eqv (f3IntMul m k) x :=
   w4_eqv_inj eqv
     (k0EqvAdams eqv m (k0EqvAdams eqv k x))
@@ -968,18 +968,18 @@ def chowPushP1 (c : ChowRingP1) : Int :=
 def chernCharP1 (e : K0GluedP1) : ChowRingP1 :=
   k0P1RankChern e
 
-def chernCharP1_equiv : K0GluedP1 ≃ ChowRingP1 :=
+def chernCharP1_equiv : K0GluedP1 ≃ᵢ ChowRingP1 :=
   k0_p1_rank_c1_equiv
 
 theorem chernCharP1_lineBundle (n : Int) :
     chernCharP1 (k0LineClass n) = (k0IntOne, n) :=
   w4_rankChern_lineClass n
 
-theorem chernCharP1_add (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+theorem chernCharP1_add (eqv : K0GluedP1 ≃ᵢ ChowRingP1) (x y : K0GluedP1) :
     eqv.fst (k0EqvAdd eqv x y) = chowAddP1 (eqv.fst x) (eqv.fst y) :=
   eqv.snd.snd.snd (chowAddP1 (eqv.fst x) (eqv.fst y))
 
-theorem chernCharP1_mul (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+theorem chernCharP1_mul (eqv : K0GluedP1 ≃ᵢ ChowRingP1) (x y : K0GluedP1) :
     eqv.fst (k0EqvMul eqv x y) = chowMulP1 (eqv.fst x) (eqv.fst y) :=
   eqv.snd.snd.snd (chowMulP1 (eqv.fst x) (eqv.fst y))
 
@@ -1000,7 +1000,7 @@ def toddTangentP1 : ChowRingP1 :=
 def k0ProperPushP1 (e : K0GluedP1) : Int :=
   f3IntAdd (k0P1RankChern e).fst (k0P1RankChern e).snd
 
-def k0EqvProperPushP1 (eqv : K0GluedP1 ≃ ChowRingP1) (e : K0GluedP1) : Int :=
+def k0EqvProperPushP1 (eqv : K0GluedP1 ≃ᵢ ChowRingP1) (e : K0GluedP1) : Int :=
   f3IntAdd (eqv.fst e).fst (eqv.fst e).snd
 
 theorem k0ProperPushP1_lineBundle (n : Int) :
@@ -1011,7 +1011,7 @@ theorem k0ProperPushP1_lineBundle (n : Int) :
         congrArg (fun (p : Prod Int Int) => f3IntAdd p.fst p.snd) (w4_rankChern_lineClass n)
     _ = f3IntAdd n k0IntOne := f3IntAdd_comm k0IntOne n
 
-theorem k0ProperPushP1_add (eqv : K0GluedP1 ≃ ChowRingP1) (x y : K0GluedP1) :
+theorem k0ProperPushP1_add (eqv : K0GluedP1 ≃ᵢ ChowRingP1) (x y : K0GluedP1) :
     k0EqvProperPushP1 eqv (k0EqvAdd eqv x y) =
       f3IntAdd (k0EqvProperPushP1 eqv x) (k0EqvProperPushP1 eqv y) :=
   calc
@@ -1067,7 +1067,7 @@ theorem grr_fails_without_todd_class
     `λ^2([O] + [O]) = [O] ≠ 0 = λ^2([O]) + λ^2([O])`, proving `λ^2` is NOT an additive homomorphism! -/
 @[sga "6.V.2", stacks "02U0", vol2 "chapter-12", tag "EN_NC20B_LAMBDA2_NONADDITIVE" "NC-20b Non-Additivity of Exterior Square lambda^2([O] + [O]) = [O] != 0"]
 theorem k0P1Lambda2_not_additive
-    (eqv : K0GluedP1 ≃ Prod Int Int)
+    (eqv : K0GluedP1 ≃ᵢ Prod Int Int)
     (hOne : eqv.fst k0P1OneClass = chowOneP1)
     (hAdd :
       k0EqvLambda2 eqv (k0EqvAdd eqv k0P1OneClass k0P1OneClass) =

@@ -1,0 +1,71 @@
+/- Action on the untruncated list example. The map is supplied as a
+   lawful monoidal map, including both unit laws and its tensorator.
+   Varying the letter acts on the product by the generic edge. -/
+import HigherAlgebra.AssociativeHigherAlgebraComparison
+import HigherCategory.InternalHomdAction
+namespace HigherAlgebra
+
+def WordMap (X Y : Type) : Type :=
+  PointedOneObjMonoidalMap (freeListSpaceE1Monoid X) (freeListSpaceE1Monoid Y)
+
+def wordMap (X Y : Type) (F : WordMap X Y) : Functor (Path (List X)) (Path (List Y)) :=
+  realizeMap (List X) (List Y)
+    (underlying (freeListSpaceE1Monoid X) (freeListSpaceE1Monoid Y) F)
+
+def before (X Y : Type) (F : WordMap X Y) (xs ys : List X) :=
+  times (freeListSpaceE1Monoid Y) ((wordMap X Y F).map0 xs) ((wordMap X Y F).map0 ys)
+
+def after (X Y : Type) (F : WordMap X Y) (xs ys : List X) :=
+  (wordMap X Y F).map0 (times (freeListSpaceE1Monoid X) xs ys)
+
+def tensorEdge (X Y : Type) (F : WordMap X Y) (xs ys : List X) :
+    Obj (Hom (Path (List Y)) (before X Y F xs ys) (after X Y F xs ys)) :=
+  @PointedOneObjMonoidalMap.mulIso2 (freeListSpaceE1Monoid X) (freeListSpaceE1Monoid Y) F xs ys
+
+def asSection (X Y : Type) (F : WordMap X Y) (xs ys : List X) :
+    Obj (sectionCtx (Coefficient.constantFamily (Path (List Y)))) :=
+  Coefficient.moving (Path (List Y)) (before X Y F xs ys) (after X Y F xs ys)
+    (tensorEdge X Y F xs ys)
+
+def recoveredTensor (X Y : Type) (F : WordMap X Y) (xs ys : List X) :=
+  let D := Coefficient.constantFamily TerminalCat
+  let E := Coefficient.constantFamily (Path (List Y))
+  let s := asSection X Y F xs ys
+  Coefficient.extract WalkingArrow D E s WalkingArrow.zero WalkingArrow.one WalkingArrow.seg tt
+
+theorem recoveredTensorBeta (X Y : Type) (F : WordMap X Y) (xs ys : List X) :
+    recoveredTensor X Y F xs ys = tensorEdge X Y F xs ys := rfl
+
+theorem viaSection (X Y : Type) (F : WordMap X Y) (xs ys : List X) :
+    recoveredTensor X Y F xs ys =
+      DirectedAction.actSection WalkingArrow (Coefficient.constantFamily (Path (List Y)))
+        (asSection X Y F xs ys) WalkingArrow.zero WalkingArrow.one WalkingArrow.seg := rfl
+
+def wordLetters (X Y : Type) (F : WordMap X Y) (xs : List X) :
+    Functor (Path X) (Path (List Y)) :=
+  realizeFunction X (List Y) (fun c => before X Y F xs (c :: ([] : List X)))
+
+def moveLetter (X Y : Type) (F : WordMap X Y) (xs : List X) :
+    Obj (Hom (FunCatLax (ArrowCtx (Path X)) (Path (List Y)))
+      (compCat (CatCart 0) (ArrowCtx (Path X)) (Path X) (Path (List Y))
+        (wordLetters X Y F xs) (srcCtx (Path X)))
+      (compCat (CatCart 0) (ArrowCtx (Path X)) (Path X) (Path (List Y))
+        (wordLetters X Y F xs) (dstCtx (Path X)))) :=
+  edgeAction (wordLetters X Y F xs)
+
+theorem mappedLetter (X Y : Type) (F : WordMap X Y) (xs : List X)
+    (x y : X) (p : x = y) :
+    (moveLetter X Y F xs).atObj (x,(y,p)) = (wordLetters X Y F xs).map1 x y p := rfl
+
+def readLetter (p : Circle.base = Circle.base) : Circle.base = Circle.base :=
+  let I := monoidalId (freeListSpaceE1Monoid Circle)
+  let A := moveLetter Circle Circle I ([] : List Circle)
+  congrArg (listHeadDefault Circle Circle.base) (A.atObj (Circle.base,(Circle.base,p)))
+
+theorem letterBeta (p : Circle.base = Circle.base) :
+    readLetter p = p := rfl
+
+theorem changingLetter (h : readLetter Circle.loop = readLetter rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+end HigherAlgebra

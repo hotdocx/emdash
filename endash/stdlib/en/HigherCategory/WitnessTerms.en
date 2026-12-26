@@ -1,0 +1,119 @@
+/- Close a dependent family of binary observations under specified
+   operations. Each rule uses the current observation of its two inputs.
+   The later observations may themselves be finite applications of the
+   same operations. The resulting certificate still lives in Type. -/
+import HigherCategory.BinaryWitness
+open BinaryWitness
+namespace WitnessTerms
+
+structure Signature (S : Scheme) where
+  op : Type 1
+  lhs : op -> Index S
+  rhs : op -> Index S
+  result : op -> Index S
+
+def Op (S : Scheme) (D : Signature S) := @Signature.op S D
+def L (S : Scheme) (D : Signature S) := @Signature.lhs S D
+def R (S : Scheme) (D : Signature S) := @Signature.rhs S D
+def K (S : Scheme) (D : Signature S) := @Signature.result S D
+
+def Leaf (S : Scheme) (P : Index S -> Type 1) : Type 1 :=
+  forall (i : Index S), Witness S i -> P i
+
+def Node (S : Scheme) (D : Signature S) (P : Index S -> Type 1) : Type 1 :=
+  forall (a : Op S D), P (L S D a) -> P (R S D a) -> P (K S D a)
+
+def Transition (S : Scheme) (D : Signature S) : Type 2 :=
+  forall (P : Index S -> Type 1), Leaf S P -> Node S D P ->
+    forall (a : Op S D), More.{0,1} S P (L S D a) -> More.{0,1} S P (R S D a) -> More.{0,1} S P (K S D a)
+
+def Attachment (S : Scheme) (D : Signature S) (P : Index S -> Type 1) (i : Index S) : Type 1 :=
+  Sigma (a : Op S D), Sigma (_ : P (L S D a)), Sigma (_ : P (R S D a)), K S D a = i
+
+def Add (S : Scheme) (D : Signature S) (P : Index S -> Type 1) (i : Index S) : Type 1 :=
+  Sum (P i) (Attachment S D P i)
+
+def Level (S : Scheme) (D : Signature S) (n : Nat) : Index S -> Type 1 :=
+  Nat.rec (fun _ => Index S -> Type 1) (fun i => Witness S i)
+    (fun _ P => Add S D P) n
+
+def Program (S : Scheme) (D : Signature S) (i : Index S) : Type 1 :=
+  Sigma (n : Nat), Level S D n i
+
+def leaf (S : Scheme) (D : Signature S) : Leaf S (Program S D) :=
+  fun i w => (0,w)
+
+def more (S : Scheme) (D : Signature S) (n : Nat) (i : Index S)
+    (t : Level S D n i) : Level S D (Nat.succ n) i := inl t
+
+def plus (n m : Nat) := Nat.rec (fun _ => Nat) n (fun k r => Nat.succ r) m
+
+def addOne (n m : Nat) : plus n (Nat.succ m) = plus (Nat.succ n) m :=
+  Nat.rec (fun k => plus n (Nat.succ k) = plus (Nat.succ n) k)
+    rfl (fun _ h => congrArg Nat.succ h) m
+
+def addZero (n : Nat) : plus 0 n = n :=
+  Nat.rec (fun k => plus 0 k = k) rfl (fun _ h => congrArg Nat.succ h) n
+
+def swap (n m : Nat) : plus n m = plus m n :=
+  Nat.rec (fun k => plus n k = plus k n) (Eq.symm (addZero n))
+    (fun k h => Eq.trans (congrArg Nat.succ h) (addOne k n)) m
+
+def pad (S : Scheme) (D : Signature S) (n m : Nat) (i : Index S) (t : Level S D n i) :
+    Level S D (plus n m) i :=
+  Nat.rec (fun k => Level S D (plus n k) i) t
+    (fun k h => more S D (plus n k) i h) m
+
+def node (S : Scheme) (D : Signature S) : Node S D (Program S D) :=
+  fun a p q =>
+    let n := p.fst
+    let m := q.fst
+    let v := pad S D n m (L S D a) p.snd
+    let w := pad S D m n (R S D a) q.snd
+    let u := Eq.ndrec Nat (plus m n) (fun k => Level S D k (R S D a)) w (plus n m) (swap m n)
+    let term : Attachment S D (Level S D (plus n m)) (K S D a) := (a,(v,(u,rfl)))
+    (Nat.succ (plus n m),inr term)
+
+def either (A B C : Type 1) (l : A -> C) (r : B -> C) (s : Sum A B) : C := by
+  cases s with
+  | inl a => exact l a
+  | inr b => exact r b
+
+def inject (S : Scheme) (D : Signature S) (i : Index S) (w : Witness S i) :
+    More.{0,1} S (Program S D) i :=
+  let h := root S i w
+  (h,(leaf S D (next S i h false) (child S i w false),
+      leaf S D (next S i h true) (child S i w true)))
+
+def run (S : Scheme) (D : Signature S) (step : Transition S D) (n : Nat) :
+    forall (i : Index S), Level S D n i -> More.{0,1} S (Program S D) i :=
+  Nat.rec (fun k => forall (i : Index S), Level S D k i -> More.{0,1} S (Program S D) i)
+    (inject S D)
+    (fun k ih i =>
+      let A := Level S D k
+      let result := More.{0,1} S (Program S D)
+      either (A i) (Attachment S D A i) (result i)
+        (ih i)
+        (fun t =>
+          let a := t.fst
+          let p := ih (L S D a) t.snd.fst
+          let q := ih (R S D a) t.snd.snd.fst
+          let layer := step (Program S D) (leaf S D) (node S D) a p q
+          Eq.ndrec (Index S) (K S D a) result layer i t.snd.snd.snd)) n
+
+def rule (S : Scheme) (D : Signature S) (step : Transition S D) :
+    Rule.{0,1} S (Program S D) :=
+  fun i t => run S D step t.fst i t.snd
+
+def combine (S : Scheme) (D : Signature S) (step : Transition S D) (a : Op S D)
+    (p : Witness S (L S D a)) (q : Witness S (R S D a)) : Witness S (K S D a) :=
+  produce.{0,1} S (Program S D) (rule S D step) (K S D a)
+    (node S D a (leaf S D (L S D a) p) (leaf S D (R S D a) q))
+
+theorem firstLayer (S : Scheme) (D : Signature S) (step : Transition S D) (a : Op S D)
+    (p : Witness S (L S D a)) (q : Witness S (R S D a)) :
+  root S (K S D a) (combine S D step a p q) =
+    (step (Program S D) (leaf S D) (node S D) a
+      (inject S D (L S D a) p) (inject S D (R S D a) q)).fst := rfl
+
+end WitnessTerms

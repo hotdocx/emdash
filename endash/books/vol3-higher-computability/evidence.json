@@ -29,6 +29,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "vol3-pipeline-and-lcf-computability-cas",
           "file": "tests/phase_k2_vol3_pipeline_and_lcf_computability_cas.test.ts",
           "symbol": "PropTrunc.empty_elim"
         }
@@ -53,6 +54,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.canonicalHit_equiv_halts"
         }
@@ -77,6 +79,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.Part.bind"
         }
@@ -101,6 +104,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.seqComp_assoc_out"
         }
@@ -125,6 +129,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.mealy_clock_irreversible"
         }
@@ -165,10 +170,12 @@
       ],
       "reviewers": [
         {
+          "caseId": "lax-functors-monads-and-clock-divider",
           "file": "tests/phase_ns3_lax_functors_monads_and_clock_divider.test.ts",
           "symbol": "Computability.clockDiv2_refutes_strict"
         },
         {
+          "caseId": "gray-diagonal-diamond-and-unification",
           "file": "tests/phase_nw4_gray_diagonal_diamond_and_unification.test.ts",
           "symbol": "HigherCategory.ClockDiv2Native"
         }
@@ -189,6 +196,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.coupleCtrlMem"
         }
@@ -213,6 +221,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.unaryIncTape_cert"
         }
@@ -237,6 +246,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.guardedFix"
         }
@@ -261,6 +271,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.perpetualLoop_never_returns"
         }
@@ -281,6 +292,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.evalSearchTree_agree_on_queried"
         }
@@ -309,6 +321,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "mealy-transducers-trace-and-coherent-search",
           "file": "tests/phase_k3_mealy_transducers_trace_and_coherent_search.test.ts",
           "symbol": "Computability.circle_coherent_section_obstruction"
         }
@@ -329,6 +342,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.cantorPairEquiv"
         }
@@ -357,6 +371,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.evalUniv_unique"
         }
@@ -381,6 +396,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.evalUniv_codeS11"
         }
@@ -405,6 +421,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.diagram_no_uniform_fuel_bound"
         }
@@ -425,6 +442,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.rice_semantic_decider_obstruction"
         }
@@ -445,6 +463,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "universal-smn-normal-form-and-halting",
           "file": "tests/phase_k4_universal_smn_normal_form_and_halting.test.ts",
           "symbol": "Computability.totality_not_computably_enumerable"
         }
@@ -473,6 +492,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "second-recursion-equalizer-and-higher-pca",
           "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
           "symbol": "Computability.quine_outputs_self"
         }
@@ -497,6 +517,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "second-recursion-equalizer-and-higher-pca",
           "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
           "symbol": "Computability.kleene_semantic_equalizer_witness"
         }
@@ -517,6 +538,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "second-recursion-equalizer-and-higher-pca",
           "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
           "symbol": "Computability.higherPCA_i_law"
         }
@@ -545,6 +567,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "second-recursion-equalizer-and-higher-pca",
           "file": "tests/phase_k5_second_recursion_equalizer_and_higher_pca.test.ts",
           "symbol": "Computability.opaque_port_not_unbounded_pca"
         }
@@ -569,6 +592,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.natAssembly_isModest"
         }
@@ -593,6 +617,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.circle_witness_not_set_factorable"
         }
@@ -613,6 +638,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.codeVal_turing_factorization"
         }
@@ -633,6 +659,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.runDirectedClockAssembly"
         }
@@ -657,6 +684,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.realizEntails_trans"
         }
@@ -681,6 +709,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.eff_internal_lem_refuted"
         }
@@ -701,6 +730,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.realiz_triple_neg"
         }
@@ -725,6 +755,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "higher-assemblies-turing-cats-and-effective-topos",
           "file": "tests/phase_k6_higher_assemblies_turing_cats_and_effective_topos.test.ts",
           "symbol": "Realizability.synthetic_post_theorem"
         }
@@ -749,6 +780,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.native_boolean_univalence_obstruction"
         }
@@ -769,6 +801,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.trackedBoolTransport_correct"
         }
@@ -793,6 +826,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.internal_church_thesis"
         }
@@ -813,6 +847,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.no_extensional_index_selector"
         }
@@ -837,6 +872,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.kc2Space_isTrunc"
         }
@@ -861,6 +897,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.classifier_obstruction_unconditional"
         }
@@ -885,6 +922,7 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
           "symbol": "Realizability.effective_real_zero_test_obstruction"
         }
@@ -892,11 +930,11 @@
     },
     "VOL3-CH18-TRACKED-HOMOLOGY-BRIDGE": {
       "status": "checked",
-      "statement": "Cross-volume integration with Algebra.CAS certifies integer chain boundary Smith Normal Form (trackedChainBoundary_snf_cert via cas_snf) and torsion cycle lifts (trackedTorsionCycle_lift_cert via cas_homology) with 0 axioms.",
+      "statement": "For the specified integer boundary, four inverse equations and a change of basis give the diagonal (3,6). A separate matrix equation supplies the torsion cycle lift.",
       "owners": [
         {
           "module": "Realizability.EffectiveAnalysisAlgebra",
-          "symbol": "Realizability.trackedChainBoundary_snf_cert"
+          "symbol": "Realizability.trackedChainBoundary_basisChange"
         },
         {
           "module": "Realizability.EffectiveAnalysisAlgebra",
@@ -905,8 +943,9 @@
       ],
       "reviewers": [
         {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
-          "symbol": "Realizability.trackedChainBoundary_snf_cert"
+          "symbol": "Realizability.trackedChainBoundary_basisChange"
         }
       ]
     }

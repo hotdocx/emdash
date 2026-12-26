@@ -1,0 +1,113 @@
+/- A label is a sequence of sites in the chosen direction. Keep
+   the point map with the operation that takes the next step. The
+   map family may change after a step. Neither projection nor
+   duplication is needed for ordinary action on labels. -/
+import HigherCategory.Iteration
+
+namespace LabelMovement
+
+def Models.{j} : Type (j + 2) :=
+  Sigma (K : Type (j + 1)), K -> Type j
+
+def Next.{j} (C : Models.{j}) : Type (j + 1) :=
+  forall (X : C.fst), C.snd X -> C.fst
+
+def Maps.{j} (C : Models.{j}) : Type (j + 2) :=
+  C.fst -> C.fst -> Type (j + 1)
+
+def Step.{j} (C : Models.{j}) (S : Next.{j} C) (P Q : Maps.{j} C) : Type (j + 1) :=
+  forall (X Y : C.fst), P X Y ->
+    Sigma (f : C.snd X -> C.snd Y), forall (z : C.snd X), Q (S X z) (S Y (f z))
+
+def Sites.{j} (C : Models.{j}) (S : Next.{j} C) (n : Nat) : C.fst -> Type j :=
+  Iteration.natural.{j+1} (fun _ => C.fst -> Type j)
+    (fun _ => Unit) (fun _ next X => Sigma (z : C.snd X), next (S X z)) n
+
+def space.{j} (C : Models.{j}) (S : Next.{j} C) (n : Nat) :
+    forall (X : C.fst), Sites.{j} C S n X -> C.fst :=
+  Iteration.natural.{j+1} (fun k => forall (X : C.fst), Sites.{j} C S k X -> C.fst)
+    (fun X _ => X)
+    (fun _ ih X s => ih (S X s.fst) s.snd) n
+
+def Frame.{j} (C : Models.{j}) (P : Maps.{j} C) : Type (j + 1) :=
+  Sigma (X : C.fst), Sigma (Y : C.fst), P X Y
+
+def Residual.{j} (C : Models.{j}) (I : Type j) (P : I -> Maps.{j} C) : Type (j + 1) :=
+  Sigma (i : I), Frame.{j} C (P i)
+
+def descend.{j} (C : Models.{j}) (S : Next.{j} C)
+    (I : Type j) (P : I -> Maps.{j} C) (after : I -> I)
+    (rule : forall (i : I), Step.{j} C S (P i) (P (after i))) (n : Nat) :
+    forall (i : I) (X Y : C.fst), P i X Y -> Sites.{j} C S n X -> Residual.{j} C I P :=
+  Iteration.natural.{j+1} (fun k => forall (i : I) (X Y : C.fst),
+    P i X Y -> Sites.{j} C S k X -> Residual.{j} C I P)
+    (fun i X Y F _ => (i,(X,(Y,F))))
+    (fun _ next i X Y F s =>
+      let w := rule i X Y F
+      next (after i) (S X s.fst) (S Y (w.fst s.fst)) (w.snd s.fst) s.snd) n
+
+def send.{j} (C : Models.{j}) (S : Next.{j} C)
+    (I : Type j) (P : I -> Maps.{j} C) (after : I -> I)
+    (rule : forall (i : I), Step.{j} C S (P i) (P (after i))) (n : Nat) :
+    forall (i : I) (X Y : C.fst), P i X Y -> Sites.{j} C S n X -> Sites.{j} C S n Y :=
+  Iteration.natural.{j+1} (fun k => forall (i : I) (X Y : C.fst),
+    P i X Y -> Sites.{j} C S k X -> Sites.{j} C S k Y)
+    (fun _ _ _ _ _ => tt)
+    (fun _ ih i X Y F s =>
+      let w := rule i X Y F
+      let y := w.fst s.fst
+      (y,ih (after i) (S X s.fst) (S Y y) (w.snd s.fst) s.snd)) n
+
+theorem step.{j} (C : Models.{j}) (S : Next.{j} C)
+    (I : Type j) (P : I -> Maps.{j} C) (after : I -> I)
+    (rule : forall (i : I), Step.{j} C S (P i) (P (after i))) (n : Nat)
+    (i : I) (X Y : C.fst) (F : P i X Y) (s : Sites.{j} C S (Nat.succ n) X) :
+  let w := rule i X Y F
+  descend.{j} C S I P after rule (Nat.succ n) i X Y F s =
+    descend.{j} C S I P after rule n (after i)
+      (S X s.fst) (S Y (w.fst s.fst)) (w.snd s.fst) s.snd := rfl
+
+def ends.{j} (C : Models.{j}) (S : Next.{j} C)
+    (I : Type j) (P : I -> Maps.{j} C) (after : I -> I)
+    (rule : forall (i : I), Step.{j} C S (P i) (P (after i))) (n : Nat)
+    (i : I) (X Y : C.fst) (F : P i X Y) (s : Sites.{j} C S n X) : Type (j + 1) :=
+  let r := descend.{j} C S I P after rule n i X Y F s
+  let t := send.{j} C S I P after rule n i X Y F s
+  ((r.snd.fst,r.snd.snd.fst) : Sigma (_ : C.fst), C.fst) =
+    (space.{j} C S n X s, space.{j} C S n Y t)
+
+theorem boundaries.{j} (C : Models.{j}) (S : Next.{j} C)
+    (I : Type j) (P : I -> Maps.{j} C) (after : I -> I)
+    (rule : forall (i : I), Step.{j} C S (P i) (P (after i))) (n : Nat) :
+    forall (i : I) (X Y : C.fst) (F : P i X Y) (s : Sites.{j} C S n X),
+      ends.{j} C S I P after rule n i X Y F s :=
+  Iteration.natural.{j+1} (fun k => forall (i : I) (X Y : C.fst) (F : P i X Y) (s : Sites.{j} C S k X),
+      ends.{j} C S I P after rule k i X Y F s)
+    (fun _ _ _ _ _ => rfl)
+    (fun _ ih i X Y F s =>
+      let w := rule i X Y F
+      ih (after i) (S X s.fst) (S Y (w.fst s.fst)) (w.snd s.fst) s.snd) n
+
+-- If the rule preserves its input class, the profile index is unnecessary.
+def action.{j} (C : Models.{j}) (S : Next.{j} C) (P : Maps.{j} C) (rule : Step.{j} C S P P)
+    (n : Nat) (X Y : C.fst) (F : P X Y) (s : Sites.{j} C S n X) : Frame.{j} C P :=
+  (descend.{j} C S Unit (fun _ => P) (fun i => i) (fun _ => rule) n tt X Y F s).snd
+
+def pointsOnSites.{j} (C : Models.{j}) (S : Next.{j} C) (P : Maps.{j} C) (rule : Step.{j} C S P P)
+    (n : Nat) (X Y : C.fst) (F : P X Y) (s : Sites.{j} C S n X) : Sites.{j} C S n Y :=
+  send.{j} C S Unit (fun _ => P) (fun i => i) (fun _ => rule) n tt X Y F s
+
+def drop.{j} (C : Models.{j}) (S : Next.{j} C) (P : Maps.{j} C) (rule : Step.{j} C S P P)
+    (project : forall (X : C.fst) (z : C.snd X), P (S X z) X)
+    (n : Nat) (X : C.fst) (s : Sites.{j} C S (Nat.succ n) X) : Sites.{j} C S n X :=
+  pointsOnSites.{j} C S P rule n (S X s.fst) X (project X s.fst) s.snd
+
+def again.{j} (C : Models.{j}) (S : Next.{j} C) (P : Maps.{j} C) (rule : Step.{j} C S P P)
+    (top : forall (X : C.fst) (z : C.snd X), C.snd (S X z))
+    (duplicate : forall (X : C.fst) (z : C.snd X), P (S X z) (S (S X z) (top X z)))
+    (n : Nat) (X : C.fst) (s : Sites.{j} C S (Nat.succ n) X) : Sites.{j} C S (Nat.succ n) (S X s.fst) :=
+  let Y := S X s.fst
+  let i := top X s.fst
+  (i,pointsOnSites.{j} C S P rule n Y (S Y i) (duplicate X s.fst) s.snd)
+
+end LabelMovement

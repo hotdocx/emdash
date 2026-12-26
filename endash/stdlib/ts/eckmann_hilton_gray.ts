@@ -82,7 +82,7 @@ import { DUAL_OP, TransfMode } from '../../prebuilt/types/duality';
 import { E } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
-import { homToPath, isIsoCellG, mkTypeEquiv, typeEquivG } from './equiv';
+import { homToPath, isIsoCellG, mkInverseData, inverseDataG } from './equiv';
 
 // ============================================================================
 // 1. Core `WalkingArrow` Convenience Abbreviations & Derived Eliminators
@@ -192,8 +192,8 @@ export const walkingArrowHom10EmptyProof: Term = lamG('p', homArrow10G, (p) => {
 });
 
 /** `TypeEquiv(Obj(Hom(WalkingArrow, 1, 0)), Empty)` */
-export const walkingArrowHom10EquivEmptyTy: Term = typeEquivG(homArrow10G, emptyG);
-export const walkingArrowHom10EquivEmptyProof: Term = mkTypeEquiv(
+export const walkingArrowHom10EquivEmptyTy: Term = inverseDataG(homArrow10G, emptyG);
+export const walkingArrowHom10EquivEmptyProof: Term = mkInverseData(
   homArrow10G,
   emptyG,
   walkingArrowHom10EmptyProof,
@@ -505,7 +505,7 @@ export const walkingArrowHom11UniqueProof: Term = lamG('p', homArrow11G, (p) => 
 
 /** Full `TypeEquiv` witnesses for `Hom(0,0) ≃ Unit`, `Hom(0,1) ≃ Unit`, and `Hom(1,1) ≃ Unit`! */
 function mkContractibleHomEquivUnit(homG: Term, center: Term, uniqueProof: Term): Term {
-  return mkTypeEquiv(
+  return mkInverseData(
     homG,
     unitG,
     lamG('_p', homG, () => tt),
@@ -515,21 +515,21 @@ function mkContractibleHomEquivUnit(homG: Term, center: Term, uniqueProof: Term)
   );
 }
 
-export const walkingArrowHom00EquivUnitTy: Term = typeEquivG(homArrow00G, unitG);
+export const walkingArrowHom00EquivUnitTy: Term = inverseDataG(homArrow00G, unitG);
 export const walkingArrowHom00EquivUnitProof: Term = mkContractibleHomEquivUnit(
   homArrow00G,
   idWalkingArrowZero,
   walkingArrowHom00UniqueProof,
 );
 
-export const walkingArrowHom01EquivUnitTy: Term = typeEquivG(homArrow01G, unitG);
+export const walkingArrowHom01EquivUnitTy: Term = inverseDataG(homArrow01G, unitG);
 export const walkingArrowHom01EquivUnitProof: Term = mkContractibleHomEquivUnit(
   homArrow01G,
   walkingArrowSeg,
   walkingArrowHom01UniqueProof,
 );
 
-export const walkingArrowHom11EquivUnitTy: Term = typeEquivG(homArrow11G, unitG);
+export const walkingArrowHom11EquivUnitTy: Term = inverseDataG(homArrow11G, unitG);
 export const walkingArrowHom11EquivUnitProof: Term = mkContractibleHomEquivUnit(
   homArrow11G,
   idWalkingArrowOne,

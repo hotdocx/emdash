@@ -1,0 +1,84 @@
+/- An inverse to an entire comparison has a strict evaluation at
+   each composable pair. Pointwise inverse evidence is a separate
+   input when no inverse transformation has been supplied. -/
+import HigherCategory.LocalHoms
+import HigherCategory.WitnessImage
+open LocalHoms
+open DirectedWitness
+namespace ComparisonInverse
+
+def Bundle (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) : Goal :=
+  (FunCatLax P R,(F,(G,t)))
+
+def component (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) (p : Obj P) : Goal :=
+  (R,(F.map0 p,(G.map0 p,t.atObj p)))
+
+def atPoint (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) (w : Certificate (Bundle P R F G t)) (p : Obj P) :
+    Certificate (component P R F G t p) :=
+  let ev := fun^f (S : FunCatLax P R) : R => S.map0 p
+  WitnessImage.send (FunCatLax P R) R ev F G t w
+
+theorem atInverse (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) (w : Certificate (Bundle P R F G t)) (p : Obj P) :
+  inverse (component P R F G t p) (atPoint P R F G t w p) =
+    (inverse (Bundle P R F G t) w).atObj p := rfl
+
+theorem atUnit (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) (w : Certificate (Bundle P R F G t)) (p : Obj P) :
+  let D : StrictCat 0 := FunCatLax P R
+  let ev := fun^f (S : D) : R => S.map0 p
+  let a := inspect (Bundle P R F G t) w
+  let q := inspect (component P R F G t p) (atPoint P R F G t w p)
+  q.snd.fst = (homFun ev F F).map1 (idCat D F) (compCat D a.fst t) a.snd.fst := rfl
+
+theorem atCounit (P R : StrictCat 0) (F G : Functor P R)
+    (t : Hom (FunCatLax P R) F G) (w : Certificate (Bundle P R F G t)) (p : Obj P) :
+  let D : StrictCat 0 := FunCatLax P R
+  let ev := fun^f (S : D) : R => S.map0 p
+  let a := inspect (Bundle P R F G t) w
+  let q := inspect (component P R F G t p) (atPoint P R F G t w p)
+  q.snd.snd = (homFun ev G G).map1 (compCat D t a.fst) (idCat D G) a.snd.snd := rfl
+
+def whole (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H) (x y z : Obj A) : Goal :=
+  Bundle (arrows A x y z) (Hom B (H.fst x) (H.fst z))
+    (before A B H x y z) (after A B H x y z) (m x y z)
+
+def Supply (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H) : Type :=
+  forall (x y z : Obj A), Certificate (whole A B H m x y z)
+
+def reverse (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H)
+    (a : Supply A B H m) : OplaxComparison A B H :=
+  fun x y z => inverse (whole A B H m x y z) (a x y z)
+
+def selected (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) : Goal :=
+  component (arrows A x y z) (Hom B (H.fst x) (H.fst z))
+    (before A B H x y z) (after A B H x y z) (m x y z) (f,g)
+
+def Each (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H) : Type :=
+  forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z), Certificate (selected A B H m x y z f g)
+
+def project (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H)
+    (a : Supply A B H m) : Each A B H m :=
+  fun x y z f g => atPoint (arrows A x y z) (Hom B (H.fst x) (H.fst z))
+    (before A B H x y z) (after A B H x y z) (m x y z) (a x y z) (f,g)
+
+theorem recover (A B : StrictCat 0) (H : Data A B) (m : LaxComparison A B H)
+    (a : Supply A B H m) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+  let h := compCat A g f
+  let R : StrictCat 0 := Hom A x z
+  (fillOplax A B H (reverse A B H m a) x y z f g h).map0 (idCat R h) =
+    inverse (selected A B H m x y z f g) (project A B H m a x y z f g) := rfl
+
+def fromStrict (A B : StrictCat 0) (F : Functor A B) :
+    Supply A B (strict A B F) (forward A B F) :=
+  fun x y z => DirectedWitness.witness (FunCatLax (arrows A x y z) (Hom B (F.map0 x) (F.map0 z)))
+    (after A B (strict A B F) x y z)
+
+theorem strictReverse (A B : StrictCat 0) (F : Functor A B) :
+    reverse A B (strict A B F) (forward A B F) (fromStrict A B F) = backward A B F := rfl
+
+end ComparisonInverse

@@ -72,7 +72,7 @@ autonomous transition $f : S \to S$ defines an action of the directed clock cate
 $\Pi_1(S^1)$ where `Circle.loop` is an isomorphism, the directed clock generator
 `WalkingEnd.loop` is strictly irreversible (`Computability.mealy_clock_irreversible`,
 @hct[1.6]). Conversely, collapsing the state space to a stateless carrier recovers
-native lax functorial staging across `;` (`Computability.statelessClockLaxFamily`,
+ordered lax transformation action across `;` (`Computability.statelessClockLaxFamily`,
 @hct[1.8]), while stateful bitstream transducers such as `Computability.parityTransducer`
 admit LCF-certified execution proofs via `by cas_trace` (`Computability.parityStream_cert`).
 <!-- evidence:VOL3-CH2-WALKING-END-AND-CAS-PARITY -->
@@ -143,9 +143,10 @@ $\omega$-category** from **genuinely non-strict lax functors** (@vol0[chapter-28
   functoriality (`Computability.clockDiv2_refutes_strict`) and refutes pseudo-functor
   invertibility (`Computability.clockDiv2_not_pseudo`), while agreeing at every tick budget
   $n$ with the stateful `Bool`-phase Mealy divider `Computability.phaseDiv2Mealy`
-  (`Computability.runPhaseDiv2Ticks_eq_clockDiv2`) and lifting directly to
-  Kernel `v2.7.0`'s first-class native normal lax functor
-  `HigherCategory.ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`
-  (`HigherCategory.clockDiv2Native_unitor_rfl`, refuting `OmegaEquiv` compositor
-  invertibility in `HigherCategory.clockDiv2Native_compositor_non_omegaEquiv`).
+  (`Computability.runPhaseDiv2Ticks_eq_clockDiv2`) and represented in the library by
+  `HigherCategory.ClockDiv2Native : NormalSkew.Normal DiscreteNatAddCat OrderedNatAddCat`.
+  The unit computes by `HigherCategory.clockDiv2Native_unitor_rfl`.
+  For two ticks the compositor goes from zero to one. A recursive
+  inverse witness would give a return arrow, which is impossible
+  by `HigherCategory.clockDiv2Native_compositor_non_omegaEquiv`.
 <!-- evidence:VOL3-CH2-NONSTRICT-CLOCK-DIVIDER-LAX-FUNCTOR -->

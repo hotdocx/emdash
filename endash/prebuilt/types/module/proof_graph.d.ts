@@ -62,7 +62,7 @@ export interface DiscardedProofArgFinding {
 export interface TheoremDataProjectionFinding {
     readonly declName: string;
     readonly theoremName: string;
-    readonly projectionTag: 'fst-grpd' | 'snd-grpd';
+    readonly projectionTag: 'fst-grpd' | 'snd-grpd' | 'unknown';
     readonly message: string;
 }
 /**
@@ -72,9 +72,4 @@ export interface TheoremDataProjectionFinding {
  * `-> Empty`, non-zero `Nat.leProp`, etc.) where `!termMentionsVar(body, sym.id)`.
  */
 export declare function auditDiscardedProofArguments(env: ElabEnv, declNames?: readonly string[]): readonly DiscardedProofArgFinding[];
-/**
- * OCaml Proof/Data Extraction Separation Lint (`THEOREM_DATA_PROJECTION`, `NC-25a` Part 2):
- * rejects any computational `def` (`info.kind === 'def'`) whose `typeTerm` or `valueTerm`
- * projects non-proof computational data (`.fst` / `.snd`) out of a `theorem` declaration.
- */
 export declare function auditTheoremDataProjections(env: ElabEnv, declNames?: readonly string[]): readonly TheoremDataProjectionFinding[];

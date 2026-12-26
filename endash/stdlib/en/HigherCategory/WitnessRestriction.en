@@ -1,0 +1,70 @@
+import HigherCategory.DisplayedWitness
+
+/- Choose either branch at every depth. Both the lifted and the base
+   observation have the same state as the corresponding separate run. -/
+open Ambient
+open Chosen
+open BinaryWitness
+open LiftWitness
+namespace WitnessRestriction
+
+def respects (X Y : Scheme) (f : State X -> State Y) : Type 1 :=
+  forall (s : State X) (b : Bool), f (follow X s b) = follow Y (f s) b
+
+def trans {X : Type 1} {a b c : X} (u : a = b) (v : b = c) : a = c := by
+  rw [u]
+  exact v
+
+def ap {X Y : Type 1} (f : X -> Y) {a b : X} (u : a = b) : f a = f b := by
+  congrArg f
+  exact u
+
+theorem along (X Y : Scheme) (f : State X -> State Y) (h : respects X Y f)
+    (p : Nat -> Bool) (s : State X) (n : Nat) :
+    f (read X n p s) = read Y n p (f s) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    exact trans (h (read X k p s) (p k)) (ap (fun (v : State Y) => follow Y v (p k)) ih)
+
+def totalState (M : Operations) (S : DisplayedWitness.System M) (s : State (family M S)) :
+    State (scheme (DisplayedWitness.total M S)) :=
+  (s.fst.fst,assemble M S s.fst s.snd)
+
+def baseState (M : Operations) (S : DisplayedWitness.System M) (s : State (family M S)) :
+    State (scheme M) :=
+  (DisplayedWitness.base M S s.fst.fst,s.fst.snd)
+
+theorem totalStep (M : Operations) (S : DisplayedWitness.System M) :
+    respects (family M S) (scheme (DisplayedWitness.total M S)) (totalState M S) := by
+  intro s b
+  cases b with
+  | false => rfl
+  | true => rfl
+
+theorem baseStep (M : Operations) (S : DisplayedWitness.System M) :
+    respects (family M S) (scheme M) (baseState M S) := by
+  intro s b
+  cases b with
+  | false => rfl
+  | true => rfl
+
+def observed (M : Operations) := Sigma (g : Goal M), Choices M g
+
+def below (M : Operations) (S : DisplayedWitness.System M) (s : State (scheme (DisplayedWitness.total M S))) :
+    observed M :=
+  (DisplayedWitness.base M S s.fst,
+    DisplayedWitness.project M S s.fst (inspect (DisplayedWitness.total M S) s.fst s.snd))
+
+def atBase (M : Operations) (s : State (scheme M)) : observed M :=
+  (s.fst,inspect M s.fst s.snd)
+
+theorem every (M : Operations) (S : DisplayedWitness.System M) (v : State (family M S))
+    (n : Nat) (p : Nat -> Bool) :
+    below M S (read (scheme (DisplayedWitness.total M S)) n p (totalState M S v)) =
+      atBase M (read (scheme M) n p (baseState M S v)) := by
+  rw [<- along (family M S) (scheme (DisplayedWitness.total M S)) (totalState M S) (totalStep M S) p v n]
+  rw [<- along (family M S) (scheme M) (baseState M S) (baseStep M S) p v n]
+  rfl
+
+end WitnessRestriction

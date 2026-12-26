@@ -1,0 +1,104 @@
+/- At fixed endpoints a comparison is the value assigned at the
+   long composite. Under a change of the long side, take its image
+   and compose on the indicated side. A local identity law leaves
+   an ambient unitor. Its direction depends on the moving end. -/
+import HigherCategory.Chosen
+import HigherCategory.PathWitness
+import HigherCategory.LocalMaps
+import HigherCategory.MarkedSite
+open Ambient
+namespace Filling
+
+def Action (M N : Operations) (K : Kind M) (L : Kind N) (T : points M K -> points N L) :=
+  forall (x y : points M K), cell M K x y -> cell N L (T x) (T y)
+
+def incoming (M N : Operations) (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L s (T i))
+    (x : points M K) (a : cell M K i x) : cell N L s (T x) :=
+  paste N L s (T i) (T x) (H i x a) m
+
+def outgoing (M N : Operations) (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L (T i) s)
+    (x : points M K) (a : cell M K x i) : cell N L (T x) s :=
+  paste N L (T x) (T i) s m (H x i a)
+
+def source (M N : Operations) (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L s (T i)) :=
+  incoming M N K L T H i s m i (unit M K i)
+
+def target (M N : Operations) (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L (T i) s) :=
+  outgoing M N K L T H i s m i (unit M K i)
+
+def left (M N : Operations) (d : Comparisons N)
+    (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L s (T i))
+    (e : H i i (unit M K i) = unit N L (T i)) :
+    cell N (hom N L s (T i)) m (source M N K L T H i s m) :=
+  Eq.ndrec (cell N L (T i) (T i)) (unit N L (T i))
+    (fun a => cell N (hom N L s (T i)) m (paste N L s (T i) (T i) a m))
+    (@Comparisons.left N d L s (T i) m) (H i i (unit M K i)) (Eq.symm e)
+
+def right (M N : Operations) (d : Comparisons N)
+    (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L (T i) s)
+    (e : H i i (unit M K i) = unit N L (T i)) :
+    cell N (hom N L (T i) s) (target M N K L T H i s m) m :=
+  Eq.ndrec (cell N L (T i) (T i)) (unit N L (T i))
+    (fun a => cell N (hom N L (T i) s) (paste N L (T i) (T i) s m a) m)
+    (@Comparisons.right N d L (T i) s m) (H i i (unit M K i)) (Eq.symm e)
+
+def leftEquivalence (M N : Operations) (d : Comparisons N)
+    (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L s (T i))
+    (e : H i i (unit M K i) = unit N L (T i))
+    (u : Chosen.Equivalence N (hom N L s (T i)) m
+      (paste N L s (T i) (T i) (unit N L (T i)) m) (@Comparisons.left N d L s (T i) m)) :
+    Chosen.Equivalence N (hom N L s (T i)) m (source M N K L T H i s m)
+      (left M N d K L T H i s m e) :=
+  let Q := cell N L (T i) (T i)
+  let one := unit N L (T i)
+  let W := hom N L s (T i)
+  let C := fun (a : Q) => cell N W m (paste N L s (T i) (T i) a m)
+  let j := @Comparisons.left N d L s (T i) m
+  Eq.rec Q one (fun a p => Chosen.Equivalence N W m (paste N L s (T i) (T i) a m)
+    (Eq.ndrec Q one C j a p)) u (H i i (unit M K i)) (Eq.symm e)
+
+def rightEquivalence (M N : Operations) (d : Comparisons N)
+    (K : Kind M) (L : Kind N) (T : points M K -> points N L)
+    (H : Action M N K L T) (i : points M K) (s : points N L) (m : cell N L (T i) s)
+    (e : H i i (unit M K i) = unit N L (T i))
+    (u : Chosen.Equivalence N (hom N L (T i) s)
+      (paste N L (T i) (T i) s m (unit N L (T i))) m (@Comparisons.right N d L (T i) s m)) :
+    Chosen.Equivalence N (hom N L (T i) s) (target M N K L T H i s m) m
+      (right M N d K L T H i s m e) :=
+  let Q := cell N L (T i) (T i)
+  let one := unit N L (T i)
+  let W := hom N L (T i) s
+  let C := fun (a : Q) => cell N W (paste N L (T i) (T i) s m a) m
+  let j := @Comparisons.right N d L (T i) s m
+  Eq.rec Q one (fun a p => Chosen.Equivalence N W (paste N L (T i) (T i) s m a) m
+    (Eq.ndrec Q one C j a p)) u (H i i (unit M K i)) (Eq.symm e)
+
+theorem strictCase (K L : StrictCat 0) (T : Obj K -> Obj L) (H : MarkedSite.Move K L T)
+    (i : Obj K) (s : Obj L) (m : Hom L s (T i)) (e : H i i (idCat K i) = idCat L (T i)) :
+    source strict strict K L T H i s m = m :=
+  MarkedSite.normalized K L T H i s m e
+
+theorem computed (K L : StrictCat 0) (F : Functor K L)
+    (i : Obj K) (s : Obj L) (m : Hom L s (F.map0 i)) :
+    source strict strict K L (fun x => F.map0 x) (fun x y a => F.map1 x y a) i s m = m := rfl
+
+def pathLeft (X Y : Type) (T : X -> Y) (i : X) (s : Y) (m : s = T i) :=
+  let H := LocalMaps.image paths paths LocalMaps.pathsFamily X Y T
+  let a := OpenPath.paste Y s (T i) (T i) m rfl
+  leftEquivalence paths paths pathCells X Y T H i s m rfl
+    (PathWitness.path (s = T i) m a (OpenPath.leftUnit Y s (T i) m))
+
+def pathRight (X Y : Type) (T : X -> Y) (i : X) (s : Y) (m : T i = s) :=
+  let H := LocalMaps.image paths paths LocalMaps.pathsFamily X Y T
+  let a := OpenPath.paste Y (T i) (T i) s rfl m
+  rightEquivalence paths paths pathCells X Y T H i s m rfl
+    (PathWitness.path (T i = s) a m (OpenPath.rightUnit Y (T i) s m))
+
+end Filling

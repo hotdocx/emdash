@@ -1,49 +1,20 @@
-/-
-  Phase NW-2 (`ENDASH-V2-7-NATIVE-HOMD-DIAMOND-WEAK-OMEGA-V1`, `0` Axioms):
-  Module: `HigherCategory.HomdSlicesAndSkewSharpness`
-
-  Formalizes:
-    1. **First-Class Whole & Relative Dependent Hom (`Homd^±_{D, E, FF}`) & `DispSigma` `LaxHomd` (`0` Axioms)**:
-       - Open-family covariant relative `HomdFamPlus` / `HomdCatPlus` keeping `s : Obj (D.map0 x)`
-         and `v : Obj (E.map0 y)` independent (`homdCatPlus_obj_def` by `rfl`), recovering identity
-         `HomdWholeCatPlus` at `FF = id` (`rfl`), and projecting the internalized displayed action
-         `fdapp1Int` (`rfl` on `id`, while extracting non-invertible `WalkingArrow.seg` on a
-         genuinely lax displayed transformation `nw2ArrowNonStrictDispTransf`);
-       - Open-family contravariant relative `HomdFamMinus` / `HomdCatMinus` (`homdCatMinus_obj_def`
-         by `rfl`, validating the repaired `Σ^-` formula `Hom_{H1[x]}(GG_x u, H1[p^op] t)`);
-       - `DispSigma` `CatLax`-valued `LaxHomdCatPlus` / `LaxHomdCatMinus` & `laxFdapp1Int`;
-    2. **5-Law Szlachányi `SzlachanyiSkewCat`, Native `LaxCat 0` Models, & Street Slice Lifting (`0` Axioms)**:
-       - `SkewUnitIdLaw : ∀ x, ρ_{I_x} · λ_{I_x} = id_{I_x}` (`skewUnitIdLaw_isProp`) and
-         `SzlachanyiSkewCat`;
-       - Native `LaxCat 0` models via Kernel `v2.7.0` `SkewLaxCat`:
-         * `BoolRightProjNativeLaxCat : LaxCat 0` (strict `α = id, λ = id`, non-invertible `ρ_true`),
-         * `Simplex3LaxCat : LaxCat 0` (oriented lax 3-simplex `0 < 1 < 2 < 3` with normal
-           `λ = id, ρ = id` and non-invertible associator `α_{f23, f12, f01}`);
-       - Kernel native Street slices `DecIn` / `DecOut`, forgetful `decInFst` / `decOutFst`, and
-         positive 1-lax functor lifting `decInLift` / `decOutLift` + algebraic 2-cell triangle
-         lifting `F₂ τ · μ^F_{d, c}`;
-    3. **Algebraic `TotalOp` & `DecIn`/`DecOut` Slice Closure + Pointed-Set Law-5 Independence (`NC-47b` ii)**:
-       - Proves `skewTotalOp`, `skewDecIn`, `skewDecOut`, and `iterSkewSlice (words : List Bool)`
-         close on 4-law `SkewCat` (and inherit Law 5 on `SzlachanyiSkewCat`);
-       - Constructs `PointedSet4LawSkewCat : SkewCat` (`Z = {*}, B = {0, 1}`, unit `I = B`,
-         zero-tensor `X ⊗ Y = Z`) inhabiting 4-law `SkewCat` across arbitrary finite words of
-         `DecIn`/`DecOut` while refuting Law 5 (`pointedSet4Law_refutes_unitIdLaw : ... -> Empty`
-         and `pointedSet4Law_decIn_refutes_unitIdLaw : ... -> Empty`);
-    4. **Bilateral Cayley–Yoneda Self-Representation Theorem & Unilateral Countermodel (`NC-47b` iv)**:
-       - Native `cayleyLeft W w` & `cayleyRight W z`, bilateral two-sided strictness & invertibility
-         equivalences on `SzlachanyiSkewCat`, Law-5 unit consequence, and the unilateral countermodel
-         on `BoolRightProjSkewCat` / `BoolRightProjNativeLaxCat` (`(a ∘ -)` strictly associative and
-         strictly unital while `ρ_true` refutes invertibility `-> Empty`);
-    5. **Unpolarized Local-Hom & 2-Lax Local-Action Sharpness Obstructions (`NC-47b` iii)**:
-       - `NatDoublingSkewCat` `7 ≤ 5 -> Empty` & `BoolRightProjSkewCat` `true ≤ false -> Empty`
-         local-Hom obstructions, plus `ClockDiv2` `1 ≤ 0 + 0 -> Empty` 2-lax local-action obstruction.
--/
-
+/- Whole relative dependent Homs, the signed comparison in
+   each direction and two finite countermodels. The independent
+   skew construction below iterates both slices and distinguishes
+   the extra identity law from the four other skew laws. -/
+import HigherCategory.LocalSkew
+import HigherCategory.SkewMap
+import HigherCategory.JointRepresentation
+import HigherCategory.SliceMaps
+import HigherCategory.ComparisonsAt
+import HigherCategory.TwoActions
+import HigherCategory.DirectedWitness
 import Init.Prelude
 import Init.Nat
 import HoTT.Circle
 import Cat.Simplicial
 import HigherCategory.LaxFunctor
+import HigherCategory.OrderedActions
 import HigherCategory.SkewCategory
 import Computability.LaxClockTransducers
 
@@ -54,21 +25,6 @@ open Computability
 -- ============================================================================
 -- 0. HoTT `IsProp` -> `IsSetGrpd` & Finite Helper Lemmas (`0` Axioms)
 -- ============================================================================
-
-theorem nw2_eq_symm_trans_self {A : Type} {x y : A} (p : x = y) :
-    Eq.trans (Eq.symm p) p = rfl :=
-  Eq.rec A x (fun (z : A) (pz : x = z) => Eq.trans (Eq.symm pz) pz = rfl) rfl y p
-
-theorem nw2_isProp_isSet {A : Type} (hProp : IsProp A) : IsSetGrpd A :=
-  fun (x y : A) (p q : x = y) =>
-    let c : forall (z : A), x = z := fun (z : A) => hProp x z
-    let normEq : forall (z : A) (r : x = z), Eq.trans (Eq.symm (c x)) (c z) = r :=
-      fun (z : A) (r : x = z) =>
-        Eq.rec A x
-          (fun (z' : A) (r' : x = z') => Eq.trans (Eq.symm (c x)) (c z') = r')
-          (nw2_eq_symm_trans_self (c x))
-          z r
-    Eq.trans (Eq.symm (normEq y p)) (normEq y q)
 
 theorem nw2_isSet_hom2_of_hom_isProp
     {A : Type}
@@ -287,11 +243,6 @@ theorem nw2EmergentNonStrictFdapp1_not_isIso
     (hIso : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one nw2EmergentNonStrictFdapp1) :
     Empty :=
   WalkingArrow.seg_not_isIso hIso
-
--- ============================================================================
--- 2. 5-Law Szlachányi `SzlachanyiSkewCat`, Native `LaxCat 0` Models, & Street Slices
--- ============================================================================
-
 /-- **Szlachányi's Fifth Unit Identity Law (`SkewUnitIdLaw`, Definition 2.1 (5))**:
     `∀ x, ρ_{I_x} · λ_{I_x} = id_{I_x}` in `Hom(x, x)`. -/
 def SkewUnitIdLaw (D : SkewCatData) : Type :=
@@ -321,39 +272,25 @@ def boolRightProjSkewCat_isSzlachanyi : SzlachanyiSkewCat :=
 
 def natDoublingSkewCat_isSzlachanyi : SzlachanyiSkewCat :=
   (NatDoublingSkewCat, fun (_ : Unit) => natLeProp_isProp 0 0 _ _)
+def localJoint (D : Joint.Input) (e : Joint.Outer D)
+    (sets : forall (x y : Joint.X D) (f g : Obj (Joint.H D x y)), IsSetGrpd (Obj (Hom (Joint.H D x y) f g))) :
+    LocalSkew.Data :=
+  LocalSkew.Data.mk (Joint.X D) (Joint.H D) sets (Joint.one D)
+    (fun x y z => inl (Joint.times D x y z)) e.fst e.snd.fst e.snd.snd
 
--- 2A. Native `BoolLeStrictCat : StrictCat 0` & `BoolRightProjNativeLaxCat : LaxCat 0`:
-def BoolLeStrictCat : StrictCat 0 :=
-  StructCat
-    TerminalCat
-    (fun (_ : Obj TerminalCat) => Bool)
-    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (a b : Bool) => BoolLe a b)
-    (fun _ _ _ a b p q => boolLe_isProp a b p q)
-    (fun _ b => boolLe_refl b)
-    (fun _ _ _ _ _ a b c hbc hab => boolLe_trans a b c hbc hab)
+def rightInput : Joint.Input :=
+  (Unit,((fun _ _ => BoolLeStrictCat),((fun _ => (tt,false)),
+    fun _ _ _ => fun^f (p : ProdCat BoolLeStrictCat BoolLeStrictCat) : BoolLeStrictCat => p.snd)))
 
-theorem boolLeStrictCat_hom_isProp (p q : Obj BoolLeStrictCat) :
-    IsProp (Obj (Hom BoolLeStrictCat p q)) :=
-  fun (m1 m2 : Obj (Hom BoolLeStrictCat p q)) =>
-    structHomExt BoolLeStrictCat p q m1 m2 rfl
+def rightCells : Joint.Outer rightInput :=
+  ((fun w x y z a b c => idCat BoolLeStrictCat c),
+    ((fun x y c => idCat BoolLeStrictCat c),
+      fun x y a => structHomMk BoolLeStrictCat (tt,false) a tt tt))
 
-theorem boolLeStrictCat_hom_isSet
-    (p q : Obj BoolLeStrictCat) :
-    IsSetGrpd (Obj (Hom BoolLeStrictCat p q)) :=
-  nw2_isProp_isSet (boolLeStrictCat_hom_isProp p q)
+def rightThin : JointRepresentation.Thin rightInput := fun _ _ => boolLeStrictCat_hom_isProp
 
-def BoolRightProjNativeLaxCat : LaxCat 0 :=
-  SkewLaxCat
-    Unit
-    (fun (_ _ : Unit) => BoolLeStrictCat)
-    (fun (_ _ : Unit) (f g : Obj BoolLeStrictCat) => boolLeStrictCat_hom_isSet f g)
-    (fun (_ : Unit) => ((tt, false) : Obj BoolLeStrictCat))
-    (fun (_ _ _ : Unit) =>
-      fun^f (p : ProdCat BoolLeStrictCat BoolLeStrictCat) : BoolLeStrictCat => p.snd)
-    (fun (_ _ _ _ : Unit) (_ _ c : Obj BoolLeStrictCat) => idCat BoolLeStrictCat c)
-    (fun (_ _ : Unit) (c : Obj BoolLeStrictCat) => idCat BoolLeStrictCat c)
-    (fun (_ _ : Unit) (a : Obj BoolLeStrictCat) =>
-      structHomMk BoolLeStrictCat (tt, false) a tt tt)
+def BoolRightProjNativeLaxCat : LocalSkew.Model :=
+  (localJoint rightInput rightCells (fun _ _ => boolLeStrictCat_hom_isSet),
     ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
       ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
         ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
@@ -361,23 +298,19 @@ def BoolRightProjNativeLaxCat : LaxCat 0 :=
             ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
               ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
                 ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-                 fun (_ : Unit) => boolLeStrictCat_hom_isProp _ _ _ _)))))))
+                 fun (_ : Unit) => boolLeStrictCat_hom_isProp _ _ _ _))))))))
 
-def boolRightProjNativeTrue1 : Obj (Hom BoolRightProjNativeLaxCat tt tt) :=
-  (tt, true)
+def boolRightProjNativeTrue1 : Obj BoolLeStrictCat := (tt,true)
 
-/-- **`BoolRightProjNativeLaxCat` Non-Invertible Right Unitor (`-> Empty`)**:
-    Separates `LaxCat 0` from `PseudoCat 0` and `GrayCat 0`! -/
 theorem boolRightProjNative_runitor_non_omegaEquiv
-    (e : OmegaEquiv (Hom BoolRightProjNativeLaxCat tt tt)
-          (crunitor BoolRightProjNativeLaxCat boolRightProjNativeTrue1)) :
+    (e : DirectedWitness.Certificate (BoolLeStrictCat,((tt,false),(boolRightProjNativeTrue1,
+      SkewMap.right BoolRightProjNativeLaxCat tt tt boolRightProjNativeTrue1)))) :
     Empty :=
-  structHomLaw BoolLeStrictCat (tt, true) (tt, false) e.inv
+  let p := SkewMap.right BoolRightProjNativeLaxCat tt tt boolRightProjNativeTrue1
+  let g : DirectedWitness.Goal := (BoolLeStrictCat,((tt,false),(boolRightProjNativeTrue1,p)))
+  structHomLaw BoolLeStrictCat (tt,true) (tt,false) (DirectedWitness.inverse g e)
 
--- 2B. Native `Simplex3LaxCat : LaxCat 0` (Minimal 2-Object `Bool` Skew-Lax Category):
---     Constant `BoolLeStrictCat` local Homs (`0` type-level `Bool.rec`s!), strictly normal left
---     unitor `λ = id`, Law 5 `ρ_I · λ_I = id_I`, and genuinely non-invertible associator
---     `α` (`(tt, false) -> (tt, true)`) on `1 --e01--> 0 --e12--> 1 --e23--> 0`!
+-- A two-object model with a genuinely directed associator.
 def simplex3Comp1ByFlag (drop : Bool) :
     Functor (ProdCat BoolLeStrictCat BoolLeStrictCat) BoolLeStrictCat :=
   Bool.rec
@@ -651,103 +584,138 @@ theorem simplex3_unitId :
         (simplex3Lunitor2 x x (tt, false)))
       (idCat BoolLeStrictCat (tt, false))
 
-def Simplex3LaxCat : LaxCat 0 :=
-  SkewLaxCat
-    Bool
-    (fun (_ _ : Bool) => BoolLeStrictCat)
-    (fun (_ _ : Bool) (f g : Obj BoolLeStrictCat) => boolLeStrictCat_hom_isSet f g)
-    (fun (_ : Bool) => ((tt, false) : Obj BoolLeStrictCat))
-    simplex3Comp1
-    simplex3Assoc2
-    simplex3Lunitor2
-    simplex3Runitor2
-    (simplex3_assocNat,
+def simplexInput : Joint.Input :=
+  (Bool,((fun _ _ => BoolLeStrictCat),((fun _ => (tt,false)),simplex3Comp1)))
+
+def simplexCells : Joint.Outer simplexInput := (simplex3Assoc2,(simplex3Lunitor2,simplex3Runitor2))
+def simplexThin : JointRepresentation.Thin simplexInput := fun _ _ => boolLeStrictCat_hom_isProp
+
+def Simplex3LaxCat : LocalSkew.Model :=
+  (localJoint simplexInput simplexCells (fun _ _ => boolLeStrictCat_hom_isSet),
+    ((fun w x y z a b c d e f i j k => simplex3_assocNat w x y z a b i c d j e f k),
       (simplex3_lunitorNat,
         (simplex3_runitorNat,
-          (simplex3_pentagon,
+          ((fun v w x y z a b c d => Eq.symm (simplex3_pentagon v w x y z a b c d)),
             (simplex3_triangle,
               (simplex3_leftUnit,
-                (simplex3_rightUnit,
-                 simplex3_unitId)))))))
+                (simplex3_rightUnit,simplex3_unitId))))))))
 
-def simplex3Obj0 : Obj Simplex3LaxCat := true
-def simplex3Obj1 : Obj Simplex3LaxCat := false
-def simplex3Obj2 : Obj Simplex3LaxCat := true
-def simplex3Obj3 : Obj Simplex3LaxCat := false
+def simplex3Obj0 : SkewMap.ObjOf Simplex3LaxCat := true
+def simplex3Obj1 : SkewMap.ObjOf Simplex3LaxCat := false
+def simplex3Obj2 : SkewMap.ObjOf Simplex3LaxCat := true
+def simplex3Obj3 : SkewMap.ObjOf Simplex3LaxCat := false
 
-def simplex3Edge01 : Obj (Hom Simplex3LaxCat simplex3Obj0 simplex3Obj1) := (tt, true)
-def simplex3Edge12 : Obj (Hom Simplex3LaxCat simplex3Obj1 simplex3Obj2) := (tt, false)
-def simplex3Edge23 : Obj (Hom Simplex3LaxCat simplex3Obj2 simplex3Obj3) := (tt, false)
+def simplex3Edge01 : Obj (SkewMap.H Simplex3LaxCat simplex3Obj0 simplex3Obj1) := (tt,true)
+def simplex3Edge12 : Obj (SkewMap.H Simplex3LaxCat simplex3Obj1 simplex3Obj2) := (tt,false)
+def simplex3Edge23 : Obj (SkewMap.H Simplex3LaxCat simplex3Obj2 simplex3Obj3) := (tt,false)
 
-/-- **`Simplex3LaxCat` Non-Invertible Directed Associator (`-> Empty`)**:
-    `α_{e23, e12, e01} : (tt, false) -> (tt, true)` has NO inverse! -/
-theorem simplex3Lax_assoc_non_omegaEquiv
-    (e : OmegaEquiv (Hom Simplex3LaxCat simplex3Obj0 simplex3Obj3)
-          (cassoc Simplex3LaxCat
-            simplex3Obj0 simplex3Obj1 simplex3Obj2 simplex3Obj3
-            simplex3Edge23 simplex3Edge12 simplex3Edge01)) :
-    Empty :=
-  structHomLaw BoolLeStrictCat (tt, true) (tt, false) e.inv
+def chosenSimplex := SkewMap.assoc Simplex3LaxCat simplex3Obj0 simplex3Obj1 simplex3Obj2 simplex3Obj3
+  simplex3Edge23 simplex3Edge12 simplex3Edge01
 
--- 2C. Kernel Native Street Slices `DecIn`/`DecOut` & Positive 1-Lax Functor Lifting (`0` Axioms):
-def nativeDecInLax (W : LaxCat 0) (z : Obj W) : LaxCat 0 :=
-  DecIn W z
+def simplexGoal : DirectedWitness.Goal := (BoolLeStrictCat,((tt,false),((tt,true),chosenSimplex)))
+theorem simplex3Lax_assoc_non_omegaEquiv (e : DirectedWitness.Certificate simplexGoal) : Empty :=
+  structHomLaw BoolLeStrictCat (tt,true) (tt,false) (DirectedWitness.inverse simplexGoal e)
 
-def nativeDecOutLax (W : LaxCat 0) (w : Obj W) : LaxCat 0 :=
-  DecOut W w
+def nativeCayleyLeft := JointRepresentation.action simplexInput simplexThin simplexCells
+def nativeCayleyRight :=
+  JointRepresentation.action (Joint.reversed simplexInput)
+    (JointRepresentation.other simplexInput simplexThin) (Joint.reverse simplexInput simplexCells)
+def nativeCayleyLeftBoolRightProj :=
+  JointRepresentation.action rightInput rightThin rightCells tt
+def nativeCayleyRightBoolRightProj :=
+  JointRepresentation.action (Joint.reversed rightInput)
+    (JointRepresentation.other rightInput rightThin) (Joint.reverse rightInput rightCells) tt
 
-def nativeDecInPseudo (P : PseudoCat 0) (z : Obj P) : PseudoCat 0 :=
-  DecIn P z
+def rightProjectionCartesian : JointCartesian.Whole rightInput tt :=
+  let H : StrictCat 0 := FunCatCart BoolLeStrictCat BoolLeStrictCat
+  let I := idCat (CatCart 0) BoolLeStrictCat
+  ((fun _ => idCat H I),fun _ _ _ _ _ => idCat H I)
 
-def nativeDecOutPseudo (P : PseudoCat 0) (w : Obj P) : PseudoCat 0 :=
-  DecOut P w
+def leftRepresented : JointCartesian.WithOuter rightInput rightCells tt :=
+  (rightProjectionCartesian,((fun x p => rfl),fun x y z g f p => rfl))
 
-def nativeDecInForget (W : LaxCat 0) (z : Obj W) : StrictWeakFun (DecIn W z) W :=
-  decInFst W z
+def leftJoint := JointCartesian.action rightInput tt leftRepresented.fst
 
-def nativeDecOutForget (W : LaxCat 0) (w : Obj W) : StrictWeakFun (DecOut W w) W :=
-  decOutFst W w
+theorem jointLeftPair (f g p : Obj BoolLeStrictCat) :
+  (leftJoint.snd.snd.snd tt tt tt g f).atObj p = rightCells.fst tt tt tt tt g f p := rfl
 
-def nativeDecInLiftLax (A B : LaxCat 0) (F : LaxFun A B) (z : Obj A) :
-    LaxFun (DecIn A z) (DecIn B (F.map0 z)) :=
-  decInLift F z
+theorem jointLeftUnit (p : Obj BoolLeStrictCat) :
+  (leftJoint.snd.snd.fst tt).atObj p = rightCells.snd.fst tt tt p := rfl
 
-def nativeDecOutLiftLax (A B : LaxCat 0) (F : OplaxFun A B) (w : Obj A) :
-    OplaxFun (DecOut A w) (DecOut B (F.map0 w)) :=
-  decOutLift F w
+theorem projectorSquare (x y : Obj (TotalOp BoolLeStrictCat))
+    (p : Hom (TotalOp BoolLeStrictCat) x y) :
+  let T := nativeCayleyRightBoolRightProj
+  let m := T.snd.snd.fst tt
+  let g := T.fst.snd tt tt (tt,false)
+  compCat (TotalOp BoolLeStrictCat) (g.map1 p) (m.atObj x) =
+    compCat (TotalOp BoolLeStrictCat) (m.atObj y) p :=
+  strictNatEq (nativeCayleyRightBoolRightProj.snd.snd.fst tt) x y p
 
-def nativeDecInLiftPseudo (A B : PseudoCat 0) (F : PseudoFun A B) (z : Obj A) :
-    PseudoFun (DecIn A z) (DecIn B (F.map0 z)) :=
-  decInLift F z
+theorem simplexLeft :
+  ((nativeCayleyLeft simplex3Obj0).snd.snd.snd simplex3Obj1 simplex3Obj2 simplex3Obj3
+    simplex3Edge23 simplex3Edge12).atObj simplex3Edge01 = chosenSimplex := rfl
 
-def nativeDecOutLiftPseudo (A B : PseudoCat 0) (F : PseudoFun A B) (w : Obj A) :
-    OplaxFun (DecOut A w) (DecOut B (F.map0 w)) :=
-  decOutLift (promoteToOplaxFun F) w
+theorem simplexRight :
+  ((nativeCayleyRight simplex3Obj3).snd.snd.snd simplex3Obj2 simplex3Obj1 simplex3Obj0
+    simplex3Edge01 simplex3Edge12).atObj simplex3Edge23 = chosenSimplex := rfl
 
-/-- **Explicit 1-Lax Triangle Lifting Formula (`F₂ τ · μ^F_{d, c}`, `0` Axioms)**:
-    On any `A, B : LaxCat 0` and `F : LaxFun A B`, a 2-cell triangle `τ : d ∘ c ⇒ e` in `A`
-    lifts positively to `F₂ τ · μ^F_{d, c} : F₁ d ∘ F₁ c ⇒ F₁ e` in `B`! -/
-def liftTriangle1Lax
-    (A B : LaxCat 0)
-    (F : LaxFun A B)
-    (x y z : Obj A)
-    (c : Obj (Hom A x y))
-    (d : Obj (Hom A y z))
-    (e : Obj (Hom A x z))
-    (tau : Obj (Hom (Hom A x z) (compCat A d c) e)) :
-    Obj (Hom (Hom B (F.map0 x) (F.map0 z)) (compCat B (F.map1 d) (F.map1 c)) (F.map1 e)) :=
-  compCat
-    (Hom B (F.map0 x) (F.map0 z))
-    (lfMap2 F x z (compCat A d c) e tau)
-    (lfCompositor F x y z d c)
+theorem projectorRight :
+  (nativeCayleyRightBoolRightProj.snd.snd.fst tt).atObj boolRightProjNativeTrue1 =
+    SkewMap.right BoolRightProjNativeLaxCat tt tt boolRightProjNativeTrue1 := rfl
+
+-- Consumers at a signed endpoint. Both projections have a
+-- new state under restriction. The forward and reverse steps
+-- take the remaining displayed data at their own boundaries.
+def nativeDecInLax := SliceMaps.into
+def nativeDecOutLax := SliceMaps.outOf
+
+def nativeDecInPseudo (D : SliceMaps.Context) (A : Ambient.Kind (SliceMaps.M D))
+    (z : Ambient.points (SliceMaps.M D) A)
+    (c : ComparisonsAt.Reversible (SliceMaps.extended D (SliceMaps.into D A z))) :
+    Sigma (S : CellContext.Base), ComparisonsAt.Reversible S :=
+  (SliceMaps.extended D (SliceMaps.into D A z),c)
+
+def nativeDecOutPseudo (D : SliceMaps.Context) (A : Ambient.Kind (SliceMaps.M D))
+    (z : Ambient.points (SliceMaps.M D) A)
+    (c : ComparisonsAt.Reversible (SliceMaps.extended D (SliceMaps.outOf D A z))) :
+    Sigma (S : CellContext.Base), ComparisonsAt.Reversible S :=
+  (SliceMaps.extended D (SliceMaps.outOf D A z),c)
+
+def nativeDecInForget (D : SliceMaps.Context) (A : Ambient.Kind (SliceMaps.M D)) (z : Ambient.points (SliceMaps.M D) A) :=
+  SliceMaps.projection D (SliceMaps.into D A z)
+def nativeDecOutForget (D : SliceMaps.Context) (A : Ambient.Kind (SliceMaps.M D)) (z : Ambient.points (SliceMaps.M D) A) :=
+  SliceMaps.projection D (SliceMaps.outOf D A z)
+
+def nativeDecInLiftLax := SliceMaps.inLift
+def nativeDecOutLiftLax := SliceMaps.outLift
+def nativeDecInLiftPseudo := SliceMaps.pseudo
+def nativeDecOutLiftPseudo := SliceMaps.liftOther
+
+def liftTriangle1Lax (M N : Ambient.Operations) (A : Ambient.Kind M) (B : Ambient.Kind N)
+    (F : TwoActions.Action M N A B)
+    (x y z : Ambient.points M A) (c : Ambient.cell M A x y) (d : Ambient.cell M A y z) (e : Ambient.cell M A x z)
+    (a : Ambient.cell M (Ambient.hom M A x z) (Ambient.paste M A x y z d c) e) :=
+  TwoActions.component N B (TwoActions.map M N A B F (TwoActions.triangle M A x y z c d e a))
+
+def simplexSelf : TwoActions.Action LocalSkew.model LocalSkew.model
+    (LocalSkew.code Simplex3LaxCat) (LocalSkew.code Simplex3LaxCat) :=
+  (((fun x => x),((fun x y f => f),fun x y f g a => a)),
+    fun x y z g f => idCat BoolLeStrictCat (SkewMap.pair Simplex3LaxCat x y z g f))
 
 theorem decInLift_on_simplex3_id :
-    (decInLift (idLaxFun Simplex3LaxCat) simplex3Obj3).map0 (simplex3Obj0, (tt, false)) =
-      (simplex3Obj0, (tt, false)) :=
-  rfl
+  let K := LocalSkew.code Simplex3LaxCat
+  IncomingEdges.point LocalSkew.model LocalSkew.model K K simplexSelf.fst simplex3Obj3
+    (simplex3Obj0,(tt,false)) = (simplex3Obj0,(tt,false)) := rfl
 
--- ============================================================================
--- 3. Algebraic `TotalOp` & `DecIn`/`DecOut` Slice Closure + Pointed-Set Law-5 Independence
+theorem assocUnderLift :
+  let K := LocalSkew.code Simplex3LaxCat
+  let g := SkewMap.pair Simplex3LaxCat simplex3Obj0 simplex3Obj1 simplex3Obj2 simplex3Edge12 simplex3Edge01
+  let h := SkewMap.pair Simplex3LaxCat simplex3Obj0 simplex3Obj1 simplex3Obj3
+    (SkewMap.pair Simplex3LaxCat simplex3Obj1 simplex3Obj2 simplex3Obj3 simplex3Edge23 simplex3Edge12) simplex3Edge01
+  liftTriangle1Lax LocalSkew.model LocalSkew.model K K simplexSelf
+    simplex3Obj0 simplex3Obj2 simplex3Obj3 g simplex3Edge23 h chosenSimplex = chosenSimplex := rfl
+
+-- 3. Algebraic `TotalOp` & incoming and outgoing slices Slice Closure + Pointed-Set Law-5 Independence
 -- ============================================================================
 
 def opCat1Local (C : Cat1) : Cat1 :=
@@ -1404,7 +1372,7 @@ def skewDecInData (B : SkewCat) (z : skObj B) : SkewCatData :=
                  fun (u v : SkewDecInObj B z) (a : SkewDecInHom1 B z u v) =>
                   (skRightUnitor B u.fst v.fst a.fst, skewDecIn_runitor2_coh B z u v a)))))))))
 
-/-- **4-Law `SkewCat` Closes Under `DecIn` AND `DecOut` Without Law 5 (`skewDecIn`, `skewDecOut`)**! -/
+/-- **4-Law `SkewCat` Closes Under both slice operations Without Law 5 (`skewDecIn`, `skewDecOut`)**! -/
 def skewDecIn (B : SkewCat) (z : skObj B) : SkewCat :=
   let idObj := fun (u : SkewDecInObj B z) => ((skId1 B u.fst, skRightUnitor B u.fst z u.snd) : SkewDecInHom1 B z u u)
   let c1 := skewDecInComp1 B z
@@ -1460,7 +1428,7 @@ def skewDecIn (B : SkewCat) (z : skObj B) : SkewCat :=
 def skewDecOut (B : SkewCat) (w : skObj B) : SkewCat :=
   skewTotalOp (skewDecIn (skewTotalOp B) w)
 
-/-- **5-Law `SzlachanyiSkewCat` Also Closes Under `DecIn` and `DecOut` (`szlachanyiDecIn`, `szlachanyiDecOut`)**! -/
+/-- **5-Law `SzlachanyiSkewCat` Also Closes Under both slice operations (`szlachanyiDecIn`, `szlachanyiDecOut`)**! -/
 def szlachanyiDecIn (S : SzlachanyiSkewCat) (z : skObj S.fst) : SzlachanyiSkewCat :=
   (skewDecIn S.fst z,
     (fun (u : SkewDecInObj S.fst z) => by
@@ -1472,7 +1440,7 @@ def szlachanyiDecIn (S : SzlachanyiSkewCat) (z : skObj S.fst) : SzlachanyiSkewCa
 def szlachanyiDecOut (S : SzlachanyiSkewCat) (w : skObj S.fst) : SzlachanyiSkewCat :=
   szlachanyiTotalOp (szlachanyiDecIn (szlachanyiTotalOp S) w)
 
-/-- Canonical basepointed `SkewCat` `(B, z0)` to iterate arbitrary finite words of `DecIn`/`DecOut`! -/
+/-- Canonical basepointed `SkewCat` `(B, z0)` to iterate arbitrary finite words of incoming and outgoing slices! -/
 def PointedSkewCat : Type 1 :=
   Sigma (B : SkewCat), skObj B
 
@@ -1641,13 +1609,13 @@ def PointedSet4LawSkewCat : SkewCat :=
                   (fun _ _ _ _ _ => rfl,
                    fun _ _ _ _ _ => rfl)))))))))
 
-/-- **`PointedSet4LawSkewCat` Closes Under Arbitrary Finite Words of `DecIn` and `DecOut` (`NC-47b` ii)**! -/
+/-- **`PointedSet4LawSkewCat` Closes Under Arbitrary Finite Words of both slice operations (`NC-47b` ii)**! -/
 def pointedSet4Law_iterSlices (words : List Bool) : SkewCat :=
   (iterPointedSkewSlice words (PointedSet4LawSkewCat, tt)).fst
 
 /-- **`NC-47b` (ii) Independence of Law 5 (`pointedSet4Law_refutes_unitIdLaw : ... -> Empty`)**:
     `PointedSet4LawSkewCat` satisfies ALL FOUR first Szlachányi laws and closes under arbitrary
-    finite words of `DecIn`/`DecOut`, yet `ρ_B · λ_B = const0 ≠ id_B` refutes `SkewUnitIdLaw`! -/
+    finite words of incoming and outgoing slices, yet `ρ_B · λ_B = const0 ≠ id_B` refutes `SkewUnitIdLaw`! -/
 theorem pointedSet4Law_refutes_unitIdLaw
     (h5 : SkewUnitIdLaw PointedSet4LawSkewCat.fst) :
     Empty :=
@@ -1664,18 +1632,6 @@ theorem pointedSet4Law_decIn_refutes_unitIdLaw
 -- ============================================================================
 -- 4. Bilateral Cayley–Yoneda Self-Representation & Unilateral Countermodel (`NC-47b` iv)
 -- ============================================================================
-
-def nativeCayleyLeft (w : Obj Simplex3LaxCat) : LaxFun Simplex3LaxCat (CatCart 0) :=
-  cayleyLeft Simplex3LaxCat w
-
-def nativeCayleyRight (z : Obj Simplex3LaxCat) : LaxFun (TotalOp Simplex3LaxCat) (CatCart 0) :=
-  cayleyRight Simplex3LaxCat z
-
-def nativeCayleyLeftBoolRightProj : LaxFun BoolRightProjNativeLaxCat (CatCart 0) :=
-  cayleyLeft BoolRightProjNativeLaxCat tt
-
-def nativeCayleyRightBoolRightProj : LaxFun (TotalOp BoolRightProjNativeLaxCat) (CatCart 0) :=
-  cayleyRight BoolRightProjNativeLaxCat tt
 
 def SkewCatStrictLeftUnit (B : SkewCat) : Type :=
   forall (x y : skObj B) (c : skHom1 B x y),
@@ -1713,7 +1669,7 @@ def BilateralCayleyPointwiseStrict (B : SkewCat) : Type :=
     constructively & definitionally equivalent (`TypeEquiv`) to bilateral Cayley strictness
     of `(a ∘ -)` AND `(- ∘ c)` across all basepoints! -/
 def skewCat_twoSidedStrict_equiv_bilateralCayleyStrict (B : SkewCat) :
-    SkewCatTwoSidedStrict B ≃ BilateralCayleyPointwiseStrict B :=
+    SkewCatTwoSidedStrict B ≃ᵢ BilateralCayleyPointwiseStrict B :=
   (fun (h : SkewCatTwoSidedStrict B) =>
     (h.fst,
       (fun (w y : skObj B) (c : skHom1 B w y) => h.snd.fst w y c,
@@ -1824,4 +1780,3 @@ theorem clockDiv2_localAction_1_le_0_empty
   hRev
 
 end HigherCategory
-

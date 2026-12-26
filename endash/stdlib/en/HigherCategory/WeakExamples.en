@@ -1,0 +1,26 @@
+import HigherCategory.PathAssociahedron
+import HigherCategory.CaTTSemanticModelsAndPiOmega
+import HoTT.Circle
+open HigherCategory
+open LaxPath
+namespace WeakExamples
+
+def front := k5FrontHemisphereEquiv fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA
+def back := k5BackHemisphereEquiv fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA
+def figureEight := k5Stasheff4CellEquiv fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA
+def circle := k5Stasheff4CellEquiv Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop
+def closeCircle := k5StasheffClosedLoop4CellEquiv Circle.loop Circle.loop Circle.loop Circle.loop Circle.loop
+def closeEight := k5StasheffClosedLoop4CellEquiv fig8LoopA fig8LoopB fig8LoopA fig8LoopB fig8LoopA
+
+def rebracket (X : Type) (x y z : X) (p : x = y) (q : y = z) :
+    Eq.trans p q = OpenPath.paste X x y z p q :=
+  Eq.rec X y (fun z q => Eq.trans p q = OpenPath.paste X x y z p q) (OpenPath.leftUnit X x y p) z q
+
+theorem noncommuting
+    (h : OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopA fig8LoopB =
+         OpenPath.paste FigureEight fig8Base fig8Base fig8Base fig8LoopB fig8LoopA) : Empty :=
+  let atBase := rebracket FigureEight fig8Base fig8Base fig8Base
+  piOmegaFigureEight_loops_not_comm
+    (Eq.trans (atBase fig8LoopA fig8LoopB) (Eq.trans h (Eq.symm (atBase fig8LoopB fig8LoopA))))
+
+end WeakExamples

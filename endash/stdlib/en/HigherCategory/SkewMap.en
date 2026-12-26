@@ -1,0 +1,132 @@
+/- The first level uses the original skew structure and its whiskers.
+   On each Hom a strict functor supplies the remaining local action. -/
+import HigherCategory.LocalSkew
+open LocalSkew
+open HigherCategory
+namespace SkewMap
+
+def ObjOf (C : Model) := LocalSkew.Data.obj C.fst
+def H (C : Model) := LocalSkew.Data.H C.fst
+def one (C : Model) := LocalSkew.Data.one C.fst
+def pair (C : Model) := skdComp1 (project C.fst)
+def move (C : Model) := skdHComp2 (project C.fst)
+def left (C : Model) := LocalSkew.Data.left C.fst
+def right (C : Model) := LocalSkew.Data.right C.fst
+def assoc (C : Model) := LocalSkew.Data.assoc C.fst
+
+def fixedFirst (A : Model) (x y z : ObjOf A)
+    (a : Obj (H A y z)) (p q : Obj (H A x y)) (d : Hom (H A x y) p q) :=
+  move A x y z a a p q (idCat (H A y z) a) d
+
+def fixedSecond (A : Model) (x y z : ObjOf A)
+    (f : Obj (H A x y)) (p q : Obj (H A y z)) (d : Hom (H A y z) p q) :=
+  move A x y z p q f f d (idCat (H A x y) f)
+
+def horizontal (A : Model) (x y z : ObjOf A)
+    (a b : Obj (H A y z)) (p q : Obj (H A x y))
+    (e : Hom (H A y z) a b) (d : Hom (H A x y) p q) :=
+  compCat (H A x z) (pair A x y z a p) (pair A x y z a q) (pair A x y z b q)
+    (fixedSecond A x y z q a b e) (fixedFirst A x y z a p q d)
+
+def Local (A B : Model) (U : ObjOf A -> ObjOf B) : Type :=
+  forall (x y : ObjOf A), Functor (H A x y) (H B (U x) (U y))
+
+def Points (A B : Model) : Type :=
+  Sigma (U : ObjOf A -> ObjOf B), Local A B U
+
+def UnitLaw (A B : Model) (F : Points A B) : Type :=
+  forall (x : ObjOf A), Obj (Hom (H B (F.fst x) (F.fst x))
+    (one B (F.fst x)) ((F.snd x x).map0 (one A x)))
+
+def PairLaw (A B : Model) (F : Points A B) : Type :=
+  forall (x y z : ObjOf A) (g : Obj (H A y z)) (f : Obj (H A x y)),
+    Obj (Hom (H B (F.fst x) (F.fst z))
+      (pair B (F.fst x) (F.fst y) (F.fst z) ((F.snd y z).map0 g) ((F.snd x y).map0 f))
+      ((F.snd x z).map0 (pair A x y z g f)))
+
+def Square (A B : Model) (F : Points A B) (m : PairLaw A B F) : Type :=
+  forall (x y z : ObjOf A) (a b : Obj (H A y z)) (p q : Obj (H A x y))
+      (e : Hom (H A y z) a b) (d : Hom (H A x y) p q),
+    let X := F.fst x
+    let Y := F.fst y
+    let Z := F.fst z
+    let K := H B X Z
+    let E := F.snd y z
+    let D := F.snd x y
+    let L := F.snd x z
+    let u := pair B X Y Z (E.map0 a) (D.map0 p)
+    let v := pair B X Y Z (E.map0 b) (D.map0 q)
+    let r := pair A x y z a p
+    let s := pair A x y z b q
+    let source := horizontal A x y z a b p q e d
+    let target := horizontal B X Y Z (E.map0 a) (E.map0 b) (D.map0 p) (D.map0 q)
+      (E.map1 a b e) (D.map1 p q d)
+    compCat K u (L.map0 r) (L.map0 s) (L.map1 r s source) (m x y z a p) =
+      compCat K u v (L.map0 s) (m x y z b q) target
+
+def Hexagon (A B : Model) (F : Points A B) (m : PairLaw A B F) : Type :=
+  forall (w x y z : ObjOf A) (a : Obj (H A y z)) (b : Obj (H A x y)) (c : Obj (H A w x)),
+  let W := F.fst w
+  let X := F.fst x
+  let Y := F.fst y
+  let Z := F.fst z
+  let K := H B W Z
+  let r := (F.snd y z).map0 a
+  let s := (F.snd x y).map0 b
+  let t := (F.snd w x).map0 c
+  let l := F.snd w z
+  let bc := pair A w x y b c
+  let ab := pair A x y z a b
+  let i := pair A w y z a bc
+  let j := pair A w x z ab c
+  let rs := pair B X Y Z r s
+  let st := pair B W X Y s t
+  let start := pair B W Y Z r st
+  let lo := pair B W X Z rs t
+  let mid := pair B W X Z ((F.snd x z).map0 ab) t
+  let hi := pair B W Y Z r ((F.snd w y).map0 bc)
+  let moveLeft := fixedSecond B W X Z t rs ((F.snd x z).map0 ab) (m x y z a b)
+  let moveRight := fixedFirst B W Y Z r st ((F.snd w y).map0 bc) (m w x y b c)
+  compCat K start mid (l.map0 j) (m w x z ab c)
+    (compCat K start lo mid moveLeft (assoc B W X Y Z r s t)) =
+  compCat K start (l.map0 i) (l.map0 j) (l.map1 i j (assoc A w x y z a b c))
+    (compCat K start hi (l.map0 i) (m w y z a bc) moveRight)
+
+def Left (A B : Model) (F : Points A B) (u : UnitLaw A B F) (m : PairLaw A B F) : Type :=
+  forall (x y : ObjOf A) (f : Obj (H A x y)),
+  let X := F.fst x
+  let Y := F.fst y
+  let K := H B X Y
+  let L := F.snd x y
+  let k := L.map0 f
+  let i := one A y
+  let r := pair A x y y i f
+  let h := (F.snd y y).map0 i
+  let step := fixedSecond B X Y Y k (one B Y) h (u y)
+  compCat K k (pair B X Y Y h k) (L.map0 r) (m x y y i f)
+    (compCat K k (pair B X Y Y (one B Y) k) (pair B X Y Y h k) step (left B X Y k)) =
+    L.map1 f r (left A x y f)
+
+def Right (A B : Model) (F : Points A B) (u : UnitLaw A B F) (m : PairLaw A B F) : Type :=
+  forall (x y : ObjOf A) (f : Obj (H A x y)),
+  let X := F.fst x
+  let Y := F.fst y
+  let K := H B X Y
+  let L := F.snd x y
+  let k := L.map0 f
+  let i := one A x
+  let r := pair A x x y f i
+  let h := (F.snd x x).map0 i
+  let step := fixedFirst B X X Y k (one B X) h (u x)
+  let from := pair B X X Y k (one B X)
+  compCat K from (L.map0 r) k (L.map1 r f (right A x y f))
+    (compCat K from (pair B X X Y k h) (L.map0 r) (m x x y f i) step) =
+    right B X Y k
+
+def Laws (A B : Model) (F : Points A B) (u : UnitLaw A B F) (m : PairLaw A B F) : Type :=
+  Prod (Square A B F m) (Prod (Hexagon A B F m) (Prod (Left A B F u m) (Right A B F u m)))
+
+def Lax (A B : Model) : Type :=
+  Sigma (F : Points A B), Sigma (u : UnitLaw A B F), Sigma (m : PairLaw A B F), Laws A B F u m
+
+end SkewMap

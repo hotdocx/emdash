@@ -65,7 +65,7 @@ theorem eq_trans_symm_left {A : Type} {x y : A} (p : x = y) :
 /-- Unconditional HoTT dependent `Sigma` collapse over `Unit -> A` (`0` axioms, by judgmental `Unit` + `Pi` + `Sigma` η!):
     `(Sigma (a : A), Q (fun _ => a)) ≃ (Sigma (f : Unit -> A), Q f)` for EVERY `A : Type`! -/
 def sigmaPiUnitEquiv (A : Type) (Q : (Unit -> A) -> Type) :
-    (Sigma (a : A), Q (fun (_ : Unit) => a)) ≃ (Sigma (f : Unit -> A), Q f) :=
+    (Sigma (a : A), Q (fun (_ : Unit) => a)) ≃ᵢ (Sigma (f : Unit -> A), Q f) :=
   (fun (aq : Sigma (a : A), Q (fun (_ : Unit) => a)) =>
     ((fun (_ : Unit) => aq.fst), aq.snd),
    (fun (fq : Sigma (f : Unit -> A), Q f) =>
@@ -73,7 +73,7 @@ def sigmaPiUnitEquiv (A : Type) (Q : (Unit -> A) -> Type) :
     (fun (_ : Sigma (a : A), Q (fun (_ : Unit) => a)) => rfl,
      fun (_ : Sigma (f : Unit -> A), Q f) => rfl)))
 
-def transEquiv {A B C : Type} (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
+def transEquiv {A B C : Type} (e1 : A ≃ᵢ B) (e2 : B ≃ᵢ C) : A ≃ᵢ C :=
   (fun (a : A) => e2.fst (e1.fst a),
     (fun (c : C) => e1.snd.fst (e2.snd.fst c),
       (fun (a : A) =>
@@ -87,12 +87,12 @@ def transEquiv {A B C : Type} (e1 : A ≃ B) (e2 : B ≃ C) : A ≃ C :=
             = e2.fst (e2.snd.fst c) := congrArg e2.fst (e1.snd.snd.snd (e2.snd.fst c))
           _ = c := e2.snd.snd.snd c)))
 
-def symmEquiv {A B : Type} (e : A ≃ B) : B ≃ A :=
+def symmEquiv {A B : Type} (e : A ≃ᵢ B) : B ≃ᵢ A :=
   (e.snd.fst, (e.fst, (e.snd.snd.snd, e.snd.snd.fst)))
 
 def sigmaCongrSndEquiv {A : Type} {P Q : A -> Type}
-    (e : forall (a : A), P a ≃ Q a) :
-    (Sigma (a : A), P a) ≃ (Sigma (a : A), Q a) :=
+    (e : forall (a : A), P a ≃ᵢ Q a) :
+    (Sigma (a : A), P a) ≃ᵢ (Sigma (a : A), Q a) :=
   (fun (ap : Sigma (a : A), P a) => (ap.fst, (e ap.fst).fst ap.snd),
     (fun (aq : Sigma (a : A), Q a) => (aq.fst, (e aq.fst).snd.fst aq.snd),
       (fun (ap : Sigma (a : A), P a) =>
@@ -449,7 +449,7 @@ theorem monadToLax_on_const_obj_mor
       hData
 
 def sigmaPiUnit3Equiv (Z : Type) (Q : (Unit -> Unit -> Unit -> Z) -> Type) :
-    (Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) ≃
+    (Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) ≃ᵢ
       (Sigma (f : Unit -> Unit -> Unit -> Z), Q f) :=
   (fun (zq : Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) =>
     ((fun (_ _ _ : Unit) => zq.fst), zq.snd),
@@ -462,7 +462,7 @@ def sigmaPiUnit3Equiv (Z : Type) (Q : (Unit -> Unit -> Unit -> Z) -> Type) :
     For every strict 2-category `C : Strict2Cat`,
       `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`! -/
 def benabou_laxFunctor_terminal_equiv_monad (C : Strict2Cat) :
-    LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C :=
+    LaxFunctor2 Terminal2Cat C ≃ᵢ MonadIn2Cat C :=
   (laxFunctorToMonad2 C,
     (monadToLaxFunctor2 C,
       (fun (F : LaxFunctor2 Terminal2Cat C) =>
@@ -853,7 +853,7 @@ theorem normalLaxTerminal_collapse_on_const
 def normalLaxFunctor_terminal_equiv_obj
     (C : Strict2Cat)
     (hSet1 : forall (x y : s2Obj C), IsSetGrpd (s2Hom1 C x y)) :
-    NormalLaxFunctor2 Terminal2Cat C ≃ s2Obj C :=
+    NormalLaxFunctor2 Terminal2Cat C ≃ᵢ s2Obj C :=
   (normalLaxTerminalToObj2 C,
     (objToNormalLaxTerminal2 C hSet1,
       (fun (N : NormalLaxFunctor2 Terminal2Cat C) =>

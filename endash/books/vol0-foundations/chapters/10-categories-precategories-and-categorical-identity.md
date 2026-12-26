@@ -169,14 +169,12 @@ proximity is a feature, but it is not an identification.
 | path-generated arrow | $\operatorname{path\_to\_hom}(p):x\to y$ | the directed arrow induced by object identity |
 | ordinary isomorphism | $\operatorname{IsoEvidence}_C(x,y)$ | inverse arrows with equality-valued cancellation |
 | carrier equivalence | $A\simeq B$ via `TypeEquiv` | two decoded groupoidal carriers |
-| native omega-equivalence | $\operatorname{OmegaEquiv}_C(x,y)$ | a selected arrow with recursively usable inverse evidence |
+| recursive inverse witness | `IsomorphismWitness.Package C x y` | a chosen arrow with an indexed tree of inverse data |
 
-There are checked maps between some adjacent entries. Object identity yields a
-path-generated arrow and a transparent native omega-equivalence package.
-Ordinary isomorphism evidence also yields native omega-equivalence evidence.
-A `TypeEquiv`, however, compares carriers rather than two objects of an
-arbitrary category, and it must not be substituted for categorical
-equivalence without an explicit construction.
+An object path yields a path-generated arrow and such a package.
+Ordinary isomorphism evidence also gives a tree on the chosen arrow.
+A `TypeEquiv` relates carriers. A comparison of objects inside
+a category requires its own construction.
 
 <!-- evidence:EQUIV-OMEGA -->
 <!-- evidence:EQUIV-TYPE -->
@@ -188,7 +186,7 @@ equivalence without an explicit construction.
 
 This ladder explains why the book qualifies the word *equivalence*. A theorem
 about carrier equivalence, ordinary categorical equivalence, or recursive
-omega-equivalence has different inputs and different higher consequences.
+inverse evidence uses different inputs and different higher consequences.
 
 ## 10.5 Equality-Local Categories
 
@@ -253,31 +251,21 @@ structure-identity pattern.
 
 ## 10.7 The Checked Ordinary-Isomorphism Lift
 
-The active calculus supports one direction of the native comparison with no
-finite-height premise. Given ordinary isomorphism evidence $i:x\cong y$, its
-forward arrow and inverse laws define
-
+Let $i$ give an inverse and both cancellation paths for $f:x\to y$.
+Then the term
 $$
-\operatorname{iso\_evidence\_omega\_equiv}(i):
-\operatorname{OmegaEquiv}_C(x,y).
+(f,\mathsf{IsomorphismWitness.lift}\ C\ x\ y\ f\ i)
 $$
-
-The construction keeps the forward arrow selected by $i$ and packages its
-inverse evidence in the recursive native facade. It is a structural lift, not
-a decoder identifying isomorphism evidence with object identity.
+inhabits `IsomorphismWitness.Package C x y`. The selected inverse
+is the inverse of $i$. Each cancellation path supplies an arrow
+in an endomorphism Hom, and the same construction proceeds there.
 
 <!-- evidence:EQUIV-ORDINARY-ISO-LIFT -->
 
-> **Formal status — checked.** Evidence
-> `EQUIV-ORDINARY-ISO-LIFT`. The owners are
-> `iso_evidence_omega_along` and
-> `iso_evidence_omega_equiv`; diagnostics check their projections and
-> reflexive behavior.
-
-This is the chapter's central checked theorem. It says that ordinary inverse
-data is strong enough to enter the native equivalence calculus. It does not
-say that native equivalence, ordinary isomorphism, and object identity are
-interchangeable in every category.
+> **Formal status — checked.** `IsomorphismWitness.lift` and
+> `IsomorphismWitness.inverse` give the one-way map and its
+> selected inverse. `IsomorphismWitness.back` makes the two
+> reflection hypotheses for the return direction explicit.
 
 ## 10.8 The Native Univalence Boundary
 

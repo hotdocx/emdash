@@ -30,13 +30,13 @@ open Computability
 
 /-- Involutive negation equivalence `Bool.not : Bool ≃ Bool`. -/
 @[hct "14.2" "Boolean Negation Equivalence", vol3 "chapter-15"]
-def boolFlipEquiv : Bool ≃ Bool :=
+def boolFlipEquiv : Bool ≃ᵢ Bool :=
   (Bool.not, (Bool.not, (Bool.not_not, Bool.not_not)))
 
 /-- Ambient univalence loop `ua boolFlipEquiv : Bool = Bool` in `Type` (`Grpd 0`). -/
 @[hct "14.2" "Univalent Boolean Swap Loop", vol3 "chapter-15"]
 def uaBoolFlip : Bool = Bool :=
-  ua boolFlipEquiv
+  uaInverse boolFlipEquiv
 
 theorem coe_uaBoolFlip_false : coe uaBoolFlip false = true :=
   rfl
@@ -170,13 +170,13 @@ theorem xorBool_involutive (bit x : Bool) :
 
 /-- `C₂`-indexed family of Boolean equivalences `xorEquiv bit : Bool ≃ Bool`. -/
 @[hct "15.4" "C2-Indexed XOR Boolean Equivalence", vol3 "chapter-15"]
-def xorEquiv (bit : Bool) : Bool ≃ Bool :=
+def xorEquiv (bit : Bool) : Bool ≃ᵢ Bool :=
   (xorBool bit, (xorBool bit, (xorBool_involutive bit, xorBool_involutive bit)))
 
 /-- Tracked univalent loop family `uaXor bit : Bool = Bool` (`false ↦ id`, `true ↦ Bool.not`). -/
 @[hct "15.4" "Quotient XOR Univalent Loop Family", vol3 "chapter-15"]
 def uaXor (bit : Bool) : Bool = Bool :=
-  ua (xorEquiv bit)
+  uaInverse (xorEquiv bit)
 
 def codeFlipBit : CodeVal :=
   codeBranch (codeConst (CodeVal.atom 1)) (codeConst (CodeVal.atom 0))

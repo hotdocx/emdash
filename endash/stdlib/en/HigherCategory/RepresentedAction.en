@@ -1,0 +1,344 @@
+/- Act on the entire source fibre before choosing its element.
+   Evaluation at the source identity recovers a transformation of
+   the base Hom, then a cylinder for every modification. -/
+import HigherCategory.SignedAction
+
+namespace Represented
+
+def classifier.{j} : StrictCat (j + 1) := CatCart j
+
+end Represented
+
+namespace RepresentedPlus
+
+def base.{j} (K : StrictCat j) (x : Obj K) :=
+  fun^f (y : K) : Represented.classifier.{j+1} => Hom K x y
+
+def tests.{j} (K : StrictCat j) (E D : Functor K (CatCart j)) (x : Obj K) :=
+  fun^f (y : K) : Represented.classifier.{j+1} => Hom (CatCart j) (E.map0 x) (D.map0 y)
+
+def whole.{j} (K : StrictCat j) (E D : Functor K (CatCart j)) (x : Obj K) :
+    Functor (Hom (FunCatLax K (CatCart j)) E D)
+      (Hom (FunCatLax K (Represented.classifier.{j+1})) (base.{j} K x) (tests.{j} K E D x)) :=
+  let E0 := E.map0 x
+  let rep := fun^f (X : CatCart j) : Represented.classifier.{j+1} => Hom (CatCart j) E0 X
+  let W := (compGray K (CatCart j) (Represented.classifier.{j+1})).map0 rep
+  let C : StrictCat (j + 2) := FunCatLax K (Represented.classifier.{j+1})
+  fun^f (a : Hom (FunCatLax K (CatCart j)) E D) : Hom C (base.{j} K x) (tests.{j} K E D x) =>
+    compCat C (base.{j} K x) (tests.{j} K E E x) (tests.{j} K E D x)
+      (W.map1 E D a) (forgetStrictLax (homAction E x))
+
+def action.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x : Obj K) :
+    Obj (Hom (FunCatLax K (Represented.classifier.{j+1})) (base.{j} K x) (tests.{j} K E D x)) :=
+  (whole.{j} K E D x).map0 t
+
+theorem fibre.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D)
+    (x y : Obj K) (p : Hom K x y) :
+  ((action.{j} K E D t x).atObj y).map0 p =
+    t.atObj y ∘ E.map1 x y p := rfl
+
+-- The base arrow and the source object may change together here.
+-- The evaluation inside each component has Cartesian target.
+theorem joint.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x y : Obj K) :
+  let P := ProdCat (Hom K x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  (fun^f (a : P) : D.map0 y => (Q.map0 a.fst).map0 a.snd) =
+    (fun^f (a : P) : D.map0 y => (t.atObj y).map0 ((E.map1 x y a.fst).map0 a.snd)) := rfl
+
+theorem jointCell.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x y : Obj K)
+    (p q : Hom K x y) (a : Hom (Hom K x y) p q)
+    (u v : Obj (E.map0 x)) (b : Hom (E.map0 x) u v) :
+  let P := ProdCat (Hom K x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  let W := fun^f (z : P) : D.map0 y => (Q.map0 z.fst).map0 z.snd
+  let m := (homFun E x y).map1 p q a
+  let R := E.map1 x y q
+  W.map1 (p,u) (q,v) (a,b) =
+    (t.atObj y).map1 ((E.map1 x y p).map0 u) ((E.map1 x y q).map0 v)
+      (compCat (E.map0 y) (R.map1 u v b) (m.atObj u)) := rfl
+
+-- Both factorizations are checked against the same joint application.
+theorem jointOther.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x y : Obj K)
+    (p q : Hom K x y) (a : Hom (Hom K x y) p q)
+    (u v : Obj (E.map0 x)) (b : Hom (E.map0 x) u v) :
+  let P := ProdCat (Hom K x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  let W := fun^f (z : P) : D.map0 y => (Q.map0 z.fst).map0 z.snd
+  let m := (homFun E x y).map1 p q a
+  let R := E.map1 x y p
+  W.map1 (p,u) (q,v) (a,b) =
+    (t.atObj y).map1 ((E.map1 x y p).map0 u) ((E.map1 x y q).map0 v)
+      (compCat (E.map0 y) (m.atObj v) (R.map1 u v b)) := rfl
+
+theorem atInput.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x : Obj K) (y : Obj K) (p : Hom K x y) (u : Obj (E.map0 x)) :
+  (((action.{j} K E D t x).atObj y).map0 p).map0 u =
+    (t.atObj y).map0 ((E.map1 x y p).map0 u) := rfl
+
+theorem step.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x : Obj K) (y : Obj K) (p : Hom K x y) :
+  ((tlaxity (action.{j} K E D t x) x y).atObj p).atObj (idCat K x) =
+    (tlaxity t x y).atObj p := rfl
+
+theorem higher.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x : Obj K) (y : Obj K) (p q : Hom K x y)
+    (a : Hom (Hom K x y) p q) :
+  ((tlaxity (tlaxity (action.{j} K E D t x) x y) p q).atObj a).atObj (idCat K x) =
+    (tlaxity (tlaxity t x y) p q).atObj a := rfl
+
+theorem surface.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x : Obj K) (y : Obj K) (p q : Hom K x y)
+    (a : Hom (Hom K x y) p q) (u : Obj (E.map0 x)) :
+  (((tlaxity (tlaxity (action.{j} K E D t x) x y) p q).atObj a).atObj (idCat K x)).atObj u =
+    ((tlaxity (tlaxity t x y) p q).atObj a).atObj u := rfl
+
+theorem restriction.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x y : Obj K) :
+  let P : StrictCat j := Hom K x y
+  let J : StrictCat j := Hom K x x
+  let H : StrictCat j := FunCatCart (E.map0 x) (D.map0 y)
+  let V : StrictCat j := FunCatCart J H
+  let ev := fun^f (S : V) : H => S.map0 (idCat K x)
+  let M := (compGray P V H).map0 ev
+  M.map1 (tlaxity (action.{j} K E D t x) x y) = tlaxity t x y := rfl
+
+theorem component.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t u : Hom (FunCatLax K (CatCart j)) E D)
+    (M : Hom (Hom (FunCatLax K (CatCart j)) E D) t u) (x y : Obj K) (p : Hom K x y) :
+  let R := whole.{j} K E D x
+  ((R.map1 t u M).atObj y).atObj p =
+    cwhiskerPre (CatCart j) (E.map0 x) (E.map0 y) (D.map0 y) (E.map1 x y p)
+      (t.atObj y) (u.atObj y) (M.atObj y) := rfl
+
+theorem change.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t u : Hom (FunCatLax K (CatCart j)) E D)
+    (M : Hom (Hom (FunCatLax K (CatCart j)) E D) t u) (x y : Obj K) (p : Hom K x y) :
+  let R := whole.{j} K E D x
+  (modifCylinder M x y).atObj p =
+    ((modifCylinder (R.map1 t u M) x y).atObj p).atObj (idCat K x) := rfl
+
+theorem higherChange.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t u : Hom (FunCatLax K (CatCart j)) E D)
+    (M : Hom (Hom (FunCatLax K (CatCart j)) E D) t u) (x y : Obj K) (p q : Hom K x y) (a : Hom (Hom K x y) p q) :
+  let R := whole.{j} K E D x
+  (modifCylinder (modifCylinder M x y) p q).atObj a =
+    ((modifCylinder (modifCylinder (R.map1 t u M) x y) p q).atObj a).atObj (idCat K x) := rfl
+
+-- Keep the local map open in the last filling. Obtain its comparison
+-- from the represented action before evaluating the fibre variable.
+theorem recover.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) E D) (x y : Obj K)
+    (p : Hom K x y) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  let I := idCat (CatCart j) K
+  let N := t.atObj y
+  let P := action.{j} K E D t x
+  let c := (((tlaxity P x y).atObj p).atObj (idCat K x)).atObj u
+  let R := homFun N ((E.map1 x y p).map0 u) v
+  let X := (t.atObj x).map0 u
+  let Y := (t.atObj y).map0 v
+  let Q := (D.map1 x y p).map0 X
+  SignedPlus.local.{j} K K I E D t x y p u v =
+    (fun^f (a : Hom (E.map0 y) ((E.map1 x y p).map0 u) v) : Hom (D.map0 y) Q Y =>
+      compCat (D.map0 y) (R.map0 a) c) := rfl
+
+-- An arbitrary Cartesian transformation carries its own naturality path.
+theorem included.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
+    (S : Hom (FunCatCart K (CatCart j)) E D)
+    (x y : Obj K) (p : Hom K x y) :
+  let H : StrictCat j := FunCatCart (E.map0 x) (D.map0 y)
+  let P := D.map1 x y p ∘ S.atObj x
+  let Q := S.atObj y ∘ E.map1 x y p
+  let t := forgetStrictLax S
+  (tlaxity t x y).atObj p =
+    (coreIncl H).map1 P Q (strictNatEq S x y p) := rfl
+
+-- For the represented action of a strict map the comparison is identity.
+-- The arbitrary residual filling is still mapped by the Hom functor.
+theorem strictImage.{j} (A B : StrictCat j) (F : Functor A B)
+    (z x y : Obj A) (p : Hom A x y) (u : Hom A z x) (v : Hom A z y) :
+  let E := fun^f (i : A) : CatCart j => Hom A z i
+  let D := fun^f (i : B) : CatCart j => Hom B (F.map0 z) i
+  let t := forgetStrictLax (homAction F z)
+  SignedPlus.local.{j} A B F E D t x y p u v =
+    homFun (homFun F z y) ((E.map1 x y p).map0 u) v := rfl
+
+theorem unchanged.{j} (K : StrictCat j) (E : Functor K (CatCart j)) (x y : Obj K)
+    (p : Hom K x y) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  let I := idCat (CatCart j) K
+  let t := idCat (FunCatLax K (CatCart j)) E
+  SignedPlus.local.{j} K K I E E t x y p u v =
+    idCat (CatCart j) (Hom (E.map0 y) ((E.map1 x y p).map0 u) v) := rfl
+
+end RepresentedPlus
+
+namespace RepresentedMinus
+
+def base.{j} (K : StrictCat j) (x : Obj K) :=
+  fun^f (y : (Op K)) : Represented.classifier.{j+1} => Hom (Op K) x y
+
+def tests.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j)) (x : Obj K) :=
+  fun^f (y : (Op K)) : Represented.classifier.{j+1} => Hom (CatCart j) (E.map0 x) (D.map0 y)
+
+def whole.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j)) (x : Obj K) :
+    Functor (Hom (FunCatOplax (Op K) (CatCart j)) E D)
+      (Hom (FunCatOplax (Op K) (Represented.classifier.{j+1})) (base.{j} K x) (tests.{j} K E D x)) :=
+  let E0 := E.map0 x
+  let rep := fun^f (X : CatCart j) : Represented.classifier.{j+1} => Hom (CatCart j) E0 X
+  let W := (compGrayOplax (Op K) (CatCart j) (Represented.classifier.{j+1})).map0 rep
+  let C : StrictCat (j + 2) := FunCatOplax (Op K) (Represented.classifier.{j+1})
+  fun^f (a : Hom (FunCatOplax (Op K) (CatCart j)) E D) : Hom C (base.{j} K x) (tests.{j} K E D x) =>
+    compCat C (base.{j} K x) (tests.{j} K E E x) (tests.{j} K E D x)
+      (W.map1 E D a) (forgetStrictOplax (homAction E x))
+
+def action.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x : Obj K) :
+    Obj (Hom (FunCatOplax (Op K) (Represented.classifier.{j+1})) (base.{j} K x) (tests.{j} K E D x)) :=
+  (whole.{j} K E D x).map0 t
+
+theorem fibre.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D)
+    (x y : Obj K) (p : Hom (Op K) x y) :
+  ((action.{j} K E D t x).atObj y).map0 p =
+    t.atObj y ∘ E.map1 x y p := rfl
+
+-- The base arrow and the source object may change together here.
+-- The evaluation inside each component has Cartesian target.
+theorem joint.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x y : Obj K) :
+  let P := ProdCat (Hom (Op K) x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  (fun^f (a : P) : D.map0 y => (Q.map0 a.fst).map0 a.snd) =
+    (fun^f (a : P) : D.map0 y => (t.atObj y).map0 ((E.map1 x y a.fst).map0 a.snd)) := rfl
+
+theorem jointCell.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x y : Obj K)
+    (p q : Hom (Op K) x y) (a : Hom (Hom (Op K) x y) p q)
+    (u v : Obj (E.map0 x)) (b : Hom (E.map0 x) u v) :
+  let P := ProdCat (Hom (Op K) x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  let W := fun^f (z : P) : D.map0 y => (Q.map0 z.fst).map0 z.snd
+  let m := (homFun E x y).map1 p q a
+  let R := E.map1 x y q
+  W.map1 (p,u) (q,v) (a,b) =
+    (t.atObj y).map1 ((E.map1 x y p).map0 u) ((E.map1 x y q).map0 v)
+      (compCat (E.map0 y) (R.map1 u v b) (m.atObj u)) := rfl
+
+-- Both factorizations are checked against the same joint application.
+theorem jointOther.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x y : Obj K)
+    (p q : Hom (Op K) x y) (a : Hom (Hom (Op K) x y) p q)
+    (u v : Obj (E.map0 x)) (b : Hom (E.map0 x) u v) :
+  let P := ProdCat (Hom (Op K) x y) (E.map0 x)
+  let Q := (action.{j} K E D t x).atObj y
+  let W := fun^f (z : P) : D.map0 y => (Q.map0 z.fst).map0 z.snd
+  let m := (homFun E x y).map1 p q a
+  let R := E.map1 x y p
+  W.map1 (p,u) (q,v) (a,b) =
+    (t.atObj y).map1 ((E.map1 x y p).map0 u) ((E.map1 x y q).map0 v)
+      (compCat (E.map0 y) (m.atObj v) (R.map1 u v b)) := rfl
+
+theorem atInput.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x : Obj K) (y : Obj K) (p : Hom (Op K) x y) (u : Obj (E.map0 x)) :
+  (((action.{j} K E D t x).atObj y).map0 p).map0 u =
+    (t.atObj y).map0 ((E.map1 x y p).map0 u) := rfl
+
+theorem step.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x : Obj K) (y : Obj K) (p : Hom (Op K) x y) :
+  ((tlaxity (action.{j} K E D t x) x y).atObj p).atObj (idCat K x) =
+    (tlaxity t x y).atObj p := rfl
+
+theorem higher.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x : Obj K) (y : Obj K) (p q : Hom (Op K) x y)
+    (a : Hom (Hom (Op K) x y) p q) :
+  ((tlaxity (tlaxity (action.{j} K E D t x) x y) p q).atObj a).atObj (idCat K x) =
+    (tlaxity (tlaxity t x y) p q).atObj a := rfl
+
+theorem surface.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x : Obj K) (y : Obj K) (p q : Hom (Op K) x y)
+    (a : Hom (Hom (Op K) x y) p q) (u : Obj (E.map0 x)) :
+  (((tlaxity (tlaxity (action.{j} K E D t x) x y) p q).atObj a).atObj (idCat K x)).atObj u =
+    ((tlaxity (tlaxity t x y) p q).atObj a).atObj u := rfl
+
+theorem restriction.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x y : Obj K) :
+  let P : StrictCat j := Hom (Op K) x y
+  let J : StrictCat j := Hom (Op K) x x
+  let H : StrictCat j := FunCatCart (E.map0 x) (D.map0 y)
+  let V : StrictCat j := FunCatCart J H
+  let ev := fun^f (S : V) : H => S.map0 (idCat K x)
+  let M := (compGray P V H).map0 ev
+  M.map1 (tlaxity (action.{j} K E D t x) x y) = tlaxity t x y := rfl
+
+theorem component.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t u : Hom (FunCatOplax (Op K) (CatCart j)) E D)
+    (M : Hom (Hom (FunCatOplax (Op K) (CatCart j)) E D) t u) (x y : Obj K) (p : Hom (Op K) x y) :
+  let R := whole.{j} K E D x
+  ((R.map1 t u M).atObj y).atObj p =
+    cwhiskerPre (CatCart j) (E.map0 x) (E.map0 y) (D.map0 y) (E.map1 x y p)
+      (t.atObj y) (u.atObj y) (M.atObj y) := rfl
+
+theorem change.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t u : Hom (FunCatOplax (Op K) (CatCart j)) E D)
+    (M : Hom (Hom (FunCatOplax (Op K) (CatCart j)) E D) t u) (x y : Obj K) (p : Hom (Op K) x y) :
+  let R := whole.{j} K E D x
+  (modifCylinder M x y).atObj p =
+    ((modifCylinder (R.map1 t u M) x y).atObj p).atObj (idCat K x) := rfl
+
+theorem higherChange.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t u : Hom (FunCatOplax (Op K) (CatCart j)) E D)
+    (M : Hom (Hom (FunCatOplax (Op K) (CatCart j)) E D) t u) (x y : Obj K) (p q : Hom (Op K) x y) (a : Hom (Hom (Op K) x y) p q) :
+  let R := whole.{j} K E D x
+  (modifCylinder (modifCylinder M x y) p q).atObj a =
+    ((modifCylinder (modifCylinder (R.map1 t u M) x y) p q).atObj a).atObj (idCat K x) := rfl
+
+-- Keep the local map open in the last filling. Obtain its comparison
+-- from the represented action before evaluating the fibre variable.
+theorem recover.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (t : Hom (FunCatOplax (Op K) (CatCart j)) E D) (x y : Obj K)
+    (p : Hom K x y) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  let I := idCat (CatCart j) K
+  let N := t.atObj x
+  let P := action.{j} K E D t y
+  let c := (((tlaxity P y x).atObj p).atObj (idCat K y)).atObj v
+  let R := homFun N u ((E.map1 y x p).map0 v)
+  let X := (t.atObj x).map0 u
+  let Y := (t.atObj y).map0 v
+  let Q := (D.map1 y x p).map0 Y
+  SignedMinus.local.{j} K K I E D t x y p u v =
+    (fun^f (a : Hom (E.map0 x) u ((E.map1 y x p).map0 v)) : Hom (D.map0 x) X Q =>
+      compCat (D.map0 x) c (R.map0 a)) := rfl
+
+-- An arbitrary Cartesian transformation carries its own naturality path.
+theorem included.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
+    (S : Hom (FunCatCart (Op K) (CatCart j)) E D)
+    (x y : Obj K) (p : Hom K x y) :
+  let H : StrictCat j := FunCatCart (E.map0 y) (D.map0 x)
+  let P := D.map1 y x p ∘ S.atObj y
+  let Q := S.atObj x ∘ E.map1 y x p
+  let t := forgetStrictOplax S
+  (tlaxity t y x).atObj p =
+    (coreIncl H).map1 Q P (Eq.symm (strictNatEq S y x p)) := rfl
+
+-- For the represented action of a strict map the comparison is identity.
+-- The arbitrary residual filling is still mapped by the Hom functor.
+theorem strictImage.{j} (A B : StrictCat j) (F : Functor A B)
+    (z x y : Obj A) (p : Hom A x y) (u : Hom (Op A) z x) (v : Hom (Op A) z y) :
+  let E := fun^f (i : (Op A)) : CatCart j => Hom (Op A) z i
+  let D := fun^f (i : (Op B)) : CatCart j => Hom (Op B) (F.map0 z) i
+  let t := forgetStrictOplax (homAction (opFun F) z)
+  SignedMinus.local.{j} A B F E D t x y p u v =
+    homFun (homFun (opFun F) z x) u ((E.map1 y x p).map0 v) := rfl
+
+theorem unchanged.{j} (K : StrictCat j) (E : Functor (Op K) (CatCart j)) (x y : Obj K)
+    (p : Hom K x y) (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) :
+  let I := idCat (CatCart j) K
+  let t := idCat (FunCatOplax (Op K) (CatCart j)) E
+  SignedMinus.local.{j} K K I E E t x y p u v =
+    idCat (CatCart j) (Hom (E.map0 x) u ((E.map1 y x p).map0 v)) := rfl
+
+end RepresentedMinus

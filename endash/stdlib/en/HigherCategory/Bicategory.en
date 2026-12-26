@@ -1248,7 +1248,7 @@ theorem bicatYonedaEmbed_unembedMor (B : Bicat) (x y : skObj B.fst)
     induces a constructive `TypeEquiv` on 2-cells! -/
 def bicatYonedaEmbed_fullFaithful_equiv (B : Bicat) (x y : skObj B.fst)
     (f1 f2 : skHom1 B.fst x y) :
-    skHom2 B.fst x y f1 f2 ≃
+    skHom2 B.fst x y f1 f2 ≃ᵢ
       BicatYoneda2Cell B x y (bicatYonedaEmbedObj B x y f1) (bicatYonedaEmbedObj B x y f2) :=
   (bicatYonedaEmbedMor B x y f1 f2,
     (bicatYonedaUnembedMor B x y f1 f2,

@@ -14,43 +14,14 @@
  * unique canonical normal form without any stripping pass!
  */
 export type NonCartTransfMode = 'lax' | 'oplax' | 'gray-oplax' | 'lax-oplax';
-export type TransfMode = 'cart' | NonCartTransfMode;
-/**
- * 2D Diamond Category Profile Lattice (`v2.7.0`):
- *
- *               'lax'
- *             /       \
- *         'gray'     'pseudo'
- *             \       /
- *             'strict'
- *
- * `catProfileLeq('gray', 'pseudo') === false` and `catProfileLeq('pseudo', 'gray') === false`:
- * `GrayCat` (`FunCatLax`) admits directed non-invertible Gray interchangers (`WalkingArrow.seg`)
- * with 1D strict composition, whereas `PseudoCat` (`WeakPath`, `SpanPseudoCat`, `Bicat`)
- * requires invertible (`OmegaEquiv`) structural comparisons with weak 1D composition/units.
- */
-export type CatProfile = 'strict' | 'gray' | 'pseudo' | 'lax';
-export type LaxFunMode = 'strict' | 'normal-lax' | 'lax' | 'oplax' | 'pseudo';
-export type DecDir = 'in' | 'out';
+export type NaturalMode = 'cart' | 'natural';
+export type TransfMode = NaturalMode | NonCartTransfMode;
+export declare function hasNaturalPath(mode: TransfMode): mode is NaturalMode;
+export type CatProfile = 'strict' | 'path-interchange' | 'gray';
 export declare function isStrictProfile(p: CatProfile): boolean;
 export declare function is1StrictProfile(p: CatProfile): boolean;
-export declare function isPseudoProfile(p: CatProfile): boolean;
 export declare function catProfileLeq(sub: CatProfile, sup: CatProfile): boolean;
 export declare function joinCatProfile(a: CatProfile, b: CatProfile): CatProfile;
-/**
- * Duality admissibility on `CatProfile` (`NC-47a`):
- * - `'strict'`, `'gray'`, `'pseudo'`: all 2-periodic dualities `D_{2-per}` are admitted.
- * - `'lax'` (directed 1-skew): admitted iff `d` is `DUAL_ID` or `DUAL_TOTAL_OP` (`TotalOp`),
- *   where `revDim(d, k)` is constant across all `k >= 1`, preserving `alpha` and swapping `lambda <-> rho`.
- */
-export declare function isDualityAdmittedOnProfile(profile: CatProfile, sigma: Duality): boolean;
-/**
- * Subtyping order on unary `LaxFunMode` (`v2.7.0`):
- * - `'strict'` embeds into all modes (`'pseudo'` additionally requires `PseudoCat` endpoints);
- * - `'normal-lax' <= 'lax'`;
- * - `'pseudo' <= 'lax'` (forward `OmegaEquiv` leg; `'pseudo' -> 'oplax'` uses `promote-lax-fun`).
- */
-export declare function laxFunModeLeq(sub: LaxFunMode, sup: LaxFunMode): boolean;
 export interface Duality {
     readonly diff: bigint;
     /** Odd-dimension asymptotic tail (`d = 1, 3, 5, ...`). */
@@ -112,7 +83,7 @@ export declare function transfNextMode(mode: NonCartTransfMode): 'lax' | 'gray-o
  * Compute the transformed `TransfMode` when applying `sigma` to a transformation
  * in `FunctorCat(mode, A, B)`, or `undefined` if `sigma` breaks higher cylinder coherence.
  *
- * - For `'cart'`: ALL bitstreams `sigma` in `D_{2-per}` are valid.
+ * - For `'cart'` and `'natural'`: ALL bitstreams `sigma` in `D_{2-per}` are valid.
  * - For non-Cartesian modes (`(head, tail*)` in `{'lax','oplax','gray-oplax','lax-oplax'}`):
  *   valid iff `homShift(sigma).diff === 0n` (the 8-element subgroup
  *   `{Id, T, R, O, op_omega, co_omega, T o op_omega, T o co_omega}`, still rejecting `C_2`, `C_3`, ...).

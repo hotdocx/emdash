@@ -1,0 +1,298 @@
+/- Reindexing the earlier context must also transport the path
+   identifying its final label. The proof of compatibility uses
+   all three strict pastes, followed by cancellation of paths. -/
+import HigherCategory.IncomingSimplices
+open Incoming
+open Simplicial
+namespace LabelTransport
+
+theorem coherence (n : Nat) : forall (A B C D : StrictCat 0)
+  (F : Functor A B) (G : Functor B C) (H : Functor C D) (s : Label n A),
+  Eq.trans (sentPaste n A C D (G ∘ F) H s)
+    (congrArg (send n C D H) (sentPaste n A B C F G s)) =
+  Eq.trans (sentPaste n A B D F (H ∘ G) s)
+    (sentPaste n B C D G H (send n A B F s)) := by
+  induction n with
+  | zero =>
+    intro A B C D F G H s
+    rfl
+  | succ k ih =>
+    intro A B C D F G H s
+    exact
+      let a := s.fst
+      let b := F.map0 a
+      let c := G.map0 b
+      let d := H.map0 c
+      let X : StrictCat 0 := IncomingAction.over A a
+      let Y : StrictCat 0 := IncomingAction.over B b
+      let Z : StrictCat 0 := IncomingAction.over C c
+      let W : StrictCat 0 := IncomingAction.over D d
+      let f := lift A B F a
+      let g := lift B C G b
+      let h := lift C D H c
+      let u := send k X W (h ∘ (g ∘ f)) s.snd
+      let v := send k Z W h (send k Y Z g (send k X Y f s.snd))
+      congrArg (fun (p : u = v) => congrArg (fun (q : Label k W) => ((d,q) : Label (Nat.succ k) D)) p)
+        (ih X Y Z W f g h s.snd)
+
+theorem cancel (n : Nat) : forall (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+    Eq.trans (sentPaste n A A B (idCat (CatCart 0) A) F s)
+      (congrArg (send n A B F) (sentId n A s)) = rfl := by
+  induction n with
+  | zero =>
+    intro A B F s
+    rfl
+  | succ k ih =>
+    intro A B F s
+    exact
+      let a := s.fst
+      let b := F.map0 a
+      let X : StrictCat 0 := IncomingAction.over A a
+      let Y : StrictCat 0 := IncomingAction.over B b
+      let f := lift A B F a
+      let u := send k X Y f s.snd
+      congrArg (fun (p : u = u) => congrArg (fun (q : Label k Y) => ((b,q) : Label (Nat.succ k) B)) p)
+        (ih X Y f s.snd)
+
+def Fibre (X Y : Type) (g : X -> Y) (y : Y) := Sigma (x : X), g x = y
+theorem along (X Y : Type) (g : X -> Y) (y : Y) (x z : X) (p : x = z) :
+    forall (q : g z = y), ((x, Eq.trans (congrArg g p) q) : Fibre X Y g y) = (z,q) :=
+  Eq.rec X x (fun u e => forall (q : g u = y),
+    ((x, Eq.trans (congrArg g e) q) : Fibre X Y g y) = (u,q))
+    (fun _ => rfl) z p
+
+theorem change (X Y : Type) (g : X -> Y) (y : Y) (u v : Fibre X Y g y)
+    (p : u.fst = v.fst) (boundary : u.snd = Eq.trans (congrArg g p) v.snd) : u = v :=
+  Eq.trans (congrArg (fun (q : g u.fst = y) => ((u.fst,q) : Fibre X Y g y)) boundary)
+    (along X Y g y u.fst v.fst p v.snd)
+
+def Over (n : Nat) (P B : StrictCat 0) (F : Functor P B) (y : Label n B) :=
+  Fibre (Label n P) (Label n B) (send n P B F) y
+
+def reindex (n : Nat) (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B)
+    (x : Label n B) (p : Over n P B (F ∘ R) x) : Over n Q B F x :=
+  (send n P Q R p.fst,Eq.trans (Eq.symm (sentPaste n P Q B R F p.fst)) p.snd)
+
+theorem cancellation (A : Type) (a b : A) (p : a = b) : Eq.trans p (Eq.symm p) = rfl :=
+  Eq.rec A a (fun b q => Eq.trans q (Eq.symm q) = rfl) rfl b p
+
+theorem triangle (A : Type) (a b c d : A) (p : a = b) :
+    forall (q : b = c) (u : a = c) (e : a = d), Eq.trans p q = u ->
+      Eq.trans (Eq.symm p) e = Eq.trans q (Eq.trans (Eq.symm u) e) :=
+  Eq.rec A a (fun b v => forall (q : b = c) (u : a = c) (e : a = d), Eq.trans v q = u ->
+      Eq.trans (Eq.symm v) e = Eq.trans q (Eq.trans (Eq.symm u) e))
+    (fun q u e r =>
+      Eq.trans
+        (congrArg (fun (s : a = a) => Eq.trans s e) (Eq.symm (cancellation A a c q)))
+        (congrArg (fun (w : a = c) => Eq.trans q (Eq.trans (Eq.symm w) e)) r)) b p
+
+theorem reflOver (n : Nat) (P B : StrictCat 0) (F : Functor P B)
+    (x : Label n B) (p : Over n P B F x) :
+    reindex n P P B (idCat (CatCart 0) P) F x p = p :=
+  let I := idCat (CatCart 0) P
+  let u := reindex n P P B I F x p
+  let q := sentPaste n P P B I F p.fst
+  let a := send n P B F p.fst
+  change (Label n P) (Label n B) (send n P B F) x u p (sentId n P p.fst)
+    (triangle (Label n B) a (send n P B F u.fst) a x q
+      (congrArg (send n P B F) (sentId n P p.fst)) rfl p.snd (cancel n P B F p.fst))
+
+theorem pasteOver (n : Nat) (P Q V B : StrictCat 0) (H : Functor P Q)
+    (G : Functor Q V) (F : Functor V B) (x : Label n B) (p : Over n P B (F ∘ (G ∘ H)) x) :
+    reindex n P V B (G ∘ H) F x p =
+      reindex n Q V B G F x (reindex n P Q B H (F ∘ G) x p) :=
+  let u := reindex n P V B (G ∘ H) F x p
+  let v := reindex n Q V B G F x (reindex n P Q B H (F ∘ G) x p)
+  let a := send n P B (F ∘ (G ∘ H)) p.fst
+  let b := send n V B F (send n Q V G (send n P Q H p.fst))
+  let l := sentPaste n P V B (G ∘ H) F p.fst
+  let q := sentPaste n P Q B H (F ∘ G) p.fst
+  let r := sentPaste n Q V B G F (send n P Q H p.fst)
+  change (Label n V) (Label n B) (send n V B F) x u v (sentPaste n P Q V H G p.fst)
+    (triangle (Label n B) a (send n V B F u.fst) b x l
+      (congrArg (send n V B F) (sentPaste n P Q V H G p.fst))
+      (Eq.trans q r) p.snd (coherence n P Q V B H G F p.fst))
+
+theorem square (A : Type) (x y z w v : A) (a : x = y) (b : y = w)
+    (c : x = z) (d : z = w) (e : y = v) (h : Eq.trans a b = Eq.trans c d) :
+    Eq.trans (Eq.symm c) (Eq.trans a e) = Eq.trans d (Eq.trans (Eq.symm b) e) :=
+  Eq.trans (triangle A x z w v c d (Eq.trans a b) (Eq.trans a e) (Eq.symm h))
+    (congrArg (fun (p : y = y) => Eq.trans d (Eq.trans (Eq.symm b) (Eq.trans p e)))
+      (cancellation A y x (Eq.symm a)))
+
+end LabelTransport
+
+open LabelTransport
+namespace FaceTransport
+
+-- The three squares compare the two orders of applying an action
+-- and dropping an apex. The recursive step also handles a kept apex.
+theorem turn {X : Type} {x y z w : X}
+    (a : x = y) (b : y = z) (c : x = w) (d : w = z) (p : Eq.trans a b = Eq.trans c d) :
+  Eq.trans b (Eq.symm d) = Eq.trans (Eq.symm a) c :=
+  Eq.symm (LabelTransport.square X x w y z w c d a b rfl (Eq.symm p))
+
+theorem rim {X : Type} {x y z w v k l r : X}
+    (a : x = y) (b : y = z) (c : x = w) (d : w = z) (e : x = v) (f : v = k)
+    (g : w = k) (h : v = r) (i : x = l) (j : l = r)
+    (u : Eq.trans a b = Eq.trans c d) (t : Eq.trans e f = Eq.trans c g)
+    (s : Eq.trans e h = Eq.trans i j) :
+    Eq.trans (Eq.trans b (Eq.symm d)) (Eq.trans (Eq.trans g (Eq.symm f)) h) =
+      Eq.trans (Eq.symm a) (Eq.trans i j) :=
+  Eq.trans
+    (congrArg (fun (p : y = w) => Eq.trans p (Eq.trans (Eq.trans g (Eq.symm f)) h))
+      (turn a b c d u))
+    (Eq.trans
+      (congrArg (fun (p : x = v) => Eq.trans (Eq.symm a) (Eq.trans p h))
+        (Eq.trans
+          (congrArg (fun (p : x = k) => Eq.trans p (Eq.symm f)) (Eq.symm t))
+          (congrArg (fun (p : v = v) => Eq.trans e p) (cancellation X v k f))))
+      (congrArg (fun (p : x = r) => Eq.trans (Eq.symm a) p) s))
+
+theorem skipPaste (k : Nat) (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B)
+    (s : Label (Nat.succ k) P) :
+    Eq.trans (congrArg (drop k B) (sentPaste (Nat.succ k) P Q B R F s))
+      (Eq.trans (sentDrop k Q B F (send (Nat.succ k) P Q R s))
+        (congrArg (send k Q B F) (sentDrop k P Q R s))) =
+    Eq.trans (sentDrop k P B (F ∘ R) s)
+      (sentPaste k P Q B R F (drop k P s)) :=
+  let x := s.fst
+  let y := R.map0 x
+  let z := F.map0 y
+  let U : StrictCat 0 := IncomingAction.over P x
+  let V : StrictCat 0 := IncomingAction.over Q y
+  let W : StrictCat 0 := IncomingAction.over B z
+  let u := omit P x
+  let v := omit Q y
+  let w := omit B z
+  let f := lift Q B F y
+  let r := lift P Q R x
+  let q := s.snd
+  let t := send k U V r q
+  let h := send k Q B F
+  rim
+    (sentPaste k U W B (f ∘ r) w q)
+    (congrArg (send k W B w) (sentPaste k U V W r f q))
+    (sentPaste k U V B r (w ∘ f) q)
+    (sentPaste k V W B f w t)
+    (sentPaste k U Q B (v ∘ r) F q)
+    (congrArg h (sentPaste k U V Q r v q))
+    (sentPaste k V Q B v F t)
+    (congrArg h (sentPaste k U P Q u R q))
+    (sentPaste k U P B u (F ∘ R) q)
+    (sentPaste k P Q B R F (drop k P s))
+    (coherence k U V W B r f w q)
+    (coherence k U V Q B r v F q)
+    (coherence k U P Q B u R F q)
+
+def Law (n p : Nat) (i : FaceCode p n) : Type 1 :=
+  forall (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B) (s : Label n P),
+    Eq.trans (congrArg (face n p i B) (sentPaste n P Q B R F s))
+      (Eq.trans (sentFace n p i Q B F (send n P Q R s))
+        (congrArg (send p Q B F) (sentFace n p i P Q R s))) =
+    Eq.trans (sentFace n p i P B (F ∘ R) s)
+      (sentPaste p P Q B R F (face n p i P s))
+
+theorem move {X Y : Type} (f g : X -> Y) (h : forall (x : X), f x = g x)
+    (x y : X) (p : x = y) :
+    Eq.trans (congrArg f p) (h y) = Eq.trans (h x) (congrArg g p) :=
+  Eq.rec X x (fun z q => Eq.trans (congrArg f q) (h z) = Eq.trans (h x) (congrArg g q)) rfl y p
+
+theorem skip (n p : Nat) (i : FaceCode (Nat.succ p) n) (ih : Law n (Nat.succ p) i) :
+    Law (Nat.succ n) (Nat.succ p) (inl i) :=
+  fun P Q B R F s =>
+    let k := Nat.succ p
+    let m := Nat.succ n
+    let S := send m P Q R s
+    let d := drop n P s
+    let y := drop n Q S
+    let z := send n P Q R d
+    let H := face n k i B
+    let G := send k Q B F
+    let a := congrArg (drop n B) (sentPaste m P Q B R F s)
+    let b := sentDrop n Q B F S
+    let c := sentDrop n P Q R s
+    let e := sentDrop n P B (F ∘ R) s
+    let r := sentFace n k i P Q R d
+    let v := sentFace n k i Q B F z
+    let L := drop n B (send m P B (F ∘ R) s)
+    let J := send n Q B F z
+    let T := G (send k P Q R (face n k i P d))
+    let shift := move (fun (t : Label n Q) => H (send n Q B F t))
+      (fun (t : Label n Q) => G (face n k i Q t)) (sentFace n k i Q B F) y z c
+    Eq.trans
+      (congrArg (fun (t : H (send n Q B F y) = G (face n k i Q z)) =>
+        Eq.trans (congrArg H (Eq.trans a b)) (Eq.trans t (congrArg G r))) (Eq.symm shift))
+      (Eq.trans
+        (congrArg (fun (t : L = J) =>
+          Eq.trans (congrArg H t) (Eq.trans v (congrArg G r))) (skipPaste n P Q B R F s))
+        (congrArg (fun (t : H (send n P B (F ∘ R) d) = T) => Eq.trans (congrArg H e) t)
+          (ih P Q B R F d)))
+
+theorem take (n p : Nat) (i : FaceCode p n) (ih : Law n p i) :
+    Law (Nat.succ n) (Nat.succ p) (inr i) :=
+  fun P Q B R F s =>
+    let x := s.fst
+    let y := R.map0 x
+    let z := F.map0 y
+    let U : StrictCat 0 := IncomingAction.over P x
+    let V : StrictCat 0 := IncomingAction.over Q y
+    let W : StrictCat 0 := IncomingAction.over B z
+    let r := lift P Q R x
+    let f := lift Q B F y
+    let a := face n p i W (send n U W (f ∘ r) s.snd)
+    let b := send p V W f (send p U V r (face n p i U s.snd))
+    congrArg (fun (h : a = b) =>
+      congrArg (fun (t : Label p W) => ((z,t) : Label (Nat.succ p) B)) h)
+      (ih U V W r f s.snd)
+
+theorem all (n : Nat) : forall (p : Nat) (i : FaceCode p n), Law n p i := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro i P Q B R F s
+      rfl
+    | succ j =>
+      intro i
+      cases i
+  | succ k ih =>
+    intro p
+    cases p with
+    | zero =>
+      intro i P Q B R F s
+      rfl
+    | succ j =>
+      intro i
+      cases i with
+      | inl g => exact skip k j g (ih (Nat.succ j) g)
+      | inr g => exact take k j g (ih j g)
+
+def restrict (n p : Nat) (i : FaceCode p n) (P B : StrictCat 0) (F : Functor P B)
+    (x : Label n B) (z : Label p B) (e : face n p i B x = z) (s : Over n P B F x) : Over p P B F z :=
+  (face n p i P s.fst,
+    Eq.trans (Eq.symm (sentFace n p i P B F s.fst)) (Eq.trans (congrArg (face n p i B) s.snd) e))
+
+theorem under (n p : Nat) (i : FaceCode p n) (P Q B : StrictCat 0) (R : Functor P Q) (F : Functor Q B)
+    (x : Label n B) (z : Label p B) (e : face n p i B x = z) (s : Over n P B (F ∘ R) x) :
+    restrict n p i Q B F x z e (reindex n P Q B R F x s) =
+    reindex p P Q B R F z (restrict n p i P B (F ∘ R) x z e s) :=
+  let v := reindex n P Q B R F x s
+  let u := restrict n p i P B (F ∘ R) x z e s
+  let f := send p Q B F
+  let H := face n p i B
+  let a := congrArg H (sentPaste n P Q B R F s.fst)
+  let b := sentFace n p i Q B F v.fst
+  let c := sentFace n p i P Q R s.fst
+  let d := sentFace n p i P B (F ∘ R) s.fst
+  let r := sentPaste p P Q B R F u.fst
+  let A := H (send n P B (F ∘ R) s.fst)
+  let Y := f (face n p i Q v.fst)
+  let W := f (send p P Q R u.fst)
+  LabelTransport.change (Label p Q) (Label p B) f z (restrict n p i Q B F x z e v)
+    (reindex p P Q B R F z u) c
+    (LabelTransport.square (Label p B) A A Y W z rfl (Eq.trans d r) (Eq.trans a b) (congrArg f c)
+      (Eq.trans (congrArg H s.snd) e) (Eq.symm (all n p i P Q B R F s.fst)))
+
+end FaceTransport

@@ -1,0 +1,56 @@
+import HigherCategory.CategoricalLayer
+import HigherCategory.Bicategory
+open Ambient
+open HigherCategory
+open CategoricalLayer
+namespace LowerModels
+
+def skewCategories : Enriched.Layer ordinary :=
+  @Enriched.Layer.mk ordinary SkewCat skObj
+    (fun B x y => category (skHomCat B x y)) skId1 skComp1 skLeftUnitor skRightUnitor skAssoc
+
+def skew := Enriched.extend ordinary skewCategories
+def skewCells := Enriched.comparisons ordinary skewCategories ordinaryCells
+
+def classify (C : SkewCat) : Kind skew := Enriched.new ordinary skewCategories C
+
+theorem identity (C : SkewCat) (x : skObj C) :
+    unit skew (classify C) x = skId1 C x := rfl
+
+theorem action (C : SkewCat) (x y z : skObj C) (f : skHom1 C x y) (g : skHom1 C y z) :
+    paste skew (classify C) x y z g f = skComp1 C x y z g f := rfl
+
+theorem restriction (C : SkewCat) (x y : skObj C) (f g : skHom1 C x y) :
+    cell skew (hom skew (classify C) x y) f g = skHom2 C x y f g := rfl
+
+theorem other (C : SkewCat) (x y : skObj C) (f g : skHom1 C x y)
+    (p q : skHom2 C x y f g) :
+    cell skew (hom skew (hom skew (classify C) x y) f g) p q = (p = q) := rfl
+
+theorem associator (C : SkewCat) (w x y z : skObj C)
+    (h : skHom1 C y z) (g : skHom1 C x y) (f : skHom1 C w x) :
+    @Comparisons.assoc skew skewCells (classify C) w x y z h g f =
+      skAssoc C w x y z h g f := rfl
+
+def test := classify NatDoublingSkewCat
+def first := paste skew test tt tt tt 1 (paste skew test tt tt tt 1 1)
+def second := paste skew test tt tt tt (paste skew test tt tt tt 1 1) 1
+
+theorem sides : Prod (first = 5) (second = 7) := (rfl,rfl)
+
+def directed : cell skew (hom skew test tt tt) first second :=
+  @Comparisons.assoc skew skewCells test tt tt tt tt 1 1 1
+
+theorem noReverse (h : cell skew (hom skew test tt tt) second first) : Empty := h
+
+def adjoint (C : Bicat) (w x y z : skObj C.fst)
+    (h : skHom1 C.fst y z) (g : skHom1 C.fst x y) (f : skHom1 C.fst w x) :
+    IsIso1 (skHomCat C.fst w z)
+      (paste skew (classify C.fst) w y z h (paste skew (classify C.fst) w x y g f))
+      (paste skew (classify C.fst) w x z (paste skew (classify C.fst) x y z h g) f)
+      (@Comparisons.assoc skew skewCells (classify C.fst) w x y z h g f) :=
+  C.snd.fst w x y z h g f
+
+def walking := adjoint WalkingEndBicat
+
+end LowerModels

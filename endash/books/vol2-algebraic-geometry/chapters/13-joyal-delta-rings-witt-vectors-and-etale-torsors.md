@@ -45,7 +45,7 @@ theorem live_int_delta_frob (z : Int) :
   intDelta2_frob_eq_id z
 
 def live_artin_schreier_ker :
-    (Sigma (x : F4Carrier), artinSchreierF4 x = (false, false)) ≃ Bool :=
+    (Sigma (x : F4Carrier), artinSchreierF4 x = (false, false)) ≃ᵢ Bool :=
   artinSchreier_ker_equiv_f2
 
 theorem live_witt2_teich_nonadditive

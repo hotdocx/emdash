@@ -1,0 +1,159 @@
+import HigherCategory.DisplayedWitness
+
+/- A slice starts with a variable endpoint. Its first Hom is a
+   represented family. A further Hom restricts the moving side,
+   applies the other boundary and switches which side is fixed. -/
+open Ambient
+namespace OrientedColumn
+
+def before (M : Operations) (C : Kind M) (x y z : points M C)
+    (f : cell M C x y) (g : cell M C y z) := paste M C x y z g f
+
+-- Keep the point action in the index. Separate the two classes
+-- of admissible actions and close them only under the composites
+-- used by the next Hom.
+structure Actions (M : Operations) where
+  valid : Bool -> forall (A B : Kind M), (points M A -> points M B) -> Type 1
+  post : forall (C : Kind M) (x y z : points M C) (g : cell M C y z),
+    valid false (hom M C x y) (hom M C x z) (paste M C x y z g)
+  pre : forall (C : Kind M) (x y z : points M C) (f : cell M C x y),
+    valid true (hom M C y z) (hom M C x z) (before M C x y z f)
+  change : forall (b : Bool) (A B : Kind M) (F : points M A -> points M B),
+    valid b A B F -> forall (x y : points M A), cell M A x y -> cell M B (F x) (F y)
+  under : forall (A B : Kind M) (F : points M A -> points M B) (a : valid false A B F)
+      (x y : points M A) (z : points M B) (v : cell M B (F y) z),
+    valid true (hom M A x y) (hom M B (F x) z)
+      (fun p => paste M B (F x) (F y) z v (change false A B F a x y p))
+  over : forall (A B : Kind M) (F : points M A -> points M B) (a : valid true A B F)
+      (x y : points M A) (z : points M B) (u : cell M B z (F x)),
+    valid false (hom M A x y) (hom M B z (F y))
+      (fun p => paste M B z (F x) (F y) (change true A B F a x y p) u)
+
+def Map (M : Operations) (R : Actions M) (b : Bool) (A : Kind M) : Type 1 :=
+  Sigma (B : Kind M), Sigma (z : points M B), Sigma (F : points M A -> points M B),
+    @Actions.valid M R b A B F
+
+def Code (M : Operations) (R : Actions M) (A : Kind M) : Type 1 :=
+  Sum (Sum (points M A) (points M A)) (Sum (Map M R false A) (Map M R true A))
+
+def incoming (M : Operations) (R : Actions M) (A : Kind M) (z : points M A) : Code M R A :=
+  inl (inl z)
+def outgoing (M : Operations) (R : Actions M) (A : Kind M) (z : points M A) : Code M R A :=
+  inl (inr z)
+def minus (M : Operations) (R : Actions M) (A : Kind M) (D : Map M R false A) : Code M R A :=
+  inr (inl D)
+def plus (M : Operations) (R : Actions M) (A : Kind M) (D : Map M R true A) : Code M R A :=
+  inr (inr D)
+
+def fibre (M : Operations) (R : Actions M) (A : Kind M) (D : Code M R A) :
+    points M A -> Type := by
+  cases D with
+  | inl d =>
+    cases d with
+    | inl z => exact fun x => cell M A x z
+    | inr z => exact fun x => cell M A z x
+  | inr d =>
+    cases d with
+    | inl m => exact fun x => cell M m.fst (m.snd.snd.fst x) m.snd.fst
+    | inr m => exact fun x => cell M m.fst m.snd.fst (m.snd.snd.fst x)
+
+def shift (M : Operations) (R : Actions M) (A : Kind M) (D : Code M R A) :
+    forall (x : points M A) (u : fibre M R A D x) (y : points M A) (v : fibre M R A D y),
+      Code M R (hom M A x y) := by
+  cases D with
+  | inl d =>
+    cases d with
+    | inl z => exact fun x u y v =>
+        minus M R (hom M A x y) (hom M A x z,(u,(paste M A x y z v,@Actions.post M R A x y z v)))
+    | inr z => exact fun x u y v =>
+        plus M R (hom M A x y) (hom M A z y,(v,(before M A z x y u,@Actions.pre M R A z x y u)))
+  | inr d =>
+    cases d with
+    | inl m => exact fun x u y v =>
+        let B := m.fst
+        let z := m.snd.fst
+        let F := m.snd.snd.fst
+        let a := m.snd.snd.snd
+        let f := @Actions.change M R false A B F a x y
+        plus M R (hom M A x y) (hom M B (F x) z,(u,
+          ((fun p => paste M B (F x) (F y) z v (f p)),@Actions.under M R A B F a x y z v)))
+    | inr m => exact fun x u y v =>
+        let B := m.fst
+        let z := m.snd.fst
+        let F := m.snd.snd.fst
+        let a := m.snd.snd.snd
+        let f := @Actions.change M R true A B F a x y
+        minus M R (hom M A x y) (hom M B z (F y),(v,
+          ((fun p => paste M B z (F x) (F y) (f p) u),@Actions.over M R A B F a x y z u)))
+
+def overCell (M : Operations) (R : Actions M) (A : Kind M) (D : Code M R A)
+    (x : points M A) (u : fibre M R A D x) (y : points M A) (v : fibre M R A D y) :=
+  fibre M R (hom M A x y) (shift M R A D x u y v)
+
+def Id (M : Operations) (R : Actions M) (A : Kind M) (D : Code M R A) :=
+  forall (x : points M A) (u : fibre M R A D x), overCell M R A D x u x u (unit M A x)
+
+def Join (M : Operations) (R : Actions M) (A : Kind M) (D : Code M R A) :=
+  forall (x : points M A) (u : fibre M R A D x) (y : points M A) (v : fibre M R A D y)
+      (z : points M A) (w : fibre M R A D z) (g : cell M A y z) (f : cell M A x y),
+    overCell M R A D y v z w g -> overCell M R A D x u y v f ->
+    overCell M R A D x u z w (paste M A x y z g f)
+
+def enter (M : Operations) (R : Actions M) (C : Comparisons M) (A : Kind M) (t : points M A) :
+    Join M R A (incoming M R A t) :=
+  fun x u y v z w g f b a =>
+    let K := hom M A x t
+    let p := paste M A x z t w (paste M A x y z g f)
+    let q := paste M A x y t (paste M A y z t w g) f
+    let r := paste M A x y t v f
+    let k := @Actions.change M R true (hom M A y t) K (before M A x y t f)
+      (@Actions.pre M R A x y t f) (paste M A y z t w g) v b
+    paste M K p r u a (paste M K p q r k (@Comparisons.assoc M C A x y z t w g f))
+
+def leave (M : Operations) (R : Actions M) (C : Comparisons M) (A : Kind M) (t : points M A) :
+    Join M R A (outgoing M R A t) :=
+  fun x u y v z w g f b a =>
+    let K := hom M A t z
+    let p := paste M A t y z g v
+    let q := paste M A t y z g (paste M A t x y f u)
+    let r := paste M A t x z (paste M A x y z g f) u
+    let k := @Actions.change M R false (hom M A t y) K (paste M A t y z g)
+      (@Actions.post M R A t y z g) v (paste M A t x y f u) a
+    paste M K w p r (paste M K p q r (@Comparisons.assoc M C A t x y z g f u) k) b
+
+structure Further (M : Operations) (R : Actions M) where
+  idMinus : forall (A : Kind M) (d : Map M R false A), Id M R A (minus M R A d)
+  idPlus : forall (A : Kind M) (d : Map M R true A), Id M R A (plus M R A d)
+  joinMinus : forall (A : Kind M) (d : Map M R false A), Join M R A (minus M R A d)
+  joinPlus : forall (A : Kind M) (d : Map M R true A), Join M R A (plus M R A d)
+
+def identity (M : Operations) (R : Actions M) (C : Comparisons M) (T : Further M R)
+    (A : Kind M) (D : Code M R A) : Id M R A D := by
+  cases D with
+  | inl d =>
+    cases d with
+    | inl z => exact fun x u => @Comparisons.right M C A x z u
+    | inr z => exact fun x u => @Comparisons.left M C A z x u
+  | inr d =>
+    cases d with
+    | inl m => exact @Further.idMinus M R T A m
+    | inr m => exact @Further.idPlus M R T A m
+
+def composition (M : Operations) (R : Actions M) (C : Comparisons M) (T : Further M R)
+    (A : Kind M) (D : Code M R A) : Join M R A D := by
+  cases D with
+  | inl d =>
+    cases d with
+    | inl z => exact enter M R C A z
+    | inr z => exact leave M R C A z
+  | inr d =>
+    cases d with
+    | inl m => exact @Further.joinMinus M R T A m
+    | inr m => exact @Further.joinPlus M R T A m
+
+def system (M : Operations) (R : Actions M) (C : Comparisons M) (T : Further M R) :
+    DisplayedWitness.System M :=
+  @DisplayedWitness.System.mk M (Code M R) (fibre M R) (shift M R)
+    (identity M R C T) (composition M R C T)
+
+end OrientedColumn

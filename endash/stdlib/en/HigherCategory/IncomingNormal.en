@@ -1,0 +1,42 @@
+import HigherCategory.IncomingData
+import HigherCategory.Prescribed
+open IncomingAction
+
+namespace IncomingNormal
+
+def atApex.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B) (z : Obj A) :=
+  IncomingData.descend.{j} A B (Prescribed.data.{j} A B N)
+    (Prescribed.compare.{j} A B N) z
+
+theorem localUnit.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B)
+    (z : Obj A) (p : Obj (over.{j} A z)) :
+  let F := atApex.{j} A B N z
+  (F.snd p p).map0 (idCat (over.{j} A z) p) = idCat (over.{j} B (N.fst z)) (F.fst p) := rfl
+
+def edges.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B) (z : Obj A) :
+  Prescribed.NormDomain.{j} (over.{j} A z) (over.{j} B (N.fst z)) (atApex.{j} A B N z).fst :=
+  let F := atApex.{j} A B N z
+  let K := Prescribed.NormDomain.{j} (over.{j} A z) (over.{j} B (N.fst z)) F.fst
+  setAt K (fun p => F.snd p.fst p.snd)
+
+def Faces.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B) (z : Obj A) : Type j :=
+  Prescribed.NormFaces.{j} (over.{j} A z) (over.{j} B (N.fst z)) (atApex.{j} A B N z).fst
+    (edges.{j} A B N z)
+
+def step.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B) (z : Obj A) (m : Faces.{j} A B N z) :
+    Prescribed.Normal.{j} (over.{j} A z) (over.{j} B (N.fst z)) :=
+  ((atApex.{j} A B N z).fst,(edges.{j} A B N z,m))
+
+theorem whole.{j} (A B : StrictCat j) (N : Prescribed.Normal.{j} A B) (z : Obj A) (m : Faces.{j} A B N z) :
+  Prescribed.data.{j} (over.{j} A z) (over.{j} B (N.fst z)) (step.{j} A B N z m) =
+    atApex.{j} A B N z := rfl
+
+def strictChoice.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+    Faces.{j} A B (Prescribed.fromStrict.{j} A B F) z :=
+  (Prescribed.fromStrict.{j} (over.{j} A z) (over.{j} B (F.map0 z)) (lift.{j} A B F z)).snd.snd
+
+theorem strictStep.{j} (A B : StrictCat j) (F : Functor A B) (z : Obj A) :
+  step.{j} A B (Prescribed.fromStrict.{j} A B F) z (strictChoice.{j} A B F z) =
+    Prescribed.fromStrict.{j} (over.{j} A z) (over.{j} B (F.map0 z)) (lift.{j} A B F z) := rfl
+
+end IncomingNormal

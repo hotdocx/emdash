@@ -1,0 +1,179 @@
+/- First form the pair from independent transformations over
+   a common input. Restricting after a lax map then preserves the
+   two readings and the paste at every interval height. -/
+import HigherCategory.IntervalTranspose
+import HigherCategory.MarkedSimplicialAction
+open Incoming
+namespace PostAction
+
+-- The input into the middle category may have nontrivial structure
+-- cells. Both transformations are chosen independently after it.
+def together (B C : StrictCat 0) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) :
+    Functor B (Prism.Pair C) :=
+  commaLift (Prism.endAt C) (Prism.identity C) (Prism.pack B C G H t) K u
+
+theorem recoverFirst (B C : StrictCat 0) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) :
+    Prism.first C ∘ together B C G H K t u = Prism.pack B C G H t := rfl
+
+theorem recoverSecond (B C : StrictCat 0) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) :
+    Prism.second C ∘ together B C G H K t u = Prism.pack B C H K u := rfl
+
+theorem recoverPaste (B C : StrictCat 0) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) :
+    Prism.paste C ∘ together B C G H K t u =
+      Prism.pack B C G K (compCat (FunCatLax B C) G H K u t) := rfl
+
+def after (E : MarkedProgram.System) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H : Functor B C)
+    (t : Hom (FunCatLax B C) G H) : MarkedProgram.P E A (Prism.Arrow C) :=
+  MarkedProgram.post E A B (Prism.Arrow C) F (Prism.pack B C G H t)
+
+def both (E : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A) :
+    Label n (Prism.Pair C) :=
+  send n B (Prism.Pair C) (together B C G H K t u) (MarkedProgram.run E n A B F s)
+
+theorem read (E : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A)
+    (Q : Functor (Prism.Pair C) (Prism.Arrow C)) :
+    let R := together B C G H K t u
+    send n (Prism.Pair C) (Prism.Arrow C) Q (both E n A B C F G H K t u s) =
+      RelativeAction.value E n A C (MarkedProgram.post E A B (Prism.Arrow C) F (Q ∘ R)) s :=
+  let R := together B C G H K t u
+  let d := MarkedProgram.run E n A B F s
+  Eq.trans (Eq.symm (composition n B (Prism.Pair C) (Prism.Arrow C) R Q d))
+    (RelativeAction.projectImage E n A B (Prism.Arrow C) F (Q ∘ R) s)
+
+theorem first (E : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A) :
+    send n (Prism.Pair C) (Prism.Arrow C) (Prism.first C) (both E n A B C F G H K t u s) =
+      RelativeAction.value E n A C (after E A B C F G H t) s :=
+  read E n A B C F G H K t u s (Prism.first C)
+
+theorem second (E : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A) :
+    send n (Prism.Pair C) (Prism.Arrow C) (Prism.second C) (both E n A B C F G H K t u s) =
+      RelativeAction.value E n A C (after E A B C F H K u) s :=
+  read E n A B C F G H K t u s (Prism.second C)
+
+theorem paste (E : MarkedProgram.System) (n : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A) :
+    send n (Prism.Pair C) (Prism.Arrow C) (Prism.paste C) (both E n A B C F G H K t u s) =
+      RelativeAction.value E n A C (after E A B C F G K (compCat (FunCatLax B C) G H K u t)) s :=
+  read E n A B C F G H K t u s (Prism.paste C)
+
+theorem restrict (E : MarkedProgram.System) (n p : Nat) (i : Simplicial.FaceCode p n) (A B C : StrictCat 0)
+    (F : MarkedProgram.P E A B) (G H K : Functor B C)
+    (t : Hom (FunCatLax B C) G H) (u : Hom (FunCatLax B C) H K) (s : Label n A) :
+    face n p i (Prism.Pair C) (both E n A B C F G H K t u s) =
+      both E p A B C F G H K t u (face n p i A s) :=
+  let R := together B C G H K t u
+  Eq.trans (faceSend n p i B (Prism.Pair C) R (MarkedProgram.run E n A B F s))
+    (congrArg (send p B (Prism.Pair C) R) (MarkedProgram.faces E n p i A B F s))
+end PostAction
+
+open Axes
+open IntervalMap
+namespace TowerAction
+
+def space (k : Nat) (B C : StrictCat 0) : StrictCat 0 := tower k (FunCatLax B C)
+
+theorem step (k : Nat) (B C : StrictCat 0)
+    (p q : Obj (space k B C)) (m : Hom (space k B C) p q) :
+    let D := tower k C
+    let W := spread k B C
+    (spread (Nat.succ k) B C).map0 (p,(q,m)) =
+      Prism.pack B D (W.map0 p) (W.map0 q) (W.map1 p q m) := rfl
+
+def reindex (E : MarkedProgram.System) (n k : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (v : Obj (space k B C)) (s : Label n A) : Label n (tower k C) :=
+  let W := spread k B C
+  MarkedProgram.run E n A (tower k C) (MarkedProgram.post E A B (tower k C) F (W.map0 v)) s
+
+def chain (E : MarkedProgram.System) (n k : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (p q r : Obj (space k B C)) (m : Hom (space k B C) p q)
+    (u : Hom (space k B C) q r) (s : Label n A) : Label n (Prism.Pair (tower k C)) :=
+  let W := spread k B C
+  PostAction.both E n A B (tower k C) F (W.map0 p) (W.map0 q) (W.map0 r)
+    (W.map1 p q m) (W.map1 q r u) s
+
+theorem first (E : MarkedProgram.System) (n k : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (p q r : Obj (space k B C)) (m : Hom (space k B C) p q)
+    (u : Hom (space k B C) q r) (s : Label n A) :
+    let D := tower k C
+    send n (Prism.Pair D) (Prism.Arrow D) (Prism.first D) (chain E n k A B C F p q r m u s) =
+      reindex E n (Nat.succ k) A B C F (p,(q,m)) s :=
+  let W := spread k B C
+  PostAction.first E n A B (tower k C) F (W.map0 p) (W.map0 q) (W.map0 r)
+    (W.map1 p q m) (W.map1 q r u) s
+
+theorem second (E : MarkedProgram.System) (n k : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (p q r : Obj (space k B C)) (m : Hom (space k B C) p q)
+    (u : Hom (space k B C) q r) (s : Label n A) :
+    let D := tower k C
+    send n (Prism.Pair D) (Prism.Arrow D) (Prism.second D) (chain E n k A B C F p q r m u s) =
+      reindex E n (Nat.succ k) A B C F (q,(r,u)) s :=
+  let W := spread k B C
+  PostAction.second E n A B (tower k C) F (W.map0 p) (W.map0 q) (W.map0 r)
+    (W.map1 p q m) (W.map1 q r u) s
+
+theorem paste (E : MarkedProgram.System) (n k : Nat) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (p q r : Obj (space k B C)) (m : Hom (space k B C) p q)
+    (u : Hom (space k B C) q r) (s : Label n A) :
+    let D := tower k C
+    send n (Prism.Pair D) (Prism.Arrow D) (Prism.paste D) (chain E n k A B C F p q r m u s) =
+      reindex E n (Nat.succ k) A B C F (p,(r,compCat (space k B C) p q r u m)) s :=
+  let W := spread k B C
+  PostAction.paste E n A B (tower k C) F (W.map0 p) (W.map0 q) (W.map0 r)
+    (W.map1 p q m) (W.map1 q r u) s
+
+theorem faces (E : MarkedProgram.System) (n d k : Nat) (i : Simplicial.FaceCode d n) (A B C : StrictCat 0) (F : MarkedProgram.P E A B)
+    (v : Obj (space k B C)) (s : Label n A) :
+    face n d i (tower k C) (reindex E n k A B C F v s) =
+      reindex E d k A B C F v (face n d i A s) :=
+  MarkedProgram.faces E n d i A (tower k C)
+    (MarkedProgram.post E A B (tower k C) F ((spread k B C).map0 v)) s
+
+
+theorem substitute (E : MarkedProgram.System) (n k : Nat) (K A B C : StrictCat 0)
+    (J : MarkedProgram.P E K A) (F : MarkedProgram.P E A B) (v : Obj (space k B C)) (s : Label n K) :
+    reindex E n k K B C (MarkedProgram.join E K A B J F) v s =
+      reindex E n k A B C F v (MarkedProgram.run E n K A J s) :=
+  let D := tower k C
+  let Q := (spread k B C).map0 v
+  Eq.trans (Eq.symm (RelativeAction.projectImage E n K B D (MarkedProgram.join E K A B J F) Q s))
+    (Eq.trans (congrArg (send n B D Q) (MarkedProgram.compose E n K A B J F s))
+      (RelativeAction.projectImage E n A B D F Q (MarkedProgram.run E n K A J s)))
+
+def post (k : Nat) (B C D : StrictCat 0) (Q : Functor C D) (v : Obj (space k B C)) :
+    Obj (space k B D) :=
+  (gather k B D).map0 (move k C D Q ∘ (spread k B C).map0 v)
+
+theorem postAt (k : Nat) (B C D : StrictCat 0) (Q : Functor C D) (v : Obj (space k B C)) :
+    (spread k B D).map0 (post k B C D Q v) = move k C D Q ∘ (spread k B C).map0 v :=
+  let W : StrictCat 0 := FunCatLax B (tower k D)
+  let z := move k C D Q ∘ (spread k B C).map0 v
+  congrArg (fun (R : Functor W W) => R.map0 z) (gatherThenSpread k B D)
+
+-- Prove the general relabelling rule with the two intermediate
+-- categories free before specializing to towers of interval objects.
+theorem applyPost (E : MarkedProgram.System) (n : Nat) (A B X Y : StrictCat 0) (F : MarkedProgram.P E A B)
+    (P : Functor B X) (H : Functor X Y) (R : Functor B Y) (law : R = H ∘ P) (s : Label n A) :
+    MarkedProgram.run E n A Y (MarkedProgram.post E A B Y F R) s =
+      send n X Y H (MarkedProgram.run E n A X (MarkedProgram.post E A B X F P) s) :=
+  let t := MarkedProgram.run E n A B F s
+  Eq.trans (Eq.symm (RelativeAction.projectImage E n A B Y F R s))
+    (Eq.trans (congrArg (fun (U : Functor B Y) => send n B Y U t) law)
+      (Eq.trans (composition n B X Y P H t)
+        (congrArg (send n X Y H) (RelativeAction.projectImage E n A B X F P s))))
+
+theorem postLabel (E : MarkedProgram.System) (n k : Nat) (A B C D : StrictCat 0) (F : MarkedProgram.P E A B) (Q : Functor C D)
+    (v : Obj (space k B C)) (s : Label n A) :
+    reindex E n k A B D F (post k B C D Q v) s =
+      send n (tower k C) (tower k D) (move k C D Q) (reindex E n k A B C F v s) :=
+  applyPost E n A B (tower k C) (tower k D) F ((spread k B C).map0 v) (move k C D Q)
+    ((spread k B D).map0 (post k B C D Q v)) (postAt k B C D Q v) s
+
+end TowerAction

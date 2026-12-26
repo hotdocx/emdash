@@ -80,7 +80,7 @@ theorem haShowcase_boolNot_invol (b : Bool) : Bool.not (Bool.not b) = b :=
 
 def circle_bool_monodromy_family : Circle -> Type :=
   Circle.recU1 (Type 0) Bool
-    (ua (Bool.not, (Bool.not, (haShowcase_boolNot_invol, haShowcase_boolNot_invol))))
+    (uaInverse (Bool.not, (Bool.not, (haShowcase_boolNot_invol, haShowcase_boolNot_invol))))
 
 theorem circle_bool_monodromy_at_base_rfl :
     circle_bool_monodromy_family Circle.base = Bool :=

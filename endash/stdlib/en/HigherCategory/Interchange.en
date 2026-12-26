@@ -1,0 +1,113 @@
+/- Strict interchange with three independent indices.
+
+   At outer depth i choose a triple of objects. Composition in that
+   Hom is the starting binary map. Restrict the map d times before
+   constructing the rectangle, then restrict the two answers e times.
+   The composition levels are i+1 and i+d+2. -/
+
+import HigherCategory.Iteration
+
+namespace Interchange
+
+def Boundary.{u} (n : Nat) : StrictCat u -> Type u :=
+  Iteration.natural.{u+1} (fun _ => StrictCat u -> Type u)
+    (fun _ => Unit)
+    (fun _ ih C => Sigma (x : Obj C), Sigma (y : Obj C), ih (Hom C x y)) n
+
+def ambient.{u} (n : Nat) : forall (C : StrictCat u), Boundary.{u} n C -> StrictCat u :=
+  Iteration.natural.{u+1} (fun k => forall (C : StrictCat u), Boundary.{u} k C -> StrictCat u)
+    (fun C _ => C)
+    (fun _ ih C t => ih (Hom C t.fst t.snd.fst) t.snd.snd) n
+
+def Operation.{u} : Type (u + 1) :=
+  Sigma (P : StrictCat u), Sigma (Q : StrictCat u), Sigma (R : StrictCat u),
+    Functor (ProdCat P Q) R
+
+def inputs.{u} (S : Operation.{u}) : StrictCat u := ProdCat S.fst S.snd.fst
+
+def composition.{u} (C : StrictCat u) (x y z : Obj C) : Operation.{u} :=
+  let P : StrictCat u := Hom C x y
+  let Q : StrictCat u := Hom C y z
+  let R : StrictCat u := Hom C x z
+  (P,(Q,(R,fun^f (p : ProdCat P Q) : R => compCat C x y z p.snd p.fst)))
+
+def step.{u} (S : Operation.{u}) (a b : Obj (inputs.{u} S)) : Operation.{u} :=
+  let J := S.snd.snd.snd
+  (Hom S.fst a.fst b.fst, (Hom S.snd.fst a.snd b.snd,
+    (Hom S.snd.snd.fst (J.map0 a) (J.map0 b), homFun J a b)))
+
+def restrict.{u} (n : Nat) :
+    forall (S : Operation.{u}), Boundary.{u} n (inputs.{u} S) -> Operation.{u} :=
+  Iteration.natural.{u+1} (fun k => forall (S : Operation.{u}), Boundary.{u} k (inputs.{u} S) -> Operation.{u})
+    (fun S _ => S)
+    (fun _ ih S t => ih (step.{u} S t.fst t.snd.fst) t.snd.snd) n
+
+theorem successor.{u} (n : Nat) (S : Operation.{u}) (a b : Obj (inputs.{u} S))
+    (t : Boundary.{u} n (Hom (inputs.{u} S) a b)) :
+  restrict.{u} (Nat.succ n) S (a,(b,t)) = restrict.{u} n (step.{u} S a b) t := rfl
+
+def rectangle.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) : StrictCat u :=
+  ProdCat (Hom (inputs.{u} S) a b) (Hom (inputs.{u} S) b c)
+
+def columns.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) : Operation.{u} :=
+  let J := S.snd.snd.snd
+  let M := inputs.{u} S
+  let R : StrictCat u := Hom S.snd.snd.fst (J.map0 a) (J.map0 c)
+  (Hom M a b,(Hom M b c,(R,
+    fun^f (d : rectangle.{u} S a b c) : R =>
+      (homFun J a c).map0 (compCat M a b c d.snd d.fst))))
+
+def rows.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) : Operation.{u} :=
+  let J := S.snd.snd.snd
+  let M := inputs.{u} S
+  let R : StrictCat u := Hom S.snd.snd.fst (J.map0 a) (J.map0 c)
+  (Hom M a b,(Hom M b c,(R,
+    fun^f (d : rectangle.{u} S a b c) : R =>
+      compCat S.snd.snd.fst (J.map0 a) (J.map0 b) (J.map0 c)
+        ((homFun J b c).map0 d.snd) ((homFun J a b).map0 d.fst))))
+
+theorem whole.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) :
+  columns.{u} S a b c = rows.{u} S a b c := rfl
+
+theorem atHeight.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) (e : Nat)
+    (t : Boundary.{u} e (rectangle.{u} S a b c)) :
+  restrict.{u} e (columns.{u} S a b c) t = restrict.{u} e (rows.{u} S a b c) t := rfl
+
+def operationAt.{u} (C : StrictCat u) (i : Nat) (outer : Boundary.{u} i C)
+    (x y z : Obj (ambient.{u} i C outer)) (d : Nat)
+    (within : Boundary.{u} d (inputs.{u} (composition.{u} (ambient.{u} i C outer) x y z))) :=
+  restrict.{u} d (composition.{u} (ambient.{u} i C outer) x y z) within
+
+theorem exchange.{u} (C : StrictCat u) (i : Nat) (outer : Boundary.{u} i C)
+    (x y z : Obj (ambient.{u} i C outer)) (d : Nat)
+    (within : Boundary.{u} d (inputs.{u} (composition.{u} (ambient.{u} i C outer) x y z)))
+    (a b c : Obj (inputs.{u} (operationAt.{u} C i outer x y z d within)))
+    (e : Nat)
+    (t : Boundary.{u} e (rectangle.{u} (operationAt.{u} C i outer x y z d within) a b c)) :
+  let S := operationAt.{u} C i outer x y z d within
+  restrict.{u} e (columns.{u} S a b c) t =
+    restrict.{u} e (rows.{u} S a b c) t := rfl
+
+def value.{u} (S : Operation.{u}) (v : Obj (inputs.{u} S)) : Obj S.snd.snd.fst :=
+  S.snd.snd.snd.map0 v
+
+theorem entry.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S))
+    (p : Hom S.fst a.fst b.fst) (q : Hom S.snd.fst a.snd b.snd)
+    (r : Hom S.fst b.fst c.fst) (s : Hom S.snd.fst b.snd c.snd) :
+  let J := S.snd.snd.snd
+  J.map1 a c (compCat S.fst r p, compCat S.snd.fst s q) =
+    compCat S.snd.snd.fst (J.map1 b c (r,s)) (J.map1 a b (p,q)) := rfl
+
+-- The final input is arbitrary and may be a new change at positive
+-- remaining height. Both sides retain it before choosing any filler.
+theorem observed.{u} (S : Operation.{u}) (a b c : Obj (inputs.{u} S)) (e : Nat)
+    (t : Boundary.{u} e (rectangle.{u} S a b c))
+    (v : Obj (inputs.{u} (restrict.{u} e (columns.{u} S a b c) t))) :
+  value.{u} (restrict.{u} e (columns.{u} S a b c) t) v =
+    value.{u} (restrict.{u} e (rows.{u} S a b c) t) v := rfl
+
+theorem underHom.{u} (n : Nat) (A : StrictCat u) (x y : Obj A)
+    (t : Boundary.{u} n (Hom A x y)) :
+  ambient.{u} (Nat.succ n) A (x,(y,t)) = ambient.{u} n (Hom A x y) t := rfl
+
+end Interchange

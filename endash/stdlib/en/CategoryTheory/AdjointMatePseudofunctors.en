@@ -2322,7 +2322,7 @@ structure LeftAdjointToStrictCat1Datum (C : Cat1) where
     cId (pCat Y) ((rFun X Y f).fst b)
   lObj : forall (X Y : cObj C), cHom C X Y -> cObj (pCat Y) -> cObj (pCat X)
   adjEquiv : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y)) (x : cObj (pCat X)),
-    cHom (pCat X) (lObj X Y f y) x ≃ cHom (pCat Y) y ((rFun X Y f).fst x)
+    cHom (pCat X) (lObj X Y f y) x ≃ᵢ cHom (pCat Y) y ((rFun X Y f).fst x)
   adjNatRight : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y))
     (x1 x2 : cObj (pCat X)) (k : cHom (pCat X) x1 x2) (u : cHom (pCat X) (lObj X Y f y) x1),
     (adjEquiv X Y f y x2).fst (cComp (pCat X) (lObj X Y f y) x1 x2 k u) =
@@ -2450,7 +2450,7 @@ structure RightAdjointToDefStrictCat1Datum (C : Cat1) where
     cId (MateOpCat1 (pCat Y)) ((lFun X Y f).fst b)
   rRightObj : forall (X Y : cObj C), cHom C X Y -> cObj (pCat Y) -> cObj (pCat X)
   adjEquiv : forall (X Y : cObj C) (f : cHom C X Y) (x : cObj (pCat X)) (y : cObj (pCat Y)),
-    cHom (pCat X) x (rRightObj X Y f y) ≃ cHom (pCat Y) ((lFun X Y f).fst x) y
+    cHom (pCat X) x (rRightObj X Y f y) ≃ᵢ cHom (pCat Y) ((lFun X Y f).fst x) y
   adjNatLeft : forall (X Y : cObj C) (f : cHom C X Y) (y : cObj (pCat Y))
     (x1 x2 : cObj (pCat X)) (k : cHom (pCat X) x2 x1) (u : cHom (pCat X) x1 (rRightObj X Y f y)),
     (adjEquiv X Y f x2 y).fst (cComp (pCat X) x2 x1 (rRightObj X Y f y) u k) =
@@ -3256,7 +3256,7 @@ def BoolArrowCat1 : Cat1 :=
     Constant retraction `L_bad(y) := true` (`L_bad(true) = true`) against strict `R = Id` on `BoolArrowCat1`
     refutes the single-arrow hom-adjunction `Hom(L_bad false, false) ≃ Hom(false, false)` (`Empty ≃ Unit -> Empty`)! -/
 theorem nonAdjointRetraction_no_adjEquiv_empty
-    (badAdj : forall (y x : Bool), cHom BoolArrowCat1 true x ≃ cHom BoolArrowCat1 y x) :
+    (badAdj : forall (y x : Bool), cHom BoolArrowCat1 true x ≃ᵢ cHom BoolArrowCat1 y x) :
     Empty :=
   (badAdj false false).snd.fst tt
 

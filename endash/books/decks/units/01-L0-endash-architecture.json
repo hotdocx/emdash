@@ -1,8 +1,8 @@
 {
   "id": "L0-endash-architecture",
   "level": "L0",
-  "title": "Direct Glued NbE & the Four-Artefact Blueprint (v0.1.6 · Spec v2.8.0)",
-  "summary": "How Endash v0.1.6 verifies 13,175 zero-axiom declarations directly in a 37,716-line TypeScript kernel across four monograph volumes without an external profunctor ladder.",
+  "title": "Direct Glued NbE & the Four-Artefact Blueprint (v0.2.0 · Spec v2.8.0)",
+  "summary": "How Endash v0.2.0 verifies 17,123 zero-axiom declarations directly in a 29,715-line TypeScript kernel across four monograph volumes without an external profunctor ladder.",
   "volumeSlug": "series",
   "evidenceIds": [
     "TT-EQUALITY-INDUCTION",
@@ -18,15 +18,15 @@
     {
       "id": "arch-1",
       "kind": "title",
-      "kicker": "Series Overview · L0 · v0.1.6",
+      "kicker": "Series Overview · L0 · v0.2.0",
       "heading": "Functorial Type Theory Without the Profunctor Ladder",
       "bullets": [
-        "**Direct Glued NbE Kernel (`v2.8.0`)**: `37,716` lines of strict TypeScript (`226` Core constructors, `0` runtime npm dependencies, sub-`320 KiB` gzipped browser engine).",
-        "**Zero-Axiom Library (`v0.1.6`)**: `13,175` machine-checked declarations across `22` native modules and `128` `.en` files (`printAxioms === []`), including `WType` and uniform `Nat`-indexed `Trunc`.",
+        "**Direct Glued NbE Kernel (`v2.8.0`)**: `29,715` lines of strict TypeScript (`215` Core constructors, `0` runtime npm dependencies, offline browser engine).",
+        "**Zero-Axiom Library (`v0.2.0`)**: `17,123` machine-checked declarations across `22` native modules and `327` `.en` files (`printAxioms === []`), including `WType` and uniform `Nat`-indexed `Trunc`.",
         "**Synchronized Artefacts**: Kernel TCB, `evidence.json` concordances, 4-volume monographs (`Vol. 0–III`), ISO A0 specification poster, and progressive narrated slidedecks."
       ],
       "narration": "Welcome to endash version zero point one point four, a standalone proof assistant for directed and univalent functorial type theory. Rather than compiling surface syntax through an external Lambdapi profunctor ladder, endash evaluates and checks directed morphisms, bitstream variances, well-founded WType trees, and higher inductive categories directly via glued normalization by evaluation, verifying twelve thousand eight hundred and fifty-eight zero-axiom declarations.",
-      "bookProse": "The `endash` direct kernel (`37,716 LOC`) collapses multi-layer LF encodings into direct normalization-by-evaluation algorithms while preserving strictness, bitstream variance, and non-collapse soundness invariants across `StrictCat`, `GrayCat`, and `Grpd`.",
+      "bookProse": "The `endash` direct kernel (`29,715 LOC`) collapses multi-layer LF encodings into direct normalization-by-evaluation algorithms while preserving strictness, bitstream variance, and non-collapse soundness invariants across `StrictCat`, `GrayCat`, and `Grpd`.",
       "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WType.rec", "endash:PropTrunc.empty_elim"]
     },
     {

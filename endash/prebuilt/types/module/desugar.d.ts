@@ -38,6 +38,7 @@ export interface CommandOutput {
     readonly span: SourceSpan;
 }
 export interface ModuleRunOptions {
+    readonly universeBindings?: ReadonlyMap<string, number>;
     readonly file?: string;
     readonly operators?: OperatorTable;
     readonly splices?: readonly ElabTerm[];

@@ -15,7 +15,7 @@
  *   7. Optional SHA-256 cryptographic source pins in `docs/ENDASH_DIRECT_KERNEL_OVERVIEW_ARTICLE.md`.
  */
 import '../module/node_fs_provider';
-import { BookCheckReport, BookEvidenceFile, BookManifest, BookQueryResult, BookSeriesManifest, CompiledSectionSummary, HigherComputabilityCatalog, LurieHaCatalog, RhSpineCatalog, StacksEgaCatalog, VolumeSeriesEntry } from './schema';
+import { BookCheckReport, BookEvidenceFile, BookManifest, BookQueryResult, BookSeriesManifest, BookViolation, CompiledSectionSummary, HigherComputabilityCatalog, LurieHaCatalog, RhSpineCatalog, StacksEgaCatalog, VolumeSeriesEntry } from './schema';
 export interface CheckBookSeriesOptions {
     readonly booksDir: string;
     readonly endashRoot?: string;
@@ -47,6 +47,14 @@ export interface FullCheckedSeriesBundle {
 }
 export declare function stripFencedAndInlineCode(markdown: string): string;
 export declare function slugifyHeading(raw: string): string;
+export declare function auditInlineBookText(markdown: string, relFile: string, volumeSlug: string, isVerifiedQualifiedEndashRef: (name: string) => boolean): BookViolation[];
+export declare function checkReviewer(reviewer: {
+    readonly file: string;
+    readonly caseId: string;
+}, cases: Readonly<Record<string, {
+    readonly file: string;
+    readonly tier: string;
+}>>): boolean;
 export declare function compileAndCheckBookSeries(options: CheckBookSeriesOptions): FullCheckedSeriesBundle;
 export declare function checkBookSeries(options: CheckBookSeriesOptions): BookCheckReport;
 /**

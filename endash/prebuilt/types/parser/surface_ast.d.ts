@@ -76,7 +76,7 @@ export type SurfaceLevelExpr = {
     readonly rhs: SurfaceLevelExpr;
 };
 export interface SurfaceCalcStep {
-    readonly rel: '=' | '≃';
+    readonly rel: '=' | '≃' | '≃ᵢ';
     readonly rhs: SurfaceExpr;
     readonly proof: SurfaceExpr;
     readonly span: SourceSpan;
@@ -259,7 +259,7 @@ export type SurfaceExpr = {
     readonly span: SourceSpan;
 } | {
     readonly tag: 's-universe';
-    readonly kind: 'Type' | 'Grpd' | 'StrictCat' | 'GrayCat' | 'PseudoCat' | 'WeakOmegaCat' | 'LaxCat';
+    readonly kind: 'Type' | 'Grpd' | 'StrictCat' | 'GrayCat';
     readonly level: number;
     readonly levelExpr?: SurfaceLevelExpr;
     readonly span: SourceSpan;
@@ -279,11 +279,17 @@ export type SurfaceExpr = {
     readonly body: SurfaceExpr;
     readonly span: SourceSpan;
 } | {
+    readonly tag: 's-directed-context';
+    readonly pol?: '+' | '-';
+    readonly binders: readonly SurfaceBinder[];
+    readonly span: SourceSpan;
+} | {
     /**
      * Bunched functorial abstraction `fun^f (x : A, y : B; z : C) => body`
      * (`,` = Cartesian `Cart` bunch; `;` = ordered Gray/dependent stage).
      */
     readonly tag: 's-fun-lam';
+    readonly movement?: true;
     readonly stages: readonly (readonly SurfaceBinder[])[];
     readonly codCat?: SurfaceExpr;
     readonly body: SurfaceExpr;
@@ -475,6 +481,7 @@ export type SurfaceCommand = {
     readonly span: SourceSpan;
 } | {
     readonly tag: 'sc-check';
+    readonly movement?: true;
     readonly expr: SurfaceExpr;
     readonly span: SourceSpan;
 } | {

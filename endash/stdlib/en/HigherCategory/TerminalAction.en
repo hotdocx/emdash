@@ -1,0 +1,103 @@
+import HigherCategory.SkewMap
+open LocalSkew
+open SkewMap
+namespace TerminalAction
+
+def base : LocalSkew.Data :=
+  LocalSkew.Data.mk Unit (fun _ _ => TerminalCat)
+    (fun _ _ _ _ => IsTruncFromProp.unit 1)
+    (fun _ => tt)
+    (fun _ _ _ => inl (fun^f (_ : ProdCat TerminalCat TerminalCat) : TerminalCat => tt))
+    (fun _ _ _ _ _ _ _ => tt) (fun _ _ _ => tt) (fun _ _ _ => tt)
+
+def terminal : Model :=
+  (base,((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => rfl),
+    ((fun _ _ _ _ _ => rfl),((fun _ _ _ _ _ => rfl),
+    ((fun _ _ _ _ _ _ _ _ _ => rfl),((fun _ _ _ _ _ => rfl),
+    ((fun _ _ _ _ _ => rfl),((fun _ _ _ _ _ => rfl),fun _ => rfl))))))))
+
+def Data (C : Model) : Type :=
+  Sigma (x : ObjOf C), Sigma (t : Obj (H C x x)),
+    Prod (Obj (Hom (H C x x) (one C x) t)) (Obj (Hom (H C x x) (pair C x x x t t) t))
+
+def Equations (C : Model) (M : Data C) : Type :=
+  let x := M.fst
+  let t := M.snd.fst
+  let u := M.snd.snd.fst
+  let m := M.snd.snd.snd
+  let e := one C x
+  let K := H C x x
+  let j := pair C x x x
+  let tt' := j t t
+  Prod
+    (compCat K (j t tt') tt' t m
+      (compCat K (j t tt') (j tt' t) tt'
+        (fixedSecond C x x x t tt' t m) (assoc C x x x x t t t)) =
+     compCat K (j t tt') tt' t m (fixedFirst C x x x t tt' t m))
+    (Prod
+      (compCat K t tt' t m
+        (compCat K t (j e t) tt' (fixedSecond C x x x t e t u) (left C x x t)) = idCat K t)
+      (compCat K (j t e) tt' t m (fixedFirst C x x x t e t u) = right C x x t))
+
+def Monad (C : Model) : Type := Sigma (M : Data C), Equations C M
+
+def pointMap (C : Model) (M : Monad C) : Points terminal C :=
+  let x := M.fst.fst
+  ((fun _ => x),fun _ _ => fun^f (_ : TerminalCat) : H C x x => M.fst.snd.fst)
+
+def horizontalUnit (C : Model) (x : ObjOf C) (t : Obj (H C x x)) :
+    let K := H C x x
+    horizontal C x x x t t t t (idCat K t) (idCat K t) = idCat K (pair C x x x t t) :=
+  let K := H C x x
+  let z := pair C x x x t t
+  let law := units K K K (LocalSkew.Data.multiply C.fst x x x) t t
+  congrArg (fun (u : Hom K z z) => compCat K z z z u u) law
+
+def construct (C : Model) (M : Monad C) : Lax terminal C :=
+  let x := M.fst.fst
+  let t := M.fst.snd.fst
+  let P := pointMap C M
+  let K := H C x x
+  let z := pair C x x x t t
+  let m := M.fst.snd.snd.snd
+  let mu : PairLaw terminal C P := fun _ _ _ _ _ => m
+  let eta : UnitLaw terminal C P := fun _ => M.fst.snd.snd.fst
+  let s : Square terminal C P mu :=
+    fun _ _ _ _ _ _ _ _ _ =>
+    congrArg (fun (p : Hom K z z) => compCat K z z t m p)
+      (Eq.symm (horizontalUnit C x t))
+  (P,(eta,(mu,(s,((fun _ _ _ _ _ _ _ => M.snd.fst),
+    ((fun _ _ _ => M.snd.snd.fst),fun _ _ _ => M.snd.snd.snd))))))
+
+def extract (C : Model) (T : Lax terminal C) : Monad C :=
+  let d : Data C :=
+    (T.fst.fst tt,((T.fst.snd tt tt).map0 tt,
+      (T.snd.fst tt,T.snd.snd.fst tt tt tt tt tt)))
+  let laws := T.snd.snd.snd.snd
+  (d,(laws.fst tt tt tt tt tt tt tt,(laws.snd.fst tt tt tt,laws.snd.snd tt tt tt)))
+
+theorem round (C : Model) (M : Monad C) : extract C (construct C M) = M := rfl
+
+theorem uniqueSquare (C : Model) (F : Points terminal C) (m : PairLaw terminal C F) :
+    IsProp (Square terminal C F m) := by
+  intro s t
+  ext x y z a b p q e d
+  exact LocalSkew.Data.sets C.fst (F.fst x) (F.fst z)
+    (pair C (F.fst x) (F.fst y) (F.fst z) ((F.snd y z).map0 a) ((F.snd x y).map0 p))
+    ((F.snd x z).map0 (pair terminal x y z b q)) _ _ _ _
+
+theorem back (C : Model) (T : Lax terminal C) :
+    construct C (extract C T) = T :=
+  let F := T.fst
+  let U := T.snd.fst
+  let m := T.snd.snd.fst
+  let laws := T.snd.snd.snd
+  let S := construct C (extract C T)
+  let built := S.snd.snd.snd.fst
+  congrArg (fun (p : Square terminal C F m) => ((F,(U,(m,(p,laws.snd)))) : Lax terminal C))
+    (uniqueSquare C F m built laws.fst)
+
+def correspondence (C : Model) : InverseData (Monad C) (Lax terminal C) :=
+  (construct C,(extract C,(round C,back C)))
+
+end TerminalAction

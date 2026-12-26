@@ -10,11 +10,11 @@
     1. **Pure Regime-1 `StrictCat 0` Adjoint-Mate Theorem (`nativePseudoFunctorOfLeftAdjoints`, `0` `rCongrFrom`, `0` `hSet` Assumptions!)**:
        Given ANY native `K : StrictCat 0`, a strict covariant right-adjoint diagram `R : Functor K (CatCart 0)`
        (so `R(id_x) ≡ Id_{R(x)}` and `R(g ∘_K f) ≡ R(g) ∘ R(f)` hold **judgmentally by `rfl`**!), and
-       pointwise native kernel `Cat.Adjunction`s `adj(f) : Adjunction (R.map0 y) (R.map0 x) (L f) (R.map1 f)`:
+       pointwise path-natural adjunctions `adj(f) : NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L f) (R.map1 f)`:
          - `nativeMateUnitorTo x` IS `(adj (idCat K x)).fst` (`unit` directly, **by `rfl`**!),
          - `nativeMateUnitorFrom x` IS `(adj (idCat K x)).snd.fst` (`counit` directly, **by `rfl`**!),
-         - `nativeMateCompositorTo g f` & `nativeMateCompositorFrom g f` are whole native `FunCatCart`
-           strict transformations (`Obj (Hom (FunCatCart (R.map0 z) (R.map0 x)) ...)`),
+         - `nativeMateCompositorTo g f` & `nativeMateCompositorFrom g f` are whole native `FunCatNatural`
+           strict transformations (`Obj (Hom (FunCatNatural (R.map0 z) (R.map0 x)) ...)`),
          - Full left/right inverse, Mac Lane pentagon, left triangle, and right triangle coherence laws are
            proved directly via Došen mates (`Adjunction.mate_left_right`, `dosen_cut_left`, `dosen_cut_right`)
            with **zero `rCongrFrom` / `Eq.rec` base-associativity transports and zero Hom-`hSet` assumptions**!
@@ -34,8 +34,8 @@
        - `NC-45b` (ii): On native `F2NativeRing : Obj CommRingCat`, raw carrier vs. `TensorGenRaw` refutes
          `Bool = cc4TensorGenRaw Bool Bool -> Empty` (`f2RawCarrier_eq_tensorGen_empty`) and naive middle-factor
          dropping `(c, (b, a)) ↦ (c, a)` violates `B`-bilinearity (`-> Empty`), while `qcohNativePullbackPseudo`
-         furnishes the coherent invertible `FunCatCart` compositor `μ_{ψ, φ}` & unitor `η_R`;
-       - `NC-45b` (iii): Twisted native `Cat.Adjunction` cleavage on `CodiscBoolCat : StrictCat 0` (`twist ⊣ Id`)
+         furnishes the coherent invertible `FunCatNatural` compositor `μ_{ψ, φ}` & unitor `η_R`;
+       - `NC-45b` (iii): Twisted native `NativeAdjunctionU1` cleavage on `CodiscBoolCat : StrictCat 0` (`twist ⊣ Id`)
          and central `Bool.not` `NativeAdjunctionU1` cleavage `Id ⊣ Id` on `Z2SetCat : StrictCat 1` satisfy 100%
          of pentagon and triangle coherence while refuting `η = idCat -> Empty` (`z2TwistedMateUnitor_eq_id_empty`)
          and `μ = idCat -> Empty` (`z2TwistedMateCompositor_eq_id_empty`)!
@@ -55,60 +55,60 @@ open HigherCategory
 --    (`nativePseudoFunctorOfLeftAdjoints`, `0` `rCongrFrom`, `0` `hSet` Assumptions!)
 -- ============================================================================
 
-/-- Left whiskering `P ◁ τ` in native `FunCatCart A C` (`StrictCat 0`, `.atObj a ≡ P.map1 (τ.atObj a)` by `rfl`). -/
+/-- Left whiskering `P ◁ τ` in native `FunCatNatural A C` (`StrictCat 0`, `.atObj a ≡ P.map1 (τ.atObj a)` by `rfl`). -/
 def whiskerLeftCart
     (A B C : StrictCat 0)
     (P : Functor B C)
     {F G : Functor A B}
-    (tau : Obj (Hom (FunCatCart A B) F G)) :
-    Obj (Hom (FunCatCart A C) (P ∘ F) (P ∘ G)) :=
-  (fun^f (H : FunCatCart A B) : FunCatCart A C => P ∘ H).map1 tau
+    (tau : Obj (Hom (FunCatNatural A B) F G)) :
+    Obj (Hom (FunCatNatural A C) (P ∘ F) (P ∘ G)) :=
+  (fun^f (H : FunCatNatural A B) : FunCatNatural A C => P ∘ H).map1 tau
 
-/-- Right whiskering `τ ▷ Q` in native `FunCatCart Z B` (`StrictCat 0`, `.atObj z ≡ τ.atObj (Q.map0 z)` by `rfl`). -/
+/-- Right whiskering `τ ▷ Q` in native `FunCatNatural Z B` (`StrictCat 0`, `.atObj z ≡ τ.atObj (Q.map0 z)` by `rfl`). -/
 def whiskerRightCart
     (Z A B : StrictCat 0)
     {F G : Functor A B}
-    (tau : Obj (Hom (FunCatCart A B) F G))
+    (tau : Obj (Hom (FunCatNatural A B) F G))
     (Q : Functor Z A) :
-    Obj (Hom (FunCatCart Z B) (F ∘ Q) (G ∘ Q)) :=
-  (fun^f (H : FunCatCart A B) : FunCatCart Z B => H ∘ Q).map1 tau
+    Obj (Hom (FunCatNatural Z B) (F ∘ Q) (G ∘ Q)) :=
+  (fun^f (H : FunCatNatural A B) : FunCatNatural Z B => H ∘ Q).map1 tau
 
 /-- Left-naturality of `Adjunction.mateRight` (`Φ(m ∘ L(h)) = Φ(m) ∘ h`, `0` axioms, `0` `hSet`). -/
 theorem adjMateRight_precomp_L
     {A B : StrictCat 0} {F : Functor A B} {G : Functor B A}
-    (adj : Adjunction A B F G)
+    (adj : NativeAdjunctionU1 A B F G)
     {a0 a1 : Obj A} {b : Obj B}
     (h : Obj (Hom A a0 a1))
     (m : Obj (Hom B (F.map0 a1) b)) :
-    @Adjunction.mateRight A B F G adj a0 b (compCat B m (F.map1 h)) =
-      compCat A (@Adjunction.mateRight A B F G adj a1 b m) h :=
+    @nativeAdjMateRightU1 A B F G adj a0 b (compCat B m (F.map1 h)) =
+      compCat A (@nativeAdjMateRightU1 A B F G adj a1 b m) h :=
   let etaNat :
-      compCat A (G.map1 (F.map1 h)) (@Adjunction.unitAt A B F G adj a0) =
-        compCat A (@Adjunction.unitAt A B F G adj a1) h :=
-    strictNatEq adj.snd.fst a0 a1 h
+      compCat A (G.map1 (F.map1 h)) (@nativeAdjUnitAtU1 A B F G adj a0) =
+        compCat A (@nativeAdjUnitAtU1 A B F G adj a1) h :=
+    strictNatEq adj.fst a0 a1 h
   calc
-    compCat A (compCat A (G.map1 m) (G.map1 (F.map1 h))) (@Adjunction.unitAt A B F G adj a0)
-      = compCat A (G.map1 m) (compCat A (G.map1 (F.map1 h)) (@Adjunction.unitAt A B F G adj a0)) := rfl
-    _ = compCat A (G.map1 m) (compCat A (@Adjunction.unitAt A B F G adj a1) h) :=
+    compCat A (compCat A (G.map1 m) (G.map1 (F.map1 h))) (@nativeAdjUnitAtU1 A B F G adj a0)
+      = compCat A (G.map1 m) (compCat A (G.map1 (F.map1 h)) (@nativeAdjUnitAtU1 A B F G adj a0)) := rfl
+    _ = compCat A (G.map1 m) (compCat A (@nativeAdjUnitAtU1 A B F G adj a1) h) :=
         congrArg (fun (u : Obj (Hom A a0 (G.map0 (F.map0 a1)))) => compCat A (G.map1 m) u) etaNat
-    _ = compCat A (compCat A (G.map1 m) (@Adjunction.unitAt A B F G adj a1)) h := rfl
+    _ = compCat A (compCat A (G.map1 m) (@nativeAdjUnitAtU1 A B F G adj a1)) h := rfl
 
-/-- Injectivity of `Adjunction.mateRight` via left-cancellation by `Adjunction.mateLeft` (`0` axioms). -/
+/-- Injectivity of `nativeAdjMateRightU1` via left-cancellation by `nativeAdjMateLeftU1` (`0` axioms). -/
 theorem adjMateRight_inj
     {A B : StrictCat 0} {F : Functor A B} {G : Functor B A}
-    (adj : Adjunction A B F G)
+    (adj : NativeAdjunctionU1 A B F G)
     {a : Obj A} {b : Obj B}
     (m1 m2 : Obj (Hom B (F.map0 a) b))
-    (hEq : @Adjunction.mateRight A B F G adj a b m1 = @Adjunction.mateRight A B F G adj a b m2) :
+    (hEq : @nativeAdjMateRightU1 A B F G adj a b m1 = @nativeAdjMateRightU1 A B F G adj a b m2) :
     m1 = m2 :=
   calc
-    m1 = @Adjunction.mateLeft A B F G adj a b (@Adjunction.mateRight A B F G adj a b m1) :=
-        Eq.symm (@Adjunction.mate_left_right A B F G adj a b m1)
-    _ = @Adjunction.mateLeft A B F G adj a b (@Adjunction.mateRight A B F G adj a b m2) :=
-        congrArg (@Adjunction.mateLeft A B F G adj a b) hEq
-    _ = m2 := @Adjunction.mate_left_right A B F G adj a b m2
+    m1 = @nativeAdjMateLeftU1 A B F G adj a b (@nativeAdjMateRightU1 A B F G adj a b m1) :=
+        Eq.symm (@nativeAdjMateLeftRightU1 A B F G adj a b m1)
+    _ = @nativeAdjMateLeftU1 A B F G adj a b (@nativeAdjMateRightU1 A B F G adj a b m2) :=
+        congrArg (@nativeAdjMateLeftU1 A B F G adj a b) hEq
+    _ = m2 := @nativeAdjMateLeftRightU1 A B F G adj a b m2
 
-/-- **Emergent Native `FunCatCart` Mate Unitor `η_x : Id_{R(x)} ⇒ L(id_x)`**:
+/-- **Emergent Native `FunCatNatural` Mate Unitor `η_x : Id_{R(x)} ⇒ L(id_x)`**:
     Because `R : Functor K (CatCart 0)` satisfies `R.map1 (idCat K x) ≡ idStrictFun (R.map0 x)` by **`rfl`**,
     `(adj x x (idCat K x)).fst` (`unit`) ALREADY has type `Id_{R(x)} ⇒ L(id_x)` judgmentally by **`rfl`**! -/
 def nativeMateUnitorTo
@@ -116,34 +116,34 @@ def nativeMateUnitorTo
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x : Obj K) :
-    Obj (Hom (FunCatCart (R.map0 x) (R.map0 x)) (idStrictFun (R.map0 x)) (L x x (idCat K x))) :=
-  (adj x x (idCat K x)).snd.fst
+    Obj (Hom (FunCatNatural (R.map0 x) (R.map0 x)) (idStrictFun (R.map0 x)) (L x x (idCat K x))) :=
+  (adj x x (idCat K x)).fst
 
-/-- **Emergent Native `FunCatCart` Mate Unitor Inverse `η_x⁻¹ : L(id_x) ⇒ Id_{R(x)}`**:
-    `(adj x x (idCat K x)).snd.snd.fst` (`counit`) ALREADY has type `L(id_x) ⇒ Id_{R(x)}` by **`rfl`**! -/
+/-- **Emergent Native `FunCatNatural` Mate Unitor Inverse `η_x⁻¹ : L(id_x) ⇒ Id_{R(x)}`**:
+    `(adj x x (idCat K x)).snd.fst` (`counit`) ALREADY has type `L(id_x) ⇒ Id_{R(x)}` by **`rfl`**! -/
 def nativeMateUnitorFrom
     (K : StrictCat 0)
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x : Obj K) :
-    Obj (Hom (FunCatCart (R.map0 x) (R.map0 x)) (L x x (idCat K x)) (idStrictFun (R.map0 x))) :=
-  (adj x x (idCat K x)).snd.snd.fst
+    Obj (Hom (FunCatNatural (R.map0 x) (R.map0 x)) (L x x (idCat K x)) (idStrictFun (R.map0 x))) :=
+  (adj x x (idCat K x)).snd.fst
 
-/-- **Emergent Native `FunCatCart` Mate Compositor `μ_{g, f} : L(f) ∘ L(g) ⇒ L(g ∘_K f)`**:
-    Assembled directly in `FunCatCart (R.map0 z) (R.map0 x)` because `R.map1 (compCat K g f) ≡ R.map1 g ∘ R.map1 f`
+/-- **Emergent Native `FunCatNatural` Mate Compositor `μ_{g, f} : L(f) ∘ L(g) ⇒ L(g ∘_K f)`**:
+    Assembled directly in `FunCatNatural (R.map0 z) (R.map0 x)` because `R.map1 (compCat K g f) ≡ R.map1 g ∘ R.map1 f`
     holds **judgmentally by `rfl`**! -/
 def nativeMateCompositorTo
     (K : StrictCat 0)
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) :
-    Obj (Hom (FunCatCart (R.map0 z) (R.map0 x)) (L x y f ∘ L y z g) (L x z (compCat K g f))) :=
+    Obj (Hom (FunCatNatural (R.map0 z) (R.map0 x)) (L x y f ∘ L y z g) (L x z (compCat K g f))) :=
   let Rx := R.map0 x
   let Ry := R.map0 y
   let Rz := R.map0 z
@@ -151,20 +151,20 @@ def nativeMateCompositorTo
   let Lg := L y z g
   let Lgf := L x z (compCat K g f)
   let Rf := R.map1 f
-  let step1 := whiskerLeftCart Rz Rz Rx (Lf ∘ Lg) (adj x z (compCat K g f)).snd.fst
-  let step2 := whiskerLeftCart Rz Ry Rx Lf (whiskerRightCart Rz Ry Ry (adj y z g).snd.snd.fst (Rf ∘ Lgf))
-  let step3 := whiskerRightCart Rz Rx Rx (adj x y f).snd.snd.fst Lgf
-  compCat (FunCatCart Rz Rx) step3 (compCat (FunCatCart Rz Rx) step2 step1)
+  let step1 := whiskerLeftCart Rz Rz Rx (Lf ∘ Lg) (adj x z (compCat K g f)).fst
+  let step2 := whiskerLeftCart Rz Ry Rx Lf (whiskerRightCart Rz Ry Ry (adj y z g).snd.fst (Rf ∘ Lgf))
+  let step3 := whiskerRightCart Rz Rx Rx (adj x y f).snd.fst Lgf
+  compCat (FunCatNatural Rz Rx) step3 (compCat (FunCatNatural Rz Rx) step2 step1)
 
-/-- **Emergent Native `FunCatCart` Mate Compositor Inverse `μ_{g, f}⁻¹ : L(g ∘_K f) ⇒ L(f) ∘ L(g)`**! -/
+/-- **Emergent Native `FunCatNatural` Mate Compositor Inverse `μ_{g, f}⁻¹ : L(g ∘_K f) ⇒ L(f) ∘ L(g)`**! -/
 def nativeMateCompositorFrom
     (K : StrictCat 0)
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) :
-    Obj (Hom (FunCatCart (R.map0 z) (R.map0 x)) (L x z (compCat K g f)) (L x y f ∘ L y z g)) :=
+    Obj (Hom (FunCatNatural (R.map0 z) (R.map0 x)) (L x z (compCat K g f)) (L x y f ∘ L y z g)) :=
   let Rx := R.map0 x
   let Ry := R.map0 y
   let Rz := R.map0 z
@@ -173,11 +173,11 @@ def nativeMateCompositorFrom
   let Lgf := L x z (compCat K g f)
   let Rg := R.map1 g
   let compUnit :=
-    compCat (FunCatCart Rz Rz)
-      (whiskerLeftCart Rz Ry Rz Rg (whiskerRightCart Rz Ry Ry (adj x y f).snd.fst Lg))
-      (adj y z g).snd.fst
-  compCat (FunCatCart Rz Rx)
-    (whiskerRightCart Rz Rx Rx (adj x z (compCat K g f)).snd.snd.fst (Lf ∘ Lg))
+    compCat (FunCatNatural Rz Rz)
+      (whiskerLeftCart Rz Ry Rz Rg (whiskerRightCart Rz Ry Ry (adj x y f).fst Lg))
+      (adj y z g).fst
+  compCat (FunCatNatural Rz Rx)
+    (whiskerRightCart Rz Rx Rx (adj x z (compCat K g f)).snd.fst (Lf ∘ Lg))
     (whiskerLeftCart Rz Rz Rx Lgf compUnit)
 
 /-- Fundamental 2-arrow right-mate representation equation:
@@ -187,15 +187,15 @@ theorem nativeMateCompositorTo_repr
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
     (c : Obj (R.map0 z)) :
-    @Adjunction.mateRight (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
+    @nativeAdjMateRightU1 (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
       ((R.map1 f).map0 ((L x z (compCat K g f)).map0 c))
-      (@Adjunction.mateRight (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
+      (@nativeAdjMateRightU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
         ((L y z g).map0 c) ((L x z (compCat K g f)).map0 c)
         ((nativeMateCompositorTo K R L adj x y z g f).atObj c)) =
-      @Adjunction.unitAt (R.map0 z) (R.map0 x) (L x z (compCat K g f)) (R.map1 (compCat K g f))
+      @nativeAdjUnitAtU1 (R.map0 z) (R.map0 x) (L x z (compCat K g f)) (R.map1 (compCat K g f))
         (adj x z (compCat K g f)) c :=
   let Rx := R.map0 x
   let Ry := R.map0 y
@@ -209,17 +209,17 @@ theorem nativeMateCompositorTo_repr
   let af := adj x y f
   let ag := adj y z g
   let agf := adj x z (compCat K g f)
-  let etaGf := @Adjunction.unitAt Rz Rx Lgf Rgf agf c
-  let inner := @Adjunction.mateLeft Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) etaGf
+  let etaGf := @nativeAdjUnitAtU1 Rz Rx Lgf Rgf agf c
+  let inner := @nativeAdjMateLeftU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) etaGf
   calc
-    @Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
-        (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c)
-          (@Adjunction.mateLeft Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) inner))
-      = @Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) inner :=
-        congrArg (@Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)))
-          (@Adjunction.mate_right_left Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) inner)
+    @nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
+        (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c)
+          (@nativeAdjMateLeftU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) inner))
+      = @nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) inner :=
+        congrArg (@nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)))
+          (@nativeAdjMateRightLeftU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) inner)
     _ = etaGf :=
-        @Adjunction.mate_right_left Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) etaGf
+        @nativeAdjMateRightLeftU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c)) etaGf
 
 /-- Fundamental 1-arrow right-mate representation of `μFrom_{g, f}`:
     `Φ_{g ∘ f}(μFrom_{g, f}(c)) = Φ_g(Φ_f(id_{L(f)(L(g) c)}))` (`0` transports)! -/
@@ -228,23 +228,23 @@ theorem nativeMateCompositorFrom_repr
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
     (c : Obj (R.map0 z)) :
-    @Adjunction.mateRight (R.map0 z) (R.map0 x) (L x z (compCat K g f)) (R.map1 (compCat K g f))
+    @nativeAdjMateRightU1 (R.map0 z) (R.map0 x) (L x z (compCat K g f)) (R.map1 (compCat K g f))
       (adj x z (compCat K g f)) c ((L x y f ∘ L y z g).map0 c)
       ((nativeMateCompositorFrom K R L adj x y z g f).atObj c) =
-    @Adjunction.mateRight (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
+    @nativeAdjMateRightU1 (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
       ((R.map1 f).map0 ((L x y f ∘ L y z g).map0 c))
-      (@Adjunction.mateRight (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
+      (@nativeAdjMateRightU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
         ((L y z g).map0 c) ((L x y f ∘ L y z g).map0 c)
         (idCat (R.map0 x) ((L x y f ∘ L y z g).map0 c))) :=
-  @Adjunction.mate_right_left
+  @nativeAdjMateRightLeftU1
     (R.map0 z) (R.map0 x) (L x z (compCat K g f)) (R.map1 (compCat K g f))
     (adj x z (compCat K g f)) c ((L x y f ∘ L y z g).map0 c)
-    (@Adjunction.mateRight (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
+    (@nativeAdjMateRightU1 (R.map0 z) (R.map0 y) (L y z g) (R.map1 g) (adj y z g) c
       ((R.map1 f).map0 ((L x y f ∘ L y z g).map0 c))
-      (@Adjunction.mateRight (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
+      (@nativeAdjMateRightU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f) (adj x y f)
         ((L y z g).map0 c) ((L x y f ∘ L y z g).map0 c)
         (idCat (R.map0 x) ((L x y f ∘ L y z g).map0 c))))
 
@@ -254,13 +254,13 @@ theorem nativeMateUnitor_left_inv
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x : Obj K) (a : Obj (R.map0 x)) :
     compCat (R.map0 x)
       ((nativeMateUnitorFrom K R L adj x).atObj a)
       ((nativeMateUnitorTo K R L adj x).atObj a) =
     idCat (R.map0 x) a :=
-  @Adjunction.zag (R.map0 x) (R.map0 x) (L x x (idCat K x)) (R.map1 (idCat K x)) (adj x x (idCat K x)) a
+  (adj x x (idCat K x)).snd.snd.snd a
 
 /-- Unitor right inverse: `η_x(a) ∘ η_x⁻¹(a) = id_{L(id_x) a}` (`4` lines via `Φ_{id_x}` injectivity)! -/
 theorem nativeMateUnitor_right_inv
@@ -268,7 +268,7 @@ theorem nativeMateUnitor_right_inv
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x : Obj K) (a : Obj (R.map0 x)) :
     compCat (R.map0 x)
       ((nativeMateUnitorTo K R L adj x).atObj a)
@@ -279,7 +279,7 @@ theorem nativeMateUnitor_right_inv
   let aid := adj x x (idCat K x)
   let uTo := (nativeMateUnitorTo K R L adj x).atObj a
   let uFrom := (nativeMateUnitorFrom K R L adj x).atObj a
-  adjMateRight_inj aid
+  @adjMateRight_inj Rx Rx Lid (R.map1 (idCat K x)) aid a (Lid.map0 a)
     (compCat Rx uTo uFrom)
     (idCat Rx (Lid.map0 a))
     (calc
@@ -295,7 +295,7 @@ theorem nativeMateCompositor_left_inv
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
     (c : Obj (R.map0 z)) :
     compCat (R.map0 x)
@@ -318,23 +318,23 @@ theorem nativeMateCompositor_left_inv
     (compCat Rx mFrom mTo)
     (idCat Rx ((Lf ∘ Lg).map0 c))
     (adjMateRight_inj ag
-      (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) (compCat Rx mFrom mTo))
-      (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) (idCat Rx ((Lf ∘ Lg).map0 c)))
+      (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) (compCat Rx mFrom mTo))
+      (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) (idCat Rx ((Lf ∘ Lg).map0 c)))
       (calc
         compCat Rz
-            (Rg.map1 (compCat Ry (Rf.map1 mFrom) (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo)))
-            (@Adjunction.unitAt Rz Ry Lg Rg ag c)
+            (Rg.map1 (compCat Ry (Rf.map1 mFrom) (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo)))
+            (@nativeAdjUnitAtU1 Rz Ry Lg Rg ag c)
           = compCat Rz
               (Rg.map1 (Rf.map1 mFrom))
-              (@Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
-                (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo)) := rfl
+              (@nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
+                (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo)) := rfl
         _ = compCat Rz
               (Rg.map1 (Rf.map1 mFrom))
-              (@Adjunction.unitAt Rz Rx Lgf (R.map1 (compCat K g f)) (adj x z (compCat K g f)) c) :=
+              (@nativeAdjUnitAtU1 Rz Rx Lgf (R.map1 (compCat K g f)) (adj x z (compCat K g f)) c) :=
             congrArg (fun w => compCat Rz (Rg.map1 (Rf.map1 mFrom)) w)
               (nativeMateCompositorTo_repr K R L adj x y z g f c)
-        _ = @Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 ((Lf ∘ Lg).map0 c))
-              (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c)
+        _ = @nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 ((Lf ∘ Lg).map0 c))
+              (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c)
                 (idCat Rx ((Lf ∘ Lg).map0 c))) :=
             nativeMateCompositorFrom_repr K R L adj x y z g f c))
 
@@ -344,7 +344,7 @@ theorem nativeMateCompositor_right_inv
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y))
     (c : Obj (R.map0 z)) :
     compCat (R.map0 x)
@@ -366,20 +366,20 @@ theorem nativeMateCompositor_right_inv
   let mTo := (nativeMateCompositorTo K R L adj x y z g f).atObj c
   let mFrom := (nativeMateCompositorFrom K R L adj x y z g f).atObj c
   let idLfLg := idCat Rx ((Lf ∘ Lg).map0 c)
-  adjMateRight_inj agf
+  @adjMateRight_inj Rz Rx Lgf Rgf agf c (Lgf.map0 c)
     (compCat Rx mTo mFrom)
     (idCat Rx (Lgf.map0 c))
     (calc
-      compCat Rz (Rgf.map1 mTo) (@Adjunction.mateRight Rz Rx Lgf Rgf agf c ((Lf ∘ Lg).map0 c) mFrom)
+      compCat Rz (Rgf.map1 mTo) (@nativeAdjMateRightU1 Rz Rx Lgf Rgf agf c ((Lf ∘ Lg).map0 c) mFrom)
         = compCat Rz
             (Rg.map1 (Rf.map1 mTo))
-            (@Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 ((Lf ∘ Lg).map0 c))
-              (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) idLfLg)) :=
+            (@nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 ((Lf ∘ Lg).map0 c))
+              (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) ((Lf ∘ Lg).map0 c) idLfLg)) :=
           congrArg (fun w => compCat Rz (Rgf.map1 mTo) w)
             (nativeMateCompositorFrom_repr K R L adj x y z g f c)
-      _ = @Adjunction.mateRight Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
-            (@Adjunction.mateRight Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo) := rfl
-      _ = @Adjunction.unitAt Rz Rx Lgf Rgf agf c :=
+      _ = @nativeAdjMateRightU1 Rz Ry Lg Rg ag c (Rf.map0 (Lgf.map0 c))
+            (@nativeAdjMateRightU1 Ry Rx Lf Rf af (Lg.map0 c) (Lgf.map0 c) mTo) := rfl
+      _ = @nativeAdjUnitAtU1 Rz Rx Lgf Rgf agf c :=
           nativeMateCompositorTo_repr K R L adj x y z g f c)
 
 /-- **Transport-Free Contravariant Mac Lane Pentagon (`nativeMate_pentagon`, `0` `rCongrFrom`!)**:
@@ -390,7 +390,7 @@ theorem nativeMate_pentagon
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (w x y z : Obj K)
     (h : Obj (Hom K y z)) (g : Obj (Hom K x y)) (f : Obj (Hom K w x))
     (d : Obj (R.map0 z)) :
@@ -428,70 +428,70 @@ theorem nativeMate_pentagon
   let muH_g := (nativeMateCompositorTo K R L adj x y z h g).atObj d
   let muH_gf := (nativeMateCompositorTo K R L adj w y z h (compCat K g f)).atObj d
   let muG_f := (nativeMateCompositorTo K R L adj w x y g f).atObj (Lh.map0 d)
-  let phiF_muHg_f := @Adjunction.mateRight Rx Rw Lf Rf af (Lhg.map0 d) (Lhgf.map0 d) muHg_f
+  let phiF_muHg_f := @nativeAdjMateRightU1 Rx Rw Lf Rf af (Lhg.map0 d) (Lhgf.map0 d) muHg_f
   let lhsEval :
-      @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
-        (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
-          (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs)) =
-      @Adjunction.unitAt Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
+      @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+        (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+          (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs)) =
+      @nativeAdjUnitAtU1 Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
         (adj w z (compCat K (compCat K h g) f)) d :=
     calc
-      @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
-          (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
-            (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs))
-        = @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
-            (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+      @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+          (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+            (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs))
+        = @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+            (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
               (compCat Rx phiF_muHg_f muH_g)) :=
           congrArg
             (fun (u : Obj (Hom Rx (Lg.map0 (Lh.map0 d)) (Rf.map0 (Lhgf.map0 d)))) =>
-              @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
-                (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d)) u))
+              @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+                (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d)) u))
             (adjMateRight_precomp_L af muH_g muHg_f)
       _ = compCat Rz
             (Rh.map1 (Rg.map1 phiF_muHg_f))
-            (@Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Lhg.map0 d))
-              (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Lhg.map0 d) muH_g)) := rfl
+            (@nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Lhg.map0 d))
+              (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Lhg.map0 d) muH_g)) := rfl
       _ = compCat Rz
             (Rh.map1 (Rg.map1 phiF_muHg_f))
-            (@Adjunction.unitAt Rz Rx Lhg (R.map1 (compCat K h g)) (adj x z (compCat K h g)) d) :=
+            (@nativeAdjUnitAtU1 Rz Rx Lhg (R.map1 (compCat K h g)) (adj x z (compCat K h g)) d) :=
           congrArg (fun w => compCat Rz (Rh.map1 (Rg.map1 phiF_muHg_f)) w)
             (nativeMateCompositorTo_repr K R L adj x y z h g d)
-      _ = @Adjunction.unitAt Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
+      _ = @nativeAdjUnitAtU1 Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
             (adj w z (compCat K (compCat K h g) f)) d :=
           nativeMateCompositorTo_repr K R L adj w x z (compCat K h g) f d
   let rhsEval :
-      @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
-        (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
-          (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs)) =
-      @Adjunction.unitAt Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
+      @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+        (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+          (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs)) =
+      @nativeAdjUnitAtU1 Rz Rw Lhgf (R.map1 (compCat K (compCat K h g) f))
         (adj w z (compCat K (compCat K h g) f)) d :=
     calc
-      @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+      @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
           (compCat Ry
             (Rg.map1 (Rf.map1 muH_gf))
-            (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lgf.map0 (Lh.map0 d)))
-              (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lgf.map0 (Lh.map0 d)) muG_f)))
-        = @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+            (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lgf.map0 (Lh.map0 d)))
+              (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lgf.map0 (Lh.map0 d)) muG_f)))
+        = @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
             (compCat Ry
               (Rg.map1 (Rf.map1 muH_gf))
-              (@Adjunction.unitAt Ry Rw Lgf (R.map1 (compCat K g f)) (adj w y (compCat K g f)) (Lh.map0 d))) :=
+              (@nativeAdjUnitAtU1 Ry Rw Lgf (R.map1 (compCat K g f)) (adj w y (compCat K g f)) (Lh.map0 d))) :=
           congrArg
             (fun (u : Obj (Hom Ry (Lh.map0 d) (Rg.map0 (Rf.map0 (Lgf.map0 (Lh.map0 d)))))) =>
-              @Adjunction.mateRight Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
+              @nativeAdjMateRightU1 Rz Ry Lh Rh ah d (Rg.map0 (Rf.map0 (Lhgf.map0 d)))
                 (compCat Ry (Rg.map1 (Rf.map1 muH_gf)) u))
             (nativeMateCompositorTo_repr K R L adj w x y g f (Lh.map0 d))
-      _ = @Adjunction.unitAt Rz Rw Lhgf (R.map1 (compCat K h (compCat K g f)))
+      _ = @nativeAdjUnitAtU1 Rz Rw Lhgf (R.map1 (compCat K h (compCat K g f)))
             (adj w z (compCat K h (compCat K g f))) d :=
           nativeMateCompositorTo_repr K R L adj w y z h (compCat K g f) d
   adjMateRight_inj af lhs rhs
     (adjMateRight_inj ag
-      (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs)
-      (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs)
+      (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs)
+      (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs)
       (adjMateRight_inj ah
-        (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
-          (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs))
-        (@Adjunction.mateRight Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
-          (@Adjunction.mateRight Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs))
+        (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+          (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) lhs))
+        (@nativeAdjMateRightU1 Ry Rx Lg Rg ag (Lh.map0 d) (Rf.map0 (Lhgf.map0 d))
+          (@nativeAdjMateRightU1 Rx Rw Lf Rf af (Lg.map0 (Lh.map0 d)) (Lhgf.map0 d) rhs))
         (Eq.trans lhsEval (Eq.symm rhsEval))))
 
 /-- **Transport-Free Contravariant Left Triangle (`nativeMate_left_triangle`, `0` `rCongrFrom`!)**:
@@ -501,7 +501,7 @@ theorem nativeMate_left_triangle
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y : Obj K) (f : Obj (Hom K x y))
     (b : Obj (R.map0 y)) :
     compCat (R.map0 x)
@@ -519,10 +519,10 @@ theorem nativeMate_left_triangle
     (compCat Rx mu (Lf.map1 uTo))
     (idCat Rx (Lf.map0 b))
     (calc
-      @Adjunction.mateRight Ry Rx Lf Rf af b (Lf.map0 b) (compCat Rx mu (Lf.map1 uTo))
-        = compCat Ry (@Adjunction.mateRight Ry Rx Lf Rf af ((L y y (idCat K y)).map0 b) (Lf.map0 b) mu) uTo :=
+      @nativeAdjMateRightU1 Ry Rx Lf Rf af b (Lf.map0 b) (compCat Rx mu (Lf.map1 uTo))
+        = compCat Ry (@nativeAdjMateRightU1 Ry Rx Lf Rf af ((L y y (idCat K y)).map0 b) (Lf.map0 b) mu) uTo :=
           adjMateRight_precomp_L af uTo mu
-      _ = @Adjunction.unitAt Ry Rx Lf Rf af b :=
+      _ = @nativeAdjUnitAtU1 Ry Rx Lf Rf af b :=
           nativeMateCompositorTo_repr K R L adj x y y (idCat K y) f b)
 
 /-- **Transport-Free Contravariant Right Triangle (`nativeMate_right_triangle`, `0` `rCongrFrom`!)**:
@@ -532,7 +532,7 @@ theorem nativeMate_right_triangle
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f))
     (x y : Obj K) (g : Obj (Hom K x y))
     (b : Obj (R.map0 y)) :
     compCat (R.map0 x)
@@ -552,23 +552,23 @@ theorem nativeMate_right_triangle
     (nativeMateCompositorTo_repr K R L adj x x y g (idCat K x) b)
 
 /-- First-class Regime-1 Contravariant `PseudoFunctor` bundle over native `K : StrictCat 0`
-    valued in native `StrictCat 0` fibers and native `FunCatCart` natural isomorphisms! -/
+    valued in native `StrictCat 0` fibers and native `FunCatNatural` natural isomorphisms! -/
 def NativeStrictCatContravariantPseudo0 (K : StrictCat 0) : Type 1 :=
   Sigma (fCat : Obj K -> StrictCat 0),
     Sigma (lFun : forall (x y : Obj K), Obj (Hom K x y) -> Functor (fCat y) (fCat x)),
       Sigma (unitorTo : forall (x : Obj K),
-        Obj (Hom (FunCatCart (fCat x) (fCat x)) (idStrictFun (fCat x)) (lFun x x (idCat K x)))),
+        Obj (Hom (FunCatNatural (fCat x) (fCat x)) (idStrictFun (fCat x)) (lFun x x (idCat K x)))),
         Sigma (unitorFrom : forall (x : Obj K),
-          Obj (Hom (FunCatCart (fCat x) (fCat x)) (lFun x x (idCat K x)) (idStrictFun (fCat x)))),
+          Obj (Hom (FunCatNatural (fCat x) (fCat x)) (lFun x x (idCat K x)) (idStrictFun (fCat x)))),
           Sigma (_ : forall (x : Obj K) (a : Obj (fCat x)),
             compCat (fCat x) ((unitorFrom x).atObj a) ((unitorTo x).atObj a) = idCat (fCat x) a),
             Sigma (_ : forall (x : Obj K) (a : Obj (fCat x)),
               compCat (fCat x) ((unitorTo x).atObj a) ((unitorFrom x).atObj a) =
                 idCat (fCat x) ((lFun x x (idCat K x)).map0 a)),
               Sigma (compositorTo : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                Obj (Hom (FunCatCart (fCat z) (fCat x)) (lFun x y f ∘ lFun y z g) (lFun x z (compCat K g f)))),
+                Obj (Hom (FunCatNatural (fCat z) (fCat x)) (lFun x y f ∘ lFun y z g) (lFun x z (compCat K g f)))),
                 Sigma (compositorFrom : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                  Obj (Hom (FunCatCart (fCat z) (fCat x)) (lFun x z (compCat K g f)) (lFun x y f ∘ lFun y z g))),
+                  Obj (Hom (FunCatNatural (fCat z) (fCat x)) (lFun x z (compCat K g f)) (lFun x y f ∘ lFun y z g))),
                   Sigma (_ : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) (c : Obj (fCat z)),
                     compCat (fCat x) ((compositorFrom x y z g f).atObj c) ((compositorTo x y z g f).atObj c) =
                       idCat (fCat x) ((lFun x y f ∘ lFun y z g).map0 c)),
@@ -601,7 +601,7 @@ def nativePseudoFunctorOfLeftAdjoints
     (R : Functor K (CatCart 0))
     (L : forall (x y : Obj K), Obj (Hom K x y) -> Functor (R.map0 y) (R.map0 x))
     (adj : forall (x y : Obj K) (f : Obj (Hom K x y)),
-      Adjunction (R.map0 y) (R.map0 x) (L x y f) (R.map1 f)) :
+      NativeAdjunctionU1 (R.map0 y) (R.map0 x) (L x y f) (R.map1 f)) :
     NativeStrictCatContravariantPseudo0 K :=
   ((fun (x : Obj K) => R.map0 x),
     (L,
@@ -626,17 +626,17 @@ def whiskerLeftCartU1
     (A B C : StrictCat 1)
     (P : Functor B C)
     {F G : Functor A B}
-    (tau : Obj (Hom (FunCatCart A B) F G)) :
-    Obj (Hom (FunCatCart A C) (P ∘ F) (P ∘ G)) :=
-  (fun^f (H : FunCatCart A B) : FunCatCart A C => P ∘ H).map1 tau
+    (tau : Obj (Hom (FunCatNatural A B) F G)) :
+    Obj (Hom (FunCatNatural A C) (P ∘ F) (P ∘ G)) :=
+  (fun^f (H : FunCatNatural A B) : FunCatNatural A C => P ∘ H).map1 tau
 
 def whiskerRightCartU1
     (Z A B : StrictCat 1)
     {F G : Functor A B}
-    (tau : Obj (Hom (FunCatCart A B) F G))
+    (tau : Obj (Hom (FunCatNatural A B) F G))
     (Q : Functor Z A) :
-    Obj (Hom (FunCatCart Z B) (F ∘ Q) (G ∘ Q)) :=
-  (fun^f (H : FunCatCart A B) : FunCatCart Z B => H ∘ Q).map1 tau
+    Obj (Hom (FunCatNatural Z B) (F ∘ Q) (G ∘ Q)) :=
+  (fun^f (H : FunCatNatural A B) : FunCatNatural Z B => H ∘ Q).map1 tau
 
 theorem nativeAdjMateRight_precomp_LU1
     {A B : StrictCat 1} {F : Functor A B} {G : Functor B A}
@@ -712,18 +712,18 @@ def NativeCoherentTargetAdjointU1 (K : StrictCat 1) : Type 2 :=
   Sigma (rCat : Obj K -> StrictCat 1),
     Sigma (rFun : forall (x y : Obj K), Obj (Hom K x y) -> Functor (rCat x) (rCat y)),
       Sigma (rUnitTo : forall (x : Obj K),
-        Obj (Hom (FunCatCart (rCat x) (rCat x)) (idFunU1 (rCat x)) (rFun x x (idCat K x)))),
+        Obj (Hom (FunCatNatural (rCat x) (rCat x)) (idFunU1 (rCat x)) (rFun x x (idCat K x)))),
         Sigma (rUnitFrom : forall (x : Obj K),
-          Obj (Hom (FunCatCart (rCat x) (rCat x)) (rFun x x (idCat K x)) (idFunU1 (rCat x)))),
+          Obj (Hom (FunCatNatural (rCat x) (rCat x)) (rFun x x (idCat K x)) (idFunU1 (rCat x)))),
           Sigma (_ : forall (x : Obj K) (a : Obj (rCat x)),
             compCat (rCat x) ((rUnitFrom x).atObj a) ((rUnitTo x).atObj a) = idCat (rCat x) a),
             Sigma (_ : forall (x : Obj K) (a : Obj (rCat x)),
               compCat (rCat x) ((rUnitTo x).atObj a) ((rUnitFrom x).atObj a) =
                 idCat (rCat x) ((rFun x x (idCat K x)).map0 a)),
               Sigma (rCompTo : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                Obj (Hom (FunCatCart (rCat x) (rCat z)) (rFun y z g ∘ rFun x y f) (rFun x z (compCat K g f)))),
+                Obj (Hom (FunCatNatural (rCat x) (rCat z)) (rFun y z g ∘ rFun x y f) (rFun x z (compCat K g f)))),
                 Sigma (rCompFrom : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                  Obj (Hom (FunCatCart (rCat x) (rCat z)) (rFun x z (compCat K g f)) (rFun y z g ∘ rFun x y f))),
+                  Obj (Hom (FunCatNatural (rCat x) (rCat z)) (rFun x z (compCat K g f)) (rFun y z g ∘ rFun x y f))),
                   Sigma (_ : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) (a : Obj (rCat x)),
                     compCat (rCat z) ((rCompFrom x y z g f).atObj a) ((rCompTo x y z g f).atObj a) =
                       idCat (rCat z) ((rFun y z g ∘ rFun x y f).map0 a)),
@@ -757,18 +757,18 @@ def mkNativeCoherentTargetAdjointU1
     (rCat : Obj K -> StrictCat 1)
     (rFun : forall (x y : Obj K), Obj (Hom K x y) -> Functor (rCat x) (rCat y))
     (rUnitTo : forall (x : Obj K),
-      Obj (Hom (FunCatCart (rCat x) (rCat x)) (idFunU1 (rCat x)) (rFun x x (idCat K x))))
+      Obj (Hom (FunCatNatural (rCat x) (rCat x)) (idFunU1 (rCat x)) (rFun x x (idCat K x))))
     (rUnitFrom : forall (x : Obj K),
-      Obj (Hom (FunCatCart (rCat x) (rCat x)) (rFun x x (idCat K x)) (idFunU1 (rCat x))))
+      Obj (Hom (FunCatNatural (rCat x) (rCat x)) (rFun x x (idCat K x)) (idFunU1 (rCat x))))
     (rUnitLeftInv : forall (x : Obj K) (a : Obj (rCat x)),
       compCat (rCat x) ((rUnitFrom x).atObj a) ((rUnitTo x).atObj a) = idCat (rCat x) a)
     (rUnitRightInv : forall (x : Obj K) (a : Obj (rCat x)),
       compCat (rCat x) ((rUnitTo x).atObj a) ((rUnitFrom x).atObj a) =
         idCat (rCat x) ((rFun x x (idCat K x)).map0 a))
     (rCompTo : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-      Obj (Hom (FunCatCart (rCat x) (rCat z)) (rFun y z g ∘ rFun x y f) (rFun x z (compCat K g f))))
+      Obj (Hom (FunCatNatural (rCat x) (rCat z)) (rFun y z g ∘ rFun x y f) (rFun x z (compCat K g f))))
     (rCompFrom : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-      Obj (Hom (FunCatCart (rCat x) (rCat z)) (rFun x z (compCat K g f)) (rFun y z g ∘ rFun x y f)))
+      Obj (Hom (FunCatNatural (rCat x) (rCat z)) (rFun x z (compCat K g f)) (rFun y z g ∘ rFun x y f)))
     (rCompLeftInv : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) (a : Obj (rCat x)),
       compCat (rCat z) ((rCompFrom x y z g f).atObj a) ((rCompTo x y z g f).atObj a) =
         idCat (rCat z) ((rFun y z g ∘ rFun x y f).map0 a))
@@ -830,30 +830,30 @@ def nctLAdj (K : StrictCat 1) (D : NativeCoherentTargetAdjointU1 K) := D.snd.snd
 
 def nativeMateUnitorToU1
     (K : StrictCat 1) (D : NativeCoherentTargetAdjointU1 K) (x : Obj K) :
-    Obj (Hom (FunCatCart (nctRCat K D x) (nctRCat K D x))
+    Obj (Hom (FunCatNatural (nctRCat K D x) (nctRCat K D x))
       (idFunU1 (nctRCat K D x))
       (nctLFun K D x x (idCat K x))) :=
   let Rx := nctRCat K D x
   let Lid := nctLFun K D x x (idCat K x)
-  compCat (FunCatCart Rx Rx)
+  compCat (FunCatNatural Rx Rx)
     (whiskerRightCartU1 Rx Rx Rx (nctRUnitFrom K D x) Lid)
     (nctLAdj K D x x (idCat K x)).fst
 
 def nativeMateUnitorFromU1
     (K : StrictCat 1) (D : NativeCoherentTargetAdjointU1 K) (x : Obj K) :
-    Obj (Hom (FunCatCart (nctRCat K D x) (nctRCat K D x))
+    Obj (Hom (FunCatNatural (nctRCat K D x) (nctRCat K D x))
       (nctLFun K D x x (idCat K x))
       (idFunU1 (nctRCat K D x))) :=
   let Rx := nctRCat K D x
   let Lid := nctLFun K D x x (idCat K x)
-  compCat (FunCatCart Rx Rx)
+  compCat (FunCatNatural Rx Rx)
     (nctLAdj K D x x (idCat K x)).snd.fst
     (whiskerLeftCartU1 Rx Rx Rx Lid (nctRUnitTo K D x))
 
 def nativeMateCompositorToU1
     (K : StrictCat 1) (D : NativeCoherentTargetAdjointU1 K)
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) :
-    Obj (Hom (FunCatCart (nctRCat K D z) (nctRCat K D x))
+    Obj (Hom (FunCatNatural (nctRCat K D z) (nctRCat K D x))
       (nctLFun K D x y f ∘ nctLFun K D y z g)
       (nctLFun K D x z (compCat K g f))) :=
   let Rx := nctRCat K D x
@@ -864,18 +864,18 @@ def nativeMateCompositorToU1
   let Lgf := nctLFun K D x z (compCat K g f)
   let Rf := nctRFun K D x y f
   let tail :=
-    compCat (FunCatCart Rz Rz)
+    compCat (FunCatNatural Rz Rz)
       (whiskerRightCartU1 Rz Rx Rz (nctRCompFrom K D x y z g f) Lgf)
       (nctLAdj K D x z (compCat K g f)).fst
   let step1 := whiskerLeftCartU1 Rz Rz Rx (Lf ∘ Lg) tail
   let step2 := whiskerLeftCartU1 Rz Ry Rx Lf (whiskerRightCartU1 Rz Ry Ry (nctLAdj K D y z g).snd.fst (Rf ∘ Lgf))
   let step3 := whiskerRightCartU1 Rz Rx Rx (nctLAdj K D x y f).snd.fst Lgf
-  compCat (FunCatCart Rz Rx) step3 (compCat (FunCatCart Rz Rx) step2 step1)
+  compCat (FunCatNatural Rz Rx) step3 (compCat (FunCatNatural Rz Rx) step2 step1)
 
 def nativeMateCompositorFromU1
     (K : StrictCat 1) (D : NativeCoherentTargetAdjointU1 K)
     (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) :
-    Obj (Hom (FunCatCart (nctRCat K D z) (nctRCat K D x))
+    Obj (Hom (FunCatNatural (nctRCat K D z) (nctRCat K D x))
       (nctLFun K D x z (compCat K g f))
       (nctLFun K D x y f ∘ nctLFun K D y z g)) :=
   let Rx := nctRCat K D x
@@ -886,12 +886,12 @@ def nativeMateCompositorFromU1
   let Lgf := nctLFun K D x z (compCat K g f)
   let Rg := nctRFun K D y z g
   let compUnit :=
-    compCat (FunCatCart Rz Rz)
+    compCat (FunCatNatural Rz Rz)
       (whiskerRightCartU1 Rz Rx Rz (nctRCompTo K D x y z g f) (Lf ∘ Lg))
-      (compCat (FunCatCart Rz Rz)
+      (compCat (FunCatNatural Rz Rz)
         (whiskerLeftCartU1 Rz Ry Rz Rg (whiskerRightCartU1 Rz Ry Ry (nctLAdj K D x y f).fst Lg))
         (nctLAdj K D y z g).fst)
-  compCat (FunCatCart Rz Rx)
+  compCat (FunCatNatural Rz Rx)
     (whiskerRightCartU1 Rz Rx Rx (nctLAdj K D x z (compCat K g f)).snd.fst (Lf ∘ Lg))
     (whiskerLeftCartU1 Rz Rz Rx Lgf compUnit)
 
@@ -1429,23 +1429,23 @@ theorem nativeMate_right_triangleU1
       _ = nctMateR K D x y g b (Lg.map0 b) (idCat Rx (Lg.map0 b)) := rfl)
 
 /-- First-class Regime-1 Contravariant `PseudoFunctor` bundle over native `K : StrictCat 1`
-    valued in native `StrictCat 1` fibers and native `FunCatCart` natural isomorphisms (`Type 2`)! -/
+    valued in native `StrictCat 1` fibers and native `FunCatNatural` natural isomorphisms (`Type 2`)! -/
 def NativeStrictCatContravariantPseudoU1 (K : StrictCat 1) : Type 2 :=
   Sigma (fCat : Obj K -> StrictCat 1),
     Sigma (pFun : forall (x y : Obj K), Obj (Hom K x y) -> Functor (fCat y) (fCat x)),
       Sigma (unitorTo : forall (x : Obj K),
-        Obj (Hom (FunCatCart (fCat x) (fCat x)) (idFunU1 (fCat x)) (pFun x x (idCat K x)))),
+        Obj (Hom (FunCatNatural (fCat x) (fCat x)) (idFunU1 (fCat x)) (pFun x x (idCat K x)))),
         Sigma (unitorFrom : forall (x : Obj K),
-          Obj (Hom (FunCatCart (fCat x) (fCat x)) (pFun x x (idCat K x)) (idFunU1 (fCat x)))),
+          Obj (Hom (FunCatNatural (fCat x) (fCat x)) (pFun x x (idCat K x)) (idFunU1 (fCat x)))),
           Sigma (_ : forall (x : Obj K) (a : Obj (fCat x)),
             compCat (fCat x) ((unitorFrom x).atObj a) ((unitorTo x).atObj a) = idCat (fCat x) a),
             Sigma (_ : forall (x : Obj K) (a : Obj (fCat x)),
               compCat (fCat x) ((unitorTo x).atObj a) ((unitorFrom x).atObj a) =
                 idCat (fCat x) ((pFun x x (idCat K x)).map0 a)),
               Sigma (compositorTo : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                Obj (Hom (FunCatCart (fCat z) (fCat x)) (pFun x y f ∘ pFun y z g) (pFun x z (compCat K g f)))),
+                Obj (Hom (FunCatNatural (fCat z) (fCat x)) (pFun x y f ∘ pFun y z g) (pFun x z (compCat K g f)))),
                 Sigma (compositorFrom : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)),
-                  Obj (Hom (FunCatCart (fCat z) (fCat x)) (pFun x z (compCat K g f)) (pFun x y f ∘ pFun y z g))),
+                  Obj (Hom (FunCatNatural (fCat z) (fCat x)) (pFun x z (compCat K g f)) (pFun x y f ∘ pFun y z g))),
                   Sigma (_ : forall (x y z : Obj K) (g : Obj (Hom K y z)) (f : Obj (Hom K x y)) (c : Obj (fCat z)),
                     compCat (fCat x) ((compositorFrom x y z g f).atObj c) ((compositorTo x y z g f).atObj c) =
                       idCat (fCat x) ((pFun x y f ∘ pFun y z g).map0 c)),
@@ -1606,10 +1606,10 @@ def qcohNativePushforward
     (fun (_ : Obj (RModCat S)) => rfl)
     (fun _ _ _ _ _ _ _ => rfl)
 
--- Coherent `rUnit` and `rComp` native `FunCatCart` isomorphisms for `qcohNativePushforward`
+-- Coherent `rUnit` and `rComp` native `FunCatNatural` isomorphisms for `qcohNativePushforward`
 -- (all underlying functions are `fun x => x` by `rfl`, and `0` `rCongrFrom` transports occur!):
 def qcohPushUnitTo (R : Obj CommRingCat) :
-    Obj (Hom (FunCatCart (RModCat R) (RModCat R))
+    Obj (Hom (FunCatNatural (RModCat R) (RModCat R))
       (idFunU1 (RModCat R))
       (qcohNativePushforward R R (idCat CommRingCat R))) :=
   let Pid := qcohNativePushforward R R (idCat CommRingCat R)
@@ -1621,7 +1621,7 @@ def qcohPushUnitTo (R : Obj CommRingCat) :
     (fun _ _ _ => rfl)
 
 def qcohPushUnitFrom (R : Obj CommRingCat) :
-    Obj (Hom (FunCatCart (RModCat R) (RModCat R))
+    Obj (Hom (FunCatNatural (RModCat R) (RModCat R))
       (qcohNativePushforward R R (idCat CommRingCat R))
       (idFunU1 (RModCat R))) :=
   let Pid := qcohNativePushforward R R (idCat CommRingCat R)
@@ -1636,7 +1636,7 @@ def qcohPushCompTo
     (R S T : Obj CommRingCat)
     (psi : Obj (Hom CommRingCat S T))
     (phi : Obj (Hom CommRingCat R S)) :
-    Obj (Hom (FunCatCart (RModCat T) (RModCat R))
+    Obj (Hom (FunCatNatural (RModCat T) (RModCat R))
       (qcohNativePushforward R S phi ∘ qcohNativePushforward S T psi)
       (qcohNativePushforward R T (compCat CommRingCat psi phi))) :=
   let Pphi := qcohNativePushforward R S phi
@@ -1653,7 +1653,7 @@ def qcohPushCompFrom
     (R S T : Obj CommRingCat)
     (psi : Obj (Hom CommRingCat S T))
     (phi : Obj (Hom CommRingCat R S)) :
-    Obj (Hom (FunCatCart (RModCat T) (RModCat R))
+    Obj (Hom (FunCatNatural (RModCat T) (RModCat R))
       (qcohNativePushforward R T (compCat CommRingCat psi phi))
       (qcohNativePushforward R S phi ∘ qcohNativePushforward S T psi)) :=
   let Pphi := qcohNativePushforward R S phi
@@ -2929,7 +2929,7 @@ theorem qcohNativeUnit_natEq
 
 def qcohNativeUnit
     (R S : Obj CommRingCat) (phi : Obj (Hom CommRingCat R S)) :
-    Obj (Hom (FunCatCart (RModCat R) (RModCat R))
+    Obj (Hom (FunCatNatural (RModCat R) (RModCat R))
       (idFunU1 (RModCat R))
       (qcohNativePushforward R S phi ∘ qcohNativePullback R S phi)) :=
   let phiFn := (structForget CommRingCat).map1 phi
@@ -3008,7 +3008,7 @@ theorem qcohNativeCounit_natEq
 
 def qcohNativeCounit
     (R S : Obj CommRingCat) (phi : Obj (Hom CommRingCat R S)) :
-    Obj (Hom (FunCatCart (RModCat S) (RModCat S))
+    Obj (Hom (FunCatNatural (RModCat S) (RModCat S))
       (qcohNativePullback R S phi ∘ qcohNativePushforward R S phi)
       (idFunU1 (RModCat S))) :=
   let L := qcohNativePullback R S phi
@@ -3269,7 +3269,7 @@ def slicePullbackFun (X Y : Obj SetCat) (f : Obj (Hom SetCat X Y)) :
           rfl rfl))
 
 def sliceDepSumUnit (X Y : Obj SetCat) (f : Obj (Hom SetCat X Y)) :
-    Obj (Hom (FunCatCart (SliceSetCat X) (SliceSetCat X))
+    Obj (Hom (FunCatNatural (SliceSetCat X) (SliceSetCat X))
       (idFunU1 (SliceSetCat X))
       (slicePullbackFun X Y f ∘ sliceDepSumFun X Y f)) :=
   let L := sliceDepSumFun X Y f
@@ -3292,7 +3292,7 @@ def sliceDepSumUnit (X Y : Obj SetCat) (f : Obj (Hom SetCat X Y)) :
           rfl))
 
 def sliceDepSumCounit (X Y : Obj SetCat) (f : Obj (Hom SetCat X Y)) :
-    Obj (Hom (FunCatCart (SliceSetCat Y) (SliceSetCat Y))
+    Obj (Hom (FunCatNatural (SliceSetCat Y) (SliceSetCat Y))
       (sliceDepSumFun X Y f ∘ slicePullbackFun X Y f)
       (idFunU1 (SliceSetCat Y))) :=
   let L := sliceDepSumFun X Y f
@@ -3539,7 +3539,7 @@ theorem f2NativeQCohCompositorIso :
   nativeMateCompositorIsoAtU1 AffSchemeCat qcohAffTargetDatum
     F2NativeRing F2NativeRing F2NativeRing idAff idAff F2Rank1NativeMod
 
--- `NC-45b` (iii-a): `StrictCat 0` Twisted Native `Cat.Adjunction` Cleavage (`CodiscBoolCat : StrictCat 0`)!
+-- `NC-45b` (iii-a): `StrictCat 0` Twisted Native `NativeAdjunctionU1` Cleavage (`CodiscBoolCat : StrictCat 0`)!
 def CodiscBoolCat : StrictCat 0 :=
   StructCat
     TerminalCat
@@ -3563,7 +3563,7 @@ def twistCodiscBoolFun : Functor CodiscBoolCat CodiscBoolCat :=
     (fun _ _ _ _ _ _ _ => rfl)
 
 def twistCodiscUnit :
-    Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat)
+    Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat)
       (idStrictFun CodiscBoolCat)
       (idStrictFun CodiscBoolCat ∘ twistCodiscBoolFun)) :=
   structTransf
@@ -3575,7 +3575,7 @@ def twistCodiscUnit :
     (fun _ _ _ => rfl)
 
 def twistCodiscCounit :
-    Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat)
+    Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat)
       (twistCodiscBoolFun ∘ idStrictFun CodiscBoolCat)
       (idStrictFun CodiscBoolCat)) :=
   structTransf
@@ -3587,9 +3587,8 @@ def twistCodiscCounit :
     (fun _ _ _ => rfl)
 
 def twistCodiscBoolAdj :
-    Adjunction CodiscBoolCat CodiscBoolCat twistCodiscBoolFun (idStrictFun CodiscBoolCat) :=
-  (rfl,
-    (twistCodiscUnit,
+    NativeAdjunctionU1 CodiscBoolCat CodiscBoolCat twistCodiscBoolFun (idStrictFun CodiscBoolCat) :=
+  (twistCodiscUnit,
       (twistCodiscCounit,
         (fun (p : Obj CodiscBoolCat) =>
           structHomExt CodiscBoolCat (twistCodiscBoolFun.map0 p) (twistCodiscBoolFun.map0 p)
@@ -3600,7 +3599,7 @@ def twistCodiscBoolAdj :
           structHomExt CodiscBoolCat p p
             (compCat CodiscBoolCat ((idStrictFun CodiscBoolCat).map1 (twistCodiscCounit.atObj p))
               (twistCodiscUnit.atObj p))
-            (idCat CodiscBoolCat p) rfl))))
+            (idCat CodiscBoolCat p) rfl)))
 
 def codiscTargetDiagram0 : Functor TerminalCat (CatCart 0) :=
   fun^f (_ : TerminalCat) : CatCart 0 => CodiscBoolCat
@@ -3641,7 +3640,7 @@ def Z2SetCat : StrictCat 1 :=
       Eq.trans (pg (f x)) (congrArg g (pf x)))
 
 def z2CentralTwistTransf :
-    Obj (Hom (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat)) :=
+    Obj (Hom (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat)) :=
   structTransf
     Z2SetCat Z2SetCat (idFunU1 Z2SetCat) (idFunU1 Z2SetCat)
     (fun (S : Obj Z2SetCat) =>
@@ -3671,12 +3670,12 @@ def z2TwistedTargetDatum : NativeCoherentTargetAdjointU1 SetCat :=
     SetCat
     (fun (_ : Obj SetCat) => Z2SetCat)
     (fun _ _ _ => idFunU1 Z2SetCat)
-    (fun _ => idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
-    (fun _ => idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
+    (fun _ => idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
+    (fun _ => idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
     (fun _ _ => rfl)
     (fun _ _ => rfl)
-    (fun _ _ _ _ _ => idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
-    (fun _ _ _ _ _ => idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
+    (fun _ _ _ _ _ => idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
+    (fun _ _ _ _ _ => idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat))
     (fun _ _ _ _ _ _ => rfl)
     (fun _ _ _ _ _ _ => rfl)
     (fun _ _ _ _ _ _ _ _ => rfl)
@@ -3702,13 +3701,13 @@ def BoolNotZ2Obj : Obj Z2SetCat :=
 theorem z2TwistedMateUnitor_eq_id_empty
     (hId :
       nativeMateUnitorToU1 SetCat z2TwistedTargetDatum BoolSetObj =
-        idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
+        idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
     Empty :=
   let hObj :
       (nativeMateUnitorToU1 SetCat z2TwistedTargetDatum BoolSetObj).atObj BoolNotZ2Obj =
         idCat Z2SetCat BoolNotZ2Obj :=
     sd4Ap
-      (fun (tau : Obj (Hom (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat))) =>
+      (fun (tau : Obj (Hom (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat))) =>
         tau.atObj BoolNotZ2Obj)
       hId
   let hFn :=
@@ -3720,14 +3719,14 @@ theorem z2TwistedMateCompositor_eq_id_empty
     (hId :
       nativeMateCompositorToU1 SetCat z2TwistedTargetDatum BoolSetObj BoolSetObj BoolSetObj
         (idCat SetCat BoolSetObj) (idCat SetCat BoolSetObj) =
-      idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
+      idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
     Empty :=
   let idS := idCat SetCat BoolSetObj
   let hObj :
       (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum BoolSetObj BoolSetObj BoolSetObj idS idS).atObj BoolNotZ2Obj =
         idCat Z2SetCat BoolNotZ2Obj :=
     sd4Ap
-      (fun (tau : Obj (Hom (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat))) =>
+      (fun (tau : Obj (Hom (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat) (idFunU1 Z2SetCat))) =>
         tau.atObj BoolNotZ2Obj)
       hId
   let hFn :=

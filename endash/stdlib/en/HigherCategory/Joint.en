@@ -1,0 +1,58 @@
+/- For a joint product on local Homs, both paths of
+   restriction are functors. Reversing every dimension reverses
+   the order of the two factors as well. -/
+import HigherCategory.LocalLayer
+import HigherCategory.NaturalAction
+namespace Joint
+
+def Input :=
+  Sigma (X : Type), Sigma (H : X -> X -> StrictCat 0),
+    Sigma (_ : LocalLayer.Units X H),
+      forall (x y z : X), Functor (ProdCat (H y z) (H x y)) (H x z)
+
+def X (D : Input) := D.fst
+def H (D : Input) := D.snd.fst
+def one (D : Input) := D.snd.snd.fst
+def times (D : Input) := D.snd.snd.snd
+def layer (D : Input) : LocalLayer.Layer :=
+  (X D,(H D,(one D,fun x y z g f => (times D x y z).map0 (g,f))))
+def base (D : Input) := LocalLayer.base (layer D)
+
+def mirror (A B : StrictCat 0) (F : Functor A B) : Functor (TotalOp A) (TotalOp B) :=
+  (totalOpFibres (idCat (CatCart 1) (CatCart 0))).map1 A B F
+
+def flip (A B C : StrictCat 0) (m : Functor (ProdCat A B) C) :
+    Functor (ProdCat (TotalOp B) (TotalOp A)) (TotalOp C) :=
+  let d := mirror (ProdCat A B) C m
+  fun^f (p : ProdCat (TotalOp B) (TotalOp A)) : TotalOp C => d.map0 (p.snd,p.fst)
+
+def reversed (D : Input) : Input :=
+  (X D,((fun x y => TotalOp (H D y x)),
+    (one D,fun x y z => flip (H D y x) (H D z y) (H D z x) (times D z y x))))
+
+theorem order (D : Input) (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) :
+    (times (reversed D) z y x).map0 (f,g) = (times D x y z).map0 (g,f) := rfl
+
+def act (D : Input) (w x y : X D) :
+    Functor (H D x y) (FunCatCart (H D w x) (H D w y)) :=
+  fun^f (f : H D x y) : FunCatCart (H D w x) (H D w y) =>
+    fun^f (p : H D w x) : H D w y => (times D w x y).map0 (f,p)
+
+theorem effect (D : Input) (w x y : X D) (f g : Obj (H D x y))
+    (a : Hom (H D x y) f g) (p : Obj (H D w x)) :
+  ((act D w x y).map1 a).atObj p = (times D w x y).map1 (f,p) (g,p) (a,idCat (H D w x) p) := rfl
+
+def mark (D : Input) (w : X D) (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) :=
+  (act D w x z).map0 ((times D x y z).map0 (g,f))
+
+def pair (D : Input) (w : X D) (x y z : X D) (g : Obj (H D y z)) (f : Obj (H D x y)) :=
+  (act D w y z).map0 g ∘ (act D w x y).map0 f
+
+def Outer (D : Input) :=
+  Sigma (_ : CellContext.Assoc (base D)), Sigma (_ : CellContext.Left (base D)), CellContext.Right (base D)
+
+def reverse (D : Input) (e : Outer D) : Outer (reversed D) :=
+  ((fun w x y z h g f => e.fst z y x w f g h),
+    ((fun x y f => e.snd.snd y x f),fun x y f => e.snd.fst y x f))
+
+end Joint

@@ -1,0 +1,383 @@
+/- Keep the map and its residual operation together when
+   changing the ambient category at the next vertex. -/
+import HigherCategory.LabelAction
+import HigherCategory.IncomingNormal
+import HigherCategory.IncomingTree
+import HigherCategory.LocalOperations
+open Simplicial
+
+namespace Incoming
+
+def Family : Type 2 := LabelMovement.Maps StrictSlice.C
+def Rule (P : Family) : Type 1 := LabelMovement.Step StrictSlice.C StrictSlice.into P P
+
+def act (P : Family) (e : Rule P) (n : Nat) :
+    forall (A B : StrictCat 0), P A B -> Label n A -> Label n B :=
+  LabelMovement.pointsOnSites StrictSlice.C StrictSlice.into P e n
+
+theorem direct (P : Family) (e : Rule P) (n : Nat)
+    (A B : StrictCat 0) (F : P A B) (s : Label n A) :
+  act P e n A B F s =
+    LabelAction.act StrictSlice.C StrictSlice.into (LabelAction.all StrictSlice.C StrictSlice.into)
+      P e n A B F s :=
+  LabelAction.fullAction StrictSlice.C StrictSlice.into P e n A B F s
+
+def Strict : Family := fun A B => Functor A B
+def strong : Rule Strict := fun A B F =>
+  ((fun x => F.map0 x),lift A B F)
+
+-- Local action with a comparison and its projection at each step.
+def Local : Family := IncomingExtension.Program IncomingTree.certificate
+def laxAction : Rule Local := IncomingExtension.step IncomingTree.certificate IncomingTree.extend
+
+def Both (P Q : Family) : Family := fun X Z =>
+  Sigma (Y : StrictCat 0), Sigma (_ : P X Y), Q Y Z
+def combine (P Q : Family) (e : Rule P) (d : Rule Q) : Rule (Both P Q) :=
+  fun X Z t =>
+    let Y := t.fst
+    let f := e X Y t.snd.fst
+    let g := d Y Z t.snd.snd
+    ((fun z => g.fst (f.fst z)),
+      (fun z => (IncomingAction.over Y (f.fst z),(f.snd z,g.snd (f.fst z)))))
+
+theorem sequential (P Q : Family) (e : Rule P) (d : Rule Q) (n : Nat) :
+    forall (A B C : StrictCat 0) (F : P A B) (G : Q B C) (s : Label n A),
+      act (Both P Q) (combine P Q e d) n A C (B,(F,G)) s =
+        act Q d n B C G (act P e n A B F s) := by
+  induction n with
+  | zero =>
+    intro A B C F G s
+    rfl
+  | succ k ih =>
+    intro A B C F G s
+    exact
+      let z := s.fst
+      let f := e A B F
+      let g := d B C G
+      let y := f.fst z
+      let x := g.fst y
+      congrArg (fun (t : Label k (IncomingAction.over C x)) => ((x,t) : Label (Nat.succ k) C))
+        (ih (IncomingAction.over A z) (IncomingAction.over B y) (IncomingAction.over C x)
+          (f.snd z) (g.snd y) s.snd)
+
+theorem strictRead (n : Nat) :
+    forall (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+      act Strict strong n A B F s = send n A B F s :=
+  fun A B F s => rfl
+
+-- The comparison in a slice belongs to its chosen continuation.
+-- Local identity preservation there follows already from the step.
+def Site := Sigma (A : StrictCat 0), Sigma (B : StrictCat 0), Prescribed.Normal A B
+def Choices (s : Site) :=
+  forall (z : Obj s.fst), IncomingNormal.Faces s.fst s.snd.fst s.snd.snd z
+
+def smaller (s : Site) (c : Choices s) (z : Obj s.fst) : Site :=
+  let A := s.fst
+  let B := s.snd.fst
+  let F := s.snd.snd
+  (IncomingAction.over A z,(IncomingAction.over B (F.fst z),IncomingNormal.step A B F z (c z)))
+
+def residualNormal (s : Site) :=
+  MType 0 Site Choices (fun i _ => Obj i.fst) smaller s
+
+def Normal : Family := fun A B =>
+  Sigma (F : Prescribed.Normal A B), residualNormal (A,(B,F))
+
+def normal : Rule Normal := fun A B F =>
+  let u := observeM (residualNormal (A,(B,F.fst))) F.snd
+  (F.fst.fst,fun z => (IncomingNormal.step A B F.fst z (u.fst z),u.snd z))
+
+def Standard (s : Site) :=
+  Sigma (F : Functor s.fst s.snd.fst), Prescribed.fromStrict s.fst s.snd.fst F = s.snd.snd
+
+def reveal (A B : StrictCat 0) (F : Functor A B) (N : Prescribed.Normal A B)
+    (e : Prescribed.fromStrict A B F = N) :
+  let s : Site := (A,(B,N))
+  Sigma (c : Choices s), forall (z : Obj A), Standard (smaller s c z) :=
+  Eq.rec (Prescribed.Normal A B) (Prescribed.fromStrict A B F)
+    (fun X _ =>
+      let s : Site := (A,(B,X))
+      Sigma (c : Choices s), forall (z : Obj A), Standard (smaller s c z))
+    (IncomingNormal.strictChoice A B F,fun z => (lift A B F z,rfl)) N e
+
+def ordinary (A B : StrictCat 0) (F : Functor A B) : Normal A B :=
+  let N := Prescribed.fromStrict A B F
+  (N,coiter 0 (residualNormal (A,(B,N))) Standard
+      (fun s e => reveal s.fst s.snd.fst e.fst s.snd.snd e.snd) (F,rfl))
+
+theorem ordinaryStep (A B : StrictCat 0) (F : Functor A B) (z : Obj A) :
+  (normal A B (ordinary A B F)).snd z =
+    ordinary (IncomingAction.over A z) (IncomingAction.over B (F.map0 z)) (lift A B F z) := rfl
+
+-- Naturality at the last face is the extra premise for the
+-- induction below. It is supplied separately from an action.
+def Respects (P : Family) (e : Rule P) : Type 1 :=
+  forall (A B : StrictCat 0) (F : P A B) (n : Nat) (s : Label (Nat.succ n) A),
+    drop n B (act P e (Nat.succ n) A B F s) = act P e n A B F (drop n A s)
+
+theorem strictRespects : Respects Strict strong :=
+  fun A B F n s =>
+    Eq.trans (congrArg (drop n B) (strictRead (Nat.succ n) A B F s))
+      (Eq.trans (dropMap n A B F s) (Eq.symm (strictRead n A B F (drop n A s))))
+
+theorem compositeRespects (P Q : Family) (e : Rule P) (d : Rule Q)
+    (he : Respects P e) (hd : Respects Q d) : Respects (Both P Q) (combine P Q e d) :=
+  fun A C t n s =>
+    let B := t.fst
+    let F := t.snd.fst
+    let G := t.snd.snd
+    Eq.trans (congrArg (drop n C) (sequential P Q e d (Nat.succ n) A B C F G s))
+      (Eq.trans (hd B C G n (act P e (Nat.succ n) A B F s))
+        (Eq.trans (congrArg (act Q d n B C G) (he A B F n s))
+          (Eq.symm (sequential P Q e d n A B C F G (drop n A s)))))
+
+theorem faceAct (P : Family) (e : Rule P) (h : Respects P e) (n : Nat) :
+    forall (p : Nat) (f : FaceCode p n) (A B : StrictCat 0) (F : P A B) (s : Label n A),
+    face n p f B (act P e n A B F s) = act P e p A B F (face n p f A s) := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i =>
+      intro f
+      cases f
+  | succ k ih =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i =>
+      intro f
+      cases f with
+      | inl g =>
+        intro A B F s
+        exact Eq.trans (congrArg (face k (Nat.succ i) g B) (h A B F k s))
+          (ih (Nat.succ i) g A B F (drop k A s))
+      | inr g =>
+        intro A B F s
+        exact
+          let step := e A B F
+          let x := s.fst
+          let y := step.fst x
+          congrArg (fun (t : Label i (IncomingAction.over B y)) => ((y,t) : Label (Nat.succ i) B))
+            (ih i g (IncomingAction.over A x) (IncomingAction.over B y) (step.snd x) s.snd)
+
+def Chain (n : Nat) : forall (A : StrictCat 0), Obj A -> Type :=
+  Nat.rec (fun _ => forall (A : StrictCat 0), Obj A -> Type)
+    (fun _ _ => Unit)
+    (fun _ ih A z => Sigma (x : Obj A), Sigma (e : Hom A x z), ih A x) n
+
+def above (n : Nat) : forall (A : StrictCat 0) (z x : Obj A) (e : Hom A x z),
+    Chain n A x -> Chain n (IncomingAction.over A z) (x,e) :=
+  Nat.rec (fun k => forall (A : StrictCat 0) (z x : Obj A) (e : Hom A x z),
+      Chain k A x -> Chain k (IncomingAction.over A z) (x,e))
+    (fun _ _ _ _ _ => tt)
+    (fun k ih A z x e s =>
+      let y := s.fst
+      let f := s.snd.fst
+      let h := compCat A y x z e f
+      ((y,h),((f,idCat (Hom A y z) h),ih A z y h s.snd.snd))) n
+
+def canonical (n : Nat) : forall (A : StrictCat 0) (z : Obj A),
+    Chain n A z -> Label (Nat.succ n) A :=
+  Nat.rec (fun k => forall (A : StrictCat 0) (z : Obj A),
+      Chain k A z -> Label (Nat.succ k) A)
+    (fun _ z _ => (z,tt))
+    (fun k ih A z s =>
+      let x := s.fst
+      let e := s.snd.fst
+      (z,ih (IncomingAction.over A z) (x,e) (above k A z x e s.snd.snd))) n
+
+def chainMap (n : Nat) :
+    forall (A B : StrictCat 0) (F : Functor A B) (z : Obj A), Chain n A z -> Chain n B (F.map0 z) :=
+  Nat.rec (fun k => forall (A B : StrictCat 0) (F : Functor A B) (z : Obj A),
+      Chain k A z -> Chain k B (F.map0 z))
+    (fun _ _ _ _ _ => tt)
+    (fun _ ih A B F z s =>
+      (F.map0 s.fst,(F.map1 s.fst z s.snd.fst,ih A B F s.fst s.snd.snd))) n
+
+def comparison (P : Family) (e : Rule P) (n : Nat)
+    (A B : StrictCat 0) (h : P A B) (z : Obj A) (s : Chain n A z) : Label (Nat.succ n) B :=
+  act P e (Nat.succ n) A B h (canonical n A z s)
+
+-- No continuation is needed to read the first edge or triangle.
+-- The action at the next height uses the same whole local functor.
+def onTwo (A B : StrictCat 0) (F : LocalOperations.Lax A B) (s : Label 2 A) : Label 2 B :=
+  (F.fst.fst s.fst,(IncomingData.point A B F.fst s.fst s.snd.fst,tt))
+
+def onThree (A B : StrictCat 0) (t : LocalOperations.Lax A B) (s : Label 3 A) : Label 3 B :=
+  let z := s.fst
+  let u := s.snd.snd.fst.fst
+  let v := s.snd.fst
+  let G := IncomingData.descend A B t.fst t.snd.snd z
+  let i := (G.snd u v).map0 s.snd.snd.fst.snd
+  (t.fst.fst z,(G.fst v,((G.fst u,i),tt)))
+
+theorem readUnit (A B : StrictCat 0) (F : LocalOperations.Lax A B) (z : Obj A) :
+    (onTwo A B F (canonical 1 A z (z,(idCat A z,tt)))).snd.fst.snd =
+    (F.fst.snd z z).map0 (idCat A z) := rfl
+
+theorem readTriangle (A B : StrictCat 0) (F : LocalOperations.Lax A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+    (onThree A B F (canonical 2 A z (y,(g,(x,(f,tt)))))).snd.snd.fst.snd.snd =
+      (F.snd.snd x y z).atObj (f,g) := rfl
+
+theorem localAgreement (A B : StrictCat 0) (F : LocalOperations.Lax A B)
+    (u : IncomingTree.certificate A B (F.fst,F.snd.snd)) (s : Label 3 A) :
+    act Local laxAction 3 A B ((F.fst,F.snd.snd),u) s = onThree A B F s := rfl
+
+theorem normalAgreement (A B : StrictCat 0) (F : Normal A B) (s : Label 3 A) :
+    act Normal normal 3 A B F s = onThree A B (LocalOperations.forget A B F.fst) s := rfl
+
+theorem aboveMap (n : Nat) : forall (A B : StrictCat 0) (F : Functor A B)
+    (z x : Obj A) (e : Hom A x z) (s : Chain n A x),
+  chainMap n (IncomingAction.over A z) (IncomingAction.over B (F.map0 z)) (lift A B F z) (x,e) (above n A z x e s) =
+  above n B (F.map0 z) (F.map0 x) (F.map1 x z e) (chainMap n A B F x s) := by
+  induction n with
+  | zero =>
+    intro A B F z x e s
+    rfl
+  | succ k ih =>
+    intro A B F z x e s
+    exact
+      let y := s.fst
+      let f := s.snd.fst
+      let h := compCat A y x z e f
+      let w := F.map0 z
+      let v := F.map0 y
+      let r := F.map1 y z h
+      congrArg
+        (fun (t : Chain k (IncomingAction.over B w) (v,r)) =>
+          (((v,r),((F.map1 y x f,idCat (Hom B v w) r),t)) :
+            Chain (Nat.succ k) (IncomingAction.over B w) (F.map0 x,F.map1 x z e)))
+        (ih A B F z y h s.snd.snd)
+
+theorem canonicalMap (n : Nat) : forall (A B : StrictCat 0) (F : Functor A B) (z : Obj A)
+    (s : Chain n A z),
+  send (Nat.succ n) A B F (canonical n A z s) =
+  canonical n B (F.map0 z) (chainMap n A B F z s) := by
+  induction n with
+  | zero =>
+    intro A B F z s
+    rfl
+  | succ k ih =>
+    intro A B F z s
+    exact
+      let x := s.fst
+      let e := s.snd.fst
+      let w := F.map0 z
+      congrArg (fun (t : Label (Nat.succ k) (IncomingAction.over B w)) => ((w,t) : Label (Nat.succ (Nat.succ k)) B))
+        (Eq.trans (ih (IncomingAction.over A z) (IncomingAction.over B w) (lift A B F z) (x,e) (above k A z x e s.snd.snd))
+          (congrArg (canonical k (IncomingAction.over B w) (F.map0 x,F.map1 x z e))
+            (aboveMap k A B F z x e s.snd.snd)))
+
+-- An arbitrary list of faces can fail to be compatible. A filling
+-- carries an actual simplex and its identification with those faces.
+def Shell (n : Nat) (A : StrictCat 0) : Type := FaceCode n (Nat.succ n) -> Label n A
+def boundary (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A) : Shell n A :=
+  fun i => face (Nat.succ n) n i A s
+
+def Filling (n : Nat) (A : StrictCat 0) (b : Shell n A) : Type :=
+  Sigma (s : Label (Nat.succ n) A), forall (i : FaceCode n (Nat.succ n)), boundary n A s i = b i
+
+def marked (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A) :
+    Filling n A (boundary n A s) :=
+  (s,fun _ => rfl)
+
+def mapShell (P : Family) (e : Rule P) (n : Nat)
+    (A B : StrictCat 0) (F : P A B) (b : Shell n A) : Shell n B :=
+  fun i => act P e n A B F (b i)
+
+def extend (P : Family) (e : Rule P) (h : Respects P e) (n : Nat)
+    (A B : StrictCat 0) (F : P A B) (b : Shell n A) (t : Filling n A b) :
+    Filling n B (mapShell P e n A B F b) :=
+  (act P e (Nat.succ n) A B F t.fst,
+    fun i => Eq.trans (faceAct P e h (Nat.succ n) n i A B F t.fst)
+      (congrArg (act P e n A B F) (t.snd i)))
+
+def canonicalImage (P : Family) (e : Rule P) (h : Respects P e) (n : Nat)
+    (A B : StrictCat 0) (F : P A B) (z : Obj A) (s : Chain n A z) :
+    Filling n B (mapShell P e n A B F (boundary n A (canonical n A z s))) :=
+  let t := canonical n A z s
+  extend P e h n A B F (boundary n A t) (marked n A t)
+
+theorem extract (P : Family) (e : Rule P) (h : Respects P e) (n : Nat)
+    (A B : StrictCat 0) (F : P A B) (z : Obj A) (s : Chain n A z) :
+    (canonicalImage P e h n A B F z s).fst = comparison P e n A B F z s := rfl
+
+theorem retained (P : Family) (e : Rule P) (h : Respects P e)
+    (n : Nat) (A B : StrictCat 0) (F : P A B) (s : Label (Nat.succ n) A) :
+    (extend P e h n A B F (boundary n A s) (marked n A s)).fst =
+      act P e (Nat.succ n) A B F s := rfl
+
+-- One answer for each extension. The boundary is specified separately
+-- and has a single path to the frontier of this input.
+def Attached (n : Nat) (A : StrictCat 0) (b : Shell n A) : Type :=
+  Sigma (s : Label (Nat.succ n) A), boundary n A s = b
+
+def Actions (A B : StrictCat 0) : Type := forall (n : Nat), Label n A -> Label n B
+def Clauses (A B : StrictCat 0) : Type :=
+  forall (n : Nat) (b : Shell n A), Attached n A b -> Label (Nat.succ n) B
+
+def observe (A B : StrictCat 0) (f : Actions A B) : Clauses A B :=
+  fun n _ t => f (Nat.succ n) t.fst
+
+def assemble (A B : StrictCat 0) (c : Clauses A B) : Actions A B :=
+  fun k => Nat.rec (fun m => Label m A -> Label m B) (fun _ => tt)
+    (fun n _ s => c n (boundary n A s) (s,rfl)) k
+
+theorem assembleObserve (A B : StrictCat 0) (f : Actions A B)
+    (n : Nat) (s : Label n A) : assemble A B (observe A B f) n s = f n s := by
+  cases n with
+  | zero => rfl
+  | succ i => rfl
+
+theorem observeAssemble (A B : StrictCat 0) (c : Clauses A B) (n : Nat)
+    (b : Shell n A) (t : Attached n A b) :
+  observe A B (assemble A B c) n b t = c n b t :=
+  let s := t.fst
+  let d := boundary n A s
+  Eq.rec (Shell n A) d (fun v p => c n d (s,rfl) = c n v (s,p)) rfl b t.snd
+
+def Incident (A B : StrictCat 0) (c : Clauses A B) : Type :=
+  forall (n : Nat) (b : Shell n A) (t : Attached n A b) (i : FaceCode n (Nat.succ n)),
+    boundary n B (c n b t) i = assemble A B c n (b i)
+
+def applyAt (A B : StrictCat 0) (c : Clauses A B) (h : Incident A B c)
+    (n : Nat) (b : Shell n A) (t : Attached n A b) :
+    Filling n B (fun i => assemble A B c n (b i)) :=
+  (c n b t, h n b t)
+
+def restricts (A B : StrictCat 0) (f : Actions A B) : Type :=
+  forall (n : Nat) (s : Label (Nat.succ n) A) (i : FaceCode n (Nat.succ n)),
+    boundary n B (f (Nat.succ n) s) i = f n (boundary n A s i)
+
+theorem readIncidence (A B : StrictCat 0) (f : Actions A B) (h : restricts A B f) :
+    Incident A B (observe A B f) :=
+  fun n b t i =>
+    Eq.trans (h n t.fst i)
+      (Eq.trans (congrArg (fun (d : Shell n A) => f n (d i)) t.snd)
+        (Eq.symm (assembleObserve A B f n (b i))))
+
+theorem buildIncidence (A B : StrictCat 0) (c : Clauses A B) (h : Incident A B c) :
+    restricts A B (assemble A B c) :=
+  fun n s i => h n (boundary n A s) (s,rfl) i
+
+def markedClause (A B : StrictCat 0) (c : Clauses A B) (h : Incident A B c)
+    (n : Nat) (z : Obj A) (s : Chain n A z) :
+    Filling n B (fun i => assemble A B c n (boundary n A (canonical n A z s) i)) :=
+  let w := canonical n A z s
+  applyAt A B c h n (boundary n A w) (w,rfl)
+
+def whole (P : Family) (d : Rule P) (A B : StrictCat 0) (F : P A B) : Actions A B :=
+  fun n => act P d n A B F
+
+theorem respectsBoundary (P : Family) (d : Rule P) (h : Respects P d)
+    (A B : StrictCat 0) (F : P A B) : restricts A B (whole P d A B F) :=
+  fun n s i => faceAct P d h (Nat.succ n) n i A B F s
+
+end Incoming

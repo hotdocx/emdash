@@ -1447,7 +1447,7 @@ theorem k0P1Roundtrip_eq_id :
 /-- **Projective Line Grothendieck `K_0` & First Chern Character Theorem
     (`k0_p1_rank_c1_equiv : K_0^{glued}(P^1_R) ≃ Z ⊕ Z`, `@[sga "6.IV.2"]`, `@[stacks "0B0F"]`, `0` axioms!)**! -/
 @[sga "6.IV.2", ega "IV.16.4", stacks "0B0F", mathlib "Algebra.Category.ModuleCat.KTheory", vol1 "chapter-16", vol2 "chapter-9"]
-def k0_p1_rank_c1_equiv : K0GluedP1 ≃ Prod Int Int :=
+def k0_p1_rank_c1_equiv : K0GluedP1 ≃ᵢ Prod Int Int :=
   (k0P1RankChern,
     (k0FromRankChern,
       (fun (q : K0GluedP1) =>
@@ -1457,7 +1457,7 @@ def k0_p1_rank_c1_equiv : K0GluedP1 ≃ Prod Int Int :=
 /--Notice `crCar (DualNumbers1 IntCommRing1)` IS literally `Prod Int Int` (`rk + c_1 · τ` with `τ^2 = 0`!),
     so `k0_p1_rank_c1_equiv` identifies `K_0^{glued}(P^1_R)` with `Z[τ]/(τ^2)`! -/
 @[sga "6.IV.2", stacks "0B0F", vol2 "chapter-9"]
-def k0_p1_ring_equiv_int_dualNumbers : K0GluedP1 ≃ crCar (DualNumbers1 IntCommRing1) :=
+def k0_p1_ring_equiv_int_dualNumbers : K0GluedP1 ≃ᵢ crCar (DualNumbers1 IntCommRing1) :=
   k0_p1_rank_c1_equiv
 
 -- ============================================================================

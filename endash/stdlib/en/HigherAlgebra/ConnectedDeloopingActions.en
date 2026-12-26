@@ -348,7 +348,7 @@ def ks4SumCase {A B C : Type} (fL : A -> C) (fR : B -> C) (s : Sum A B) : C := b
     Over disconnected `BG = Bool`, `Bool`-indexed `Bool`-valued families (`Bool -> Bool`, cardinality 4)
     cannot be equivalent to single-carrier trivial `(false = false)`-actions on `Bool` (cardinality 2)! -/
 theorem boolDisconnected_familySpace_not_equiv_baseCarrier
-    (eqv : (Bool -> Bool) ≃ Bool) : Empty :=
+    (eqv : (Bool -> Bool) ≃ᵢ Bool) : Empty :=
   let f00 : Bool -> Bool := fun (_ : Bool) => false
   let f01 : Bool -> Bool := fun (b : Bool) => b
   let f10 : Bool -> Bool := fun (b : Bool) => Bool.not b
@@ -455,7 +455,7 @@ theorem equivMap_from_unit_left_inv
   rfl
 
 def equivMap_unit_equiv_sections (BG : Type) (X : BG -> Type) :
-    EquivMap BG (trivActionFamily BG Unit) X ≃ HomotopyFixedSections BG X :=
+    EquivMap BG (trivActionFamily BG Unit) X ≃ᵢ HomotopyFixedSections BG X :=
   (fun (phi : EquivMap BG (trivActionFamily BG Unit) X) (b : BG) => phi b tt,
    (fun (s : HomotopyFixedSections BG X) (b : BG) (_ : Unit) => s b,
     (equivMap_from_unit_left_inv BG X,
@@ -506,7 +506,7 @@ theorem familyMaps_varying_ne_constant
 
 /-- **`NC-51b` (ii-c)**: `EquivMap_{S¹}(1, S¹) ≃ (S¹ -> S¹)` (`FreeLoopSpace Circle`)! -/
 def equivMap_unit_circle_equiv_freeLoops :
-    EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) ≃
+    EquivMap Circle (trivActionFamily Circle Unit) (trivActionFamily Circle Circle) ≃ᵢ
       (Circle -> Circle) :=
   equivMap_unit_equiv_sections Circle (trivActionFamily Circle Circle)
 
@@ -584,7 +584,7 @@ theorem circleBoolTwist_no_global_section
 /-- Contrast: the trivial `Bool` family over `Circle` DOES have `Bool`-many global sections (`≃ Bool`?
     No: `Circle -> Bool ≃ Bool` because `Bool` is an `hSet`!)! -/
 def circleTrivBoolSections_equiv_bool :
-    HomotopyFixedSections.{0} Circle (trivActionFamily.{0} Circle Bool) ≃ Bool :=
+    HomotopyFixedSections.{0} Circle (trivActionFamily.{0} Circle Bool) ≃ᵢ Bool :=
   isSet_freeLoop_equiv_base Bool CategoryTheory.bool_eq_isSet
 
 /-- **Conjugated / Adjoint Self-Loop Action Family `adjointLoopFamily BG := (fun b => b = b)`**
@@ -601,7 +601,7 @@ theorem trivSections_circle_eq_freeLoopSpace_rfl (X : Type) :
   rfl
 
 def freeLoopSpace_equiv_total_adjointFamily (BG : Type) :
-    FreeLoopSpace BG ≃ Sigma (b : BG), adjointLoopFamily BG b :=
+    FreeLoopSpace BG ≃ᵢ Sigma (b : BG), adjointLoopFamily BG b :=
   freeLoopSpace_equiv_sigma_loops BG
 
 /-- Conjugated endomorphism family `conjEndoFamily BG X := (fun b => X b -> X b)`:

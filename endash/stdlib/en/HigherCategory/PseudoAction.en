@@ -1,0 +1,243 @@
+import HigherCategory.WeakSimplices
+import HigherCategory.MarkedSimplicialAction
+import HigherCategory.WitnessMaps
+import HigherCategory.IncomingEdges
+import HigherCategory.EquivalenceOperations
+import HigherCategory.StrictSlice
+
+/- First choose a site by moving in the context. Then choose how
+   far to follow the unit and counit branches of the comparison
+   at that site. The two choices are independent. -/
+open Ambient
+open LabelMovement
+namespace EquivTower
+
+def Witness (M : Operations) := BinaryWitness.State (Chosen.scheme M)
+
+def next (M : Operations) (b : Bool) (W : Witness M) :=
+  BinaryWitness.follow (Chosen.scheme M) W b
+
+def up (M : Operations) := next M false
+def down (M : Operations) := next M true
+
+def read (M : Operations) := BinaryWitness.read (Chosen.scheme M)
+
+theorem step (M : Operations) (k : Nat) (path : Nat -> Bool) (W : Witness M) :
+  read M (Nat.succ k) path W = next M (path k) (read M k path W) := rfl
+
+def inverse (M : Operations) (W : Witness M) := (Chosen.inspect M W.fst W.snd).fst
+
+def Input (M : Operations) (A B : Kind M) :=
+  Sigma (F : TriangleAction.Data M M A B),
+    forall (x y z : points M A) (f : cell M A x y) (g : cell M A y z),
+      PseudoImages.Entry M (hom M B (F.fst x) (F.fst z)) (TriangleAction.pair M M A B F x y z g f)
+        (F.snd.fst x z (paste M A x y z g f))
+
+def present (M : Operations) (A B : Kind M) (F : PseudoImages.Operation M M A B) :
+    Input M A B :=
+  (TriangleAction.pseudo M M A B F,F.snd.snd)
+
+def witness (M : Operations) (A B : Kind M) (F : Input M A B)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) : Witness M :=
+  let t := F.snd x y z f g
+  let i : Chosen.Goal M :=
+    (hom M B (F.fst.fst x) (F.fst.fst z),(TriangleAction.pair M M A B F.fst x y z g f,
+      (F.fst.snd.fst x z (paste M A x y z g f),t.fst)))
+  (i,WitnessMaps.pack M i t.snd)
+
+end EquivTower
+
+namespace PseudoAction
+
+structure Program (M : Operations) (S : Next (models M)) where
+  maps : Maps (models M)
+  retained : forall (A B : Kind M), maps A B -> EquivTower.Input M A B
+  enter : forall (A B : Kind M) (F : maps A B) (z : points M A),
+    maps (S A z) (S B ((retained A B F).fst.fst z))
+
+def maps (M : Operations) (S : Next (models M)) (D : Program M S) := @Program.maps M S D
+
+def enter (M : Operations) (S : Next (models M)) (D : Program M S) :
+    Step (models M) S (maps M S D) (maps M S D) :=
+  fun A B F => ((@Program.retained M S D A B F).fst.fst,@Program.enter M S D A B F)
+
+def run (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  WeakDiagram.send (models M) S (maps M S D) (enter M S D)
+
+def Site (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  Frame (models M) (maps M S D)
+
+def more (M : Operations) (S : Next (models M)) (D : Program M S) (r : Site M S D)
+    (z : points M r.fst) : Site M S D :=
+  let u := enter M S D r.fst r.snd.fst r.snd.snd
+  (S r.fst z,(S r.snd.fst (u.fst z),u.snd z))
+
+def select (M : Operations) (S : Next (models M)) (D : Program M S) (n : Nat) (r : Site M S D)
+    (t : Sites (models M) S n r.fst) : Site M S D :=
+  LabelMovement.action (models M) S (maps M S D) (enter M S D) n r.fst r.snd.fst r.snd.snd t
+
+def rest (M : Operations) (S : Next (models M)) := space (models M) S
+
+theorem source (M : Operations) (S : Next (models M)) (D : Program M S) (n : Nat) :
+    forall (r : Site M S D) (t : Sites (models M) S n r.fst),
+      (select M S D n r t).fst = rest M S n r.fst t := by
+  induction n with
+  | zero =>
+    intro r t
+    rfl
+  | succ k ih =>
+    intro r t
+    exact ih (more M S D r t.fst) t.snd
+
+theorem target (M : Operations) (S : Next (models M)) (D : Program M S) (n : Nat) :
+    forall (r : Site M S D) (t : Sites (models M) S n r.fst),
+      (select M S D n r t).snd.fst =
+        rest M S n r.snd.fst (run M S D n r.fst r.snd.fst r.snd.snd t) := by
+  induction n with
+  | zero =>
+    intro r t
+    rfl
+  | succ k ih =>
+    intro r t
+    exact ih (more M S D r t.fst) t.snd
+
+def comparison (M : Operations) (S : Next (models M)) (D : Program M S) (r : Site M S D) :=
+  EquivTower.witness M r.fst r.snd.fst (@Program.retained M S D r.fst r.snd.fst r.snd.snd)
+
+def atHeight (M : Operations) (S : Next (models M)) (D : Program M S)
+    (n k : Nat) (path : Nat -> Bool) (r : Site M S D) (t : Sites (models M) S n r.fst)
+    (x y z : points M (select M S D n r t).fst)
+    (f : cell M (select M S D n r t).fst x y) (g : cell M (select M S D n r t).fst y z) : EquivTower.Witness M :=
+  EquivTower.read M k path (comparison M S D (select M S D n r t) x y z f g)
+
+theorem readUnit (M : Operations) (S : Next (models M)) (D : Program M S)
+    (n : Nat) (r : Site M S D) (t : Sites (models M) S n r.fst)
+    (x y z : points M (select M S D n r t).fst)
+    (f : cell M (select M S D n r t).fst x y) (g : cell M (select M S D n r t).fst y z) :
+  let u := select M S D n r t
+  let F := @Program.retained M S D u.fst u.snd.fst u.snd.snd
+  let W := atHeight M S D n 1 (fun _ => false) r t x y z f g
+  W.fst.snd.snd.snd = (F.snd x y z f g).snd.fst.snd.fst := rfl
+
+theorem readCounit (M : Operations) (S : Next (models M)) (D : Program M S)
+    (n : Nat) (r : Site M S D) (t : Sites (models M) S n r.fst)
+    (x y z : points M (select M S D n r t).fst)
+    (f : cell M (select M S D n r t).fst x y) (g : cell M (select M S D n r t).fst y z) :
+  let u := select M S D n r t
+  let W := comparison M S D u x y z f g
+  let j := Chosen.branch M W.fst (Chosen.inspect M W.fst W.snd) true
+  let F := @Program.retained M S D u.fst u.snd.fst u.snd.snd
+  EquivTower.inverse M (atHeight M S D n 1 (fun _ => true) r t x y z f g) =
+    (Chosen.inspect M j (F.snd x y z f g).snd.snd.snd).fst := rfl
+
+def ordinary : Program strict StrictSlice.into :=
+  @Program.mk strict StrictSlice.into StrictSlice.P
+    (fun A B F => EquivTower.present strict A B (ImageModels.keep A B (PseudoOperations.promote A B F)))
+    (fun A B F z => IncomingAction.lift A B F z)
+
+/- The projections forget choices while retaining all sites.
+   No equality of whole pseudo structures is inferred. -/
+def pair (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  WeakDiagram.pair (models M) S (maps M S D) (maps M S D) (enter M S D) (enter M S D)
+
+def asLax (M : Operations) (S : Next (models M)) (D : Program M S)
+    (Q : Maps (models M)) (d : Step (models M) S Q Q)
+    (T : ChangeProgram.Translation (models M) (maps M S D) Q)
+    (h : ChangeProgram.Respects (models M) S (maps M S D) Q (enter M S D) d T) :=
+  ChangeProgram.same (models M) S (maps M S D) Q (enter M S D) d T h
+
+theorem markedTarget (M : Operations) (S : Next (models M)) (D : Program M S)
+    (Q : Maps (models M)) (d : Step (models M) S Q Q)
+    (T : ChangeProgram.Translation (models M) (maps M S D) Q)
+    (h : ChangeProgram.Respects (models M) S (maps M S D) Q (enter M S D) d T)
+    (n : Nat) (r : Site M S D) (t : Sites (models M) S n r.fst) :
+    (select M S D n r t).snd.fst =
+      rest M S n r.snd.fst (pointsOnSites (models M) S Q d n r.fst r.snd.fst
+        (T r.fst r.snd.fst r.snd.snd) t) :=
+  let x := run M S D n r.fst r.snd.fst r.snd.snd t
+  let y := pointsOnSites (models M) S Q d n r.fst r.snd.fst (T r.fst r.snd.fst r.snd.snd) t
+  let e := asLax M S D Q d T h n r.fst r.snd.fst r.snd.snd t
+  Eq.rec (Sites (models M) S n r.snd.fst) x
+    (fun u _ => (select M S D n r t).snd.fst = rest M S n r.snd.fst u)
+    (target M S D n r t) y (Eq.symm e)
+
+def forget (D : Program Ambient.strict StrictSlice.into) (E : MarkedProgram.System)
+    (T : ChangeProgram.Translation StrictSlice.C
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E))
+    (h : ChangeProgram.Respects StrictSlice.C StrictSlice.into
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E)
+      (enter Ambient.strict StrictSlice.into D) (MarkedProgram.action E) T) :=
+  asLax Ambient.strict StrictSlice.into D (MarkedProgram.P E) (MarkedProgram.action E) T h
+
+theorem faces (D : Program Ambient.strict StrictSlice.into) (E : MarkedProgram.System)
+    (T : ChangeProgram.Translation StrictSlice.C
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E))
+    (h : ChangeProgram.Respects StrictSlice.C StrictSlice.into
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E)
+      (enter Ambient.strict StrictSlice.into D) (MarkedProgram.action E) T)
+    (n p : Nat) (f : Simplicial.FaceCode p n)
+    (A B : StrictCat 0) (F : maps Ambient.strict StrictSlice.into D A B) (s : Incoming.Label n A) :
+  Incoming.face n p f B (run Ambient.strict StrictSlice.into D n A B F s) =
+    run Ambient.strict StrictSlice.into D p A B F (Incoming.face n p f A s) :=
+  Eq.trans (congrArg (Incoming.face n p f B) (Eq.symm (forget D E T h n A B F s)))
+    (Eq.trans (MarkedProgram.faces E n p f A B (T A B F) s)
+      (forget D E T h p A B F (Incoming.face n p f A s)))
+
+theorem agree (n : Nat) (A B : StrictCat 0) (F : Functor A B) (s : Incoming.Label n A) :
+    run Ambient.strict StrictSlice.into ordinary n A B F s = Incoming.send n A B F s := rfl
+
+theorem strictFaces (n p : Nat) (f : Simplicial.FaceCode p n)
+    (A B : StrictCat 0) (F : Functor A B) (s : Incoming.Label n A) :
+  Incoming.face n p f B (run Ambient.strict StrictSlice.into ordinary n A B F s) =
+    run Ambient.strict StrictSlice.into ordinary p A B F (Incoming.face n p f A s) :=
+  faces ordinary MarkedProgram.ordinary (fun X Y H => H) (fun X Y H => rfl) n p f A B F s
+
+-- A product on operations is sufficient when it commutes with a
+-- whole step. In particular this never cancels the middle object
+-- in a label by uniqueness of a parallel cell.
+def Adjacent (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  WeakDiagram.Both (models M) S (maps M S D) (maps M S D)
+def combined (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  WeakDiagram.combine (models M) S (maps M S D) (maps M S D) (enter M S D) (enter M S D)
+def Join (M : Operations) (S : Next (models M)) (D : Program M S) :=
+  ChangeProgram.Translation (models M) (Adjacent M S D) (maps M S D)
+def Distributes (M : Operations) (S : Next (models M)) (D : Program M S) (T : Join M S D) :=
+  ChangeProgram.Respects (models M) S (Adjacent M S D) (maps M S D)
+    (combined M S D) (enter M S D) T
+
+theorem compose (M : Operations) (S : Next (models M)) (D : Program M S)
+    (T : Join M S D) (h : Distributes M S D T) (n : Nat) (A B C : Kind M)
+    (F : maps M S D A B) (G : maps M S D B C) (s : Sites (models M) S n A) :
+  run M S D n A C (T A C (B,(F,G))) s =
+    run M S D n B C G (run M S D n A B F s) :=
+  Eq.trans (ChangeProgram.same (models M) S (Adjacent M S D) (maps M S D)
+    (combined M S D) (enter M S D) T h n A C (B,(F,G)) s) (pair M S D n A B C F G s)
+
+def closed (D : Program Ambient.strict StrictSlice.into)
+    (T : Join Ambient.strict StrictSlice.into D) (h : Distributes Ambient.strict StrictSlice.into D T) :=
+  compose Ambient.strict StrictSlice.into D T h
+
+-- Promotion may preserve the marked operation after forgetting
+-- the chosen inverse, without preserving the witness itself.
+theorem strict (D : Program Ambient.strict StrictSlice.into) (E : MarkedProgram.System)
+    (T : ChangeProgram.Translation StrictSlice.C
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E))
+    (h : ChangeProgram.Respects StrictSlice.C StrictSlice.into
+      (maps Ambient.strict StrictSlice.into D) (MarkedProgram.P E)
+      (enter Ambient.strict StrictSlice.into D) (MarkedProgram.action E) T)
+    (n : Nat) (A B : StrictCat 0) (F : Functor A B)
+    (G : maps Ambient.strict StrictSlice.into D A B) (e : T A B G = MarkedProgram.include E A B F)
+    (s : Incoming.Label n A) :
+    run Ambient.strict StrictSlice.into D n A B G s = Incoming.send n A B F s :=
+  Eq.trans (Eq.symm (forget D E T h n A B G s))
+    (Eq.trans (ChangeProgram.ap (fun H => MarkedProgram.run E n A B H s) e)
+      (MarkedProgram.strict E n A B F s))
+
+theorem ordinaryCompose (n : Nat) (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C)
+    (s : Incoming.Label n A) :
+  run Ambient.strict StrictSlice.into ordinary n A C (G ∘ F) s =
+    run Ambient.strict StrictSlice.into ordinary n B C G
+      (run Ambient.strict StrictSlice.into ordinary n A B F s) :=
+  closed ordinary (fun X Z t => t.snd.snd ∘ t.snd.fst) (fun X Z t => rfl) n A B C F G s
+
+end PseudoAction

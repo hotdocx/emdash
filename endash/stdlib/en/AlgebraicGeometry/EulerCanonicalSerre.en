@@ -228,7 +228,7 @@ theorem embedNegChartPoly_eq (R : SetCommRing1) (p : ChartPoly R) (z : Int) :
     Sending `(f_0, f_1) ↦ (f_0, -f_1)` identifies glued Kähler 1-forms with `O(-2)` sections! -/
 @[ega "IV.16.4", stacks "01V4", vol2 "chapter-3"]
 def omega1_sections_equiv_o_minus_2 (R : SetCommRing1) :
-    Omega1P1Sections R ≃ TwistingP1Sections R (Int.negSucc 1) :=
+    Omega1P1Sections R ≃ᵢ TwistingP1Sections R (Int.negSucc 1) :=
   let RR := scrRing R
   let toOM2 : Omega1P1Sections R -> TwistingP1Sections R (Int.negSucc 1) :=
     fun w =>
@@ -371,7 +371,7 @@ theorem eulerKerChart1_ext
 
 @[ega "IV.16.4", stacks "01V4", vol2 "chapter-3"]
 def euler_exact_ker_equiv_chart0 (R : SetCommRing1) :
-    EulerKerChart0 R ≃ ChartPoly R :=
+    EulerKerChart0 R ≃ᵢ ChartPoly R :=
   let RR := scrRing R
   let toOmega : EulerKerChart0 R -> ChartPoly R := fun k => k.fst.snd
   let fromOmega : ChartPoly R -> EulerKerChart0 R :=
@@ -390,7 +390,7 @@ def euler_exact_ker_equiv_chart0 (R : SetCommRing1) :
        fun _ => rfl)))
 
 def euler_exact_ker_equiv_chart1 (R : SetCommRing1) :
-    EulerKerChart1 R ≃ ChartPoly R :=
+    EulerKerChart1 R ≃ᵢ ChartPoly R :=
   let RR := scrRing R
   let toOmega : EulerKerChart1 R -> ChartPoly R := fun k => k.fst.fst
   let fromOmega : ChartPoly R -> EulerKerChart1 R :=
@@ -692,7 +692,7 @@ theorem int_neg_d_minus_j_minus_d (d j : Nat) :
 /-- **General Non-Negative Global Sections `H^0(P^1_R, O(d)) ≃ R^{d+1}` (`h0_nonneg_equiv_freePow`, `0` axioms!)**! -/
 @[ega "III.2.1", stacks "01X0", vol2 "chapter-3", tag "EN_AG_A4_05" "General Non-Negative Twisting Cohomology H^0(P^1_R, O(d)) ≃ R^{d+1}"]
 def h0_nonneg_equiv_freePow (R : SetCommRing1) (d : Nat) :
-    TwistingP1Sections R (Int.ofNat d) ≃ FreePowCar (scrRing R) (Nat.succ d) :=
+    TwistingP1Sections R (Int.ofNat d) ≃ᵢ FreePowCar (scrRing R) (Nat.succ d) :=
   let r := Nat.succ d
   let toVec : TwistingP1Sections R (Int.ofNat d) -> FreePowCar (scrRing R) r :=
     fun s => chartPolyToFreePow R r s.fst.fst
@@ -789,7 +789,7 @@ def cechH1_contractible_of_surj
     (n : Int)
     (secC0 : (Int -> scrCar R) -> Prod (ChartPoly R) (ChartPoly R))
     (hSurj : forall (L : Int -> scrCar R) (z : Int), cechDiffP1 R n (secC0 L) z = L z) :
-    CechH1P1 R n ≃ Unit :=
+    CechH1P1 R n ≃ᵢ Unit :=
   let hSetH1 : IsSetGrpd (CechH1P1 R n) :=
     Trunc0.isSet (AlgCoeqGrpd (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R))
   let univH1 :=
@@ -897,12 +897,12 @@ theorem nonnegCoboundarySec_surj (R : SetCommRing1) (d : Nat) (L : Int -> scrCar
         _ = L (Int.negSucc k) := ring_neg_involutive (scrRing R) (L (Int.negSucc k))
 
 def cechH1_nonneg_contractible (R : SetCommRing1) (d : Nat) :
-    CechH1P1 R (Int.ofNat d) ≃ Unit :=
+    CechH1P1 R (Int.ofNat d) ≃ᵢ Unit :=
   cechH1_contractible_of_surj R (Int.ofNat d) (nonnegCoboundarySec R d) (nonnegCoboundarySec_surj R d)
 
 /-- **Arithmetic Genus `g(P^1_R) := rk H^1(P^1_R, O_{P^1}) = 0` (`cechH1_o0_contractible`, `0` axioms!)**! -/
 def cechH1_o0_contractible (R : SetCommRing1) :
-    CechH1P1 R (Int.ofNat 0) ≃ Unit :=
+    CechH1P1 R (Int.ofNat 0) ≃ᵢ Unit :=
   cechH1_nonneg_contractible R 0
 
 /-- Surjectivity of `δ_{-1}` and vanishing `H^1(P^1_R, O(-1)) ≃ Unit` (`0` axioms!)! -/
@@ -947,7 +947,7 @@ theorem negOneCoboundarySec_surj (R : SetCommRing1) (L : Int -> scrCar R) (z : I
         _ = L (Int.negSucc k) := ring_neg_involutive (scrRing R) (L (Int.negSucc k))
 
 def cechH1_o_minus_1_contractible (R : SetCommRing1) :
-    CechH1P1 R (Int.negSucc 0) ≃ Unit :=
+    CechH1P1 R (Int.negSucc 0) ≃ᵢ Unit :=
   cechH1_contractible_of_surj R (Int.negSucc 0) (negOneCoboundarySec R) (negOneCoboundarySec_surj R)
 
 /-- **Principal-Part Equivalence `H^1(P^1_R, O(-d - 2)) ≃ R^{d+1}` & Residue Trace `H^1(O(-2)) ≃ R`**! -/
@@ -1281,7 +1281,7 @@ theorem cechH1_negGe2_round_fork_fn_eq (R : SetCommRing1) (d : Nat) :
 /-- **Čech Cohomology Principal-Part Equivalence `H^1(P^1_R, O(-d - 2)) ≃ R^{d+1}` (`0` axioms!)**! -/
 @[ega "III.2.1", stacks "01X0", vol2 "chapter-3", tag "EN_AG_A4_06" "Čech Cohomology Principal-Part Equivalence H^1(P^1_R, O(-d-2)) ≃ R^{d+1}"]
 def cechH1_neg_ge2_equiv_freePow (R : SetCommRing1) (d : Nat) :
-    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃ FreePowCar (scrRing R) (Nat.succ d) :=
+    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃ᵢ FreePowCar (scrRing R) (Nat.succ d) :=
   let n := Int.negSucc (Nat.succ d)
   let hSetH1 : IsSetGrpd (CechH1P1 R n) :=
     Trunc0.isSet (AlgCoeqGrpd (CechH1Rel R) (Int -> scrCar R) (cechH1Lhs R n) (cechH1Rhs R))
@@ -1326,14 +1326,14 @@ theorem residue_vanishes_on_coboundaries
     cechDiffP1 R (Int.negSucc 1) c (Int.negSucc 0) = crZero (scrRing R) :=
   cechDiff_negGe2_inr_zero R 0 c
 
-def freePow1EquivBase (R : SetCommRing1) : FreePowCar (scrRing R) 1 ≃ scrCar R :=
+def freePow1EquivBase (R : SetCommRing1) : FreePowCar (scrRing R) 1 ≃ᵢ scrCar R :=
   (fun v => v.fst,
     (fun r => (r, ()),
       (fun v => alg_prod_eq (scrCar R) Unit (v.fst, ()) v rfl (Unit.isProp () v.snd),
        fun _ => rfl)))
 
 def h1_o_minus_2_equiv_base (R : SetCommRing1) :
-    CechH1P1 R (Int.negSucc 1) ≃ scrCar R :=
+    CechH1P1 R (Int.negSucc 1) ≃ᵢ scrCar R :=
   transEquiv
     (CechH1P1 R (Int.negSucc 1))
     (FreePowCar (scrRing R) 1)
@@ -1358,21 +1358,21 @@ def h1RankP1 (n : Int) : Nat :=
   | inr k => h1RankP1Neg k
 
 def h0_p1_all_int_equiv (R : SetCommRing1) (n : Int) :
-    TwistingP1Sections R n ≃ FreePowCar (scrRing R) (h0RankP1 n) := by
+    TwistingP1Sections R n ≃ᵢ FreePowCar (scrRing R) (h0RankP1 n) := by
   cases n with
   | inl d => exact h0_nonneg_equiv_freePow R d
   | inr k => exact twisting_neg_global_sections_contractible R k
 
 def h1_p1_neg_equiv (R : SetCommRing1) (k : Nat) :
-    CechH1P1 R (Int.negSucc k) ≃ FreePowCar (scrRing R) (h1RankP1Neg k) :=
+    CechH1P1 R (Int.negSucc k) ≃ᵢ FreePowCar (scrRing R) (h1RankP1Neg k) :=
   Nat.rec
-    (fun m => CechH1P1 R (Int.negSucc m) ≃ FreePowCar (scrRing R) (h1RankP1Neg m))
+    (fun m => CechH1P1 R (Int.negSucc m) ≃ᵢ FreePowCar (scrRing R) (h1RankP1Neg m))
     (cechH1_o_minus_1_contractible R)
     (fun d _ => cechH1_neg_ge2_equiv_freePow R d)
     k
 
 def h1_p1_all_int_equiv (R : SetCommRing1) (n : Int) :
-    CechH1P1 R n ≃ FreePowCar (scrRing R) (h1RankP1 n) := by
+    CechH1P1 R n ≃ᵢ FreePowCar (scrRing R) (h1RankP1 n) := by
   cases n with
   | inl d => exact cechH1_nonneg_contractible R d
   | inr k => exact h1_p1_neg_equiv R k
@@ -1655,7 +1655,7 @@ theorem dot_dualHomToFreePow_right_inv (R : SetCommRing1) (r : Nat) :
         _ = phi.fst x := congrArg phi.fst hDecomp
 
 def freePow_self_dual_equiv (R : SetCommRing1) (r : Nat) :
-    FreePowCar (scrRing R) r ≃ RModHom1 (scrRing R) (FreePowRMod (scrRing R) r) (regularRMod1 (scrRing R)) :=
+    FreePowCar (scrRing R) r ≃ᵢ RModHom1 (scrRing R) (FreePowRMod (scrRing R) r) (regularRMod1 (scrRing R)) :=
   (dotToDualHom (scrRing R) r,
     (dualHomToFreePow (scrRing R) r,
       (dualHomToFreePow_dot_left_inv R r,
@@ -1690,7 +1690,7 @@ def serrePairingP1
   freePowDot (scrRing R) (h0RankP1 n) vH1 vH0
 
 def serre_duality_nonneg_equiv_dual (R : SetCommRing1) (d : Nat) :
-    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃
+    CechH1P1 R (Int.negSucc (Nat.succ d)) ≃ᵢ
       RModHom1 (scrRing R) (FreePowRMod (scrRing R) (Nat.succ d)) (regularRMod1 (scrRing R)) :=
   transEquiv
     (CechH1P1 R (Int.negSucc (Nat.succ d)))
@@ -1700,15 +1700,15 @@ def serre_duality_nonneg_equiv_dual (R : SetCommRing1) (d : Nat) :
     (freePow_self_dual_equiv R (Nat.succ d))
 
 def serre_duality_all_int_equiv_dual (R : SetCommRing1) (n : Int) :
-    CechH1P1 R (serreDualTwist n) ≃
+    CechH1P1 R (serreDualTwist n) ≃ᵢ
       RModHom1 (scrRing R) (FreePowRMod (scrRing R) (h0RankP1 n)) (regularRMod1 (scrRing R)) :=
-  let eq1 : CechH1P1 R (serreDualTwist n) ≃ FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) :=
+  let eq1 : CechH1P1 R (serreDualTwist n) ≃ᵢ FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) :=
     h1_p1_all_int_equiv R (serreDualTwist n)
-  let eqRank : FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ FreePowCar (scrRing R) (h0RankP1 n) :=
+  let eqRank : FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ᵢ FreePowCar (scrRing R) (h0RankP1 n) :=
     Eq.ndrec
       Nat
       (h1RankP1 (serreDualTwist n))
-      (fun m => FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ FreePowCar (scrRing R) m)
+      (fun m => FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n)) ≃ᵢ FreePowCar (scrRing R) m)
       (reflEquiv (FreePowCar (scrRing R) (h1RankP1 (serreDualTwist n))))
       (h0RankP1 n)
       (serre_duality_rank_symmetry n)
@@ -1769,7 +1769,7 @@ theorem euler_sequence_not_globally_split_f2
     Every global regular Kähler differential `ω ∈ Γ(P^1_R, Ω^1_{P^1/R})` vanishes identically! -/
 @[ega "IV.16.4", stacks "01V4", vol2 "chapter-3", tag "EN_NC18B_OMEGA1_GLOBAL_ZERO" "NC-18b Canonical Bundle ω_{P^1/R} Has Zero Non-Trivial Global Sections"]
 def omega1_global_sections_contractible (R : SetCommRing1) :
-    Omega1P1Sections R ≃ Unit :=
+    Omega1P1Sections R ≃ᵢ Unit :=
   transEquiv
     (Omega1P1Sections R)
     (TwistingP1Sections R (Int.negSucc 1))

@@ -71,7 +71,7 @@ import {
   mkCat1,
   projAt,
 } from './cat1_additive';
-import { isEquivMapG, isSetGrpdG, mkTypeEquiv, pathRightInvCancel, typeEquivG } from './equiv';
+import { quasiInverseG, isSetGrpdG, mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
 import { pathLeftInvCancel } from './hott_circle';
 import { natIsSetProof } from './nat_set';
 import {
@@ -329,15 +329,15 @@ export const unitIsSetProof: Term = lamG('x', unitG, (x) =>
   ),
 );
 
-/** Invert `e : TypeEquiv(A, B)` to `TypeEquiv(B, A)` (cumulative at `Grpd 1`). */
+/** Invert `e : InverseData(A, B)` to `InverseData(B, A)` (cumulative at `Grpd 1`). */
 export const symTypeEquivTy: Term = piG('A', grpdU(1), (A) =>
-  piG('B', grpdU(1), (B) => arrG(typeEquivG(A, B), typeEquivG(B, A))),
+  piG('B', grpdU(1), (B) => arrG(inverseDataG(A, B), inverseDataG(B, A))),
 );
 
 export const symTypeEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
   lamG('B', grpdU(1), (B) =>
-    lamG('e', typeEquivG(A, B), (e) =>
-      mkTypeEquiv(
+    lamG('e', inverseDataG(A, B), (e) =>
+      mkInverseData(
         B,
         A,
         fstG(sndG(e)),
@@ -352,7 +352,7 @@ export const symTypeEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
 const compTypeEquivTy: Term = piG('A', grpdU(1), (A) =>
   piG('B', grpdU(1), (B) =>
     piG('C', grpdU(1), (C) =>
-      arrG(typeEquivG(A, B), arrG(typeEquivG(B, C), typeEquivG(A, C))),
+      arrG(inverseDataG(A, B), arrG(inverseDataG(B, C), inverseDataG(A, C))),
     ),
   ),
 );
@@ -360,8 +360,8 @@ const compTypeEquivTy: Term = piG('A', grpdU(1), (A) =>
 const compTypeEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
   lamG('B', grpdU(1), (B) =>
     lamG('C', grpdU(1), (C) =>
-      lamG('e1', typeEquivG(A, B), (e1) =>
-        lamG('e2', typeEquivG(B, C), (e2) => {
+      lamG('e1', inverseDataG(A, B), (e1) =>
+        lamG('e2', inverseDataG(B, C), (e2) => {
           const to1 = fstG(e1);
           const from1 = fstG(sndG(e1));
           const left1 = fstG(sndG(sndG(e1)));
@@ -380,7 +380,7 @@ const compTypeEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
             const stepOuter = eqAp(B, C, to2, appG(to1, appG(from1, appG(from2, c))), appG(from2, c), appG(right1, appG(from2, c)));
             return eqTrans(C, appG(to2, appG(to1, appG(from1, appG(from2, c)))), appG(to2, appG(from2, c)), c, appG(right2, c), stepOuter);
           });
-          return mkTypeEquiv(A, C, to, from, leftInv, rightInv);
+          return mkInverseData(A, C, to, from, leftInv, rightInv);
         }),
       ),
     ),
@@ -395,13 +395,13 @@ function sharedCompEquiv(A: Term, B: Term, C: Term, e1: Term, e2: Term): Term {
   return appG(globalRef('SIP.__compEquiv'), A, B, C, e1, e2);
 }
 
-/** Transfer `IsEquivMap(A, B, f)` along pointwise homotopy `htpy : Π a, f a = g a` to `IsEquivMap(A, B, g)`. */
+/** Transfer `QuasiInverse(A, B, f)` along pointwise homotopy `htpy : Π a, f a = g a` to `QuasiInverse(A, B, g)`. */
 const isEquivHomotopyTransferLeftTy: Term = piG('A', grpdU(1), (A) =>
   piG('B', grpdU(1), (B) =>
     piG('f', arrG(A, B), (f) =>
       piG('g', arrG(A, B), (g) =>
         piG('_htpy', piG('a', A, (a) => eqG(B, appG(f, a), appG(g, a))), () =>
-          piG('eqvF', isEquivMapG(A, B, f), (eqvF) =>
+          piG('eqvF', quasiInverseG(A, B, f), (eqvF) =>
             piG('a', A, (a) => eqG(A, appG(fstG(eqvF), appG(g, a)), a)),
           ),
         ),
@@ -415,7 +415,7 @@ const isEquivHomotopyTransferLeftProof: Term = lamG('A', grpdU(1), (A) =>
     lamG('f', arrG(A, B), (f) =>
       lamG('g', arrG(A, B), (g) =>
         lamG('htpy', piG('a', A, (a) => eqG(B, appG(f, a), appG(g, a))), (htpy) =>
-          lamG('eqvF', isEquivMapG(A, B, f), (eqvF) => {
+          lamG('eqvF', quasiInverseG(A, B, f), (eqvF) => {
             const inv = fstG(eqvF);
             const leftF = fstG(sndG(eqvF));
             return lamG('a', A, (a) =>
@@ -440,7 +440,7 @@ const isEquivHomotopyTransferRightTy: Term = piG('A', grpdU(1), (A) =>
     piG('f', arrG(A, B), (f) =>
       piG('g', arrG(A, B), (g) =>
         piG('_htpy', piG('a', A, (a) => eqG(B, appG(f, a), appG(g, a))), () =>
-          piG('eqvF', isEquivMapG(A, B, f), (eqvF) =>
+          piG('eqvF', quasiInverseG(A, B, f), (eqvF) =>
             piG('b', B, (b) => eqG(B, appG(g, appG(fstG(eqvF), b)), b)),
           ),
         ),
@@ -454,7 +454,7 @@ const isEquivHomotopyTransferRightProof: Term = lamG('A', grpdU(1), (A) =>
     lamG('f', arrG(A, B), (f) =>
       lamG('g', arrG(A, B), (g) =>
         lamG('htpy', piG('a', A, (a) => eqG(B, appG(f, a), appG(g, a))), (htpy) =>
-          lamG('eqvF', isEquivMapG(A, B, f), (eqvF) => {
+          lamG('eqvF', quasiInverseG(A, B, f), (eqvF) => {
             const inv = fstG(eqvF);
             const rightF = sndG(sndG(eqvF));
             return lamG('b', B, (b) => {
@@ -513,7 +513,7 @@ const sigmaEqEquivTy: Term = piG('A', grpdU(1), (A) =>
     const S = sigmaG('x', A, (x) => appG(P, x));
     return piG('u', S, (u) =>
       piG('v', S, (v) =>
-        typeEquivG(
+        inverseDataG(
           eqG(S, u, v),
           sigmaG('p', eqG(A, fstG(u), fstG(v)), (p) =>
             eqG(appG(P, fstG(v)), trFam(A, P, fstG(u), sndG(u), fstG(v), p), sndG(v)),
@@ -725,7 +725,7 @@ const sigmaEqEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
           ),
         );
 
-        return mkTypeEquiv(eqSTy, PD, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(eqSTy, PD, toFn, fromFn, leftInv, rightInv);
       }),
     );
   }),
@@ -733,14 +733,14 @@ const sigmaEqEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
 
 /**
  * Fiberwise Sigma Equivalence (`SIP.__sigmaFibEquiv`):
- * `(Π a : A, TypeEquiv(Q a, R a)) -> TypeEquiv(Σ a:A, Q a, Σ a:A, R a)`.
+ * `(Π a : A, InverseData(Q a, R a)) -> InverseData(Σ a:A, Q a, Σ a:A, R a)`.
  */
 const sigmaFibEquivTy: Term = piG('A', grpdU(1), (A) =>
   piG('Q', arrG(A, grpdU(1)), (Q) =>
     piG('R', arrG(A, grpdU(1)), (R) =>
       arrG(
-        piG('a', A, (a) => typeEquivG(appG(Q, a), appG(R, a))),
-        typeEquivG(
+        piG('a', A, (a) => inverseDataG(appG(Q, a), appG(R, a))),
+        inverseDataG(
           sigmaG('a', A, (a) => appG(Q, a)),
           sigmaG('a', A, (a) => appG(R, a)),
         ),
@@ -752,7 +752,7 @@ const sigmaFibEquivTy: Term = piG('A', grpdU(1), (A) =>
 const sigmaFibEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
   lamG('Q', arrG(A, grpdU(1)), (Q) =>
     lamG('R', arrG(A, grpdU(1)), (R) =>
-      lamG('eFib', piG('a', A, (a) => typeEquivG(appG(Q, a), appG(R, a))), (eFib) => {
+      lamG('eFib', piG('a', A, (a) => inverseDataG(appG(Q, a), appG(R, a))), (eFib) => {
         const SQ = sigmaG('a', A, (a) => appG(Q, a));
         const SR = sigmaG('a', A, (a) => appG(R, a));
         const toFn = lamG('s', SQ, (s) =>
@@ -799,7 +799,7 @@ const sigmaFibEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
             appG(sndG(sndG(sndG(ea))), r),
           );
         });
-        return mkTypeEquiv(SQ, SR, toFn, fromFn, leftInv, rightInv);
+        return mkInverseData(SQ, SR, toFn, fromFn, leftInv, rightInv);
       }),
     ),
   ),
@@ -808,15 +808,15 @@ const sigmaFibEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
 /**
  * Subtype Base Equivalence (`SIP.__sigmaSubtypeBaseEquiv`):
  * When `P : B -> Grpd 0` is `IsPropGrpd(P b)` for every `b : B`, any equivalence
- * `eBase : TypeEquiv(A, B)` induces `TypeEquiv(Σ a:A, P(eBase.to a), Σ b:B, P b)`
+ * `eBase : InverseData(A, B)` induces `InverseData(Σ a:A, P(eBase.to a), Σ b:B, P b)`
  * with ZERO half-adjoint coherence required (so `A, B` can be arbitrary 1-groupoids!).
  */
 const sigmaSubtypeBaseEquivTy: Term = piG('A', grpdU(1), (A) =>
   piG('B', grpdU(1), (B) =>
     piG('P', arrG(B, grpdU(1)), (P) =>
       piG('_hPropP', piG('b', B, (b) => isPropGrpdG(appG(P, b))), () =>
-        piG('eBase', typeEquivG(A, B), (eBase) =>
-          typeEquivG(
+        piG('eBase', inverseDataG(A, B), (eBase) =>
+          inverseDataG(
             sigmaG('a', A, (a) => appG(P, appG(fstG(eBase), a))),
             sigmaG('b', B, (b) => appG(P, b)),
           ),
@@ -830,7 +830,7 @@ const sigmaSubtypeBaseEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
   lamG('B', grpdU(1), (B) =>
     lamG('P', arrG(B, grpdU(1)), (P) =>
       lamG('hPropP', piG('b', B, (b) => isPropGrpdG(appG(P, b))), (hPropP) =>
-        lamG('eBase', typeEquivG(A, B), (eBase) => {
+        lamG('eBase', inverseDataG(A, B), (eBase) => {
           const f = fstG(eBase);
           const g = fstG(sndG(eBase));
           const leftE = fstG(sndG(sndG(eBase)));
@@ -870,7 +870,7 @@ const sigmaSubtypeBaseEquivDefFn: Term = lamG('A', grpdU(1), (A) =>
               appG(rightE, fstG(t)),
             ),
           );
-          return mkTypeEquiv(SA, SB, toFn, fromFn, leftInv, rightInv);
+          return mkInverseData(SA, SB, toFn, fromFn, leftInv, rightInv);
         }),
       ),
     ),
@@ -937,12 +937,12 @@ export const idToIso1DefFn: Term = lamG('C', cat1G, (C) =>
   ),
 );
 
-/** `IsUnivalentCat1(C)` := `Π (x y : Obj C), IsEquivMap(x = y, Iso1(C, x, y), idToIso1)` (`Ch. 14.2`). */
+/** `IsUnivalentCat1(C)` := `Π (x y : Obj C), QuasiInverse(x = y, Iso1(C, x, y), idToIso1)` (`Ch. 14.2`). */
 export function isUnivalentCat1G(C: Term): Term {
   const Obj = cat1Obj(C);
   return piG('x', Obj, (x) =>
     piG('y', Obj, (y) =>
-      isEquivMapG(
+      quasiInverseG(
         eqG(Obj, x, y),
         iso1G(C, x, y),
         lamG('p', eqG(Obj, x, y), (p) => idToIso1(C, x, y, p)),
@@ -1698,7 +1698,7 @@ export function isUnivalentDaggerCat1G(D: Term): Term {
   const Obj = cat1Obj(daggerBaseCat1(D));
   return piG('x', Obj, (x) =>
     piG('y', Obj, (y) =>
-      isEquivMapG(
+      quasiInverseG(
         eqG(Obj, x, y),
         unitaryIso1G(D, x, y),
         lamG('p', eqG(Obj, x, y), (p) => idToUnitaryIso1(D, x, y, p)),
@@ -1989,7 +1989,7 @@ export function isStandardStructure1G(C: Term, S: Term): Term {
   return piG('x', Obj, (x) =>
     piG('a', strP(S, x), (a) =>
       piG('b', strP(S, x), (b) =>
-        isEquivMapG(
+        quasiInverseG(
           eqG(strP(S, x), a, b),
           fiberIso1G(C, S, x, a, b),
           lamG('p', eqG(strP(S, x), a, b), (p) => idToFiberIso1(C, S, x, a, b, p)),
@@ -2466,7 +2466,7 @@ const strIsoPackEquivTy: Term = piG('C', cat1LargeG, (C) =>
       const Str = structuredCat1(C, S);
       const ObjS = strObjInline(C, S);
       return piG('u', ObjS, (u) =>
-        piG('v', ObjS, (v) => typeEquivG(strIsoMidTy(C, S, u, v), iso1G(Str, u, v))),
+        piG('v', ObjS, (v) => inverseDataG(strIsoMidTy(C, S, u, v), iso1G(Str, u, v))),
       );
     }),
   ),
@@ -2627,7 +2627,7 @@ const strIsoPackEquivDefFn: Term = lamG('C', cat1LargeG, (C) =>
             ),
           );
 
-          return mkTypeEquiv(Mid, IsoS, packFn, unpackFn, leftInv, rightInv);
+          return mkInverseData(Mid, IsoS, packFn, unpackFn, leftInv, rightInv);
         }),
       );
     }),
@@ -2658,7 +2658,7 @@ const sipTotalEquivTy: Term = piG('C', cat1LargeG, (C) =>
           const Str = structuredCat1(C, S);
           const ObjS = cat1Obj(Str);
           return piG('u', ObjS, (u) =>
-            piG('v', ObjS, (v) => typeEquivG(eqG(ObjS, u, v), iso1G(Str, u, v))),
+            piG('v', ObjS, (v) => inverseDataG(eqG(ObjS, u, v), iso1G(Str, u, v))),
           );
         }),
       ),
@@ -2702,7 +2702,7 @@ const sipTotalEquivDefFn: Term = lamG('C', cat1LargeG, (C) =>
                     ['y0', 'p0'],
                     (y0, p0) =>
                       piG('b0', strP(S, y0), (b0) =>
-                        typeEquivG(
+                        inverseDataG(
                           eqG(strP(S, y0), trFam(ObjC, PFn, x, a, y0, p0), b0),
                           prodG(
                             strH(S, x, y0, a, b0, fstG(idToIso1(C, x, y0, p0))),
@@ -2714,7 +2714,7 @@ const sipTotalEquivDefFn: Term = lamG('C', cat1LargeG, (C) =>
                       pairG(
                         'to',
                         arrG(eqG(strP(S, x), a, b0), fiberIso1G(C, S, x, a, b0)),
-                        (f0) => isEquivMapG(eqG(strP(S, x), a, b0), fiberIso1G(C, S, x, a, b0), f0),
+                        (f0) => quasiInverseG(eqG(strP(S, x), a, b0), fiberIso1G(C, S, x, a, b0), f0),
                         lamG('q', eqG(strP(S, x), a, b0), (q) => idToFiberIso1(C, S, x, a, b0, q)),
                         appG(stdS, x, a, b0),
                       ),
@@ -2737,7 +2737,7 @@ const sipTotalEquivDefFn: Term = lamG('C', cat1LargeG, (C) =>
               const baseEquiv = pairG(
                 'to',
                 arrG(eqXY, iso1G(C, x, y)),
-                (f0) => isEquivMapG(eqXY, iso1G(C, x, y), f0),
+                (f0) => quasiInverseG(eqXY, iso1G(C, x, y), f0),
                 lamG('p', eqXY, (p) => idToIso1(C, x, y, p)),
                 appG(univC, x, y),
               );
@@ -3631,7 +3631,7 @@ export const commRingCat1Def: Term = structuredCat1(
  * **Concrete `CommRing1` SIP (`commRingIsoEquivEqProof`, `0` axioms!)**:
  * By Theorem 15.3 (`sipUnivalentCat1Proof`) + `commRingIsStandardStructureProof`,
  * `IsUnivalentCat1(SetCat1) -> IsUnivalentCat1(CommRingCat1)`, giving
- * `TypeEquiv(R =_{CommRingCat1} S, Iso1(CommRingCat1, R, S))` for all commutative rings `R, S`!
+ * `InverseData(R =_{CommRingCat1} S, Iso1(CommRingCat1, R, S))` for all commutative rings `R, S`!
  */
 export const commRingCat1IsUnivalentTy: Term = arrG(
   isUnivalentCat1G(globalRef('SIP.SetCat1')),
@@ -3714,7 +3714,7 @@ export const commRingIsoEquivEqTy: Term = arrG(
   isUnivalentCat1G(globalRef('SIP.SetCat1')),
   piG('R', commRing1G(), (R) =>
     piG('S', commRing1G(), (S) =>
-      typeEquivG(eqG(commRing1G(), R, S), ringIso1G(R, S)),
+      inverseDataG(eqG(commRing1G(), R, S), ringIso1G(R, S)),
     ),
   ),
 );
@@ -3736,7 +3736,7 @@ export const commRingIsoEquivEqProof: Term = lamG(
 
         // 1. `(R = S) ≃ (uR = uS)` (both maps roundtrip by `refl` via Sigma η!)
         const CRing = commRing1G();
-        const eqBridge = mkTypeEquiv(
+        const eqBridge = mkInverseData(
           eqRS,
           eqURS,
           lamG('p', eqRS, (p) =>
@@ -3811,7 +3811,7 @@ export const commRingIsoEquivEqProof: Term = lamG(
         const sipEquiv = pairG(
           'to',
           arrG(eqURS, isoCatRS),
-          (f0) => isEquivMapG(eqURS, isoCatRS, f0),
+          (f0) => quasiInverseG(eqURS, isoCatRS, f0),
           lamG('q', eqURS, (q) => idToIso1(RingCat, uR, uS, q)),
           appG(univRing, uR, uS),
         );
@@ -3943,7 +3943,7 @@ export const commRingIsoEquivEqProof: Term = lamG(
             ),
           );
         });
-        const isoBridge = mkTypeEquiv(
+        const isoBridge = mkInverseData(
           isoCatRS,
           rIsoRS,
           isoToRingIso,
@@ -4026,13 +4026,13 @@ export const commRingIsoEquivEqProof: Term = lamG(
 
 /**
  * **Unconditional `CommRing1` Isomorphism Transport of Units (`commRingSipTransportUnitProof`, `0` axioms!)**:
- * Any `iso : RingIso1(R, S)` induces `TypeEquiv(IsUnitElem(R, f), IsUnitElem(S, iso.to(f)))`!
+ * Any `iso : RingIso1(R, S)` induces `InverseData(IsUnitElem(R, f), IsUnitElem(S, iso.to(f)))`!
  */
 export const commRingSipTransportUnitTy: Term = piG('R', commRing1G(), (R) =>
   piG('S', commRing1G(), (S) =>
     piG('iso', ringIso1G(R, S), (iso) =>
       piG('f', commRingCarrier(R), (f) =>
-        typeEquivG(isUnitElemG(R, f), isUnitElemG(S, appG(fstG(fstG(iso)), f))),
+        inverseDataG(isUnitElemG(R, f), isUnitElemG(S, appG(fstG(fstG(iso)), f))),
       ),
     ),
   ),
@@ -4063,7 +4063,7 @@ export const commRingSipTransportUnitProof: Term = lamG('R', commRing1G(), (R) =
         });
         const isPropUR = appG(globalRef('SIP.__isUnitElemIsProp'), R, f);
         const isPropUS = appG(globalRef('SIP.__isUnitElemIsProp'), S, appG(fstG(hom), f));
-        return mkTypeEquiv(
+        return mkInverseData(
           unitR,
           unitS,
           toFn,
@@ -4080,11 +4080,11 @@ export const commRingSipTransportUnitProof: Term = lamG('R', commRing1G(), (R) =
 // 4. Chapter 15.7–15.8 — 1-Categorical Rezk Weak Equivalences & Saturation
 // ============================================================================
 
-/** `IsFullyFaithful1(C, D, F)` := `Π x y, IsEquivMap(Hom_C(x, y), Hom_D(F x, F y), F_1)`. */
+/** `IsFullyFaithful1(C, D, F)` := `Π x y, QuasiInverse(Hom_C(x, y), Hom_D(F x, F y), F_1)`. */
 export function isFullyFaithful1G(C: Term, D: Term, F: Term): Term {
   return piG('x', cat1Obj(C), (x) =>
     piG('y', cat1Obj(C), (y) =>
-      isEquivMapG(
+      quasiInverseG(
         cat1Hom(C, x, y),
         cat1Hom(D, functor1Map0(F, x), functor1Map0(F, y)),
         lamG('f', cat1Hom(C, x, y), (f) => functor1Map1(F, x, y, f)),
@@ -4111,7 +4111,7 @@ export function isRezkWeakEquiv1G(C: Term, D: Term, F: Term): Term {
 /**
  * **Ch. 15.7 — Fully Faithful Functors Reflect & Induce Equivalence on `Iso1` (`ffReflectsIsoEquivProof`)**:
  * For ANY `F : Functor1(C, D)` (`IsSetCat1(C)`, `IsSetCat1(D)`), if `F` is `IsFullyFaithful1(C, D, F)`,
- * then `TypeEquiv(Iso1(C, x, y), Iso1(D, F x, F y))`!
+ * then `InverseData(Iso1(C, x, y), Iso1(D, F x, F y))`!
  * Consequently, if `D` is `IsUnivalentCat1(D)` and `F : C -> D` is a Rezk completion
  * (`IsRezkWeakEquiv1(C, D, F)`), then **`Iso1(C, x, y) ≃ (F x =_{Obj D} F y)`**!
  */
@@ -4192,7 +4192,7 @@ export const rezkCompletionIsoEquivObjEqTy: Term = piG('C', cat1G, (C) =>
               isRezkWeakEquiv1G(C, D, F),
               piG('x', cat1Obj(C), (x) =>
                 piG('y', cat1Obj(C), (y) =>
-                  typeEquivG(iso1G(C, x, y), eqG(cat1Obj(D), functor1Map0(F, x), functor1Map0(F, y))),
+                  inverseDataG(iso1G(C, x, y), eqG(cat1Obj(D), functor1Map0(F, x), functor1Map0(F, y))),
                 ),
               ),
             ),
@@ -4349,7 +4349,7 @@ export const rezkCompletionIsoEquivObjEqProof: Term = lamG('C', cat1G, (C) =>
                     );
                   });
 
-                  const isoEquiv = mkTypeEquiv(
+                  const isoEquiv = mkInverseData(
                     isoC,
                     isoD,
                     toIsoD,
@@ -4383,7 +4383,7 @@ export const rezkCompletionIsoEquivObjEqProof: Term = lamG('C', cat1G, (C) =>
                   const eqToIsoDEquiv = pairG(
                     'to',
                     arrG(eqF, isoD),
-                    (f0) => isEquivMapG(eqF, isoD, f0),
+                    (f0) => quasiInverseG(eqF, isoD, f0),
                     lamG('p', eqF, (p) => idToIso1(D, Fx, Fy, p)),
                     appG(univD, Fx, Fy),
                   );

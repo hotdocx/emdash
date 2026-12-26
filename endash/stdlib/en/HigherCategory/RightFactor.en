@@ -1,0 +1,63 @@
+/- Right division of a paste by a chosen equivalence.
+   The chosen counit gives a comparison one dimension up. A path
+   witnessing cancellation gives an equality at the original level. -/
+import HigherCategory.WitnessImage
+open DirectedWitness
+namespace RightFactor
+
+def pre (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y) :
+    Functor (Hom K y z) (Hom K x z) :=
+  fun^f (t : Hom K y z) : Hom K x z => compCat K x y z t m
+
+def post (K : StrictCat 0) (x y z : Obj K) (t : Hom K y z) :
+    Functor (Hom K x y) (Hom K x z) :=
+  fun^f (m : Hom K x y) : Hom K x z => compCat K x y z t m
+
+def candidate (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) :=
+  pre K y x z (inverse (K,(x,(y,m))) w)
+
+def Cell (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (p : Hom K x z) (t : Hom K y z) :=
+  Obj (Hom (Hom K y z) ((candidate K x y z m w).map0 p) t)
+
+-- For the candidate itself the unit goes in the other direction.
+def factor (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (p : Hom K x z) :
+    Obj (Hom (Hom K x z) p (compCat K ((candidate K x y z m w).map0 p) m)) :=
+  let a := inspect (K,(x,(y,m))) w
+  (post K x x z p).map1 (idCat K x) (compCat K a.fst m) a.snd.fst
+
+def counit (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (t : Hom K y z) :
+    Cell K x y z m w (compCat K t m) t :=
+  let a := inspect (K,(x,(y,m))) w
+  (post K y y z t).map1 (compCat K m a.fst) (idCat K y) a.snd.snd
+
+def remaining (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (t : Hom K y z) :
+  let u := (candidate K x y z m w).map0 (compCat K t m)
+  Certificate (Hom K y z,(u,(t,counit K x y z m w t))) :=
+  let g : Goal := (K,(x,(y,m)))
+  let a := inspect g w
+  WitnessImage.send (Hom K y y) (Hom K y z) (post K y y z t)
+    (compCat K m a.fst) (idCat K y) a.snd.snd (bound g w true)
+
+def compare (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (p : Hom K x z) (t : Hom K y z)
+    (law : compCat K t m = p) : Cell K x y z m w p t :=
+  Eq.ndrec (Obj (Hom K x z)) (compCat K t m) (fun q => Cell K x y z m w q t)
+    (counit K x y z m w t) p law
+
+def recover (K : StrictCat 0) (x y z : Obj K) (m : Hom K x y)
+    (w : Certificate (K,(x,(y,m)))) (p : Hom K x z) (t : Hom K y z)
+    (law : compCat K t m = p)
+    (cancel : compCat K m (inverse (K,(x,(y,m))) w) = idCat K y) :
+    (candidate K x y z m w).map0 p = t :=
+  Eq.trans (congrArg (fun (q : Hom K x z) => (candidate K x y z m w).map0 q) (Eq.symm law))
+    (congrArg (fun (j : Hom K y y) => compCat K t j) cancel)
+
+theorem strict (K : StrictCat 0) (x z : Obj K) (t : Hom K x z) :
+  compare K x x z (idCat K x) (witness K x) t t rfl = idCat (Hom K x z) t := rfl
+
+end RightFactor

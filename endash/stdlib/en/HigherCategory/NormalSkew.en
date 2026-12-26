@@ -1,0 +1,41 @@
+import HigherCategory.SkewMap
+open LocalSkew
+open SkewMap
+namespace NormalSkew
+
+-- One prescribed value for each diagonal. No choice of the
+-- compositor at an identity is forced in a skew ambient.
+def LocalUnits (A B : Model) (F : ObjOf A -> ObjOf B) : Type :=
+  WithValues
+    (forall (r : Sigma (_ : ObjOf A), ObjOf A), Functor (H A r.fst r.snd) (H B (F r.fst) (F r.snd)))
+    (fun p =>
+       let x := p.fst.snd
+       (((x,x),one A x),one B (F x)))
+    (fun p =>
+       let x := p.fst.snd
+       (((x,x),one A x),one B (F x)))
+
+def points (A B : Model) (F : ObjOf A -> ObjOf B) (R : LocalUnits A B F) : Points A B :=
+  (F,fun x y => atIndex (LocalUnits A B F) R (x,y))
+
+def unitor (A B : Model) (F : ObjOf A -> ObjOf B) (R : LocalUnits A B F) :
+    UnitLaw A B (points A B F R) :=
+  fun x => idCat (H B (F x) (F x)) (one B (F x))
+
+def Normal (A B : Model) : Type :=
+  Sigma (F : ObjOf A -> ObjOf B), Sigma (R : LocalUnits A B F),
+    Sigma (m : PairLaw A B (points A B F R)),
+      SkewMap.Laws A B (points A B F R) (unitor A B F R) m
+
+def forget (A B : Model) (f : Normal A B) : Lax A B :=
+  let F := f.fst
+  let R := f.snd.fst
+  (points A B F R,(unitor A B F R,f.snd.snd))
+
+theorem first (A B : Model) (f : Normal A B) (x : ObjOf A) :
+  ((forget A B f).fst.snd x x).map0 (one A x) = one B (f.fst x) := rfl
+
+theorem second (A B : Model) (f : Normal A B) (x : ObjOf A) :
+  (forget A B f).snd.fst x = idCat (H B (f.fst x) (f.fst x)) (one B (f.fst x)) := rfl
+
+end NormalSkew

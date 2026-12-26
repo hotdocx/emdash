@@ -1,4 +1,6 @@
-# endash Formalization Blueprint & Cross-Reference Manifest (v0.4)
+# Historical v0.4 blueprint. Its 32 chapters and verified milestones
+# refer to that run. books/series.json owns the current four volumes.
+# dist/verified-inventory.json records the checked declarations at replay.
 # Synthesizes MathOps best practices from AxiomMath/Stacks, formal-ag/weil-conjectures
 # (Challenge Comparator), deeptheory-labs/GRH, and leanprover/hex.
 

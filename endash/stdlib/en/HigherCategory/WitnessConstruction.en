@@ -1,0 +1,56 @@
+/- Build inverse evidence from a chosen isomorphism of cells.
+   At the last two steps the input paths are transported by J. -/
+import HigherCategory.DirectedWitness
+open DirectedWitness
+namespace WitnessConstruction
+
+def through (C : StrictCat 0) (x y : Obj C) (p : x = y) :
+    Certificate (C,(x,(y,(coreIncl C).map1 x y p))) :=
+  Eq.rec (Obj C) x (fun z q => Certificate (C,(x,(z,(coreIncl C).map1 x z q))))
+    (witness C x) y p
+
+def Law (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x) : Type :=
+  Prod (idCat C x = compCat C g f) (compCat C f g = idCat C y)
+
+def iso (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x)
+    (p : Law C x y f g) : Certificate (C,(x,(y,f))) :=
+  let A : StrictCat 0 := Hom C x x
+  let B : StrictCat 0 := Hom C y y
+  let a := idCat C x
+  let b := idCat C y
+  let h := compCat C g f
+  let k := compCat C f g
+  let u := (coreIncl A).map1 a h p.fst
+  let v := (coreIncl B).map1 k b p.snd
+  BinaryWitness.pack scheme (C,(x,(y,f))) (g,(u,v))
+    (through A a h p.fst) (through B k b p.snd)
+
+def supplied (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x)
+    (a : Hom (Hom C x x) (idCat C x) (compCat C g f))
+    (b : Hom (Hom C y y) (compCat C f g) (idCat C y))
+    (i : Hom (Hom C x x) (compCat C g f) (idCat C x))
+    (j : Hom (Hom C y y) (idCat C y) (compCat C f g))
+    (p : Law (Hom C x x) (idCat C x) (compCat C g f) a i)
+    (q : Law (Hom C y y) (compCat C f g) (idCat C y) b j) :
+    Certificate (C,(x,(y,f))) :=
+  BinaryWitness.pack scheme (C,(x,(y,f))) (g,(a,b))
+    (iso (Hom C x x) (idCat C x) (compCat C g f) a i p)
+    (iso (Hom C y y) (compCat C f g) (idCat C y) b j q)
+
+theorem choice (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x)
+    (p : Law C x y f g) :
+    inverse (C,(x,(y,f))) (iso C x y f g p) = g := rfl
+
+theorem laws (C : StrictCat 0) (x y : Obj C)
+    (sx : IsSetGrpd (Obj (Hom C x x))) (sy : IsSetGrpd (Obj (Hom C y y)))
+    (f : Hom C x y) (g : Hom C y x) (p q : Law C x y f g) :
+    iso C x y f g p = iso C x y f g q :=
+  let A := idCat C x = compCat C g f
+  let B := compCat C f g = idCat C y
+  let s := congrArg (fun (a : A) => iso C x y f g (a,p.snd))
+    (sx (idCat C x) (compCat C g f) p.fst q.fst)
+  let t := congrArg (fun (b : B) => iso C x y f g (q.fst,b))
+    (sy (compCat C f g) (idCat C y) p.snd q.snd)
+  Eq.trans s t
+
+end WitnessConstruction

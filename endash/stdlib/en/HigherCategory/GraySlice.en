@@ -1,0 +1,172 @@
+/- The vertical action of a Gray triangle. The base of the movement
+   is the identity, while its fibre is an arbitrary directed 3-cell. -/
+import HigherCategory.GrayLocalAction
+import HigherCategory.NormalTriangle
+import HigherCategory.StrictSlice
+import HigherCategory.TriangleInput
+import HigherCategory.OrderedDiagonal
+open IncomingAction
+namespace GraySlice
+
+def point (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u : Obj (over A z)) : Obj (over B (Diagonal.point A B H z)) :=
+  (Diagonal.point A B H u.fst,(Diagonal.local A B H u.fst z).map0 u.snd)
+
+def next (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (p q : Hom A x y) :
+    let D := HigherCategory.diagonalData A B H
+    Functor (Hom (Hom A x y) p q)
+      (Hom (Hom B (D.fst x) (D.fst y)) ((D.snd x y).map0 p) ((D.snd x y).map0 q)) :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let F := homFun X x y
+  let G := homFun ((flipGray A A B H).map0 y) x y
+  let a := X.map0 x
+  let b := X.map0 y
+  let c := Y.map0 y
+  let before : Functor (Hom B b c) (Hom B a c) :=
+    fun^f (v : Hom B b c) : Hom B a c => compCat B v (F.map0 p)
+  let after : Functor (Hom B a b) (Hom B a c) :=
+    fun^f (u : Hom B a b) : Hom B a c => compCat B (G.map0 q) u
+  let first := homFun before (G.map0 p) (G.map0 q)
+  let second := homFun after (F.map0 p) (F.map0 q)
+  let J : StrictCat 0 := Hom B a c
+  let start := compCat B (G.map0 p) (F.map0 p)
+  let mid := compCat B (G.map0 q) (F.map0 p)
+  let stop := compCat B (G.map0 q) (F.map0 q)
+  fun^f (s : Hom (Hom A x y) p q) : Hom J start stop =>
+    compCat J start mid stop (second.map0 ((homFun F p q).map0 s))
+      (first.map0 ((homFun G p q).map0 s))
+
+theorem nextAt (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (p q : Hom A x y) (s : Hom (Hom A x y) p q) :
+  (next A B H x y p q).map0 s = (Diagonal.local A B H x y).map1 p q s := rfl
+
+
+def vertical (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (s t : Hom (Hom A x z) (compCat A g f) h)
+    (r : Hom (Hom (Hom A x z) (compCat A g f) h) s t) :
+  let D := HigherCategory.diagonalData A B H
+  let change := TriangleInput.apply A B (NormalTriangle.action A B (NormalTriangle.diagonal A B H)) z
+  let L := point A B H z
+  let U : Obj (over A z) := (x,h)
+  let V : Obj (over A z) := (y,g)
+  Obj (Hom (Hom (over B (D.fst z)) (L U) (L V))
+    (change U V (f,s)) (change U V (f,t))) :=
+  let D := HigherCategory.diagonalData A B H
+  let K : StrictCat 0 := Hom B (D.fst x) (D.fst z)
+  let source := compCat B ((D.snd y z).map0 g) ((D.snd x y).map0 f)
+  let m := Diagonal.comparison A B H x y z f g
+  let j := compCat A g f
+  let S := (D.snd x z).map1 j h s
+  let T := (D.snd x z).map1 j h t
+  ((D.snd x y).map1 f f (idCat (Hom A x y) f),
+   cwhiskerPre K source ((D.snd x z).map0 j) ((D.snd x z).map0 h) m S T
+      ((next A B H x z j h).map1 s t r))
+
+theorem verticalUnit (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (s : Hom (Hom A x z) (compCat A g f) h) :
+  let D := HigherCategory.diagonalData A B H
+  let change := TriangleInput.apply A B (NormalTriangle.action A B (NormalTriangle.diagonal A B H)) z
+  let L := point A B H z
+  let U : Obj (over A z) := (x,h)
+  let V : Obj (over A z) := (y,g)
+  vertical A B H x y z f g h s s (idCat (Hom (Hom A x z) (compCat A g f) h) s) =
+    idCat (Hom (over B (D.fst z)) (L U) (L V)) (change U V (f,s)) := rfl
+
+
+-- An incoming compositor already has a known base cell. State exactly
+-- the additional directed face needed to lift it, including its order.
+def Face (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u v w : Obj (over A z)) (p : Hom (over A z) u v) (q : Hom (over A z) v w) : Type :=
+  let D := HigherCategory.diagonalData A B H
+  let change := TriangleInput.apply A B (NormalTriangle.action A B (NormalTriangle.diagonal A B H)) z
+  let L := point A B H z
+  let R : StrictCat 0 := over B (D.fst z)
+  let K : StrictCat 0 := Hom B (D.fst u.fst) (D.fst z)
+  let a := (D.snd u.fst v.fst).map0 p.fst
+  let b := (D.snd v.fst w.fst).map0 q.fst
+  let r := compCat (over A z) u v w q p
+  let c := (D.snd u.fst w.fst).map0 r.fst
+  let k := (D.snd w.fst z).map0 w.snd
+  let h := (D.snd u.fst z).map0 u.snd
+  let ba := compCat B b a
+  let mu := Diagonal.comparison A B H u.fst v.fst w.fst p.fst q.fst
+  let whisk := cwhiskerPost B (D.fst u.fst) (D.fst w.fst) (D.fst z) k ba c mu
+  let P := change u v p
+  let Q := change v w q
+  let S := (compCat R (L u) (L v) (L w) Q P).snd
+  let T := compCat K (compCat B k ba) (compCat B k c) h (change u w r).snd whisk
+  Obj (Hom (Hom K (compCat B k ba) h) S T)
+
+def comparison (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u v w : Obj (over A z)) (p : Hom (over A z) u v) (q : Hom (over A z) v w)
+    (omega : Face A B H z u v w p q) :
+  let D := HigherCategory.diagonalData A B H
+  let change := TriangleInput.apply A B (NormalTriangle.action A B (NormalTriangle.diagonal A B H)) z
+  let L := point A B H z
+  let R : StrictCat 0 := over B (D.fst z)
+  Obj (Hom (Hom R (L u) (L w))
+    (compCat R (L u) (L v) (L w) (change v w q) (change u v p))
+    (change u w (compCat (over A z) q p))) :=
+  (Diagonal.comparison A B H u.fst v.fst w.fst p.fst q.fst,omega)
+
+def image (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u v w : Obj (over A z)) (p : Hom (over A z) u v) (q : Hom (over A z) v w)
+    (omega : Face A B H z u v w p q)
+    (t : Hom (Hom A u.fst z) (compCat A w.snd (compCat A q.fst p.fst)) u.snd)
+    (r : Hom (Hom (Hom A u.fst z) (compCat A w.snd (compCat A q.fst p.fst)) u.snd)
+      (compCat (over A z) q p).snd t) :=
+  let D := HigherCategory.diagonalData A B H
+  let change := TriangleInput.apply A B (NormalTriangle.action A B (NormalTriangle.diagonal A B H)) z
+  let L := point A B H z
+  let R : StrictCat 0 := over B (D.fst z)
+  let K : StrictCat 0 := Hom R (L u) (L w)
+  let pq := compCat (over A z) q p
+  let V := vertical A B H u.fst w.fst z pq.fst w.snd u.snd pq.snd t r
+  compCat K
+    (compCat R (L u) (L v) (L w) (change v w q) (change u v p))
+    (change u w pq) (change u w (pq.fst,t))
+    V (comparison A B H z u v w p q omega)
+
+theorem nextStep (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u v w : Obj (over A z)) (p : Hom (over A z) u v) (q : Hom (over A z) v w)
+    (omega : Face A B H z u v w p q) :
+  let pq := compCat (over A z) q p
+  let T : StrictCat 0 := Hom (Hom A u.fst z) (compCat A w.snd pq.fst) u.snd
+  image A B H z u v w p q omega pq.snd (idCat T pq.snd) =
+    comparison A B H z u v w p q omega := rfl
+
+theorem nextFibre (A B : StrictCat 0) (H : Functor A (FunCatLax A B)) (z : Obj A)
+    (u v w : Obj (over A z)) (p : Hom (over A z) u v) (q : Hom (over A z) v w)
+    (omega : Face A B H z u v w p q) :
+  let pq := compCat (over A z) q p
+  let T : StrictCat 0 := Hom (Hom A u.fst z) (compCat A w.snd pq.fst) u.snd
+  (image A B H z u v w p q omega pq.snd (idCat T pq.snd)).snd = omega := rfl
+
+
+-- Even for the constant diagram, the supplied face can be any
+-- endomorphism of the identity 2-cell.
+def constant (B : StrictCat 0) (b : Obj B) :
+    Functor TerminalCat (FunCatLax TerminalCat B) :=
+  fun^f (_ : TerminalCat) : FunCatLax TerminalCat B =>
+    fun^f (_ : TerminalCat) : B => b
+
+def End3 (B : StrictCat 0) (b : Obj B) : StrictCat 0 :=
+  let J : StrictCat 0 := Hom B b b
+  let i := idCat B b
+  let j := idCat J i
+  Hom (Hom J i i) j j
+
+def observe (B : StrictCat 0) (b : Obj B) (s : Obj (End3 B b)) : Obj (End3 B b) :=
+  let A := TerminalCat
+  let U : Obj (over A tt) := (tt,tt)
+  let p := idCat (over A tt) U
+  (image A B (constant B b) tt U U U p p s tt tt).snd
+
+theorem visible (B : StrictCat 0) (b : Obj B) (s : Obj (End3 B b)) :
+    observe B b s = s := rfl
+
+end GraySlice

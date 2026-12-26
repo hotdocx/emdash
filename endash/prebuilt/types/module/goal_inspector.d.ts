@@ -7,6 +7,7 @@
  * `endash_run_tactic_probe`), and the zero-backend Browser Playground (`playground/index.html`).
  */
 import { ElabEnv } from '../elab/env';
+import { ModuleAssumptions } from './assumptions';
 import { SourceSpan } from '../parser/span';
 import { CommandOutput, FormattedGoalView, TacticStepTrace } from './desugar';
 import { ModuleLoader, ModuleSourceProvider } from './loader';
@@ -19,6 +20,8 @@ export interface InspectorDiagnostic {
     readonly column?: number;
 }
 export interface ModuleInspectionReport {
+    readonly status: 'editing' | 'incomplete' | 'assumptions' | 'rejected' | 'verified';
+    readonly assumptions: ModuleAssumptions;
     readonly ok: boolean;
     readonly file: string;
     readonly declaredNames: readonly string[];
@@ -58,6 +61,8 @@ export interface CursorGoalQueryResult {
  * axiom footprints, and structured diagnostics.
  */
 export declare function inspectModuleSource(source: string, opts?: InspectGoalsOptions): ModuleInspectionReport;
+/** Strict verification never fills a remaining tactic goal. */
+export declare function verifyModuleSource(source: string, opts?: InspectGoalsOptions): ModuleInspectionReport;
 /**
  * Inspect the live tactic proof state at 1-based `(line, column)` in `source`.
  *

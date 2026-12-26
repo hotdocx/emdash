@@ -1,0 +1,153 @@
+import HigherCategory.SimplicialAction
+import HigherCategory.StrictSlice
+open Incoming
+namespace MarkedProgram
+
+/- A program names only the action available at the current site.
+   The laws compare whole steps, including the remaining operation
+   at every object. No higher map is recovered from its values on
+   points. -/
+def Step (P : Family) (A B : StrictCat 0) :=
+  Sigma (f : Obj A -> Obj B), forall (z : Obj A), P (IncomingAction.over A z) (IncomingAction.over B (f z))
+
+def Product (P : Family) :=
+  forall (A B C : StrictCat 0), P A B -> P B C -> P A C
+
+def Include (P : Family) :=
+  forall (A B : StrictCat 0), Functor A B -> P A B
+
+def combined (P : Family) (join : Product P) (A B C : StrictCat 0)
+    (f : Step P A B) (g : Step P B C) : Step P A C :=
+  ((fun z => g.fst (f.fst z)),fun z =>
+    join (IncomingAction.over A z) (IncomingAction.over B (f.fst z)) (IncomingAction.over C (g.fst (f.fst z))) (f.snd z) (g.snd (f.fst z)))
+
+def promoted (P : Family) (inc : Include P) (A B : StrictCat 0) (F : Functor A B) :
+    Step P A B :=
+  ((fun z => F.map0 z),fun z =>
+    inc (IncomingAction.over A z) (IncomingAction.over B (F.map0 z)) (IncomingAction.lift A B F z))
+
+structure System where
+  programs : Family
+  step : Rule programs
+  inc : Include programs
+  join : Product programs
+  strict : forall (A B : StrictCat 0) (F : Functor A B),
+    step A B (inc A B F) = promoted programs inc A B F
+  sequential : forall (A B C : StrictCat 0) (F : programs A B) (G : programs B C),
+    step A C (join A B C F G) = combined programs join A B C (step A B F) (step B C G)
+  cut : forall (A B C : StrictCat 0) (F : programs A B) (z : Obj A) (K : programs C (IncomingAction.over A z)),
+    let t := step A B F
+    let U := IncomingAction.over A z
+    let V := IncomingAction.over B (t.fst z)
+    let P := inc U A (omit A z)
+    let Q := inc V B (omit B (t.fst z))
+    join C U B K (join U V B (t.snd z) Q) =
+      join C A B (join C U A K P) F
+
+def P := System.programs
+def action := System.step
+def include := System.inc
+def join := System.join
+
+def run (D : System) := act (P D) (action D)
+
+def continue (D : System) (k : Nat) (A B : StrictCat 0) (s : Label (Nat.succ k) A) (r : Step (P D) A B) :
+    Label (Nat.succ k) B :=
+  (r.fst s.fst,run D k (IncomingAction.over A s.fst) (IncomingAction.over B (r.fst s.fst)) (r.snd s.fst) s.snd)
+
+def congruent {X : Type 1} {Y : Type} (T : X -> Y) {u v : X} (e : u = v) : T u = T v :=
+  Eq.rec X u (fun z _ => T u = T z) rfl v e
+
+theorem compose (D : System) (n : Nat) :
+    forall (A B C : StrictCat 0) (F : P D A B) (G : P D B C) (s : Label n A),
+      run D n A C (join D A B C F G) s = run D n B C G (run D n A B F s) := by
+  induction n with
+  | zero =>
+    intro A B C F G s
+    rfl
+  | succ k ih =>
+    intro A B C F G s
+    exact
+      let f := action D A B F
+      let g := action D B C G
+      let z := s.fst
+      let y := f.fst z
+      let x := g.fst y
+      let sub := ih (IncomingAction.over A z) (IncomingAction.over B y) (IncomingAction.over C x) (f.snd z) (g.snd y) s.snd
+      Eq.trans (congruent (continue D k A C s) (System.sequential D A B C F G))
+        (congrArg (fun (t : Label k (IncomingAction.over C x)) => ((x,t) : Label (Nat.succ k) C)) sub)
+
+theorem strict (D : System) (n : Nat) :
+    forall (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+      run D n A B (include D A B F) s = send n A B F s := by
+  induction n with
+  | zero =>
+    intro A B F s
+    rfl
+  | succ k ih =>
+    intro A B F s
+    exact
+      let z := s.fst
+      let y := F.map0 z
+      let sub := ih (IncomingAction.over A z) (IncomingAction.over B y) (IncomingAction.lift A B F z) s.snd
+      Eq.trans (congruent (continue D k A B s) (System.strict D A B F))
+        (congrArg (fun (t : Label k (IncomingAction.over B y)) => ((y,t) : Label (Nat.succ k) B)) sub)
+
+def reflexive (D : System) (A : StrictCat 0) := include D A A (idCat (CatCart 0) A)
+
+def project (D : System) (A : StrictCat 0) (z : Obj A) :=
+  include D (IncomingAction.over A z) A (omit A z)
+
+theorem remove (D : System) (A B : StrictCat 0) (F : P D A B) (z : Obj A) :
+  let r := action D A B F
+  let X := IncomingAction.over A z
+  let Y := IncomingAction.over B (r.fst z)
+  join D X X B (reflexive D X) (join D X Y B (r.snd z) (project D B (r.fst z))) =
+    join D X A B (join D X X A (reflexive D X) (project D A z)) F :=
+  System.cut D A B (IncomingAction.over A z) F z (reflexive D (IncomingAction.over A z))
+
+theorem unitInput (D : System) (n : Nat) (A B : StrictCat 0) (F : P D A B) (s : Label n A) :
+    run D n A B (join D A A B (reflexive D A) F) s = run D n A B F s :=
+  Eq.trans (compose D n A A B (reflexive D A) F s)
+    (congrArg (run D n A B F)
+      (Eq.trans (strict D n A A (idCat (CatCart 0) A) s) (identity n A s)))
+
+theorem incidence (D : System) : Respects (P D) (action D) :=
+  fun A B F n s =>
+    let r := action D A B F
+    let z := s.fst
+    let y := r.fst z
+    let X := IncomingAction.over A z
+    let Y := IncomingAction.over B y
+    let t := r.snd z
+    let u := project D A z
+    let v := project D B y
+    let h := join D X Y B t v
+    let b := s.snd
+    Eq.trans (Eq.symm (strict D n Y B (omit B y) (run D n X Y t b)))
+      (Eq.trans (Eq.symm (compose D n X Y B t v b))
+        (Eq.trans (Eq.symm (unitInput D n X B h b))
+          (Eq.trans (congruent (fun (q : P D X B) => run D n X B q b) (remove D A B F z))
+            (Eq.trans (compose D n X A B (join D X X A (reflexive D X) u) F b)
+              (congrArg (run D n A B F)
+                (Eq.trans (unitInput D n X A u b) (strict D n X A (omit A z) b)))))))
+
+theorem faces (D : System) (n p : Nat) (f : Simplicial.FaceCode p n)
+    (A B : StrictCat 0) (F : P D A B) (s : Label n A) :
+    face n p f B (run D n A B F s) = run D p A B F (face n p f A s) :=
+  faceAct (P D) (action D) (incidence D) n p f A B F s
+
+def ordinary : System :=
+  System.mk Strict strong (fun A B F => F) (fun A B C F G => G ∘ F)
+    (fun A B F => rfl) (fun A B C F G => rfl) (fun A B C F z K => rfl)
+
+def post (D : System) (A B C : StrictCat 0) (F : P D A B) (Q : Functor B C) :=
+  join D A B C F (include D B C Q)
+
+theorem projectImage (D : System) (n : Nat) (A B C : StrictCat 0) (F : P D A B)
+    (Q : Functor B C) (s : Label n A) :
+    send n B C Q (run D n A B F s) = run D n A C (post D A B C F Q) s :=
+  Eq.trans (Eq.symm (strict D n B C Q (run D n A B F s)))
+    (Eq.symm (compose D n A B C F (include D B C Q) s))
+
+end MarkedProgram

@@ -1,0 +1,163 @@
+import HigherCategory.ChosenReverse
+import HigherCategory.WitnessTerms
+import HigherCategory.PathImage
+
+namespace PathOpposite
+
+def Certificate (g : PathWitness.Goal) := BinaryWitness.Witness PathWitness.scheme g
+def inspect (g : PathWitness.Goal) := BinaryWitness.root PathWitness.scheme g
+def inverse (g : PathWitness.Goal) (e : Certificate g) := (inspect g e).fst
+def bound (g : PathWitness.Goal) := BinaryWitness.child PathWitness.scheme g
+
+def Source := ChosenReverse.Source Ambient.paths
+def target := ChosenReverse.target Ambient.paths
+def Input := ChosenReverse.Input Ambient.paths
+def advance := ChosenReverse.advance Ambient.paths
+def rule := ChosenReverse.rule Ambient.paths
+def reverse := ChosenReverse.reverse Ambient.paths
+
+theorem chosen (g : PathWitness.Goal) (w : Certificate g) :
+    inverse (target (g,w)) (reverse g w) = g.snd.snd.snd := rfl
+
+theorem swap (g : PathWitness.Goal) (w : Certificate g) :
+  let t := target (g,w)
+  let r := reverse g w
+  inverse (PathWitness.branch t (inspect t r) true) (bound t r true) = (inspect g w).snd.fst := rfl
+
+end PathOpposite
+
+open PathWitness
+namespace PathPasting
+
+def Pair : Type 1 :=
+  Sigma (X : Type), Sigma (x : X), Sigma (y : X), Sigma (z : X), Sigma (_ : x = y), y = z
+
+def before (s : Pair) : Goal :=
+  (s.fst,(s.snd.fst,(s.snd.snd.fst,s.snd.snd.snd.snd.fst)))
+def after (s : Pair) : Goal :=
+  (s.fst,(s.snd.snd.fst,(s.snd.snd.snd.fst,s.snd.snd.snd.snd.snd)))
+def composite (s : Pair) : Goal :=
+  let X := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let z := s.snd.snd.snd.fst
+  let r := s.snd.snd.snd.snd
+  (X,(x,(z,OpenPath.paste X x y z r.fst r.snd)))
+
+def Join (P : Goal -> Type 1) : Type 1 :=
+  forall (s : Pair), P (before s) -> P (after s) -> P (composite s)
+
+def Entry (P : Goal -> Type 1) (X : Type) (x y : X) : Type 1 :=
+  Sigma (p : x = y), P (X,(x,(y,p)))
+
+def given (P : Goal -> Type 1) (leaf : WitnessTerms.Leaf scheme P) (X : Type) {x y : X} (p : x = y) :
+    Entry P X x y :=
+  (p,leaf (X,(x,(y,p))) (path X x y p))
+
+def reversed (P : Goal -> Type 1) (leaf : WitnessTerms.Leaf scheme P) (X : Type) {x y : X} (p : x = y) :
+    Entry P X y x :=
+  let g : Goal := (X,(x,(y,p)))
+  let w := path X x y p
+  (OpenPath.reverse X x y p,leaf (PathOpposite.target (g,w)) (PathOpposite.reverse g w))
+
+def along (P : Goal -> Type 1) (map : PathImage.Action P)
+    (X Y : Type) (F : X -> Y) {x y : X} (e : Entry P X x y) :
+    Entry P Y (F x) (F y) :=
+  let g : Goal := (X,(x,(y,e.fst)))
+  let s : PathImage.Source := (g,(Y,(F,(F x,(F y,(rfl,rfl))))))
+  (congrArg F e.fst,map s e.snd)
+
+def paste (P : Goal -> Type 1) (op : Join P)
+    (X : Type) {x y z : X} (p : Entry P X x y) (q : Entry P X y z) :
+    Entry P X x z :=
+  let s : Pair := (X,(x,(y,(z,(p.fst,q.fst)))))
+  (OpenPath.paste X x y z p.fst q.fst,op s p.snd q.snd)
+
+-- The middle end is explicit, including every reassociation. There
+-- are two five-step pastes. No chosen inverse is replaced by a path
+-- between its endpoints.
+def advance (P : Goal -> Type 1) (leaf : WitnessTerms.Leaf scheme P)
+    (map : PathImage.Action P) (op : Join P) (s : Pair)
+    (a : BinaryWitness.More.{0,1} scheme P (before s))
+    (b : BinaryWitness.More.{0,1} scheme P (after s)) :
+    BinaryWitness.More.{0,1} scheme P (composite s) :=
+  let X := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let z := s.snd.snd.snd.fst
+  let f := s.snd.snd.snd.snd.fst
+  let g := s.snd.snd.snd.snd.snd
+  let i := a.fst.fst
+  let j := b.fst.fst
+  let xy := x = y
+  let yz := y = z
+  let yy := y = y
+  let zy := z = y
+  let xx := x = x
+  let zz := z = z
+  let h := OpenPath.paste X x y z f g
+  let k := OpenPath.paste X z y x j i
+  let fi := OpenPath.paste X x y x f i
+  let gj := OpenPath.paste X y z y g j
+  let jf := OpenPath.paste X y x y i f
+  let jg := OpenPath.paste X z y z j g
+  let U : Entry P xx rfl fi := (a.fst.snd.fst,a.snd.fst)
+  let V : Entry P yy rfl gj := (b.fst.snd.fst,b.snd.fst)
+  let E : Entry P yy jf rfl := (a.fst.snd.snd,a.snd.snd)
+  let D : Entry P zz jg rfl := (b.fst.snd.snd,b.snd.snd)
+  let postI := fun (r : xy) => OpenPath.paste X x y x r i
+  let postG := fun (r : zy) => OpenPath.paste X z y z r g
+  let u2 := along P map xy xx postI (given P leaf xy (OpenPath.leftUnit X x y f))
+  let u3 := along P map xy xx postI (along P map yy xy (OpenPath.paste X x y y f) V)
+  let u4 := along P map xy xx postI (reversed P leaf xy (OpenPath.associate X x y z y f g j))
+  let u5 := given P leaf xx (OpenPath.associate X x z y x h j i)
+  let l := paste P op xx (paste P op xx (paste P op xx (paste P op xx U u2) u3) u4) u5
+  let c1 := reversed P leaf zz (OpenPath.associate X z x y z k f g)
+  let c2 := along P map zy zz postG (given P leaf zy (OpenPath.associate X z y x y j i f))
+  let c3 := along P map zy zz postG (along P map yy zy (OpenPath.paste X z y y j) E)
+  let c4 := along P map zy zz postG (reversed P leaf zy (OpenPath.leftUnit X z y j))
+  let r := paste P op zz (paste P op zz (paste P op zz (paste P op zz c1 c2) c3) c4) D
+  ((k,(l.fst,r.fst)),(l.snd,r.snd))
+
+def Tag : Type 1 := Sum PathImage.Source Pair
+
+def image (s : PathImage.Source) : Tag := inl s
+def product (s : Pair) : Tag := inr s
+
+def signature : WitnessTerms.Signature scheme :=
+  @WitnessTerms.Signature.mk scheme Tag
+    (WitnessTerms.either PathImage.Source Pair Goal (fun s => s.fst) before)
+    (WitnessTerms.either PathImage.Source Pair Goal (fun s => s.fst) after)
+    (WitnessTerms.either PathImage.Source Pair Goal PathImage.send composite)
+
+def rule : WitnessTerms.Transition scheme signature := by
+  intro P leaf step op
+  cases op with
+  | inl s =>
+    intro a b
+    exact PathImage.advance P (fun t p => step (image t) p p) s a
+  | inr s =>
+    exact advance P leaf (fun t p => step (image t) p p) (fun t => step (product t)) s
+
+def compose (X : Type) (x y z : X) (q : y = z) (p : x = y)
+    (w : Witness X y z q) (v : Witness X x y p) :
+    Witness X x z (OpenPath.paste X x y z p q) :=
+  let a : Pair := (X,(x,(y,(z,(p,q)))))
+  WitnessTerms.combine scheme signature rule (product a) v w
+
+def act (X Y : Type) (F : X -> Y) (x y : X) (f : x = y) (e : Witness X x y f) :
+    Witness Y (F x) (F y) (congrArg F f) :=
+  let s : PathImage.Source := ((X,(x,(y,f))),(Y,(F,(F x,(F y,(rfl,rfl))))))
+  WitnessTerms.combine scheme signature rule (image s) e e
+
+theorem inverted (X : Type) (x y z : X) (q : y = z) (p : x = y)
+    (w : Witness X y z q) (v : Witness X x y p) :
+  let f := OpenPath.paste X x y z p q
+  inverse X x z f (compose X x y z q p w v) =
+    OpenPath.paste X z y x (inverse X y z q w) (inverse X x y p v) := rfl
+
+theorem carried (X Y : Type) (F : X -> Y) (x y : X) (f : x = y) (e : Witness X x y f) :
+  inverse Y (F x) (F y) (congrArg F f) (act X Y F x y f e) =
+    congrArg F (inverse X x y f e) := rfl
+
+end PathPasting

@@ -43,11 +43,11 @@ open HigherAlgebra
 -- Azumaya separability M_2(R) ⊗_R M_2(R)^{op} ≃ End_R(M_2(R)) ([M_2(R)] = 1 in Br(Spec R))
 -- vs. NC-19b refutation of Morita equivalence between Spec(F_2 × F_2) and Spec(F_2):
 def live_spec_brauer_trivial (R : SetCommRing1) :
-    Mat2TensorOpCar (scrRing R) ≃
+    Mat2TensorOpCar (scrRing R) ≃ᵢ
       RModHom1 (scrRing R) (Mat2RMod1 (scrRing R)) (Mat2RMod1 (scrRing R)) :=
   azumaya_mat2_sandwich_equiv R
 
 theorem live_etale_cover_not_morita :
-    (RingCenter1 (crRing F4F2ProdCommRing1) ≃ RingCenter1 F2AssocRing) -> Empty :=
+    (RingCenter1 (crRing F4F2ProdCommRing1) ≃ᵢ RingCenter1 F2AssocRing) -> Empty :=
   f2Prod_not_morita_equiv_f2
 ```

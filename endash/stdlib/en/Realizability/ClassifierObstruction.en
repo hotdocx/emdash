@@ -54,7 +54,7 @@ theorem kc2Space_isTrunc (r : Nat) : IsTruncFromProp (Nat.succ r) (KC2Space r) :
   Trunc.isTrunc (Nat.succ r) (iterSuspBool r)
 
 /-- Equivalence `Circle ≃ Σ Bool` witnessing the `r = 1` comparison with `S¹` (`HoTT.Spectra`). -/
-def circleEquivSuspS0 : Circle ≃ Spectra.Susp Bool :=
+def circleEquivSuspS0 : Circle ≃ᵢ Spectra.Susp Bool :=
   Spectra.circle_equiv_susp_bool
 
 -- ============================================================================
@@ -140,7 +140,7 @@ theorem no_biImp_neg (P : Type) (h : BiImp P (P -> Empty)) : Empty :=
 theorem classifier_obstruction_unconditional
     (Q : Type)
     (El : Q -> Type)
-    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ F q) :
+    (classify : forall (F : Q -> Type), Sigma (q : Q), El q ≃ᵢ F q) :
     Empty :=
   let russellFam : Q -> Type := fun (q : Q) => El q -> Empty
   let hit := classify russellFam

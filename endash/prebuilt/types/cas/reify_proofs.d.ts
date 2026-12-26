@@ -45,7 +45,7 @@ export declare function reifyRatTerm(r: BigRat): Term;
 /**
  * Sigma-free canonical rational carrier `RatBox := List Int` (`[num, inl(den - 1)]`):
  * Avoiding Sigma (`Int × Nat`) prevents judgmental Sigma η-duplication (`fst`/`snd`)
- * during symbolic `convGrpd` on matrix certificates, keeping `RatRing.SnfCert` O(k) (`< 250 ms`)!
+ * during symbolic `convGrpd` on matrix certificates, keeping `RatRing.BasisChange` O(k) (`< 250 ms`)!
  */
 export declare const ratBoxCarrierG: Term;
 export declare function reifyRatBoxTerm(r: BigRat): Term;
@@ -55,30 +55,33 @@ export declare function reifyMatrix<T>(spec: ReifyRingSpec<T>, M: DenseMatrix<T>
 export declare function extractMatrixFromVal<T>(spec: ReifyRingSpec<T>, rows: number, cols: number, v: Value): DenseMatrix<T> | null;
 export declare function getCasKernelGlobalEnvFor<T>(spec: ReifyRingSpec<T>): GlobalEnv;
 export declare function getCasKernelGlobalEnv(): GlobalEnv;
-export interface VerifiedSnfProofBundle<T> {
-    readonly snf: SnfCertificate<T>;
+export declare function buildBasisChangeWitnessTerm<T>(spec: ReifyRingSpec<T>, m: number, n: number, mTerm: Term, dTerm: Term, uTerm: Term, uInvTerm: Term, vTerm: Term, vInvTerm: Term): MatrixProof & {
+    readonly lawsType: Term;
+    readonly lawsProof: Term;
+};
+export type BasisWitness<T> = Pick<SnfCertificate<T>, 'U' | 'UInv' | 'V' | 'VInv' | 'D'>;
+export interface MatrixProof {
     readonly certTypeTerm: Term;
     readonly certProofTerm: Term;
 }
-/**
- * Build the explicit 4-matrix + 5-`refl` SNF witness `Term` for `(M, D, U, UInv, V, VInv)`.
- */
-export declare function buildSnfCertWitnessTerm<T>(spec: ReifyRingSpec<T>, m: number, n: number, mTerm: Term, dTerm: Term, uTerm: Term, uInvTerm: Term, vTerm: Term, vInvTerm: Term): {
-    readonly certTypeTerm: Term;
-    readonly certProofTerm: Term;
-};
-/**
- * Compute SNF via untrusted CAS (or accept `forgedOverrides` for `NC-10b` testing!),
- * reify all matrices into `endash` `Term`s, and **verify from scratch in the trusted
- * `endash` kernel (`declareTheorem` -> `checkGrpd` + `checkTerm` + `axiomsUsed === 0`)**!
- */
-export declare function certifySnfInKernel<T>(spec: ReifyRingSpec<T>, M: DenseMatrix<T>, forgedOverrides?: {
-    readonly U?: DenseMatrix<T>;
-    readonly UInv?: DenseMatrix<T>;
-    readonly D?: DenseMatrix<T>;
-    readonly V?: DenseMatrix<T>;
-    readonly VInv?: DenseMatrix<T>;
-}): VerifiedSnfProofBundle<T>;
+export interface VerifiedBasisChange<T> {
+    readonly domain: string;
+    readonly input: DenseMatrix<T>;
+    readonly witness: BasisWitness<T>;
+    readonly equations: MatrixProof;
+    readonly shapes: MatrixProof;
+}
+export interface VerifiedSnfProofBundle<T> {
+    readonly basis: VerifiedBasisChange<T>;
+    readonly snf: SnfCertificate<T>;
+    readonly diagonal: MatrixProof;
+    readonly rank: MatrixProof;
+    readonly normalization: MatrixProof;
+    readonly divisibility: MatrixProof;
+}
+export declare function verifyBasisChange<T>(spec: ReifyRingSpec<T>, matrix: DenseMatrix<T>, candidate: BasisWitness<T>): VerifiedBasisChange<T>;
+export declare function verifySmithWitness<T>(spec: ReifyRingSpec<T>, matrix: DenseMatrix<T>, candidate: SnfCertificate<T>): VerifiedSnfProofBundle<T>;
+export declare function certifySnfInKernel<T>(spec: ReifyRingSpec<T>, M: DenseMatrix<T>): VerifiedSnfProofBundle<T>;
 /**
  * Verify in the trusted `endash` kernel that `dPrev * dCurr = 0` (`NC-10b` rejects `d o d' != 0`!).
  */
@@ -94,10 +97,10 @@ export declare function certifyLinearLiftInKernel<T>(spec: ReifyRingSpec<T>, aug
     readonly tyTerm: Term;
     readonly proofTerm: Term;
 };
-export declare function trySolveSnfGoalWithSpec<T>(state: ProofState, spec: ReifyRingSpec<T>): boolean;
+export declare function trySolveBasisChangeGoalWithSpec<T>(state: ProofState, spec: ReifyRingSpec<T>): boolean;
 export declare function installCasBridgeAndTactics(env: ElabEnv): ElabEnv;
 /**
- * Attach custom JS tactic handlers (`cas_matrix_eq`, `cas_snf`, `cas_homology`)
+ * Attach custom JS tactic handlers (`cas_matrix_eq`, `cas_basis_change`, `cas_homology`)
  * to an `ElabEnv` (used both during fresh elaboration and when hydrating
  * `Algebra.CAS` / `Algebra.Geometry` from a verified Core snapshot!).
  */

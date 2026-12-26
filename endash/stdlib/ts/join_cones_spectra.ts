@@ -121,7 +121,7 @@ import {
   projAt,
   strictCatToCat1Fn,
 } from './cat1_additive';
-import { isIsoCellG, isSetGrpdG, mkTypeEquiv, typeEquivG } from './equiv';
+import { isIsoCellG, isSetGrpdG, mkInverseData, inverseDataG } from './equiv';
 import {
   installGroupoidification,
   isGroupoidGrpdG,
@@ -393,7 +393,7 @@ export const leftAdjointPreservesWeightedColimitsProof: Term = lamG('A_u', stric
                         const coconeBTy = weightedCocone1G(CB, J, W, SDiag, b);
 
                         // 1. `Hom_B(S[C0], b) ≃ Hom_A(C0, R[b])` via mate transposition
-                        const eq1 = mkTypeEquiv(
+                        const eq1 = mkInverseData(
                           homSCb,
                           homCRb,
                           lamG('k', homSCb, (k) => adjMateRight(A, B, S, R, adj, C0, b, k)),
@@ -646,7 +646,7 @@ export const leftAdjointPreservesWeightedColimitsProof: Term = lamG('A_u', stric
                           );
                         });
 
-                        const eq3 = mkTypeEquiv(coconeATy, coconeBTy, conePhi, conePsi, leftConeInv, rightConeInv);
+                        const eq3 = mkInverseData(coconeATy, coconeBTy, conePhi, conePsi, leftConeInv, rightConeInv);
                         const eq12 = compTypeEquiv(homSCb, homCRb, coconeATy, eq1, eq2);
                         return compTypeEquiv(homSCb, coconeATy, coconeBTy, eq12, eq3);
                       });
@@ -654,7 +654,7 @@ export const leftAdjointPreservesWeightedColimitsProof: Term = lamG('A_u', stric
                       return pairG(
                         'L',
                         objGrpd(B),
-                        (Lv) => piG('b', objGrpd(B), (b) => typeEquivG(objGrpd(homCat(B, Lv, b)), weightedCocone1G(CB, J, W, SDiag, b))),
+                        (Lv) => piG('b', objGrpd(B), (b) => inverseDataG(objGrpd(homCat(B, Lv, b)), weightedCocone1G(CB, J, W, SDiag, b))),
                         SC0,
                         repB,
                       );
@@ -739,7 +739,7 @@ export const joinUniversalEquivTy: Term = piG('A_u', strictCatU(0), (_Au, sA) =>
     const B = catVar(sB);
     return piG('E_u', strictCatU(0), (_Eu, sE) => {
       const E = catVar(sE);
-      return typeEquivG(funTypeGrpd(joinCat(A, B), E), joinMapDataG(A, B, E, 0));
+      return inverseDataG(funTypeGrpd(joinCat(A, B), E), joinMapDataG(A, B, E, 0));
     });
   });
 });
@@ -774,7 +774,7 @@ export const joinUniversalEquivProof: Term = lamG('A_u', strictCatU(0), (_Au, sA
       const extend = lamG('d', dataTy, (d) =>
         joinElimFun(A, B, E, fstG(d), fstG(sndG(d)), sndG(sndG(d))),
       );
-      return mkTypeEquiv(
+      return mkInverseData(
         funJE,
         dataTy,
         observe,
@@ -934,7 +934,7 @@ export const joinOneOneMapEquivTy: Term = piG('E_u', strictCatU(0), (_Eu, sE) =>
   const arrowData = sigmaG('e0', objGrpd(E), (e0) =>
     sigmaG('e1', objGrpd(E), (e1) => objGrpd(homCat(E, e0, e1))),
   );
-  return typeEquivG(funTypeGrpd(joinOneOneCat, E), arrowData);
+  return inverseDataG(funTypeGrpd(joinOneOneCat, E), arrowData);
 });
 
 export const joinOneOneMapEquivProof: Term = lamG('E_u', strictCatU(0), (_Eu, sE) => {
@@ -972,7 +972,7 @@ export const joinOneOneMapEquivProof: Term = lamG('E_u', strictCatU(0), (_Eu, sE
     );
     return joinElimFun(terminalCat, terminalCat, E, F, G, gamma);
   });
-  return mkTypeEquiv(
+  return mkInverseData(
     funTy,
     arrowData,
     toFn,
@@ -1251,7 +1251,7 @@ export const joinConeApexEquivTy: Term = piG('C_u', strictCatU(0), (_Cu, sC) => 
         joinCrossTransfTypeG(terminalCat, C, E, 0, constFun(terminalCat, E, e0), G),
       ),
     );
-    return typeEquivG(funTypeGrpd(joinCat(terminalCat, C), E), coneApexData);
+    return inverseDataG(funTypeGrpd(joinCat(terminalCat, C), E), coneApexData);
   });
 });
 
@@ -1297,7 +1297,7 @@ export const joinConeApexEquivProof: Term = lamG('C_u', strictCatU(0), (_Cu, sC)
         sndG(sndG(d)),
       ),
     );
-    return mkTypeEquiv(
+    return mkInverseData(
       funTy,
       coneApexData,
       toFn,
@@ -1620,7 +1620,7 @@ export const coneCosliceAdjEquivTy: Term = piG('C', cat1G, (C) =>
   piG('E', cat1G, (E) =>
     piG('hSetE', isSetCat1G(E), (hSetE) =>
       piG('e0', cat1Obj(E), (e0) =>
-        typeEquivG(pointedJoinCone1G(C, E, e0), functor1G(C, cosliceCat1(E, hSetE, e0))),
+        inverseDataG(pointedJoinCone1G(C, E, e0), functor1G(C, cosliceCat1(E, hSetE, e0))),
       ),
     ),
   ),
@@ -1975,7 +1975,7 @@ export const coneCosliceAdjEquivProof: Term = lamG('C', cat1G, (C) =>
           );
         });
 
-        return mkTypeEquiv(lhsTy, rhsTy, toFn, fromFn, cleanLeftInv, cleanRightInv);
+        return mkInverseData(lhsTy, rhsTy, toFn, fromFn, cleanLeftInv, cleanRightInv);
       }),
     ),
   ),
@@ -1999,7 +1999,7 @@ export const markedMeridianFibreEquivTy: Term = piG('A_u', strictCatU(0), (_Au, 
   const meridianTotal = sigmaG('a', ObjA, (a) =>
     prodG(objGrpd(homCat(SuspA, north, mid(a))), objGrpd(homCat(SuspA, mid(a), south))),
   );
-  return typeEquivG(meridianTotal, ObjA);
+  return inverseDataG(meridianTotal, ObjA);
 });
 
 export const markedMeridianFibreEquivProof: Term = lamG('A_u', strictCatU(0), (_Au, sA) => {
@@ -2023,7 +2023,7 @@ export const markedMeridianFibreEquivProof: Term = lamG('A_u', strictCatU(0), (_
       pairNonDepG(unitG, unitG, tt, tt),
     ),
   );
-  return mkTypeEquiv(
+  return mkInverseData(
     meridianTotal,
     ObjA,
     toFn,
@@ -2081,7 +2081,7 @@ export const simplexD0_2: Term = joinMapFunTerm(
  * Contractibility of `Groupoidify(Δ_cat[1]) ≃ Unit` (`simplex1GroupoidifyEquivUnitProof`, `0` axioms!):
  * Every directed join `1 ⋆ 1` collapses to `Unit` upon groupoidification because `η(χ) : pt(inl tt) = pt(inr tt)`!
  */
-export const simplex1GroupoidifyEquivUnitTy: Term = typeEquivG(groupoidifyG(simplex1Cat), unitG);
+export const simplex1GroupoidifyEquivUnitTy: Term = inverseDataG(groupoidifyG(simplex1Cat), unitG);
 
 export const simplex1GroupoidifyEquivUnitProof: Term = (() => {
   const GrpS1 = groupoidifyG(simplex1Cat);
@@ -2220,7 +2220,7 @@ export const simplex1GroupoidifyEquivUnitProof: Term = (() => {
       u,
     ),
   );
-  return mkTypeEquiv(GrpS1, unitG, toFn, fromFn, leftInv, lamG('_t', unitG, () => refl(unitG, tt)));
+  return mkInverseData(GrpS1, unitG, toFn, fromFn, leftInv, lamG('_t', unitG, () => refl(unitG, tt)));
 })();
 
 // ============================================================================
@@ -2256,7 +2256,7 @@ export function pointedEquivG(Xpt: Term, Ypt: Term): Term {
   const x0 = sndG(Xpt);
   const Y = fstG(Ypt);
   const y0 = sndG(Ypt);
-  return sigmaG('eqv', typeEquivG(X, Y), (eqv) => eqG(Y, appG(fstG(eqv), x0), y0));
+  return sigmaG('eqv', inverseDataG(X, Y), (eqv) => eqG(Y, appG(fstG(eqv), x0), y0));
 }
 
 export const pointedCircleTerm: Term = mkPointedGrpd(circleG, circleBase, 0);
@@ -2409,7 +2409,7 @@ const joinCircleRecLoopEqApProof: Term = lamG('G', grpdU(0), (G) =>
 );
 
 export const circleFreeMapEquivTy: Term = piG('G', grpdU(0), (G) =>
-  typeEquivG(arrG(circleG, G), sigmaG('y', G, (y) => eqG(G, y, y))),
+  inverseDataG(arrG(circleG, G), sigmaG('y', G, (y) => eqG(G, y, y))),
 );
 
 export const circleFreeMapEquivProof: Term = lamG('G', grpdU(0), (G) => {
@@ -2516,7 +2516,7 @@ export const circleFreeMapEquivProof: Term = lamG('G', grpdU(0), (G) => {
     return piFunext('x', circleG, () => G, rFn, f, homFn);
   });
 
-  return mkTypeEquiv(mapTy, freeLoopTy, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(mapTy, freeLoopTy, toFn, fromFn, leftInv, rightInv);
 });
 
 /**
@@ -2546,7 +2546,7 @@ export const circleFreeMapEquivProof: Term = lamG('G', grpdU(0), (G) => {
  */
 export const pointedCircleMapUniversalEquivTy: Term = piG('G', grpdU(0), (G) =>
   piG('g0', G, (g0) =>
-    typeEquivG(pointedMapG(pointedCircleTerm, mkPointedGrpd(G, g0, 0)), eqG(G, g0, g0)),
+    inverseDataG(pointedMapG(pointedCircleTerm, mkPointedGrpd(G, g0, 0)), eqG(G, g0, g0)),
   ),
 );
 
@@ -2679,7 +2679,7 @@ export const pointedCircleMapUniversalEquivProof: Term = lamG('G', grpdU(0), (G)
       );
     });
 
-    return mkTypeEquiv(pMapTy, loopTy, toFn, fromFn, leftInv, rightInv);
+    return mkInverseData(pMapTy, loopTy, toFn, fromFn, leftInv, rightInv);
   }),
 );
 
@@ -2724,7 +2724,7 @@ export const circleLoopStageEquivDef: Term = (() => {
   const decodeFn = fstG(sndG(loopEqvInt));
   const leftLoop = fstG(sndG(sndG(loopEqvInt)));
   const rightInt = sndG(sndG(sndG(loopEqvInt)));
-  const intEqvLoop = mkTypeEquiv(
+  const intEqvLoop = mkInverseData(
     intCarrierG,
     eqG(circleG, circleBase, circleBase),
     decodeFn,
@@ -2734,7 +2734,7 @@ export const circleLoopStageEquivDef: Term = (() => {
   );
   return pairG(
     'eqv',
-    typeEquivG(intCarrierG, eqG(circleG, circleBase, circleBase)),
+    inverseDataG(intCarrierG, eqG(circleG, circleBase, circleBase)),
     (eqv) => eqG(eqG(circleG, circleBase, circleBase), appG(fstG(eqv), intZeroTerm), refl(circleG, circleBase)),
     intEqvLoop,
     refl(eqG(circleG, circleBase, circleBase), refl(circleG, circleBase)),

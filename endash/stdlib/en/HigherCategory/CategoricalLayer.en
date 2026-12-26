@@ -1,0 +1,18 @@
+/- An ordinary category sits over the model of iterated identity types.
+   Both the skew and strict two-dimensional examples use this layer. -/
+import HigherCategory.Enriched
+import HigherCategory.CategoryOne
+open HigherCategory
+open Ambient
+namespace CategoricalLayer
+
+def categories : Enriched.Layer paths :=
+  @Enriched.Layer.mk paths Cat1 cObj cHom cId cComp
+    (fun C x y f => Eq.symm (cIdLeft C x y f)) cIdRight cAssoc
+
+def ordinary := Enriched.extend paths categories
+def ordinaryCells := Enriched.comparisons paths categories pathCells
+
+def category (C : Cat1) : Kind ordinary := Enriched.new paths categories C
+
+end CategoricalLayer

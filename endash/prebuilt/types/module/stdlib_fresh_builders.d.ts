@@ -7,4 +7,4 @@
  */
 import { ElabEnv } from '../elab/env';
 export declare function installWalkingEndSurfaceDecls(env: ElabEnv): ElabEnv;
-export declare function buildFreshBuiltinStdlibModule(moduleId: string, getDep: (depId: string) => ElabEnv | undefined, existingHydrated?: ElabEnv): ElabEnv | undefined;
+export declare function buildFreshBuiltinStdlibModule(moduleId: string, getDep: (depId: string) => ElabEnv | undefined): ElabEnv | undefined;

@@ -204,7 +204,7 @@
       <select id="showcaseSelect"></select>
       <button id="btnCheck" class="primary" title="Ctrl+Enter / Cmd+Enter">Check &amp; Verify</button>
       <button id="btnGoal">Inspect Cursor Goal</button>
-      <span id="statusBadge" class="badge ok">Ready</span>
+      <span id="statusBadge" class="badge">Ready</span>
     </div>
   </header>
 
@@ -269,6 +269,72 @@
   <script src="../prebuilt/endash-stdlib-pack.js"></script>
   <script src="../prebuilt/endash-browser.js"></script>
   <script src="../prebuilt/endash-graph-data.js"></script>
+  <script id="editor-jobs">
+    function runEditorJob(engine, job) {
+      const { id, kind, revision, source, file, line, col } = job;
+      const start = performance.now();
+      try {
+        if (kind === 'goals') {
+          const goals = engine.queryCursorGoals(source, line, col, file);
+          return { id, revision, kind, goals, text: goals.found ? engine.formatCursorGoalReport(goals) : '' };
+        }
+        const { status, declaredNames, assumptions, diagnostics, outputs } = engine.checkShowcaseOrSource(source, file);
+        return { id, revision, kind, status, declaredNames, assumptions, diagnostics, outputs,
+          ms: (performance.now() - start).toFixed(1) };
+      } catch (error) {
+        return { id, revision, kind, error: String(error.message ?? error) };
+      }
+    }
+
+    function editorJobs(engine, display) {
+      let revision = 0, nextId = 0, worker, busy;
+      const latest = new Map(), pending = new Map();
+      function finish(result) {
+        if (result.id !== busy?.id) return;
+        busy = undefined;
+        if (result.revision === revision && latest.get(result.kind) === result.id) display(result);
+        pump();
+      }
+      function pump() {
+        if (busy || !pending.size) return;
+        const job = pending.get('verify') ?? pending.get('goals');
+        pending.delete(job.kind);
+        busy = job;
+        if (worker) worker.postMessage(job);
+        else setTimeout(() => finish(runEditorJob(engine, job)), 0);
+      }
+      function offline() {
+        worker?.terminate();
+        worker = undefined;
+        if (busy && busy.revision === revision && latest.get(busy.kind) === busy.id) pending.set(busy.kind, busy);
+        busy = undefined;
+        pump();
+      }
+      // Local file viewers can restrict worker imports. Use the loaded
+      // engine there, keeping the same request and revision checks.
+      if (typeof Worker === 'function' && location.protocol !== 'file:') {
+        try {
+          const scripts = ['../prebuilt/endash-stdlib-pack.js', '../prebuilt/endash-browser.js']
+            .map(src => JSON.stringify(new URL(src, document.baseURI).href)).join(',');
+          const body = `importScripts(${scripts});\n${runEditorJob}\nself.onmessage = e => self.postMessage(runEditorJob(self.Endash, e.data));`;
+          const url = URL.createObjectURL(new Blob([body], { type: 'text/javascript' }));
+          try { worker = new Worker(url); } finally { URL.revokeObjectURL(url); }
+          worker.onmessage = event => finish(event.data);
+          worker.onerror = offline;
+          worker.onmessageerror = offline;
+        } catch { offline(); }
+      }
+      return {
+        edit() { revision++; latest.clear(); pending.clear(); },
+        submit(kind, source, file, position) {
+          const id = ++nextId;
+          latest.set(kind, id);
+          pending.set(kind, { id, kind, revision, source, file, ...position });
+          pump();
+        }
+      };
+    }
+  </script>
   <script>
     (function () {
       const E = window.Endash;
@@ -308,65 +374,72 @@
         };
       }
 
-      function refreshGoalInspector() {
-        const { line, col } = getCursorLineCol();
-        cursorLabelEl.textContent = `Ln ${line}, Col ${col}`;
-        try {
-          const res = E.queryCursorGoals(editorEl.value, line, col, fileTitleEl.textContent);
-          if (!res.found) {
+      const jobs = editorJobs(E, result => {
+        if (result.kind === 'goals') {
+          const res = result.goals;
+          if (result.error) {
+            goalMetaEl.textContent = 'Inspector error';
+            goalOutputEl.textContent = result.error;
+          } else if (!res.found) {
             goalMetaEl.textContent = 'Outside tactic proof';
             goalOutputEl.textContent = res.diagnostics.length
-              ? res.diagnostics.map((d) => `[${d.code}] ${d.message}`).join('\n')
-              : 'Place the cursor inside a `theorem ... := by ...` tactic block (or click "Check & Verify" to run `#check` / `#print axioms`).';
-            return;
+              ? res.diagnostics.map(d => `[${d.code}] ${d.message}`).join('\n')
+              : 'Place the cursor inside a tactic proof to inspect its goals.';
+          } else {
+            goalMetaEl.textContent = `${res.theoremName} · ${res.tacticSummary} (${res.positionRole})`;
+            goalOutputEl.textContent = result.text;
           }
-          goalMetaEl.textContent = `${res.theoremName} · ${res.tacticSummary} (${res.positionRole})`;
-          goalOutputEl.textContent = E.formatCursorGoalReport(res);
-        } catch (err) {
-          goalMetaEl.textContent = 'Inspector error';
-          goalOutputEl.textContent = String(err && err.message ? err.message : err);
+          return;
         }
-      }
-
-      function runKernelCheck() {
-        const t0 = performance.now();
-        const report = E.checkShowcaseOrSource(editorEl.value, fileTitleEl.textContent);
-        const ms = (performance.now() - t0).toFixed(1);
-        timingLabelEl.textContent = `${ms} ms`;
-
-        if (report.ok && report.axiomFree) {
-          statusBadgeEl.className = 'badge ok';
-          statusBadgeEl.textContent = `✓ 0 Axioms (${report.declaredNames.length} decls)`;
-        } else {
-          statusBadgeEl.className = 'badge err';
-          statusBadgeEl.textContent = report.ok
-            ? `✗ Tainted (${report.axiomTaintedDecls.length} decls)`
-            : `✗ Check Failed`;
+        const labels = {
+          verified: 'Verified · 0 axioms',
+          assumptions: 'Checked with assumptions',
+          incomplete: 'Unsolved goals',
+          rejected: 'Rejected'
+        };
+        statusBadgeEl.className = result.status === 'verified' ? 'badge ok' : 'badge err';
+        statusBadgeEl.textContent = labels[result.status] ?? 'Check failed';
+        if (result.error) {
+          kernelPaneEl.textContent = result.error;
+          return;
         }
-
-        const lines = [];
-        lines.push(`File: ${report.file} | Declarations: ${report.declaredNames.length} | Time: ${ms} ms`);
-        lines.push(`Axiom Status: ${report.axiomFree ? '100% Axiom-Free (0 axioms)' : 'Tainted: ' + JSON.stringify(report.axiomTaintedDecls)}`);
-        if (report.diagnostics.length > 0) {
-          lines.push('\nDiagnostics:');
-          report.diagnostics.forEach((d) => {
-            lines.push(`  ✗ [${d.code}]${d.line ? ` (${d.line}:${d.column})` : ''} ${d.message}`);
-          });
+        timingLabelEl.textContent = result.ms + ' ms';
+        const lines = [`${fileTitleEl.textContent} · ${result.declaredNames.length} declarations · ${result.ms} ms`];
+        for (const [label, values] of [['Local axioms', result.assumptions.localAxioms],
+          ['Imported axioms', result.assumptions.importedAxioms], ['Unfinished proofs', result.assumptions.unfinished]]) {
+          if (values.length) lines.push(label + '  ' + values.join(', '));
         }
-        if (report.outputs.length > 0) {
-          lines.push('\nCommand Outputs:');
-          report.outputs.forEach((o) => {
-            lines.push(`  [${o.kind}] ${o.output}`);
-          });
-        }
+        for (const d of result.diagnostics) lines.push(`[${d.code}] ${d.message}`);
+        for (const o of result.outputs) lines.push(`[${o.kind}] ${o.output}`);
         kernelPaneEl.textContent = lines.join('\n');
         refreshGoalInspector();
+      });
+
+      function editSource() {
+        jobs.edit();
+        statusBadgeEl.className = 'badge';
+        statusBadgeEl.textContent = 'Editing';
+        timingLabelEl.textContent = '';
+        kernelPaneEl.textContent = 'Verify this revision to see results.';
+        goalMetaEl.textContent = '';
+        goalOutputEl.textContent = '';
+      }
+      function refreshGoalInspector() {
+        const position = getCursorLineCol();
+        cursorLabelEl.textContent = `Ln ${position.line}, Col ${position.col}`;
+        jobs.submit('goals', editorEl.value, fileTitleEl.textContent, position);
+      }
+      function runKernelCheck() {
+        statusBadgeEl.className = 'badge';
+        statusBadgeEl.textContent = 'Checking…';
+        jobs.submit('verify', editorEl.value, fileTitleEl.textContent);
       }
 
       function loadSelectedShowcase(name) {
         const item = E.BUILTIN_SHOWCASES[name];
         if (!item) return;
         fileTitleEl.textContent = `${name}.en`;
+        editSource();
         editorEl.value = item.source;
         editorEl.selectionStart = 0;
         editorEl.selectionEnd = 0;
@@ -376,6 +449,7 @@
       selectEl.addEventListener('change', () => loadSelectedShowcase(selectEl.value));
       document.getElementById('btnCheck').addEventListener('click', runKernelCheck);
       document.getElementById('btnGoal').addEventListener('click', refreshGoalInspector);
+      editorEl.addEventListener('input', editSource);
       editorEl.addEventListener('click', refreshGoalInspector);
       editorEl.addEventListener('keyup', (ev) => {
         if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
@@ -587,7 +661,6 @@
         fileTitleEl.textContent = 'BookLiterate.en';
         editorEl.value = hashCode;
         runKernelCheck();
-        refreshGoalInspector();
       } else if (defaultShowcase) {
         selectEl.value = defaultShowcase;
         loadSelectedShowcase(defaultShowcase);

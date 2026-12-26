@@ -1,0 +1,65 @@
+import HigherCategory.PathSliceImage
+
+/- Transport a moving triangle. The two short sides, the change
+   of base arrow, the later filling and the change of filling are
+   independent inputs. Eliminate them in that order. -/
+open Ambient
+open PathColumns
+open PathSliceImage
+namespace PathSliceChange
+
+def Edge (X : Type) (w x z : X) (f : w = x) (b : x = z) (c : w = z) : Type :=
+  OpenPath.paste X w x z f b = c
+
+def endAt (X : Type) (w x z : X) (f g : w = x) (b : x = z) (c : w = z)
+    (s : Edge X w x z g b c) (a : f = g) : Edge X w x z f b c :=
+  OpenPath.paste (w = z) (OpenPath.paste X w x z f b) (OpenPath.paste X w x z g b) c
+    (congrArg (fun (p : w = x) => OpenPath.paste X w x z p b) a) s
+
+def Face (X Y : Type) (k : X -> Y) (w x z : X) (f g : w = x) (b : x = z) (c : w = z)
+    (t : Edge X w x z f b c) (s : Edge X w x z g b c) (a : f = g) : Type :=
+  let u : points model (into X z) := (w,c)
+  let v : points model (into X z) := (x,b)
+  let F := object X Y k z
+  let H := act X Y k z u v
+  LiftWitness.fibre paths displayed (hom model (into Y (k z)) (F u) (F v))
+    (H (f,t)) (H (g,s)) (congrArg (fun (p : w = x) => congrArg k p) a)
+
+def move (X Y : Type) (k : X -> Y) (w x z : X) (f g : w = x) (b : x = z) (c : w = z)
+    (t : Edge X w x z f b c) (s : Edge X w x z g b c) (a : f = g)
+    (l : t = endAt X w x z f g b c s a) :
+    Face X Y k w x z f g b c t s a :=
+  let S := fun (x z : X) (f g : w = x) (b : x = z) (c : w = z) (s : Edge X w x z g b c) (a : f = g) =>
+    Face X Y k w x z f g b c (endAt X w x z f g b c s a) s a
+  let P := fun (x z : X) (f g : w = x) (b : x = z) (a : f = g) =>
+    S x z f g b (OpenPath.paste X w x z g b) rfl a
+  let B := fun (x z : X) (f : w = x) (b : x = z) => P x z f f b rfl
+  let start := Eq.rec X w (fun x f => B x x f rfl) rfl x f
+  let middle := Eq.rec X x (fun z b => B x z f b) start z b
+  let changed := Eq.rec (w = x) f (fun g a => P x z f g b a) middle g a
+  let last := Eq.rec (w = z) (OpenPath.paste X w x z g b) (fun c s => S x z f g b c s a) changed c s
+  Eq.rec (Edge X w x z f b c) (endAt X w x z f g b c s a)
+    (fun t _ => Face X Y k w x z f g b c t s a) last t (Eq.symm l)
+
+def local (X Y : Type) (k : X -> Y) (z : X) (u v : points model (into X z))
+    (i j : cell model (into X z) u v) (m : cell model (hom model (into X z) u v) i j) :
+    let H := act X Y k z u v
+    let P := object X Y k z
+    cell model (hom model (into Y (k z)) (P u) (P v)) (H i) (H j) :=
+  (congrArg (fun (p : u.fst = v.fst) => congrArg k p) m.fst,
+    move X Y k u.fst v.fst z i.fst j.fst v.snd u.snd i.snd j.snd m.fst m.snd)
+
+def twice (X Y : Type) (k : X -> Y) (z : X) (u v w : points model (into X z))
+    (i : cell model (into X z) u v) (j : cell model (into X z) v w)
+    (d : cell model (into X z) u w)
+    (a : cell model (hom model (into X z) u w) (paste model (into X z) u v w j i) d) :=
+  let C := into X z
+  let D := into Y (k z)
+  let P := object X Y k z
+  let H := act X Y k z
+  let r := paste model C u v w j i
+  let h := paste model D (P u) (P v) (P w) (H v w j) (H u v i)
+  paste model (hom model D (P u) (P w)) h (H u w r) (H u w d)
+    (local X Y k z u w r d a) (compare X Y k z u v w i j)
+
+end PathSliceChange

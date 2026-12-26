@@ -1,0 +1,73 @@
+/- Keeping the whole prefix, before or after a change of parameters. -/
+import HigherCategory.ParameterAction
+import HigherCategory.ParameterProjections
+import HoTT.Circle
+namespace ParameterProjection
+
+def fullInput : StrictCat 1 := ParameterAction.full Data total
+def fullOutput : StrictCat 1 := ParameterAction.full Data base
+
+def forget : Functor fullInput fullOutput :=
+  ParameterAction.map Data total base family
+
+def compared (d e : Data) (rho : d = e) (u : Obj (total d)) :=
+  ParameterAction.witness Data total base family d e rho u
+
+def arrow (d e : Data) (rho : d = e) (u : Obj (total d)) (v : Obj (total e))
+    (a : Hom (ParameterAction.diagram Data total) rho u v) :
+    Obj (Hom fullInput (d,u) (e,v)) := (rho,a)
+
+theorem movePrefix (d e : Data) (rho : d = e) (u : Obj (total d)) (v : Obj (total e))
+    (a : Hom (ParameterAction.diagram Data total) rho u v) :
+  forget.map1 (d,u) (e,v) (arrow d e rho u v a) =
+    (rho,compCat (base e)
+      ((ParameterAction.change Data base d e rho).map0 u.fst)
+      (((ParameterAction.change Data total d e rho).map0 u).fst)
+      v.fst a.fst (compared d e rho u)) := rfl
+
+theorem moveFirst (d e : Data) (rho : d = e) (u : Obj (total d)) (v : Obj (total e))
+    (a : Hom (ParameterAction.diagram Data total) rho u v) :
+  (forget.map1 (d,u) (e,v) (arrow d e rho u v a)).snd.fst =
+    compCat e.fst
+      ((ParameterAction.change Data base d e rho).map0 u.fst).fst
+      ((ParameterAction.change Data total d e rho).map0 u).fst.fst
+      v.fst.fst a.fst.fst (compared d e rho u).fst := rfl
+
+theorem fixed (d : Data) (u v : Obj (total d)) (a : Hom (total d) u v) :
+  forget.map1 (d,u) (d,v) (rfl,a) = (rfl,a.fst) := rfl
+
+theorem transportPrefix (d e : Data) (rho : d = e) (u : Obj (total d)) :
+  (ParameterAction.change Data base d e rho).map0 u.fst =
+    ((ParameterAction.change Data total d e rho).map0 u).fst :=
+  Eq.rec Data d (fun j r =>
+    (ParameterAction.change Data base d j r).map0 u.fst =
+      ((ParameterAction.change Data total d j r).map0 u).fst) rfl e rho
+
+-- The path of the parameter and a directed change of base have
+-- different inputs. The latter reindexes each family along its own lift.
+def change (K L : StrictCat 0) (f : Functor K L) (D : Functor L (CatCart 0)) :
+    Functor K (CatCart 0) :=
+  compCat (CatCart 1) K L (CatCart 0) D f
+
+theorem keepSquare (K L : StrictCat 0) (f : Functor K L)
+    (D : Functor L (CatCart 0)) (E : Functor (Sigma+ L D) (CatCart 0)) :
+  let D0 := change K L f D
+  let M := Sigma+ K D0
+  let N := Sigma+ L D
+  let lift := sigmaReindex K L f D
+  let E0 := change M N lift E
+  compCat (CatCart 0) (Sigma+ M E0) (Sigma+ N E) N
+    (keep L D E) (sigmaReindex M N lift E) =
+  compCat (CatCart 0) (Sigma+ M E0) M N lift (keep K D0 E0) := rfl
+
+def fixedCircle : Unit -> StrictCat 0 := fun _ => Path Circle
+
+def explicit (p : Circle.base = Circle.base) :=
+  (ParameterAction.relative Unit fixedCircle tt).map1 Circle.base Circle.base p
+
+theorem retainsLoop : (explicit Circle.loop).snd = Circle.loop := rfl
+
+theorem cannotDropPath (h : (explicit Circle.loop).snd = rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+end ParameterProjection

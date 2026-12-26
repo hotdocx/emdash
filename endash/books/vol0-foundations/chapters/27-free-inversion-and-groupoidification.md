@@ -8,7 +8,7 @@ cannot be characterized by its elements alone. It must say what maps *out* of
 the realized object are, how they vary, and why their restriction remembers
 exactly the original directed data.
 
-The relevant operation is **groupoidification**. Starting from a directed
+The relevant operation is **groupoidification**. Starting from a strict directed
 category $C$, it produces a groupoidal classifier
 $\mathsf{Groupoidify}(C)$ and a whole functor
 
@@ -28,14 +28,14 @@ The universal property is tested against a groupoidal target $G$. A map
 $h:\mathsf{Groupoidify}(C)\to G$ restricts along (27.1) to a path-valued
 functor on $C$. Conversely, any
 $F:C\to\operatorname{Path}(G)$ extends to a map from the groupoidification.
-The checked theorem says that restriction and extension are inverse at the
-level of whole mapping categories:
+In Endash restriction and extension are inverse maps between the following
+mapping **types**. On the right the elements are whole strict functors.
 
 $$
 \operatorname{Map}_{\mathsf{Grpd}}
   (\mathsf{Groupoidify}(C),G)
-\simeq_{\omega}
-\operatorname{Fun}
+\simeq
+\operatorname{Functor}
   (C,\operatorname{Path}(G)).
 \tag{27.2}
 $$
@@ -56,12 +56,12 @@ without explaining how the generators compute. The constructions below keep
 both: point and dependent-cell beta rules on one side, whole beta/eta
 uniqueness on the other.
 
-The word *whole* also changes the level of the claim. We are not merely
-counting functions in and out. The left and right sides of (27.2) are
-categories with homs, higher homs, and internal action. Restriction and
-extension act on those levels before they are packaged as an equivalence.
-This is what makes groupoidification reusable in later mathematics: a proof
-between representations is itself transported across the universal property.
+Here *whole* refers to the data of each functor, including its action on
+arrows and higher cells. Equality in the type of such functors retains
+higher paths. The corresponding statement about arbitrary directed
+transformations in a functor category would require more. In particular
+one cannot replace a path of functors by a lax transformation without a
+comparison theorem.
 
 ## 27.1 The One-Point Test: WalkingEnd And Circle
 
@@ -255,7 +255,7 @@ the endpoint transport that an endomorphism-only theorem cannot see.
 ## 27.3 One Whole Constructor For An Arbitrary Category
 
 The two examples suggest what the generic signature must retain. For every
-category $C$, there is a primitive groupoidal HIT
+strict category $C$, there is a primitive groupoidal HIT
 $\mathsf{Groupoidify}(C)$ and the whole unit (27.1). The constructor is not
 split into a point constructor for every object, a path constructor for every
 arrow, and an external list of coherence constructors. Those observations
@@ -304,54 +304,44 @@ $$
 \tag{27.14}
 $$
 
-It computes judgmentally on every represented source object, and its
-canonical dependent action on every represented source arrow computes to the
-corresponding arrow of $F$ embedded in the constant motive:
+On a represented point the recursor computes by reduction. For a
+represented arrow, the recursor supplies a path relating the action to
+the original image. We write the two different judgments explicitly.
 
 $$
 \begin{aligned}
 \operatorname{rec}_F(\eta_C(x))
   &\equiv F(x),\\
-\operatorname{apd}(\operatorname{rec}_F,\eta_C(f))
-  &\equiv \operatorname{constPathOver}(F(f)).
+\operatorname{ap}(\operatorname{rec}_F,\eta_C(f))
+  &= F(f).
 \end{aligned}
 \tag{27.15}
 $$
 
-Arbitrary points and arbitrary paths of the groupoidification do not match
-these constructor reductions. The rules compute because the inputs are
-manifestly represented by the whole unit.
-
-The recursor is itself organized as a whole extension functor
+These rules concern images of generators. They give an extension map
+on the entire representation type.
 
 $$
 E_{C,G}:
-\operatorname{Fun}(C,\operatorname{Path}(G))
+\operatorname{Functor}(C,\operatorname{Path}(G))
 \longrightarrow
 \operatorname{Map}_{\mathsf{Grpd}}
   (\mathsf{Groupoidify}(C),G).
 \tag{27.16}
 $$
 
-Its object action is (27.14), its first hom action maps transformations of
-representations to equalities of recursor functions, and a next action is
-retained. This target-varying mapping object is the computational eliminator
-needed by the universal property; a bare function for each individual $F$
-would not express how extension behaves on proofs between representations.
+A path of representations acts by applying this map to the path. Its
+action on paths between paths can be iterated. The method for extending
+a homotopy specified only on points and edges requires an additional
+1-type witness for its target. Extension in (27.16) takes a full functor
+and works for arbitrary groupoidal targets.
 
 The requirement that $G$ be groupoidal is doing real work. Each directed
 arrow $F(f)$ lands in a path category and is therefore invertible, so the
 recursor may interpret the inverse motion freely added to the source. If the
 target were an arbitrary directed category, a chosen image of $f$ would not
-in general determine an image for its formal inverse. The right side of
-(27.16) is consequently not the ordinary category of all directed functors
-$C\to G$; it is the category of functors into the path realization of a
-groupoidal target.
-
-At the same time, nothing forces the original arrows of $C$ to have been
-invertible. The unit accepts all of them. Groupoidification changes their
-ambient interpretation rather than filtering the source. This is precisely
-the opposite of taking the core.
+in general determine an image for its formal inverse. In particular all directed arrows of $C$ are accepted. The operation
+changes the target in which we interpret them.
 
 ## 27.4 Composition Is Represented, Not Forgotten
 
@@ -411,32 +401,26 @@ R_{C,G}(h)=\operatorname{Path}(h)\circ\eta_C.
 \tag{27.18}
 $$
 
-Like extension, $R_{C,G}$ is a whole functor. The categorical-HIT beta and
-eta clauses are whole paths
+Endash uses two trusted HIT laws. For each well-typed input they give
+the following paths with the displayed endpoints.
 
 $$
-R_{C,G}E_{C,G}=\operatorname{id},
+R_{C,G}(E_{C,G}(F))=F,
 \qquad
-E_{C,G}R_{C,G}=\operatorname{id}.
+E_{C,G}(R_{C,G}(h))=h.
 \tag{27.19}
 $$
 
-The first says that extending a complete path-valued representation and then
-observing it on every represented source cell returns the original
-representation. The second is uniqueness: a groupoidal map is determined by
-its restriction to the generating whole functor. Projecting (27.19) gives
-pointwise equalities, but the statements themselves compare endofunctors of
-mapping categories.
-
-Packaging restriction as the selected forward direction and extension as its
-inverse gives the promised arbitrary-source theorem:
+The first path compares the recovered representation with the entire
+input functor. The second supplies uniqueness of extension. Together
+they witness an equivalence of types with restriction as its forward map.
 
 $$
 R_{C,G}:
 \operatorname{Map}_{\mathsf{Grpd}}
   (\mathsf{Groupoidify}(C),G)
-\simeq_{\omega}
-\operatorname{Fun}(C,\operatorname{Path}(G)).
+\simeq
+\operatorname{Functor}(C,\operatorname{Path}(G)).
 \tag{27.20}
 $$
 
@@ -447,9 +431,9 @@ $$
 > (`HoTT.Groupoidify`), formation (`Groupoidify.Carrier`), unit
 > (`Groupoidify.unitFun`), groupoid target universal property
 > (`Groupoidify.universal_equiv`), and `Groupoidify(WalkingEnd) ≃ Circle`
-> (`Groupoidify.walking_end_equiv_circle`) are proved with `0` axioms, and
-> Section 27.7 completes covariant source functoriality and the full
-> `Groupoidify ⊣ Path` adjunction.
+> (`Groupoidify.walking_end_equiv_circle`) check without postulates
+> relative to the stated HIT rules. Section 27.7 gives the action on
+> source functors, naturality and both triangles.
 
 The forward direction in (27.20) is specifically restriction along $\eta_C$,
 with inverse given by the `Groupoidify` HIT eliminator. Moreover, because
@@ -457,6 +441,35 @@ every $F : C \to D$ composes with $\eta_D : D \to \operatorname{Path}(\mathsf{Gr
 the universal property extends $\eta_D \circ F$ uniquely across
 $\mathsf{Groupoidify}(C)$, making $\mathsf{Groupoidify}$ functorial in $C$ as
 proved in Section 27.7 below.
+
+### Free inversion preserves the higher paths of a path category
+
+Take C = Path X and extend the identity functor. The point map i has
+a retraction r that computes r(i x) ≡ x. Apply both functions twice to
+paths. The same retraction now exhibits the paths between paths in X as
+a retract of those in the completion. Any 1-type bound on the completion
+would therefore descend to X. The suspension of the circle rules that
+out.
+
+```en
+import HigherCategory.FreeCompletion
+namespace Vol0.Ch27.Reflection
+
+theorem roundTrip (X : Type) (x : X) :
+    Completion.recover X (Completion.point X x) = x := rfl
+
+theorem cannotTruncate
+    (h : Groupoidify.IsGroupoidGrpd (Completion.free (Spectra.Susp Circle))) : Empty :=
+  Completion.sphere h
+
+end Vol0.Ch27.Reflection
+#print axioms Completion.truncated
+```
+
+The walking examples admit a separate 1-type bound. For a general C,
+`Groupoidify.trunc1 C` deliberately applies `Trunc 2` to the free
+completion. This indexing starts at propositions, then sets, then
+1-types.
 
 ## 27.6 Recovering The Interval From The Generic Theorem
 

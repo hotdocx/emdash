@@ -1,0 +1,55 @@
+/- Reversal swaps the two branches at every level. It needs
+   neither a chosen associator nor a law about composition. -/
+import HigherCategory.Chosen
+open Ambient
+open Chosen
+namespace ChosenReverse
+
+def Source.{j} (M : Operations.{j}) : Type (j + 1) :=
+  Sigma (g : Goal.{j} M), Certificate.{j} M g
+def target.{j} (M : Operations.{j}) (s : Source.{j} M) : Goal.{j} M :=
+  let g := s.fst
+  (g.fst,(g.snd.snd.fst,(g.snd.fst,(inspect.{j} M g s.snd).fst)))
+
+def Input.{j} (M : Operations.{j}) (g : Goal.{j} M) : Type (j + 1) :=
+  Sigma (s : Source.{j} M), target.{j} M s = g
+
+def advance.{j} (M : Operations.{j}) (s : Source.{j} M) :
+    BinaryWitness.More.{j,j+1} (scheme.{j} M) (Input.{j} M) (target.{j} M s) :=
+  let g := s.fst
+  let a := inspect.{j} M g s.snd
+  let l : Source.{j} M := (branch.{j} M g a false,higher.{j} M g s.snd false)
+  let r : Source.{j} M := (branch.{j} M g a true,higher.{j} M g s.snd true)
+  let b : Choices.{j} M (target.{j} M s) :=
+    (g.snd.snd.snd,((inspect.{j} M r.fst r.snd).fst,(inspect.{j} M l.fst l.snd).fst))
+  (b,((r,rfl),(l,rfl)))
+
+def rule.{j} (M : Operations.{j}) :=
+  fun (g : Goal.{j} M) (s : Input.{j} M g) =>
+    Eq.rec.{j+1,j+1} (Goal.{j} M) (target.{j} M s.fst)
+      (fun h _ => BinaryWitness.More.{j,j+1} (scheme.{j} M) (Input.{j} M) h)
+      (advance.{j} M s.fst) g s.snd
+
+def reverse.{j} (M : Operations.{j}) (g : Goal.{j} M) (w : Certificate.{j} M g) :
+    Certificate.{j} M (target.{j} M (g,w)) :=
+  BinaryWitness.produce.{j,j+1} (scheme.{j} M) (Input.{j} M) (rule.{j} M) (target.{j} M (g,w)) ((g,w),rfl)
+
+theorem chosen.{j} (M : Operations.{j}) (g : Goal.{j} M) (w : Certificate.{j} M g) :
+    (inspect.{j} M (target.{j} M (g,w)) (reverse.{j} M g w)).fst = g.snd.snd.snd := rfl
+
+theorem left.{j} (M : Operations.{j}) (g : Goal.{j} M) (w : Certificate.{j} M g) :
+  let t := target.{j} M (g,w)
+  higher.{j} M t (reverse.{j} M g w) false =
+    reverse.{j} M (branch.{j} M g (inspect.{j} M g w) true) (higher.{j} M g w true) := rfl
+
+theorem right.{j} (M : Operations.{j}) (g : Goal.{j} M) (w : Certificate.{j} M g) :
+  let t := target.{j} M (g,w)
+  higher.{j} M t (reverse.{j} M g w) true =
+    reverse.{j} M (branch.{j} M g (inspect.{j} M g w) false) (higher.{j} M g w false) := rfl
+
+def swap.{j} (M : Operations.{j}) (g : Goal.{j} M)
+    (a : BinaryWitness.More.{j,j} (scheme.{j} M) (Certificate.{j} M) g) :=
+  let k := BinaryWitness.pack.{j} (scheme.{j} M) g a.fst a.snd.fst a.snd.snd
+  BinaryWitness.view.{j} (scheme.{j} M) (target.{j} M (g,k)) (reverse.{j} M g k)
+
+end ChosenReverse

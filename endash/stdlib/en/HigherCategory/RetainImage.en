@@ -1,0 +1,43 @@
+import HigherCategory.DisplayedImage
+import HigherCategory.DisplayedWitness
+import HigherCategory.WitnessMaps
+open Ambient
+open Chosen
+open DisplayedWitness
+open WitnessMaps
+open DisplayedImage
+namespace RetainImage
+
+def baseAction (M : Operations) (S : System M) (P : Kind (total M S)) :=
+  WitnessMaps.id M P.fst
+
+def atPoint (M : Operations) (S : System M) (P : Kind (total M S)) :
+    Points M M S S P P (baseAction M S P) := fun x => x.snd
+
+def atCell (M : Operations) (S : System M) (P : Kind (total M S)) :
+    Cells M M S S P P (baseAction M S P) (atPoint M S P) := fun x y f => f.snd
+
+def keep (M : Operations) (S : System M) (P : Kind (total M S)) :
+    Next M M S S P P (baseAction M S P) (atPoint M S P) (atCell M S P) :=
+  fun x y f w =>
+    let t : Goal (total M S) := (P,(x,(y,f)))
+    let v := pack (total M S) t w
+    let c := SplitWitness.split M S t v
+    let d := BinaryWitness.view (LiftWitness.family M S) (t,forget M S t v) c
+    (d.fst.snd,d.snd)
+
+def identity (M : Operations) (S : System M) (P : Kind (total M S)) :=
+  lift M M S S P P (baseAction M S P) (atPoint M S P) (atCell M S P) (keep M S P)
+
+theorem unchanged (M : Operations) (S : System M) (P : Kind (total M S))
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (w : For (total M S) P x y f) :
+  let N := total M S
+  (send N N P P (identity M S P) x y f w).fst = w.fst := rfl
+
+def preserved (M : Operations) (S : System M) (P : Kind (total M S))
+    (x y : points (total M S) P) (f : cell (total M S) P x y)
+    (w : For (total M S) P x y f) (n : Nat) (b : Nat -> Bool) :=
+  every M M S S P P (baseAction M S P) (atPoint M S P) (atCell M S P) (keep M S P) x y f w n b
+
+end RetainImage

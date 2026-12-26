@@ -1,0 +1,52 @@
+/- For the path presentation, equivalence as a property is different
+   from a package with arbitrary chosen higher inverse data. -/
+import HoTT.Spectra
+import HigherCategory.WitnessChoices
+open DirectedWitness
+namespace Evidence
+
+def Total (A : Type) (P : A -> Type) : Type := Sigma (a : A), P a
+def base (A : Type) (P : A -> Type) (t : Total A P) := t.fst
+
+def asProjection (A : Type) (P : A -> Type) (e : A ≃ Total A P)
+    (over : forall (a : A), (e.fst a).fst = a) : Total A P ≃ A :=
+  let B := Total A P
+  let g := Equiv.inverse A B e
+  let eps := Equiv.counit A B e
+  let back : forall (v : B), e.fst v.fst = v := fun v =>
+    let p := Eq.trans (Eq.symm (congrArg (base A P) (eps v))) (over (g v))
+    Eq.trans (congrArg e.fst p) (eps v)
+  Equiv.ofInverseData B A (base A P,(e.fst,(back,over)))
+
+theorem same (A : Type) (P : A -> Type) (e : A ≃ Total A P)
+    (over : forall (a : A), (e.fst a).fst = a) (a : A) (p q : P a) :
+    p = q :=
+  let Fibre := Sigma (v : Total A P), v.fst = a
+  let read := fun (w : Fibre) => Eq.ndrec A w.fst.fst P w.fst.snd a w.snd
+  let k := (asProjection A P e over).snd a
+  congrArg read (Eq.trans (Eq.symm (k.snd ((a,p),rfl))) (k.snd ((a,q),rfl)))
+
+def loops (X : Type) (x : X) (p : x = x) : Type :=
+  Certificate (Path X,(x,(x,p)))
+
+def Over (X : Type) : Type :=
+  forall (x : X), Sigma (e : (x = x) ≃ Total (x = x) (loops X x)),
+    forall (p : x = x), (e.fst p).fst = p
+
+theorem square (X : Type) (h : Over X) (x : X)
+    (p q : (rfl : x = x) = rfl) : p = q :=
+  WitnessChoices.unequal X x p q
+    (same (x = x) (loops X x) (h x).fst (h x).snd rfl
+      (WitnessChoices.select X x p rfl) (WitnessChoices.select X x q rfl))
+
+def oneType (X : Type) (h : Over X) (x y : X) (p : x = y) :
+    forall (q : x = y) (a b : p = q), a = b :=
+  Eq.rec X x (fun y p => forall (q : x = y) (a b : p = q), a = b)
+    (fun q a =>
+      Eq.rec (x = x) rfl (fun q a => forall (b : (rfl : x = x) = q), a = b)
+        (square X h x rfl) q a) y p
+
+theorem sphere (h : Over (Spectra.Susp Circle)) : Empty :=
+  Spectra.susp_circle_not_isGroupoid (oneType (Spectra.Susp Circle) h)
+
+end Evidence

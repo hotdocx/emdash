@@ -1,0 +1,123 @@
+/- Map data for new objects and a given operation on each of their
+   local Homs. A mixed pair of levels has no such map in this model. -/
+import HigherCategory.Enriched
+import HigherCategory.LocalMaps
+
+open Ambient
+open Enriched
+open LocalMaps
+namespace EnrichedMaps
+
+structure Data (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N) where
+  maps : @Layer.index M D -> @Layer.index N E -> Type 1
+  point : forall (X : @Layer.index M D) (Y : @Layer.index N E),
+    maps X Y -> @Layer.obj M D X -> @Layer.obj N E Y
+  local : forall (X : @Layer.index M D) (Y : @Layer.index N E) (F : maps X Y) (x y : @Layer.obj M D X),
+    arrows M N R (@Layer.local M D X x y) (@Layer.local N E Y (point X Y F x) (point X Y F y))
+
+def maps (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N)
+    (H : Data M N D E R) (X : Tag M D) (Y : Tag N E) : Type 1 := by
+  cases X with
+  | inl x =>
+    cases Y with
+    | inl y => exact @Data.maps M N D E R H x y
+    | inr y => exact Empty
+  | inr x =>
+    cases Y with
+    | inl y => exact Empty
+    | inr y => exact arrows M N R x y
+
+def point (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N)
+    (H : Data M N D E R) (X : Tag M D) (Y : Tag N E) :
+    maps M N D E R H X Y -> object M D X -> object N E Y := by
+  cases X with
+  | inl x =>
+    cases Y with
+    | inl y => exact @Data.point M N D E R H x y
+    | inr y =>
+      intro e
+      cases e
+  | inr x =>
+    cases Y with
+    | inl y =>
+      intro e
+      cases e
+    | inr y => exact value M N R x y
+
+def localMap (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N)
+    (H : Data M N D E R) (X : Tag M D) (Y : Tag N E) :
+    forall (F : maps M N D E R H X Y) (x y : object M D X),
+      let f := point M N D E R H X Y F
+      arrows M N R (Enriched.local M D X x y) (Enriched.local N E Y (f x) (f y)) := by
+  cases X with
+  | inl x =>
+    cases Y with
+    | inl y => exact @Data.local M N D E R H x y
+    | inr y =>
+      intro e
+      cases e
+  | inr x =>
+    cases Y with
+    | inl y =>
+      intro e
+      cases e
+    | inr y => exact restrict M N R x y
+
+def family (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N)
+    (H : Data M N D E R) : Family (extend M D) (extend N E) :=
+  @Family.mk (extend M D) (extend N E)
+    (maps M N D E R H) (point M N D E R H) (localMap M N D E R H)
+
+structure OnRoot (M N : Operations) (D : Layer M) (E : Layer N)
+    (R : Family M N) (H : Data M N D E R) where
+  empty : forall (X : @Layer.index M D) (Y : @Layer.index N E)
+      (F : @Data.maps M N D E R H X Y) (x : @Layer.obj M D X),
+    let f := @Data.point M N D E R H X Y F
+    let m := @Data.local M N D E R H X Y F
+    let v := value M N R (@Layer.local M D X x x) (@Layer.local N E Y (f x) (f x)) (m x x)
+    cell N (@Layer.local N E Y (f x) (f x)) (@Layer.one N E Y (f x)) (v (@Layer.one M D X x))
+  binary : forall (X : @Layer.index M D) (Y : @Layer.index N E)
+      (F : @Data.maps M N D E R H X Y) (x y z : @Layer.obj M D X)
+      (b : points M (@Layer.local M D X y z)) (a : points M (@Layer.local M D X x y)),
+    let f := @Data.point M N D E R H X Y F
+    let m := @Data.local M N D E R H X Y F
+    let v := fun (x y : @Layer.obj M D X) =>
+      value M N R (@Layer.local M D X x y) (@Layer.local N E Y (f x) (f y)) (m x y)
+    cell N (@Layer.local N E Y (f x) (f z))
+      (@Layer.pair N E Y (f x) (f y) (f z) (v y z b) (v x y a))
+      (v x z (@Layer.pair M D X x y z b a))
+
+def close (M N : Operations) (D : Layer M) (E : Layer N) (R : Family M N)
+    (H : Data M N D E R) (rest : Lax M N R) (root : OnRoot M N D E R H) :
+    Lax (extend M D) (extend N E) (family M N D E R H) := by
+  apply @Lax.mk (extend M D) (extend N E) (family M N D E R H)
+  · intro X Y
+    cases X with
+    | inl x =>
+      cases Y with
+      | inl y => exact @OnRoot.empty M N D E R H root x y
+      | inr y =>
+        intro f
+        cases f
+    | inr x =>
+      cases Y with
+      | inl y =>
+        intro f
+        cases f
+      | inr y => exact @Lax.empty M N R rest x y
+  · intro X Y
+    cases X with
+    | inl x =>
+      cases Y with
+      | inl y => exact @OnRoot.binary M N D E R H root x y
+      | inr y =>
+        intro f
+        cases f
+    | inr x =>
+      cases Y with
+      | inl y =>
+        intro f
+        cases f
+      | inr y => exact @Lax.binary M N R rest x y
+
+end EnrichedMaps

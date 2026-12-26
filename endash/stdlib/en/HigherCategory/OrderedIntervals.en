@@ -1,0 +1,132 @@
+/- A point of Arrow is an arrow. A point of Pair is two arrows
+   with their common endpoint stored once. The same restriction
+   persists at every Hom of the comma. -/
+import Init.Prelude
+import Cat.WalkingArrow
+
+namespace Prism
+
+def identity (B : StrictCat 0) : Functor B B := idCat (CatCart 0) B
+def Arrow (B : StrictCat 0) : StrictCat 0 := CommaCat (identity B) (identity B)
+def start (B : StrictCat 0) : Functor (Arrow B) B := commaFst (identity B) (identity B)
+def endAt (B : StrictCat 0) : Functor (Arrow B) B := commaSnd (identity B) (identity B)
+
+def read (A B : StrictCat 0) (T : Functor A (Arrow B)) :
+    Obj (Hom (FunCatLax A B) (start B ∘ T) (endAt B ∘ T)) :=
+  (unflipGray WalkingArrow A B (commaArrow (identity B) (identity B) ∘ T)).map1 WalkingArrow.seg
+
+def pack (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G) :
+    Functor A (Arrow B) :=
+  commaLift (identity B) (identity B) F G t
+
+theorem repack (A B : StrictCat 0) (T : Functor A (Arrow B)) :
+    pack A B (start B ∘ T) (endAt B ∘ T) (read A B T) = T := rfl
+theorem reread (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G) :
+    read A B (pack A B F G t) = t := rfl
+
+def Units (B : StrictCat 0) : Functor B (Arrow B) :=
+  pack B B (identity B) (identity B) (idCat (FunCatLax B B) (identity B))
+def Pair (B : StrictCat 0) : StrictCat 0 := CommaCat (endAt B) (identity B)
+def first (B : StrictCat 0) : Functor (Pair B) (Arrow B) := commaFst (endAt B) (identity B)
+def last (B : StrictCat 0) : Functor (Pair B) B := commaSnd (endAt B) (identity B)
+def next (B : StrictCat 0) :
+    Obj (Hom (FunCatLax (Pair B) B) (endAt B ∘ first B) (last B)) :=
+  (unflipGray WalkingArrow (Pair B) B (commaArrow (endAt B) (identity B))).map1 WalkingArrow.seg
+
+def second (B : StrictCat 0) : Functor (Pair B) (Arrow B) :=
+  pack (Pair B) B (endAt B ∘ first B) (last B) (next B)
+
+def paste (B : StrictCat 0) : Functor (Pair B) (Arrow B) :=
+  let P : StrictCat 0 := Pair B
+  let X := start B ∘ first B
+  let Y := endAt B ∘ first B
+  let Z := last B
+  pack P B X Z (compCat (FunCatLax P B) X Y Z (next B) (read P B (first B)))
+
+theorem endpoints (B : StrictCat 0) :
+    start B ∘ second B = endAt B ∘ first B := rfl
+
+theorem left (B : StrictCat 0) : start B ∘ paste B = start B ∘ first B := rfl
+theorem right (B : StrictCat 0) : endAt B ∘ paste B = endAt B ∘ second B := rfl
+
+theorem components (B : StrictCat 0) (p : Obj (Pair B)) :
+    ((paste B).map0 p).snd.snd =
+      compCat B p.fst.fst p.fst.snd.fst p.snd.fst p.snd.snd p.fst.snd.snd := rfl
+
+/- The third arrow is attached to exactly the previous endpoint.
+   The two orders give functors on the same category of triples. -/
+def attach (A B : StrictCat 0) (F : Functor A (Arrow B)) (H : Functor A B)
+    (s : Hom (FunCatLax A B) (endAt B ∘ F) H) : Functor A (Pair B) :=
+  commaLift (endAt B) (identity B) F H s
+
+def lead (B : StrictCat 0) : Functor (Arrow B) (Pair B) :=
+  let A : StrictCat 0 := Arrow B
+  attach A B (Units B ∘ start B) (endAt B) (read A B (identity A))
+
+def follow (B : StrictCat 0) : Functor (Arrow B) (Pair B) :=
+  let A : StrictCat 0 := Arrow B
+  attach A B (identity A) (endAt B) (idCat (FunCatLax A B) (endAt B))
+
+theorem unitBefore (B : StrictCat 0) : paste B ∘ lead B = identity (Arrow B) := rfl
+theorem unitAfter (B : StrictCat 0) : paste B ∘ follow B = identity (Arrow B) := rfl
+
+def Triple (B : StrictCat 0) : StrictCat 0 := CommaCat (last B) (identity B)
+def early (B : StrictCat 0) : Functor (Triple B) (Pair B) := commaFst (last B) (identity B)
+def target (B : StrictCat 0) : Functor (Triple B) B := commaSnd (last B) (identity B)
+def third (B : StrictCat 0) :
+    Obj (Hom (FunCatLax (Triple B) B) (last B ∘ early B) (target B)) :=
+  (unflipGray WalkingArrow (Triple B) B (commaArrow (last B) (identity B))).map1 WalkingArrow.seg
+def later (B : StrictCat 0) : Functor (Triple B) (Pair B) :=
+  attach (Triple B) B (second B ∘ early B) (target B) (third B)
+def leftBrackets (B : StrictCat 0) : Functor (Triple B) (Pair B) :=
+  attach (Triple B) B (paste B ∘ early B) (target B) (third B)
+def rightBrackets (B : StrictCat 0) : Functor (Triple B) (Pair B) :=
+  attach (Triple B) B (first B ∘ early B) (target B)
+    (read (Triple B) B (paste B ∘ later B))
+
+theorem middle (B : StrictCat 0) : second B ∘ early B = first B ∘ later B := rfl
+theorem overlap (B : StrictCat 0) : paste B ∘ leftBrackets B = paste B ∘ rightBrackets B := rfl
+
+theorem atEdge (B : StrictCat 0) (p q : Obj (Pair B)) (m : Hom (Pair B) p q) :
+    let x := p.fst.fst
+    let y := p.fst.snd.fst
+    let z := p.snd.fst
+    let f := p.fst.snd.snd
+    let g := p.snd.snd
+    let a := q.fst.fst
+    let b := q.fst.snd.fst
+    let c := q.snd.fst
+    let h := q.fst.snd.snd
+    let k := q.snd.snd
+    let u := m.fst.fst
+    let v := m.fst.snd.fst
+    let w := m.snd.fst
+    let firstSquare := m.fst.snd.snd
+    let lastSquare := m.snd.snd
+    let H : StrictCat 0 := Hom B x c
+    let i := compCat B x z c w (compCat B x y z g f)
+    let j := compCat B x b c k (compCat B x y b v f)
+    let r := compCat B x a c (compCat B a b c k h) u
+    ((paste B).map1 p q m).snd.snd =
+      compCat H i j r
+        (cwhiskerPost B x b c k (compCat B x y b v f) (compCat B x a b h u) firstSquare)
+        (cwhiskerPre B x y c f (compCat B y z c w g) (compCat B y b c k v) lastSquare) := rfl
+
+theorem atPair (B : StrictCat 0) (p q : Obj (Pair B)) (m : Hom (Pair B) p q) :
+    ((second B).map1 p q m).snd.snd = m.snd.snd := rfl
+
+theorem atSurface (B : StrictCat 0) (p q : Obj (Pair B)) (m n : Hom (Pair B) p q)
+    (t : Hom (Hom (Pair B) p q) m n) :
+    ((homFun (second B) p q).map1 m n t).snd.snd = t.snd.snd := rfl
+
+theorem unitsAtEdge (B : StrictCat 0) (p q : Obj (Arrow B)) (m : Hom (Arrow B) p q) :
+    (paste B).map1 ((lead B).map1 p q m) = m := rfl
+
+theorem atTriple (B : StrictCat 0) (p q : Obj (Triple B)) (m : Hom (Triple B) p q) :
+    (paste B).map1 ((leftBrackets B).map1 p q m) = (paste B).map1 ((rightBrackets B).map1 p q m) := rfl
+
+theorem atNext (B : StrictCat 0) (p q : Obj (Triple B)) (m n : Hom (Triple B) p q)
+    (t : Hom (Hom (Triple B) p q) m n) :
+    (homFun (paste B ∘ leftBrackets B) p q).map1 m n t =
+      (homFun (paste B ∘ rightBrackets B) p q).map1 m n t := rfl
+end Prism

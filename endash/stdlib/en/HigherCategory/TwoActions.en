@@ -1,0 +1,99 @@
+import HigherCategory.Across
+import HigherCategory.IncomingEdges
+
+open Ambient
+open IncomingEdges
+namespace TwoActions
+
+def Action (M N : Operations) (A : Kind M) (B : Kind N) :=
+  Sigma (d : TriangleAction.Data M N A B), Marks M N A B d
+
+def Triangle (M : Operations) (A : Kind M) :=
+  Sigma (z : points M A), Sigma (v : Object M A z), Sigma (u : Object M A z), Edge M A z u v
+
+def triangle (M : Operations) (A : Kind M) (x y z : points M A)
+    (f : cell M A x y) (g : cell M A y z) (h : cell M A x z)
+    (a : cell M (hom M A x z) (paste M A x y z g f) h) : Triangle M A :=
+  (z,((y,g),((x,h),(f,a))))
+
+def map (M N : Operations) (A : Kind M) (B : Kind N) (F : Action M N A B)
+    (s : Triangle M A) : Triangle N B :=
+  let P := point M N A B F.fst s.fst
+  let u := s.snd.snd.fst
+  let v := s.snd.fst
+  (F.fst.fst s.fst,(P v,(P u,image M N A B F.fst F.snd s.fst u v s.snd.snd.snd)))
+
+def component (M : Operations) (A : Kind M) (s : Triangle M A) := s.snd.snd.snd.snd
+
+theorem image (M N : Operations) (A : Kind M) (B : Kind N) (F : Action M N A B)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) (h : cell M A x z)
+    (a : cell M (hom M A x z) (paste M A x y z g f) h) :
+  component N B (map M N A B F (triangle M A x y z f g h a)) =
+    HigherCategory.readInLift M N A B F.fst x y z g f (F.snd x y z g f) h a := rfl
+
+def join (M N R : Operations) (A : Kind M) (B : Kind N) (C : Kind R)
+    (F : Action M N A B) (G : Action N R B C) : Action M R A C :=
+  let U := F.fst.fst
+  let V := G.fst.fst
+  let H := F.fst.snd.fst
+  let L := G.fst.snd.fst
+  let I := F.fst.snd.snd
+  let J := G.fst.snd.snd
+  let d : TriangleAction.Data M R A C :=
+    ((fun x => V (U x)),
+      ((fun x y f => L (U x) (U y) (H x y f)),fun x y f g a =>
+        J (U x) (U y) (H x y f) (H x y g) (I x y f g a)))
+  (d,fun x y z g f =>
+    let X := U x
+    let Y := U y
+    let Z := U z
+    let s := TriangleAction.pair N R B C G.fst X Y Z (H y z g) (H x y f)
+    let p := TriangleAction.pair M N A B F.fst x y z g f
+    let q := H x z (paste M A x y z g f)
+    let a := G.snd X Y Z (H y z g) (H x y f)
+    paste R (hom R C (V X) (V Z)) s (L X Z p) (L X Z q) (J X Z p q (F.snd x y z g f)) a)
+
+def Comparison (N R : Operations) (B : Kind N) (C : Kind R) (G : Action N R B C)
+    (x z : points N B) (p q r : cell N B x z)
+    (u : cell N (hom N B x z) p q) (v : cell N (hom N B x z) q r) :=
+  let K := hom R C (G.fst.fst x) (G.fst.fst z)
+  let L := G.fst.snd.fst x z
+  let J := G.fst.snd.snd x z
+  Across.local R K (L p) (L q) (L r) (J p q u) (J q r v)
+    (J p r (paste N (hom N B x z) p q r v u))
+
+def across (M N R : Operations) (d : Comparisons R) (pre : Pre R)
+    (A : Kind M) (B : Kind N) (C : Kind R) (F : Action M N A B) (G : Action N R B C)
+    (x y z : points M A) (f : cell M A x y) (g : cell M A y z) (h : cell M A x z)
+    (a : cell M (hom M A x z) (paste M A x y z g f) h)
+    (change : Comparison N R B C G (F.fst.fst x) (F.fst.fst z)
+      (TriangleAction.pair M N A B F.fst x y z g f)
+      (F.fst.snd.fst x z (paste M A x y z g f)) (F.fst.snd.fst x z h)
+      (F.snd x y z g f) (F.fst.snd.snd x z (paste M A x y z g f) h a)) :
+  let s := triangle M A x y z f g h a
+  let D := join M N R A B C F G
+  let K := hom R C (D.fst.fst x) (D.fst.fst z)
+  let p := TriangleAction.pair M R A C D.fst x y z g f
+  let r := D.fst.snd.fst x z h
+  cell R (hom R K p r)
+    (component R C (map M R A C D s))
+    (component R C (map N R B C G (map M N A B F s))) :=
+  let X := F.fst.fst x
+  let Y := F.fst.fst y
+  let Z := F.fst.fst z
+  let P := G.fst.fst
+  let L := G.fst.snd.fst X Z
+  let J := G.fst.snd.snd X Z
+  let K := hom R C (P X) (P Z)
+  let H := F.fst.snd.fst
+  let s := TriangleAction.pair N R B C G.fst X Y Z (H y z g) (H x y f)
+  let p := TriangleAction.pair M N A B F.fst x y z g f
+  let q := H x z (paste M A x y z g f)
+  let r := H x z h
+  let u := F.snd x y z g f
+  let v := F.fst.snd.snd x z (paste M A x y z g f) h a
+  let e := G.snd X Y Z (H y z g) (H x y f)
+  Across.directed R d pre K s (L p) (L q) (L r) e (J p q u) (J q r v)
+    (J p r (paste N (hom N B X Z) p q r v u)) change
+
+end TwoActions

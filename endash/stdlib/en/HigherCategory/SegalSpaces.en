@@ -129,7 +129,7 @@ theorem seg_bool_isSet : IsSetGrpd Bool :=
           (segBoolEqCode_isProp a b (segBoolEqEncode a b p) (segBoolEqEncode a b q))
       _ = q := segBoolEqDecode_encode a b q
 
-def IsEquivMap {A B : Type} (f : A -> B) : Type :=
+def HasQuasiInverse {A B : Type} (f : A -> B) : Type :=
   Sigma (inv : B -> A),
     Prod (forall (a : A), inv (f a) = a) (forall (b : B), f (inv b) = b)
 
@@ -340,7 +340,7 @@ def segalMap2 (S : SimplicialSpace2) (t : ssX2 S) : SegalSpine2 S :=
     `segalMap2 S : X_2 -> X_1 ×_{X_0} X_1` is an equivalence (`IsEquivMap`), witnessing that
     every composable pair `(f01, f12)` has a contractible space of composition 2-simplices! -/
 def IsSegalSpace (S : SimplicialSpace2) : Type :=
-  IsEquivMap (segalMap2 S)
+  HasQuasiInverse (segalMap2 S)
 
 /-- Weak composition of 1-simplices extracted from the Segal inverse `X_1 ×_{X_0} X_1 -> X_2 -> X_1`. -/
 def segalWeakComp (S : SimplicialSpace2) (hSeg : IsSegalSpace S) (sp : SegalSpine2 S) : ssX1 S :=
@@ -421,7 +421,7 @@ def idToIsoTot (S : SimplicialSpace2) (x : ssX0 S) : IsoSpaceTot S :=
     `S` is a Segal space whose degeneracy inclusion `idToIsoTot S : X_0 -> IsoSpaceTot S`
     is an equivalence (`X_0 ≃ X_hoequiv`)! -/
 def IsCompleteSegalSpace (S : SimplicialSpace2) : Type :=
-  Prod (IsSegalSpace S) (IsEquivMap (idToIsoTot S))
+  Prod (IsSegalSpace S) (HasQuasiInverse (idToIsoTot S))
 
 -- ============================================================================
 -- 3. Bridge 1: Fundamental `∞`-Groupoid `pathSegalSpace G` for Any `G : Grpd 0`
@@ -642,7 +642,7 @@ def strictCatPathOutSpace2 (C : StrictCat 0) : SimplicialSpace2 :=
 /-- When `C : StrictCat 0` is a 1-category (2-cells `u ⇒ v` are equivalent to `u = v`
     taking `idCat` to `rfl`), `strictCatPathOutSpace2 C` is a Segal Space (`0` axioms)! -/
 def IsOneCatStrict (C : StrictCat 0) : Type :=
-  Sigma (eqv : forall (x y : Obj C) (u v : Obj (Hom C x y)), Obj (Hom (Hom C x y) u v) ≃ (u = v)),
+  Sigma (eqv : forall (x y : Obj C) (u v : Obj (Hom C x y)), Obj (Hom (Hom C x y) u v) ≃ᵢ (u = v)),
     forall (x y : Obj C) (u : Obj (Hom C x y)),
       (eqv x y u u).snd.fst rfl = idCat (Hom C x y) u
 

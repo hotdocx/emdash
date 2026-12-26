@@ -1,0 +1,84 @@
+import HigherCategory.PathLift
+import HigherCategory.WitnessMaps
+
+open Ambient
+open OrientedColumn
+open PathColumns
+open PathLift
+namespace PathExtension
+
+def under (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (t : Y)
+    (u : F x = t) (v : F y = t) (a : u = OpenPath.paste Y (F x) (F y) t (congrArg F p) v) : SiteHere :=
+  let d : Map paths actions false X := (Y,(t,(F,tt)))
+  (((X,minus paths actions X d),((x,u),((y,v),(p,a)))),PathWitness.path X x y p)
+
+def over (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (t : Y)
+    (u : t = F x) (v : t = F y) (a : OpenPath.paste Y t (F x) (F y) u (congrArg F p) = v) : SiteHere :=
+  let d : Map paths actions true X := (Y,(t,(F,tt)))
+  (((X,plus paths actions X d),((x,u),((y,v),(p,a)))),PathWitness.path X x y p)
+
+def negative (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (t : Y)
+    (u : F x = t) (v : F y = t) (a : u = OpenPath.paste Y (F x) (F y) t (congrArg F p) v) :
+    Witness (under X Y F x y p t u v a) :=
+  let f := fun (y : X) (p : x = y) (t : Y) (v : F y = t) =>
+    OpenPath.paste Y (F x) (F y) t (congrArg F p) v
+  let T := fun (y : X) (p : x = y) (t : Y) (v : F y = t) =>
+    Witness (under X Y F x y p t (f y p t v) v rfl)
+  let seed := stationary (X,(x,(Y,(F,false))))
+  let w := Eq.rec X x
+    (fun y p => forall (t : Y) (v : F y = t), T y p t v)
+    (fun t v => Eq.rec Y (F x) (T x rfl) seed t v) y p t v
+  fromRight (F x = t) (f y p t v)
+    (fun u a => Witness (under X Y F x y p t u v a)) w u a
+
+def positive (X Y : Type) (F : X -> Y) (x y : X) (p : x = y) (t : Y)
+    (u : t = F x) (v : t = F y) (a : OpenPath.paste Y t (F x) (F y) u (congrArg F p) = v) :
+    Witness (over X Y F x y p t u v a) :=
+  let f := fun (y : X) (p : x = y) (t : Y) (u : t = F x) =>
+    OpenPath.paste Y t (F x) (F y) u (congrArg F p)
+  let T := fun (y : X) (p : x = y) (t : Y) (u : t = F x) =>
+    Witness (over X Y F x y p t u (f y p t u) rfl)
+  let seed := stationary (X,(x,(Y,(F,true))))
+  let w := Eq.rec X x
+    (fun y p => forall (t : Y) (u : t = F x), T y p t u)
+    (fun t u => fromRight Y (F x) (T x rfl) seed t u) y p t u
+  Eq.rec (t = F y) (f y p t u)
+    (fun v a => Witness (over X Y F x y p t u v a)) w v a
+
+def goal (g : Chosen.Goal model) : SiteHere :=
+  let h := DisplayedWitness.base paths displayed g
+  (g,PathWitness.path h.fst h.snd.fst h.snd.snd.fst h.snd.snd.snd)
+
+def casesAt (X : Type) (D : Code paths actions X) :
+    forall (u v : points model (X,D)) (p : cell model (X,D) u v),
+      Witness (goal ((X,D),(u,(v,p)))) := by
+  cases D with
+  | inl d =>
+    cases d with
+    | inl z => exact fun u v p => PathLift.incoming X u.fst v.fst z p.fst v.snd u.snd p.snd
+    | inr z => exact fun u v p => PathLift.outgoing X z u.fst v.fst u.snd p.fst v.snd p.snd
+  | inr d =>
+    cases d with
+    | inl m => exact fun u v p =>
+        PathExtension.negative X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd
+    | inr m => exact fun u v p =>
+        PathExtension.positive X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd
+
+def choose (g : Chosen.Goal model) : Witness (goal g) :=
+  casesAt g.fst.fst g.fst.snd g.snd.fst g.snd.snd.fst g.snd.snd.snd
+
+def result (g : Chosen.Goal model) : Chosen.Certificate model g :=
+  LiftWitness.assemble paths displayed (goal g) (choose g)
+
+def repack (r : SiteHere) : SiteHere :=
+  let i := DisplayedWitness.base paths displayed r.fst
+  (r.fst,WitnessMaps.pack paths i (WitnessMaps.view paths i r.snd))
+
+def reconnect (r : SiteHere) (e : Witness r) : Witness (repack r) :=
+  let a := BinaryWitness.view data r e
+  BinaryWitness.pack data (repack r) a.fst a.snd.fst a.snd.snd
+
+def every (g : Chosen.Goal model) (n : Nat) (b : Nat -> Bool) :=
+  WitnessRestriction.every paths displayed (goal g,choose g) n b
+
+end PathExtension

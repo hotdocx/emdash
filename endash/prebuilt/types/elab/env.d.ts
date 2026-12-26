@@ -10,6 +10,8 @@
  *   - `@[simp]` rewrite lemma registry
  */
 import { Term } from '../ast';
+import { OperatorTable } from '../parser/pratt';
+import type { OperatorSpec, SurfaceCommand } from '../parser/surface_ast';
 import { BunchedContext, GlobalDeclEntry, GlobalEnv } from '../context';
 import { VGrpd, Value } from '../value';
 import { Plicity } from './elab_ast';
@@ -19,7 +21,23 @@ export interface RegisteredBinder {
 }
 export type ElabDeclKind = 'def' | 'theorem' | 'axiom' | 'ctor' | 'proj';
 export type DefTransparency = 'reducible' | 'semireducible' | 'simpl_nomatch' | 'irreducible';
+export interface UniverseTemplate {
+    readonly command: Extract<SurfaceCommand, {
+        tag: 'sc-def' | 'sc-theorem';
+    }>;
+    readonly namespace: string;
+    readonly openNamespaces: readonly string[];
+    readonly bindings: readonly (readonly [string, number])[];
+    readonly visible: readonly string[];
+    readonly instances: readonly InstanceEntry[];
+    readonly simpLemmas: readonly SimpLemmaEntry[];
+    readonly operators: readonly OperatorSpec[];
+}
 export interface ElabDeclInfo {
+    /** Only elaborator-created axioms carry a placeholder provenance. */
+    readonly placeholder?: 'sorry' | 'goal';
+    readonly template?: UniverseTemplate;
+    readonly origin?: string;
     readonly fullName: string;
     readonly kind: ElabDeclKind;
     readonly binders: readonly RegisteredBinder[];
@@ -28,6 +46,7 @@ export interface ElabDeclInfo {
     readonly transparency?: DefTransparency;
     readonly kernelEntry: GlobalDeclEntry;
 }
+export declare function assertSameDeclaration(left: ElabDeclInfo, right: ElabDeclInfo): void;
 export interface StructureFieldMeta {
     readonly name: string;
     readonly projFullName: string;
@@ -71,6 +90,7 @@ export type InstanceSynthesizerHook = (env: ElabEnv, ctx: BunchedContext, localI
 export declare function registerDefaultInstanceSynthesizer(fn: InstanceSynthesizerHook): void;
 export declare class ElabEnv {
     private _globals;
+    private _origin;
     private readonly _globalValMap;
     private readonly _decls;
     private readonly _irreducibleDefs;
@@ -84,6 +104,7 @@ export declare class ElabEnv {
     private _nextOrder;
     private _synthesizer;
     constructor(init?: {
+        origin?: string;
         globals?: GlobalEnv;
         globalValMap?: ReadonlyMap<number | string, Value>;
         decls?: Map<string, ElabDeclInfo>;
@@ -112,6 +133,8 @@ export declare class ElabEnv {
     openNamespace(ns: string): void;
     withOpenNamespace<T>(ns: string, body: () => T): T;
     tryGetDeclExact(fullName: string): ElabDeclInfo | undefined;
+    registerTemplate(command: UniverseTemplate['command'], operators: OperatorTable, bindings: ReadonlyMap<string, number>): void;
+    templateScope(owner: ElabDeclInfo, template: UniverseTemplate): ElabEnv;
     getDefTransparency(fullName: string): DefTransparency;
     hasIrreducibleDefs(): boolean;
     /**
@@ -160,12 +183,13 @@ export declare class ElabEnv {
     getCustomTactic(name: string): unknown;
     allCustomTactics(): ReadonlyMap<string, unknown>;
     private _operators?;
-    setOperatorTable(tbl: unknown): void;
-    getOperatorTable(): unknown;
+    setOperatorTable(tbl: OperatorTable): void;
+    getOperatorTable(): OperatorTable | undefined;
     /**
      * Merge an already kernel-verified imported `ElabEnv` into `this` idempotently
      * (supporting diamond imports `A -> B, C -> D` while rejecting conflicting
      * duplicate declarations across independent modules, `NC-9b`).
      */
     mergeImported(other: ElabEnv): void;
+    private importIntoClone;
 }

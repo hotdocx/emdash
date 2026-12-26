@@ -231,7 +231,7 @@ def RightCurriedGray2Functor (A B : Cat1) (DS : Strict2CatWithSetHom1) : Type :=
 /-- **Crans–Gray Right-Closed Universal Adjunction (`cubicalGrayMap2_equiv_rightCurried`, `0` Axioms)**:
     `(A ⊗_Gray B → D) ≃ (B → [A, D]_{gray-oplax})` with `rfl` data round-trips! -/
 def cubicalGrayMap2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
-    CubicalGrayMap2 A B DS ≃ RightCurriedGray2Functor A B DS :=
+    CubicalGrayMap2 A B DS ≃ᵢ RightCurriedGray2Functor A B DS :=
   (fun (M : CubicalGrayMap2 A B DS) => (cubical2ToRightCurried2Data A B DS.fst M.fst, M.snd),
     (fun (R : RightCurriedGray2Functor A B DS) => (rightCurried2ToCubical2Data A B DS.fst R.fst, R.snd),
       (fun (M : CubicalGrayMap2 A B DS) =>
@@ -263,7 +263,7 @@ def cubicalGrayMap2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1)
 /-- **Biclosed Left-to-Right Curried Transpose (`curriedGray2_equiv_rightCurried`, `0` Axioms)**:
     `(A → [B, D]_lax) ≃ (B → [A, D]_{gray-oplax})`. -/
 def curriedGray2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
-    CurriedGray2Functor A B DS ≃ RightCurriedGray2Functor A B DS :=
+    CurriedGray2Functor A B DS ≃ᵢ RightCurriedGray2Functor A B DS :=
   let eL := cubicalGrayMap2_equiv_curried A B DS
   let eR := cubicalGrayMap2_equiv_rightCurried A B DS
   (fun (K : CurriedGray2Functor A B DS) => eR.fst (eL.snd.fst K),
@@ -284,7 +284,7 @@ def curriedGray2_equiv_rightCurried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
     `unflipGray X Y Z` form a constructive `TypeEquiv` whose BOTH round-trips hold judgmentally
     by **`rfl`**! -/
 def nativeFlipGray_equiv (X Y Z : StrictCat 0) :
-    Functor X (FunCatLax Y Z) ≃ Functor Y (FunCatGrayOplax X Z) :=
+    Functor X (FunCatLax Y Z) ≃ᵢ Functor Y (FunCatGrayOplax X Z) :=
   (fun (H : Functor X (FunCatLax Y Z)) => flipGray X Y Z H,
     (fun (K : Functor Y (FunCatGrayOplax X Z)) => unflipGray X Y Z K,
       (fun (_ : Functor X (FunCatLax Y Z)) => rfl,

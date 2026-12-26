@@ -1,0 +1,42 @@
+/- The two directed boundaries of a change of triangle, at any
+   universe level. Only the relevant fixed action is used. -/
+import HigherCategory.CellContext
+open CellContext
+namespace TriangleChange
+
+def Into.{u} (W : Base.{u}) (z : ObjAt.{u} W) :=
+  Sigma (x : ObjAt.{u} W), Edge.{u} W x z
+def Out.{u} (W : Base.{u}) (z : ObjAt.{u} W) :=
+  Sigma (x : ObjAt.{u} W), Edge.{u} W z x
+
+def Incoming.{u} (W : Base.{u}) (z : ObjAt.{u} W) (a b : Into.{u} W z) :=
+  Sigma (f : Edge.{u} W a.fst b.fst),
+    Edge.{u} (local.{u} W a.fst z) (comp.{u} W a.fst b.fst z b.snd f) a.snd
+def Outgoing.{u} (W : Base.{u}) (z : ObjAt.{u} W) (a b : Out.{u} W z) :=
+  Sigma (f : Edge.{u} W a.fst b.fst),
+    Edge.{u} (local.{u} W z b.fst) b.snd (comp.{u} W z a.fst b.fst f a.snd)
+
+def InCell.{u} (W : Base.{u}) (post : Post.{u} W) (z : ObjAt.{u} W) (a b : Into.{u} W z)
+    (s t : Incoming.{u} W z a b) :=
+  let K := local.{u} W a.fst z
+  let i := comp.{u} W a.fst b.fst z b.snd s.fst
+  let j := comp.{u} W a.fst b.fst z b.snd t.fst
+  Sigma (p : Edge.{u} (local.{u} W a.fst b.fst) s.fst t.fst),
+    Edge.{u} (local.{u} K i a.snd) s.snd
+      (comp.{u} K i j a.snd t.snd (post a.fst b.fst z b.snd s.fst t.fst p))
+
+def OutCell.{u} (W : Base.{u}) (pre : Pre.{u} W) (z : ObjAt.{u} W) (a b : Out.{u} W z)
+    (s t : Outgoing.{u} W z a b) :=
+  let K := local.{u} W z b.fst
+  let i := comp.{u} W z a.fst b.fst s.fst a.snd
+  let j := comp.{u} W z a.fst b.fst t.fst a.snd
+  Sigma (p : Edge.{u} (local.{u} W a.fst b.fst) s.fst t.fst),
+    Edge.{u} (local.{u} K b.snd j)
+      (comp.{u} K b.snd i j (pre z a.fst b.fst a.snd s.fst t.fst p) s.snd) t.snd
+
+def right.{u} (W : GrayCat u) : Post.{u} (gray.{u} W) :=
+  fun x y z g f h a => cwhiskerPost W x y z g f h a
+def left.{u} (W : GrayCat u) : Pre.{u} (gray.{u} W) :=
+  fun x y z f g h a => cwhiskerPre W x y z f g h a
+
+end TriangleChange

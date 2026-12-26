@@ -1,0 +1,138 @@
+/- Carry ordinary paths to cells by identity elimination. In a
+   weak ambient the identity on an object has the identity as
+   its inverse. Its two comparisons need not be identities. -/
+import HigherCategory.EquivalenceOperations
+import HigherCategory.ChosenReverse
+open Ambient
+open WitnessMaps
+namespace PathInclusion
+
+def Units (M : Operations) :=
+  forall (C : Kind M) (x : points M C),
+    Sides M C x x (unit M C x) (unit M C x)
+
+def Left (M : Operations) (d : Comparisons M) :=
+  forall (C : Kind M) (x : points M C),
+    let i := unit M C x
+    For M (hom M C x x) i (paste M C x x x i i) (@Comparisons.left M d C x x i)
+
+def Right (M : Operations) (d : Comparisons M) :=
+  forall (C : Kind M) (x : points M C),
+    let i := unit M C x
+    For M (hom M C x x) (paste M C x x x i i) i (@Comparisons.right M d C x x i)
+
+def units (M : Operations) (d : Comparisons M) (l : Left M d) (r : Right M d) : Units M :=
+  fun C x =>
+    let K := hom M C x x
+    let i := unit M C x
+    let u := paste M C x x x i i
+    let a := @Comparisons.left M d C x x i
+    let b := @Comparisons.right M d C x x i
+    ((a,b),(pack M (K,(i,(u,a))) (l C x),pack M (K,(u,(i,b))) (r C x)))
+
+def move (M : Operations) (C : Kind M) (X : Type) (F : X -> points M C)
+    (x y : X) (p : x = y) : cell M C (F x) (F y) :=
+  Eq.rec X x (fun y _ => cell M C (F x) (F y)) (unit M C (F x)) y p
+
+-- For a general ambient the unit and counit paths determine two
+-- separate transports of the chosen sides at an identity. They
+-- need not agree as paths. The inverse must be the image of the
+-- specified inverse, including for a noncanonical choice.
+def atLoop (M : Operations) (n : Units M) (C : Kind M) (X : Type) (F : X -> points M C)
+    (x : X) (q : x = x)
+    (l : (rfl : x = x) = OpenPath.paste X x x x rfl q)
+    (r : OpenPath.paste X x x x q rfl = rfl) :
+    Sides M C (F x) (F x) (unit M C (F x)) (move M C X F x x q) :=
+  let y := F x
+  let i := unit M C y
+  let U := fun (p : x = x) => Sides M C y y i (move M C X F x x p)
+  let a := Eq.ndrec (x = x) rfl U (n C y) q (Eq.trans l (OpenPath.rightUnit X x x q))
+  let b := Eq.ndrec (x = x) rfl U (n C y) q (Eq.symm (Eq.trans (OpenPath.leftUnit X x x q) r))
+  ((a.fst.fst,b.fst.snd),(a.snd.fst,b.snd.snd))
+
+def carry (M : Operations) (n : Units M) (C : Kind M) (X : Type) (F : X -> points M C)
+    (x y : X) (p : x = y) (q : y = x)
+    (l : (rfl : x = x) = OpenPath.paste X x y x p q)
+    (r : OpenPath.paste X y x y q p = rfl) :
+    Sides M C (F x) (F y) (move M C X F x y p) (move M C X F y x q) :=
+  Eq.rec X x (fun y p =>
+    forall (q : y = x),
+      ((rfl : x = x) = OpenPath.paste X x y x p q) ->
+      (OpenPath.paste X y x y q p = rfl) ->
+      Sides M C (F x) (F y) (move M C X F x y p) (move M C X F y x q))
+    (atLoop M n C X F x) y p q l r
+
+def along (M : Operations) (n : Units M) (C : Kind M) (X : Type)
+    (F : X -> points M C) : Map paths M X C :=
+  (F,(move M C X F,fun x y p w =>
+    carry M n C X F x y p w.fst.fst w.fst.snd.fst w.fst.snd.snd))
+
+theorem chosen (M : Operations) (n : Units M) (C : Kind M) (X : Type) (F : X -> points M C)
+    (x y : X) (p : x = y) (w : For paths X x y p) :
+  (send paths M X C (along M n C X F) x y p w).fst.fst = move M C X F y x w.fst.fst := rfl
+
+def edge (M : Operations) (C : Kind M) := move M C (points M C) (fun x => x)
+
+def local (M : Operations) (n : Units M) (C : Kind M) :
+    PseudoImages.Data paths M (points M C) C :=
+  ((fun x => x),fun x y => along M n (hom M C x y) (x = y) (edge M C x y))
+
+def first (M : Operations) (n : Units M) (C : Kind M) :
+    PseudoImages.Units paths M (points M C) C (local M n C) :=
+  fun x =>
+    let i := unit M C x
+    let K := hom M C x x
+    let a := unit M K i
+    let s := n K i
+    (a,((a,s.fst),s.snd))
+
+def start (M : Operations) (C : Kind M) (x y z : points M C) (p : x = y) (q : y = z) :=
+  paste M C x y z (edge M C y z q) (edge M C x y p)
+
+def finish (M : Operations) (C : Kind M) (x y z : points M C) (p : x = y) (q : y = z) :=
+  edge M C x z (OpenPath.paste (points M C) x y z p q)
+
+def Comparison (M : Operations) (C : Kind M) (x y z : points M C) (p : x = y) (q : y = z) :=
+  cell M (hom M C x z) (start M C x y z p q) (finish M C x y z p q)
+
+def mark (M : Operations) (d : Comparisons M) (l : Left M d) (C : Kind M)
+    (x y z : points M C) (p : x = y) (q : y = z) : Comparison M C x y z p q :=
+  Eq.rec (points M C) y (fun z q => Comparison M C x y z p q)
+    (Eq.rec (points M C) x (fun y p => Comparison M C x y y p rfl) (l C x).fst.fst y p) z q
+
+def Claim (M : Operations) (d : Comparisons M) (l : Left M d) (C : Kind M)
+    (x y z : points M C) (p : x = y) (q : y = z) :=
+  For M (hom M C x z) (start M C x y z p q) (finish M C x y z p q) (mark M d l C x y z p q)
+
+def proof (M : Operations) (d : Comparisons M) (l : Left M d) (C : Kind M)
+    (x y z : points M C) (p : x = y) (q : y = z) : Claim M d l C x y z p q :=
+  let i := unit M C x
+  let L := hom M C x x
+  let a := @Comparisons.left M d C x x i
+  let e := ChosenReverse.swap M (L,(i,(paste M C x x x i i,a))) (l C x)
+  Eq.rec (points M C) y (fun z q => Claim M d l C x y z p q)
+    (Eq.rec (points M C) x (fun y p => Claim M d l C x y y p rfl) e y p) z q
+
+def into (M : Operations) (d : Comparisons M) (l : Left M d) (r : Right M d) (C : Kind M) :
+    PseudoImages.Operation paths M (points M C) C :=
+  let n := units M d l r
+  (local M n C,(first M n C,fun x y z p q => (mark M d l C x y z p q,proof M d l C x y z p q)))
+
+theorem initial (M : Operations) (d : Comparisons M) (l : Left M d) (r : Right M d)
+    (C : Kind M) (x : points M C) :
+  ((into M d l r C).snd.snd x x x rfl rfl).fst = (l C x).fst.fst := rfl
+
+theorem inverse (M : Operations) (d : Comparisons M) (l : Left M d) (r : Right M d)
+    (C : Kind M) (x : points M C) :
+  ((into M d l r C).snd.snd x x x rfl rfl).snd.fst.fst =
+    @Comparisons.left M d C x x (unit M C x) := rfl
+
+def directed := into strict strictCells
+  (fun C x => ImageModels.strictUnit (Hom C x x) (idCat C x))
+  (fun C x => ImageModels.strictUnit (Hom C x x) (idCat C x))
+
+def atPath := into paths pathCells
+  (fun X x => ImageModels.pathUnit (x = x) rfl)
+  (fun X x => ImageModels.pathUnit (x = x) rfl)
+
+end PathInclusion

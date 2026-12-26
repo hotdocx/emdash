@@ -1,0 +1,134 @@
+/- Strict local Homs with a curried composition. Its action on
+   two simultaneous changes has the order in Natural.ordered.
+   The three comparisons and the eight equations refer to this
+   same operation. -/
+import HigherCategory.NaturalAction
+import HigherCategory.LocalLayer
+namespace CurriedLayer
+
+def Input.{j} :=
+  Sigma (X : Type j), Sigma (H : X -> X -> StrictCat j),
+    Sigma (_ : LocalLayer.Units.{j} X H),
+      forall (x y z : X), Functor (H y z) (FunCatNatural (H x y) (H x z))
+
+def X.{j} (s : Input.{j}) := s.fst
+def H.{j} (s : Input.{j}) := s.snd.fst
+def one.{j} (s : Input.{j}) := s.snd.snd.fst
+def product.{j} (s : Input.{j}) := s.snd.snd.snd
+
+def shape.{j} (s : Input.{j}) : LocalLayer.Layer.{j} :=
+  (X.{j} s,(H.{j} s,(one.{j} s,fun x y z g f => Natural.point.{j} (product.{j} s x y z) (g,f))))
+
+def base.{j} (s : Input.{j}) := LocalLayer.base.{j} (shape.{j} s)
+def Constraints.{j} (s : Input.{j}) : Type j :=
+  Sigma (_ : CellContext.Assoc.{j} (base.{j} s)),
+    Sigma (_ : CellContext.Left.{j} (base.{j} s)), CellContext.Right.{j} (base.{j} s)
+
+def Sets.{j} (s : Input.{j}) :=
+  forall (x y : X.{j} s) (f g : Obj (H.{j} s x y))
+    (u v : Obj (Hom (H.{j} s x y) f g)) (p q : u = v), p = q
+
+def assocNat.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (w x y z : X.{j} s)
+    (A0 A1 : Obj (H.{j} s y z))
+    (mA : Obj (Hom (H.{j} s y z) A0 A1))
+    (M0 M1 : Obj (H.{j} s x y))
+    (mM : Obj (Hom (H.{j} s x y) M0 M1))
+    (C0 C1 : Obj (H.{j} s w x))
+    (mC : Obj (Hom (H.{j} s w x) C0 C1)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    compCat (K w z) (Natural.ordered.{j} (CF w x z) (Natural.ordered.{j} (CF x y z) mA mM) mC) (c.fst w x y z A0 M0 C0) =
+      compCat (K w z) (c.fst w x y z A1 M1 C1) (Natural.ordered.{j} (CF w y z) mA (Natural.ordered.{j} (CF w x y) mM mC))
+
+def lunitorNat.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x y : X.{j} s)
+    (F0 F1 : Obj (H.{j} s x y))
+    (mF : Obj (Hom (H.{j} s x y) F0 F1)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    let idY := one.{j} s y
+    compCat (K x y) (Natural.ordered.{j} (CF x y y) (idCat (K y y) idY) mF) (c.snd.fst x y F0) =
+      compCat (K x y) (c.snd.fst x y F1) mF
+
+def runitorNat.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x y : X.{j} s)
+    (F0 F1 : Obj (H.{j} s x y))
+    (mF : Obj (Hom (H.{j} s x y) F0 F1)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    let idX := one.{j} s x
+    compCat (K x y) mF (c.snd.snd x y F0) =
+      compCat (K x y) (c.snd.snd x y F1) (Natural.ordered.{j} (CF x x y) mF (idCat (K x x) idX))
+
+def pentagon.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (v w x y z : X.{j} s)
+    (A : Obj (H.{j} s y z))
+    (M : Obj (H.{j} s x y))
+    (C : Obj (H.{j} s w x))
+    (D0 : Obj (H.{j} s v w)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    compCat (K v z)
+      (c.fst v w x z (Natural.point.{j} (CF x y z) (A, M)) C D0)
+      (c.fst v x y z A M (Natural.point.{j} (CF v w x) (C, D0))) =
+    compCat (K v z)
+      (Natural.ordered.{j} (CF v w z) (c.fst w x y z A M C) (idCat (K v w) D0))
+      (compCat (K v z)
+        (c.fst v w y z A (Natural.point.{j} (CF w x y) (M, C)) D0)
+        (Natural.ordered.{j} (CF v y z) (idCat (K y z) A) (c.fst v w x y M C D0)))
+
+def triangle.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x y z : X.{j} s)
+    (A : Obj (H.{j} s y z))
+    (M : Obj (H.{j} s x y)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    let idY := one.{j} s y
+    compCat (K x z)
+      (Natural.ordered.{j} (CF x y z) (c.snd.snd y z A) (idCat (K x y) M))
+      (compCat (K x z)
+        (c.fst x y y z A idY M)
+        (Natural.ordered.{j} (CF x y z) (idCat (K y z) A) (c.snd.fst x y M))) =
+    idCat (K x z) (Natural.point.{j} (CF x y z) (A, M))
+
+def leftUnit.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x y z : X.{j} s)
+    (A : Obj (H.{j} s y z))
+    (M : Obj (H.{j} s x y)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    let idZ := one.{j} s z
+    compCat (K x z)
+      (c.fst x y z z idZ A M)
+      (c.snd.fst x z (Natural.point.{j} (CF x y z) (A, M))) =
+    Natural.ordered.{j} (CF x y z) (c.snd.fst y z A) (idCat (K x y) M)
+
+def rightUnit.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x y z : X.{j} s)
+    (A : Obj (H.{j} s y z))
+    (M : Obj (H.{j} s x y)),
+    let K := H.{j} s
+    let CF := product.{j} s
+    let idX := one.{j} s x
+    compCat (K x z)
+      (c.snd.snd x z (Natural.point.{j} (CF x y z) (A, M)))
+      (c.fst x x y z A M idX) =
+    Natural.ordered.{j} (CF x y z) (idCat (K y z) A) (c.snd.snd x y M)
+
+def unitId.{j} (s : Input.{j}) (c : Constraints.{j} s) : Type j :=
+  forall (x : X.{j} s),
+    let K := H.{j} s
+    let idX := one.{j} s x
+    compCat (K x x) (c.snd.snd x x idX) (c.snd.fst x x idX) =
+      idCat (K x x) idX
+
+def Laws.{j} (s : Input.{j}) (c : Constraints.{j} s) :=
+  Sigma (_ : assocNat.{j} s c), Sigma (_ : lunitorNat.{j} s c), Sigma (_ : runitorNat.{j} s c),
+  Sigma (_ : pentagon.{j} s c), Sigma (_ : triangle.{j} s c), Sigma (_ : leftUnit.{j} s c),
+  Sigma (_ : rightUnit.{j} s c), unitId.{j} s c
+
+def Model.{j} :=
+  Sigma (s : Input.{j}), Sigma (_ : Sets.{j} s), Sigma (c : Constraints.{j} s), Laws.{j} s c
+
+end CurriedLayer

@@ -5,6 +5,7 @@
    property below is stated for set-valued targets. -/
 import HoTT.Spectra
 import HigherCategory.ContextualSimplexAction
+import HigherCategory.CellContext
 import HigherCategory.NativeConcreteCategoriesAndAlgebraicSIP
 import HigherAlgebra.PathGroupoidActions
 import HigherAlgebra.AssociativeSpines
@@ -79,48 +80,49 @@ theorem realizedLoopSurvives
 
 
 -- ============================================================================
--- 1. Native Pointed 1-Object `PseudoCat` Endomorphism Extraction (`WeakPath`)
+-- 1. Pointed endomorphisms and the circle example
 -- ============================================================================
 
-/-- Endomorphism carrier `Hom_C(pt, pt)` of any native `PseudoCat 0` at basepoint `pt : Obj C`. -/
-def pseudoCatEndoObj (C : PseudoCat 0) (pt : Obj C) : Type :=
-  Obj (Hom C pt pt)
+/- Endomorphism objects need the operation and, separately,
+   each indicated comparison at the base point. -/
+def pseudoCatEndoObj (C : CellContext.Base) (pt : CellContext.ObjAt C) : Type :=
+  CellContext.Edge C pt pt
 
-def pseudoCatEndoUnit (C : PseudoCat 0) (pt : Obj C) : pseudoCatEndoObj C pt :=
-  idCat C pt
+def pseudoCatEndoUnit (C : CellContext.Base) (pt : CellContext.ObjAt C) : pseudoCatEndoObj C pt :=
+  CellContext.id C pt
 
-def pseudoCatEndoMul (C : PseudoCat 0) (pt : Obj C)
+def pseudoCatEndoMul (C : CellContext.Base) (pt : CellContext.ObjAt C)
     (f g : pseudoCatEndoObj C pt) : pseudoCatEndoObj C pt :=
-  compCat C g f
+  CellContext.comp C pt pt pt g f
 
-def pseudoCatEndoAssocCell (C : PseudoCat 0) (pt : Obj C)
+def pseudoCatEndoAssocCell (C : CellContext.Base) (a : CellContext.Assoc C) (pt : CellContext.ObjAt C)
     (f g h : pseudoCatEndoObj C pt) :
-    Obj (Hom (Hom C pt pt)
-      (compCat C h (compCat C g f))
-      (compCat C (compCat C h g) f)) :=
-  cassoc C pt pt pt pt h g f
+    CellContext.Edge (CellContext.local C pt pt)
+      (pseudoCatEndoMul C pt (pseudoCatEndoMul C pt f g) h)
+      (pseudoCatEndoMul C pt f (pseudoCatEndoMul C pt g h)) :=
+  a pt pt pt pt h g f
 
-def pseudoCatEndoLeftUnitCell (C : PseudoCat 0) (pt : Obj C)
+def pseudoCatEndoLeftUnitCell (C : CellContext.Base) (l : CellContext.Left C) (pt : CellContext.ObjAt C)
     (f : pseudoCatEndoObj C pt) :
-    Obj (Hom (Hom C pt pt) f (compCat C (idCat C pt) f)) :=
-  clunitor C pt pt f
+    CellContext.Edge (CellContext.local C pt pt) f (pseudoCatEndoMul C pt f (pseudoCatEndoUnit C pt)) :=
+  l pt pt f
 
-def pseudoCatEndoRightUnitCell (C : PseudoCat 0) (pt : Obj C)
+def pseudoCatEndoRightUnitCell (C : CellContext.Base) (r : CellContext.Right C) (pt : CellContext.ObjAt C)
     (f : pseudoCatEndoObj C pt) :
-    Obj (Hom (Hom C pt pt) (compCat C f (idCat C pt)) f) :=
-  crunitor C pt pt f
+    CellContext.Edge (CellContext.local C pt pt) (pseudoCatEndoMul C pt (pseudoCatEndoUnit C pt) f) f :=
+  r pt pt f
 
 theorem circleWeakPathEndo_carrier_rfl :
-    pseudoCatEndoObj (WeakPath Circle) Circle.base = (Circle.base = Circle.base) :=
+    pseudoCatEndoObj (CellContext.paths Circle) Circle.base = (Circle.base = Circle.base) :=
   rfl
 
-def circleWeakPathEndoGen : pseudoCatEndoObj (WeakPath Circle) Circle.base :=
+def circleWeakPathEndoGen : pseudoCatEndoObj (CellContext.paths Circle) Circle.base :=
   Circle.loop
 
 theorem circleWeakPathEndo_not_isProp
-    (hProp : IsProp (pseudoCatEndoObj (WeakPath Circle) Circle.base)) : Empty :=
+    (hProp : IsProp (pseudoCatEndoObj (CellContext.paths Circle) Circle.base)) : Empty :=
   Circle.loop_ne_refl
-    (hProp circleWeakPathEndoGen (pseudoCatEndoUnit (WeakPath Circle) Circle.base))
+    (hProp circleWeakPathEndoGen (pseudoCatEndoUnit (CellContext.paths Circle) Circle.base))
 
 /-- **Discrete `MonoidCat` Recovery (`0` Axioms)**:
     Every set-level monoid `M : Obj HigherCategory.MonoidCat` embeds into both
@@ -1200,7 +1202,7 @@ theorem listMonoidHom_uniqueness
 /-- Universal equivalence `ListMonoidHomInto X M ≃ (X -> M.fst)` for ANY untruncated space `X : Type`! -/
 def freeList_setMonoidHom_universal_equiv
     (X : Type) (M : Obj HigherCategory.MonoidCat) :
-    ListMonoidHomInto X M ≃ (X -> M.fst) :=
+    ListMonoidHomInto X M ≃ᵢ (X -> M.fst) :=
   let toMap : ListMonoidHomInto X M -> (X -> M.fst) :=
     fun (w : ListMonoidHomInto X M) (x : X) => w.fst (x :: ([] : List X))
   let fromMap : (X -> M.fst) -> ListMonoidHomInto X M :=
@@ -1351,7 +1353,7 @@ def trunc0ListMonoidObj (X : Type) : Obj HigherCategory.MonoidCat :=
 /-- When `S : Obj SetCat` is already an `hSet`, `List S.fst ≃ Trunc0 (List S.fst)`, recovering
     the set-level `freeMonoidOnSet S`! -/
 def trunc0List_recover_freeMonoidOnSet_equiv (S : Obj HigherCategory.SetCat) :
-    (trunc0ListMonoidObj S.fst).fst ≃ (HigherCategory.freeMonoidOnSet S).fst :=
+    (trunc0ListMonoidObj S.fst).fst ≃ᵢ (HigherCategory.freeMonoidOnSet S).fst :=
   Spectra.set_equiv_trunc0 (List S.fst) (HigherCategory.list_isSet S.fst S.snd)
 
 end HigherAlgebra

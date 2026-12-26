@@ -63,12 +63,15 @@ export interface EvidenceOwnerRef {
     readonly symbol: string;
 }
 export interface EvidenceReviewerRef {
+    readonly caseId: string;
     readonly file: string;
     readonly symbol: string;
 }
 export interface BookEvidenceClaim {
     readonly status: 'checked' | 'formal-consequence' | 'mathematical-development' | 'research-boundary';
     readonly statement: string;
+    /** Wider discussion. Only the explicit statement has checked owners. */
+    readonly mathematicalContext?: string;
     readonly owners: readonly EvidenceOwnerRef[];
     readonly reviewers: readonly EvidenceReviewerRef[];
 }
@@ -99,6 +102,8 @@ export interface LurieHaItem {
     readonly title: string;
     readonly classicalMechanism: string;
     readonly syntheticEndashMechanism: string;
+    /** Precise claim about the listed formal owners, separate from the literature topic. */
+    readonly formalScope: string;
     readonly status: 'proved-0-axioms' | 'planned-wave7' | 'future-horizon';
     readonly vol0Prereqs: readonly string[];
     readonly vol1Section?: string;
@@ -126,6 +131,8 @@ export interface StacksEgaItem {
     readonly title: string;
     readonly classicalMechanism: string;
     readonly syntheticEndashMechanism: string;
+    /** Precise claim about the listed formal owners, separate from the literature topic. */
+    readonly formalScope: string;
     readonly status: 'proved-0-axioms' | 'planned-wave11' | 'future-horizon';
     readonly vol0Prereqs: readonly string[];
     readonly vol1Prereqs?: readonly string[];
@@ -184,6 +191,8 @@ export interface HigherComputabilityItem {
     readonly title: string;
     readonly classicalMechanism: string;
     readonly syntheticEndashMechanism: string;
+    /** Precise claim about the listed formal owners, separate from the literature topic. */
+    readonly formalScope: string;
     readonly status: HigherComputabilityItemStatus;
     readonly vol0Prereqs: readonly string[];
     readonly vol3Section?: string;

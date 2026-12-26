@@ -446,7 +446,7 @@ def derivation_equiv_sqZero_section
     (str : CommRingHom1 A B)
     (M : RMod1 B)
     (hSetM : IsSetGrpd (rmCar1 B M)) :
-    Derivation1 A B str M ≃ AugSqZeroSection1 A B str M :=
+    Derivation1 A B str M ≃ᵢ AugSqZeroSection1 A B str M :=
   (derivationToSqZeroSection A B str M,
     (sqZeroSectionToDerivation A B str M,
       (fun (D : Derivation1 A B str M) =>
@@ -468,7 +468,7 @@ structure KaehlerDiffUniversal1 (A B : CommRing1) (str : CommRingHom1 A B) where
   homEquivDer :
     forall (M : RMod1 B),
       IsSetGrpd (rmCar1 B M) ->
-      RModHom1 B omegaMod M ≃ Derivation1 A B str M
+      RModHom1 B omegaMod M ≃ᵢ Derivation1 A B str M
 
 /-- Combined 3-way corepresentability `Hom_B(Ω^1_{B/A}, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M)` (`0` axioms)! -/
 def kaehler_hom_equiv_sqZero_section
@@ -478,11 +478,11 @@ def kaehler_hom_equiv_sqZero_section
     (K : KaehlerDiffUniversal1 A B str)
     (M : RMod1 B)
     (hSetM : IsSetGrpd (rmCar1 B M)) :
-    RModHom1 B (@KaehlerDiffUniversal1.omegaMod A B str K) M ≃ AugSqZeroSection1 A B str M :=
+    RModHom1 B (@KaehlerDiffUniversal1.omegaMod A B str K) M ≃ᵢ AugSqZeroSection1 A B str M :=
   calc
     RModHom1 B (@KaehlerDiffUniversal1.omegaMod A B str K) M
-      ≃ Derivation1 A B str M := (@KaehlerDiffUniversal1.homEquivDer A B str K) M hSetM
-    _ ≃ AugSqZeroSection1 A B str M := derivation_equiv_sqZero_section A B hSetB str M hSetM
+      ≃ᵢ Derivation1 A B str M := (@KaehlerDiffUniversal1.homEquivDer A B str K) M hSetM
+    _ ≃ᵢ AugSqZeroSection1 A B str M := derivation_equiv_sqZero_section A B hSetB str M hSetM
 
 -- ============================================================================
 -- 3. Dual Cotangent Transitivity & Conormal Exactness (`HA §7.3.3`, `@[ha "7.3.3.5"]`, `@[stacks "00S2"]`)
@@ -573,7 +573,7 @@ def transitivity_derivation_kernel_equiv
     (beta : CommRingHom1 B C)
     (M : RMod1 C)
     (hSetM : IsSetGrpd (rmCar1 C M)) :
-    Derivation1 B C beta M ≃ TransitivityKernelDer1 A B C alpha beta M :=
+    Derivation1 B C beta M ≃ᵢ TransitivityKernelDer1 A B C alpha beta M :=
   let compAB := compCommRingHom1 A B C beta alpha
   let toKer : Derivation1 B C beta M -> TransitivityKernelDer1 A B C alpha beta M :=
     fun D =>

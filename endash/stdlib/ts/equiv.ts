@@ -34,10 +34,10 @@ import {
 } from '../../prebuilt/types/builders';
 
 /**
- * `IsEquivMap(A, B, f)` :=
+ * `QuasiInverse(A, B, f)` :=
  *   `Sigma (g : B -> A), (Pi (x : A), g(f(x)) =_A x) x (Pi (y : B), f(g(y)) =_B y)`
  */
-export function isEquivMapG(A: Term, B: Term, f: Term): Term {
+export function quasiInverseG(A: Term, B: Term, f: Term): Term {
   return sigmaG('inv', arrG(B, A), (g) =>
     prodG(
       piG('x', A, (x) => eqG(A, appG(g, appG(f, x)), x)),
@@ -46,13 +46,13 @@ export function isEquivMapG(A: Term, B: Term, f: Term): Term {
   );
 }
 
-/** `TypeEquiv(A, B)` := `Sigma (f : A -> B), IsEquivMap(A, B, f)` */
-export function typeEquivG(A: Term, B: Term): Term {
-  return sigmaG('to', arrG(A, B), (f) => isEquivMapG(A, B, f));
+/** `InverseData(A, B)` := `Sigma (f : A -> B), QuasiInverse(A, B, f)` */
+export function inverseDataG(A: Term, B: Term): Term {
+  return sigmaG('to', arrG(A, B), (f) => quasiInverseG(A, B, f));
 }
 
-/** Construct an inhabitant of `TypeEquiv(A, B)` from `(to, from, leftInv, rightInv)`. */
-export function mkTypeEquiv(
+/** Construct an inhabitant of `InverseData(A, B)` from `(to, from, leftInv, rightInv)`. */
+export function mkInverseData(
   A: Term,
   B: Term,
   to: Term,
@@ -69,7 +69,50 @@ export function mkTypeEquiv(
     from,
     pairNonDepG(leftLawTy(from), rightLawTy(from), leftInv, rightInv),
   );
-  return pairG('to', arrG(A, B), (f) => isEquivMapG(A, B, f), to, isEquivWitness);
+  return pairG('to', arrG(A, B), (f) => quasiInverseG(A, B, f), to, isEquivWitness);
+}
+
+export function reverseInverseData(A: Term, B: Term, data: Term): Term {
+  const laws = sndG(sndG(data));
+  return mkInverseData(B, A, fstG(sndG(data)), fstG(data), sndG(laws), fstG(laws));
+}
+
+export function composeInverseData(A: Term, B: Term, C: Term, e1: Term, e2: Term): Term {
+  const f1 = fstG(e1);
+  const g1 = fstG(sndG(e1));
+  const l1 = fstG(sndG(sndG(e1)));
+  const r1 = sndG(sndG(sndG(e1)));
+  const f2 = fstG(e2);
+  const g2 = fstG(sndG(e2));
+  const l2 = fstG(sndG(sndG(e2)));
+  const r2 = sndG(sndG(sndG(e2)));
+  const to = lamG('x', A, (x) => appG(f2, appG(f1, x)));
+  const from = lamG('z', C, (z) => appG(g1, appG(g2, z)));
+  const leftInv = lamG('x', A, (x) => {
+    const fx = appG(f1, x);
+    const g2f2fx = appG(g2, appG(f2, fx));
+    return eqTrans(
+      A,
+      appG(g1, g2f2fx),
+      appG(g1, fx),
+      x,
+      appG(l1, x),
+      eqAp(B, A, g1, g2f2fx, fx, appG(l2, fx)),
+    );
+  });
+  const rightInv = lamG('z', C, (z) => {
+    const gz = appG(g2, z);
+    const f1g1gz = appG(f1, appG(g1, gz));
+    return eqTrans(
+      C,
+      appG(f2, f1g1gz),
+      appG(f2, gz),
+      z,
+      appG(r2, z),
+      eqAp(B, C, f2, f1g1gz, gz, appG(r1, gz)),
+    );
+  });
+  return mkInverseData(A, C, to, from, leftInv, rightInv);
 }
 
 /** `IsSetGrpd(A)` := `Pi (x y : A) (p q : x =_A y), p =_{x = y} q` */
@@ -85,13 +128,13 @@ export function isSetGrpdG(A: Term): Term {
 
 /**
  * `IsGroupoidalCat1(C)` :=
- *   `Pi (x y : Obj C), IsEquivMap(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
+ *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
  */
 export function isGroupoidalCat1G(C: CatTerm): Term {
   const objC = objGrpd(C);
   return piG('x', objC, (x) =>
     piG('y', objC, (y) =>
-      isEquivMapG(
+      quasiInverseG(
         eqG(objC, x, y),
         objGrpd(homCat(C, x, y)),
         lamG('p', eqG(objC, x, y), (p) =>
@@ -169,10 +212,10 @@ export function pathRightInvCancel(A: Term, u: Term, v: Term, r: Term): Term {
 }
 
 /**
- * Transfer `IsSet(B)` along any equivalence `equivAB : TypeEquiv(A, B)` to obtain
+ * Transfer `IsSet(B)` along any equivalence `equivAB : InverseData(A, B)` to obtain
  * `IsSet(A)` (`Pi (x y : A) (p q : x = y), p = q`)!
  */
-export function isSetFromEquiv(
+export function isSetFromInverseData(
   A: Term,
   B: Term,
   equivAB: Term,

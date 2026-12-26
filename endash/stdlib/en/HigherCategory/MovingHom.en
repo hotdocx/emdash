@@ -1,0 +1,278 @@
+/- Vary the base, the two families and the actual displayed map as
+   ordinary parameters. Keep every residual map directed. -/
+import HigherCategory.ParameterAction
+import HigherCategory.InternalHomdAction
+import HoTT.Spectra
+
+namespace MovingHom
+
+-- Abstract the moving section once. Each application still retains the
+-- entire checked action of its actual input at the given universe level.
+def select.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) :
+    Obj (sectionCtx (ParameterAction.diagram.{j} X K)) :=
+  fun^f (x : Path X) : K x => a x
+
+def over.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x y : X) (rho : x = y) :
+    Obj (Hom (ParameterAction.diagram.{j} X K) rho (a x) (a y)) :=
+  ((edgeAction (select.{j} X K a)).atObj (x,(y,rho))).atObj tt
+
+theorem atPoint.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x : X) :
+    ((select.{j} X K a).atObj x).map0 tt = a x := rfl
+
+theorem atIdentity.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x : X) :
+    over.{j} X K a x x rfl = idCat (K x) (a x) := rfl
+
+def Inputs : Type 1 :=
+  Sigma (K : StrictCat 0), Sigma (D : Functor K Coefficient.U),
+  Sigma (E : Functor K Coefficient.U), Hom (FunCatLax K Coefficient.U) D E
+
+def base (s : Inputs) : StrictCat 0 := s.fst
+def D (s : Inputs) : Functor (base s) Coefficient.U := s.snd.fst
+def E (s : Inputs) : Functor (base s) Coefficient.U := s.snd.snd.fst
+def FF (s : Inputs) : Obj (Hom (FunCatLax (base s) Coefficient.U) (D s) (E s)) := s.snd.snd.snd
+
+-- Use the actual mapping category. In a type position a bare
+-- three-place Hom can denote only the type of objects.
+def Roots (s : Inputs) : StrictCat 3 :=
+  Hom (FunCatCart (base s) (CatCart 2))
+    (homdSource (E s)) (Coefficient.target (base s) (D s))
+
+def root (s : Inputs) : Obj (Roots s) :=
+  Coefficient.homdInt (base s) (D s) (E s) (FF s)
+
+def roots : Obj (sectionCtx (ParameterAction.diagram.{3} Inputs Roots)) :=
+  select.{3} Inputs Roots root
+
+theorem component (s : Inputs) :
+  (roots.atObj s).map0 tt = root s := rfl
+
+def changeRoot (s t : Inputs) (rho : s = t) :
+    Obj (Hom (ParameterAction.diagram.{3} Inputs Roots) rho (root s) (root t)) :=
+  over.{3} Inputs Roots root s t rho
+
+theorem rootId (s : Inputs) :
+  changeRoot s s rfl = idCat (Roots s) (root s) := atIdentity.{3} Inputs Roots root s
+
+def same (K : StrictCat 0) (A : Functor K Coefficient.U) : Inputs :=
+  (K,(A,(A,idCat (FunCatLax K Coefficient.U) A)))
+
+theorem identityRoot (K : StrictCat 0) (A : Functor K Coefficient.U) :
+  (roots.atObj (same K A)).map0 tt = Coefficient.root K A := rfl
+
+def square.{j} (X : Type 1) (K L : X -> StrictCat j)
+    (F : forall (x : X), Functor (K x) (L x)) (x y : X) (rho : x = y) :=
+  (edgeAction (ParameterAction.moving.{j} X K L F)).atObj (x,(y,rho))
+
+-- After x the section functor still acts on u, with its negative variance.
+def AtX : Type 1 := Sigma (s : Inputs), Obj (base s)
+
+def fibre (i : AtX) : StrictCat 0 := (E i.fst).map0 i.snd
+def incoming (i : AtX) : StrictCat 2 := Op (fibre i)
+def outgoing (i : AtX) : StrictCat 2 :=
+  Coefficient.sections (base i.fst) (D i.fst) i.snd
+
+-- Expose the classifier Hom at this cut so its strict endpoints
+-- are available without reconstructing a lambda under a duality.
+def present (s : Inputs) (r : Obj (Roots s)) :
+    Obj (Hom (FunCatCart (base s) (CatCart 2))
+      (homdSource (E s)) (Coefficient.target (base s) (D s))) := r
+
+def source (i : AtX) : Functor (incoming i) (outgoing i) :=
+  opFun ((present i.fst ((roots.atObj i.fst).map0 tt)).atObj i.snd)
+
+def wholeSource :=
+  ParameterAction.moving.{2} AtX incoming outgoing source
+
+theorem sourceAt (i : AtX) :
+    wholeSource.atObj i =
+      Coefficient.source (base i.fst) (D i.fst) (E i.fst) (FF i.fst) i.snd := rfl
+
+def sourceOver (i j : AtX) (rho : i = j) :
+  Obj (Hom (FunCatCart (incoming i) (outgoing j))
+    (compCat (CatCart 2) (incoming i) (outgoing i) (outgoing j)
+      (ParameterAction.change.{2} AtX outgoing i j rho) (source i))
+    (compCat (CatCart 2) (incoming i) (incoming j) (outgoing j)
+      (source j) (ParameterAction.change.{2} AtX incoming i j rho))) :=
+  square.{2} AtX incoming outgoing source i j rho
+
+def AtU : Type 1 := Sigma (i : AtX), Obj (fibre i)
+def row (j : AtU) : Obj (outgoing j.fst) :=
+  (wholeSource.atObj j.fst).map0 j.snd
+
+theorem rowAt (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x)) :
+    row ((s,x),u) = Coefficient.row (base s) (D s) (E s) (FF s) x u := rfl
+
+theorem moveX (s : Inputs) (x z : Obj (base s)) (r : Hom (base s) x z)
+    (u : Obj ((E s).map0 x)) :
+  ((Coefficient.target (base s) (D s)).map1 x z r).map0 (row ((s,x),u)) =
+    row ((s,z), ((E s).map1 x z r).map0 u) :=
+  Coefficient.relativeSourceAction (base s) (D s) (E s) (FF s) x z r u
+
+def AtY : Type 1 := Sigma (j : AtU), Obj (base j.fst.fst)
+def values (k : AtY) : StrictCat 1 :=
+  Coefficient.Q ((D k.fst.fst.fst).map0 k.snd) (Hom (base k.fst.fst.fst) k.fst.fst.snd k.snd)
+
+def local (k : AtY) : Obj (values k) :=
+  Coefficient.atY (base k.fst.fst.fst) (D k.fst.fst.fst) k.fst.fst.snd (row k.fst) k.snd
+
+def beforeVF := select.{1} AtY values local
+def beforeVFOver (k l : AtY) (rho : k = l) :
+  Obj (Hom (ParameterAction.diagram.{1} AtY values) rho (local k) (local l)) :=
+  over.{1} AtY values local k l rho
+
+theorem atY (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x)) (y : Obj (base s)) :
+  (beforeVF.atObj (((s,x),u),y)).map0 tt =
+    Coefficient.local (base s) (D s) (E s) (FF s) x u y := rfl
+
+theorem atV (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x))
+    (y : Obj (base s)) (v : Obj ((D s).map0 y)) :
+  opFun (((beforeVF.atObj (((s,x),u),y)).map0 tt).map0 v) =
+    HomdFamPlus (base s) (D s) (E s) (FF s) x u y v := rfl
+
+
+-- Retain the advancing leg as a whole functor before choosing q.
+def AtZ : Type 1 := Sigma (k : AtY), Obj (base k.fst.fst.fst)
+def data (j : AtZ) : Inputs := j.fst.fst.fst.fst
+def start (j : AtZ) : Obj (base (data j)) := j.fst.fst.fst.snd
+def index (j : AtZ) : StrictCat 1 := Hom (base (data j)) j.fst.snd j.snd
+def updated (j : AtZ) : StrictCat 1 :=
+  Coefficient.Q ((D (data j)).map0 j.fst.snd) (Hom (base (data j)) (start j) j.snd)
+
+def advance (j : AtZ) : Functor (index j) (updated j) :=
+  Coefficient.advance (base (data j)) (D (data j)) (start j) (row j.fst.fst) j.fst.snd j.snd
+
+def advancing := ParameterAction.moving.{1} AtZ index updated advance
+
+theorem changeQ (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x)) (y z : Obj (base s))
+    (q r : Hom (base s) y z) (b : Hom (Hom (base s) y z) q r) :
+  (advancing.atObj ((((s,x),u),y),z)).map1 q r b =
+    (Coefficient.right (base s) (D s) (E s) (FF s) x u y z).map1 q r b := rfl
+
+-- Now pick q. The comparison still acts on both v and p.
+def AtQ : Type 1 := Sigma (j : AtZ), Obj (index j)
+def dest (a : AtQ) : Obj (values a.fst.fst) :=
+  let j := a.fst
+  Coefficient.next (base (data j)) (D (data j)) (start j) (row j.fst.fst) j.fst.snd j.snd a.snd
+
+def Comparison (a : AtQ) : StrictCat 1 :=
+  Hom (values a.fst.fst) (local a.fst.fst) (dest a)
+
+def cell (a : AtQ) : Obj (Comparison a) :=
+  let j := a.fst
+  Coefficient.forward (base (data j)) (D (data j)) (start j) (row j.fst.fst) j.fst.snd j.snd a.snd
+
+def whole := select.{1} AtQ Comparison cell
+
+def wholeOver (a b : AtQ) (rho : a = b) :
+  Obj (Hom (ParameterAction.diagram.{1} AtQ Comparison) rho (cell a) (cell b)) :=
+  over.{1} AtQ Comparison cell a b rho
+
+theorem relative (a : AtQ) :
+  wholeOver a a rfl = idCat (Comparison a) (cell a) := atIdentity.{1} AtQ Comparison cell a
+
+def chi (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x)) (y z : Obj (base s))
+    (q : Hom (base s) y z) :
+  Obj (Hom (Coefficient.Q ((D s).map0 y) (Hom (base s) x y))
+    (Coefficient.local (base s) (D s) (E s) (FF s) x u y)
+    (Coefficient.next (base s) (D s) x (row ((s,x),u)) y z q)) :=
+  (whole.atObj (((((s,x),u),y),z),q)).map0 tt
+
+theorem wholeAt (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x)) (y z : Obj (base s))
+    (q : Hom (base s) y z) :
+  chi s x u y z q = Coefficient.forward (base s) (D s) x (row ((s,x),u)) y z q := rfl
+
+def Lifted.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x y : X) : StrictCat (max 1 j) :=
+  Hom (ParameterAction.full.{j} X K) (x,a x) (y,a y)
+
+-- The first projection remembers the changing instance. The second
+-- is the comparison in the transported mapping category.
+def lift.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x y : X) (rho : x = y) :
+    Obj (Hom (ParameterAction.full.{j} X K) (x,a x) (y,a y)) :=
+  (rho,over.{j} X K a x y rho)
+
+theorem liftAt.{j} (X : Type 1) (K : X -> StrictCat j)
+    (a : forall (x : X), Obj (K x)) (x y : X) (rho : x = y) :
+  (lift.{j} X K a x y rho).fst = rho := rfl
+
+def fullComparison (a b : AtQ) (rho : a = b) :
+    Obj (Lifted.{1} AtQ Comparison cell a b) :=
+  lift.{1} AtQ Comparison cell a b rho
+
+theorem second (a b : AtQ) (rho : a = b) :
+  (fullComparison a b rho).snd = wholeOver a b rho := rfl
+
+-- Observe the action of that same component, including an open cell m.
+theorem apply (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x))
+    (y z : Obj (base s)) (q : Hom (base s) y z)
+    (v : Obj ((D s).map0 y)) (p : Hom (base s) x y)
+    (a : Hom (E s) p u (((FF s).atObj y).map0 v)) :
+  (((chi s x u y z q).atObj v).atObj p).map0 a =
+    compCat ((E s).map0 z) (fdapp1Int (base s) (D s) (E s) (FF s) y v z q)
+      (((E s).map1 y z q).map1 (((E s).map1 x y p).map0 u) (((FF s).atObj y).map0 v) a) := rfl
+
+theorem higher (s : Inputs) (x : Obj (base s)) (u : Obj ((E s).map0 x))
+    (y z : Obj (base s)) (q : Hom (base s) y z)
+    (v : Obj ((D s).map0 y)) (p : Hom (base s) x y)
+    (a b : Hom (E s) p u (((FF s).atObj y).map0 v))
+    (m : Hom (Hom (E s) p u (((FF s).atObj y).map0 v)) a b) :
+  let eq := (E s).map1 y z q
+  let L := homFun eq (((E s).map1 x y p).map0 u) (((FF s).atObj y).map0 v)
+  let w := ((D s).map1 y z q).map0 v
+  let k := fdapp1Int (base s) (D s) (E s) (FF s) y v z q
+  (((chi s x u y z q).atObj v).atObj p).map1 a b m =
+    cwhiskerPost ((E s).map0 z) (eq.map0 (((E s).map1 x y p).map0 u))
+      (eq.map0 (((FF s).atObj y).map0 v)) (((FF s).atObj z).map0 w) k
+      (L.map0 a) (L.map0 b) (L.map1 a b m) := rfl
+
+def recover (s : Inputs) (y z : Obj (base s)) (q : Hom (base s) y z)
+    (v : Obj ((D s).map0 y)) :=
+  let u := ((FF s).atObj y).map0 v
+  let c := chi s y u y z q
+  ((c.atObj v).atObj (idCat (base s) y)).map0 (idCat ((E s).map0 y) u)
+
+theorem laxity (s : Inputs) (y z : Obj (base s)) (q : Hom (base s) y z)
+    (v : Obj ((D s).map0 y)) :
+  recover s y z q v = ((edgeAction (FF s)).atObj (y,(z,q))).atObj v := rfl
+
+def detect (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) : Obj (Hom B x y) :=
+  let s : Inputs := (WalkingArrow,(Coefficient.constantFamily TerminalCat,
+    (Coefficient.constantFamily B,Coefficient.moving B x y a)))
+  recover s WalkingArrow.zero WalkingArrow.one WalkingArrow.seg tt
+
+theorem computes (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
+  detect B x y a = a := rfl
+
+theorem noninvertible (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
+    (detect WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) :
+    Empty := WalkingArrow.seg_not_isIso h
+
+theorem separates (h :
+    detect (Path Circle) Circle.base Circle.base Circle.loop =
+    detect (Path Circle) Circle.base Circle.base rfl) : Empty :=
+  Circle.loop_ne_refl h
+
+-- Change the FF input through a path of its generating arrows.
+-- Both movements below are read from the fully applied observation.
+def observedPath (B : StrictCat 0) (x y : Obj B) (a b : Hom B x y) (k : a = b) :
+    detect B x y a = detect B x y b :=
+  (edgeAction (detect B x y)).atObj (a,(b,k))
+
+theorem retains (B : StrictCat 0) (x y : Obj B) (a b : Hom B x y) (k : a = b) :
+  observedPath B x y a b k = k := rfl
+
+theorem retainsHigher (B : StrictCat 0) (x y : Obj B) (a b : Hom B x y)
+    (k l : a = b) (m : k = l) :
+  (edgeAction (observedPath B x y a b)).atObj (k,(l,m)) = m := rfl
+
+theorem noBound (h : forall (x y : Spectra.Susp Circle) (a b : x = y) (k l : a = b),
+    observedPath (Path (Spectra.Susp Circle)) x y a b k =
+    observedPath (Path (Spectra.Susp Circle)) x y a b l) : Empty :=
+  Spectra.susp_circle_not_isGroupoid h
+
+end MovingHom

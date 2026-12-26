@@ -37,6 +37,7 @@ import {
   idCell,
   lamFun,
   lamG,
+  localCoreCat,
   objGrpd,
   opCat,
   pairG,
@@ -64,7 +65,7 @@ import {
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
 import { GlobalEnv } from '../../prebuilt/types/context';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
-import { isEquivMapG, isSetGrpdG, mkTypeEquiv, typeEquivG } from './equiv';
+import { quasiInverseG, isSetGrpdG, mkInverseData, inverseDataG } from './equiv';
 import { eqInSetIsProp, isPropGrpdG, piOfPropIsProp, sigmaSubtypeEq } from './weighted_limits';
 
 // ============================================================================
@@ -324,7 +325,7 @@ export const memberPullbackIsMaximalTy: Term = piG('K_u', strictCatU(0), (_Ku, s
             sieveR0(R, V, p),
             piG('W', ObjK, (W) =>
               piG('h', objGrpd(homCat(K, W, V)), (h) =>
-                typeEquivG(sieveR0(pullbackSieve(K, U, V, p, R), W, h), unitG),
+                inverseDataG(sieveR0(pullbackSieve(K, U, V, p, R), W, h), unitG),
               ),
             ),
           ),
@@ -347,7 +348,7 @@ export const memberPullbackIsMaximalProof: Term = lamG('K_u', strictCatU(0), (_K
                 const ph = compCell(K, W, V, U, p, h);
                 const rWH = sieveR0(R, W, ph);
                 const wit = sieveClosed(R, V, W, p, h, r);
-                return mkTypeEquiv(
+                return mkInverseData(
                   rWH,
                   unitG,
                   lamG('_x', rWH, () => tt),
@@ -632,7 +633,7 @@ export function isSheafInlineG(K: CatTerm, cov: Term, Y: Term): Term {
     piG('R', sieveG(K, U), (R) =>
       arrG(
         covIsCov(cov, U, R),
-        isEquivMapG(
+        quasiInverseG(
           pshSec(K, Y, U),
           pshMatchG(K, Y, U, R),
           lamG('y', pshSec(K, Y, U), (y) => pshToMatch(K, Y, U, R, y)),
@@ -897,8 +898,11 @@ export function sheafGlueAtU(
  * For every `(V, f : V -> U, r : R_0(V, f))` in a `J`-covering sieve `R` on `U`,
  *   `(a_J P)[f](glue_U(R, c, m)) =_{(a_J P)[V]} m_0(V, f, r)`!
  */
+// Ordinary sheaf constructions use the local core of K. An arrow stays an
+// arrow of K. Between arrows the input is an actual path, so precomposition
+// transports both the components of a section and its naturality witness.
 export const sheafifyLocalityPointwiseTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) => {
@@ -927,7 +931,7 @@ export const sheafifyLocalityPointwiseTy: Term = piG('K_u', strictCatU(0), (_Ku,
 });
 
 export const sheafifyLocalityPointwiseProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) => {
@@ -1076,14 +1080,14 @@ export const sheafifyLocalityPointwiseProof: Term = lamG('K_u', strictCatU(0), (
  * (`glue_R ∘ ρ_R = id`) to prove `IsSheaf(K, cov, sheafifyFun(K, cov, P))` unconditionally!
  */
 export const sheafifyIsSheafTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) => isSheafG(K, cov, sheafifyFun(K, cov, P))),
   );
 });
 
 export const sheafifyIsSheafProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) => {
@@ -1183,13 +1187,13 @@ export const sheafifyIsSheafProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) =
  *   `PshHom(K, a_J P, Y) ≃ PshHom(K, P, Y)`!
  */
 export const sheafifyUniversalEquivTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Y', pshTypeG(K), (Y) =>
         piG('isSetY', isSetPshG(K, Y), () =>
           piG('isSheafY', isSheafG(K, cov, Y), () =>
-            typeEquivG(pshHomG(K, sheafifyFun(K, cov, P), Y), pshHomG(K, P, Y)),
+            inverseDataG(pshHomG(K, sheafifyFun(K, cov, P), Y), pshHomG(K, P, Y)),
           ),
         ),
       ),
@@ -1198,7 +1202,7 @@ export const sheafifyUniversalEquivTy: Term = piG('K_u', strictCatU(0), (_Ku, sK
 });
 
 export const sheafifyUniversalEquivProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -1278,7 +1282,7 @@ export const sheafifyUniversalEquivProof: Term = lamG('K_u', strictCatU(0), (_Ku
               );
             });
 
-            return mkTypeEquiv(homAPY, homPY, toFn, fromFn, leftInv, rightInv);
+            return mkInverseData(homAPY, homPY, toFn, fromFn, leftInv, rightInv);
           }),
         ),
       ),
@@ -1291,16 +1295,16 @@ export const sheafifyUniversalEquivProof: Term = lamG('K_u', strictCatU(0), (_Ku
  * `ConstPsh(K, Unit)` is a `J`-sheaf on EVERY site `(K, cov)`, so `(a_J 1)[U] ≃ Unit`!
  */
 export const sheafifyPreservesTerminalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('U', objGrpd(K), (U) =>
-      typeEquivG(pshSec(K, sheafifyFun(K, cov, constPsh(K, unitG)), U), unitG),
+      inverseDataG(pshSec(K, sheafifyFun(K, cov, constPsh(K, unitG)), U), unitG),
     ),
   );
 });
 
 export const sheafifyPreservesTerminalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   const onePsh = constPsh(K, unitG);
   return lamG('cov', siteCovDataG(K), (cov) => {
@@ -1397,7 +1401,7 @@ export const sheafifyPreservesTerminalProof: Term = lamG('K_u', strictCatU(0), (
       const idEqExt = appG(uniqA1, idA1Hom, reflOnRet);
 
       void unitIsSheaf;
-      return mkTypeEquiv(
+      return mkInverseData(
         secU,
         unitG,
         lamG('_s', secU, () => tt),
@@ -1608,7 +1612,7 @@ export function piFunextEquiv(
     ),
   );
   const rightInv = lamG('h', homTy, (h) => refl(homTy, h));
-  return mkTypeEquiv(eqPiTy, homTy, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(eqPiTy, homTy, toFn, fromFn, leftInv, rightInv);
 }
 
 /** Dependent products of `IsSetGrpd` families are `IsSetGrpd` (`0` axioms!). */
@@ -1893,11 +1897,11 @@ export function prodPairEq(
  *   `TypeEquiv((a_J (a_J P))[U], (a_J P)[U])`!
  */
 export const sheafifyIdempotentEquivTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('U', objGrpd(K), (U) =>
-        typeEquivG(
+        inverseDataG(
           pshSec(K, sheafifyFun(K, cov, sheafifyFun(K, cov, P)), U),
           pshSec(K, sheafifyFun(K, cov, P), U),
         ),
@@ -1907,7 +1911,7 @@ export const sheafifyIdempotentEquivTy: Term = piG('K_u', strictCatU(0), (_Ku, s
 });
 
 export const sheafifyIdempotentEquivProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) => {
@@ -1959,7 +1963,7 @@ export const sheafifyIdempotentEquivProof: Term = lamG('K_u', strictCatU(0), (_K
       return lamG('U', ObjK, (U) => {
         const secAA = pshSec(K, aaP, U);
         const secA = pshSec(K, aP, U);
-        return mkTypeEquiv(
+        return mkInverseData(
           secAA,
           secA,
           lamG('w', secAA, (w) => appG(fstG(counitHom), U, w)),
@@ -2445,14 +2449,14 @@ function pshExpLawIsProp(K: CatTerm, X: Term, Y: Term, isSetY: Term, U: Term, m0
 }
 
 const pshExpIsSetGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('X', pshTypeG(K), (X) =>
     piG('Y', pshTypeG(K), (Y) => arrG(isSetPshG(K, Y), isSetPshG(K, pshExp(K, X, Y)))),
   );
 });
 
 const pshExpIsSetGlobalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('X', pshTypeG(K), (X) =>
     lamG('Y', pshTypeG(K), (Y) =>
@@ -2534,7 +2538,7 @@ function buildMYFamInline(
 }
 
 const pshExpBuildMYLawTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return piG('X', pshTypeG(K), (X) =>
     piG('Y', pshTypeG(K), (Y) =>
@@ -2562,7 +2566,7 @@ const pshExpBuildMYLawTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshExpBuildMYLawProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('X', pshTypeG(K), (X) =>
     lamG('Y', pshTypeG(K), (Y) => {
@@ -2670,7 +2674,7 @@ function amalg0FamInline(
 }
 
 const pshExpAmalgLawTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('X', pshTypeG(K), (X) =>
@@ -2700,7 +2704,7 @@ const pshExpAmalgLawTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshExpAmalgLawProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('X', pshTypeG(K), (X) =>
@@ -2792,7 +2796,7 @@ const pshExpAmalgLawProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
  * **Exponential `Y^X` of a `J`-Sheaf `Y` by ANY Presheaf `X` Is a `J`-Sheaf (`pshExpIsSheafProof`, `0` axioms!)**.
  */
 export const pshExpIsSheafTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('X', pshTypeG(K), (X) =>
       piG('Y', pshTypeG(K), (Y) =>
@@ -2805,7 +2809,7 @@ export const pshExpIsSheafTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 export const pshExpIsSheafProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('X', pshTypeG(K), (X) =>
@@ -3227,7 +3231,7 @@ function pshCurryMapInline(K: CatTerm, A: Term, B: Term, C: Term, phi: Term): Te
 }
 
 const pshCurryNatGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('A', pshTypeG(K), (A) =>
     piG('B', pshTypeG(K), (B) =>
       piG('C', pshTypeG(K), (C) =>
@@ -3242,7 +3246,7 @@ const pshCurryNatGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshCurryNatGlobalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('A', pshTypeG(K), (A) =>
     lamG('B', pshTypeG(K), (B) =>
@@ -3277,7 +3281,7 @@ const pshCurryNatGlobalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshCurryHomGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('A', pshTypeG(K), (A) =>
     piG('B', pshTypeG(K), (B) =>
       piG('C', pshTypeG(K), (C) =>
@@ -3290,7 +3294,7 @@ const pshCurryHomGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshCurryHomGlobalDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('A', pshTypeG(K), (A) =>
     lamG('B', pshTypeG(K), (B) =>
@@ -3319,7 +3323,7 @@ function pshCurryHom(K: CatTerm, A: Term, B: Term, C: Term, isSetC: Term, phi: T
 }
 
 const pshUncurryNatGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return piG('A', pshTypeG(K), (A) =>
     piG('B', pshTypeG(K), (B) =>
@@ -3342,7 +3346,7 @@ const pshUncurryNatGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshUncurryNatGlobalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('A', pshTypeG(K), (A) =>
     lamG('B', pshTypeG(K), (B) =>
@@ -3392,7 +3396,7 @@ const pshUncurryNatGlobalProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshUncurryHomGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('A', pshTypeG(K), (A) =>
     piG('B', pshTypeG(K), (B) =>
       piG('C', pshTypeG(K), (C) =>
@@ -3403,7 +3407,7 @@ const pshUncurryHomGlobalTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const pshUncurryHomGlobalDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('A', pshTypeG(K), (A) =>
     lamG('B', pshTypeG(K), (B) =>
@@ -3465,12 +3469,12 @@ function pshSwapHom(K: CatTerm, A: Term, B: Term): Term {
  * of the Grothendieck sheafification reflector `a_J : Psh(K) -> Sh(K, J)`!
  */
 export const sheafifyPreservesBinaryProdTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) =>
         piG('U', objGrpd(K), (U) =>
-          typeEquivG(
+          inverseDataG(
             pshSec(K, sheafifyFun(K, cov, pshProd(K, P, Q)), U),
             prodG(pshSec(K, sheafifyFun(K, cov, P), U), pshSec(K, sheafifyFun(K, cov, Q), U)),
           ),
@@ -3481,7 +3485,7 @@ export const sheafifyPreservesBinaryProdTy: Term = piG('K_u', strictCatU(0), (_K
 });
 
 const binProdToHomTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) =>
@@ -3496,7 +3500,7 @@ const binProdToHomTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdToHomDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -3562,7 +3566,7 @@ const binProdToHomDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdFromHomTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) =>
@@ -3577,7 +3581,7 @@ const binProdFromHomTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdFromHomDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -3635,7 +3639,7 @@ const binProdFromHomDefFn: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdLeftInvTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) =>
@@ -3655,7 +3659,7 @@ const binProdLeftInvTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdLeftInvProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -3712,7 +3716,7 @@ const binProdLeftInvProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdEqOnRetPTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) => {
@@ -3744,7 +3748,7 @@ const binProdEqOnRetPTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdEqOnRetPProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -3894,7 +3898,7 @@ const binProdEqOnRetPProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdRightInvTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('P', pshTypeG(K), (P) =>
       piG('Q', pshTypeG(K), (Q) =>
@@ -3915,7 +3919,7 @@ const binProdRightInvTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 const binProdRightInvProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -4071,7 +4075,7 @@ const binProdRightInvProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
 });
 
 export const sheafifyPreservesBinaryProdProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   return lamG('cov', siteCovDataG(K), (cov) =>
     lamG('P', pshTypeG(K), (P) =>
@@ -4086,7 +4090,7 @@ export const sheafifyPreservesBinaryProdProof: Term = lamG('K_u', strictCatU(0),
         return lamG('U', ObjK, (U) => {
           const secAPQ = pshSec(K, aPQ, U);
           const secAPaQ = pshSec(K, aPaQ, U);
-          return mkTypeEquiv(
+          return mkInverseData(
             secAPQ,
             secAPaQ,
             lamG('w', secAPQ, (w) => appG(fstG(toHom), U, w)),
@@ -4122,7 +4126,7 @@ export function nonDegenerateSiteG(K: CatTerm, cov: Term): Term {
  * `Sheafify` HIT preserves logical consistency (`Empty` remains uninhabited)!
  */
 export const nonDegenerateEmptySheafifyConsistentTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     arrG(
       nonDegenerateSiteG(K, cov),
@@ -4134,7 +4138,7 @@ export const nonDegenerateEmptySheafifyConsistentTy: Term = piG('K_u', strictCat
 });
 
 export const nonDegenerateEmptySheafifyConsistentProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   const empPsh = constPsh(K, emptyG);
   return lamG('cov', siteCovDataG(K), (cov) =>
@@ -4197,19 +4201,19 @@ export const nonDegenerateEmptySheafifyConsistentProof: Term = lamG('K_u', stric
  * `(a_J EmptyPsh)[U0]` canonically collapses to `Unit` (`(a_J EmptyPsh)[U0] ≃ Unit`)!
  */
 export const degenerateEmptyCoverCollapsesToUnitTy: Term = piG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   return piG('cov', siteCovDataG(K), (cov) =>
     piG('U0', objGrpd(K), (U0) =>
       arrG(
         covIsCov(cov, U0, emptySieve(K, U0)),
-        typeEquivG(pshSec(K, sheafifyFun(K, cov, constPsh(K, emptyG)), U0), unitG),
+        inverseDataG(pshSec(K, sheafifyFun(K, cov, constPsh(K, emptyG)), U0), unitG),
       ),
     ),
   );
 });
 
 export const degenerateEmptyCoverCollapsesToUnitProof: Term = lamG('K_u', strictCatU(0), (_Ku, sK) => {
-  const K = catVar(sK);
+  const K = localCoreCat(catVar(sK));
   const ObjK = objGrpd(K);
   const empPsh = constPsh(K, emptyG);
   return lamG('cov', siteCovDataG(K), (cov) => {
@@ -4252,7 +4256,7 @@ export const degenerateEmptyCoverCollapsesToUnitProof: Term = lamG('K_u', strict
         );
         const glueEmpty = sheafGlueAtU(K, cov, empPsh, U0, empS, c0, emptyMatch);
 
-        return mkTypeEquiv(
+        return mkInverseData(
           secU0,
           unitG,
           lamG('_s', secU0, () => tt),
@@ -4429,7 +4433,7 @@ export function ensureSheafGlobals(globals: GlobalEnv = GlobalEnv.empty()): Glob
       sheafifyLocalityPointwiseTy,
       sheafifyLocalityPointwiseProof,
     );
-    g = declareTheorem(g, 'Sheaf.sheafify_is_sheaf', sheafifyIsSheafTy, sheafifyIsSheafProof);
+    g = declareDef(g, 'Sheaf.sheafify_is_sheaf', sheafifyIsSheafTy, sheafifyIsSheafProof);
   }
   g = declareTheorem(g, 'Sheaf.__isPropIsSet', isPropIsSetGlobalTy, isPropIsSetGlobalProof);
   g = declareTheorem(g, 'Sheaf.__piOfSetIsSet', piOfSetIsSetGlobalTy, piOfSetIsSetGlobalProof);
@@ -4474,8 +4478,8 @@ export function ensureSheafGlobals(globals: GlobalEnv = GlobalEnv.empty()): Glob
     pshUncurryNatGlobalProof,
   );
   g = declareDef(g, 'Sheaf.__pshUncurryHom', pshUncurryHomGlobalTy, pshUncurryHomGlobalDefFn);
-  g = declareTheorem(g, 'Sheaf.psh_prod_is_sheaf', pshProdIsSheafTy, pshProdIsSheafProof);
-  g = declareTheorem(g, 'Sheaf.psh_exp_is_sheaf', pshExpIsSheafTy, pshExpIsSheafProof);
+  g = declareDef(g, 'Sheaf.psh_prod_is_sheaf', pshProdIsSheafTy, pshProdIsSheafProof);
+  g = declareDef(g, 'Sheaf.psh_exp_is_sheaf', pshExpIsSheafTy, pshExpIsSheafProof);
   g = declareDef(g, 'Sheaf.__binProdToHom', binProdToHomTy, binProdToHomDefFn);
   g = declareDef(g, 'Sheaf.__binProdFromHom', binProdFromHomTy, binProdFromHomDefFn);
   g = declareTheorem(g, 'Sheaf.__binProdLeftInv', binProdLeftInvTy, binProdLeftInvProof);
@@ -4528,7 +4532,9 @@ export function installSitesAndSheafification(env: ElabEnv): ElabEnv {
       sheafifyLocalityPointwiseTy,
       sheafifyLocalityPointwiseProof,
     );
-    thmCore('Sheaf.sheafify_is_sheaf', sheafifyIsSheafTy, sheafifyIsSheafProof);
+    // IsSheaf includes the chosen gluing function. The recursor
+    // consumes that function even when its two laws are opaque.
+    defCore('Sheaf.sheafify_is_sheaf', sheafifyIsSheafTy, sheafifyIsSheafProof);
     thmCore('Sheaf.sheafify_universal_equiv', sheafifyUniversalEquivTy, sheafifyUniversalEquivProof);
     thmCore('Sheaf.__isPropIsSet', isPropIsSetGlobalTy, isPropIsSetGlobalProof);
     thmCore('Sheaf.__piOfSetIsSet', piOfSetIsSetGlobalTy, piOfSetIsSetGlobalProof);
@@ -4544,8 +4550,8 @@ export function installSitesAndSheafification(env: ElabEnv): ElabEnv {
     thmCore('Sheaf.__pshUncurryNat', pshUncurryNatGlobalTy, pshUncurryNatGlobalProof);
     defCore('Sheaf.__pshUncurryHom', pshUncurryHomGlobalTy, pshUncurryHomGlobalDefFn);
     thmCore('Sheaf.sheafify_idempotent_equiv', sheafifyIdempotentEquivTy, sheafifyIdempotentEquivProof);
-    thmCore('Sheaf.psh_prod_is_sheaf', pshProdIsSheafTy, pshProdIsSheafProof);
-    thmCore('Sheaf.psh_exp_is_sheaf', pshExpIsSheafTy, pshExpIsSheafProof);
+    defCore('Sheaf.psh_prod_is_sheaf', pshProdIsSheafTy, pshProdIsSheafProof);
+    defCore('Sheaf.psh_exp_is_sheaf', pshExpIsSheafTy, pshExpIsSheafProof);
     defCore('Sheaf.__binProdToHom', binProdToHomTy, binProdToHomDefFn);
     defCore('Sheaf.__binProdFromHom', binProdFromHomTy, binProdFromHomDefFn);
     thmCore('Sheaf.__binProdLeftInv', binProdLeftInvTy, binProdLeftInvProof);

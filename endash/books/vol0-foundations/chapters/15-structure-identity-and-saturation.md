@@ -185,17 +185,19 @@ First, truncation evidence is proposition-valued at every implemented level.
 Adding an `IsTruncGrpd` field to a carrier package therefore does not add a
 second independent notion of identity between witnesses.
 
-Second, for a fixed arrow, native equality-valued omega-equivalence evidence
-is proposition-valued. The chosen arrow remains data, but two proofs that the
-same arrow is an omega-equivalence agree.
+Second, for a fixed arrow the two independent inverse problems
+together form a proposition. The proof uses contractibility of
+each fibre once an inverse exists. This conclusion concerns
+`HigherCategory.IsNativeBiInv1`. A chosen tree of inverses carries
+additional directed data.
 
 Third, the packaged universes of truncated classifiers have a local
 structure-identity theorem: package identity is equivalent to
 `TypeEquiv` of the retained carriers. This is the closest checked example
 of univalence propagating through an evidence field.
 
-Fourth, ordinary isomorphism evidence maps one way into native
-omega-equivalence evidence, and finite `IsNCat` evidence yields the expected
+Fourth, ordinary isomorphism evidence supplies a recursive inverse
+witness, and finite `IsNCat` evidence yields the expected
 object-truncation bound. These maps organize nearby notions without asserting
 the missing reverse object-identity comparison.
 
@@ -246,7 +248,7 @@ $$
 A native SIP would prove this to be an equivalence under qualified base
 univalence and standardness hypotheses, while retaining its off-diagonal and
 next-hom action. The target might use ordinary isomorphism, adjoint
-equivalence, or native omega-equivalence; the theorem cannot be stated
+equivalence, or a recursive inverse witness; the theorem cannot be stated
 honestly until that choice is part of the signature.
 
 <!-- evidence:NATIVE-STRUCTURE-IDENTITY -->
@@ -262,11 +264,11 @@ honestly until that choice is part of the signature.
 > `v2.6.0` spine-normalized concrete `StructCat` univalence on native
 > `StrictCat 1` algebraic hierarchies
 > (`HigherCategory.monoidCat_isUnivalentNativeInfty1Cat`) are now
-> machine-checked with `0` axioms. Kernel `v2.7.0` further separates 1-strict
-> `core-incl-fun` (`StrictCat` and `GrayCat`, rejecting weak-unit profiles with
-> `EXPECTED_1STRICT_CAT`, `NC-47a`) from weak-unit `pseudo-core-incl : PseudoFun (WeakPath (Obj W)) W`
-> on native weak $(\infty, \omega)$ `PseudoCat` models (`WeakPath X`,
-> `HigherCategory.SpanPseudoCat`). Extending native saturation and structure
+> machine-checked with `0` axioms. A strict path inclusion uses
+> `coreIncl`. For a model with chosen unit comparisons the library
+> builds `PathInclusion.into` from the supplied data. At a reflexive
+> pair its component reads the chosen inverse of the left unit
+> comparison. Extending native saturation and structure
 > identity to unbounded all-dimensional directed $(\infty, \omega)$-categories
 > with non-invertible higher cells in every dimension $k \ge 2$ remains an open
 > research boundary.
@@ -474,7 +476,7 @@ must specify:
 7. naturality of that mapping equivalence in $D$, together with its
    transformation and higher-cell action.
 
-Ordinary isomorphism, adjoint equivalence, and native omega-equivalence are
+Ordinary isomorphism, adjoint equivalence, and a recursive inverse witness are
 different candidates for $\mathsf{Eqv}$. Chapter 10 supplies maps among some
 of them, but no general theorem chooses one as object identity in every
 native category. The completion’s higher universal property must therefore

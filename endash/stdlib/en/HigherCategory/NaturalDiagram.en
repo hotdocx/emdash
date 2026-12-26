@@ -1,0 +1,119 @@
+/- A diagram of strict categories. Each local action is a
+   functor into the category with path-natural transformations.
+   Compositors and unitors are the actual transformations. -/
+import HigherCategory.TransferAction
+namespace NaturalDiagram
+
+def Local.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) :=
+  forall (x y : Obj A), Functor (Hom A x y) (FunCatNatural (T x) (T y))
+
+def Units.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T) :=
+  forall (x : Obj A),
+    PointIso.Arrow.{v} (T x) (T x) (idCat (CatCart v) (T x)) ((F x x).map0 (idCat A x))
+
+def Comparisons.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T) :=
+  forall (x y z : Obj A) (g : Hom A y z) (f : Hom A x y),
+    PointIso.Arrow.{v} (T x) (T z) ((F y z).map0 g ∘ (F x y).map0 f)
+      ((F x z).map0 (compCat A g f))
+
+-- In the source move g first, then f. In the target move f
+-- first, then g. Interchange identifies the source pastes.
+def Whisker.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (c : Comparisons.{u,v} A T F) :=
+  forall (x y z : Obj A)
+    (g h : Hom A y z) (b : Hom (Hom A y z) g h)
+    (f k : Hom A x y) (a : Hom (Hom A x y) f k),
+    let K : StrictCat v := FunCatNatural (T x) (T z)
+    let v1 := (F x y).map0 f
+    let v2 := (F x y).map0 k
+    let w1 := (F y z).map0 g
+    let w2 := (F y z).map0 h
+    let c0 := compCat A g f
+    let c1 := compCat A h k
+    let move := compCat (Hom A x z)
+      (cwhiskerPost A x y z h f k a) (cwhiskerPre A x y z f g h b)
+    let after := (F x z).map1 c0 c1 move
+    let before := compCat K
+      ((PointIso.along.{v} (T x) (T y) (T z) v2).map1 w1 w2 ((F y z).map1 g h b))
+      ((PointIso.past.{v} (T x) (T y) (T z) w1).map1 v1 v2 ((F x y).map1 f k a))
+    compCat K after (c x y z g f) = compCat K (c x y z h k) before
+
+def Associate.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (c : Comparisons.{u,v} A T F) :=
+  forall (w x y z : Obj A) (h : Hom A y z) (g : Hom A x y) (f : Hom A w x),
+    let K : StrictCat v := FunCatNatural (T w) (T z)
+    let a := (F w x).map0 f
+    let b := (F x y).map0 g
+    let d := (F y z).map0 h
+    let l := compCat A g f
+    let r := compCat A h g
+    let s := (PointIso.along.{v} (T w) (T x) (T z) a).map1 (d ∘ b) ((F x z).map0 r) (c x y z h g)
+    let t := (PointIso.past.{v} (T w) (T y) (T z) d).map1 (b ∘ a) ((F w y).map0 l) (c w x y g f)
+    compCat K (c w x z r f) s = compCat K (c w y z h l) t
+
+def Left.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (i : Units.{u,v} A T F) (c : Comparisons.{u,v} A T F) :=
+  forall (x y : Obj A) (f : Hom A x y),
+    let K : StrictCat v := FunCatNatural (T x) (T y)
+    let a := (F x y).map0 f
+    let p := (PointIso.along.{v} (T x) (T y) (T y) a).map1 (i y)
+    compCat K (c x y y (idCat A y) f) p = idCat K a
+
+def Right.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (i : Units.{u,v} A T F) (c : Comparisons.{u,v} A T F) :=
+  forall (x y : Obj A) (f : Hom A x y),
+    let K : StrictCat v := FunCatNatural (T x) (T y)
+    let a := (F x y).map0 f
+    let p := (PointIso.past.{v} (T x) (T x) (T y) a).map1 (i x)
+    compCat K (c x x y f (idCat A x)) p = idCat K a
+
+def Inverse.{v} (X Y : StrictCat v) (P Q : Functor X Y) (e : PointIso.Arrow.{v} X Y P Q) :=
+  let K : StrictCat v := FunCatNatural X Y
+  Sigma (r : PointIso.Arrow.{v} X Y Q P),
+    Sigma (_ : idCat K P = compCat K r e), compCat K e r = idCat K Q
+
+def inverseUnit.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (i : Units.{u,v} A T F) :=
+  forall (x : Obj A),
+    Inverse.{v} (T x) (T x) (idCat (CatCart v) (T x)) ((F x x).map0 (idCat A x)) (i x)
+
+def inversePair.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (c : Comparisons.{u,v} A T F) :=
+  forall (x y z : Obj A) (g : Hom A y z) (f : Hom A x y),
+    Inverse.{v} (T x) (T z) ((F y z).map0 g ∘ (F x y).map0 f)
+      ((F x z).map0 (compCat A g f)) (c x y z g f)
+
+def Laws.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (F : Local.{u,v} A T)
+    (i : Units.{u,v} A T F) (c : Comparisons.{u,v} A T F) :=
+  Sigma (_ : Whisker.{u,v} A T F c),
+    Sigma (_ : Associate.{u,v} A T F c), Sigma (_ : Left.{u,v} A T F i c), Right.{u,v} A T F i c
+
+def Pseudo.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) :=
+  Sigma (F : Local.{u,v} A T), Sigma (i : Units.{u,v} A T F),
+  Sigma (c : Comparisons.{u,v} A T F), Sigma (_ : Laws.{u,v} A T F i c),
+  Sigma (_ : inverseUnit.{u,v} A T F i), inversePair.{u,v} A T F c
+
+def action.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (h : Pseudo.{u,v} A T) :
+    CellContext.Data.{u,v+1} (CellContext.strict.{u} A) (CellContext.gray.{v+1} (CatNatural v)) :=
+  ((T,fun x y f => (h.fst x y).map0 f),
+    ((fun x y f g a => (h.fst x y).map1 f g a),(h.snd.fst,h.snd.snd.fst)))
+
+def iso.{v} (X Y : StrictCat v) (P Q : Functor X Y) (e : PointIso.Arrow.{v} X Y P Q) (d : Inverse.{v} X Y P Q e) :
+    IsoCell.Iso.{v} (FunCatNatural X Y) P Q :=
+  let K : StrictCat v := FunCatNatural X Y
+  (e,(d.fst,(IsoCell.sym.{v} (Obj (Hom K P P)) (idCat K P) (compCat K d.fst e) d.snd.fst,d.snd.snd)))
+
+def unitWitness.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (h : Pseudo.{u,v} A T) (x : Obj A) :=
+  let P := idCat (CatCart v) (T x)
+  let Q := (h.fst x x).map0 (idCat A x)
+  let e := iso.{v} (T x) (T x) P Q (h.snd.fst x) (h.snd.snd.snd.snd.fst x)
+  LocalLayer.certify.{v} (FunCatNatural (T x) (T x)) P Q e
+
+def pairWitness.{u,v} (A : StrictCat u) (T : Obj A -> StrictCat v) (h : Pseudo.{u,v} A T)
+    (x y z : Obj A) (g : Hom A y z) (f : Hom A x y) :=
+  let P := (h.fst y z).map0 g ∘ (h.fst x y).map0 f
+  let Q := (h.fst x z).map0 (compCat A g f)
+  let e := iso.{v} (T x) (T z) P Q (h.snd.snd.fst x y z g f) (h.snd.snd.snd.snd.snd x y z g f)
+  LocalLayer.certify.{v} (FunCatNatural (T x) (T z)) P Q e
+
+end NaturalDiagram

@@ -45,7 +45,7 @@ theorem alg_sigma_prop_ext
 
 theorem alg_equiv_to_inj
     (A B : Type)
-    (e : A ≃ B)
+    (e : A ≃ᵢ B)
     (x1 x2 : A)
     (h : e.fst x1 = e.fst x2) :
     x1 = x2 :=
@@ -118,7 +118,7 @@ def algCoeq_universal_equiv
     (A B Z : Type)
     (hSetZ : IsSetGrpd Z)
     (f g : A -> B) :
-    (AlgCoeqSet A B f g -> Z) ≃ AlgCoeqFork A B f g Z :=
+    (AlgCoeqSet A B f g -> Z) ≃ᵢ AlgCoeqFork A B f g Z :=
   let CG := AlgCoeqGrpd A B f g
   let trEqv := Spectra.trunc0_universal_equiv CG Z hSetZ
   let poEqv := Spectra.pushout_universal_equiv B B (Sum A B) Z (algCoeqLhs A B f g) (algCoeqRhs A B f g)
@@ -315,7 +315,7 @@ theorem commAlg_middle_four (C : CommAlg) (x1 x2 y1 y2 : caCar C) :
 def commAlg_tensor_coproduct_universal_equiv
     (A B C : CommAlg)
     (hSetC : IsSetGrpd (caCar C)) :
-    CommAlgHom (tensorCommAlg A B) C ≃ Prod (CommAlgHom A C) (CommAlgHom B C) :=
+    CommAlgHom (tensorCommAlg A B) C ≃ᵢ Prod (CommAlgHom A C) (CommAlgHom B C) :=
   let CA := caAlg C
   let toPair : CommAlgHom (tensorCommAlg A B) C -> Prod (CommAlgHom A C) (CommAlgHom B C) :=
     fun h =>
@@ -495,7 +495,7 @@ def free_lmod_adjunction_equiv
     (X : Type)
     (M : LMod A)
     (hSetM : IsSetGrpd (lmCar A M)) :
-    LModHom A (FreeLMod A X) M ≃ (X -> lmCar A M) :=
+    LModHom A (FreeLMod A X) M ≃ᵢ (X -> lmCar A M) :=
   let toFn : LModHom A (FreeLMod A X) M -> (X -> lmCar A M) :=
     fun phi x => phi.fst (aaOne A, x)
   let fromFn : (X -> lmCar A M) -> LModHom A (FreeLMod A X) M :=
@@ -576,7 +576,7 @@ def relTensor_universal_equiv
     (N : LMod A)
     (Z : Type)
     (hSetZ : IsSetGrpd Z) :
-    (RelTensorSet A M N -> Z) ≃ BalancedMap A M N Z :=
+    (RelTensorSet A M N -> Z) ≃ᵢ BalancedMap A M N Z :=
   algCoeq_universal_equiv
     (RelTensorRel A M N)
     (RelTensorGen A M N)
@@ -658,7 +658,7 @@ def scalar_ext_res_adjunction_equiv
     (M : LMod R)
     (N : LMod S)
     (hSetN : IsSetGrpd (lmCar S N)) :
-    ScalarExtMap R S phi M N ≃ LModHom R M (restrictLMod R S phi N) :=
+    ScalarExtMap R S phi M N ≃ᵢ LModHom R M (restrictLMod R S phi N) :=
   let toRes : ScalarExtMap R S phi M N -> LModHom R M (restrictLMod R S phi N) :=
     fun u =>
       (fun m => u.fst (aaOne S) m,

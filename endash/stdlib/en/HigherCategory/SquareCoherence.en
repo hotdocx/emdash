@@ -1,0 +1,581 @@
+/- The laws for a square use two levels of the action. Keep
+   the same endpoints throughout the comparison and preserve
+   the orientation of the two reversed associators. -/
+import HigherCategory.WeakSquares
+import HigherCategory.GrayLocalAction
+import HoTT.Circle
+open CellContext
+namespace HigherCategory
+
+def WeakLaxTransfData.{u,v} (A : Base.{u}) (B : Base.{v}) (F G : Data.{u,v} A B) :=
+  WeakSquare.Components.{u,v} A B F.fst G.fst
+
+def wltAt0.{u,v} (A : Base.{u}) (B : Base.{v}) (F G : Data.{u,v} A B)
+    (e : WeakLaxTransfData.{u,v} A B F G) (x : ObjAt.{u} A) :
+    Edge.{v} B (F.fst.fst x) (G.fst.fst x) := e.fst x
+
+def wltAt1.{u,v} (A : Base.{u}) (B : Base.{v}) (F G : Data.{u,v} A B)
+    (e : WeakLaxTransfData.{u,v} A B F G) (x y : ObjAt.{u} A) (f : Edge.{u} A x y) :=
+  e.snd x y f
+
+def WeakLaxTransfNat2Law.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e : WeakLaxTransfData.{u,v} A B F G) : Type (max u v) :=
+  forall (x y : ObjAt.{u} A) (p q : Edge.{u} A x y) (a : Edge.{u} (local.{u} A x y) p q),
+    let fx := F.fst.fst x
+    let fy := F.fst.fst y
+    let gx := G.fst.fst x
+    let gy := G.fst.fst y
+    let H := F.fst.snd x y
+    let J := G.fst.snd x y
+    let i := fun (f : Edge.{u} A x y) => comp.{v} B fx gx gy (J f) (e.fst x)
+    let j := fun (f : Edge.{u} A x y) => comp.{v} B fx fy gy (e.fst y) (H f)
+    comp.{v} (local.{v} B fx gy) (i p) (i q) (j q) (e.snd x y q)
+      (pre.{v} B b fx gx gy (e.fst x) (J p) (J q) (G.snd.fst x y p q a)) =
+    comp.{v} (local.{v} B fx gy) (i p) (j p) (j q)
+      (post.{v} B b fx fy gy (e.fst y) (H p) (H q) (F.snd.fst x y p q a)) (e.snd x y p)
+
+def WeakLaxTransfUnitLaw.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e : WeakLaxTransfData.{u,v} A B F G) : Type (max u v) :=
+  forall (x : ObjAt.{u} A),
+    let fx := F.fst.fst x
+    let gx := G.fst.fst x
+    let ex := e.fst x
+    let K := local.{v} B fx gx
+    let i := id.{u} A x
+    let f := F.fst.snd x x i
+    let g := G.fst.snd x x i
+    let p := comp.{v} B fx gx gx (id.{v} B gx) ex
+    let q := comp.{v} B fx gx gx g ex
+    let r := comp.{v} B fx fx gx ex f
+    let s := comp.{v} B fx fx gx ex (id.{v} B fx)
+    comp.{v} K ex q r (e.snd x x i)
+      (comp.{v} K ex p q (pre.{v} B b fx gx gx ex (id.{v} B gx) g (G.snd.snd.fst x))
+        (left.{v} B b fx gx ex)) =
+    comp.{v} K ex s r (post.{v} B b fx fx gx ex (id.{v} B fx) f (F.snd.snd.fst x))
+      (back.{v} B b fx gx ex)
+
+-- Two pastes with the same endpoints. The shorter uses the
+-- compositor of G. The longer moves both squares before applying
+-- the compositor of F. Its first and fifth cells use the reverse.
+@[tag "weak-transf-benabou-prism"]
+def WeakLaxTransfCompPrismLaw.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e : WeakLaxTransfData.{u,v} A B F G) : Type (max u v) :=
+  forall (x y z : ObjAt.{u} A) (g : Edge.{u} A y z) (f : Edge.{u} A x y),
+    let fx := F.fst.fst x
+    let fy := F.fst.fst y
+    let fz := F.fst.fst z
+    let gx := G.fst.fst x
+    let gy := G.fst.fst y
+    let gz := G.fst.fst z
+    let ex := e.fst x
+    let ey := e.fst y
+    let ez := e.fst z
+    let gfA := comp.{u} A x y z g f
+    let ff := F.fst.snd x y f
+    let fg := F.fst.snd y z g
+    let gf := G.fst.snd x y f
+    let gg := G.fst.snd y z g
+    let fgf := F.fst.snd x z gfA
+    let ggf := G.fst.snd x z gfA
+    let h := comp.{v} B gx gy gz gg gf
+    let k := comp.{v} B fx fy fz fg ff
+    let r := comp.{v} B fx gx gy gf ex
+    let s := comp.{v} B fx fy gy ey ff
+    let t := comp.{v} B fy gy gz gg ey
+    let l := comp.{v} B fy fz gz ez fg
+    let a0 := comp.{v} B fx gx gz h ex
+    let a1 := comp.{v} B fx gy gz gg r
+    let a2 := comp.{v} B fx gy gz gg s
+    let a3 := comp.{v} B fx fy gz t ff
+    let a4 := comp.{v} B fx fy gz l ff
+    let a5 := comp.{v} B fx fz gz ez k
+    let a6 := comp.{v} B fx fz gz ez fgf
+    let K := local.{v} B fx gz
+    let step1 := turn.{v} B b fx gx gy gz gg gf ex
+    let step2 := post.{v} B b fx gy gz gg r s (e.snd x y f)
+    let step3 := assoc.{v} B b fx fy gy gz gg ey ff
+    let step4 := pre.{v} B b fx fy gz ff t l (e.snd y z g)
+    let step5 := turn.{v} B b fx fy fz gz ez fg ff
+    let step6 := post.{v} B b fx fz gz ez k fgf (F.snd.snd.snd x y z g f)
+    comp.{v} K a0 (comp.{v} B fx gx gz ggf ex) a6 (e.snd x z gfA)
+      (pre.{v} B b fx gx gz ex h ggf (G.snd.snd.snd x y z g f)) =
+    comp.{v} K a0 a5 a6 step6 (comp.{v} K a0 a4 a5 step5 (comp.{v} K a0 a3 a4 step4
+      (comp.{v} K a0 a2 a3 step3 (comp.{v} K a0 a1 a2 step2 step1))))
+
+def WeakLaxTransfLaws.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e : WeakLaxTransfData.{u,v} A B F G) : Type (max u v) :=
+  Sigma (_ : WeakLaxTransfNat2Law.{u,v} A B b F G e),
+    Sigma (_ : WeakLaxTransfUnitLaw.{u,v} A B b F G e), WeakLaxTransfCompPrismLaw.{u,v} A B b F G e
+
+def WeakLaxTransf.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) : Type (max u v) :=
+  Sigma (e : WeakLaxTransfData.{u,v} A B F G), WeakLaxTransfLaws.{u,v} A B b F G e
+
+def WeakOplaxTransfData.{u,v} (A : Base.{u}) (B : Base.{v}) (F G : Data.{u,v} A B) : Type (max u v) :=
+  Sigma (t : forall (x : ObjAt.{u} A), Edge.{v} B (F.fst.fst x) (G.fst.fst x)),
+    forall (x y : ObjAt.{u} A) (f : Edge.{u} A x y),
+      Edge.{v} (local.{v} B (F.fst.fst x) (G.fst.fst y))
+        (comp.{v} B (F.fst.fst x) (F.fst.fst y) (G.fst.fst y) (t y) (F.fst.snd x y f))
+        (comp.{v} B (F.fst.fst x) (G.fst.fst x) (G.fst.fst y) (G.fst.snd x y f) (t x))
+
+def WeakPseudoTransf.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) : Type (max u v) :=
+  Sigma (e : WeakLaxTransf.{u,v} A B b F G), WeakSquare.Invertible.{u,v} A B F.fst G.fst e.fst
+
+def weakPseudoToOplaxData.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e : WeakPseudoTransf.{u,v} A B b F G) :
+    WeakOplaxTransfData.{u,v} A B F G :=
+  (e.fst.fst.fst,fun x y f => (e.snd x y f).fst.fst)
+
+def WeakModif3.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G : Data.{u,v} A B) (e t : WeakLaxTransfData.{u,v} A B F G) : Type (max u v) :=
+  Sigma (m : forall (x : ObjAt.{u} A),
+    Edge.{v} (local.{v} B (F.fst.fst x) (G.fst.fst x)) (e.fst x) (t.fst x)),
+    forall (x y : ObjAt.{u} A) (f : Edge.{u} A x y),
+      let fx := F.fst.fst x
+      let fy := F.fst.fst y
+      let gx := G.fst.fst x
+      let gy := G.fst.fst y
+      let ff := F.fst.snd x y f
+      let gf := G.fst.snd x y f
+      let a := fun (i : Edge.{v} B fx gx) => comp.{v} B fx gx gy gf i
+      let c := fun (j : Edge.{v} B fy gy) => comp.{v} B fx fy gy j ff
+      let K := local.{v} B fx gy
+      comp.{v} K (a (e.fst x)) (c (e.fst y)) (c (t.fst y))
+        (pre.{v} B b fx fy gy ff (e.fst y) (t.fst y) (m y)) (e.snd x y f) =
+      comp.{v} K (a (e.fst x)) (a (t.fst x)) (c (t.fst y))
+        (t.snd x y f) (post.{v} B b fx gx gy gf (e.fst x) (t.fst x) (m x))
+
+def idWeakLaxTransfData.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B) (F : Data.{u,v} A B) :=
+  WeakSquare.identity.{u,v} A B b F.fst
+
+def vcompWeakLaxTransfData.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (F G H : Data.{u,v} A B) :=
+  WeakSquare.vertical.{u,v} A B b F.fst G.fst H.fst
+
+def prewhiskerWeakLaxTransfData.{l,u,v} (X : Base.{l}) (A : Base.{u}) (B : Base.{v})
+    (F G : Data.{u,v} A B) (K : Data.{l,u} X A) (t : WeakLaxTransfData.{u,v} A B F G) :
+    WeakLaxTransfData.{l,v} X B (composed.{l,u,v} X A B K F) (composed.{l,u,v} X A B K G) :=
+  WeakSquare.before.{l,u,v} X A B F.fst G.fst K.fst t
+
+-- Strictness of the target supplies the interchange and unit
+-- calculations in the next three pasting lemmas. No strictness
+-- of the source or either endpoint map is assumed.
+def idWeakModif3_atStrictHom.{u, v}
+    (A : Base.{u}) (B : StrictCat v) (F G : Data.{u,v} A (strict.{v} B))
+    (eps : WeakLaxTransfData.{u,v} A (strict.{v} B) F G) :
+    WeakModif3.{u,v} A (strict.{v} B) (fixed.{v} B) F G eps eps :=
+  ((fun (x : ObjAt.{u} A) => idCat (Hom B (F.fst.fst x) (G.fst.fst x)) (eps.fst x)),
+   fun (x y : ObjAt.{u} A) (_ : Edge.{u} A x y) => rfl)
+
+theorem wfcCongrArg.{w}
+    (A B : Type w) {x y : A} (p : x = y) (f : A -> B) : f x = f y :=
+  Eq.rec A x (fun (z : A) (_ : x = z) => f x = f z) rfl y p
+
+theorem wfcEqTrans.{w}
+    (A : Type w) {x y z : A} (p : x = y) (q : y = z) : x = z :=
+  Eq.rec A y (fun (w1 : A) (_ : y = w1) => x = w1) p z q
+
+def vcompWeakModif3.{u, v}
+    (A : Base.{u}) (B : StrictCat v) (F G : Data.{u,v} A (strict.{v} B))
+    {eps sigma rho : WeakLaxTransfData.{u,v} A (strict.{v} B) F G}
+    (N : WeakModif3.{u,v} A (strict.{v} B) (fixed.{v} B) F G sigma rho)
+    (M : WeakModif3.{u,v} A (strict.{v} B) (fixed.{v} B) F G eps sigma) :
+    WeakModif3.{u,v} A (strict.{v} B) (fixed.{v} B) F G eps rho :=
+  ((fun (x : ObjAt.{u} A) => compCat (Hom B (F.fst.fst x) (G.fst.fst x)) (N.fst x) (M.fst x)),
+   fun (x y : ObjAt.{u} A) (f : Edge.{u} A x y) =>
+     let fx := F.fst.fst x
+     let fy := F.fst.fst y
+     let gx := G.fst.fst x
+     let gy := G.fst.fst y
+     let ff := F.fst.snd x y f
+     let gf := G.fst.snd x y f
+     wfcEqTrans.{v}
+       (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+       (wfcCongrArg.{v}
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (sigma.fst y) ff)))
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+         (M.snd x y f)
+         (fun w => compCat (Hom B fx gy) (cwhiskerPre B fx fy gy ff (sigma.fst y) (rho.fst y) (N.fst y)) w))
+       (wfcCongrArg.{v}
+         (Obj (Hom (Hom B fx gy) (compCat B gf (sigma.fst x)) (compCat B (rho.fst y) ff)))
+         (Obj (Hom (Hom B fx gy) (compCat B gf (eps.fst x)) (compCat B (rho.fst y) ff)))
+         (N.snd x y f)
+         (fun w => compCat (Hom B fx gy) w (cwhiskerPost B fx gx gy gf (eps.fst x) (sigma.fst x) (M.fst x)))))
+
+def idWeakLaxTransf.{u, v}
+    (A : Base.{u}) (B : StrictCat v) (F : Data.{u,v} A (strict.{v} B)) :
+    WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F F :=
+  (idWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F,
+   ((fun (x y : ObjAt.{u} A) (f0 f1 : Edge.{u} A x y) (_ : Edge.{u} (local.{u} A x y) f0 f1) => rfl),
+    ((fun (_ : ObjAt.{u} A) => rfl),
+     fun (x y z : ObjAt.{u} A) (_ : Edge.{u} A y z) (_ : Edge.{u} A x y) => rfl)))
+
+theorem strictNat2Paste.{v}
+    (B : StrictCat v)
+    (fx fy gx gy hx hy : Obj B)
+    (ff0 ff1 : Obj (Hom B fx fy))
+    (gf0 gf1 : Obj (Hom B gx gy))
+    (hf0 hf1 : Obj (Hom B hx hy))
+    (ex : Obj (Hom B fx gx)) (ey : Obj (Hom B fy gy))
+    (tx : Obj (Hom B gx hx)) (ty : Obj (Hom B gy hy))
+    (f2 : Obj (Hom (Hom B fx fy) ff0 ff1))
+    (g2 : Obj (Hom (Hom B gx gy) gf0 gf1))
+    (h2 : Obj (Hom (Hom B hx hy) hf0 hf1))
+    (e0 : Obj (Hom (Hom B fx gy) (compCat B gf0 ex) (compCat B ey ff0)))
+    (e1 : Obj (Hom (Hom B fx gy) (compCat B gf1 ex) (compCat B ey ff1)))
+    (t0 : Obj (Hom (Hom B gx hy) (compCat B hf0 tx) (compCat B ty gf0)))
+    (t1 : Obj (Hom (Hom B gx hy) (compCat B hf1 tx) (compCat B ty gf1)))
+    (hTau :
+      compCat (Hom B gx hy) t1 (cwhiskerPre B gx hx hy tx hf0 hf1 h2) =
+        compCat (Hom B gx hy) (cwhiskerPost B gx gy hy ty gf0 gf1 g2) t0)
+    (hEps :
+      compCat (Hom B fx gy) e1 (cwhiskerPre B fx gx gy ex gf0 gf1 g2) =
+        compCat (Hom B fx gy) (cwhiskerPost B fx fy gy ey ff0 ff1 f2) e0) :
+    compCat (Hom B fx hy)
+      (compCat (Hom B fx hy)
+        (cwhiskerPost B fx gy hy ty (compCat B gf1 ex) (compCat B ey ff1) e1)
+        (cwhiskerPre B fx gx hy ex (compCat B hf1 tx) (compCat B ty gf1) t1))
+      (cwhiskerPre B fx hx hy (compCat B tx ex) hf0 hf1 h2) =
+    compCat (Hom B fx hy)
+      (cwhiskerPost B fx fy hy (compCat B ty ey) ff0 ff1 f2)
+      (compCat (Hom B fx hy)
+        (cwhiskerPost B fx gy hy ty (compCat B gf0 ex) (compCat B ey ff0) e0)
+        (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf0) t0)) :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hy) (compCat B hf0 tx) (compCat B ty gf1)))
+      (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hy)
+          (cwhiskerPost B fx gy hy ty (compCat B gf1 ex) (compCat B ey ff1) e1)
+          (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf1) w)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B fx gy) (compCat B gf0 ex) (compCat B ey ff1)))
+      (Obj (Hom (Hom B fx hy) (compCat B hf0 (compCat B tx ex)) (compCat B (compCat B ty ey) ff1)))
+      hEps
+      (fun w =>
+        compCat (Hom B fx hy)
+          (cwhiskerPost B fx gy hy ty (compCat B gf0 ex) (compCat B ey ff1) w)
+          (cwhiskerPre B fx gx hy ex (compCat B hf0 tx) (compCat B ty gf0) t0)))
+
+theorem vcompWeakLaxTransf_nat2.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G H : Data.{u,v} A (strict.{v} B)}
+    (tau : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) G H)
+    (eps : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F G) :
+    WeakLaxTransfNat2Law.{u,v} A (strict.{v} B) (fixed.{v} B) F H
+      (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G H tau.fst eps.fst) :=
+  fun (x y : ObjAt.{u} A) (f0 f1 : Edge.{u} A x y) (alpha : Edge.{u} (local.{u} A x y) f0 f1) =>
+    strictNat2Paste.{v} B
+      (F.fst.fst x) (F.fst.fst y) (G.fst.fst x) (G.fst.fst y) (H.fst.fst x) (H.fst.fst y)
+      (F.fst.snd x y f0) (F.fst.snd x y f1) (G.fst.snd x y f0) (G.fst.snd x y f1) (H.fst.snd x y f0) (H.fst.snd x y f1)
+      (eps.fst.fst x) (eps.fst.fst y) (tau.fst.fst x) (tau.fst.fst y)
+      (F.snd.fst x y f0 f1 alpha)
+      (G.snd.fst x y f0 f1 alpha)
+      (H.snd.fst x y f0 f1 alpha)
+      (eps.fst.snd x y f0)
+      (eps.fst.snd x y f1)
+      (tau.fst.snd x y f0)
+      (tau.fst.snd x y f1)
+      (tau.snd.fst x y f0 f1 alpha)
+      (eps.snd.fst x y f0 f1 alpha)
+
+theorem strictUnitPaste.{v}
+    (B : StrictCat v)
+    (fx gx hx : Obj B)
+    (fid : Obj (Hom B fx fx))
+    (gid : Obj (Hom B gx gx))
+    (hid : Obj (Hom B hx hx))
+    (ex : Obj (Hom B fx gx))
+    (tx : Obj (Hom B gx hx))
+    (uF : Obj (Hom (Hom B fx fx) (idCat B fx) fid))
+    (uG : Obj (Hom (Hom B gx gx) (idCat B gx) gid))
+    (uH : Obj (Hom (Hom B hx hx) (idCat B hx) hid))
+    (eId : Obj (Hom (Hom B fx gx) (compCat B gid ex) (compCat B ex fid)))
+    (tId : Obj (Hom (Hom B gx hx) (compCat B hid tx) (compCat B tx gid)))
+    (hTau :
+      compCat (Hom B gx hx) tId (cwhiskerPre B gx hx hx tx (idCat B hx) hid uH) =
+        cwhiskerPost B gx gx hx tx (idCat B gx) gid uG)
+    (hEps :
+      compCat (Hom B fx gx) eId (cwhiskerPre B fx gx gx ex (idCat B gx) gid uG) =
+        cwhiskerPost B fx fx gx ex (idCat B fx) fid uF) :
+    compCat (Hom B fx hx)
+      (compCat (Hom B fx hx)
+        (cwhiskerPost B fx gx hx tx (compCat B gid ex) (compCat B ex fid) eId)
+        (cwhiskerPre B fx gx hx ex (compCat B hid tx) (compCat B tx gid) tId))
+      (cwhiskerPre B fx hx hx (compCat B tx ex) (idCat B hx) hid uH) =
+    cwhiskerPost B fx fx hx (compCat B tx ex) (idCat B fx) fid uF :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hx) tx (compCat B tx gid)))
+      (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hx)
+          (cwhiskerPost B fx gx hx tx (compCat B gid ex) (compCat B ex fid) eId)
+          (cwhiskerPre B fx gx hx ex tx (compCat B tx gid) w)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B fx gx) ex (compCat B ex fid)))
+      (Obj (Hom (Hom B fx hx) (compCat B tx ex) (compCat B (compCat B tx ex) fid)))
+      hEps
+      (fun w => cwhiskerPost B fx gx hx tx ex (compCat B ex fid) w))
+
+theorem vcompWeakLaxTransf_unit.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G H : Data.{u,v} A (strict.{v} B)}
+    (tau : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) G H)
+    (eps : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F G) :
+    WeakLaxTransfUnitLaw.{u,v} A (strict.{v} B) (fixed.{v} B) F H
+      (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G H tau.fst eps.fst) :=
+  fun (x : ObjAt.{u} A) =>
+    strictUnitPaste.{v} B
+      (F.fst.fst x) (G.fst.fst x) (H.fst.fst x)
+      (F.fst.snd x x (id.{u} A x)) (G.fst.snd x x (id.{u} A x)) (H.fst.snd x x (id.{u} A x))
+      (eps.fst.fst x) (tau.fst.fst x)
+      (F.snd.snd.fst x)
+      (G.snd.snd.fst x)
+      (H.snd.snd.fst x)
+      (eps.fst.snd x x (id.{u} A x))
+      (tau.fst.snd x x (id.{u} A x))
+      (tau.snd.snd.fst x)
+      (eps.snd.snd.fst x)
+
+theorem strictPrismPaste.{v}
+    (B : StrictCat v)
+    (fx fy fz gx gy gz hx hy hz : Obj B)
+    (ff : Obj (Hom B fx fy)) (fg : Obj (Hom B fy fz)) (fgf : Obj (Hom B fx fz))
+    (gf : Obj (Hom B gx gy)) (gg : Obj (Hom B gy gz)) (ggf : Obj (Hom B gx gz))
+    (hf : Obj (Hom B hx hy)) (hg : Obj (Hom B hy hz)) (hgf : Obj (Hom B hx hz))
+    (ex : Obj (Hom B fx gx)) (ey : Obj (Hom B fy gy)) (ez : Obj (Hom B fz gz))
+    (tx : Obj (Hom B gx hx)) (ty : Obj (Hom B gy hy)) (tz : Obj (Hom B gz hz))
+    (muF : Obj (Hom (Hom B fx fz) (compCat B fg ff) fgf))
+    (muG : Obj (Hom (Hom B gx gz) (compCat B gg gf) ggf))
+    (muH : Obj (Hom (Hom B hx hz) (compCat B hg hf) hgf))
+    (ef : Obj (Hom (Hom B fx gy) (compCat B gf ex) (compCat B ey ff)))
+    (eg : Obj (Hom (Hom B fy gz) (compCat B gg ey) (compCat B ez fg)))
+    (egf : Obj (Hom (Hom B fx gz) (compCat B ggf ex) (compCat B ez fgf)))
+    (tf : Obj (Hom (Hom B gx hy) (compCat B hf tx) (compCat B ty gf)))
+    (tg : Obj (Hom (Hom B gy hz) (compCat B hg ty) (compCat B tz gg)))
+    (tgf : Obj (Hom (Hom B gx hz) (compCat B hgf tx) (compCat B tz ggf)))
+    (hTau :
+      compCat (Hom B gx hz) tgf (cwhiskerPre B gx hx hz tx (compCat B hg hf) hgf muH) =
+        compCat (Hom B gx hz)
+          (cwhiskerPost B gx gz hz tz (compCat B gg gf) ggf muG)
+          (compCat (Hom B gx hz)
+            (cwhiskerPre B gx gy hz gf (compCat B hg ty) (compCat B tz gg) tg)
+            (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))
+    (hEps :
+      compCat (Hom B fx gz) egf (cwhiskerPre B fx gx gz ex (compCat B gg gf) ggf muG) =
+        compCat (Hom B fx gz)
+          (cwhiskerPost B fx fz gz ez (compCat B fg ff) fgf muF)
+          (compCat (Hom B fx gz)
+            (cwhiskerPre B fx fy gz ff (compCat B gg ey) (compCat B ez fg) eg)
+            (cwhiskerPost B fx gy gz gg (compCat B gf ex) (compCat B ey ff) ef))) :
+    compCat (Hom B fx hz)
+      (compCat (Hom B fx hz)
+        (cwhiskerPost B fx gz hz tz (compCat B ggf ex) (compCat B ez fgf) egf)
+        (cwhiskerPre B fx gx hz ex (compCat B hgf tx) (compCat B tz ggf) tgf))
+      (cwhiskerPre B fx hx hz (compCat B tx ex) (compCat B hg hf) hgf muH) =
+    compCat (Hom B fx hz)
+      (cwhiskerPost B fx fz hz (compCat B tz ez) (compCat B fg ff) fgf muF)
+      (compCat (Hom B fx hz)
+        (cwhiskerPre B fx fy hz ff (compCat B hg (compCat B ty ey)) (compCat B (compCat B tz ez) fg)
+          (compCat (Hom B fy hz)
+            (cwhiskerPost B fy gz hz tz (compCat B gg ey) (compCat B ez fg) eg)
+            (cwhiskerPre B fy gy hz ey (compCat B hg ty) (compCat B tz gg) tg)))
+        (cwhiskerPost B fx hy hz hg (compCat B hf (compCat B tx ex)) (compCat B (compCat B ty ey) ff)
+          (compCat (Hom B fx hy)
+            (cwhiskerPost B fx gy hy ty (compCat B gf ex) (compCat B ey ff) ef)
+            (cwhiskerPre B fx gx hy ex (compCat B hf tx) (compCat B ty gf) tf)))) :=
+  wfcEqTrans.{v}
+    (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+    (wfcCongrArg.{v}
+      (Obj (Hom (Hom B gx hz) (compCat B (compCat B hg hf) tx) (compCat B tz ggf)))
+      (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+      hTau
+      (fun w =>
+        compCat (Hom B fx hz)
+          (cwhiskerPost B fx gz hz tz (compCat B ggf ex) (compCat B ez fgf) egf)
+          (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B tz ggf) w)))
+    (wfcEqTrans.{v}
+      (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+      (wfcCongrArg.{v}
+        (Obj (Hom (Hom B fx gz) (compCat B (compCat B gg gf) ex) (compCat B ez fgf)))
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+        hEps
+        (fun w =>
+          compCat (Hom B fx hz)
+            (cwhiskerPost B fx gz hz tz (compCat B (compCat B gg gf) ex) (compCat B ez fgf) w)
+            (compCat (Hom B fx hz)
+              (cwhiskerPre B fx gx hz ex (compCat B hg (compCat B ty gf)) (compCat B (compCat B tz gg) gf)
+                (cwhiskerPre B gx gy hz gf (compCat B hg ty) (compCat B tz gg) tg))
+              (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B hg (compCat B ty gf))
+                (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))))
+      (wfcCongrArg.{v}
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg ty) (compCat B gf ex)) (compCat B (compCat B tz gg) (compCat B ey ff))))
+        (Obj (Hom (Hom B fx hz) (compCat B (compCat B hg hf) (compCat B tx ex)) (compCat B (compCat B tz ez) fgf)))
+        (@strictCat_middleFourInterchangeU.{v} B fx gy hz (compCat B hg ty) (compCat B tz gg) tg (compCat B gf ex) (compCat B ey ff) ef)
+        (fun mid =>
+          compCat (Hom B fx hz)
+            (cwhiskerPost B fx fz hz (compCat B tz ez) (compCat B fg ff) fgf muF)
+            (compCat (Hom B fx hz)
+              (cwhiskerPre B fx fy hz ff (compCat B tz (compCat B gg ey)) (compCat B (compCat B tz ez) fg)
+                (cwhiskerPost B fy gz hz tz (compCat B gg ey) (compCat B ez fg) eg))
+              (compCat (Hom B fx hz)
+                mid
+                (cwhiskerPre B fx gx hz ex (compCat B (compCat B hg hf) tx) (compCat B hg (compCat B ty gf))
+                  (cwhiskerPost B gx hy hz hg (compCat B hf tx) (compCat B ty gf) tf)))))))
+
+@[tag "weak-transf-prism-closure"]
+theorem vcompWeakLaxTransf_compPrism.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G H : Data.{u,v} A (strict.{v} B)}
+    (tau : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) G H)
+    (eps : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F G) :
+    WeakLaxTransfCompPrismLaw.{u,v} A (strict.{v} B) (fixed.{v} B) F H
+      (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G H tau.fst eps.fst) :=
+  fun (x y z : ObjAt.{u} A) (g : Edge.{u} A y z) (f : Edge.{u} A x y) =>
+    strictPrismPaste.{v} B
+      (F.fst.fst x) (F.fst.fst y) (F.fst.fst z)
+      (G.fst.fst x) (G.fst.fst y) (G.fst.fst z)
+      (H.fst.fst x) (H.fst.fst y) (H.fst.fst z)
+      (F.fst.snd x y f) (F.fst.snd y z g) (F.fst.snd x z (comp.{u} A x y z g f))
+      (G.fst.snd x y f) (G.fst.snd y z g) (G.fst.snd x z (comp.{u} A x y z g f))
+      (H.fst.snd x y f) (H.fst.snd y z g) (H.fst.snd x z (comp.{u} A x y z g f))
+      (eps.fst.fst x) (eps.fst.fst y) (eps.fst.fst z)
+      (tau.fst.fst x) (tau.fst.fst y) (tau.fst.fst z)
+      (F.snd.snd.snd x y z g f)
+      (G.snd.snd.snd x y z g f)
+      (H.snd.snd.snd x y z g f)
+      (eps.fst.snd x y f)
+      (eps.fst.snd y z g)
+      (eps.fst.snd x z (comp.{u} A x y z g f))
+      (tau.fst.snd x y f)
+      (tau.fst.snd y z g)
+      (tau.fst.snd x z (comp.{u} A x y z g f))
+      (tau.snd.snd.snd x y z g f)
+      (eps.snd.snd.snd x y z g f)
+
+def vcompWeakLaxTransf.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G H : Data.{u,v} A (strict.{v} B)}
+    (tau : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) G H)
+    (eps : WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F G) :
+    WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) F H :=
+  (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G H tau.fst eps.fst,
+   (@vcompWeakLaxTransf_nat2.{u, v} A B F G H tau eps,
+    (@vcompWeakLaxTransf_unit.{u, v} A B F G H tau eps,
+     @vcompWeakLaxTransf_compPrism.{u, v} A B F G H tau eps)))
+
+theorem vcompWeakLaxTransfData_assoc_rfl.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G H K : Data.{u,v} A (strict.{v} B)}
+    (rho : WeakLaxTransfData.{u,v} A (strict.{v} B) H K)
+    (tau : WeakLaxTransfData.{u,v} A (strict.{v} B) G H)
+    (eps : WeakLaxTransfData.{u,v} A (strict.{v} B) F G) :
+    vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G K
+      (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) G H K rho tau)
+      eps =
+    vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F H K
+      rho
+      (vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G H tau eps) :=
+  rfl
+
+theorem vcompWeakLaxTransfData_idLeft_rfl.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G : Data.{u,v} A (strict.{v} B)}
+    (eps : WeakLaxTransfData.{u,v} A (strict.{v} B) F G) :
+    vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F G G (idWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) G) eps = eps :=
+  rfl
+
+theorem vcompWeakLaxTransfData_idRight_rfl.{u, v}
+    (A : Base.{u}) (B : StrictCat v) {F G : Data.{u,v} A (strict.{v} B)}
+    (eps : WeakLaxTransfData.{u,v} A (strict.{v} B) F G) :
+    vcompWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F F G eps (idWeakLaxTransfData.{u,v} A (strict.{v} B) (fixed.{v} B) F) = eps :=
+  rfl
+
+-- Keep the endpoint type P. Reading only the data used by the
+-- laws does not identify two maps that agree on those data.
+@[tag "weak-fun-cat-core"]
+def WeakFunCat.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (P : Type (max u v)) (read : P -> Data.{u,v} A B) : Type (max u v + 1) :=
+  let S := fun (F G : P) => WeakLaxTransfData.{u,v} A B (read F) (read G)
+  let T := fun (F G : P) => WeakLaxTransf.{u,v} A B b (read F) (read G)
+  Sigma (ObjFun : Type (max u v)), Sigma (_ : ObjFun = P),
+    Sigma (U : P -> P -> Type (max u v)), Sigma (_ : forall (F G : P), U F G = T F G),
+      Sigma (_ : forall (F : P), S F F), forall (F G H : P), S G H -> S F G -> S F H
+
+def mkWeakFunCat.{u,v} (A : Base.{u}) (B : Base.{v}) (b : Pasting.{v} B)
+    (P : Type (max u v)) (read : P -> Data.{u,v} A B) : WeakFunCat.{u,v} A B b P read :=
+  (P,(rfl,((fun F G => WeakLaxTransf.{u,v} A B b (read F) (read G)),((fun F G => rfl),
+    ((fun F => idWeakLaxTransfData.{u,v} A B b (read F)),
+      fun F G H => vcompWeakLaxTransfData.{u,v} A B b (read F) (read G) (read H))))))
+
+@[tag "coherent-weak-fun-cat"]
+def CoherentWeakFunCat.{u,v} (A : Base.{u}) (B : StrictCat v)
+    (P : Type (max u v)) (read : P -> Data.{u,v} A (strict.{v} B)) : Type (max u v + 1) :=
+  let T := fun (F G : P) => WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) (read F) (read G)
+  let M := fun (F G : P) (e d : T F G) =>
+    WeakModif3.{u,v} A (strict.{v} B) (fixed.{v} B) (read F) (read G) e.fst d.fst
+  Sigma (ObjFun : Type (max u v)), Sigma (_ : ObjFun = P),
+    Sigma (U : P -> P -> Type (max u v)), Sigma (_ : forall (F G : P), U F G = T F G),
+      Sigma (_ : forall (F : P), T F F),
+        Sigma (_ : forall (F G H : P), T G H -> T F G -> T F H),
+          Sigma (_ : forall (F G : P) (e : T F G), M F G e e),
+            forall (F G : P) (e d r : T F G), M F G d r -> M F G e d -> M F G e r
+
+def mkCoherentWeakFunCat.{u,v} (A : Base.{u}) (B : StrictCat v)
+    (P : Type (max u v)) (read : P -> Data.{u,v} A (strict.{v} B)) :
+    CoherentWeakFunCat.{u,v} A B P read :=
+  (P,(rfl,((fun F G => WeakLaxTransf.{u,v} A (strict.{v} B) (fixed.{v} B) (read F) (read G)),
+    ((fun F G => rfl),((fun F => idWeakLaxTransf.{u,v} A B (read F)),
+      ((fun F G H => @vcompWeakLaxTransf.{u,v} A B (read F) (read G) (read H)),
+       ((fun F G e => idWeakModif3_atStrictHom.{u,v} A B (read F) (read G) e.fst),
+        fun F G e d r => @vcompWeakModif3.{u,v} A B (read F) (read G) e.fst d.fst r.fst)))))))
+
+-- At level one, allow all the local inputs accepted by the
+-- operations. The input family may retain more structure than the
+-- restriction to the current Hom.
+def circleToGrpd0_WeakFunCat :=
+  let A := strict (Path Circle)
+  let B := strict.{1} (GrpdCat 0)
+  mkWeakFunCat.{0,1} A B (fixed.{1} (GrpdCat 0)) (Data.{0,1} A B) (fun F => F)
+
+def circleToGrpd0_CoherentWeakFunCat :=
+  let A := strict (Path Circle)
+  let B := strict.{1} (GrpdCat 0)
+  mkCoherentWeakFunCat.{0,1} A (GrpdCat 0) (Data.{0,1} A B) (fun F => F)
+
+def catLaxToGrpd0_WeakFunCat :=
+  let A := gray.{1} (CatLax 0)
+  let B := strict.{1} (GrpdCat 0)
+  mkWeakFunCat.{1,1} A B (fixed.{1} (GrpdCat 0)) (Data.{1,1} A B) (fun F => F)
+
+def catLaxToGrpd0_CoherentWeakFunCat :=
+  let A := gray.{1} (CatLax 0)
+  let B := strict.{1} (GrpdCat 0)
+  mkCoherentWeakFunCat.{1,1} A (GrpdCat 0) (Data.{1,1} A B) (fun F => F)
+
+def constCircleBoolLaxFun : Data.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) :=
+  promote.{0,1} (Path Circle) (GrpdCat 0) (fun^f (_ : Path Circle) : GrpdCat 0 => Bool)
+
+def boolNotGrpdWeakLaxTransf :
+    WeakLaxTransf.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) (fixed.{1} (GrpdCat 0))
+      constCircleBoolLaxFun constCircleBoolLaxFun :=
+  (((fun (_ : Circle) => Bool.not),
+    fun (_ _ : Circle) (_ : _) => rfl),
+   ((fun (_ _ : Circle) (_ _ : _) (_ : _) => rfl),
+    ((fun (_ : Circle) => rfl),
+     fun (_ _ _ : Circle) (_ _ : _) => rfl)))
+
+def boolDoubleNotGrpdWeakLaxTransf :
+    WeakLaxTransf.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) (fixed.{1} (GrpdCat 0))
+      constCircleBoolLaxFun constCircleBoolLaxFun :=
+  @vcompWeakLaxTransf.{0,1} (strict (Path Circle)) (GrpdCat 0)
+    constCircleBoolLaxFun constCircleBoolLaxFun constCircleBoolLaxFun
+    boolNotGrpdWeakLaxTransf
+    boolNotGrpdWeakLaxTransf
+
+theorem boolDoubleNotGrpdWeakLaxTransf_atBase_true_rfl :
+    (boolDoubleNotGrpdWeakLaxTransf.fst.fst Circle.base) true = true :=
+  rfl
+
+end HigherCategory

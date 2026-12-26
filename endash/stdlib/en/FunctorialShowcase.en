@@ -37,7 +37,7 @@ theorem directed_double_loop_encode :
 
 /-- Directed Pillar 3 Equivalence: `Obj (Hom WalkingEnd base base) ≃ Nat`. -/
 theorem walking_end_hom_equiv_nat :
-    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ Nat :=
+    Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base) ≃ᵢ Nat :=
   WalkingEnd.homEquivNat
 
 /-- Group-completion functor `WalkingEnd → Path Circle` maps `WalkingEnd.loop ↦ Circle.loop` judgmentally! -/

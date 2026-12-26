@@ -631,78 +631,32 @@ prerequisites and keeps the selected results. The formal layer has a different
 role: it expresses the whole universal constructions and proves the
 categorical statements about their actual maps.
 
-The primary bridge supplies a native model M containing the whole kernel and
-cokernel adjunction structures, together with the initial-zero capability
-needed by the construction. Its normality N is a separate supplied input.
-Write Hᴹ for the resulting whole homology functor.
-
-Introducing a raw chain pair into the native zero-cone category and applying
-Hᴹ gives the formal homology observation. Introducing a raw chain map into
-the native Hom and applying the same Hᴹ gives its map observation. The
-prefix `raw` in these adapters identifies matrix/presentation input; it does
-not name an earlier homology algorithm.
+To interpret these presentations in a Freyd model, one needs kernel and
+cokernel adjunctions, normality and a zero object. A comparison of induced
+quotient maps must include their endpoints. In particular, interpreting an
+entire displayed sequence requires agreement on the middle object of
+each adjacent pair. Matrix equations do not supply this agreement.
 
 <!-- evidence:NATIVE-FREYD-MODEL -->
 
-> **Formal status — checked.** Evidence `NATIVE-FREYD-MODEL`.
-> `FreydAdjunctionModel` supplies the actual whole adjunction structures.
-> Native H and its Hom action consume introduced chain data directly.
-> Model normality, model-side row short-exactness and realization on the
-> selected presentations remain explicit contracts. No legacy homology
-> model is a prerequisite of this route.
+> **Checked integral example.** The nonsplitting calculation and the
+> nonzero connecting class are formal results. The Freyd model and the
+> assignment of the displayed matrices to its arrows are further inputs.
 
-### What Is Computed, Supplied, And Proved
+### What the three-row calculation establishes
 
-The distinctions can be read as three different obligations:
-
-| Layer | Retained data | Meaning |
-| --- | --- | --- |
-| CAS computation | Matrices, presentations, coefficient witnesses and selected outputs | Executable algebra and its checked/adopted equations |
-| Model interpretation | The whole model, normality, row semantics and complete-arrow agreements | Explicit semantic contracts connecting the formal operations to those selections |
-| Native proof | Canonical comparison inverses and exactness certificates | Results derived from the preceding context, without an output-exactness assumption |
-
-The frontend automates preparation, equation lookup and reuse, construction
-of the raw input terms, complete-arrow observation, endpoint matching and
-certificate assembly. A user does not manually assemble a new naturality
-square at each position of the LES. This automation does not prove every
-semantic model contract from a matrix computation. A closed construction of
-the full model is separate work.
-
-A complete arrow observation retains its source, target and arrow in the
-existing arrow-object carrier. An interpretation relates this whole
-observation to the reified selected CAS arrow. This is stronger bookkeeping
-than comparing only the entries of its raw matrix: adjacent arrows must use
-the same actual selected endpoints.
-
-The finite displayed diagram retains all its complete arrows and their
-endpoint matching. Its exactness certificate is indexed by that same diagram
-and a retained native input for every adjacent pair. The constructor chooses
-the appropriate native proof according to the pair:
-
-- H(i),H(p): exactness at the middle homology;
-- H(p),δ: exactness at the source of the connecting map;
-- δ,H(i): exactness at its target.
-
-The categorical input comparisons of Section 31.5 first put each original
-proof at the actual public native pair. The existing interpretation paths
-then attach its complete arrow observations to the displayed CAS pair.
-The Ω witness is retained unchanged at this last step. The finite certificate
-has one such entry for every interior position, so its length and coverage
-are part of the checked result.
+Start with a three-row window of abelian groups satisfying the hypotheses
+of `LES.exact_at_HB`. The conclusion gives exactness at the middle
+homology. To apply it to a displayed pair, one must identify its maps
+with the two induced maps. A proof for a longer window must also
+account for the positions on both sides of the connecting map.
 
 <!-- evidence:NATIVE-CAS-DISPLAYED-EXACTNESS -->
 
-> **Formal status — checked.** Evidence
-> `NATIVE-CAS-DISPLAYED-EXACTNESS`. The native public-pair proofs and finite
-> certificate constructors derive exactness of the complete displayed
-> diagram under the original model and interpretation contracts. The
-> concrete frontend replay checks all its pair certificates and the whole
-> result. The certificate constructor adds no assumption or trust decision.
-
-The native snake has an analogous complete displayed certificate. It uses
-the general whole snake, its original maps and exactness data, and the
-existing complete-arrow interpretations. Its proof–CAS consumer does not
-need an equivalence with the former snake implementation.
+> **Checked equations and conditional exactness.** `IntRing.BasisChange`
+> specifies the change of bases. `LES.exact_at_HB` concerns the supplied
+> categorical window. The cited declarations leave the interpretation
+> of a complete displayed CAS diagram open.
 
 ## 31.11 A Nonsplit Example With A Nonzero Connecting Map
 
@@ -796,22 +750,23 @@ source, inputs and proof terms. During assembly the tests forbid rerunning
 the homology, connecting, kernel and weak-pullback algorithms; missing map
 coverage and changed endpoint data are rejected.
 
-In `endash` (`Algebra.CAS`, `src/cas/*`, and `tests/phase_h5_nonsplit_cas_homology_showcase.test.ts`),
-the untrusted `BigInt` CAS engine computes Smith Normal Form ($P A Q = D$) over
-$\mathbb{Z}$ and $k[x]$, Buchberger Gröbner bases over $k[x_1,\ldots,x_n]$, and
-syzygy modules, and **reifies explicit unimodular and lifting witness matrices**
-whose equations (`IntRing.SnfCert`, `F2Poly.SnfCert`,
-`IntRing.bockstein_nonsplit`, `IntRing.bockstein_delta_nonzero`) are verified
-directly inside `endash`'s trusted kernel (`by cas_snf`) with **`0` axioms and
-zero unverified trust adoption**!
+What does a change of basis establish? Given a matrix $M$, the witnesses
+are $U,U^{-1},V,V^{-1}$. Four equations check the inverses and the fifth
+checks $UMV=D$. With identity changes every matrix is equivalent to
+itself. In particular $\mathrm{diag}(2,3)$ satisfies the equations, even
+though $2$ does not divide $3$.
 
-> **Formal status — checked (`0`-axiom LCF CAS certificates).** Both the
-> nonsplit integral Bockstein sequence $0 \to \mathbb{Z} \xrightarrow{\cdot 2} \mathbb{Z} \to \mathbb{Z}/2\mathbb{Z} \to 0$
-> and polynomial $k[x]/(x)$ complexes are certified end-to-end by `Algebra.CAS`
-> and `Cat.Homology`. In **Volume I**, this exact `AbelianCat` + LCF CAS spine
-> receives the t-structure heart $\mathcal{C}^\heartsuit$ of stable
-> $\infty$-categories (`HA Theorem 1.2.1.11`), Massey exact couples, certified
-> UCSS/AHSS spectral sequences, and multiplicative graded `Ext` algebras.
+The stronger Smith check verifies the shapes, the diagonal with zeros
+after the nonzero prefix, the choice of associates and the witnesses
+$d_{i+1}=q_i d_i$. The reported rank counts this prefix. A linear
+lifting equation is a separate obligation.
+
+> **Formal status — checked.** The tactic `cas_basis_change` supplies
+> the five equations of `IntRing.BasisChange` or `F2Poly.BasisChange`.
+> For concrete inputs `verifySmithWitness` checks the additional
+> predicates. The integral nonsplitting and nonzero boundary arguments
+> have their own proofs `IntRing.bockstein_nonsplit` and
+> `IntRing.bockstein_delta_nonzero`.
 
 ### Retained Observations And Retired Implementations
 

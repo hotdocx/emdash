@@ -52,9 +52,8 @@ node endash/dist/endash-cli.cjs book build
 ```
 
 Opening `endash/dist/books/index.html` launches the zero-CDN static
-**Two-Volume Reader & Interactive Blueprint**, with direct *"Open in
-Playground"* links into `endash/playground/index.html` (`< 190 KiB` gzipped
-browser prover engine + pre-verified `0`-axiom stdlib snapshot pack).
+**Four-Volume Reader & Interactive Blueprint**, with direct *"Open in
+Playground"* links into `endash/playground/index.html` (browser prover engine + pre-verified `0`-axiom stdlib snapshot pack).
 
 ## Notation Conventions
 

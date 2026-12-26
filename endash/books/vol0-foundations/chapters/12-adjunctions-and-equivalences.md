@@ -9,7 +9,7 @@ representability. These presentations explain one another, but they should
 not be collapsed before their hypotheses and equality modes have been stated.
 
 Equivalence requires the same care. Carrier equivalence, isomorphism of two
-objects, equivalence of ordinary categories, and native omega-equivalence
+objects, equivalence of ordinary categories, and recursive inverse evidence
 answer different questions. This chapter builds the adjunction interface
 first, derives its selected monad computation, and then uses the same
 representability perspective to organize those notions.
@@ -457,15 +457,15 @@ The word *equivalence* will be qualified according to the following table.
 | isomorphism of precategories | a functor that is fully faithful and whose object map is a carrier equivalence | strict invertibility of the whole ordinary presentation |
 | categorical equivalence | a functor with a quasi-inverse promoted to coherent adjoint-equivalence data | sameness up to natural isomorphism |
 | weak equivalence | fully faithful and merely essentially surjective | property-level ordinary categorical equivalence criterion |
-| native omega-equivalence | a selected arrow with recursively usable inverse evidence | equivalence inside an arbitrary native iterated category |
+| recursive inverse evidence | a selected arrow with recursively usable inverse evidence | equivalence inside an arbitrary native iterated category |
 
 These rows interact only through explicit theorems. A carrier equivalence
 between object types need not preserve homs. An ordinary isomorphism compares
 objects in one category, not two entire categories. A categorical equivalence
-uses functors and natural isomorphisms. Native omega-equivalence can be
-applied to objects of `Cat_cat`, but its recursive equality-valued
-interface is not definitionally the HoTT package of fully faithful and
-essentially surjective data.
+uses functors and natural isomorphisms. For a particular directed
+category, the library can instead ask for a tree of inverse choices.
+The comparison with full faithfulness and essential surjectivity
+depends on the category and its chosen notion of equivalence.
 
 ## 12.8 Full Faithfulness And Essential Surjectivity
 
@@ -567,9 +567,9 @@ categories is a 2-type.
 
 ## 12.11 What The Active Equivalence Layer Proves
 
-At the object level, the active code packages carrier equivalence and native
-omega-equivalence separately. It also lifts ordinary isomorphism evidence to
-native omega-equivalence evidence.
+At the object level `IsomorphismWitness.lift` turns two cancellation
+paths for a single chosen inverse into a recursive witness. It takes
+the forward arrow as an argument.
 
 <!-- evidence:EQUIV-ORDINARY-ISO-LIFT -->
 
@@ -583,8 +583,7 @@ binary representable comparison. These facts are sufficient for the later
 weighted-limit preservation theorem. They are not yet a complete native
 theory of categorical equivalence.
 
-There is also an important mapping equivalence whose source-functorial
-packaging is not yet an adjunction. For every category $C$ and groupoid $G$,
+For every strict category $C$ and groupoidal type $G$,
 restriction along the groupoidification unit gives
 
 $$
@@ -593,10 +592,10 @@ $$
 \operatorname{Functor}(C,\operatorname{Path}(G)).
 $$
 
-The forward and inverse operations are whole functors and satisfy whole
-beta/eta comparisons. In `endash` (`HoTT.Groupoidify`), this target-side
-mapping equivalence is complemented by checked `0`-axiom source functoriality
-(`Groupoidify.map`, `Groupoidify.map_id`, `Groupoidify.map_comp`) and the full
+The right side is the type of strict functors, including their actions.
+Endash uses the trusted HIT paths for the two composites at each input.
+`HoTT.Groupoidify` complements this equivalence with source functoriality
+(`Groupoidify.map`, `Groupoidify.map_id`, `Groupoidify.map_comp`) and the
 reflection adjunction `Groupoidify ⊣ Path` (`Groupoidify.path_reflection_equiv`,
 `adjunction_naturality`, `left_triangle`, `right_triangle`).
 
@@ -624,7 +623,7 @@ native adjoint equivalence would require:
 
 > **Formal status — research boundary.** The missing result is a native
 > fully-faithful-plus-essentially-surjective characterization compatible with
-> `OmegaEquiv`, `Functor_cat`, and higher transfors. Ordinary HoTT
+> `Chosen.Equivalence`, `Functor_cat`, and higher transfors. Ordinary HoTT
 > equivalence theorems are used only in their stated 1-categorical
 > specialization.
 

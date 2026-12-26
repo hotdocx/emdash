@@ -1,0 +1,152 @@
+/- Keep the previous boundary, its parallel inputs and their
+   complete readings. Height k is independent of simplex length n.
+   For every successor the two previous sides must remain fixed. -/
+import HigherCategory.OrderedAxes
+open IndexedPrism
+open Incoming
+namespace Globe
+
+def Test (B : StrictCat 0) : Type 1 := Sigma (C : StrictCat 0), Functor B C
+def Sides (B : StrictCat 0) : Type 1 := Sigma (I : Type), I -> Test B
+
+def empty (B : StrictCat 0) : Empty -> Test B := by
+  intro x
+  cases x
+def noSides (B : StrictCat 0) : Sides B := (Empty,empty B)
+def endpoint (B : StrictCat 0) : Bool -> Test (Prism.Arrow B) := by
+  intro b
+  cases b with
+  | false => exact (B,Prism.start B)
+  | true => exact (B,Prism.endAt B)
+def two (B : StrictCat 0) : Sides (Prism.Arrow B) := (Bool,endpoint B)
+
+def Fixed (A B : StrictCat 0) (S : Sides B) (F G : Diagram A B) (t : Response A B F G) : Type 1 :=
+  forall (n : Nat) (s : Label n A) (i : S.fst),
+    Column.Fixed n B (S.snd i).fst (S.snd i).snd (F.fst n s) (G.fst n s) (t.fst n s).fst
+
+def Cell (A B : StrictCat 0) (S : Sides B) (F G : Diagram A B) : Type 1 :=
+  Sigma (t : Response A B F G), Fixed A B S F G t
+
+def identity (A B : StrictCat 0) (S : Sides B) (F : Diagram A B) : Cell A B S F F :=
+  (unit A B F, fun n s i => Column.stayFixed n B (S.snd i).fst (S.snd i).snd (F.fst n s))
+
+def paste (A B : StrictCat 0) (S : Sides B) (F G H : Diagram A B)
+    (t : Cell A B S F G) (u : Cell A B S G H) : Cell A B S F H :=
+  (compose A B F G H t.fst u.fst,
+    fun n s i =>
+      Column.composeFixed n B (S.snd i).fst (S.snd i).snd (F.fst n s) (G.fst n s) (H.fst n s)
+        (t.fst.fst n s).fst (u.fst.fst n s).fst (t.snd n s i) (u.snd n s i))
+
+theorem boundary (A B : StrictCat 0) (S : Sides B) (F G : Diagram A B)
+    (t : Cell A B S F G) (n : Nat) (s : Label n A) (i : S.fst) :
+    let C : StrictCat 0 := (S.snd i).fst
+    let Q := (S.snd i).snd
+    send n (Prism.Arrow B) (Prism.Arrow C) (Column.act B C Q) ((prism A B F G t.fst).fst n s) =
+      send n B (Prism.Arrow C) (Prism.Units C ∘ Q) (F.fst n s) :=
+  Column.restriction n B (S.snd i).fst (S.snd i).snd (F.fst n s) (G.fst n s) (t.fst.fst n s).fst (t.snd n s i)
+
+def Frame (A : StrictCat 0) : Type 2 :=
+  Sigma (B : StrictCat 0), Sigma (I : Type 1), Sigma (U : I -> Type 1),
+    Sigma (r : forall (i : I), U i -> Diagram A B), Sides B
+
+def site (A : StrictCat 0) (C : Frame A) := C.snd.fst
+def cells (A : StrictCat 0) (C : Frame A) (i : site A C) := C.snd.snd.fst i
+def image (A : StrictCat 0) (C : Frame A) (i : site A C) (t : cells A C i) :=
+  C.snd.snd.snd.fst i t
+def sides (A : StrictCat 0) (C : Frame A) := C.snd.snd.snd.snd
+
+def Edge (A : StrictCat 0) (C : Frame A) (i : site A C) (t u : cells A C i) : Type 1 :=
+  Cell A C.fst (sides A C) (image A C i t) (image A C i u)
+
+def Parallel (A : StrictCat 0) (C : Frame A) : Type 1 :=
+  Sigma (i : site A C), Sigma (t : cells A C i), cells A C i
+
+def step (A : StrictCat 0) (C : Frame A) : Frame A :=
+  (Prism.Arrow C.fst,(Parallel A C,
+    ((fun r => Edge A C r.fst r.snd.fst r.snd.snd),
+      ((fun r t => prism A C.fst (image A C r.fst r.snd.fst) (image A C r.fst r.snd.snd) t.fst),
+        two C.fst))))
+
+def first (A B : StrictCat 0) : Frame A :=
+  (B,(Unit,((fun _ => Diagram A B),((fun _ t => t),noSides B))))
+
+def stage (A B : StrictCat 0) (k : Nat) : Frame A :=
+  Nat.rec (fun _ => Frame A) (first A B) (fun _ prev => step A prev) k
+
+def unitAt (A B : StrictCat 0) (k : Nat) (i : site A (stage A B k))
+    (t : cells A (stage A B k) i) : cells A (stage A B (Nat.succ k)) (i,(t,t)) :=
+  let C := stage A B k
+  identity A C.fst (sides A C) (image A C i t)
+
+def composeAt (A B : StrictCat 0) (k : Nat) (i : site A (stage A B k))
+    (t u v : cells A (stage A B k) i)
+    (a : cells A (stage A B (Nat.succ k)) (i,(t,u)))
+    (b : cells A (stage A B (Nat.succ k)) (i,(u,v))) :
+    cells A (stage A B (Nat.succ k)) (i,(t,v)) :=
+  let C := stage A B k
+  paste A C.fst (sides A C) (image A C i t) (image A C i u) (image A C i v) a b
+
+-- The laws compare the operators on all earlier inputs and all
+-- end identifications. No equality between witnesses is postulated.
+def whole (A : StrictCat 0) (C : Frame A) (i : site A C) (t u : cells A C i)
+    (r : Edge A C i t u) :
+    forall (n : Nat) (s : Label n A),
+      Column.Move n C.fst ((image A C i t).fst n s) ((image A C i u).fst n s) :=
+  fun n s => (r.fst.fst n s).fst
+
+theorem onLeft (A B : StrictCat 0) (k : Nat) (i : site A (stage A B k))
+    (t u : cells A (stage A B k) i) (r : Edge A (stage A B k) i t u) :
+    whole A (stage A B k) i t u (composeAt A B k i t t u (unitAt A B k i t) r) =
+      whole A (stage A B k) i t u r := by
+  funext n
+  funext s
+  funext P
+  funext F
+  funext p
+  exact
+    let C := stage A B k
+    let x := (image A C i t).fst n s
+    let y := (image A C i u).fst n s
+    let f := r.fst.fst n s
+    Column.left n C.fst x y f.fst f.snd.snd P F p
+
+theorem onRight (A B : StrictCat 0) (k : Nat) (i : site A (stage A B k))
+    (t u : cells A (stage A B k) i) (r : Edge A (stage A B k) i t u) :
+    whole A (stage A B k) i t u (composeAt A B k i t u u r (unitAt A B k i u)) =
+      whole A (stage A B k) i t u r := by
+  funext n
+  funext s
+  funext P
+  funext F
+  funext p
+  exact
+    let C := stage A B k
+    let x := (image A C i t).fst n s
+    let y := (image A C i u).fst n s
+    let f := r.fst.fst n s
+    Column.right n C.fst x y f.fst P F p
+
+theorem associative (A B : StrictCat 0) (k : Nat) (i : site A (stage A B k))
+    (t u v w : cells A (stage A B k) i)
+    (a : Edge A (stage A B k) i t u)
+    (b : Edge A (stage A B k) i u v)
+    (c : Edge A (stage A B k) i v w) :
+    whole A (stage A B k) i t w (composeAt A B k i t v w (composeAt A B k i t u v a b) c) =
+    whole A (stage A B k) i t w (composeAt A B k i t u w a (composeAt A B k i u v w b c)) := by
+  funext n
+  funext s
+  funext P
+  funext F
+  funext p
+  exact
+    let C := stage A B k
+    let x := (image A C i t).fst n s
+    let y := (image A C i u).fst n s
+    let z := (image A C i v).fst n s
+    let h := (image A C i w).fst n s
+    let e := a.fst.fst n s
+    let f := b.fst.fst n s
+    let g := c.fst.fst n s
+    Column.assoc n C.fst x y z h e.fst f.fst g.fst g.snd.snd P F p
+
+end Globe

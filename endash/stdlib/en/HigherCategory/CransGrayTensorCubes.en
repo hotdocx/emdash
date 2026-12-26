@@ -178,7 +178,7 @@ def CurriedGray2Functor (A B : Cat1) (DS : Strict2CatWithSetHom1) : Type :=
     Constructive equivalence `(A ⊗_Gray B → D) ≃ (A → [B, D]_lax)` (`CubicalGrayMap2 ≃ CurriedGray2Functor`)
     whose roundtrips hold with `0` axioms! -/
 def cubicalGrayMap2_equiv_curried (A B : Cat1) (DS : Strict2CatWithSetHom1) :
-    CubicalGrayMap2 A B DS ≃ CurriedGray2Functor A B DS :=
+    CubicalGrayMap2 A B DS ≃ᵢ CurriedGray2Functor A B DS :=
   (fun (M : CubicalGrayMap2 A B DS) => (cubical2ToCurried2Data A B DS.fst M.fst, M.snd),
     (fun (K : CurriedGray2Functor A B DS) => (curried2ToCubical2Data A B DS.fst K.fst, K.snd),
       (fun (M : CubicalGrayMap2 A B DS) =>
@@ -462,7 +462,7 @@ def CurriedGray3Functor (A B C : Cat1) (D : Strict2Cat) : Type :=
 /-- **Crans–Gray 3-Variable Tensor Universal Adjunction (`cubicalGrayMap3_equiv_curried`, `0` Axioms)**:
     `(A ⊗_Gray B ⊗_Gray C → D) ≃ (A → [B, [C, D]_lax]_lax)`! -/
 def cubicalGrayMap3_equiv_curried (A B C : Cat1) (D : Strict2Cat) :
-    CubicalGrayMap3 A B C D ≃ CurriedGray3Functor A B C D :=
+    CubicalGrayMap3 A B C D ≃ᵢ CurriedGray3Functor A B C D :=
   (fun (M : CubicalGrayMap3 A B C D) => (cubical3ToCurried3Data A B C D M.fst, M.snd),
     (fun (K : CurriedGray3Functor A B C D) => (curried3ToCubical3Data A B C D K.fst, K.snd),
       (fun (M : CubicalGrayMap3 A B C D) =>

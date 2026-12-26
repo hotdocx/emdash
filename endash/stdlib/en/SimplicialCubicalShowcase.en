@@ -27,7 +27,7 @@ theorem simplex_face_code_3_2_uninhabited :
 
 /-- Groupoidal Cotensor / Power Universal Equivalence `(B → X → Y) ≃ (X → B → Y)` (`0` axioms)! -/
 theorem grpd_cotensor_power_equiv (X : Grpd 0) (B : Grpd 0) (Y : Grpd 0) :
-    (B → X → Y) ≃ (X → B → Y) :=
+    (B → X → Y) ≃ᵢ (X → B → Y) :=
   WeightedLimits.grpd_cotensor_univ_equiv X B Y
 
 /-- Negative Control (`NC-11a`): Non-right-adjoint `Const_0 : 1 → WalkingArrow` fails to preserve

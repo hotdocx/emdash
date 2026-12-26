@@ -1,0 +1,275 @@
+/- n counts vertices, including the empty input. A face code tests
+   the last vertex first. Keep it by entering its incoming slice,
+   or remove it by the projection on the entire remaining flag. -/
+import HigherCategory.StrictSlice
+import Init.Nat
+import Cat.Simplicial
+open Simplicial
+
+namespace Incoming
+
+-- The outer component is the last vertex. The next point in its
+-- slice contains both a vertex and its edge into that last vertex.
+-- Each later step keeps all the incident faces in the same way.
+def Label (n : Nat) : StrictCat 0 -> Type :=
+  LabelMovement.Sites StrictSlice.C StrictSlice.into n
+
+def omit (A : StrictCat 0) (z : Obj A) : Functor (IncomingAction.over A z) A :=
+  IncomingAction.forget A z
+
+def lift (A B : StrictCat 0) (F : Functor A B) (z : Obj A) :
+    Functor (IncomingAction.over A z) (IncomingAction.over B (F.map0 z)) :=
+  IncomingAction.lift A B F z
+
+def send (n : Nat) :
+    forall (A B : StrictCat 0), Functor A B -> Label n A -> Label n B :=
+  LabelMovement.pointsOnSites StrictSlice.C StrictSlice.into StrictSlice.P StrictSlice.inStep n
+
+def drop (n : Nat) (A : StrictCat 0) (s : Label (Nat.succ n) A) : Label n A :=
+  LabelMovement.drop StrictSlice.C StrictSlice.into StrictSlice.P StrictSlice.inStep omit n A s
+
+theorem liftId (A : StrictCat 0) (z : Obj A) :
+    lift A A (idCat (CatCart 0) A) z = idCat (CatCart 0) (IncomingAction.over A z) := rfl
+
+theorem liftComp (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (z : Obj A) :
+    lift A C (G ∘ F) z = (lift B C G (F.map0 z)) ∘ (lift A B F z) := rfl
+
+theorem natural (A B : StrictCat 0) (F : Functor A B) (z : Obj A) :
+    (omit B (F.map0 z)) ∘ (lift A B F z) = F ∘ (omit A z) := rfl
+
+-- The proofs used for transport retain their recursive computation.
+-- The theorems expose the same statements as opaque claims.
+def sentId (n : Nat) :
+    forall (A : StrictCat 0) (t : Label n A), send n A A (idCat (CatCart 0) A) t = t :=
+  Nat.rec (fun k => forall (A : StrictCat 0) (t : Label k A), send k A A (idCat (CatCart 0) A) t = t)
+    (fun _ _ => rfl)
+    (fun k ih A t => congrArg (fun (h : Label k (IncomingAction.over A t.fst)) => ((t.fst,h) : Label (Nat.succ k) A))
+      (ih (IncomingAction.over A t.fst) t.snd)) n
+
+theorem identity (n : Nat) :
+    forall (A : StrictCat 0) (t : Label n A), send n A A (idCat (CatCart 0) A) t = t :=
+  sentId n
+
+def sentPaste (n : Nat) :
+    forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (s : Label n A),
+      send n A C (G ∘ F) s = send n B C G (send n A B F s) :=
+  Nat.rec (fun k => forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (s : Label k A),
+      send k A C (G ∘ F) s = send k B C G (send k A B F s))
+    (fun _ _ _ _ _ _ => rfl)
+    (fun k ih A B C F G s =>
+      let x := s.fst
+      let y := F.map0 x
+      let z := G.map0 y
+      congrArg (fun (h : Label k (IncomingAction.over C z)) => ((z,h) : Label (Nat.succ k) C))
+        (ih (IncomingAction.over A x) (IncomingAction.over B y) (IncomingAction.over C z) (lift A B F x) (lift B C G y) s.snd)) n
+
+theorem composition (n : Nat) :
+    forall (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (s : Label n A),
+      send n A C (G ∘ F) s = send n B C G (send n A B F s) :=
+  sentPaste n
+
+def sumCases {P Q V : Type} (l : P -> V) (r : Q -> V) (m : Sum P Q) : V := by
+  cases m with
+  | inl a => exact l a
+  | inr b => exact r b
+
+def noFace (V : Type) (e : Empty) : V := by
+  cases e
+
+def face (n : Nat) :
+    forall (p : Nat), FaceCode p n -> forall (A : StrictCat 0), Label n A -> Label p A :=
+  Nat.rec (fun k => forall (p : Nat), FaceCode p k -> forall (A : StrictCat 0), Label k A -> Label p A)
+    (fun p => Nat.rec (fun i => FaceCode i 0 -> forall (A : StrictCat 0), Label 0 A -> Label i A)
+      (fun _ _ _ => tt)
+      (fun i _ e A _ => noFace (Label (Nat.succ i) A) e) p)
+    (fun k ih p =>
+      Nat.rec (fun i => FaceCode i (Nat.succ k) -> forall (A : StrictCat 0), Label (Nat.succ k) A -> Label i A)
+        (fun _ _ _ => tt)
+        (fun i _ f A s =>
+           sumCases (fun (skip : FaceCode (Nat.succ i) k) => ih (Nat.succ i) skip A (drop k A s))
+             (fun (keep : FaceCode i k) => ((s.fst,ih i keep (IncomingAction.over A s.fst) s.snd) : Label (Nat.succ i) A)) f) p)
+    n
+
+theorem unitFace (n : Nat) : forall (A : StrictCat 0) (s : Label n A), face n n (faceId n) A s = s :=
+  Nat.rec (fun k => forall (A : StrictCat 0) (s : Label k A), face k k (faceId k) A s = s)
+    (fun _ _ => rfl)
+    (fun k ih A s => congrArg (fun (h : Label k (IncomingAction.over A s.fst)) => ((s.fst,h) : Label (Nat.succ k) A))
+      (ih (IncomingAction.over A s.fst) s.snd)) n
+
+def sentDrop (n : Nat) (A B : StrictCat 0) (F : Functor A B) (s : Label (Nat.succ n) A) :
+    drop n B (send (Nat.succ n) A B F s) = send n A B F (drop n A s) :=
+  let x := s.fst
+  let y := F.map0 x
+  Eq.trans (Eq.symm (sentPaste n (IncomingAction.over A x) (IncomingAction.over B y) B (lift A B F x) (omit B y) s.snd))
+    (sentPaste n (IncomingAction.over A x) A B (omit A x) F s.snd)
+
+theorem dropMap (n : Nat) (A B : StrictCat 0) (F : Functor A B) (s : Label (Nat.succ n) A) :
+    drop n B (send (Nat.succ n) A B F s) = send n A B F (drop n A s) :=
+  sentDrop n A B F s
+
+def sentFace (n : Nat) :
+    forall (p : Nat) (f : FaceCode p n) (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+    face n p f B (send n A B F s) = send p A B F (face n p f A s) := by
+  induction n with
+  | zero =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i =>
+      intro f
+      cases f
+  | succ k ih =>
+    intro p
+    cases p with
+    | zero =>
+      intro f A B F s
+      rfl
+    | succ i =>
+      intro f
+      cases f with
+      | inl g =>
+        intro A B F s
+        exact Eq.trans (congrArg (face k (Nat.succ i) g B) (sentDrop k A B F s))
+          (ih (Nat.succ i) g A B F (drop k A s))
+      | inr g =>
+        intro A B F s
+        exact congrArg (fun (t : Label i (IncomingAction.over B (F.map0 s.fst))) =>
+          ((F.map0 s.fst,t) : Label (Nat.succ i) B))
+          (ih i g (IncomingAction.over A s.fst) (IncomingAction.over B (F.map0 s.fst)) (lift A B F s.fst) s.snd)
+
+theorem faceSend (n : Nat) :
+    forall (p : Nat) (f : FaceCode p n) (A B : StrictCat 0) (F : Functor A B) (s : Label n A),
+    face n p f B (send n A B F s) = send p A B F (face n p f A s) :=
+  sentFace n
+
+theorem facePaste (n : Nat) :
+    forall (q p : Nat) (g : FaceCode q n) (f : FaceCode p q) (A : StrictCat 0) (s : Label n A),
+    face n p (faceComp p q n g f) A s = face q p f A (face n q g A s) := by
+  induction n with
+  | zero =>
+    intro q
+    cases q with
+    | zero =>
+      intro p
+      cases p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i =>
+        intro g f
+        cases f
+    | succ j =>
+      intro p g
+      cases g
+  | succ k ih =>
+    intro q
+    cases q with
+    | zero =>
+      intro p
+      cases p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i =>
+        intro g f
+        cases f
+    | succ j =>
+      intro p
+      cases p with
+      | zero =>
+        intro g f A s
+        rfl
+      | succ i =>
+        intro g f
+        cases g with
+        | inl outer =>
+          intro A s
+          exact ih (Nat.succ j) (Nat.succ i) outer f A (drop k A s)
+        | inr outer =>
+          cases f with
+          | inl inner =>
+            intro A s
+            exact Eq.trans (ih j (Nat.succ i) outer inner A (drop k A s))
+              (congrArg (face j (Nat.succ i) inner A)
+                (faceSend k j outer (IncomingAction.over A s.fst) A (omit A s.fst) s.snd))
+          | inr inner =>
+            intro A s
+            exact congrArg (fun (t : Label i (IncomingAction.over A s.fst)) => ((s.fst,t) : Label (Nat.succ i) A))
+              (ih j i outer inner (IncomingAction.over A s.fst) s.snd)
+
+-- The table stores a dependent row for each least vertex. Add one
+-- object at the current stage, then continue in its incoming slice.
+def State : Type 1 := Sigma (X : Type), X -> StrictCat 0
+
+def add (P : State) : State :=
+  (Sigma (x : P.fst), Obj (P.snd x), fun p => IncomingAction.over (P.snd p.fst) p.snd)
+
+def run (n : Nat) : State -> State :=
+  Nat.rec (fun _ => State -> State) (fun P => P) (fun k ih P => ih (add P)) n
+
+def Body (n : Nat) (P : State) : Type := Sigma (x : P.fst), Label n (P.snd x)
+
+-- Move one vertex across the boundary between the accumulated
+-- rows and the remaining flag, without changing any of its labels.
+def group (n : Nat) (P : State) (t : Body n (add P)) : Body (Nat.succ n) P :=
+  (t.fst.fst,(t.fst.snd,t.snd))
+
+def separate (n : Nat) (P : State) (t : Body (Nat.succ n) P) : Body n (add P) :=
+  ((t.fst,t.snd.fst),t.snd.snd)
+
+def rows (n : Nat) :
+    forall (P : State), (run n P).fst ≃ᵢ Body n P :=
+  Nat.rec (fun k => forall (P : State), (run k P).fst ≃ᵢ Body k P)
+    (fun P => ((fun x => (x,tt)),((fun s => s.fst),((fun x => rfl),(fun x => rfl)))))
+    (fun k ih P =>
+      let e := ih (add P)
+      ((fun r => group k P (e.fst r)),
+        ((fun s => e.snd.fst (separate k P s)),
+          ((fun r => e.snd.snd.fst r),
+           (fun s => congrArg (group k P) (e.snd.snd.snd (separate k P s))))))) n
+
+def start (A : StrictCat 0) : State := (Unit, fun _ => A)
+def Table (n : Nat) (A : StrictCat 0) : Type := (run n (start A)).fst
+
+def build (n : Nat) (A : StrictCat 0) (t : Table n A) : Label n A :=
+  ((rows n (start A)).fst t).snd
+
+def decode (n : Nat) (A : StrictCat 0) (s : Label n A) : Table n A :=
+  (rows n (start A)).snd.fst (tt,s)
+
+theorem readBuild (n : Nat) (A : StrictCat 0) (d : Table n A) :
+    decode n A (build n A d) = d :=
+  (rows n (start A)).snd.snd.fst d
+
+theorem buildRead (n : Nat) (A : StrictCat 0) (s : Label n A) :
+    build n A (decode n A s) = s :=
+  congrArg (fun (t : Body n (start A)) => t.snd) ((rows n (start A)).snd.snd.snd (tt,s))
+
+def tableEquiv (n : Nat) (A : StrictCat 0) : Table n A ≃ Label n A :=
+  Equiv.ofInverseData (Table n A) (Label n A)
+    (build n A,(decode n A,(readBuild n A, buildRead n A)))
+
+def part (n p : Nat) (f : FaceCode p n) (A : StrictCat 0) (t : Table n A) : Table p A :=
+  decode p A (face n p f A (build n A t))
+
+theorem partRead (n p : Nat) (f : FaceCode p n) (A : StrictCat 0) (s : Label n A) :
+    part n p f A (decode n A s) = decode p A (face n p f A s) :=
+  congrArg (fun (t : Label n A) => decode p A (face n p f A t)) (buildRead n A s)
+
+theorem partBuild (n p : Nat) (f : FaceCode p n) (A : StrictCat 0) (t : Table n A) :
+    build p A (part n p f A t) = face n p f A (build n A t) :=
+  buildRead p A (face n p f A (build n A t))
+
+theorem partId (n : Nat) (A : StrictCat 0) (t : Table n A) :
+    part n n (faceId n) A t = t :=
+  Eq.trans (congrArg (decode n A) (unitFace n A (build n A t))) (readBuild n A t)
+
+theorem partComp (n q p : Nat) (g : FaceCode q n) (f : FaceCode p q)
+    (A : StrictCat 0) (t : Table n A) :
+    part n p (faceComp p q n g f) A t = part q p f A (part n q g A t) :=
+  Eq.trans (congrArg (decode p A) (facePaste n q p g f A (build n A t)))
+    (Eq.symm (partRead q p f A (face n q g A (build n A t))))
+
+end Incoming

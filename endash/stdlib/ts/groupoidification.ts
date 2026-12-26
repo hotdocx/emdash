@@ -1,7 +1,7 @@
 /**
  * Phase P3 Standard Library — Book Chapter 27: Free Inversion, Groupoidification HIT,
  * Universal Theorem 27.1, Circle & Interval Recoveries, Non-Set Soundness (`NC-12a`),
- * Source Functoriality, 1-Groupoid Reflection, and `Groupoidify ⊣ Path`
+ * Source functoriality, free completion, explicit 1-truncation and `Groupoidify ⊣ Path`
  * (`endash/src/stdlib/groupoidification.ts`).
  *
  * Upstream mathematical authorities:
@@ -46,6 +46,10 @@ import {
   groupoidifyG,
   groupoidifyHomotopy,
   groupoidifyIsGroupoid,
+  groupoidifyLaw,
+  natLit,
+  truncG,
+  truncIsTrunc,
   groupoidifyPt,
   groupoidifyRec,
   groupoidifyRecBeta,
@@ -91,9 +95,9 @@ import { ElabEnv } from '../../prebuilt/types/elab/env';
 import {
   isIsoCellG,
   isSetGrpdG,
-  mkTypeEquiv,
+  mkInverseData,
   pathRightInvCancel,
-  typeEquivG,
+  inverseDataG,
 } from './equiv';
 import { installHottCircle, pathLeftInvCancel } from './hott_circle';
 import { installNatLemmas } from './nat_lemmas';
@@ -212,46 +216,21 @@ export function homotopyFromLaxPathTransf(
 
 export const groupoidifyUniversalEquivTy: Term = piG('C', strictCatU(0), (C) =>
   piG('G', grpdU(0), (G) =>
-    arrG(
-      isGroupoidGrpdG(G),
-      typeEquivG(arrG(groupoidifyG(termCat(C)), G), strictFunTypeG(termCat(C), pathCat(G))),
-    ),
+    inverseDataG(arrG(groupoidifyG(termCat(C)), G), strictFunTypeG(termCat(C), pathCat(G))),
   ),
 );
 
 export const groupoidifyUniversalEquivDefFn: Term = lamG('C', strictCatU(0), (C) =>
-  lamG('G', grpdU(0), (G) =>
-    lamG('hG', isGroupoidGrpdG(G), (hG) => {
-      const cCat = termCat(C);
-      const GrpC = groupoidifyG(cCat);
-      const MapTy = arrG(GrpC, G);
-      const FunTy = strictFunTypeG(cCat, pathCat(G));
-      const toFn = lamG('g', MapTy, (g) => groupoidifyRestrict(cCat, G, g));
-      const fromFn = lamG('F', FunTy, (F) => groupoidifyExtend(cCat, G, F));
-      const leftInv = lamG('g', MapTy, (g) => {
-        const extG = appG(fromFn, appG(toFn, g));
-        const ObjC = objGrpd(cCat);
-        const ptEq = lamG('x', ObjC, (x) => refl(G, appG(g, groupoidifyPt(cCat, x))));
-        const edgeNat = lamG('x', ObjC, (x) =>
-          lamG('y', ObjC, (y) =>
-            lamG('f', objGrpd(homCat(cCat, x, y)), (f) =>
-              groupoidifyRecBeta(cCat, G, groupoidifyRestrict(cCat, G, g), x, y, f),
-            ),
-          ),
-        );
-        return piFunext(
-          'u',
-          GrpC,
-          () => G,
-          extG,
-          g,
-          lamG('u', GrpC, (u) => groupoidifyHomotopy(cCat, G, hG, extG, g, ptEq, edgeNat, u)),
-        );
-      });
-      const rightInv = lamG('F', FunTy, (F) => refl(FunTy, F));
-      return mkTypeEquiv(MapTy, FunTy, toFn, fromFn, leftInv, rightInv);
-    }),
-  ),
+  lamG('G', grpdU(0), (G) => {
+    const c = termCat(C);
+    const maps = arrG(groupoidifyG(c), G);
+    const reps = strictFunTypeG(c, pathCat(G));
+    return mkInverseData(maps, reps,
+      lamG('g', maps, g => groupoidifyRestrict(c, G, g)),
+      lamG('F', reps, F => groupoidifyExtend(c, G, F)),
+      lamG('g', maps, g => groupoidifyLaw('eta', c, G, g)),
+      lamG('F', reps, F => groupoidifyLaw('beta', c, G, F)));
+  }),
 );
 
 export const groupoidifyUniversalEquivProof: Term = groupoidifyUniversalEquivDefFn;
@@ -671,7 +650,7 @@ const fromCircleLoopBetaProof: Term = (() => {
   );
 })();
 
-export const groupoidifyWalkingEndEquivCircleTy: Term = typeEquivG(GrpWalkingEnd, circleG);
+export const groupoidifyWalkingEndEquivCircleTy: Term = inverseDataG(GrpWalkingEnd, circleG);
 
 export const groupoidifyWalkingEndEquivCircleProof: Term = (() => {
   const toC = globalRef('Groupoidify.walkingEndToCircle');
@@ -977,7 +956,7 @@ export const groupoidifyWalkingEndEquivCircleProof: Term = (() => {
     ),
   );
 
-  return mkTypeEquiv(GrpWalkingEnd, circleG, toC, fromC, leftInv, rightInv);
+  return mkInverseData(GrpWalkingEnd, circleG, toC, fromC, leftInv, rightInv);
 })();
 
 // ============================================================================
@@ -994,7 +973,7 @@ const etaArrowSeg: Term = groupoidifyUnitEdge(
   walkingArrowSeg,
 );
 
-export const groupoidifyWalkingArrowEquivUnitTy: Term = typeEquivG(GrpWalkingArrow, unitG);
+export const groupoidifyWalkingArrowEquivUnitTy: Term = inverseDataG(GrpWalkingArrow, unitG);
 
 export const groupoidifyWalkingArrowEquivUnitProof: Term = (() => {
   const toFn = lamG('_u', GrpWalkingArrow, () => tt);
@@ -1019,7 +998,7 @@ export const groupoidifyWalkingArrowEquivUnitProof: Term = (() => {
     m2,
     alpha,
   );
-  return mkTypeEquiv(GrpWalkingArrow, unitG, toFn, fromFn, leftInv, rightInv);
+  return mkInverseData(GrpWalkingArrow, unitG, toFn, fromFn, leftInv, rightInv);
 })();
 
 /**
@@ -1031,7 +1010,7 @@ export function pathTripleG(G: Term): Term {
 }
 
 export const groupoidifyWalkingArrowMapEquivTy: Term = piG('G', grpdU(0), (G) =>
-  arrG(isGroupoidGrpdG(G), typeEquivG(arrG(GrpWalkingArrow, G), pathTripleG(G))),
+  arrG(isGroupoidGrpdG(G), inverseDataG(arrG(GrpWalkingArrow, G), pathTripleG(G))),
 );
 
 export const groupoidifyWalkingArrowMapEquivProof: Term = lamG('G', grpdU(0), (G) =>
@@ -1122,12 +1101,12 @@ export const groupoidifyWalkingArrowMapEquivProof: Term = lamG('G', grpdU(0), (G
       const hom = homotopyFromLaxPathTransf(walkingArrowCat, G, hG, m1, g, alpha);
       return piFunext('u', GrpWalkingArrow, () => G, m1, g, hom);
     });
-    return mkTypeEquiv(MapTy, TripleTy, toFn, fromFn, leftInv, rightInv);
+    return mkInverseData(MapTy, TripleTy, toFn, fromFn, leftInv, rightInv);
   }),
 );
 
 // ============================================================================
-// 6. Source Functoriality (`groupoidifyMap`, `map_id`, `map_comp`), 1-Groupoid
+// 6. Source Functoriality (`groupoidifyMap`, `map_id`, `map_comp`), Path
 //    Reflection (`Groupoidify(Path G) ≃ G`), & `Groupoidify ⊣ Path` Naturality + Triangles
 // ============================================================================
 
@@ -1167,37 +1146,9 @@ export const groupoidifyMapIdTy: Term = piG('C', strictCatU(0), (C) => {
   );
 });
 
-export const groupoidifyMapIdProof: Term = lamG('C', strictCatU(0), (C) => {
-  const cCat = termCat(C);
-  const GrpC = groupoidifyG(cCat);
-  const ObjC = objGrpd(cCat);
-  const mapId = appG(globalRef('Groupoidify.map'), C, C, idFun(cCat));
-  const idFn = lamG('u', GrpC, (u) => u);
-  const ptEq = lamG('x', ObjC, (x) => refl(GrpC, groupoidifyPt(cCat, x)));
-  const edgeNat = lamG('x', ObjC, (x) =>
-    lamG('y', ObjC, (y) =>
-      lamG('f', objGrpd(homCat(cCat, x, y)), (f) =>
-        groupoidifyRecBeta(
-          cCat,
-          GrpC,
-          compFun(cCat, cCat, pathCat(GrpC), groupoidifyUnitFun(cCat), idFun(cCat)),
-          x,
-          y,
-          f,
-        ),
-      ),
-    ),
-  );
-  return piFunext(
-    'u',
-    GrpC,
-    () => GrpC,
-    mapId,
-    idFn,
-    lamG('u', GrpC, (u) =>
-      groupoidifyHomotopy(cCat, GrpC, groupoidifyIsGroupoid(cCat), mapId, idFn, ptEq, edgeNat, u),
-    ),
-  );
+export const groupoidifyMapIdProof: Term = lamG('C', strictCatU(0), C => {
+  const G = groupoidifyG(termCat(C));
+  return groupoidifyLaw('eta', termCat(C), G, lamG('x', G, x => x));
 });
 
 export const groupoidifyMapCompTy: Term = piG('C', strictCatU(0), (C) =>
@@ -1221,182 +1172,86 @@ export const groupoidifyMapCompTy: Term = piG('C', strictCatU(0), (C) =>
   ),
 );
 
+// Extend a comparison of whole restrictions. This uses the η path at
+// the destination map, without any truncation premise on its codomain.
+function extensionPath(
+  C: CatTerm, G: Term, F: Term, g: Term, comparison: Term,
+): Term {
+  const maps = arrG(groupoidifyG(C), G);
+  const reps = strictFunTypeG(C, pathCat(G));
+  const restricted = groupoidifyRestrict(C, G, g);
+  const through = groupoidifyExtend(C, G, restricted);
+  const computed = groupoidifyExtend(C, G, F);
+  const extend = lamG('R', reps, R => groupoidifyExtend(C, G, R));
+  const before = eqAp(reps, maps, extend, restricted, F, comparison);
+  return eqTrans(maps, computed, through, g, groupoidifyLaw('eta', C, G, g),
+    eqSym(maps, through, computed, before));
+}
+
+// Res (g ∘ Ext F) = Path(g) ∘ F, by postcomposing β_F.
+function postBeta(C: CatTerm, G: Term, H: Term, F: Term, g: Term): Term {
+  const reps = strictFunTypeG(C, pathCat(G));
+  const post = lamG('R', reps, R =>
+    compFun(C, pathCat(G), pathCat(H), pathMapFun(G, H, g), R));
+  const left = groupoidifyRestrict(C, G, groupoidifyExtend(C, G, F));
+  return eqAp(reps, strictFunTypeG(C, pathCat(H)), post, left, F, groupoidifyLaw('beta', C, G, F));
+}
+
+// Naturality in the source followed by the two universal equations.
+function mapThenExtend(C: CatTerm, D: CatTerm, G: Term, K: Term, L: Term): Term {
+  const d = groupoidifyG(D);
+  const unitK = compFun(C, D, pathCat(d), groupoidifyUnitFun(D), K);
+  const mapK = groupoidifyMapTerm(C, D, K);
+  const extL = groupoidifyExtend(D, G, L);
+  const dest = lamG('u', groupoidifyG(C), u => appG(extL, appG(mapK, u)));
+  const reps = strictFunTypeG(C, pathCat(G));
+  const pre = lamG('T', strictFunTypeG(D, pathCat(G)), T => compFun(C, D, pathCat(G), T, K));
+  const mid = groupoidifyRestrict(D, G, extL);
+  const second = eqAp(strictFunTypeG(D, pathCat(G)), reps, pre, mid, L, groupoidifyLaw('beta', D, G, L));
+  const goal = compFun(C, D, pathCat(G), L, K);
+  const comparison = eqTrans(reps, groupoidifyRestrict(C, G, dest), appG(pre, mid), goal,
+    second, postBeta(C, d, G, unitK, extL));
+  return extensionPath(C, G, goal, dest, comparison);
+}
+
 export const groupoidifyMapCompProof: Term = lamG('C', strictCatU(0), (C) =>
   lamG('D', strictCatU(0), (D) =>
     lamG('E', strictCatU(0), (E) =>
       lamG('L', strictFunTypeG(termCat(D), termCat(E)), (L) =>
         lamG('K', strictFunTypeG(termCat(C), termCat(D)), (K) => {
-          const cCat = termCat(C);
-          const dCat = termCat(D);
-          const eCat = termCat(E);
-          const GrpC = groupoidifyG(cCat);
-          const GrpD = groupoidifyG(dCat);
-          const GrpE = groupoidifyG(eCat);
-          const ObjC = objGrpd(cCat);
-          const mapK = appG(globalRef('Groupoidify.map'), C, D, K);
-          const mapL = appG(globalRef('Groupoidify.map'), D, E, L);
-          const mapLK = appG(globalRef('Groupoidify.map'), C, E, compFun(cCat, dCat, eCat, L, K));
-          const compMaps = lamG('u', GrpC, (u) => appG(mapL, appG(mapK, u)));
-          const ptEq = lamG('x', ObjC, (x) =>
-            refl(GrpE, groupoidifyPt(eCat, fapp0(dCat, eCat, L, fapp0(cCat, dCat, K, x)))),
-          );
-          const edgeNat = lamG('x', ObjC, (x) =>
-            lamG('y', ObjC, (y) =>
-              lamG('f', objGrpd(homCat(cCat, x, y)), (f) => {
-                const kx = fapp0(cCat, dCat, K, x);
-                const ky = fapp0(cCat, dCat, K, y);
-                const kf = fappCell(cCat, dCat, K, x, y, f);
-                const lkx = fapp0(dCat, eCat, L, kx);
-                const lky = fapp0(dCat, eCat, L, ky);
-                const lkf = fappCell(dCat, eCat, L, kx, ky, kf);
-                const pkd = groupoidifyPt(dCat, kx);
-                const pkdy = groupoidifyPt(dCat, ky);
-                const pke = groupoidifyPt(eCat, lkx);
-                const pkey = groupoidifyPt(eCat, lky);
-                const eqD = eqG(GrpD, pkd, pkdy);
-                const eqE = eqG(GrpE, pke, pkey);
-                const ef = groupoidifyUnitEdge(cCat, x, y, f);
-
-                const b1 = groupoidifyRecBeta(
-                  cCat,
-                  GrpE,
-                  compFun(
-                    cCat,
-                    eCat,
-                    pathCat(GrpE),
-                    groupoidifyUnitFun(eCat),
-                    compFun(cCat, dCat, eCat, L, K),
-                  ),
-                  x,
-                  y,
-                  f,
-                );
-                const bK = groupoidifyRecBeta(
-                  cCat,
-                  GrpD,
-                  compFun(cCat, dCat, pathCat(GrpD), groupoidifyUnitFun(dCat), K),
-                  x,
-                  y,
-                  f,
-                );
-                const b2 = eqAp(
-                  eqD,
-                  eqE,
-                  lamG('q', eqD, (q) => eqAp(GrpD, GrpE, mapL, pkd, pkdy, q)),
-                  eqAp(GrpC, GrpD, mapK, groupoidifyPt(cCat, x), groupoidifyPt(cCat, y), ef),
-                  groupoidifyUnitEdge(dCat, kx, ky, kf),
-                  bK,
-                );
-                const b3 = groupoidifyRecBeta(
-                  dCat,
-                  GrpE,
-                  compFun(dCat, eCat, pathCat(GrpE), groupoidifyUnitFun(eCat), L),
-                  kx,
-                  ky,
-                  kf,
-                );
-                const rhsEqTarget = eqTrans(
-                  eqE,
-                  eqAp(GrpC, GrpE, compMaps, groupoidifyPt(cCat, x), groupoidifyPt(cCat, y), ef),
-                  eqAp(GrpD, GrpE, mapL, pkd, pkdy, groupoidifyUnitEdge(dCat, kx, ky, kf)),
-                  groupoidifyUnitEdge(eCat, lkx, lky, lkf),
-                  b3,
-                  b2,
-                );
-                return eqTrans(
-                  eqE,
-                  eqAp(GrpC, GrpE, mapLK, groupoidifyPt(cCat, x), groupoidifyPt(cCat, y), ef),
-                  groupoidifyUnitEdge(eCat, lkx, lky, lkf),
-                  eqAp(GrpC, GrpE, compMaps, groupoidifyPt(cCat, x), groupoidifyPt(cCat, y), ef),
-                  eqSym(
-                    eqE,
-                    eqAp(GrpC, GrpE, compMaps, groupoidifyPt(cCat, x), groupoidifyPt(cCat, y), ef),
-                    groupoidifyUnitEdge(eCat, lkx, lky, lkf),
-                    rhsEqTarget,
-                  ),
-                  b1,
-                );
-              }),
-            ),
-          );
-          return piFunext(
-            'u',
-            GrpC,
-            () => GrpE,
-            mapLK,
-            compMaps,
-            lamG('u', GrpC, (u) =>
-              groupoidifyHomotopy(
-                cCat,
-                GrpE,
-                groupoidifyIsGroupoid(eCat),
-                mapLK,
-                compMaps,
-                ptEq,
-                edgeNat,
-                u,
-              ),
-            ),
-          );
+          const e = termCat(E);
+          const target = groupoidifyG(e);
+          return mapThenExtend(termCat(C), termCat(D), target, K,
+            compFun(termCat(D), e, pathCat(target), groupoidifyUnitFun(e), L));
         }),
       ),
     ),
   ),
 );
 
-/**
- * 1-Groupoid Reflection / Idempotence (`Groupoidify(Path G) ≃ G` for 1-groupoid `G`):
- */
-export const groupoidifyPathReflectionEquivTy: Term = piG('G', grpdU(0), (G) =>
-  arrG(isGroupoidGrpdG(G), typeEquivG(groupoidifyG(pathCat(G)), G)),
-);
+// Reflection holds for an arbitrary G, even when G has higher loops.
+export const groupoidifyPathReflectionEquivTy: Term = piG('G', grpdU(0), G =>
+  inverseDataG(groupoidifyG(pathCat(G)), G));
 
-export const groupoidifyPathReflectionEquivProof: Term = lamG('G', grpdU(0), (G) =>
-  lamG('hG', isGroupoidGrpdG(G), (hG) => {
-    const pG = pathCat(G);
-    const GrpPG = groupoidifyG(pG);
-    const counit = groupoidifyExtend(pG, G, idFun(pG));
-    const ptFn = lamG('x', G, (x) => groupoidifyPt(pG, x));
-    const rightInv = lamG('x', G, (x) => refl(G, x));
-    const compRound = lamG('u', GrpPG, (u) => appG(ptFn, appG(counit, u)));
-    const idFn = lamG('u', GrpPG, (u) => u);
-    const ptEq = lamG('x', G, (x) => refl(GrpPG, groupoidifyPt(pG, x)));
-    const edgeNat = lamG('x', G, (x) =>
-      lamG('y', G, (y) =>
-        lamG('p', eqG(G, x, y), (p) =>
-          refl(
-            eqG(GrpPG, groupoidifyPt(pG, x), groupoidifyPt(pG, y)),
-            groupoidifyUnitEdge(pG, x, y, p),
-          ),
-        ),
-      ),
-    );
-    const leftInv = lamG('u', GrpPG, (u) =>
-      groupoidifyHomotopy(
-        pG,
-        GrpPG,
-        groupoidifyIsGroupoid(pG),
-        compRound,
-        idFn,
-        ptEq,
-        edgeNat,
-        u,
-      ),
-    );
-    void hG;
-    return mkTypeEquiv(GrpPG, G, counit, ptFn, leftInv, rightInv);
-  }),
-);
+export const groupoidifyPathReflectionEquivProof: Term = lamG('G', grpdU(0), G => {
+  const c = pathCat(G), source = groupoidifyG(c);
+  const counit = groupoidifyExtend(c, G, idFun(c));
+  const point = lamG('x', G, x => groupoidifyPt(c, x));
+  const round = lamG('u', source, u => appG(point, appG(counit, u)));
+  const left = extensionPath(c, source, groupoidifyUnitFun(c), round,
+    postBeta(c, G, source, idFun(c), point));
+  // left runs from Ext(unit) to round. η_id runs from Ext(unit) to id.
+  const id = lamG('u', source, u => u);
+  const endos = arrG(source, source);
+  const through = groupoidifyExtend(c, source, groupoidifyUnitFun(c));
+  const paths = eqTrans(endos, round, through, id, groupoidifyLaw('eta', c, source, id),
+    eqSym(endos, through, round, left));
+  const leftInv = lamG('u', source, u => eqAp(endos, source,
+    lamG('g', endos, g => appG(g, u)), round, id, paths));
+  return mkInverseData(source, G, counit, point, leftInv, lamG('x', G, x => refl(G, x)));
+});
 
-/**
- * Naturality & Triangle Identities of the `Groupoidify ⊣ Path` Reflection:
- *   1. Two-sided naturality of `restrict`:
- *      `restrict(h ∘ g ∘ Groupoidify.map(K)) ≡ Path_map(h) ∘ restrict(g) ∘ K` (by `refl`!)
- *   2. Right triangle identity:
- *      `Path_map(counit_G) ∘ η_{Path G} ≡ id_{Path G}` (by `refl`!)
- *   3. Left triangle identity:
- *      `Π (C : StrictCat 0) (u : Groupoidify C), counit_{Groupoidify C}(Groupoidify.map(η_C)(u)) = u`!
- */
+// Two-sided naturality and the two triangles for free completion.
 export const groupoidifyAdjunctionNaturalityTy: Term = piG('C0', strictCatU(0), (C0) =>
   piG('C', strictCatU(0), (C) =>
     piG('G', grpdU(0), (G) =>
@@ -1434,16 +1289,10 @@ export const groupoidifyAdjunctionNaturalityProof: Term = lamG('C0', strictCatU(
         lamG('K', strictFunTypeG(termCat(C0), termCat(C)), (K) =>
           lamG('h', arrG(G, G1), (h) =>
             lamG('g', arrG(groupoidifyG(termCat(C)), G), (g) => {
-              const c0Cat = termCat(C0);
-              const cCat = termCat(C);
-              const rhs = compFun(
-                c0Cat,
-                pathCat(G),
-                pathCat(G1),
-                pathMapFun(G, G1, h),
-                compFun(c0Cat, cCat, pathCat(G), groupoidifyRestrict(cCat, G, g), K),
-              );
-              return refl(strictFunTypeG(c0Cat, pathCat(G1)), rhs);
+              const c0 = termCat(C0), c = termCat(C);
+              const d = groupoidifyG(c);
+              const unitK = compFun(c0, c, pathCat(d), groupoidifyUnitFun(c), K);
+              return postBeta(c0, d, G1, unitK, lamG('z', d, z => appG(h, appG(g, z))));
             }),
           ),
         ),
@@ -1469,7 +1318,7 @@ export const groupoidifyRightTriangleTy: Term = piG('G', grpdU(0), (G) => {
 });
 
 export const groupoidifyRightTriangleProof: Term = lamG('G', grpdU(0), (G) =>
-  refl(strictFunTypeG(pathCat(G), pathCat(G)), idFun(pathCat(G))),
+  groupoidifyLaw('beta', pathCat(G), G, idFun(pathCat(G))),
 );
 
 export const groupoidifyLeftTriangleTy: Term = piG('C', strictCatU(0), (C) => {
@@ -1481,62 +1330,18 @@ export const groupoidifyLeftTriangleTy: Term = piG('C', strictCatU(0), (C) => {
   return piG('u', GrpC, (u) => eqG(GrpC, appG(counitGrpC, appG(mapEta, u)), u));
 });
 
-export const groupoidifyLeftTriangleProof: Term = lamG('C', strictCatU(0), (C) => {
-  const cCat = termCat(C);
-  const GrpC = groupoidifyG(cCat);
-  const ObjC = objGrpd(cCat);
-  const pGrpC = pathCat(GrpC);
-  const counitGrpC = groupoidifyExtend(pGrpC, GrpC, idFun(pGrpC));
-  const mapEta = groupoidifyMapTerm(cCat, pGrpC, groupoidifyUnitFun(cCat));
-  const lhsFn = lamG('u', GrpC, (u) => appG(counitGrpC, appG(mapEta, u)));
-  const rhsFn = lamG('u', GrpC, (u) => u);
-  const ptEq = lamG('x', ObjC, (x) => refl(GrpC, groupoidifyPt(cCat, x)));
-  const edgeNat = lamG('x', ObjC, (x) =>
-    lamG('y', ObjC, (y) =>
-      lamG('f', objGrpd(homCat(cCat, x, y)), (f) => {
-        const px = groupoidifyPt(cCat, x);
-        const py = groupoidifyPt(cCat, y);
-        const ef = groupoidifyUnitEdge(cCat, x, y, f);
-        const GrpPGrpC = groupoidifyG(pGrpC);
-        const ppx = groupoidifyPt(pGrpC, px);
-        const ppy = groupoidifyPt(pGrpC, py);
-        const betaMapEta = groupoidifyRecBeta(
-          cCat,
-          GrpPGrpC,
-          compFun(
-            cCat,
-            pGrpC,
-            pathCat(GrpPGrpC),
-            groupoidifyUnitFun(pGrpC),
-            groupoidifyUnitFun(cCat),
-          ),
-          x,
-          y,
-          f,
-        );
-        return eqAp(
-          eqG(GrpPGrpC, ppx, ppy),
-          eqG(GrpC, px, py),
-          lamG('q', eqG(GrpPGrpC, ppx, ppy), (q) => eqAp(GrpPGrpC, GrpC, counitGrpC, ppx, ppy, q)),
-          eqAp(GrpC, GrpPGrpC, mapEta, px, py, ef),
-          groupoidifyUnitEdge(pGrpC, px, py, ef),
-          betaMapEta,
-        );
-      }),
-    ),
-  );
-  return lamG('u', GrpC, (u) =>
-    groupoidifyHomotopy(
-      cCat,
-      GrpC,
-      groupoidifyIsGroupoid(cCat),
-      lhsFn,
-      rhsFn,
-      ptEq,
-      edgeNat,
-      u,
-    ),
-  );
+export const groupoidifyLeftTriangleProof: Term = lamG('C', strictCatU(0), C => {
+  const c = termCat(C), G = groupoidifyG(c), p = pathCat(G);
+  const unit = groupoidifyUnitFun(c);
+  const id = lamG('u', G, u => u);
+  const counit = groupoidifyExtend(p, G, idFun(p));
+  const mapEta = groupoidifyMapTerm(c, p, unit);
+  const round = lamG('u', G, u => appG(counit, appG(mapEta, u)));
+  const maps = arrG(G, G), through = groupoidifyExtend(c, G, unit);
+  const left = mapThenExtend(c, p, G, unit, idFun(p));
+  const paths = eqTrans(maps, round, through, id, groupoidifyLaw('eta', c, G, id),
+    eqSym(maps, through, round, left));
+  return lamG('u', G, u => eqAp(maps, G, lamG('g', maps, g => appG(g, u)), round, id, paths));
 });
 
 // ============================================================================
@@ -1608,11 +1413,13 @@ export function installGroupoidification(env: ElabEnv): ElabEnv {
       ),
       lamG('C', strictCatU(0), (C) => groupoidifyUnitFun(termCat(C))),
     );
-    thmCore(
-      'Groupoidify.isGroupoid',
-      piG('C', strictCatU(0), (C) => isGroupoidGrpdG(groupoidifyG(termCat(C)))),
-      lamG('C', strictCatU(0), (C) => groupoidifyIsGroupoid(termCat(C))),
-    );
+    // Trunc 0 is propositional truncation, so degree 2 is the 1-type reflection.
+    const truncated = (C: Term) => truncG(natLit(2), groupoidifyG(termCat(C)));
+    defCore('Groupoidify.trunc1', arrG(strictCatU(0), grpdU(0)),
+      lamG('C', strictCatU(0), truncated));
+    thmCore('Groupoidify.trunc1_isGroupoid',
+      piG('C', strictCatU(0), C => isGroupoidGrpdG(truncated(C))),
+      lamG('C', strictCatU(0), C => truncIsTrunc(natLit(2), groupoidifyG(termCat(C)))));
     defCore('Groupoidify.universal_equiv', groupoidifyUniversalEquivTy, groupoidifyUniversalEquivDefFn);
     thmCore('Groupoidify.unit_edge_is_iso', groupoidifyUnitEdgeIsIsoTy, groupoidifyUnitEdgeIsIsoProof);
 

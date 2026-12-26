@@ -1,67 +1,22 @@
-/-
-  Phase NW-4 (`ENDASH-V2-7-NATIVE-HOMD-DIAMOND-WEAK-OMEGA-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.7.0` Freeze):
-  Module: `HigherCategory.GrayDiagonalAndDiamondUnification`
+/- Ordered actions and three kinds of comparison. The strict
+   example computes both unitors and association. The Boolean
+   transfer supplies a chosen reversible associator even though
+   its two bracketings cannot be equal. The two directed ordered
+   examples exclude an inverse at a specific input.
 
-  Formalizes:
-    1. Gray Diagonal Middle-Four Interchange Theorem (`diagGrayLax A D H : NormalLaxFun A D`):
-       - 1-line synthetic Godement middle-four interchange `strictCat_middleFourInterchange`
-         in any `D : StrictCat 0` via curried Cartesian `FunCatCart` composition + `strictNatEq`;
-       - `rfl` object, 1-cell, identity-1-cell, normal unitor (`lfUnitor`), and left/right
-         identity compositor (`lfCompositor`) laws for `diagGrayLax A D H`;
-       - Strict 3-arrow compositor associativity `diagGrayLax_compositor_assoc`
-         (`μ_{k∘g, f} • (μ_{k,g} ◁ D_H f) = μ_{k, g∘f} • (D_H k ▷ μ_{g,f})`) proved across
-         arbitrary abstract `A, D : StrictCat 0` and `H : Functor A (FunCatLax A D)` by
-         middle-four interchange in `D`;
-       - Strict higher Hom functoriality (`diagGrayLax_map2_id_rfl` & `diagGrayLax_map2_comp`);
-       - Explicit directed 3-cell modification cylinders (`diagGrayLax_compositor_cylLeft3` &
-         `diagGrayLax_compositor_cylRight3`) in `D` along 2-cells `beta : g0 => g1` and `theta : f0 => f1`.
-    2. Full 2D Diamond 4-Region Separation (`StrictCat ⊂ {GrayCat, PseudoCat} ⊂ LaxCat`, `NC-48b` ii):
-       - Region 1 (`StrictCat`): `WalkingArrow : StrictCat 0` (`cassoc/clunitor/crunitor ≡ id`);
-       - Region 2 (`GrayCat \ (StrictCat ∪ PseudoCat)`): `CatLax 0 : GrayCat 1` (`diamondRegion2_CatLax0`)
-         and `FunCatLax TerminalCat (CatLax 0) : GrayCat 1` (`diamondRegion2_FunCatLaxCatLax0`),
-         whose kernel `catProfile` is `'gray'` (rejected as both `StrictCat 1` and `PseudoCat 1`,
-         `1`-strict `cassoc/clunitor/crunitor ≡ id` with non-invertible 1- and 2-cells refuting
-         `OmegaEquiv -> Empty`); note (`v2.8.0` qualification `NC-51a` ii) that `FunCatLax A D`
-         over any `D : StrictCat` (including `FunCatLax WalkingArrow WalkingArrow : StrictCat 0`
-         and `FunCatLax _ (CatCart 0) : StrictCat 1`) has kernel profile `'strict'` while still
-         exhibiting non-invertible 2-cell Gray interchangers (`gf2B0Mu`, `laxOverLaxChi`) that
-         evaluate to `WalkingArrow.seg` by `rfl` and refute `OmegaEquiv -> Empty`;
-       - Region 3 (`PseudoCat \ GrayCat`): `WeakPath Circle : PseudoCat 0`,
-         `SpanPseudoCat : PseudoCat 2`, and `CodiscTogglePseudoCat : PseudoCat 1` (proving
-         propositionally inside `.en` both `id ∘ id = id -> Empty` and
-         `h ∘ (g ∘ f) = (h ∘ g) ∘ f -> Empty` alongside `OmegaEquiv` coherators);
-       - Region 4 (`LaxCat \ (GrayCat ∪ PseudoCat)`): `NatDoublingNativeLaxCat : LaxCat 0`
-         (`1 ∘ (1 ∘ 1) = 5 ≠ 7 = (1 ∘ 1) ∘ 1` refuting 1-strictness AND
-         `OmegaEquiv (Hom NatDoublingNativeLaxCat tt tt) (cassoc ... 1 1 1) -> Empty`
-         since `7 ≤ 5 ≡ Empty`, refuting `PseudoCat`), alongside `BoolRightProjNativeLaxCat`
-         and `Simplex3LaxCat`.
-    3. Native Non-Normal Bénabou Monads (`CoherentTerminalLaxFun C hSet2 ≃ NativeMonad C`):
-       - `NativeMonad (C : LaxCat 0)`, `nativeMonadToLaxFun : NativeMonad C -> LaxFun TerminalCat C`,
-         `rfl` data extraction `laxFunToNativeMonadData`, constructive HoTT `TypeEquiv`, and
-         concrete genuinely non-normal closure monad `boolOrClosureLaxFun : LaxFun TerminalCat OrderedBoolOrCat`
-         (`F.map1 id = id -> Empty`).
-    4. Native Clock Divider (`ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`):
-       - `DiscreteNatAddCat : LaxCat 0`, `OrderedNatAddCat : LaxCat 0`, `rfl` normal unitor,
-         superadditive compositor `⌊m/2⌋ + ⌊n/2⌋ ≤ ⌊(m+n)/2⌋`, and `OmegaEquiv -> Empty`
-         non-pseudo/non-strictness refutation on `(1, 1)`.
-    5. Native `Cat1StrictCat`, `bicatToNativeLaxCat`, & `bicatToNativePseudoCat` (via `bicat_rho_id_comp_lam_id`):
-       - Generic `structBifunctor` currying lemma & `Cat1StrictCat` comprehension (`0` axioms);
-       - `bicatToNativeLaxCat (B : Bicat) hSet1 : LaxCat 1` via 5-law `SkewLaxCat` + `bicat_rho_id_comp_lam_id`;
-       - `bicatToNativePseudoCat (B : Bicat) hSet0 hSet1 : PseudoCat 2` via `TwoLayerProbeCat1` +
-         `TransferPseudoCat (CatCart 1)` + `bicat_rho_id_comp_lam_id`, instantiated on `SmallSpanBicat`.
-    6. Native `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` Over Dimension-1
-       `Op AffSchemeCat` (`Dual T AffSchemeCat`) & Twisted-Mate Distinction (`Z2TwistedNativePseudoFun`, `NC-48b` iii):
-       - `FunCatCart` extensionality & `IsSetGrpd` theorem for locally-`hSet` targets +
-         `LocallyHSetCat2 : PseudoCat 2` (`TransferPseudoCat (CatCart 1)`);
-       - Generic `nativePseudoFunOfLeftAdjointsIntoCatCart1` lifting any locally-`hSet`
-         `NativeCoherentTargetAdjointU1 K` directly into `PseudoFun (Op K) (CatCart 1)`;
-       - `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` (`map0 R ≡ RModCat R` &
-         `map1 phi ≡ qcohNativePullback R S phi` by `rfl`!) and
-         `Z2TwistedNativePseudoFun : PseudoFun (Op SetCat) (CatCart 1)` (`lfUnitor = id -> Empty`
-         & `lfCompositor = id -> Empty`).
--/
-
+   The second part represents locally set bicategories with
+   their actual Hom functors. The last uses the given adjoint
+   data on the affine and twisted examples. -/
+import HigherCategory.DirectedMonads
+import HigherCategory.OrderedModels
+import HigherCategory.CurriedLayer
+import HigherCategory.NaturalDiagram
+import HigherCategory.ComparisonsAt
+import HigherCategory.TransferAction
+import HigherCategory.OrderedActions
+import HigherCategory.NaturalAction
 import HigherCategory.HomdSlicesAndSkewSharpness
+import HigherCategory.GrayLocalAction
 import HigherCategory.CransGrayTensorCubes
 import HigherCategory.SpanBicategory
 import Computability.LaxClockTransducers
@@ -72,377 +27,23 @@ namespace HigherCategory
 open Computability
 open CategoryTheory
 
-def nw3_prod_pair_path {A B : Type} {a1 a2 : A} {b1 b2 : B} (pa : a1 = a2) (pb : b1 = b2) :
+def grayDiagonalPairPath {A B : Type} {a1 a2 : A} {b1 b2 : B} (pa : a1 = a2) (pb : b1 = b2) :
     ((a1, b1) : Prod A B) = (a2, b2) :=
   Eq.rec A a1 (fun a _ => ((a1, b1) : Prod A B) = (a, b2))
     (Eq.rec B b1 (fun b _ => ((a1, b1) : Prod A B) = (a1, b)) rfl b2 pb) a2 pa
 
--- ============================================================================
--- 1. Synthetic Middle-Four Interchange & Gray Diagonal Theorem (`diagGrayLax`)
--- ============================================================================
-
-/-- Curried horizontal composition `u ↦ (v ↦ u ∘ v)` in any `D : StrictCat 0`. -/
-def horizCompCartCurried (D : StrictCat 0) (x y z : Obj D) :
-    Functor (Hom D y z) (FunCatCart (Hom D x y) (Hom D x z)) :=
-  fun^f (u : Hom D y z) : FunCatCart (Hom D x y) (Hom D x z) =>
-    fun^f (v : Hom D x y) : Hom D x z => compCat D x y z u v
-
-/-- **1-Line Synthetic Godement Middle-Four Interchange in Any `D : StrictCat 0` (`0` Axioms)**:
-    `(u1 ▷ alpha1) • (alpha2 ◁ v0) = (alpha2 ◁ v1) • (u0 ▷ alpha1)`! -/
-def strictCat_middleFourInterchange
-    (D : StrictCat 0) {x y z : Obj D}
-    {u0 u1 : Obj (Hom D y z)} (alpha2 : Obj (Hom (Hom D y z) u0 u1))
-    {v0 v1 : Obj (Hom D x y)} (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
-    compCat (Hom D x z)
-      (cwhiskerPost D x y z u1 v0 v1 alpha1)
-      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
-    compCat (Hom D x z)
-      (cwhiskerPre D x y z v1 u0 u1 alpha2)
-      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
-  strictNatEq ((horizCompCartCurried D x y z).map1 alpha2) v0 v1 alpha1
-
-def strictCat_middleFourInterchangeExplicit
-    (D : StrictCat 0) (x y z : Obj D)
-    (u0 u1 : Obj (Hom D y z)) (alpha2 : Obj (Hom (Hom D y z) u0 u1))
-    (v0 v1 : Obj (Hom D x y)) (alpha1 : Obj (Hom (Hom D x y) v0 v1)) :
-    compCat (Hom D x z)
-      (compCat D x y z u0 v0)
-      (compCat D x y z u1 v0)
-      (compCat D x y z u1 v1)
-      (cwhiskerPost D x y z u1 v0 v1 alpha1)
-      (cwhiskerPre D x y z v0 u0 u1 alpha2) =
-    compCat (Hom D x z)
-      (compCat D x y z u0 v0)
-      (compCat D x y z u0 v1)
-      (compCat D x y z u1 v1)
-      (cwhiskerPre D x y z v1 u0 u1 alpha2)
-      (cwhiskerPost D x y z u0 v0 v1 alpha1) :=
-  strictNatEq ((horizCompCartCurried D x y z).map1 alpha2) v0 v1 alpha1
-
-/-- Judgmental (`rfl`!) object, 1-cell, identity-1-cell, normal unitor, and left/right
-    identity compositor reductions of `diagGrayLax A D H : NormalLaxFun A D`! -/
-theorem diagGrayLax_map0_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
-    (diagGrayLax A D H).map0 x = (H.map0 x).map0 x :=
-  rfl
-
-theorem diagGrayLax_map1_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    {x y : Obj A} (f : Obj (Hom A x y)) :
-    (diagGrayLax A D H).map1 f =
-      compCat D ((H.map0 x).map0 x) ((H.map0 x).map0 y) ((H.map0 y).map0 y)
-        ((H.map1 f).atObj y) ((H.map0 x).map1 f) :=
-  rfl
-
-theorem diagGrayLax_map1_id_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
-    (diagGrayLax A D H).map1 (idCat A x) = idCat D ((diagGrayLax A D H).map0 x) :=
-  rfl
-
-theorem diagGrayLax_unitor_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D)) (x : Obj A) :
-    lfUnitor (diagGrayLax A D H) x =
-      idCat (Hom D ((diagGrayLax A D H).map0 x) ((diagGrayLax A D H).map0 x))
-        (idCat D ((diagGrayLax A D H).map0 x)) :=
-  rfl
-
-theorem diagGrayLax_compositor_idLeft_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    {x y : Obj A} (f : Obj (Hom A x y)) :
-    lfCompositor (diagGrayLax A D H) x y y (idCat A y) f =
-      idCat (Hom D ((diagGrayLax A D H).map0 x) ((diagGrayLax A D H).map0 y))
-        ((diagGrayLax A D H).map1 f) :=
-  rfl
-
-theorem diagGrayLax_compositor_idRight_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    {x y : Obj A} (g : Obj (Hom A x y)) :
-    lfCompositor (diagGrayLax A D H) x x y g (idCat A x) =
-      idCat (Hom D ((diagGrayLax A D H).map0 x) ((diagGrayLax A D H).map0 y))
-        ((diagGrayLax A D H).map1 g) :=
-  rfl
-
-/-- **Gray Diagonal 3-Arrow Compositor Associativity Theorem (`diagGrayLax_compositor_assoc`, `0` Axioms)**:
-    For ANY `A, D : StrictCat 0`, `H : Functor A (FunCatLax A D)`, and composable 3-arrow spine
-    `w --f--> x --g--> y --k--> z` in `A`, `DH := diagGrayLax A D H` satisfies
-    `μ_{k ∘ g, f} • (μ_{k, g} ◁ DH(f)) = μ_{k, g ∘ f} • (DH(k) ▷ μ_{g, f})` in `D`
-    by middle-four interchange of the disjoint laxity squares `lg_k` and `lf_g`! -/
-theorem diagGrayLax_compositor_assoc
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (w x y z : Obj A)
-    (k : Obj (Hom A y z)) (g : Obj (Hom A x y)) (f : Obj (Hom A w x)) :
-    let DH := diagGrayLax A D H
-    let dw := DH.map0 w
-    let dx := DH.map0 x
-    let dy := DH.map0 y
-    let dz := DH.map0 z
-    let df := DH.map1 f
-    let dg := DH.map1 g
-    let dk := DH.map1 k
-    let kg := compCat A x y z k g
-    let gf := compCat A w x y g f
-    let dkg := DH.map1 kg
-    let dgf := DH.map1 gf
-    let dkgf := DH.map1 (compCat A w x z kg f)
-    compCat (Hom D dw dz)
-      (compCat D dw dx dz (compCat D dx dy dz dk dg) df)
-      (compCat D dw dx dz dkg df)
-      dkgf
-      (lfCompositor DH w x z kg f)
-      (cwhiskerPre D dw dx dz df (compCat D dx dy dz dk dg) dkg (lfCompositor DH x y z k g)) =
-    compCat (Hom D dw dz)
-      (compCat D dw dy dz dk (compCat D dw dx dy dg df))
-      (compCat D dw dy dz dk dgf)
-      dkgf
-      (lfCompositor DH w y z k gf)
-      (cwhiskerPost D dw dy dz dk (compCat D dw dx dy dg df) dgf (lfCompositor DH w x y g f)) :=
-  let Hw := H.map0 w
-  let Hx := H.map0 x
-  let Hy := H.map0 y
-  let Hz := H.map0 z
-  let hf := H.map1 f
-  let hg := H.map1 g
-  let hk := H.map1 k
-  let lg_k := (tlaxity hg y z).atObj k
-  let lf_g := (tlaxity hf x y).atObj g
-  let lf_k := (tlaxity hf y z).atObj k
-  let u0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 k) (hg.atObj y)
-  let u1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hg.atObj z) (Hx.map1 k)
-  let v0 := compCat D (Hw.map0 x) (Hx.map0 x) (Hx.map0 y) (Hx.map1 g) (hf.atObj x)
-  let v1 := compCat D (Hw.map0 x) (Hw.map0 y) (Hx.map0 y) (hf.atObj y) (Hw.map1 g)
-  let mStart := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v0
-  let mMid1 := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v0
-  let mMid2 := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v1
-  let mEnd := compCat D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v1
-  let midLhs :=
-    compCat (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mMid1 mEnd
-      (cwhiskerPost D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u1 v0 v1 lf_g)
-      (cwhiskerPre D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) v0 u0 u1 lg_k)
-  let midRhs :=
-    compCat (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mMid2 mEnd
-      (cwhiskerPre D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) v1 u0 u1 lg_k)
-      (cwhiskerPost D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 v0 v1 lf_g)
-  let midEq : midLhs = midRhs :=
-    strictCat_middleFourInterchangeExplicit D (Hw.map0 x) (Hx.map0 y) (Hy.map0 z) u0 u1 lg_k v0 v1 lf_g
-  let hkz := hk.atObj z
-  let hwf := Hw.map1 f
-  let hwgf := compCat D (Hw.map0 w) (Hw.map0 x) (Hw.map0 y) (Hw.map1 g) hwf
-  let hkz_hgz := compCat D (Hx.map0 z) (Hy.map0 z) (Hz.map0 z) hkz (hg.atObj z)
-  let step_fk :=
-    cwhiskerPost D (Hw.map0 w) (Hx.map0 z) (Hz.map0 z) hkz_hgz
-      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
-        (compCat D (Hw.map0 y) (Hx.map0 y) (Hx.map0 z) (Hx.map1 k) (hf.atObj y)) hwgf)
-      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
-        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k)) hwgf)
-      (cwhiskerPre D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z) hwgf
-        (compCat D (Hw.map0 y) (Hx.map0 y) (Hx.map0 z) (Hx.map1 k) (hf.atObj y))
-        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k))
-        lf_k)
-  let fullStart :=
-    compCat D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z)
-      (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart) hwf
-  let fullMid :=
-    compCat D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z)
-      (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mEnd) hwf
-  let fullEnd :=
-    compCat D (Hw.map0 w) (Hx.map0 z) (Hz.map0 z) hkz_hgz
-      (compCat D (Hw.map0 w) (Hw.map0 y) (Hx.map0 z)
-        (compCat D (Hw.map0 y) (Hw.map0 z) (Hx.map0 z) (hf.atObj z) (Hw.map1 k)) hwgf)
-  @congrArg
-    (Obj (Hom (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mEnd))
-    (Obj (Hom (Hom D (Hw.map0 w) (Hz.map0 z)) fullStart fullEnd))
-    (fun (m : Obj (Hom (Hom D (Hw.map0 x) (Hy.map0 z)) mStart mEnd)) =>
-      compCat (Hom D (Hw.map0 w) (Hz.map0 z)) fullStart fullMid fullEnd
-        step_fk
-        (cwhiskerPre D (Hw.map0 w) (Hw.map0 x) (Hz.map0 z) hwf
-          (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart)
-          (compCat D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mEnd)
-          (cwhiskerPost D (Hw.map0 x) (Hy.map0 z) (Hz.map0 z) hkz mStart mEnd m)))
-    midLhs
-    midRhs
-    midEq
-
-/-- **Strict Higher Hom Functoriality of `diagGrayLax` (`diagGrayLax_map2_id_rfl` & `diagGrayLax_map2_comp`)**! -/
-theorem diagGrayLax_map2_id_rfl
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (x y : Obj A) (f : Obj (Hom A x y)) :
-    lfMap2 (diagGrayLax A D H) x y f f (idCat (Hom A x y) f) =
-      idCat (Hom D ((diagGrayLax A D H).map0 x) ((diagGrayLax A D H).map0 y))
-        ((diagGrayLax A D H).map1 f) :=
-  rfl
-
-theorem diagGrayLax_map2_comp
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (x y : Obj A)
-    (f0 f1 f2 : Obj (Hom A x y))
-    (theta2 : Obj (Hom (Hom A x y) f1 f2))
-    (theta1 : Obj (Hom (Hom A x y) f0 f1)) :
-    let DH := diagGrayLax A D H
-    let dx := DH.map0 x
-    let dy := DH.map0 y
-    lfMap2 DH x y f0 f2 (compCat (Hom A x y) f0 f1 f2 theta2 theta1) =
-      compCat (Hom D dx dy) (DH.map1 f0) (DH.map1 f1) (DH.map1 f2)
-        (lfMap2 DH x y f1 f2 theta2)
-        (lfMap2 DH x y f0 f1 theta1) :=
-  let Hx := H.map0 x
-  let Hy := H.map0 y
-  let HyFlip : Functor A D := (flipGray A A D H).map0 y
-  let hf0 := (H.map1 f0).atObj y
-  let hf1 := (H.map1 f1).atObj y
-  let hf2 := (H.map1 f2).atObj y
-  let hxf0 := Hx.map1 f0
-  let hxf1 := Hx.map1 f1
-  let hxf2 := Hx.map1 f2
-  let m1 := (homFun (homFun HyFlip x y) f0 f1).map0 theta1
-  let m2 := (homFun (homFun HyFlip x y) f1 f2).map0 theta2
-  let t1 := (homFun (homFun Hx x y) f0 f1).map0 theta1
-  let t2 := (homFun (homFun Hx x y) f1 f2).map0 theta2
-  let s0 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf0 hxf0
-  let s1 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf0
-  let sMidA := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf1
-  let sMidB := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf0
-  let s2 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf1
-  let s3 := compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf2
-  let firstLeg := cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf0 hf0 hf1 m1
-  let lastLeg := cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf1 hxf2 t2
-  let swapLhs :=
-    compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s1 sMidA s2
-      (cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf1 hf1 hf2 m2)
-      (cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hxf0 hxf1 t1)
-  let swapRhs :=
-    compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s1 sMidB s2
-      (cwhiskerPost D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf2 hxf0 hxf1 t1)
-      (cwhiskerPre D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hxf0 hf1 hf2 m2)
-  let fwdEq : swapRhs = swapLhs :=
-    strictCat_middleFourInterchangeExplicit D (Hx.map0 x) (Hx.map0 y) (Hy.map0 y) hf1 hf2 m2 hxf0 hxf1 t1
-  let refl0 : forall (T : Type) (a : T), a = a := fun _ _ => rfl
-  Eq.rec
-    (Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s1 s2))
-    swapRhs
-    (fun (mid : Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s1 s2)) (_ : swapRhs = mid) =>
-      compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
-        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 swapRhs firstLeg) =
-      compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
-        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 mid firstLeg))
-    (refl0
-      (Obj (Hom (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s3))
-      (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s2 s3 lastLeg
-        (compCat (Hom D (Hx.map0 x) (Hy.map0 y)) s0 s1 s2 swapRhs firstLeg)))
-    swapLhs
-    fwdEq
-
-/-- **Emergent Directed 3-Cell Modification Cylinders of `diagGrayLax` (`0` Axioms)**! -/
-def diagGrayLax_innerLaxity3
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (x y z : Obj A) (f : Obj (Hom A x y))
-    (g0 g1 : Obj (Hom A y z)) (beta : Obj (Hom (Hom A y z) g0 g1)) :
-    let Hx := H.map0 x
-    let Hy := H.map0 y
-    let hf := H.map1 f
-    let lg := tlaxity hf y z
-    Obj
-      (Hom
-        (Hom (Hom D (Hx.map0 y) (Hy.map0 z))
-          (compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y))
-          (compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)))
-        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-          (cwhiskerPost D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z)
-            (Hx.map1 g0) (Hx.map1 g1) ((homFun Hx y z).map1 beta))
-          (lg.atObj g0))
-        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-          (lg.atObj g1)
-          (cwhiskerPre D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (hf.atObj y)
-            (Hy.map1 g0) (Hy.map1 g1) ((homFun Hy y z).map1 beta)))) :=
-  (tlaxity (tlaxity (H.map1 f) y z) g0 g1).atObj beta
-
-def diagGrayLax_compositor_cylLeft3
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (x y z : Obj A) (f : Obj (Hom A x y))
-    (g0 g1 : Obj (Hom A y z)) (beta : Obj (Hom (Hom A y z) g0 g1)) :
-    let Hx := H.map0 x
-    let Hy := H.map0 y
-    let Hz := H.map0 z
-    let hf := H.map1 f
-    let hg1 := H.map1 g1
-    let hxf := Hx.map1 f
-    let lg := tlaxity hf y z
-    let p0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y)
-    let q1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)
-    let lhs2 :=
-      compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-        (cwhiskerPost D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z)
-          (Hx.map1 g0) (Hx.map1 g1) ((homFun Hx y z).map1 beta))
-        (lg.atObj g0)
-    let rhs2 :=
-      compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-        (lg.atObj g1)
-        (cwhiskerPre D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (hf.atObj y)
-          (Hy.map1 g0) (Hy.map1 g1) ((homFun Hy y z).map1 beta))
-    let preFun : Functor (Hom D (Hx.map0 y) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hy.map0 z)) :=
-      fun^f (u : Hom D (Hx.map0 y) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hy.map0 z) =>
-        compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 z) u hxf
-    let postFun : Functor (Hom D (Hx.map0 x) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hz.map0 z)) :=
-      fun^f (v : Hom D (Hx.map0 x) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hz.map0 z) =>
-        compCat D (Hx.map0 x) (Hy.map0 z) (Hz.map0 z) (hg1.atObj z) v
-    Obj
-      (Hom
-        (Hom (Hom D (Hx.map0 x) (Hz.map0 z))
-          (postFun.map0 (preFun.map0 p0))
-          (postFun.map0 (preFun.map0 q1)))
-        ((homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map0
-          ((homFun preFun p0 q1).map0 lhs2))
-        ((homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map0
-          ((homFun preFun p0 q1).map0 rhs2))) :=
-  let Hx := H.map0 x
-  let Hy := H.map0 y
-  let Hz := H.map0 z
-  let hf := H.map1 f
-  let hg1 := H.map1 g1
-  let hxf := Hx.map1 f
-  let p0 := compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g0) (hf.atObj y)
-  let q1 := compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) (hf.atObj z) (Hx.map1 g1)
-  let preFun : Functor (Hom D (Hx.map0 y) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hy.map0 z)) :=
-    fun^f (u : Hom D (Hx.map0 y) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hy.map0 z) =>
-      compCat D (Hx.map0 x) (Hx.map0 y) (Hy.map0 z) u hxf
-  let postFun : Functor (Hom D (Hx.map0 x) (Hy.map0 z)) (Hom D (Hx.map0 x) (Hz.map0 z)) :=
-    fun^f (v : Hom D (Hx.map0 x) (Hy.map0 z)) : Hom D (Hx.map0 x) (Hz.map0 z) =>
-      compCat D (Hx.map0 x) (Hy.map0 z) (Hz.map0 z) (hg1.atObj z) v
-  (homFun postFun (preFun.map0 p0) (preFun.map0 q1)).map1
-    ((homFun preFun p0 q1).map1 (diagGrayLax_innerLaxity3 A D H x y z f g0 g1 beta))
-
-def diagGrayLax_compositor_cylRight3
-    (A D : StrictCat 0) (H : Functor A (FunCatLax A D))
-    (x y z : Obj A)
-    (f0 f1 : Obj (Hom A x y)) (theta : Obj (Hom (Hom A x y) f0 f1))
-    (g : Obj (Hom A y z)) :
-    let Hx := H.map0 x
-    let Hy := H.map0 y
-    let evFlip := flipGray A A D H
-    let evG := tlaxity (evFlip.map1 g) x y
-    let lhsFun : Functor (Hom A x y) (Hom D (Hx.map0 y) (Hy.map0 z)) :=
-      fun^f (f : Hom A x y) : Hom D (Hx.map0 y) (Hy.map0 z) =>
-        compCat D (Hx.map0 y) (Hy.map0 y) (Hy.map0 z) (Hy.map1 g) ((evFlip.map0 y).map1 f)
-    let rhsFun : Functor (Hom A x y) (Hom D (Hx.map0 y) (Hy.map0 z)) :=
-      fun^f (f : Hom A x y) : Hom D (Hx.map0 y) (Hy.map0 z) =>
-        compCat D (Hx.map0 y) (Hx.map0 z) (Hy.map0 z) ((evFlip.map0 z).map1 f) (Hx.map1 g)
-    Obj
-      (Hom
-        (Hom (Hom D (Hx.map0 y) (Hy.map0 z))
-          (lhsFun.map0 f0)
-          (rhsFun.map0 f1))
-        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-          (evG.atObj f1)
-          (lhsFun.map1 theta))
-        (compCat (Hom D (Hx.map0 y) (Hy.map0 z))
-          (rhsFun.map1 theta)
-          (evG.atObj f0))) :=
-  let evFlip := flipGray A A D H
-  let evG := tlaxity (evFlip.map1 g) x y
-  (tlaxity evG f0 f1).atObj theta
-
--- ============================================================================
--- 2. Full 2D Diamond 4-Region Separation (`StrictCat ⊂ {GrayCat, PseudoCat} ⊂ LaxCat`)
--- ============================================================================
+-- Both types compare the actual two bracketings in an
+-- ordered ambient. No exchange of the middle two cells is used.
+def leftOrder.{j} (C : GrayCat j) (x y : Obj C) (f : Hom C x y) :
+    Obj (Hom (Hom C x y) f (compCat C (idCat C y) f)) :=
+  idCat (Hom C x y) f
+def rightOrder.{j} (C : GrayCat j) (x y : Obj C) (f : Hom C x y) :
+    Obj (Hom (Hom C x y) (compCat C f (idCat C x)) f) :=
+  idCat (Hom C x y) f
+def assocOrder.{j} (C : GrayCat j) (w x y z : Obj C)
+    (h : Hom C y z) (g : Hom C x y) (f : Hom C w x) :
+    Obj (Hom (Hom C w z) (compCat C h (compCat C g f)) (compCat C (compCat C h g) f)) :=
+  idCat (Hom C w z) (compCat C h (compCat C g f))
 
 def walkingArrowToBoolLeFun : Functor WalkingArrow BoolLeStrictCat :=
   walkingArrowRec
@@ -459,33 +60,25 @@ theorem walkingArrow_no_one_to_zero
 -- 2A. Region 1 (`StrictCat`, bottom of the 2D diamond):
 def diamondRegion1_Strict : StrictCat 0 := WalkingArrow
 def diamondRegion1_asGray : GrayCat 0 := WalkingArrow
-def diamondRegion1_asPseudo : PseudoCat 0 := WalkingArrow
-def diamondRegion1_asLax : LaxCat 0 := WalkingArrow
+def diamondRegion1_asPseudo := ComparisonsAt.promoted WalkingArrow
+def diamondRegion1_asLax := strictTarget WalkingArrow
 
 theorem diamondRegion1_strict_coherators_rfl :
     Prod
-      (cassoc WalkingArrow
+      (assocOrder WalkingArrow
         WalkingArrow.zero WalkingArrow.zero WalkingArrow.zero WalkingArrow.one
         WalkingArrow.seg
         (idCat WalkingArrow WalkingArrow.zero)
         (idCat WalkingArrow WalkingArrow.zero) =
        idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg)
       (Prod
-        (clunitor WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg =
+        (leftOrder WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg =
           idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg)
-        (crunitor WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg =
+        (rightOrder WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg =
           idCat (Hom WalkingArrow WalkingArrow.zero WalkingArrow.one) WalkingArrow.seg)) :=
   (rfl, (rfl, rfl))
 
--- 2B. Region 2 (`GrayCat \ (StrictCat ∪ PseudoCat)`, left corner of the 2D diamond):
---     Note (`v2.8.0` qualification `NC-51a` ii): in the `endash` kernel classifier,
---     `FunCatLax A D` inherits `catProfile = 'strict'` whenever `D.isStrict` (`StrictCat`),
---     so `FunCatLax WalkingArrow WalkingArrow : StrictCat 0` (`diamondRegion2_WalkingArrowLax_Strict0`)
---     and `FunCatLax _ (CatCart 0) : StrictCat 1` inhabit `StrictCat` (and `GrayCat \ PseudoCat`
---     only via `StrictCat ≤ GrayCat` + non-invertible directed cells). The genuine
---     `GrayCat \ (StrictCat ∪ PseudoCat)` witnesses (`catProfile = 'gray'`) are
---     `CatLax 0 : GrayCat 1` (`diamondRegion2_CatLax0`) and
---     `FunCatLax TerminalCat (CatLax 0) : GrayCat 1` (`diamondRegion2_FunCatLaxCatLax0`)!
+-- Test the ordered case at both levels.
 def diamondRegion2_WalkingArrowLax_Strict0 : StrictCat 0 :=
   FunCatLax WalkingArrow WalkingArrow
 
@@ -506,17 +99,17 @@ theorem diamondRegion2_gray0_1strict_rfl
     (F G : Obj diamondRegion2_Gray0)
     (alpha : Obj (Hom diamondRegion2_Gray0 F G)) :
     Prod
-      (clunitor diamondRegion2_Gray0 F G alpha =
+      (leftOrder diamondRegion2_Gray0 F G alpha =
         idCat (Hom diamondRegion2_Gray0 F G) alpha)
-      (crunitor diamondRegion2_Gray0 F G alpha =
+      (rightOrder diamondRegion2_Gray0 F G alpha =
         idCat (Hom diamondRegion2_Gray0 F G) alpha) :=
   (rfl, rfl)
 
 theorem diamondRegion2_seg1Cell_non_omegaEquiv
-    (eqv : OmegaEquiv (FunCatLax WalkingArrow WalkingArrow)
+    (eqv : ComparisonsAt.Ordered (FunCatLax WalkingArrow WalkingArrow)
       diamondRegion2_const0 diamondRegion2_const1 diamondRegion2_seg1Cell) :
     Empty :=
-  walkingArrow_no_one_to_zero (eqv.inv.atObj WalkingArrow.zero)
+  walkingArrow_no_one_to_zero ((ComparisonsAt.reverse (FunCatLax WalkingArrow WalkingArrow) diamondRegion2_const0 diamondRegion2_const1 diamondRegion2_seg1Cell eqv).atObj WalkingArrow.zero)
 
 def diamondRegion2_CatLax0 : GrayCat 1 :=
   CatLax 0
@@ -530,12 +123,12 @@ theorem diamondRegion2_catLax0_1strict_rfl
     (G : Obj (Hom diamondRegion2_CatLax0 B C))
     (F : Obj (Hom diamondRegion2_CatLax0 A B)) :
     Prod
-      (cassoc diamondRegion2_CatLax0 A B C D H G F =
+      (assocOrder.{1} diamondRegion2_CatLax0 A B C D H G F =
         idCat (Hom diamondRegion2_CatLax0 A D) (compCat diamondRegion2_CatLax0 H (compCat diamondRegion2_CatLax0 G F)))
       (Prod
-        (clunitor diamondRegion2_CatLax0 A B F =
+        (leftOrder.{1} diamondRegion2_CatLax0 A B F =
           idCat (Hom diamondRegion2_CatLax0 A B) F)
-        (crunitor diamondRegion2_CatLax0 A B F =
+        (rightOrder.{1} diamondRegion2_CatLax0 A B F =
           idCat (Hom diamondRegion2_CatLax0 A B) F)) :=
   (rfl, (rfl, rfl))
 
@@ -544,15 +137,15 @@ def diamondRegion2_catLax0_emptyToTerminal :
   fun^f (_ : Path Empty) : TerminalCat => tt
 
 theorem diamondRegion2_catLax0_1cell_non_omegaEquiv
-    (eqv : OmegaEquiv diamondRegion2_CatLax0 (Path Empty) TerminalCat diamondRegion2_catLax0_emptyToTerminal) :
+    (eqv : ComparisonsAt.Ordered.{1} diamondRegion2_CatLax0 (Path Empty) TerminalCat diamondRegion2_catLax0_emptyToTerminal) :
     Empty :=
-  eqv.inv.map0 tt
+  (ComparisonsAt.reverse.{1} diamondRegion2_CatLax0 (Path Empty) TerminalCat diamondRegion2_catLax0_emptyToTerminal eqv).map0 tt
 
 theorem diamondRegion2_catLax0_2cell_non_omegaEquiv
-    (eqv : OmegaEquiv (Hom diamondRegion2_CatLax0 WalkingArrow WalkingArrow)
+    (eqv : ComparisonsAt.Ordered.{1} (Hom diamondRegion2_CatLax0 WalkingArrow WalkingArrow)
       diamondRegion2_const0 diamondRegion2_const1 diamondRegion2_seg1Cell) :
     Empty :=
-  walkingArrow_no_one_to_zero (eqv.inv.atObj WalkingArrow.zero)
+  walkingArrow_no_one_to_zero ((ComparisonsAt.reverse.{1} (Hom diamondRegion2_CatLax0 WalkingArrow WalkingArrow) diamondRegion2_const0 diamondRegion2_const1 diamondRegion2_seg1Cell eqv).atObj WalkingArrow.zero)
 
 def diamondIdFunLaxTerminal :
     Functor (FunCatLax TerminalCat (CatCart 0)) (FunCatLax TerminalCat (CatCart 0)) :=
@@ -568,11 +161,11 @@ theorem diamondGrayInterchanger_eval_seg_rfl :
   rfl
 
 theorem diamondGrayInterchanger_non_omegaEquiv
-    (eqv : OmegaEquiv (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1)
+    (eqv : ComparisonsAt.Ordered.{1} (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1)
       gf2B0Path1 gf2B0Path2 gf2B0Mu) :
     Empty :=
   let inv2 : Obj (Hom (Hom (CatCart 0) TerminalCat WalkingArrow) gf2Const1Fun gf2Const0Fun) :=
-    (homFun (homFun diamondEvTerminalAtTt gf2U0 gf2U1) gf2B0Path2 gf2B0Path1).map0 eqv.inv
+    (homFun (homFun diamondEvTerminalAtTt gf2U0 gf2U1) gf2B0Path2 gf2B0Path1).map0 (ComparisonsAt.reverse.{1} (Hom (FunCatLax TerminalCat (CatCart 0)) gf2U0 gf2U1) gf2B0Path1 gf2B0Path2 gf2B0Mu eqv)
   walkingArrow_no_one_to_zero (inv2.atObj tt)
 
 def diamondIdFunLaxWalkingArrow :
@@ -585,23 +178,19 @@ def diamondEvWalkingArrowAtZero :
     WalkingArrow.zero
 
 theorem diamondGrayLaxOverLaxChi_non_omegaEquiv
-    (eqv : OmegaEquiv (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun)
+    (eqv : ComparisonsAt.Ordered.{1} (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun)
       laxOverLaxHorizPath1 laxOverLaxHorizPath2 laxOverLaxChi) :
     Empty :=
   let inv2 : Obj (Hom (Hom (CatCart 0) TerminalCat WalkingArrow) gf2Const1Fun gf2Const0Fun) :=
     (homFun (homFun diamondEvWalkingArrowAtZero laxOverLaxStartFun laxOverLaxEndFun)
-      laxOverLaxHorizPath2 laxOverLaxHorizPath1).map0 eqv.inv
+      laxOverLaxHorizPath2 laxOverLaxHorizPath1).map0 (ComparisonsAt.reverse.{1} (Hom (FunCatLax WalkingArrow (CatCart 0)) laxOverLaxStartFun laxOverLaxEndFun) laxOverLaxHorizPath1 laxOverLaxHorizPath2 laxOverLaxChi eqv)
   walkingArrow_no_one_to_zero (inv2.atObj tt)
 
--- 2C. Region 3 (`PseudoCat \ GrayCat`, right corner of the 2D diamond):
---     (a) `WeakPath Circle : PseudoCat 0` (`Phase NW-3`),
---     (b) `SpanPseudoCat : PseudoCat 2` (`Phase NW-3`),
---     (c) `CodiscTogglePseudoCat : PseudoCat 1` (built via `TransferPseudoCat (CatCart 0)` on
---         `CodiscBoolCat`, refuting BOTH `id ∘ id = id -> Empty` AND `h ∘ (g ∘ f) = (h ∘ g) ∘ f -> Empty`
---         PROPOSITIONALLY inside `.en` while carrying coinductive `OmegaEquiv` coherators!).
+
+-- The reversible comparison on the two Boolean objects.
 def codiscEmbedIntoCatCart0 :
-    Functor CodiscBoolCat (Hom (CatCart 0) CodiscBoolCat CodiscBoolCat) :=
-  fun^f (p : CodiscBoolCat) : FunCatCart CodiscBoolCat CodiscBoolCat =>
+    Functor CodiscBoolCat (Hom (CatNatural 0) CodiscBoolCat CodiscBoolCat) :=
+  fun^f (p : CodiscBoolCat) : FunCatNatural CodiscBoolCat CodiscBoolCat =>
     fun^f (_ : CodiscBoolCat) : CodiscBoolCat => p
 
 theorem codiscBoolCat_hom_isProp (p q : Obj CodiscBoolCat) :
@@ -615,7 +204,7 @@ theorem codiscBoolCat_hom_isSet (p q : Obj CodiscBoolCat) :
 
 def codiscUniqueCartTransf
     (F G : Functor CodiscBoolCat CodiscBoolCat) :
-    Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat) F G) :=
+    Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat) F G) :=
   cartTransfMk
     CodiscBoolCat
     CodiscBoolCat
@@ -629,54 +218,6 @@ def codiscUniqueCartTransf
       codiscBoolCat_hom_isSet (F.map0 q) (G.map0 q) _ _ _ _)
     (fun (q0 _ q2 : Obj CodiscBoolCat) (_ : Obj (Hom CodiscBoolCat _ q2)) (_ : Obj (Hom CodiscBoolCat q0 _)) =>
       codiscBoolCat_hom_isSet (F.map0 q0) (G.map0 q2) _ _ _ _)
-
-/-- Extensionality of strict natural transformations `Transf_cart` into any `C1`!
-    Because `convTransf('cart')` compares `.atObj(x)` judgmentally, every `tau` equals
-    `cartTransfMk C0 C1 F G (fun x => tau.atObj x) (fun x y m => strictNatEq tau x y m)` by `rfl`! -/
-theorem cartTransf0_ext
-    (C0 C1 : StrictCat 0)
-    (hSet1 : forall (u v : Obj C1), IsSetGrpd (Obj (Hom C1 u v)))
-    {F G : Functor C0 C1}
-    (t1 t2 : Obj (Hom (FunCatCart C0 C1) F G))
-    (hPt : forall (x : Obj C0), t1.atObj x = t2.atObj x) :
-    t1 = t2 :=
-  let AtTy := forall (x : Obj C0), Obj (Hom C1 (F.map0 x) (G.map0 x))
-  let NatTy := fun (atFn : AtTy) =>
-    forall (x y : Obj C0) (m : Obj (Hom C0 x y)),
-      compCat C1 (G.map1 m) (atFn x) = compCat C1 (atFn y) (F.map1 m)
-  let natIsProp : forall (atFn : AtTy), IsProp (NatTy atFn) :=
-    fun atFn =>
-      cc3_pi_isProp (fun (x : Obj C0) =>
-        cc3_pi_isProp (fun (y : Obj C0) =>
-          cc3_pi_isProp (fun (m : Obj (Hom C0 x y)) =>
-            hSet1 (F.map0 x) (G.map0 y)
-              (compCat C1 (G.map1 m) (atFn x))
-              (compCat C1 (atFn y) (F.map1 m)))))
-  let s1 : Sigma (atFn : AtTy), NatTy atFn :=
-    (fun x => t1.atObj x, fun x y m => strictNatEq t1 x y m)
-  let s2 : Sigma (atFn : AtTy), NatTy atFn :=
-    (fun x => t2.atObj x, fun x y m => strictNatEq t2 x y m)
-  let hAt : s1.fst = s2.fst := cc3Funext hPt
-  let hSig : s1 = s2 :=
-    Eq.rec
-      AtTy
-      s1.fst
-      (fun (a2 : AtTy) (_ : s1.fst = a2) =>
-        forall (n2 : NatTy a2), s1 = ((a2, n2) : Sigma (atFn : AtTy), NatTy atFn))
-      (fun (n2 : NatTy s1.fst) =>
-        congrArg
-          (fun (n : NatTy s1.fst) => ((s1.fst, n) : Sigma (atFn : AtTy), NatTy atFn))
-          (natIsProp s1.fst s1.snd n2))
-      s2.fst
-      hAt
-      s2.snd
-  congrArg
-    (fun (s : Sigma (atFn : AtTy), NatTy atFn) =>
-      cartTransfMk C0 C1 F G s.fst s.snd
-        (fun (x : Obj C0) => hSet1 (F.map0 x) (G.map0 x) _ _ _ _)
-        (fun (x _ z : Obj C0) (_ : Obj (Hom C0 _ z)) (_ : Obj (Hom C0 x _)) =>
-          hSet1 (F.map0 x) (G.map0 z) _ _ _ _))
-    hSig
 
 def codiscToggleObj (p _ : Obj CodiscBoolCat) : Obj CodiscBoolCat :=
   (tt, if p.snd then false else true)
@@ -704,1006 +245,75 @@ def codiscObjMap (_ : Unit) : StrictCat 0 :=
 def codiscHomCat (_ _ : Unit) : StrictCat 0 :=
   CodiscBoolCat
 
-def CodiscTogglePseudoCat : PseudoCat 1 :=
-  TransferPseudoCat
-    (CatCart 0)
-    Unit
-    codiscObjMap
-    codiscHomCat
-    (fun (_ _ : Unit) => codiscEmbedIntoCatCart0)
+def toggleLayer : LocalLayer.Layer :=
+  (Unit,(codiscHomCat,((fun _ => (tt,true)),fun _ _ _ => codiscToggleObj)))
+
+def toggleActions : Transfer.Whiskers toggleLayer :=
+  fun x y z =>
+    (setAt (Transfer.First toggleLayer x y z) codiscTogglePostFun,
+     setAt (Transfer.Second toggleLayer x y z) codiscTogglePreFun)
+
+def toggleImage : Transfer.HomAction toggleLayer codiscObjMap :=
+  fun _ _ => codiscEmbedIntoCatCart0
+
+def toggleLift : Transfer.Lifting toggleLayer codiscObjMap toggleImage :=
     (fun (_ _ : Unit) (p1 p2 : Obj CodiscBoolCat) =>
-      ((fun (_ : Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat)
+      ((fun (_ : Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat)
               (codiscEmbedIntoCatCart0.map0 p1) (codiscEmbedIntoCatCart0.map0 p2))) =>
           structHomMk CodiscBoolCat p1 p2 tt tt),
        ((fun (m : Obj (Hom CodiscBoolCat p1 p2)) =>
            codiscBoolCat_hom_isProp p1 p2 (structHomMk CodiscBoolCat p1 p2 tt tt) m),
-        ((fun (tau : Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat)
+        ((fun (tau : Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat)
                 (codiscEmbedIntoCatCart0.map0 p1) (codiscEmbedIntoCatCart0.map0 p2)))
               (q : Obj CodiscBoolCat) =>
             codiscBoolCat_hom_isProp p1 p2 _ (tau.atObj q)),
-         fun (b0 b1 : Obj (Hom (FunCatCart CodiscBoolCat CodiscBoolCat)
+         fun (b0 b1 : Obj (Hom (FunCatNatural CodiscBoolCat CodiscBoolCat)
                 (codiscEmbedIntoCatCart0.map0 p1) (codiscEmbedIntoCatCart0.map0 p2)))
              (_ : forall (q : Obj CodiscBoolCat), b0.atObj q = b1.atObj q) =>
            rfl))))
-    (fun (_ : Unit) => ((tt, true) : Obj CodiscBoolCat))
-    (fun (_ _ _ : Unit) =>
-      (codiscToggleObj,
-       (codiscTogglePostFun,
-        codiscTogglePreFun)))
-    ((fun (_ _ _ : Unit) (g f : Obj CodiscBoolCat) =>
+
+def togglePair : Transfer.Binary toggleLayer codiscObjMap toggleImage :=
+    (fun (_ _ _ : Unit) (g f : Obj CodiscBoolCat) =>
        let srcF :=
-         compCat (CatCart 0) CodiscBoolCat CodiscBoolCat CodiscBoolCat
+         compCat (CatNatural 0) CodiscBoolCat CodiscBoolCat CodiscBoolCat
            (codiscEmbedIntoCatCart0.map0 g) (codiscEmbedIntoCatCart0.map0 f)
        let dstF := codiscEmbedIntoCatCart0.map0 (codiscToggleObj g f)
        (codiscUniqueCartTransf srcF dstF,
         (codiscUniqueCartTransf dstF srcF,
          ((fun (q : Obj CodiscBoolCat) => codiscBoolCat_hom_isProp (srcF.map0 q) (srcF.map0 q) _ _),
-          fun (q : Obj CodiscBoolCat) => codiscBoolCat_hom_isProp (dstF.map0 q) (dstF.map0 q) _ _)))),
-     (fun (_ _ _ : Unit) (g f0 f1 : Obj CodiscBoolCat) (mf : Obj (Hom CodiscBoolCat f0 f1)) (_ : Obj CodiscBoolCat) =>
-        codiscBoolCat_hom_isProp _ _ _ _,
-      fun (_ _ _ : Unit) (g0 g1 : Obj CodiscBoolCat) (mg : Obj (Hom CodiscBoolCat g0 g1)) (f : Obj CodiscBoolCat) (_ : Obj CodiscBoolCat) =>
-        codiscBoolCat_hom_isProp _ _ _ _))
+          fun (q : Obj CodiscBoolCat) => codiscBoolCat_hom_isProp (dstF.map0 q) (dstF.map0 q) _ _))))
+
+def toggleUnit : Transfer.Identity toggleLayer codiscObjMap toggleImage :=
     (fun (_ : Unit) =>
-      let idF := idCat (CatCart 0) CodiscBoolCat
+      let idF := idCat (CatNatural 0) CodiscBoolCat
       let dstF := codiscEmbedIntoCatCart0.map0 (tt, true)
       (codiscUniqueCartTransf idF dstF,
        (codiscUniqueCartTransf dstF idF,
         ((fun (q : Obj CodiscBoolCat) => codiscBoolCat_hom_isProp q q _ _),
          fun (q : Obj CodiscBoolCat) => codiscBoolCat_hom_isProp (dstF.map0 q) (dstF.map0 q) _ _))))
 
-/-- **`NC-48b` (ii) Region 3 (`PseudoCat \ GrayCat`) Propositional 1D Non-Strictness (`-> Empty`)**:
-    In `CodiscTogglePseudoCat : PseudoCat 1`, BOTH `id ∘ id = id` AND `h ∘ (g ∘ f) = (h ∘ g) ∘ f`
-    constructively imply `Empty` (`false = true -> Empty`), while `cassocEquiv`, `clunitorEquiv`,
-    and `crunitorEquiv` inhabit coinductive `OmegaEquiv`s! -/
+def toggleRepresentation : Transfer.Representation toggleLayer codiscObjMap :=
+  (toggleImage,(toggleLift,(toggleActions,(togglePair,
+    ((fun _ _ _ _ _ _ _ _ => codiscBoolCat_hom_isProp _ _ _ _),
+      ((fun _ _ _ _ _ _ _ _ => codiscBoolCat_hom_isProp _ _ _ _),toggleUnit))))))
+
+def CodiscTogglePseudoCat := LocalLayer.base toggleLayer
+
+def toggleId := CellContext.id CodiscTogglePseudoCat tt
+def toggle := CellContext.comp CodiscTogglePseudoCat tt tt tt
+
 theorem codiscTogglePseudoCat_id_comp_id_ne_id
-    (hEq :
-      compCat CodiscTogglePseudoCat tt tt tt
-        (idCat CodiscTogglePseudoCat tt)
-        (idCat CodiscTogglePseudoCat tt) =
-      idCat CodiscTogglePseudoCat tt) :
-    Empty :=
-  cc3Bool_true_ne_false (Eq.symm (congrArg (fun (p : Obj CodiscBoolCat) => p.snd) hEq))
+    (h : toggle toggleId toggleId = toggleId) : Empty :=
+  cc3Bool_true_ne_false (Eq.symm (congrArg (fun (p : Obj CodiscBoolCat) => p.snd) h))
 
 theorem codiscTogglePseudoCat_assoc_ne
-    (hEq :
-      compCat CodiscTogglePseudoCat tt tt tt
-        (idCat CodiscTogglePseudoCat tt)
-        (compCat CodiscTogglePseudoCat tt tt tt
-          (idCat CodiscTogglePseudoCat tt)
-          (idCat CodiscTogglePseudoCat tt)) =
-      compCat CodiscTogglePseudoCat tt tt tt
-        (compCat CodiscTogglePseudoCat tt tt tt
-          (idCat CodiscTogglePseudoCat tt)
-          (idCat CodiscTogglePseudoCat tt))
-        (idCat CodiscTogglePseudoCat tt)) :
-    Empty :=
-  cc3Bool_true_ne_false (Eq.symm (congrArg (fun (p : Obj CodiscBoolCat) => p.snd) hEq))
+    (h : toggle toggleId (toggle toggleId toggleId) = toggle (toggle toggleId toggleId) toggleId) : Empty :=
+  cc3Bool_true_ne_false (Eq.symm (congrArg (fun (p : Obj CodiscBoolCat) => p.snd) h))
 
-def codiscTogglePseudoCat_assocEquiv :
-    OmegaEquiv
-      (Hom CodiscTogglePseudoCat tt tt)
-      (compCat CodiscTogglePseudoCat tt tt tt
-        (idCat CodiscTogglePseudoCat tt)
-        (compCat CodiscTogglePseudoCat tt tt tt
-          (idCat CodiscTogglePseudoCat tt)
-          (idCat CodiscTogglePseudoCat tt)))
-      (compCat CodiscTogglePseudoCat tt tt tt
-        (compCat CodiscTogglePseudoCat tt tt tt
-          (idCat CodiscTogglePseudoCat tt)
-          (idCat CodiscTogglePseudoCat tt))
-        (idCat CodiscTogglePseudoCat tt))
-      (cassoc CodiscTogglePseudoCat tt tt tt tt
-        (idCat CodiscTogglePseudoCat tt)
-        (idCat CodiscTogglePseudoCat tt)
-        (idCat CodiscTogglePseudoCat tt)) :=
-  cassocEquiv CodiscTogglePseudoCat tt tt tt tt
-    (idCat CodiscTogglePseudoCat tt)
-    (idCat CodiscTogglePseudoCat tt)
-    (idCat CodiscTogglePseudoCat tt)
+def codiscTogglePseudoCat_assocEquiv :=
+  Transfer.assocWitness toggleLayer codiscObjMap toggleRepresentation tt tt tt tt toggleId toggleId toggleId
 
--- 2D. Region 4 (`LaxCat \ (GrayCat ∪ PseudoCat)`, top of the 2D diamond):
---     Native `NatLeStrictCat : StrictCat 0` and `NatDoublingNativeLaxCat : LaxCat 0`!
-def NatLeStrictCat : StrictCat 0 :=
-  StructCat
-    TerminalCat
-    (fun (_ : Obj TerminalCat) => Nat)
-    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (m n : Nat) => Nat.leProp m n)
-    (fun _ _ _ m n p q => natLeProp_isProp m n p q)
-    (fun _ n => Nat.le_refl n)
-    (fun _ _ _ _ _ a b c hbc hab => @Nat.le_trans a b c hab hbc)
-
-theorem natLeStrictCat_hom_isProp (p q : Obj NatLeStrictCat) :
-    IsProp (Obj (Hom NatLeStrictCat p q)) :=
-  fun (m1 m2 : Obj (Hom NatLeStrictCat p q)) =>
-    structHomExt NatLeStrictCat p q m1 m2 rfl
-
-theorem natLeStrictCat_hom_isSet (p q : Obj NatLeStrictCat) :
-    IsSetGrpd (Obj (Hom NatLeStrictCat p q)) :=
-  nw2_isProp_isSet (natLeStrictCat_hom_isProp p q)
-
-def natSkewDoubleRightFun (a : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
-  structMap
-    NatLeStrictCat
-    NatLeStrictCat
-    (fun (b : Obj NatLeStrictCat) => ((tt, natSkewDouble a.snd b.snd) : Obj NatLeStrictCat))
-    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Unit) (hb : Nat.leProp b0.snd b1.snd) =>
-      structHomMk NatLeStrictCat
-        (tt, natSkewDouble a.snd b0.snd)
-        (tt, natSkewDouble a.snd b1.snd)
-        tt
-        (@natSkewDouble_hcomp2 a.snd a.snd b0.snd b1.snd (Nat.le_refl a.snd) hb))
-    (fun (_ : Obj NatLeStrictCat) => rfl)
-    (fun (_ _ _ : Obj NatLeStrictCat) (_ _ : Unit) (_ _ : _) => rfl)
-
-def natSkewDoubleLeftFun (b : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
-  structMap
-    NatLeStrictCat
-    NatLeStrictCat
-    (fun (a : Obj NatLeStrictCat) => ((tt, natSkewDouble a.snd b.snd) : Obj NatLeStrictCat))
-    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
-      structHomMk NatLeStrictCat
-        (tt, natSkewDouble a0.snd b.snd)
-        (tt, natSkewDouble a1.snd b.snd)
-        tt
-        (@natSkewDouble_hcomp2 a0.snd a1.snd b.snd b.snd ha (Nat.le_refl b.snd)))
-    (fun (_ : Obj NatLeStrictCat) => rfl)
-    (fun (_ _ _ : Obj NatLeStrictCat) (_ _ : Unit) (_ _ : _) => rfl)
-
-def natSkewDoubleStep
-    (a0 a1 : Obj NatLeStrictCat) (ha : Nat.leProp a0.snd a1.snd) :
-    Obj (Hom (FunCatCart NatLeStrictCat NatLeStrictCat)
-      (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a1)) :=
-  let fa : Obj (Hom NatLeStrictCat a0 a1) := structHomMk NatLeStrictCat a0 a1 tt ha
-  cartTransfMk
-    NatLeStrictCat NatLeStrictCat
-    (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a1)
-    (fun (b : Obj NatLeStrictCat) => (natSkewDoubleLeftFun b).map1 fa)
-    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat b0 b1)) =>
-      natLeStrictCat_hom_isProp
-        (tt, natSkewDouble a0.snd b0.snd)
-        (tt, natSkewDouble a1.snd b1.snd)
-        _ _)
-    (fun (b : Obj NatLeStrictCat) =>
-      natLeStrictCat_hom_isSet
-        (tt, natSkewDouble a0.snd b.snd)
-        (tt, natSkewDouble a1.snd b.snd)
-        _ _ _ _)
-    (fun (b0 _ b2 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat _ b2)) (_ : Obj (Hom NatLeStrictCat b0 _)) =>
-      natLeStrictCat_hom_isSet
-        (tt, natSkewDouble a0.snd b0.snd)
-        (tt, natSkewDouble a1.snd b2.snd)
-        _ _ _ _)
-
-def natSkewDoubleCurried : Functor NatLeStrictCat (FunCatCart NatLeStrictCat NatLeStrictCat) :=
-  let FC : StrictCat 0 := FunCatCart NatLeStrictCat NatLeStrictCat
-  structMap
-    NatLeStrictCat
-    FC
-    natSkewDoubleRightFun
-    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
-      natSkewDoubleStep a0 a1 ha)
-    (fun (a : Obj NatLeStrictCat) =>
-      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
-        (natSkewDoubleRightFun a) (natSkewDoubleRightFun a)
-        (natSkewDoubleStep a a (Nat.le_refl a.snd))
-        (idCat FC (natSkewDoubleRightFun a))
-        (fun (b : Obj NatLeStrictCat) =>
-          natLeStrictCat_hom_isProp (tt, natSkewDouble a.snd b.snd) (tt, natSkewDouble a.snd b.snd) _ _))
-    (fun (a0 a1 a2 : Obj NatLeStrictCat) (_ _ : Unit)
-      (hg : Nat.leProp a1.snd a2.snd) (hf : Nat.leProp a0.snd a1.snd) =>
-      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
-        (natSkewDoubleRightFun a0) (natSkewDoubleRightFun a2)
-        (natSkewDoubleStep a0 a2 (@Nat.le_trans a0.snd a1.snd a2.snd hf hg))
-        (compCat FC (natSkewDoubleStep a1 a2 hg) (natSkewDoubleStep a0 a1 hf))
-        (fun (b : Obj NatLeStrictCat) =>
-          natLeStrictCat_hom_isProp (tt, natSkewDouble a0.snd b.snd) (tt, natSkewDouble a2.snd b.snd) _ _))
-
-def natSkewDoubleBifunctor : Functor (ProdCat NatLeStrictCat NatLeStrictCat) NatLeStrictCat :=
-  fun^f (p : ProdCat NatLeStrictCat NatLeStrictCat) : NatLeStrictCat =>
-    (natSkewDoubleCurried.map0 p.fst).map0 p.snd
-
-/-- **Native `NatDoublingNativeLaxCat : LaxCat 0` (`NC-48b` ii, Region 4 `LaxCat \ (GrayCat ∪ PseudoCat)`)**:
-    1-cells are `(tt, n : Nat)` with skew composition `a ∘ b = (0 ? b : 2a + b)`, strictly unital on
-    both sides (`0 ∘ c = c`, `a ∘ 0 = a`), satisfying all 5 Szlachányi laws, while at `(1, 1, 1)`
-    `1 ∘ (1 ∘ 1) = 5` and `(1 ∘ 1) ∘ 1 = 7`, refuting BOTH 1-strictness (`5 = 7 -> Empty`) AND
-    associator `OmegaEquiv` invertibility (`7 ≤ 5 ≡ Empty`)! -/
-def NatDoublingNativeLaxCat : LaxCat 0 :=
-  SkewLaxCat
-    Unit
-    (fun (_ _ : Unit) => NatLeStrictCat)
-    (fun (_ _ : Unit) (p q : Obj NatLeStrictCat) => natLeStrictCat_hom_isSet p q)
-    (fun (_ : Unit) => ((tt, 0) : Obj NatLeStrictCat))
-    (fun (_ _ _ : Unit) => natSkewDoubleBifunctor)
-    (fun (_ _ _ _ : Unit) (a b c : Obj NatLeStrictCat) =>
-      structHomMk NatLeStrictCat
-        (tt, natSkewDouble a.snd (natSkewDouble b.snd c.snd))
-        (tt, natSkewDouble (natSkewDouble a.snd b.snd) c.snd)
-        tt
-        (natSkewDouble_assoc_le a.snd b.snd c.snd))
-    (fun (_ _ : Unit) (c : Obj NatLeStrictCat) => idCat NatLeStrictCat c)
-    (fun (_ _ : Unit) (a : Obj NatLeStrictCat) =>
-      structHomMk NatLeStrictCat
-        (tt, natSkewDouble a.snd 0)
-        a
-        tt
-        (natSkewDouble_rightUnitor_le a.snd))
-    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-        ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-          ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-            ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-              ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-                ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-                 fun (_ : Unit) => natLeStrictCat_hom_isProp _ _ _ _)))))))
-
-def natDoublingOne1 : Obj (Hom NatDoublingNativeLaxCat tt tt) :=
-  (tt, 1)
-
-theorem natDoublingNative_five_vs_seven_rfl :
-    Prod
-      (compCat NatDoublingNativeLaxCat tt tt tt
-        natDoublingOne1
-        (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1) = (tt, 5))
-      (compCat NatDoublingNativeLaxCat tt tt tt
-        (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
-        natDoublingOne1 = (tt, 7)) :=
-  (rfl, rfl)
-
-theorem natDoublingNative_not_1strict
-    (hEq :
-      compCat NatDoublingNativeLaxCat tt tt tt
-        natDoublingOne1
-        (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1) =
-      compCat NatDoublingNativeLaxCat tt tt tt
-        (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
-        natDoublingOne1) :
-    Empty :=
-  let h57 : (5 : Nat) = 7 := congrArg (fun (p : Obj NatLeStrictCat) => p.snd) hEq
-  Eq.ndrec Nat 5 (fun (n : Nat) => Nat.leProp n 5) (Nat.le_refl 5) 7 h57
-
-theorem natDoublingNative_assoc_non_omegaEquiv
-    (eqv :
-      OmegaEquiv (Hom NatDoublingNativeLaxCat tt tt)
-        (compCat NatDoublingNativeLaxCat tt tt tt
-          natDoublingOne1
-          (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1))
-        (compCat NatDoublingNativeLaxCat tt tt tt
-          (compCat NatDoublingNativeLaxCat tt tt tt natDoublingOne1 natDoublingOne1)
-          natDoublingOne1)
-        (cassoc NatDoublingNativeLaxCat tt tt tt tt
-          natDoublingOne1 natDoublingOne1 natDoublingOne1)) :
-    Empty :=
-  structHomLaw NatLeStrictCat (tt, 7) (tt, 5) eqv.inv
-
--- ============================================================================
--- 3. Native Non-Normal Bénabou Monads (`CoherentTerminalLaxFun C hSet2 ≃ NativeMonad C`)
--- ============================================================================
-
-/-- Bénabou monad `(X, t, eta, mu, assoc, leftUnit, rightUnit)` inside any locally-1-strict
-    `C : LaxCat 0` (whose associators & unitors collapse judgmentally by `rfl` whenever
-    `C : StrictCat 0` or `GrayCat 0`)! -/
-def NativeMonadData (C : LaxCat 0) : Type :=
-  Sigma (X : Obj C),
-    Sigma (t : Obj (Hom C X X)),
-      Prod
-        (Obj (Hom (Hom C X X) (idCat C X) t))
-        (Obj (Hom (Hom C X X) (compCat C X X X t t) t))
-
-def nmObj (C : LaxCat 0) (M : NativeMonadData C) : Obj C := M.fst
-def nmEndo (C : LaxCat 0) (M : NativeMonadData C) : Obj (Hom C M.fst M.fst) := M.snd.fst
-def nmUnit (C : LaxCat 0) (M : NativeMonadData C) :
-    Obj (Hom (Hom C M.fst M.fst) (idCat C M.fst) M.snd.fst) :=
-  M.snd.snd.fst
-def nmMul (C : LaxCat 0) (M : NativeMonadData C) :
-    Obj (Hom (Hom C M.fst M.fst) (compCat C M.fst M.fst M.fst M.snd.fst M.snd.fst) M.snd.fst) :=
-  M.snd.snd.snd
-
-def NativeMonadLaws (C : LaxCat 0) (M : NativeMonadData C) : Type :=
-  let X := nmObj C M
-  let t := nmEndo C M
-  let eta := nmUnit C M
-  let mu := nmMul C M
-  let idX := idCat C X
-  let ttComp := compCat C X X X t t
-  let t_tt := compCat C X X X t ttComp
-  let tt_t := compCat C X X X ttComp t
-  Prod
-    (compCat (Hom C X X) t_tt ttComp t
-      mu
-      (compCat (Hom C X X) t_tt tt_t ttComp
-        (cwhiskerPre C X X X t ttComp t mu)
-        (cassoc C X X X X t t t)) =
-     compCat (Hom C X X) t_tt ttComp t
-       mu
-       (cwhiskerPost C X X X t ttComp t mu))
-    (Prod
-      (compCat (Hom C X X) t ttComp t
-        mu
-        (compCat (Hom C X X) t (compCat C X X X idX t) ttComp
-          (cwhiskerPre C X X X t idX t eta)
-          (clunitor C X X t)) =
-       idCat (Hom C X X) t)
-      (compCat (Hom C X X) (compCat C X X X t idX) ttComp t
-        mu
-        (cwhiskerPost C X X X t idX t eta) =
-       crunitor C X X t))
-
-def NativeMonad (C : LaxCat 0) : Type :=
-  Sigma (M : NativeMonadData C), NativeMonadLaws C M
-
-theorem nativeMonadLaws_isProp
-    (C : LaxCat 0)
-    (hSet2 :
-      forall (b0 b1 : Obj C) (u v : Obj (Hom C b0 b1)),
-        IsSetGrpd (Obj (Hom (Hom C b0 b1) u v)))
-    (M : NativeMonadData C) :
-    IsProp (NativeMonadLaws C M) :=
-  let X := nmObj C M
-  cc3_prod_isProp
-    (hSet2 X X _ _ _ _)
-    (cc3_prod_isProp
-      (hSet2 X X _ _ _ _)
-      (hSet2 X X _ _ _ _))
-
-/-- Lifts any `M : NativeMonad C` (`C : StrictCat 0` or `GrayCat 0` or `OrderedBoolOrCat : LaxCat 0`
-    whose local `Hom C X X` is `StrictCat 0`!) directly into a native kernel `LaxFun TerminalCat C`! -/
-def nativeMonadToLaxFun_Strict
-    (C : StrictCat 0)
-    (hSet2 :
-      forall (b0 b1 : Obj C) (u v : Obj (Hom C b0 b1)),
-        IsSetGrpd (Obj (Hom (Hom C b0 b1) u v)))
-    (M : NativeMonad C) :
-    LaxFun TerminalCat C :=
-  let X := nmObj C M.fst
-  let t := nmEndo C M.fst
-  let eta := nmUnit C M.fst
-  let mu := nmMul C M.fst
-  mkLaxFun
-    TerminalCat
-    C
-    (fun (_ : Obj TerminalCat) => X)
-    (fun (_ _ : Obj TerminalCat) =>
-      fun^f (_ : Hom TerminalCat tt tt) : Hom C X X => t)
-    (fun (_ : Obj TerminalCat) => eta)
-    (fun (_ _ _ : Obj TerminalCat) (_ _ : Obj (Hom TerminalCat tt tt)) => mu)
-    hSet2
-    ((fun (_ _ _ : Obj TerminalCat) (_ _ _ _ _ _ : Unit) => rfl),
-     ((fun (_ _ _ _ : Obj TerminalCat) (_ _ _ : Unit) => M.snd.fst),
-      ((fun (_ _ : Obj TerminalCat) (_ : Unit) => M.snd.snd.fst),
-       fun (_ _ : Obj TerminalCat) (_ : Unit) => M.snd.snd.snd)))
-
-/-- Extracts underlying `(X, t, eta, mu)` monad data directly from any kernel `F : LaxFun TerminalCat C`! -/
-def laxFunToNativeMonadData
-    {C : LaxCat 0} (F : LaxFun TerminalCat C) :
-    NativeMonadData C :=
-  (F.map0 tt,
-   (F.map1 (idCat TerminalCat tt),
-    (lfUnitor F tt,
-     lfCompositor F tt tt tt (idCat TerminalCat tt) (idCat TerminalCat tt))))
-
-theorem laxFunToNativeMonadData_roundtrip_rfl
-    (C : StrictCat 0)
-    (hSet2 :
-      forall (b0 b1 : Obj C) (u v : Obj (Hom C b0 b1)),
-        IsSetGrpd (Obj (Hom (Hom C b0 b1) u v)))
-    (M : NativeMonad C) :
-    laxFunToNativeMonadData (nativeMonadToLaxFun_Strict C hSet2 M) = M.fst :=
-  rfl
-
-/-- Coherent `TerminalCat -> C` lax-functor specification record (`0` axioms), proving full
-    constructive HoTT `TypeEquiv`: `CoherentTerminalLaxFun C ≃ NativeMonad C`! -/
-def CoherentTerminalLaxFun (C : LaxCat 0) : Type :=
-  Sigma (map0 : Unit -> Obj C),
-    Sigma (map1 : Unit -> Obj (Hom C (map0 tt) (map0 tt))),
-      Sigma (unitor : Unit -> Obj (Hom (Hom C (map0 tt) (map0 tt)) (idCat C (map0 tt)) (map1 tt))),
-        Sigma (compositor :
-                Unit ->
-                Obj (Hom (Hom C (map0 tt) (map0 tt))
-                  (compCat C (map0 tt) (map0 tt) (map0 tt) (map1 tt) (map1 tt))
-                  (map1 tt))),
-          NativeMonadLaws C (map0 tt, (map1 tt, (unitor tt, compositor tt)))
-
-def coherentTerminalLaxFun_equiv_NativeMonad (C : LaxCat 0) :
-    TypeEquiv (CoherentTerminalLaxFun C) (NativeMonad C) :=
-  ((fun (F : CoherentTerminalLaxFun C) =>
-      ((F.fst tt, (F.snd.fst tt, (F.snd.snd.fst tt, F.snd.snd.snd.fst tt))),
-       F.snd.snd.snd.snd)),
-   ((fun (M : NativeMonad C) =>
-       ((fun (_ : Unit) => nmObj C M.fst),
-        ((fun (_ : Unit) => nmEndo C M.fst),
-         ((fun (_ : Unit) => nmUnit C M.fst),
-          ((fun (_ : Unit) => nmMul C M.fst),
-           M.snd))))),
-    ((fun (_ : CoherentTerminalLaxFun C) => rfl),
-     fun (_ : NativeMonad C) => rfl)))
-
--- Concrete genuinely non-normal native monad `boolOrClosureLaxFun : LaxFun TerminalCat OrderedBoolOrCat`:
-def boolOrOp (a b : Bool) : Bool :=
-  if a then true else b
-
-theorem boolOr_mono {a0 a1 b0 b1 : Bool} (ha : BoolLe a0 a1) (hb : BoolLe b0 b1) :
-    BoolLe (boolOrOp a0 b0) (boolOrOp a1 b1) :=
-  Bool.rec
-    (fun u0 => forall (u1 : Bool), BoolLe u0 u1 -> BoolLe (boolOrOp u0 b0) (boolOrOp u1 b1))
-    (fun u1 _ =>
-      Bool.rec
-        (fun v1 => BoolLe b0 (boolOrOp v1 b1))
-        hb
-        (Bool.rec (fun w => BoolLe w true) tt tt b0)
-        u1)
-    (fun u1 hu =>
-      Bool.rec
-        (fun v1 => BoolLe true v1 -> BoolLe true (boolOrOp v1 b1))
-        (fun e => Empty.rec (fun _ => BoolLe true b1) e)
-        (fun _ => tt)
-        u1 hu)
-    a0 a1 ha
-
-def boolOrRightFun (a : Obj BoolLeStrictCat) : Functor BoolLeStrictCat BoolLeStrictCat :=
-  structMap
-    BoolLeStrictCat BoolLeStrictCat
-    (fun (b : Obj BoolLeStrictCat) => ((tt, boolOrOp a.snd b.snd) : Obj BoolLeStrictCat))
-    (fun (b0 b1 : Obj BoolLeStrictCat) (_ : Unit) (hb : BoolLe b0.snd b1.snd) =>
-      structHomMk BoolLeStrictCat
-        (tt, boolOrOp a.snd b0.snd) (tt, boolOrOp a.snd b1.snd) tt
-        (@boolOr_mono a.snd a.snd b0.snd b1.snd (boolLe_refl a.snd) hb))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def boolOrLeftFun (b : Obj BoolLeStrictCat) : Functor BoolLeStrictCat BoolLeStrictCat :=
-  structMap
-    BoolLeStrictCat BoolLeStrictCat
-    (fun (a : Obj BoolLeStrictCat) => ((tt, boolOrOp a.snd b.snd) : Obj BoolLeStrictCat))
-    (fun (a0 a1 : Obj BoolLeStrictCat) (_ : Unit) (ha : BoolLe a0.snd a1.snd) =>
-      structHomMk BoolLeStrictCat
-        (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a1.snd b.snd) tt
-        (@boolOr_mono a0.snd a1.snd b.snd b.snd ha (boolLe_refl b.snd)))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def boolOrStep
-    (a0 a1 : Obj BoolLeStrictCat) (ha : BoolLe a0.snd a1.snd) :
-    Obj (Hom (FunCatCart BoolLeStrictCat BoolLeStrictCat)
-      (boolOrRightFun a0) (boolOrRightFun a1)) :=
-  let fa : Obj (Hom BoolLeStrictCat a0 a1) := structHomMk BoolLeStrictCat a0 a1 tt ha
-  cartTransfMk
-    BoolLeStrictCat BoolLeStrictCat
-    (boolOrRightFun a0) (boolOrRightFun a1)
-    (fun (b : Obj BoolLeStrictCat) => (boolOrLeftFun b).map1 fa)
-    (fun (b0 b1 : Obj BoolLeStrictCat) (_ : Obj (Hom BoolLeStrictCat b0 b1)) =>
-      boolLeStrictCat_hom_isProp (tt, boolOrOp a0.snd b0.snd) (tt, boolOrOp a1.snd b1.snd) _ _)
-    (fun (b : Obj BoolLeStrictCat) =>
-      boolLeStrictCat_hom_isSet (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a1.snd b.snd) _ _ _ _)
-    (fun (b0 _ b2 : Obj BoolLeStrictCat) (_ : Obj (Hom BoolLeStrictCat _ b2)) (_ : Obj (Hom BoolLeStrictCat b0 _)) =>
-      boolLeStrictCat_hom_isSet (tt, boolOrOp a0.snd b0.snd) (tt, boolOrOp a1.snd b2.snd) _ _ _ _)
-
-def boolOrCurried : Functor BoolLeStrictCat (FunCatCart BoolLeStrictCat BoolLeStrictCat) :=
-  let FC : StrictCat 0 := FunCatCart BoolLeStrictCat BoolLeStrictCat
-  structMap
-    BoolLeStrictCat
-    FC
-    boolOrRightFun
-    (fun (a0 a1 : Obj BoolLeStrictCat) (_ : Unit) (ha : BoolLe a0.snd a1.snd) =>
-      boolOrStep a0 a1 ha)
-    (fun (a : Obj BoolLeStrictCat) =>
-      @cartTransf0_ext BoolLeStrictCat BoolLeStrictCat boolLeStrictCat_hom_isSet
-        (boolOrRightFun a) (boolOrRightFun a)
-        (boolOrStep a a (boolLe_refl a.snd))
-        (idCat FC (boolOrRightFun a))
-        (fun (b : Obj BoolLeStrictCat) =>
-          boolLeStrictCat_hom_isProp (tt, boolOrOp a.snd b.snd) (tt, boolOrOp a.snd b.snd) _ _))
-    (fun (a0 a1 a2 : Obj BoolLeStrictCat) (_ _ : Unit)
-      (hg : BoolLe a1.snd a2.snd) (hf : BoolLe a0.snd a1.snd) =>
-      @cartTransf0_ext BoolLeStrictCat BoolLeStrictCat boolLeStrictCat_hom_isSet
-        (boolOrRightFun a0) (boolOrRightFun a2)
-        (boolOrStep a0 a2 (boolLe_trans a0.snd a1.snd a2.snd hg hf))
-        (compCat FC (boolOrStep a1 a2 hg) (boolOrStep a0 a1 hf))
-        (fun (b : Obj BoolLeStrictCat) =>
-          boolLeStrictCat_hom_isProp (tt, boolOrOp a0.snd b.snd) (tt, boolOrOp a2.snd b.snd) _ _))
-
-def boolOrBifunctor : Functor (ProdCat BoolLeStrictCat BoolLeStrictCat) BoolLeStrictCat :=
-  fun^f (p : ProdCat BoolLeStrictCat BoolLeStrictCat) : BoolLeStrictCat =>
-    (boolOrCurried.map0 p.fst).map0 p.snd
-
-theorem boolOr_assoc_le (a b c : Bool) :
-    BoolLe (boolOrOp a (boolOrOp b c)) (boolOrOp (boolOrOp a b) c) :=
-  Bool.rec
-    (fun u => BoolLe (boolOrOp u (boolOrOp b c)) (boolOrOp (boolOrOp u b) c))
-    (boolLe_refl (boolOrOp b c))
-    tt
-    a
-
-theorem boolOr_rightUnit_le (a : Bool) :
-    BoolLe (boolOrOp a false) a :=
-  Bool.rec (fun u => BoolLe (boolOrOp u false) u) tt tt a
-
-def OrderedBoolOrCat : LaxCat 0 :=
-  SkewLaxCat
-    Unit
-    (fun (_ _ : Unit) => BoolLeStrictCat)
-    (fun (_ _ : Unit) (p q : Obj BoolLeStrictCat) => boolLeStrictCat_hom_isSet p q)
-    (fun (_ : Unit) => ((tt, false) : Obj BoolLeStrictCat))
-    (fun (_ _ _ : Unit) => boolOrBifunctor)
-    (fun (_ _ _ _ : Unit) (a b c : Obj BoolLeStrictCat) =>
-      structHomMk BoolLeStrictCat
-        (tt, boolOrOp a.snd (boolOrOp b.snd c.snd))
-        (tt, boolOrOp (boolOrOp a.snd b.snd) c.snd)
-        tt
-        (boolOr_assoc_le a.snd b.snd c.snd))
-    (fun (_ _ : Unit) (c : Obj BoolLeStrictCat) => idCat BoolLeStrictCat c)
-    (fun (_ _ : Unit) (a : Obj BoolLeStrictCat) =>
-      structHomMk BoolLeStrictCat (tt, boolOrOp a.snd false) a tt (boolOr_rightUnit_le a.snd))
-    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-        ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-          ((fun _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-            ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-              ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-                ((fun _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-                 fun (_ : Unit) => boolLeStrictCat_hom_isProp _ _ _ _)))))))
-
-def boolOrClosureNativeMonad : NativeMonad OrderedBoolOrCat :=
-  ((tt,
-    (((tt, true) : Obj BoolLeStrictCat),
-     (structHomMk BoolLeStrictCat (tt, false) (tt, true) tt tt,
-      idCat BoolLeStrictCat (tt, true)))),
-   (boolLeStrictCat_hom_isProp _ _ _ _,
-    (boolLeStrictCat_hom_isProp _ _ _ _,
-     boolLeStrictCat_hom_isProp _ _ _ _)))
-
-def boolOrClosureLaxFun : LaxFun TerminalCat OrderedBoolOrCat :=
-  mkLaxFun
-    TerminalCat
-    OrderedBoolOrCat
-    (fun (_ : Obj TerminalCat) => tt)
-    (fun (_ _ : Obj TerminalCat) =>
-      fun^f (_ : Hom TerminalCat tt tt) : BoolLeStrictCat => (tt, true))
-    (fun (_ : Obj TerminalCat) =>
-      structHomMk BoolLeStrictCat (tt, false) (tt, true) tt tt)
-    (fun (_ _ _ : Obj TerminalCat) (_ _ : Obj (Hom TerminalCat tt tt)) =>
-      idCat BoolLeStrictCat (tt, true))
-    (fun (_ _ : Unit) (p q : Obj BoolLeStrictCat) => boolLeStrictCat_hom_isSet p q)
-    ((fun _ _ _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-     ((fun _ _ _ _ _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _),
-       fun _ _ _ => boolLeStrictCat_hom_isProp _ _ _ _)))
-
-/-- Genuinely non-normal native monad: `boolOrClosureLaxFun.map1 (idCat TerminalCat tt)` is `(tt, true)`,
-    which refutes `= idCat OrderedBoolOrCat tt` (`(tt, false)`) AND refutes `OmegaEquiv` unitor (`-> Empty`)! -/
-theorem boolOrClosureLaxFun_non_normal
-    (hNorm :
-      boolOrClosureLaxFun.map1 (idCat TerminalCat tt) =
-        idCat OrderedBoolOrCat (boolOrClosureLaxFun.map0 tt)) :
-    Empty :=
-  cc3Bool_true_ne_false (congrArg (fun (p : Obj BoolLeStrictCat) => p.snd) hNorm)
-
-theorem boolOrClosureLaxFun_unitor_non_omegaEquiv
-    (eqv :
-      OmegaEquiv (Hom OrderedBoolOrCat tt tt)
-        (idCat OrderedBoolOrCat tt)
-        (boolOrClosureLaxFun.map1 (idCat TerminalCat tt))
-        (lfUnitor boolOrClosureLaxFun tt)) :
-    Empty :=
-  structHomLaw BoolLeStrictCat (tt, true) (tt, false) eqv.inv
-
--- ============================================================================
--- 4. Native Clock Divider (`ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`)
--- ============================================================================
-
-theorem natEq_isProp : forall (m n : Nat), IsProp (m = n) :=
-  let encode : Nat -> Nat -> Type :=
-    fun (m n : Nat) =>
-      Nat.rec
-        (fun _ => Nat -> Type)
-        (Nat.rec (fun _ => Type) Unit (fun _ _ => Empty))
-        (fun _ ih => Nat.rec (fun _ => Type) Empty (fun np _ => ih np))
-        m n
-  let encodeIsProp : forall (m n : Nat), IsProp (encode m n) :=
-    Nat.rec
-      (fun m => forall (n : Nat), IsProp (encode m n))
-      (Nat.rec (fun n => IsProp (encode 0 n))
-        (fun p q => rfl)
-        (fun _ _ e => Empty.rec (fun _ => forall q, e = q) e))
-      (fun mp ih =>
-        Nat.rec
-          (fun n => IsProp (encode (Nat.succ mp) n))
-          (fun e => Empty.rec (fun _ => forall q, e = q) e)
-          (fun np _ => ih np))
-  let reflCode : forall (m : Nat), encode m m :=
-    Nat.rec (fun m => encode m m) tt (fun _ ih => ih)
-  let decode : forall (m n : Nat), encode m n -> m = n :=
-    Nat.rec
-      (fun m => forall (n : Nat), encode m n -> m = n)
-      (Nat.rec (fun n => encode 0 n -> 0 = n)
-        (fun _ => rfl)
-        (fun np _ e => Empty.rec (fun _ => 0 = Nat.succ np) e))
-      (fun mp ih =>
-        Nat.rec
-          (fun n => encode (Nat.succ mp) n -> Nat.succ mp = n)
-          (fun e => Empty.rec (fun _ => Nat.succ mp = 0) e)
-          (fun np _ c => congrArg Nat.succ (ih np c)))
-  fun (m n : Nat) (p q : m = n) =>
-    let toCode : m = n -> encode m n :=
-      fun (r : m = n) =>
-        Eq.ndrec Nat m (fun k => encode m k) (reflCode m) n r
-    let retr : forall (r : m = n), decode m n (toCode r) = r :=
-      fun (r : m = n) =>
-        Eq.rec Nat m
-          (fun (k : Nat) (rk : m = k) =>
-            decode m k (Eq.ndrec Nat m (fun z => encode m z) (reflCode m) k rk) = rk)
-          (Nat.rec
-            (fun (k : Nat) => decode k k (reflCode k) = (rfl : k = k))
-            rfl
-            (fun kp ih =>
-              calc
-                congrArg Nat.succ (decode kp kp (reflCode kp))
-                  = congrArg Nat.succ (rfl : kp = kp) :=
-                    congrArg (fun u => congrArg Nat.succ u) ih
-                _ = rfl := rfl)
-            m)
-          n r
-    calc
-      p = decode m n (toCode p) := Eq.symm (retr p)
-      _ = decode m n (toCode q) := congrArg (decode m n) (encodeIsProp m n (toCode p) (toCode q))
-      _ = q := retr q
-
-theorem natEq_isSet (m n : Nat) : IsSetGrpd (m = n) :=
-  nw2_isProp_isSet (natEq_isProp m n)
-
-def NatEqStrictCat : StrictCat 0 :=
-  StructCat
-    TerminalCat
-    (fun (_ : Obj TerminalCat) => Nat)
-    (fun (x y : Obj TerminalCat) (_ : Obj (Hom TerminalCat x y)) (m n : Nat) => m = n)
-    (fun _ _ _ m n p q => natEq_isProp m n p q)
-    (fun _ _ => rfl)
-    (fun _ _ _ _ _ _ _ _ q p => Eq.trans p q)
-
-theorem natEqStrictCat_hom_isProp (p q : Obj NatEqStrictCat) :
-    IsProp (Obj (Hom NatEqStrictCat p q)) :=
-  fun (m1 m2 : Obj (Hom NatEqStrictCat p q)) =>
-    structHomExt NatEqStrictCat p q m1 m2 rfl
-
-theorem natEqStrictCat_hom_isSet (p q : Obj NatEqStrictCat) :
-    IsSetGrpd (Obj (Hom NatEqStrictCat p q)) :=
-  nw2_isProp_isSet (natEqStrictCat_hom_isProp p q)
-
-def natEqAddRightFun (a : Obj NatEqStrictCat) : Functor NatEqStrictCat NatEqStrictCat :=
-  structMap
-    NatEqStrictCat NatEqStrictCat
-    (fun (b : Obj NatEqStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatEqStrictCat))
-    (fun (b0 b1 : Obj NatEqStrictCat) (_ : Unit) (hb : b0.snd = b1.snd) =>
-      structHomMk NatEqStrictCat
-        (tt, Nat.add a.snd b0.snd) (tt, Nat.add a.snd b1.snd) tt
-        (congrArg (fun (n : Nat) => Nat.add a.snd n) hb))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def natEqAddLeftFun (b : Obj NatEqStrictCat) : Functor NatEqStrictCat NatEqStrictCat :=
-  structMap
-    NatEqStrictCat NatEqStrictCat
-    (fun (a : Obj NatEqStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatEqStrictCat))
-    (fun (a0 a1 : Obj NatEqStrictCat) (_ : Unit) (ha : a0.snd = a1.snd) =>
-      structHomMk NatEqStrictCat
-        (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) tt
-        (congrArg (fun (m : Nat) => Nat.add m b.snd) ha))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def natEqAddStep
-    (a0 a1 : Obj NatEqStrictCat) (ha : a0.snd = a1.snd) :
-    Obj (Hom (FunCatCart NatEqStrictCat NatEqStrictCat)
-      (natEqAddRightFun a0) (natEqAddRightFun a1)) :=
-  let fa : Obj (Hom NatEqStrictCat a0 a1) := structHomMk NatEqStrictCat a0 a1 tt ha
-  cartTransfMk
-    NatEqStrictCat NatEqStrictCat
-    (natEqAddRightFun a0) (natEqAddRightFun a1)
-    (fun (b : Obj NatEqStrictCat) => (natEqAddLeftFun b).map1 fa)
-    (fun (b0 b1 : Obj NatEqStrictCat) (_ : Obj (Hom NatEqStrictCat b0 b1)) =>
-      natEqStrictCat_hom_isProp (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b1.snd) _ _)
-    (fun (b : Obj NatEqStrictCat) =>
-      natEqStrictCat_hom_isSet (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) _ _ _ _)
-    (fun (b0 _ b2 : Obj NatEqStrictCat) (_ : Obj (Hom NatEqStrictCat _ b2)) (_ : Obj (Hom NatEqStrictCat b0 _)) =>
-      natEqStrictCat_hom_isSet (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b2.snd) _ _ _ _)
-
-def natEqAddCurried : Functor NatEqStrictCat (FunCatCart NatEqStrictCat NatEqStrictCat) :=
-  let FC : StrictCat 0 := FunCatCart NatEqStrictCat NatEqStrictCat
-  structMap
-    NatEqStrictCat
-    FC
-    natEqAddRightFun
-    (fun (a0 a1 : Obj NatEqStrictCat) (_ : Unit) (ha : a0.snd = a1.snd) =>
-      natEqAddStep a0 a1 ha)
-    (fun (a : Obj NatEqStrictCat) =>
-      @cartTransf0_ext NatEqStrictCat NatEqStrictCat natEqStrictCat_hom_isSet
-        (natEqAddRightFun a) (natEqAddRightFun a)
-        (natEqAddStep a a (rfl : a.snd = a.snd))
-        (idCat FC (natEqAddRightFun a))
-        (fun (b : Obj NatEqStrictCat) =>
-          natEqStrictCat_hom_isProp (tt, Nat.add a.snd b.snd) (tt, Nat.add a.snd b.snd) _ _))
-    (fun (a0 a1 a2 : Obj NatEqStrictCat) (_ _ : Unit)
-      (hg : a1.snd = a2.snd) (hf : a0.snd = a1.snd) =>
-      @cartTransf0_ext NatEqStrictCat NatEqStrictCat natEqStrictCat_hom_isSet
-        (natEqAddRightFun a0) (natEqAddRightFun a2)
-        (natEqAddStep a0 a2 (Eq.trans hf hg))
-        (compCat FC (natEqAddStep a1 a2 hg) (natEqAddStep a0 a1 hf))
-        (fun (b : Obj NatEqStrictCat) =>
-          natEqStrictCat_hom_isProp (tt, Nat.add a0.snd b.snd) (tt, Nat.add a2.snd b.snd) _ _))
-
-def natEqAddBifunctor : Functor (ProdCat NatEqStrictCat NatEqStrictCat) NatEqStrictCat :=
-  fun^f (p : ProdCat NatEqStrictCat NatEqStrictCat) : NatEqStrictCat =>
-    (natEqAddCurried.map0 p.fst).map0 p.snd
-
-/-- **Discrete Additive Clock Category (`DiscreteNatAddCat : LaxCat 0`)**:
-    1-object monoidal category `(ℕ, +, 0)` with discrete HoTT equality 2-cells `m = n`! -/
-def DiscreteNatAddCat : LaxCat 0 :=
-  SkewLaxCat
-    Unit
-    (fun (_ _ : Unit) => NatEqStrictCat)
-    (fun (_ _ : Unit) (m n : Obj NatEqStrictCat) => natEqStrictCat_hom_isSet m n)
-    (fun (_ : Unit) => ((tt, 0) : Obj NatEqStrictCat))
-    (fun (_ _ _ : Unit) => natEqAddBifunctor)
-    (fun (_ _ _ _ : Unit) (a b c : Obj NatEqStrictCat) =>
-      structHomMk NatEqStrictCat
-        (tt, Nat.add a.snd (Nat.add b.snd c.snd))
-        (tt, Nat.add (Nat.add a.snd b.snd) c.snd)
-        tt
-        (Eq.symm (Nat.add_assoc a.snd b.snd c.snd)))
-    (fun (_ _ : Unit) (c : Obj NatEqStrictCat) =>
-      structHomMk NatEqStrictCat
-        c
-        (tt, Nat.add 0 c.snd)
-        tt
-        (Eq.symm (Nat.zero_add c.snd)))
-    (fun (_ _ : Unit) (a : Obj NatEqStrictCat) =>
-      structHomMk NatEqStrictCat
-        (tt, Nat.add a.snd 0)
-        a
-        tt
-        (Nat.add_zero a.snd))
-    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-        ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-          ((fun _ _ _ _ _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-            ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-              ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-                ((fun _ _ _ _ _ => natEqStrictCat_hom_isProp _ _ _ _),
-                 fun (_ : Unit) => natEqStrictCat_hom_isProp _ _ _ _)))))))
-
-def natLeAddRightFun (a : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
-  structMap
-    NatLeStrictCat NatLeStrictCat
-    (fun (b : Obj NatLeStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatLeStrictCat))
-    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Unit) (hb : Nat.leProp b0.snd b1.snd) =>
-      structHomMk NatLeStrictCat
-        (tt, Nat.add a.snd b0.snd) (tt, Nat.add a.snd b1.snd) tt
-        (@natLe_add_compat a.snd a.snd b0.snd b1.snd (Nat.le_refl a.snd) hb))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def natLeAddLeftFun (b : Obj NatLeStrictCat) : Functor NatLeStrictCat NatLeStrictCat :=
-  structMap
-    NatLeStrictCat NatLeStrictCat
-    (fun (a : Obj NatLeStrictCat) => ((tt, Nat.add a.snd b.snd) : Obj NatLeStrictCat))
-    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
-      structHomMk NatLeStrictCat
-        (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) tt
-        (@natLe_add_compat a0.snd a1.snd b.snd b.snd ha (Nat.le_refl b.snd)))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-def natLeAddStep
-    (a0 a1 : Obj NatLeStrictCat) (ha : Nat.leProp a0.snd a1.snd) :
-    Obj (Hom (FunCatCart NatLeStrictCat NatLeStrictCat)
-      (natLeAddRightFun a0) (natLeAddRightFun a1)) :=
-  let fa : Obj (Hom NatLeStrictCat a0 a1) := structHomMk NatLeStrictCat a0 a1 tt ha
-  cartTransfMk
-    NatLeStrictCat NatLeStrictCat
-    (natLeAddRightFun a0) (natLeAddRightFun a1)
-    (fun (b : Obj NatLeStrictCat) => (natLeAddLeftFun b).map1 fa)
-    (fun (b0 b1 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat b0 b1)) =>
-      natLeStrictCat_hom_isProp (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b1.snd) _ _)
-    (fun (b : Obj NatLeStrictCat) =>
-      natLeStrictCat_hom_isSet (tt, Nat.add a0.snd b.snd) (tt, Nat.add a1.snd b.snd) _ _ _ _)
-    (fun (b0 _ b2 : Obj NatLeStrictCat) (_ : Obj (Hom NatLeStrictCat _ b2)) (_ : Obj (Hom NatLeStrictCat b0 _)) =>
-      natLeStrictCat_hom_isSet (tt, Nat.add a0.snd b0.snd) (tt, Nat.add a1.snd b2.snd) _ _ _ _)
-
-def natLeAddCurried : Functor NatLeStrictCat (FunCatCart NatLeStrictCat NatLeStrictCat) :=
-  let FC : StrictCat 0 := FunCatCart NatLeStrictCat NatLeStrictCat
-  structMap
-    NatLeStrictCat
-    FC
-    natLeAddRightFun
-    (fun (a0 a1 : Obj NatLeStrictCat) (_ : Unit) (ha : Nat.leProp a0.snd a1.snd) =>
-      natLeAddStep a0 a1 ha)
-    (fun (a : Obj NatLeStrictCat) =>
-      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
-        (natLeAddRightFun a) (natLeAddRightFun a)
-        (natLeAddStep a a (Nat.le_refl a.snd))
-        (idCat FC (natLeAddRightFun a))
-        (fun (b : Obj NatLeStrictCat) =>
-          natLeStrictCat_hom_isProp (tt, Nat.add a.snd b.snd) (tt, Nat.add a.snd b.snd) _ _))
-    (fun (a0 a1 a2 : Obj NatLeStrictCat) (_ _ : Unit)
-      (hg : Nat.leProp a1.snd a2.snd) (hf : Nat.leProp a0.snd a1.snd) =>
-      @cartTransf0_ext NatLeStrictCat NatLeStrictCat natLeStrictCat_hom_isSet
-        (natLeAddRightFun a0) (natLeAddRightFun a2)
-        (natLeAddStep a0 a2 (@Nat.le_trans a0.snd a1.snd a2.snd hf hg))
-        (compCat FC (natLeAddStep a1 a2 hg) (natLeAddStep a0 a1 hf))
-        (fun (b : Obj NatLeStrictCat) =>
-          natLeStrictCat_hom_isProp (tt, Nat.add a0.snd b.snd) (tt, Nat.add a2.snd b.snd) _ _))
-
-def natLeAddBifunctor : Functor (ProdCat NatLeStrictCat NatLeStrictCat) NatLeStrictCat :=
-  fun^f (p : ProdCat NatLeStrictCat NatLeStrictCat) : NatLeStrictCat =>
-    (natLeAddCurried.map0 p.fst).map0 p.snd
-
-/-- **Ordered Additive Clock Category (`OrderedNatAddCat : LaxCat 0`)**:
-    1-object locally-posetal 2-category `(ℕ, +, 0, ≤)`! -/
-def OrderedNatAddCat : LaxCat 0 :=
-  SkewLaxCat
-    Unit
-    (fun (_ _ : Unit) => NatLeStrictCat)
-    (fun (_ _ : Unit) (p q : Obj NatLeStrictCat) => natLeStrictCat_hom_isSet p q)
-    (fun (_ : Unit) => ((tt, 0) : Obj NatLeStrictCat))
-    (fun (_ _ _ : Unit) => natLeAddBifunctor)
-    (fun (_ _ _ _ : Unit) (a b c : Obj NatLeStrictCat) =>
-      structHomMk NatLeStrictCat
-        (tt, Nat.add a.snd (Nat.add b.snd c.snd))
-        (tt, Nat.add (Nat.add a.snd b.snd) c.snd)
-        tt
-        (Eq.ndrec Nat (Nat.add a.snd (Nat.add b.snd c.snd))
-          (fun r => Nat.leProp (Nat.add a.snd (Nat.add b.snd c.snd)) r)
-          (Nat.le_refl (Nat.add a.snd (Nat.add b.snd c.snd)))
-          (Nat.add (Nat.add a.snd b.snd) c.snd)
-          (Eq.symm (Nat.add_assoc a.snd b.snd c.snd))))
-    (fun (_ _ : Unit) (c : Obj NatLeStrictCat) =>
-      structHomMk NatLeStrictCat
-        c
-        (tt, Nat.add 0 c.snd)
-        tt
-        (Eq.ndrec Nat c.snd
-          (fun r => Nat.leProp c.snd r)
-          (Nat.le_refl c.snd)
-          (Nat.add 0 c.snd)
-          (Eq.symm (Nat.zero_add c.snd))))
-    (fun (_ _ : Unit) (a : Obj NatLeStrictCat) =>
-      structHomMk NatLeStrictCat
-        (tt, Nat.add a.snd 0)
-        a
-        tt
-        (Eq.ndrec Nat a.snd
-          (fun l => Nat.leProp l a.snd)
-          (Nat.le_refl a.snd)
-          (Nat.add a.snd 0)
-          (Eq.symm (Nat.add_zero a.snd))))
-    ((fun _ _ _ _ _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-        ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-          ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-            ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-              ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-                ((fun _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-                 fun (_ : Unit) => natLeStrictCat_hom_isProp _ _ _ _)))))))
-
-def nw4Div2StepPair : Nat -> Prod Nat Nat :=
-  Nat.rec
-    (fun _ => Prod Nat Nat)
-    (0, 0)
-    (fun (_ : Nat) (prev : Prod Nat Nat) => (prev.snd, Nat.succ prev.fst))
-
-def nw4ClockDiv2 (n : Nat) : Nat :=
-  (nw4Div2StepPair n).fst
-
-theorem nw4ClockDiv2_mono_step_pair : forall (n : Nat),
-    Prod
-      (Nat.leProp (nw4ClockDiv2 n) (nw4ClockDiv2 (Nat.succ n)))
-      (Nat.leProp (nw4ClockDiv2 (Nat.succ n)) (nw4ClockDiv2 (Nat.succ (Nat.succ n)))) :=
-  Nat.rec
-    (fun n =>
-      Prod
-        (Nat.leProp (nw4ClockDiv2 n) (nw4ClockDiv2 (Nat.succ n)))
-        (Nat.leProp (nw4ClockDiv2 (Nat.succ n)) (nw4ClockDiv2 (Nat.succ (Nat.succ n)))))
-    (tt, tt)
-    (fun _ ih => (ih.snd, ih.fst))
-
-theorem nw4ClockDiv2_superadditive_pair : forall (m : Nat),
-    Prod
-      (forall (n : Nat),
-        Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)))
-      (forall (n : Nat),
-        Nat.leProp
-          (Nat.add (nw4ClockDiv2 (Nat.succ m)) (nw4ClockDiv2 n))
-          (nw4ClockDiv2 (Nat.add (Nat.succ m) n))) :=
-  Nat.rec
-    (fun m =>
-      Prod
-        (forall (n : Nat),
-          Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)))
-        (forall (n : Nat),
-          Nat.leProp
-            (Nat.add (nw4ClockDiv2 (Nat.succ m)) (nw4ClockDiv2 n))
-            (nw4ClockDiv2 (Nat.add (Nat.succ m) n))))
-    (fun (n : Nat) => Nat.le_refl (nw4ClockDiv2 n),
-     fun (n : Nat) => (nw4ClockDiv2_mono_step_pair n).fst)
-    (fun _ ih => (ih.snd, fun (n : Nat) => ih.fst n))
-
-theorem nw4ClockDiv2_superadditive (m n : Nat) :
-    Nat.leProp (Nat.add (nw4ClockDiv2 m) (nw4ClockDiv2 n)) (nw4ClockDiv2 (Nat.add m n)) :=
-  (nw4ClockDiv2_superadditive_pair m).fst n
-
-def clockDiv2HomFun : Functor NatEqStrictCat NatLeStrictCat :=
-  structMap
-    NatEqStrictCat NatLeStrictCat
-    (fun (p : Obj NatEqStrictCat) => ((tt, nw4ClockDiv2 p.snd) : Obj NatLeStrictCat))
-    (fun (p0 p1 : Obj NatEqStrictCat) (_ : Unit) (hp : p0.snd = p1.snd) =>
-      structHomMk NatLeStrictCat
-        (tt, nw4ClockDiv2 p0.snd)
-        (tt, nw4ClockDiv2 p1.snd)
-        tt
-        (Eq.ndrec Nat p0.snd
-          (fun (k : Nat) => Nat.leProp (nw4ClockDiv2 p0.snd) (nw4ClockDiv2 k))
-          (Nat.le_refl (nw4ClockDiv2 p0.snd))
-          p1.snd hp))
-    (fun _ => rfl)
-    (fun _ _ _ _ _ _ _ => rfl)
-
-/-- **Native 2x Clock-Divider Transducer (`ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat`)**:
-    maps `(tt, n)` to `(tt, ⌊n / 2⌋)` with judgmental `rfl` normal unitor (`⌊0 / 2⌋ ≡ 0`) and
-    superadditive compositor `⌊m / 2⌋ + ⌊n / 2⌋ ≤ ⌊(m + n) / 2⌋`, while refuting pseudo/strict
-    invertibility on `((tt, 1), (tt, 1))` (`1 ≤ 0 ≡ Empty`)! -/
-def ClockDiv2Native : NormalLaxFun DiscreteNatAddCat OrderedNatAddCat :=
-  mkNormalLaxFun
-    DiscreteNatAddCat
-    OrderedNatAddCat
-    (fun (_ : Unit) => tt)
-    (fun (_ _ : Unit) => clockDiv2HomFun)
-    (fun (_ : Unit) => idCat NatLeStrictCat (tt, 0))
-    (fun (_ _ _ : Unit) (m n : Obj NatEqStrictCat) =>
-      structHomMk NatLeStrictCat
-        (tt, Nat.add (nw4ClockDiv2 m.snd) (nw4ClockDiv2 n.snd))
-        (tt, nw4ClockDiv2 (Nat.add m.snd n.snd))
-        tt
-        (nw4ClockDiv2_superadditive m.snd n.snd))
-    (fun (_ _ : Unit) (p q : Obj NatLeStrictCat) => natLeStrictCat_hom_isSet p q)
-    ((fun _ _ _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-     ((fun _ _ _ _ _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-      ((fun _ _ _ => natLeStrictCat_hom_isProp _ _ _ _),
-       fun _ _ _ => natLeStrictCat_hom_isProp _ _ _ _)))
-
-theorem clockDiv2Native_unitor_rfl :
-    lfUnitor ClockDiv2Native tt = idCat NatLeStrictCat (tt, 0) :=
-  rfl
-
-theorem clockDiv2Native_one_plus_one_rfl :
-    Prod
-      (compCat OrderedNatAddCat tt tt tt
-        (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat))
-        (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat)) =
-        (tt, 0))
-      (ClockDiv2Native.map1
-        (compCat DiscreteNatAddCat tt tt tt
-          ((tt, 1) : Obj NatEqStrictCat) ((tt, 1) : Obj NatEqStrictCat)) =
-        (tt, 1)) :=
-  (rfl, rfl)
-
-theorem clockDiv2Native_compositor_non_omegaEquiv
-    (eqv :
-      OmegaEquiv (Hom OrderedNatAddCat tt tt)
-        (compCat OrderedNatAddCat tt tt tt
-          (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat))
-          (ClockDiv2Native.map1 ((tt, 1) : Obj NatEqStrictCat)))
-        (ClockDiv2Native.map1
-          (compCat DiscreteNatAddCat tt tt tt
-            ((tt, 1) : Obj NatEqStrictCat) ((tt, 1) : Obj NatEqStrictCat)))
-        (lfCompositor ClockDiv2Native tt tt tt
-          ((tt, 1) : Obj NatEqStrictCat) ((tt, 1) : Obj NatEqStrictCat))) :
-    Empty :=
-  structHomLaw NatLeStrictCat (tt, 1) (tt, 0) eqv.inv
-
--- ============================================================================
--- 5. Native `Cat1StrictCat`, `bicatToNativeLaxCat`, & `bicatToNativePseudoCat`
---    (via `bicat_rho_id_comp_lam_id`)
--- ============================================================================
-
+-- Strict presentations of the local categories.
 def cat1YonedaCarrier (C : Cat1) (f : cObj C) : Type :=
   Sigma (u : cObj C), cHom C u f
 
@@ -1940,7 +550,7 @@ def cat1StrictHom_equiv
     (hSetObj : IsSetGrpd (cObj C))
     (hSetHom : forall (u v : cObj C), IsSetGrpd (cHom C u v))
     (U V : Obj (Cat1StrictCat C hSetObj hSetHom)) :
-    TypeEquiv
+    InverseData
       (Obj (Hom (Cat1StrictCat C hSetObj hSetHom) U V))
       (cHom C U.snd.fst V.snd.fst) :=
   (fun m => cat1StrictExtractHom C hSetObj hSetHom m,
@@ -2241,9 +851,8 @@ theorem cat1StrictNat_idToFunctor
         (hRaw rm))
     m
 
-/-- **5A. `bicatToNativeLaxCat (B : Bicat) hSet1 : LaxCat 1` (via `bicat_rho_id_comp_lam_id`!)**:
-    embeds ANY locally-set-1-cell `B : Bicat` (`0` `hSet0` requirement on `skObj B.fst`!) directly
-    into a 5-law Szlachányi native `LaxCat 1` using `bicat_rho_id_comp_lam_id B` for Law 5! -/
+/-- The locally set hypothesis on arrows supplies the five skew laws.
+    The object type of the bicategory remains arbitrary. -/
 def bicatHomNativeStrictCat
     (B : Bicat) (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) :
@@ -2279,7 +888,7 @@ theorem bicat_curried_interchange
         congrArg
           (fun (p : Prod (skHom2 B.fst y z g0 g1) (skHom2 B.fst x y f0 f1)) =>
             skHComp2 B.fst x y z g0 g1 f0 f1 p.fst p.snd)
-          (nw3_prod_pair_path
+          (grayDiagonalPairPath
             (cIdLeft (skHomCat B.fst y z) g0 g1 a)
             (cIdRight (skHomCat B.fst x y) f0 f1 b))
     _ = skHComp2 B.fst x y z g0 g1 f0 f1
@@ -2288,7 +897,7 @@ theorem bicat_curried_interchange
         congrArg
           (fun (p : Prod (skHom2 B.fst y z g0 g1) (skHom2 B.fst x y f0 f1)) =>
             skHComp2 B.fst x y z g0 g1 f0 f1 p.fst p.snd)
-          (nw3_prod_pair_path
+          (grayDiagonalPairPath
             (Eq.symm (cIdRight (skHomCat B.fst y z) g0 g1 a))
             (Eq.symm (cIdLeft (skHomCat B.fst x y) f0 f1 b)))
     _ = cComp (skHomCat B.fst x z)
@@ -2445,7 +1054,7 @@ theorem cartTransf1_ext
     (C0 C1 : StrictCat 1)
     (hSet1 : forall (u v : Obj C1), IsSetGrpdU1 (Obj (Hom C1 u v)))
     {F G : Functor C0 C1}
-    (t1 t2 : Obj (Hom (FunCatCart C0 C1) F G))
+    (t1 t2 : Obj (Hom (FunCatNatural C0 C1) F G))
     (hPt : forall (x : Obj C0), t1.atObj x = t2.atObj x) :
     t1 = t2 :=
   let AtTy : Type 1 := forall (x : Obj C0), Obj (Hom C1 (F.map0 x) (G.map0 x))
@@ -2481,7 +1090,7 @@ theorem cartTransf1_ext
       s2.snd
   nw4CongrArgU1
     (Sigma (atFn : AtTy), NatTy atFn)
-    (Obj (Hom (FunCatCart C0 C1) F G))
+    (Obj (Hom (FunCatNatural C0 C1) F G))
     (fun (s : Sigma (atFn : AtTy), NatTy atFn) =>
       cartTransfMk C0 C1 F G s.fst s.snd
         (fun (x : Obj C0) => hSet1 (F.map0 x) (G.map0 x) _ _ _ _)
@@ -2497,7 +1106,7 @@ def setCartTransfMk1
     (atFn : forall (x : Obj C0), Obj (Hom C1 (F.map0 x) (G.map0 x)))
     (natFn : forall (x y : Obj C0) (m : Obj (Hom C0 x y)),
       compCat C1 (G.map1 m) (atFn x) = compCat C1 (atFn y) (F.map1 m)) :
-    Obj (Hom (FunCatCart C0 C1) F G) :=
+    Obj (Hom (FunCatNatural C0 C1) F G) :=
   cartTransfMk C0 C1 F G atFn natFn
     (fun (x : Obj C0) => hSet1 (F.map0 x) (G.map0 x) _ _ _ _)
     (fun (x _ z : Obj C0) (_ : Obj (Hom C0 _ z)) (_ : Obj (Hom C0 x _)) =>
@@ -2510,7 +1119,7 @@ def bicatCompNativeStep
     (alpha : skHom2 B.fst y z G0.snd.fst G1.snd.fst) :
     Obj
       (Hom
-        (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+        (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
         (bicatCompRFun B hSet1 x y z G0)
         (bicatCompRFun B hSet1 x y z G1)) :=
   setCartTransfMk1
@@ -2531,7 +1140,7 @@ theorem bicatCompNative_mapId
     (G : Obj (bicatHomNativeStrictCat B hSet1 y z)) :
     bicatCompNativeStep B hSet1 x y z G G (skId2 B.fst y z G.snd.fst) =
       idCat
-        (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+        (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
         (bicatCompRFun B hSet1 x y z G) :=
   @cartTransf1_ext
     (bicatHomNativeStrictCat B hSet1 x y)
@@ -2541,7 +1150,7 @@ theorem bicatCompNative_mapId
     (bicatCompRFun B hSet1 x y z G)
     (bicatCompNativeStep B hSet1 x y z G G (skId2 B.fst y z G.snd.fst))
     (idCat
-      (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+      (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
       (bicatCompRFun B hSet1 x y z G))
     (fun (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) =>
       structHomExt
@@ -2602,7 +1211,7 @@ theorem bicatCompNative_mapComp
     (pf : Cat1StrictDHom (skHomCat B.fst y z) G0.fst G1.fst fn1 G0.snd G1.snd) :
     bicatCompNativeStep B hSet1 x y z G0 G2 (cComp (skHomCat B.fst y z) G0.snd.fst G1.snd.fst G2.snd.fst pg.fst pf.fst) =
       compCat
-        (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+        (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
         (bicatCompNativeStep B hSet1 x y z G1 G2 pg.fst)
         (bicatCompNativeStep B hSet1 x y z G0 G1 pf.fst) :=
   @cartTransf1_ext
@@ -2613,7 +1222,7 @@ theorem bicatCompNative_mapComp
     (bicatCompRFun B hSet1 x y z G2)
     (bicatCompNativeStep B hSet1 x y z G0 G2 (cComp (skHomCat B.fst y z) G0.snd.fst G1.snd.fst G2.snd.fst pg.fst pf.fst))
     (compCat
-      (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+      (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
       (bicatCompNativeStep B hSet1 x y z G1 G2 pg.fst)
       (bicatCompNativeStep B hSet1 x y z G0 G1 pf.fst))
     (bicatCompNative_mapCompPt B hSet1 x y z G0 G1 G2 pg.fst pf.fst)
@@ -2623,10 +1232,10 @@ def bicatCompNativeCurried
     (x y z : skObj B.fst) :
     Functor
       (bicatHomNativeStrictCat B hSet1 y z)
-      (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z)) :=
+      (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z)) :=
   structMap
     (bicatHomNativeStrictCat B hSet1 y z)
-    (FunCatCart (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
+    (FunCatNatural (bicatHomNativeStrictCat B hSet1 x y) (bicatHomNativeStrictCat B hSet1 x z))
     (bicatCompRFun B hSet1 x y z)
     (fun (G0 G1 : Obj (bicatHomNativeStrictCat B hSet1 y z)) (fn : G0.fst -> G1.fst)
       (pf : Cat1StrictDHom (skHomCat B.fst y z) G0.fst G1.fst fn G0.snd G1.snd) =>
@@ -2636,16 +1245,8 @@ def bicatCompNativeCurried
 
 def bicatCompNativeBifunctor
     (B : Bicat) (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
-    (x y z : skObj B.fst) :
-    Functor
-      (ProdCat (bicatHomNativeStrictCat B hSet1 y z) (bicatHomNativeStrictCat B hSet1 x y))
-      (bicatHomNativeStrictCat B hSet1 x z) :=
-  let Hyz := bicatHomNativeStrictCat B hSet1 y z
-  let Hxy := bicatHomNativeStrictCat B hSet1 x y
-  let Hxz := bicatHomNativeStrictCat B hSet1 x z
-  let curried := bicatCompNativeCurried B hSet1 x y z
-  fun^f (p : ProdCat Hyz Hxy) : Hxz =>
-    (curried.map0 p.fst).map0 p.snd
+    (x y z : skObj B.fst) :=
+  bicatCompNativeCurried B hSet1 x y z
 
 theorem bicat_hcomp2_as_curried
     (B : Bicat) (x y z : skObj B.fst)
@@ -2675,7 +1276,7 @@ theorem bicat_hcomp2_as_curried
         congrArg
           (fun (p : Prod (skHom2 B.fst y z g0 g1) (skHom2 B.fst x y f0 f1)) =>
             skHComp2 B.fst x y z g0 g1 f0 f1 p.fst p.snd)
-          (nw3_prod_pair_path
+          (grayDiagonalPairPath
             (cIdRight (skHomCat B.fst y z) g0 g1 mg)
             (cIdLeft (skHomCat B.fst x y) f0 f1 mf))
 
@@ -2687,7 +1288,7 @@ theorem bicatCompNativeBifunctor_extract
     (mG : Obj (Hom (bicatHomNativeStrictCat B hSet1 y z) G0 G1))
     (mF : Obj (Hom (bicatHomNativeStrictCat B hSet1 x y) F0 F1)) :
     cat1StrictExtractHom (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
-      ((bicatCompNativeBifunctor B hSet1 x y z).map1 (mG, mF)) =
+      (Natural.ordered.{1} (bicatCompNativeBifunctor B hSet1 x y z) mG mF) =
     skHComp2 B.fst x y z G0.snd.fst G1.snd.fst F0.snd.fst F1.snd.fst
       (cat1StrictExtractHom (skHomCat B.fst y z) (hSet1 y z) (skHSet2 B.fst y z) mG)
       (cat1StrictExtractHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) mF) :=
@@ -2696,7 +1297,7 @@ theorem bicatCompNativeBifunctor_extract
   cat1StrictHom_indU1 (skHomCat B.fst y z) (hSet1 y z) (skHSet2 B.fst y z)
     (fun (mkG : Obj (Hom Hyz G0 G1)) =>
       cat1StrictExtractHom (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
-        ((bicatCompNativeBifunctor B hSet1 x y z).map1 (mkG, mF)) =
+        (Natural.ordered.{1} (bicatCompNativeBifunctor B hSet1 x y z) mkG mF) =
       skHComp2 B.fst x y z G0.snd.fst G1.snd.fst F0.snd.fst F1.snd.fst
         (cat1StrictExtractHom (skHomCat B.fst y z) (hSet1 y z) (skHSet2 B.fst y z) mkG)
         (cat1StrictExtractHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) mF))
@@ -2705,7 +1306,7 @@ theorem bicatCompNativeBifunctor_extract
       cat1StrictHom_indU1 (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
         (fun (mkF : Obj (Hom Hxy F0 F1)) =>
           cat1StrictExtractHom (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
-            ((bicatCompNativeBifunctor B hSet1 x y z).map1 (mGc, mkF)) =
+            (Natural.ordered.{1} (bicatCompNativeBifunctor B hSet1 x y z) mGc mkF) =
           skHComp2 B.fst x y z G0.snd.fst G1.snd.fst F0.snd.fst F1.snd.fst
             a
             (cat1StrictExtractHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) mkF))
@@ -2898,11 +1499,11 @@ def bicatAss2Hom
     (M : Obj (bicatHomNativeStrictCat B hSet1 x y))
     (C : Obj (bicatHomNativeStrictCat B hSet1 w x)) :
     Obj (Hom (bicatHomNativeStrictCat B hSet1 w z)
-      ((bicatCompNativeBifunctor B hSet1 w y z).map0 (A, (bicatCompNativeBifunctor B hSet1 w x y).map0 (M, C)))
-      ((bicatCompNativeBifunctor B hSet1 w x z).map0 ((bicatCompNativeBifunctor B hSet1 x y z).map0 (A, M), C))) :=
+      (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w y z) (A, Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w x y) (M, C)))
+      (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w x z) (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x y z) (A, M), C))) :=
   cat1StrictMkHom (skHomCat B.fst w z) (hSet1 w z) (skHSet2 B.fst w z)
-    ((bicatCompNativeBifunctor B hSet1 w y z).map0 (A, (bicatCompNativeBifunctor B hSet1 w x y).map0 (M, C)))
-    ((bicatCompNativeBifunctor B hSet1 w x z).map0 ((bicatCompNativeBifunctor B hSet1 x y z).map0 (A, M), C))
+    (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w y z) (A, Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w x y) (M, C)))
+    (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 w x z) (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x y z) (A, M), C))
     (skAssoc B.fst w x y z A.snd.fst M.snd.fst C.snd.fst)
 
 def bicatLun2Hom
@@ -2910,20 +1511,20 @@ def bicatLun2Hom
     (x y : skObj B.fst) (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) :
     Obj (Hom (bicatHomNativeStrictCat B hSet1 x y)
       F
-      ((bicatCompNativeBifunctor B hSet1 x y y).map0 (bicatId1Obj B hSet1 y, F))) :=
+      (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x y y) (bicatId1Obj B hSet1 y, F))) :=
   cat1StrictMkHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
     F
-    ((bicatCompNativeBifunctor B hSet1 x y y).map0 (bicatId1Obj B hSet1 y, F))
+    (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x y y) (bicatId1Obj B hSet1 y, F))
     (skLeftUnitor B.fst x y F.snd.fst)
 
 def bicatRun2Hom
     (B : Bicat) (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) :
     Obj (Hom (bicatHomNativeStrictCat B hSet1 x y)
-      ((bicatCompNativeBifunctor B hSet1 x x y).map0 (F, bicatId1Obj B hSet1 x))
+      (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x x y) (F, bicatId1Obj B hSet1 x))
       F) :=
   cat1StrictMkHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
-    ((bicatCompNativeBifunctor B hSet1 x x y).map0 (F, bicatId1Obj B hSet1 x))
+    (Natural.point.{1} (bicatCompNativeBifunctor B hSet1 x x y) (F, bicatId1Obj B hSet1 x))
     F
     (skRightUnitor B.fst x y F.snd.fst)
 
@@ -2938,19 +1539,19 @@ theorem bicatToNativeLaxCat_assocNat
     (mC : Obj (Hom (bicatHomNativeStrictCat B hSet1 w x) C0 C1)) :
     let H := bicatHomNativeStrictCat B hSet1
     let CF := bicatCompNativeBifunctor B hSet1
-    compCat (H w z) ((CF w x z).map1 ((CF x y z).map1 (mA, mM), mC)) (bicatAss2Hom B hSet1 w x y z A0 M0 C0) =
-      compCat (H w z) (bicatAss2Hom B hSet1 w x y z A1 M1 C1) ((CF w y z).map1 (mA, (CF w x y).map1 (mM, mC))) :=
+    compCat (H w z) (Natural.ordered.{1} (CF w x z) (Natural.ordered.{1} (CF x y z) mA mM) mC) (bicatAss2Hom B hSet1 w x y z A0 M0 C0) =
+      compCat (H w z) (bicatAss2Hom B hSet1 w x y z A1 M1 C1) (Natural.ordered.{1} (CF w y z) mA (Natural.ordered.{1} (CF w x y) mM mC)) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
-  let s0 := (CF w y z).map0 (A0, (CF w x y).map0 (M0, C0))
-  let t1 := (CF w x z).map0 ((CF x y z).map0 (A1, M1), C1)
+  let s0 := Natural.point.{1} (CF w y z) (A0, Natural.point.{1} (CF w x y) (M0, C0))
+  let t1 := Natural.point.{1} (CF w x z) (Natural.point.{1} (CF x y z) (A1, M1), C1)
   let a := bicatEx2 B hSet1 y z mA
   let b := bicatEx2 B hSet1 x y mM
   let c := bicatEx2 B hSet1 w x mC
-  let mAM := (CF x y z).map1 (mA, mM)
-  let mMC := (CF w x y).map1 (mM, mC)
-  let mAM_C := (CF w x z).map1 (mAM, mC)
-  let mA_MC := (CF w y z).map1 (mA, mMC)
+  let mAM := Natural.ordered.{1} (CF x y z) mA mM
+  let mMC := Natural.ordered.{1} (CF w x y) mM mC
+  let mAM_C := Natural.ordered.{1} (CF w x z) mAM mC
+  let mA_MC := Natural.ordered.{1} (CF w y z) mA mMC
   let ass0 := bicatAss2Hom B hSet1 w x y z A0 M0 C0
   let ass1 := bicatAss2Hom B hSet1 w x y z A1 M1 C1
   cat1StrictHom_eq_of_extract (skHomCat B.fst w z) (hSet1 w z) (skHSet2 B.fst w z)
@@ -2986,20 +1587,20 @@ theorem bicatToNativeLaxCat_lunitorNat
     let H := bicatHomNativeStrictCat B hSet1
     let CF := bicatCompNativeBifunctor B hSet1
     let idY := bicatId1Obj B hSet1 y
-    compCat (H x y) ((CF x y y).map1 (idCat (H y y) idY, mF)) (bicatLun2Hom B hSet1 x y F0) =
+    compCat (H x y) (Natural.ordered.{1} (CF x y y) (idCat (H y y) idY) mF) (bicatLun2Hom B hSet1 x y F0) =
       compCat (H x y) (bicatLun2Hom B hSet1 x y F1) mF :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let idY := bicatId1Obj B hSet1 y
   cat1StrictHom_indU1 (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
     (fun (mkF : Obj (Hom (H x y) F0 F1)) =>
-      compCat (H x y) ((CF x y y).map1 (idCat (H y y) idY, mkF)) (bicatLun2Hom B hSet1 x y F0) =
+      compCat (H x y) (Natural.ordered.{1} (CF x y y) (idCat (H y y) idY) mkF) (bicatLun2Hom B hSet1 x y F0) =
         compCat (H x y) (bicatLun2Hom B hSet1 x y F1) mkF)
     (fun (b : skHom2 B.fst x y F0.snd.fst F1.snd.fst) =>
       let mFc := cat1StrictMkHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) F0 F1 b
       cat1StrictHom_eq_of_extract (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
-        F0 ((CF x y y).map0 (idY, F1))
-        (compCat (H x y) ((CF x y y).map1 (idCat (H y y) idY, mFc)) (bicatLun2Hom B hSet1 x y F0))
+        F0 (Natural.point.{1} (CF x y y) (idY, F1))
+        (compCat (H x y) (Natural.ordered.{1} (CF x y y) (idCat (H y y) idY) mFc) (bicatLun2Hom B hSet1 x y F0))
         (compCat (H x y) (bicatLun2Hom B hSet1 x y F1) mFc)
         (skLeftUnitorNat B.fst x y F0.snd.fst F1.snd.fst b))
     mF
@@ -3013,20 +1614,20 @@ theorem bicatToNativeLaxCat_runitorNat
     let CF := bicatCompNativeBifunctor B hSet1
     let idX := bicatId1Obj B hSet1 x
     compCat (H x y) mF (bicatRun2Hom B hSet1 x y F0) =
-      compCat (H x y) (bicatRun2Hom B hSet1 x y F1) ((CF x x y).map1 (mF, idCat (H x x) idX)) :=
+      compCat (H x y) (bicatRun2Hom B hSet1 x y F1) (Natural.ordered.{1} (CF x x y) mF (idCat (H x x) idX)) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let idX := bicatId1Obj B hSet1 x
   cat1StrictHom_indU1 (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
     (fun (mkF : Obj (Hom (H x y) F0 F1)) =>
       compCat (H x y) mkF (bicatRun2Hom B hSet1 x y F0) =
-        compCat (H x y) (bicatRun2Hom B hSet1 x y F1) ((CF x x y).map1 (mkF, idCat (H x x) idX)))
+        compCat (H x y) (bicatRun2Hom B hSet1 x y F1) (Natural.ordered.{1} (CF x x y) mkF (idCat (H x x) idX)))
     (fun (b : skHom2 B.fst x y F0.snd.fst F1.snd.fst) =>
       let mFc := cat1StrictMkHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) F0 F1 b
       cat1StrictHom_eq_of_extract (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y)
-        ((CF x x y).map0 (F0, idX)) F1
+        (Natural.point.{1} (CF x x y) (F0, idX)) F1
         (compCat (H x y) mFc (bicatRun2Hom B hSet1 x y F0))
-        (compCat (H x y) (bicatRun2Hom B hSet1 x y F1) ((CF x x y).map1 (mFc, idCat (H x x) idX)))
+        (compCat (H x y) (bicatRun2Hom B hSet1 x y F1) (Natural.ordered.{1} (CF x x y) mFc (idCat (H x x) idX)))
         (skRightUnitorNat B.fst x y F0.snd.fst F1.snd.fst b))
     mF
 
@@ -3040,29 +1641,29 @@ theorem bicatToNativeLaxCat_pentagon
     let H := bicatHomNativeStrictCat B hSet1
     let CF := bicatCompNativeBifunctor B hSet1
     compCat (H v z)
-      (bicatAss2Hom B hSet1 v w x z ((CF x y z).map0 (A, M)) C D0)
-      (bicatAss2Hom B hSet1 v x y z A M ((CF v w x).map0 (C, D0))) =
+      (bicatAss2Hom B hSet1 v w x z (Natural.point.{1} (CF x y z) (A, M)) C D0)
+      (bicatAss2Hom B hSet1 v x y z A M (Natural.point.{1} (CF v w x) (C, D0))) =
     compCat (H v z)
-      ((CF v w z).map1 (bicatAss2Hom B hSet1 w x y z A M C, idCat (H v w) D0))
+      (Natural.ordered.{1} (CF v w z) (bicatAss2Hom B hSet1 w x y z A M C) (idCat (H v w) D0))
       (compCat (H v z)
-        (bicatAss2Hom B hSet1 v w y z A ((CF w x y).map0 (M, C)) D0)
-        ((CF v y z).map1 (idCat (H y z) A, bicatAss2Hom B hSet1 v w x y M C D0))) :=
+        (bicatAss2Hom B hSet1 v w y z A (Natural.point.{1} (CF w x y) (M, C)) D0)
+        (Natural.ordered.{1} (CF v y z) (idCat (H y z) A) (bicatAss2Hom B hSet1 v w x y M C D0))) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let a := A.snd.fst
   let b := M.snd.fst
   let c := C.snd.fst
   let d := D0.snd.fst
-  let start := (CF v y z).map0 (A, (CF v x y).map0 (M, (CF v w x).map0 (C, D0)))
-  let finish := (CF v w z).map0 ((CF w x z).map0 ((CF x y z).map0 (A, M), C), D0)
-  let leg1 := (CF v y z).map1 (idCat (H y z) A, bicatAss2Hom B hSet1 v w x y M C D0)
-  let leg2 := bicatAss2Hom B hSet1 v w y z A ((CF w x y).map0 (M, C)) D0
-  let leg3 := (CF v w z).map1 (bicatAss2Hom B hSet1 w x y z A M C, idCat (H v w) D0)
+  let start := Natural.point.{1} (CF v y z) (A, Natural.point.{1} (CF v x y) (M, Natural.point.{1} (CF v w x) (C, D0)))
+  let finish := Natural.point.{1} (CF v w z) (Natural.point.{1} (CF w x z) (Natural.point.{1} (CF x y z) (A, M), C), D0)
+  let leg1 := Natural.ordered.{1} (CF v y z) (idCat (H y z) A) (bicatAss2Hom B hSet1 v w x y M C D0)
+  let leg2 := bicatAss2Hom B hSet1 v w y z A (Natural.point.{1} (CF w x y) (M, C)) D0
+  let leg3 := Natural.ordered.{1} (CF v w z) (bicatAss2Hom B hSet1 w x y z A M C) (idCat (H v w) D0)
   cat1StrictHom_eq_of_extract (skHomCat B.fst v z) (hSet1 v z) (skHSet2 B.fst v z)
     start finish
     (compCat (H v z)
-      (bicatAss2Hom B hSet1 v w x z ((CF x y z).map0 (A, M)) C D0)
-      (bicatAss2Hom B hSet1 v x y z A M ((CF v w x).map0 (C, D0))))
+      (bicatAss2Hom B hSet1 v w x z (Natural.point.{1} (CF x y z) (A, M)) C D0)
+      (bicatAss2Hom B hSet1 v x y z A M (Natural.point.{1} (CF v w x) (C, D0))))
     (compCat (H v z) leg3 (compCat (H v z) leg2 leg1))
     (Eq.trans
       (Eq.symm (skPentagon B.fst v w x y z a b c d))
@@ -3080,20 +1681,20 @@ theorem bicatToNativeLaxCat_triangle
     let CF := bicatCompNativeBifunctor B hSet1
     let idY := bicatId1Obj B hSet1 y
     compCat (H x z)
-      ((CF x y z).map1 (bicatRun2Hom B hSet1 y z A, idCat (H x y) M))
+      (Natural.ordered.{1} (CF x y z) (bicatRun2Hom B hSet1 y z A) (idCat (H x y) M))
       (compCat (H x z)
         (bicatAss2Hom B hSet1 x y y z A idY M)
-        ((CF x y z).map1 (idCat (H y z) A, bicatLun2Hom B hSet1 x y M))) =
-    idCat (H x z) ((CF x y z).map0 (A, M)) :=
+        (Natural.ordered.{1} (CF x y z) (idCat (H y z) A) (bicatLun2Hom B hSet1 x y M))) =
+    idCat (H x z) (Natural.point.{1} (CF x y z) (A, M)) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let idY := bicatId1Obj B hSet1 y
   let a := A.snd.fst
   let b := M.snd.fst
-  let ab := (CF x y z).map0 (A, M)
-  let step1 := (CF x y z).map1 (idCat (H y z) A, bicatLun2Hom B hSet1 x y M)
+  let ab := Natural.point.{1} (CF x y z) (A, M)
+  let step1 := Natural.ordered.{1} (CF x y z) (idCat (H y z) A) (bicatLun2Hom B hSet1 x y M)
   let step2 := bicatAss2Hom B hSet1 x y y z A idY M
-  let step3 := (CF x y z).map1 (bicatRun2Hom B hSet1 y z A, idCat (H x y) M)
+  let step3 := Natural.ordered.{1} (CF x y z) (bicatRun2Hom B hSet1 y z A) (idCat (H x y) M)
   cat1StrictHom_eq_of_extract (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
     ab ab
     (compCat (H x z) step3 (compCat (H x z) step2 step1))
@@ -3116,18 +1717,18 @@ theorem bicatToNativeLaxCat_leftUnit
     let idZ := bicatId1Obj B hSet1 z
     compCat (H x z)
       (bicatAss2Hom B hSet1 x y z z idZ A M)
-      (bicatLun2Hom B hSet1 x z ((CF x y z).map0 (A, M))) =
-    (CF x y z).map1 (bicatLun2Hom B hSet1 y z A, idCat (H x y) M) :=
+      (bicatLun2Hom B hSet1 x z (Natural.point.{1} (CF x y z) (A, M))) =
+    Natural.ordered.{1} (CF x y z) (bicatLun2Hom B hSet1 y z A) (idCat (H x y) M) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let idZ := bicatId1Obj B hSet1 z
   cat1StrictHom_eq_of_extract (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
-    ((CF x y z).map0 (A, M))
-    ((CF x y z).map0 ((CF y z z).map0 (idZ, A), M))
+    (Natural.point.{1} (CF x y z) (A, M))
+    (Natural.point.{1} (CF x y z) (Natural.point.{1} (CF y z z) (idZ, A), M))
     (compCat (H x z)
       (bicatAss2Hom B hSet1 x y z z idZ A M)
-      (bicatLun2Hom B hSet1 x z ((CF x y z).map0 (A, M))))
-    ((CF x y z).map1 (bicatLun2Hom B hSet1 y z A, idCat (H x y) M))
+      (bicatLun2Hom B hSet1 x z (Natural.point.{1} (CF x y z) (A, M))))
+    (Natural.ordered.{1} (CF x y z) (bicatLun2Hom B hSet1 y z A) (idCat (H x y) M))
     (skLeftUnitCoh B.fst x y z A.snd.fst M.snd.fst)
 
 theorem bicatToNativeLaxCat_rightUnit
@@ -3139,19 +1740,19 @@ theorem bicatToNativeLaxCat_rightUnit
     let CF := bicatCompNativeBifunctor B hSet1
     let idX := bicatId1Obj B hSet1 x
     compCat (H x z)
-      (bicatRun2Hom B hSet1 x z ((CF x y z).map0 (A, M)))
+      (bicatRun2Hom B hSet1 x z (Natural.point.{1} (CF x y z) (A, M)))
       (bicatAss2Hom B hSet1 x x y z A M idX) =
-    (CF x y z).map1 (idCat (H y z) A, bicatRun2Hom B hSet1 x y M) :=
+    Natural.ordered.{1} (CF x y z) (idCat (H y z) A) (bicatRun2Hom B hSet1 x y M) :=
   let H := bicatHomNativeStrictCat B hSet1
   let CF := bicatCompNativeBifunctor B hSet1
   let idX := bicatId1Obj B hSet1 x
   cat1StrictHom_eq_of_extract (skHomCat B.fst x z) (hSet1 x z) (skHSet2 B.fst x z)
-    ((CF x y z).map0 (A, (CF x x y).map0 (M, idX)))
-    ((CF x y z).map0 (A, M))
+    (Natural.point.{1} (CF x y z) (A, Natural.point.{1} (CF x x y) (M, idX)))
+    (Natural.point.{1} (CF x y z) (A, M))
     (compCat (H x z)
-      (bicatRun2Hom B hSet1 x z ((CF x y z).map0 (A, M)))
+      (bicatRun2Hom B hSet1 x z (Natural.point.{1} (CF x y z) (A, M)))
       (bicatAss2Hom B hSet1 x x y z A M idX))
-    ((CF x y z).map1 (idCat (H y z) A, bicatRun2Hom B hSet1 x y M))
+    (Natural.ordered.{1} (CF x y z) (idCat (H y z) A) (bicatRun2Hom B hSet1 x y M))
     (skRightUnitCoh B.fst x y z A.snd.fst M.snd.fst)
 
 theorem bicatToNativeLaxCat_unitId
@@ -3172,18 +1773,15 @@ theorem bicatToNativeLaxCat_unitId
 def bicatToNativeLaxCat
     (B : Bicat)
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v)) :
-    LaxCat 1 :=
-  let H := bicatHomNativeStrictCat B hSet1
-  SkewLaxCat
-    (skObj B.fst)
-    H
-    (fun (x y : skObj B.fst) (U V : Obj (H x y)) =>
-      cat1StrictCat_hom_isSet (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) U V)
-    (bicatId1Obj B hSet1)
-    (bicatCompNativeBifunctor B hSet1)
-    (bicatAss2Hom B hSet1)
-    (bicatLun2Hom B hSet1)
-    (bicatRun2Hom B hSet1)
+    CurriedLayer.Model.{1} :=
+  let s : CurriedLayer.Input.{1} :=
+    (skObj B.fst,(bicatHomNativeStrictCat B hSet1,(bicatId1Obj B hSet1,bicatCompNativeBifunctor B hSet1)))
+  let sets : CurriedLayer.Sets.{1} s :=
+    fun x y U V =>
+      cat1StrictCat_hom_isSet (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) U V
+  let c : CurriedLayer.Constraints.{1} s :=
+    (bicatAss2Hom B hSet1,(bicatLun2Hom B hSet1,bicatRun2Hom B hSet1))
+  let laws : CurriedLayer.Laws.{1} s c :=
     (bicatToNativeLaxCat_assocNat B hSet1,
      (bicatToNativeLaxCat_lunitorNat B hSet1,
       (bicatToNativeLaxCat_runitorNat B hSet1,
@@ -3192,9 +1790,8 @@ def bicatToNativeLaxCat
          (bicatToNativeLaxCat_leftUnit B hSet1,
           (bicatToNativeLaxCat_rightUnit B hSet1,
            bicatToNativeLaxCat_unitId B hSet1)))))))
+  (s,(sets,(c,laws)))
 
--- 5B. `bicatToNativePseudoCat (B : Bicat) hSet0 hSet1 : PseudoCat 2` via `TwoLayerProbeCat1` +
---     `TransferPseudoCat (CatCart 1)` + `bicat_rho_id_comp_lam_id`!
 def nw4EmptyElim {C : Type 1} (e : Empty) : C :=
   Empty.rec (fun _ => C) e
 
@@ -3243,12 +1840,12 @@ theorem twoLayerProbeObj_isSet
       (fun a => forall b, code a b -> a = b)
       (fun p1 =>
         nw4SumRec (fun b => code (Sum.inl p1) b -> Sum.inl p1 = b)
-          (fun q1 c => congrArg (fun z => Sum.inl z) c)
+          (fun q1 c => congrArg (fun z => (Sum.inl z : TwoLayerProbeObj B x)) c)
           (fun q2 e => Empty.rec (fun _ => Sum.inl p1 = Sum.inr q2) e))
       (fun p2 =>
         nw4SumRec (fun b => code (Sum.inr p2) b -> Sum.inr p2 = b)
           (fun q1 e => Empty.rec (fun _ => Sum.inr p2 = Sum.inl q1) e)
-          (fun q2 c => congrArg (fun z => Sum.inr z) c))
+          (fun q2 c => congrArg (fun z => (Sum.inr z : TwoLayerProbeObj B x)) c))
   fun a b =>
     let toC : a = b -> code a b :=
       fun (p : a = b) =>
@@ -3826,11 +2423,8 @@ def TwoLayerProbeCat1
        (twoLayerProbe_idRight B x,
         twoLayerProbe_assoc B x))))))
 
-/-- Also transfer `YonedaStrict2Cat B` (`BicategoryCoherenceCore.en`, proved coherent via
-    `bicat_rho_id_comp_lam_id B`!) into a native kernel `PseudoCat 2` via `TransferPseudoCat (CatCart 1)`!
-    Let's build `bicatToNativePseudoCat` cleanly via `TwoLayerProbeCat1` on `YonedaStrict2CatBicat B`
-    (or `B` directly: on `B` directly, every `f : skHom1 B.fst x y` induces a `Functor1`
-    `TwoLayerProbeCat1 B hSet0 x -> TwoLayerProbeCat1 B hSet0 y`!)! -/
+/-- Postcomposition acts on both layers of the probe. The representation
+    below gives the chosen unit and composition isomorphisms. -/
 def twoLayerPostObj (B : Bicat) (x y : skObj B.fst) (f : skHom1 B.fst x y) :
     TwoLayerProbeObj B x -> TwoLayerProbeObj B y :=
   nw4SumRec
@@ -4138,9 +2732,7 @@ def TwoLayerProbeStrictCat
     (twoLayerProbeHom_isSet B hSet0 hSet1 x)
 
 -- ============================================================================
--- 6. `FunCatCart` Extensionality, `LocallyHSetCat2 : PseudoCat 2`,
---    `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)`, &
---    Twisted-Mate Distinction (`Z2TwistedNativePseudoFun`, `NC-48b` iii)
+-- Local extensionality, affine pullback and the chosen twist on mates.
 -- ============================================================================
 
 theorem nw4_isSet_of_eq_retractU1
@@ -4180,12 +2772,12 @@ theorem cartTransf1_isSet
     (C0 C1 : StrictCat 1)
     (hSet1 : forall (u v : Obj C1), IsSetGrpdU1 (Obj (Hom C1 u v)))
     (F G : Functor C0 C1) :
-    IsSetGrpdU1 (Obj (Hom (FunCatCart C0 C1) F G)) :=
+    IsSetGrpdU1 (Obj (Hom (FunCatNatural C0 C1) F G)) :=
   let AtTy : Type 1 := forall (x : Obj C0), Obj (Hom C1 (F.map0 x) (G.map0 x))
-  let toAt : Obj (Hom (FunCatCart C0 C1) F G) -> AtTy :=
+  let toAt : Obj (Hom (FunCatNatural C0 C1) F G) -> AtTy :=
     fun t x => t.atObj x
   nw4_isSet_of_eq_retractU1
-    (Obj (Hom (FunCatCart C0 C1) F G))
+    (Obj (Hom (FunCatNatural C0 C1) F G))
     AtTy
     toAt
     (fun u1 u2 q =>
@@ -4195,52 +2787,81 @@ theorem cartTransf1_isSet
             (toAt u1) (toAt u2) q x))
     (nw4_pi_isSetU1 (fun x => hSet1 (F.map0 x) (G.map0 x)))
 
-/-- **Native `LocallyHSetCat2 : PseudoCat 2` (`0` Axioms)**:
-    full sub-2-category of `CatCart 1` on locally-`hSet` `StrictCat 1`s (`RModCat R`, `SetCat`,
-    `Z2SetCat`, `MonoidCat`, `CommRingCat`, `SliceSetCat X`, `TwoLayerProbeStrictCat B x`, ...),
-    equipped with `transferEmbedPseudoFun LocallyHSetCat2 : PseudoFun LocallyHSetCat2 (CatCart 1)`! -/
 def LocallyHSetStrictCat1 : Type 2 :=
   Sigma (C : StrictCat 1),
     forall (u v : Obj C), IsSetGrpdU1 (Obj (Hom C u v))
 
 def locallyHSetHomCat (P0 P1 : LocallyHSetStrictCat1) : StrictCat 1 :=
-  FunCatCart P0.fst P1.fst
+  FunCatNatural P0.fst P1.fst
+def setLayer : LocalLayer.Layer.{2} :=
+  (LocallyHSetStrictCat1,(locallyHSetHomCat,
+   ((fun X => idFunU1 X.fst),fun X Y Z G F => G ∘ F)))
 
-def LocallyHSetCat2 : PseudoCat 2 :=
-  TransferPseudoCat
-    (CatCart 1)
-    LocallyHSetStrictCat1
-    (fun (P : LocallyHSetStrictCat1) => P.fst)
-    locallyHSetHomCat
-    (fun (P0 P1 : LocallyHSetStrictCat1) => idFunU1 (FunCatCart P0.fst P1.fst))
-    (fun (P0 P1 : LocallyHSetStrictCat1) (F G : Functor P0.fst P1.fst) =>
-      ((fun t => t),
-       ((fun _ => rfl),
-        ((fun _ (_ : Obj P0.fst) => rfl),
-         fun t0 t1 hPt => cartTransf1_ext P0.fst P1.fst P1.snd t0 t1 hPt))))
-    (fun (P : LocallyHSetStrictCat1) => idFunU1 P.fst)
-    (fun (P0 P1 P2 : LocallyHSetStrictCat1) =>
-      ((fun (G : Functor P1.fst P2.fst) (F : Functor P0.fst P1.fst) => G ∘ F),
-       ((fun (G : Functor P1.fst P2.fst) =>
-           fun^f (F : FunCatCart P0.fst P1.fst) : FunCatCart P0.fst P2.fst => G ∘ F),
-        fun (F : Functor P0.fst P1.fst) =>
-          fun^f (G : FunCatCart P1.fst P2.fst) : FunCatCart P0.fst P2.fst => G ∘ F)))
-    ((fun (P0 P1 P2 : LocallyHSetStrictCat1) (G : Functor P1.fst P2.fst) (F : Functor P0.fst P1.fst) =>
-       let idGF := idCat (FunCatCart P0.fst P2.fst) (G ∘ F)
-       (idGF, (idGF, ((fun (_ : Obj P0.fst) => rfl), fun (_ : Obj P0.fst) => rfl)))),
-     (fun _ _ _ _ _ _ _ _ => rfl,
-      fun _ _ _ _ _ _ _ _ => rfl))
-    (fun (P : LocallyHSetStrictCat1) =>
-      let idId := idCat (FunCatCart P.fst P.fst) (idFunU1 P.fst)
-      (idId, (idId, ((fun (_ : Obj P.fst) => rfl), fun (_ : Obj P.fst) => rfl))))
+def setImage (X : LocallyHSetStrictCat1) := X.fst
 
-def locallyHSetEmbedIntoCatCart1 : PseudoFun LocallyHSetCat2 (CatCart 1) :=
-  transferEmbedPseudoFun LocallyHSetCat2
+def setLocal : Transfer.HomAction.{2,1} setLayer setImage :=
+  fun X Y => idFunU1 (FunCatNatural X.fst Y.fst)
 
-/-- **5B Complete: `bicatToNativePseudoCat (B : Bicat) hSet0 hSet1 : PseudoCat 2` (`0` Axioms!)**:
-    transfers ANY locally-set `B : Bicat` (`hSet0`, `hSet1`) via `TwoLayerProbeStrictCat B` and
-    Bénabou's Yoneda embedding (using `bicat_rho_id_comp_lam_id` & `skRightUnitor` / `skLeftUnitor` /
-    `skAssoc` / `skPentagon`) directly into a native kernel `PseudoCat 2`! -/
+def setLift : Transfer.Lifting.{2,1} setLayer setImage setLocal :=
+  fun X Y F G =>
+    ((fun t => t),((fun _ => rfl),((fun _ _ => rfl),
+      fun t0 t1 h => cartTransf1_ext X.fst Y.fst Y.snd t0 t1 h)))
+
+def setActions : Transfer.Whiskers.{2} setLayer :=
+  fun X Y Z =>
+    (setAt (Transfer.First.{2} setLayer X Y Z)
+       (fun G => PointIso.past.{1} X.fst Y.fst Z.fst G),
+     setAt (Transfer.Second.{2} setLayer X Y Z)
+       (fun F => PointIso.along.{1} X.fst Y.fst Z.fst F))
+
+def setPair : Transfer.Binary.{2,1} setLayer setImage setLocal :=
+  fun X Y Z G F =>
+    let i := idCat (FunCatNatural X.fst Z.fst) (G ∘ F)
+    (i,(i,((fun _ => rfl),fun _ => rfl)))
+
+def setUnit : Transfer.Identity.{2,1} setLayer setImage setLocal :=
+  fun X =>
+    let i := idCat (FunCatNatural X.fst X.fst) (idFunU1 X.fst)
+    (i,(i,((fun _ => rfl),fun _ => rfl)))
+
+def setRepresentation : Transfer.Representation.{2,1} setLayer setImage :=
+  (setLocal,(setLift,(setActions,(setPair,
+    ((fun _ _ _ _ _ _ _ _ => rfl),((fun _ _ _ _ _ _ _ _ => rfl),setUnit))))))
+
+def LocallyHSetCat2 := LocalLayer.base.{2} setLayer
+
+def locallyHSetEmbedIntoCatNatural1 :=
+  Transfer.embed.{2,1} setLayer setImage setRepresentation
+
+def setPre (P Q R : LocallyHSetStrictCat1) (F : Functor P.fst Q.fst) (G H : Functor Q.fst R.fst) (a : Hom (FunCatNatural Q.fst R.fst) G H) :=
+  (Transfer.applyRight.{2} setLayer setActions P Q R F).map1 G H a
+
+def setPost (P Q R : LocallyHSetStrictCat1) (G : Functor Q.fst R.fst) (F H : Functor P.fst Q.fst) (a : Hom (FunCatNatural P.fst Q.fst) F H) :=
+  (Transfer.applyLeft.{2} setLayer setActions P Q R G).map1 F H a
+
+def reflectPointIso (X Y : LocallyHSetStrictCat1) (F G : Functor X.fst Y.fst)
+    (e : PointIso.Iso.{1} X.fst Y.fst F G) :=
+  Transfer.extensional.{1} X.fst Y.fst (@cartTransf1_ext X.fst Y.fst Y.snd) F G e
+
+-- The family of local functors, the inverse proofs and the
+-- coherence laws are retained by the input to this operation.
+def intoLocallySet (A : StrictCat 1) (T : Obj A -> LocallyHSetStrictCat1)
+    (d : NaturalDiagram.Pseudo.{1,1} A (fun x => (T x).fst)) :
+    CellContext.Data.{1,2} (CellContext.strict.{1} A) LocallyHSetCat2 :=
+  ((T,fun x y f => (d.fst x y).map0 f),
+    ((fun x y f g a => (d.fst x y).map1 f g a),(d.snd.fst,d.snd.snd.fst)))
+
+def forgetLocallySet (A : StrictCat 1)
+    (d : CellContext.Data.{1,2} (CellContext.strict.{1} A) LocallyHSetCat2) :=
+  CellContext.composed.{1,2,2} (CellContext.strict.{1} A) LocallyHSetCat2
+    (CellContext.gray.{2} (CatNatural 1)) d locallyHSetEmbedIntoCatNatural1
+
+theorem projectSet (A : StrictCat 1) (T : Obj A -> LocallyHSetStrictCat1)
+    (d : NaturalDiagram.Pseudo.{1,1} A (fun x => (T x).fst)) :
+  forgetLocallySet A (intoLocallySet A T d) =
+    NaturalDiagram.action.{1,1} A (fun x => (T x).fst) d := rfl
+
+-- The two-layer probe for the bicategory.
 def bicatProbePostFun
     (B : Bicat)
     (hSet0 : IsSetGrpd (skObj B.fst))
@@ -4338,7 +2959,7 @@ theorem bicatProbeEmbed2Cell_nat
                           congrArg
                             (fun (q : Prod (skHom2 B.fst x y f1 f2) (skHom2 B.fst p1.fst x p1.snd g2)) =>
                               skHComp2 B.fst p1.fst x y f1 f2 p1.snd g2 q.fst q.snd)
-                            (nw3_prod_pair_path
+                            (grayDiagonalPairPath
                               (cIdLeft (skHomCat B.fst x y) f1 f2 alpha)
                               (cIdRight (skHomCat B.fst p1.fst x) p1.snd g2 a1))
                       _ = cComp (skHomCat B.fst p1.fst y) _ _ _
@@ -4371,7 +2992,7 @@ theorem bicatProbeEmbed2Cell_nat
                             (congrArg
                               (fun (q : Prod (skHom2 B.fst x y f1 f2) (skHom2 B.fst p1.fst x p1.snd _)) =>
                                 skHComp2 B.fst p1.fst x y f1 f2 p1.snd _ q.fst q.snd)
-                              (nw3_prod_pair_path
+                              (grayDiagonalPairPath
                                 (cIdLeft (skHomCat B.fst x y) f1 f2 alpha)
                                 (cIdRight (skHomCat B.fst p1.fst x) p1.snd _ mc.snd)))))
                   _ = cComp (skHomCat B.fst p1.fst y) _ _ _
@@ -4451,7 +3072,7 @@ theorem bicatProbeEmbed2Cell_nat
                           congrArg
                             (fun (q : Prod (skHom2 B.fst x y f1 f2) (skHom2 B.fst p1.fst x p1.snd g2)) =>
                               skHComp2 B.fst p1.fst x y f1 f2 p1.snd g2 q.fst q.snd)
-                            (nw3_prod_pair_path
+                            (grayDiagonalPairPath
                               (cIdLeft (skHomCat B.fst x y) f1 f2 alpha)
                               (cIdRight (skHomCat B.fst p1.fst x) p1.snd g2 a1))
                       _ = cComp (skHomCat B.fst p1.fst y) _ _ _
@@ -4467,7 +3088,7 @@ def bicatProbeEmbed2Cell
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (alpha : skHom2 B.fst x y f1 f2) :
-    Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+    Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       (bicatProbePostFun B hSet0 hSet1 x y f1)
       (bicatProbePostFun B hSet0 hSet1 x y f2)) :=
   let Px := TwoLayerProbeStrictCat B hSet0 hSet1 x
@@ -4533,7 +3154,7 @@ def bicatProbeExtract2Cell
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (tau :
-      Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y f1)
         (bicatProbePostFun B hSet0 hSet1 x y f2))) :
     skHom2 B.fst x y f1 f2 :=
@@ -4603,7 +3224,7 @@ theorem bicatProbeEmbed_extract_atRoot
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (tau :
-      Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y f1)
         (bicatProbePostFun B hSet0 hSet1 x y f2))) :
     let Cx := TwoLayerProbeCat1 B hSet0 x
@@ -4701,7 +3322,7 @@ theorem bicatProbeEmbed_extract_atInl
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (tau :
-      Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y f1)
         (bicatProbePostFun B hSet0 hSet1 x y f2)))
     (p : Sigma (u : skObj B.fst), skHom1 B.fst u x) :
@@ -4820,7 +3441,7 @@ theorem bicatProbeEmbed_extract_atInr
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (tau :
-      Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y f1)
         (bicatProbePostFun B hSet0 hSet1 x y f2)))
     (p : Sigma (u : skObj B.fst), skHom1 B.fst u x) :
@@ -4954,7 +3575,7 @@ theorem bicatProbeEmbed_extract
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst) (f1 f2 : skHom1 B.fst x y)
     (tau :
-      Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y f1)
         (bicatProbePostFun B hSet0 hSet1 x y f2))) :
     bicatProbeEmbed2Cell B hSet0 hSet1 x y f1 f2
@@ -5153,7 +3774,7 @@ theorem bicatProbeEmbed_mapId
     (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) :
     bicatProbeEmbed2Cell B hSet0 hSet1 x y F.snd.fst F.snd.fst (skId2 B.fst x y F.snd.fst) =
       idCat
-        (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+        (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
         (bicatProbePostFun B hSet0 hSet1 x y F.snd.fst) :=
   @cartTransf1_ext
     (TwoLayerProbeStrictCat B hSet0 hSet1 x)
@@ -5165,7 +3786,7 @@ theorem bicatProbeEmbed_mapId
     (bicatProbePostFun B hSet0 hSet1 x y F.snd.fst)
     (bicatProbeEmbed2Cell B hSet0 hSet1 x y F.snd.fst F.snd.fst (skId2 B.fst x y F.snd.fst))
     (idCat
-      (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       (bicatProbePostFun B hSet0 hSet1 x y F.snd.fst))
     (fun (U : Obj (TwoLayerProbeStrictCat B hSet0 hSet1 x)) =>
       structHomExt
@@ -5188,7 +3809,7 @@ theorem bicatProbeEmbed_mapComp
     bicatProbeEmbed2Cell B hSet0 hSet1 x y F1.snd.fst F3.snd.fst
       (cComp (skHomCat B.fst x y) F1.snd.fst F2.snd.fst F3.snd.fst pg.fst pf.fst) =
     compCat
-      (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       (bicatProbeEmbed2Cell B hSet0 hSet1 x y F2.snd.fst F3.snd.fst pg.fst)
       (bicatProbeEmbed2Cell B hSet0 hSet1 x y F1.snd.fst F2.snd.fst pf.fst) :=
   @cartTransf1_ext
@@ -5202,7 +3823,7 @@ theorem bicatProbeEmbed_mapComp
     (bicatProbeEmbed2Cell B hSet0 hSet1 x y F1.snd.fst F3.snd.fst
       (cComp (skHomCat B.fst x y) F1.snd.fst F2.snd.fst F3.snd.fst pg.fst pf.fst))
     (compCat
-      (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+      (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       (bicatProbeEmbed2Cell B hSet0 hSet1 x y F2.snd.fst F3.snd.fst pg.fst)
       (bicatProbeEmbed2Cell B hSet0 hSet1 x y F1.snd.fst F2.snd.fst pf.fst))
     (fun (U : Obj (TwoLayerProbeStrictCat B hSet0 hSet1 x)) =>
@@ -5224,10 +3845,10 @@ def bicatProbeEmbedFunctor
     (x y : skObj B.fst) :
     Functor
       (bicatHomNativeStrictCat B hSet1 x y)
-      (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y)) :=
+      (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y)) :=
   structMap
     (bicatHomNativeStrictCat B hSet1 x y)
-    (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+    (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
     (fun (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) => bicatProbePostFun B hSet0 hSet1 x y F.snd.fst)
     (fun (F1 F2 : Obj (bicatHomNativeStrictCat B hSet1 x y)) (fn : F1.fst -> F2.fst)
       (pf : Cat1StrictDHom (skHomCat B.fst x y) F1.fst F2.fst fn F1.snd F2.snd) =>
@@ -5446,7 +4067,7 @@ def bicatProbeCompIsoFwd
     (x y z : skObj B.fst)
     (G : Obj (bicatHomNativeStrictCat B hSet1 y z))
     (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) :
-    Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 z))
+    Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 z))
       (bicatProbePostFun B hSet0 hSet1 y z G.snd.fst ∘ bicatProbePostFun B hSet0 hSet1 x y F.snd.fst)
       (bicatProbePostFun B hSet0 hSet1 x z (skComp1 B.fst x y z G.snd.fst F.snd.fst))) :=
   let g := G.snd.fst
@@ -5639,7 +4260,7 @@ def bicatProbeCompIsoInv
     (x y z : skObj B.fst)
     (G : Obj (bicatHomNativeStrictCat B hSet1 y z))
     (F : Obj (bicatHomNativeStrictCat B hSet1 x y)) :
-    Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 z))
+    Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 z))
       (bicatProbePostFun B hSet0 hSet1 x z (skComp1 B.fst x y z G.snd.fst F.snd.fst))
       (bicatProbePostFun B hSet0 hSet1 y z G.snd.fst ∘ bicatProbePostFun B hSet0 hSet1 x y F.snd.fst)) :=
   let Px := TwoLayerProbeStrictCat B hSet0 hSet1 x
@@ -5768,7 +4389,7 @@ def bicatProbeUnitIsoFwd
     (hSet0 : IsSetGrpd (skObj B.fst))
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x : skObj B.fst) :
-    Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 x))
+    Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 x))
       (idFunU1 (TwoLayerProbeStrictCat B hSet0 hSet1 x))
       (bicatProbePostFun B hSet0 hSet1 x x (skId1 B.fst x))) :=
   let Px := TwoLayerProbeStrictCat B hSet0 hSet1 x
@@ -5898,7 +4519,7 @@ def bicatProbeUnitIsoInv
     (hSet0 : IsSetGrpd (skObj B.fst))
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x : skObj B.fst) :
-    Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 x))
+    Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 x))
       (bicatProbePostFun B hSet0 hSet1 x x (skId1 B.fst x))
       (idFunU1 (TwoLayerProbeStrictCat B hSet0 hSet1 x))) :=
   let Px := TwoLayerProbeStrictCat B hSet0 hSet1 x
@@ -5941,7 +4562,7 @@ theorem bicatToNativePseudoCat_ffSect
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst)
     (F1 F2 : Obj (bicatHomNativeStrictCat B hSet1 x y))
-    (tau : Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+    (tau : Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F1)
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F2)))
     (U : Obj (TwoLayerProbeStrictCat B hSet0 hSet1 x)) :
@@ -5955,7 +4576,7 @@ theorem bicatToNativePseudoCat_ffSect
   let hTauEq : emb = tau :=
     bicatProbeEmbed_extract B hSet0 hSet1 x y F1.snd.fst F2.snd.fst tau
   Eq.rec
-    (Obj (Hom (FunCatCart (P x) (P y))
+    (Obj (Hom (FunCatNatural (P x) (P y))
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F1)
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F2)))
     emb
@@ -5972,7 +4593,7 @@ theorem bicatToNativePseudoCat_ffExt
     (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v))
     (x y : skObj B.fst)
     (F1 F2 : Obj (bicatHomNativeStrictCat B hSet1 x y))
-    (t0 t1 : Obj (Hom (FunCatCart (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
+    (t0 t1 : Obj (Hom (FunCatNatural (TwoLayerProbeStrictCat B hSet0 hSet1 x) (TwoLayerProbeStrictCat B hSet0 hSet1 y))
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F1)
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F2)))
     (hPt : forall (U : Obj (TwoLayerProbeStrictCat B hSet0 hSet1 x)), t0.atObj U = t1.atObj U) :
@@ -5987,7 +4608,7 @@ theorem bicatToNativePseudoCat_ffExt
         (twoLayerProbeObj_isSet B hSet0 hSet1 y) (twoLayerProbeHom_isSet B hSet0 hSet1 y))
       t0 t1 hPt
   Eq.rec
-    (Obj (Hom (FunCatCart (P x) (P y))
+    (Obj (Hom (FunCatNatural (P x) (P y))
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F1)
       ((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F2)))
     t0
@@ -6044,21 +4665,21 @@ theorem bicatToNativePseudoCat_compNatR
       exact
         (nw4SumRec
           (fun a =>
-            let ua := cat1StrictObj Cx hOx hHx a
+            let uaInverse := cat1StrictObj Cx hOx hHx a
             twoLayerProbeComp B z
               (twoLayerPostObj B y z G.snd.fst (twoLayerPostObj B x y F0.snd.fst a))
               (twoLayerPostObj B x z (skComp1 B.fst x y z G.snd.fst F0.snd.fst) a)
               (twoLayerPostObj B x z (skComp1 B.fst x y z G.snd.fst F1.snd.fst) a)
               (cat1StrictExtractHom Cz hOz hHz (((bicatProbeEmbedFunctor B hSet0 hSet1 x z).map1
-                ((bicatCompRFun B hSet1 x y z G).map1 mFCanon)).atObj ua))
-              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G F0).atObj ua)) =
+                ((bicatCompRFun B hSet1 x y z G).map1 mFCanon)).atObj uaInverse))
+              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G F0).atObj uaInverse)) =
             twoLayerProbeComp B z
               (twoLayerPostObj B y z G.snd.fst (twoLayerPostObj B x y F0.snd.fst a))
               (twoLayerPostObj B y z G.snd.fst (twoLayerPostObj B x y F1.snd.fst a))
               (twoLayerPostObj B x z (skComp1 B.fst x y z G.snd.fst F1.snd.fst) a)
-              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G F1).atObj ua))
+              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G F1).atObj uaInverse))
               (cat1StrictExtractHom Cz hOz hHz (((bicatProbeEmbedFunctor B hSet0 hSet1 y z).map0 G).map1
-                (((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map1 mFCanon).atObj ua))))
+                (((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map1 mFCanon).atObj uaInverse))))
           (fun p =>
             mkTwoLayerVertEq B
               (skAssocNat B.fst p.fst x y z G.snd.fst G.snd.fst F0.snd.fst F1.snd.fst p.snd p.snd
@@ -6115,21 +4736,21 @@ theorem bicatToNativePseudoCat_compNatL
       exact
         (nw4SumRec
           (fun a =>
-            let ua := cat1StrictObj Cx hOx hHx a
+            let uaInverse := cat1StrictObj Cx hOx hHx a
             twoLayerProbeComp B z
               (twoLayerPostObj B y z G0.snd.fst (twoLayerPostObj B x y F.snd.fst a))
               (twoLayerPostObj B x z (skComp1 B.fst x y z G0.snd.fst F.snd.fst) a)
               (twoLayerPostObj B x z (skComp1 B.fst x y z G1.snd.fst F.snd.fst) a)
               (cat1StrictExtractHom Cz hOz hHz (((bicatProbeEmbedFunctor B hSet0 hSet1 x z).map1
-                ((bicatCompLFun B hSet1 x y z F).map1 mGCanon)).atObj ua))
-              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G0 F).atObj ua)) =
+                ((bicatCompLFun B hSet1 x y z F).map1 mGCanon)).atObj uaInverse))
+              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G0 F).atObj uaInverse)) =
             twoLayerProbeComp B z
               (twoLayerPostObj B y z G0.snd.fst (twoLayerPostObj B x y F.snd.fst a))
               (twoLayerPostObj B y z G1.snd.fst (twoLayerPostObj B x y F.snd.fst a))
               (twoLayerPostObj B x z (skComp1 B.fst x y z G1.snd.fst F.snd.fst) a)
-              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G1 F).atObj ua))
+              (cat1StrictExtractHom Cz hOz hHz ((bicatProbeCompIsoFwd B hSet0 hSet1 x y z G1 F).atObj uaInverse))
               (cat1StrictExtractHom Cz hOz hHz (((bicatProbeEmbedFunctor B hSet0 hSet1 y z).map1 mGCanon).atObj
-                (((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F).map0 ua))))
+                (((bicatProbeEmbedFunctor B hSet0 hSet1 x y).map0 F).map0 uaInverse))))
           (fun p =>
             mkTwoLayerVertEq B
               (Eq.trans
@@ -6164,13 +4785,13 @@ def bicatProbeEmbedEquiv
     let H := bicatHomNativeStrictCat B hSet1
     let P := TwoLayerProbeStrictCat B hSet0 hSet1
     let Phi := bicatProbeEmbedFunctor B hSet0 hSet1 x y
-    Sigma (inv : Obj (Hom (FunCatCart (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2)) -> Obj (Hom (H x y) F1 F2)),
+    Sigma (inv : Obj (Hom (FunCatNatural (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2)) -> Obj (Hom (H x y) F1 F2)),
       Sigma (_ : forall (m : Obj (Hom (H x y) F1 F2)), inv (Phi.map1 m) = m),
         Sigma
           (_ :
-            forall (tau : Obj (Hom (FunCatCart (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2))) (U : Obj (P x)),
+            forall (tau : Obj (Hom (FunCatNatural (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2))) (U : Obj (P x)),
               (Phi.map1 (inv tau)).atObj U = tau.atObj U),
-          (forall (t0 t1 : Obj (Hom (FunCatCart (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2))),
+          (forall (t0 t1 : Obj (Hom (FunCatNatural (P x) (P y)) (Phi.map0 F1) (Phi.map0 F2))),
             (forall (U : Obj (P x)), t0.atObj U = t1.atObj U) -> inv t0 = inv t1) :=
   ((fun tau =>
       cat1StrictMkHom (skHomCat B.fst x y) (hSet1 x y) (skHSet2 B.fst x y) F1 F2
@@ -6203,8 +4824,8 @@ def bicatProbeCompIsoPt
     let P := TwoLayerProbeStrictCat B hSet0 hSet1
     let srcF := bicatProbePostFun B hSet0 hSet1 y z G.snd.fst ∘ bicatProbePostFun B hSet0 hSet1 x y F.snd.fst
     let dstF := bicatProbePostFun B hSet0 hSet1 x z (skComp1 B.fst x y z G.snd.fst F.snd.fst)
-    Sigma (fwd : Obj (Hom (FunCatCart (P x) (P z)) srcF dstF)),
-      Sigma (inv : Obj (Hom (FunCatCart (P x) (P z)) dstF srcF)),
+    Sigma (fwd : Obj (Hom (FunCatNatural (P x) (P z)) srcF dstF)),
+      Sigma (inv : Obj (Hom (FunCatNatural (P x) (P z)) dstF srcF)),
         Sigma (_ : forall (U : Obj (P x)), compCat (P z) (inv.atObj U) (fwd.atObj U) = idCat (P z) (srcF.map0 U)),
           (forall (U : Obj (P x)), compCat (P z) (fwd.atObj U) (inv.atObj U) = idCat (P z) (dstF.map0 U)) :=
   (bicatProbeCompIsoFwd B hSet0 hSet1 x y z G F,
@@ -6223,8 +4844,8 @@ def bicatProbeCompIso
         forall (x y z : skObj B.fst) (G : Obj (H y z)) (F : Obj (H x y)),
           let srcF := bicatProbePostFun B hSet0 hSet1 y z G.snd.fst ∘ bicatProbePostFun B hSet0 hSet1 x y F.snd.fst
           let dstF := bicatProbePostFun B hSet0 hSet1 x z (skComp1 B.fst x y z G.snd.fst F.snd.fst)
-          Sigma (fwd : Obj (Hom (FunCatCart (P x) (P z)) srcF dstF)),
-            Sigma (inv : Obj (Hom (FunCatCart (P x) (P z)) dstF srcF)),
+          Sigma (fwd : Obj (Hom (FunCatNatural (P x) (P z)) srcF dstF)),
+            Sigma (inv : Obj (Hom (FunCatNatural (P x) (P z)) dstF srcF)),
               Sigma (_ : forall (U : Obj (P x)), compCat (P z) (inv.atObj U) (fwd.atObj U) = idCat (P z) (srcF.map0 U)),
                 (forall (U : Obj (P x)), compCat (P z) (fwd.atObj U) (inv.atObj U) = idCat (P z) (dstF.map0 U))),
       Sigma
@@ -6261,8 +4882,8 @@ def bicatProbeUnitIso
     let Px := TwoLayerProbeStrictCat B hSet0 hSet1 x
     let idF := idFunU1 Px
     let dstF := bicatProbePostFun B hSet0 hSet1 x x (skId1 B.fst x)
-    Sigma (fwd : Obj (Hom (FunCatCart Px Px) idF dstF)),
-      Sigma (inv : Obj (Hom (FunCatCart Px Px) dstF idF)),
+    Sigma (fwd : Obj (Hom (FunCatNatural Px Px) idF dstF)),
+      Sigma (inv : Obj (Hom (FunCatNatural Px Px) dstF idF)),
         Sigma (_ : forall (U : Obj Px), compCat Px (inv.atObj U) (fwd.atObj U) = idCat Px U),
           (forall (U : Obj Px), compCat Px (fwd.atObj U) (inv.atObj U) = idCat Px (dstF.map0 U)) :=
   (bicatProbeUnitIsoFwd B hSet0 hSet1 x,
@@ -6270,24 +4891,48 @@ def bicatProbeUnitIso
     (bicatProbeUnitIso_leftInv B hSet0 hSet1 x,
      bicatProbeUnitIso_rightInv B hSet0 hSet1 x)))
 
-def bicatToNativePseudoCat
-    (B : Bicat)
-    (hSet0 : IsSetGrpd (skObj B.fst))
-    (hSet1 : forall (u v : skObj B.fst), IsSetGrpd (skHom1 B.fst u v)) :
-    PseudoCat 2 :=
-  TransferPseudoCat
-    (CatCart 1)
-    (skObj B.fst)
-    (TwoLayerProbeStrictCat B hSet0 hSet1)
-    (bicatHomNativeStrictCat B hSet1)
-    (bicatProbeEmbedFunctor B hSet0 hSet1)
-    (bicatProbeEmbedEquiv B hSet0 hSet1)
-    (bicatId1Obj B hSet1)
-    (bicatProbeRawComp B hSet1)
-    (bicatProbeCompIso B hSet0 hSet1)
-    (bicatProbeUnitIso B hSet0 hSet1)
+-- The raw composition and both actions compute on the
+-- original represented Hom, including after a change of input.
+def bicatLayer (B : Bicat)
+    (h : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) : LocalLayer.Layer.{1} :=
+  CurriedLayer.shape.{1} (bicatToNativeLaxCat B h).fst
 
-/-- Concrete instantiation of both `bicatToNativeLaxCat` and `bicatToNativePseudoCat` on `SmallSpanBicat`! -/
+theorem bicatLayerProduct (B : Bicat)
+    (h : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y))
+    (x y z : skObj B.fst) :
+  Transfer.comp.{1} (bicatLayer B h) x y z = (bicatProbeRawComp B h x y z).fst := rfl
+
+def bicatActions (B : Bicat)
+    (h : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) :
+    Transfer.Whiskers.{1} (bicatLayer B h) :=
+  fun x y z =>
+    (setAt (Transfer.First.{1} (bicatLayer B h) x y z) (bicatCompRFun B h x y z),
+     setAt (Transfer.Second.{1} (bicatLayer B h) x y z) (bicatCompLFun B h x y z))
+
+def bicatRepresentation (B : Bicat) (h0 : IsSetGrpd (skObj B.fst))
+    (h1 : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) :
+    Transfer.Representation.{1,1} (bicatLayer B h1) (TwoLayerProbeStrictCat B h0 h1) :=
+  (bicatProbeEmbedFunctor B h0 h1,(bicatProbeEmbedEquiv B h0 h1,(bicatActions B h1,
+    (bicatProbeCompIsoPt B h0 h1,(bicatToNativePseudoCat_compNatR B h0 h1,
+      (bicatToNativePseudoCat_compNatL B h0 h1,bicatProbeUnitIso B h0 h1))))))
+
+def Realization (s : CurriedLayer.Model.{1}) :=
+  let D := CurriedLayer.shape.{1} s.fst
+  Sigma (T : Transfer.Point.{1} D -> StrictCat 1), Transfer.Representation.{1,1} D T
+
+def bicatToNativePseudoCat (B : Bicat) (h0 : IsSetGrpd (skObj B.fst))
+    (h1 : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) :
+    Realization (bicatToNativeLaxCat B h1) :=
+  (TwoLayerProbeStrictCat B h0 h1,bicatRepresentation B h0 h1)
+
+def bicatAssocWitness (B : Bicat) (h0 : IsSetGrpd (skObj B.fst))
+    (h1 : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) :=
+  Transfer.assocWitness.{1,1} (bicatLayer B h1) (TwoLayerProbeStrictCat B h0 h1) (bicatRepresentation B h0 h1)
+
+def bicatLinearAction (B : Bicat) (h0 : IsSetGrpd (skObj B.fst))
+    (h1 : forall (x y : skObj B.fst), IsSetGrpd (skHom1 B.fst x y)) :=
+  Transfer.embed.{1,1} (bicatLayer B h1) (TwoLayerProbeStrictCat B h0 h1) (bicatRepresentation B h0 h1)
+
 theorem nw4_smallSet_isSet : IsSetGrpd SmallSet :=
   IsTruncFromProp.pi 1 Nat (fun _ => Bool) (fun _ => bool_isSet)
 
@@ -6312,31 +4957,27 @@ theorem nw4_smallSpan_isSet (A B : SmallSet) : IsSetGrpd (SmallSpan A B) :=
             (fun legR =>
               IsTruncFromProp.succ 0 (SmallSpanWf A B S legL legR) (smallSpanWf_isProp A B S legL legR))))
 
-def SmallSpanNativeLaxCat : LaxCat 1 :=
+def SmallSpanNativeLaxCat : CurriedLayer.Model.{1} :=
   bicatToNativeLaxCat SmallSpanBicat nw4_smallSpan_isSet
 
-def SmallSpanNativePseudoCat : PseudoCat 2 :=
+def SmallSpanNativePseudoCat : Realization SmallSpanNativeLaxCat :=
   bicatToNativePseudoCat SmallSpanBicat nw4_smallSet_isSet nw4_smallSpan_isSet
 
--- ============================================================================
--- 6B. Native `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` &
---     Twisted-Mate Distinction (`Z2TwistedNativePseudoFun`, `NC-48b` iii)
--- ============================================================================
-
+-- Coherent mates in locally set categories.
 theorem locallyHSet_compNat_of_refl
     (P0 P1 P2 : LocallyHSetStrictCat1)
     (F2 : Functor P1.fst P2.fst)
     (F1 : Functor P0.fst P1.fst)
     (F21 : Functor P0.fst P2.fst)
-    (mu : Obj (Hom (FunCatCart P0.fst P2.fst) (F2 ∘ F1) F21)) :
-    compCat (FunCatCart P0.fst P2.fst)
-      (idCat (FunCatCart P0.fst P2.fst) F21)
+    (mu : Obj (Hom (FunCatNatural P0.fst P2.fst) (F2 ∘ F1) F21)) :
+    compCat (FunCatNatural P0.fst P2.fst)
+      (idCat (FunCatNatural P0.fst P2.fst) F21)
       mu =
-    compCat (FunCatCart P0.fst P2.fst)
+    compCat (FunCatNatural P0.fst P2.fst)
       mu
-      (compCat (FunCatCart P0.fst P2.fst)
-        (cwhiskerPre LocallyHSetCat2 P0 P1 P2 F1 F2 F2 (idCat (FunCatCart P1.fst P2.fst) F2))
-        (cwhiskerPost LocallyHSetCat2 P0 P1 P2 F2 F1 F1 (idCat (FunCatCart P0.fst P1.fst) F1))) :=
+      (compCat (FunCatNatural P0.fst P2.fst)
+        (setPre P0 P1 P2 F1 F2 F2 (idCat (FunCatNatural P1.fst P2.fst) F2))
+        (setPost P0 P1 P2 F2 F1 F1 (idCat (FunCatNatural P0.fst P1.fst) F1))) :=
   rfl
 
 theorem nativeMate_pentagon_transfU1
@@ -6357,17 +4998,17 @@ theorem nativeMate_pentagon_transfU1
     let FchiPsi := nctLFun K D U S (compCat K psi chi)
     let FpsiPhi := nctLFun K D T R (compCat K phi psi)
     let Ftot := nctLFun K D U R (compCat K phi (compCat K psi chi))
-    compCat (FunCatCart PR.fst PU.fst)
+    compCat (FunCatNatural PR.fst PU.fst)
       (nativeMateCompositorToU1 K D U S R phi (compCat K psi chi))
-      (compCat (FunCatCart PR.fst PU.fst)
-        (cwhiskerPre LocallyHSetCat2 PR PS PU Fphi (Fchi ∘ Fpsi) FchiPsi
+      (compCat (FunCatNatural PR.fst PU.fst)
+        (setPre PR PS PU Fphi (Fchi ∘ Fpsi) FchiPsi
           (nativeMateCompositorToU1 K D U T S psi chi))
-        (idCat (FunCatCart PR.fst PU.fst) ((Fchi ∘ Fpsi) ∘ Fphi))) =
-    compCat (FunCatCart PR.fst PU.fst)
-      (idCat (FunCatCart PR.fst PU.fst) Ftot)
-      (compCat (FunCatCart PR.fst PU.fst)
+        (idCat (FunCatNatural PR.fst PU.fst) ((Fchi ∘ Fpsi) ∘ Fphi))) =
+    compCat (FunCatNatural PR.fst PU.fst)
+      (idCat (FunCatNatural PR.fst PU.fst) Ftot)
+      (compCat (FunCatNatural PR.fst PU.fst)
         (nativeMateCompositorToU1 K D U T R (compCat K phi psi) chi)
-        (cwhiskerPost LocallyHSetCat2 PR PT PU Fchi (Fpsi ∘ Fphi) FpsiPhi
+        (setPost PR PT PU Fchi (Fpsi ∘ Fphi) FpsiPhi
           (nativeMateCompositorToU1 K D T S R phi psi))) :=
   let PR : LocallyHSetStrictCat1 := (nctRCat K D R, hSetFib R)
   let PS : LocallyHSetStrictCat1 := (nctRCat K D S, hSetFib S)
@@ -6381,17 +5022,17 @@ theorem nativeMate_pentagon_transfU1
   let Ftot := nctLFun K D U R (compCat K phi (compCat K psi chi))
   @cartTransf1_ext (nctRCat K D R) (nctRCat K D U) (hSetFib U)
     ((Fchi ∘ Fpsi) ∘ Fphi) Ftot
-    (compCat (FunCatCart PR.fst PU.fst)
+    (compCat (FunCatNatural PR.fst PU.fst)
       (nativeMateCompositorToU1 K D U S R phi (compCat K psi chi))
-      (compCat (FunCatCart PR.fst PU.fst)
-        (cwhiskerPre LocallyHSetCat2 PR PS PU Fphi (Fchi ∘ Fpsi) FchiPsi
+      (compCat (FunCatNatural PR.fst PU.fst)
+        (setPre PR PS PU Fphi (Fchi ∘ Fpsi) FchiPsi
           (nativeMateCompositorToU1 K D U T S psi chi))
-        (idCat (FunCatCart PR.fst PU.fst) ((Fchi ∘ Fpsi) ∘ Fphi))))
-    (compCat (FunCatCart PR.fst PU.fst)
-      (idCat (FunCatCart PR.fst PU.fst) Ftot)
-      (compCat (FunCatCart PR.fst PU.fst)
+        (idCat (FunCatNatural PR.fst PU.fst) ((Fchi ∘ Fpsi) ∘ Fphi))))
+    (compCat (FunCatNatural PR.fst PU.fst)
+      (idCat (FunCatNatural PR.fst PU.fst) Ftot)
+      (compCat (FunCatNatural PR.fst PU.fst)
         (nativeMateCompositorToU1 K D U T R (compCat K phi psi) chi)
-        (cwhiskerPost LocallyHSetCat2 PR PT PU Fchi (Fpsi ∘ Fphi) FpsiPhi
+        (setPost PR PT PU Fchi (Fpsi ∘ Fphi) FpsiPhi
           (nativeMateCompositorToU1 K D T S R phi psi))))
     (fun (M : Obj (nctRCat K D R)) =>
       Eq.symm (nativeMate_pentagonU1 K D U T S R phi psi chi M))
@@ -6406,26 +5047,26 @@ theorem nativeMate_leftUnit_transfU1
     let PS : LocallyHSetStrictCat1 := (nctRCat K D S, hSetFib S)
     let Fphi := nctLFun K D S R phi
     let FidS := nctLFun K D S S (idCat K S)
-    compCat (FunCatCart PR.fst PS.fst)
+    compCat (FunCatNatural PR.fst PS.fst)
       (nativeMateCompositorToU1 K D S S R phi (idCat K S))
-      (compCat (FunCatCart PR.fst PS.fst)
-        (cwhiskerPre LocallyHSetCat2 PR PS PS Fphi (idFunU1 PS.fst) FidS
+      (compCat (FunCatNatural PR.fst PS.fst)
+        (setPre PR PS PS Fphi (idFunU1 PS.fst) FidS
           (nativeMateUnitorToU1 K D S))
-        (idCat (FunCatCart PR.fst PS.fst) Fphi)) =
-    idCat (FunCatCart PR.fst PS.fst) Fphi :=
+        (idCat (FunCatNatural PR.fst PS.fst) Fphi)) =
+    idCat (FunCatNatural PR.fst PS.fst) Fphi :=
   let PR : LocallyHSetStrictCat1 := (nctRCat K D R, hSetFib R)
   let PS : LocallyHSetStrictCat1 := (nctRCat K D S, hSetFib S)
   let Fphi := nctLFun K D S R phi
   let FidS := nctLFun K D S S (idCat K S)
   @cartTransf1_ext (nctRCat K D R) (nctRCat K D S) (hSetFib S)
     Fphi Fphi
-    (compCat (FunCatCart PR.fst PS.fst)
+    (compCat (FunCatNatural PR.fst PS.fst)
       (nativeMateCompositorToU1 K D S S R phi (idCat K S))
-      (compCat (FunCatCart PR.fst PS.fst)
-        (cwhiskerPre LocallyHSetCat2 PR PS PS Fphi (idFunU1 PS.fst) FidS
+      (compCat (FunCatNatural PR.fst PS.fst)
+        (setPre PR PS PS Fphi (idFunU1 PS.fst) FidS
           (nativeMateUnitorToU1 K D S))
-        (idCat (FunCatCart PR.fst PS.fst) Fphi)))
-    (idCat (FunCatCart PR.fst PS.fst) Fphi)
+        (idCat (FunCatNatural PR.fst PS.fst) Fphi)))
+    (idCat (FunCatNatural PR.fst PS.fst) Fphi)
     (fun (M : Obj (nctRCat K D R)) =>
       nativeMate_right_triangleU1 K D S R phi M)
 
@@ -6439,26 +5080,26 @@ theorem nativeMate_rightUnit_transfU1
     let PS : LocallyHSetStrictCat1 := (nctRCat K D S, hSetFib S)
     let Fphi := nctLFun K D S R phi
     let FidR := nctLFun K D R R (idCat K R)
-    compCat (FunCatCart PR.fst PS.fst)
-      (idCat (FunCatCart PR.fst PS.fst) Fphi)
-      (compCat (FunCatCart PR.fst PS.fst)
+    compCat (FunCatNatural PR.fst PS.fst)
+      (idCat (FunCatNatural PR.fst PS.fst) Fphi)
+      (compCat (FunCatNatural PR.fst PS.fst)
         (nativeMateCompositorToU1 K D S R R (idCat K R) phi)
-        (cwhiskerPost LocallyHSetCat2 PR PR PS Fphi (idFunU1 PR.fst) FidR
+        (setPost PR PR PS Fphi (idFunU1 PR.fst) FidR
           (nativeMateUnitorToU1 K D R))) =
-    idCat (FunCatCart PR.fst PS.fst) Fphi :=
+    idCat (FunCatNatural PR.fst PS.fst) Fphi :=
   let PR : LocallyHSetStrictCat1 := (nctRCat K D R, hSetFib R)
   let PS : LocallyHSetStrictCat1 := (nctRCat K D S, hSetFib S)
   let Fphi := nctLFun K D S R phi
   let FidR := nctLFun K D R R (idCat K R)
   @cartTransf1_ext (nctRCat K D R) (nctRCat K D S) (hSetFib S)
     Fphi Fphi
-    (compCat (FunCatCart PR.fst PS.fst)
-      (idCat (FunCatCart PR.fst PS.fst) Fphi)
-      (compCat (FunCatCart PR.fst PS.fst)
+    (compCat (FunCatNatural PR.fst PS.fst)
+      (idCat (FunCatNatural PR.fst PS.fst) Fphi)
+      (compCat (FunCatNatural PR.fst PS.fst)
         (nativeMateCompositorToU1 K D S R R (idCat K R) phi)
-        (cwhiskerPost LocallyHSetCat2 PR PR PS Fphi (idFunU1 PR.fst) FidR
+        (setPost PR PR PS Fphi (idFunU1 PR.fst) FidR
           (nativeMateUnitorToU1 K D R))))
-    (idCat (FunCatCart PR.fst PS.fst) Fphi)
+    (idCat (FunCatNatural PR.fst PS.fst) Fphi)
     (fun (M : Obj (nctRCat K D R)) =>
       nativeMate_left_triangleU1 K D S R phi M)
 
@@ -6470,9 +5111,9 @@ def nativeMateUnitor_invs_transfU1
     let RR : StrictCat 1 := nctRCat K D R
     let FidR := nctLFun K D R R (idCat K R)
     let uFwd := nativeMateUnitorToU1 K D R
-    Sigma (uInv : Obj (Hom (FunCatCart RR RR) FidR (idFunU1 RR))),
-      Sigma (_ : idCat (FunCatCart RR RR) (idFunU1 RR) = compCat (FunCatCart RR RR) uInv uFwd),
-        (compCat (FunCatCart RR RR) uFwd uInv = idCat (FunCatCart RR RR) FidR) :=
+    Sigma (uInv : Obj (Hom (FunCatNatural RR RR) FidR (idFunU1 RR))),
+      Sigma (_ : idCat (FunCatNatural RR RR) (idFunU1 RR) = compCat (FunCatNatural RR RR) uInv uFwd),
+        (compCat (FunCatNatural RR RR) uFwd uInv = idCat (FunCatNatural RR RR) FidR) :=
   let RR : StrictCat 1 := nctRCat K D R
   let FidR := nctLFun K D R R (idCat K R)
   let uFwd := nativeMateUnitorToU1 K D R
@@ -6480,13 +5121,13 @@ def nativeMateUnitor_invs_transfU1
   (uInv,
    ((@cartTransf1_ext RR RR (hSetFib R)
        (idFunU1 RR) (idFunU1 RR)
-       (idCat (FunCatCart RR RR) (idFunU1 RR))
-       (compCat (FunCatCart RR RR) uInv uFwd)
+       (idCat (FunCatNatural RR RR) (idFunU1 RR))
+       (compCat (FunCatNatural RR RR) uInv uFwd)
        (fun (M : Obj RR) => Eq.symm (nativeMateUnitor_left_invU1 K D R M))),
     (@cartTransf1_ext RR RR (hSetFib R)
        FidR FidR
-       (compCat (FunCatCart RR RR) uFwd uInv)
-       (idCat (FunCatCart RR RR) FidR)
+       (compCat (FunCatNatural RR RR) uFwd uInv)
+       (idCat (FunCatNatural RR RR) FidR)
        (fun (M : Obj RR) => nativeMateUnitor_right_invU1 K D R M))))
 
 def nativeMateCompositor_invs_transfU1
@@ -6501,9 +5142,9 @@ def nativeMateCompositor_invs_transfU1
     let Fsrc := nctLFun K D T S psi ∘ nctLFun K D S R phi
     let Fdst := nctLFun K D T R (compCat K phi psi)
     let cFwd := nativeMateCompositorToU1 K D T S R phi psi
-    Sigma (cInv : Obj (Hom (FunCatCart RR RT) Fdst Fsrc)),
-      Sigma (_ : idCat (FunCatCart RR RT) Fsrc = compCat (FunCatCart RR RT) cInv cFwd),
-        (compCat (FunCatCart RR RT) cFwd cInv = idCat (FunCatCart RR RT) Fdst) :=
+    Sigma (cInv : Obj (Hom (FunCatNatural RR RT) Fdst Fsrc)),
+      Sigma (_ : idCat (FunCatNatural RR RT) Fsrc = compCat (FunCatNatural RR RT) cInv cFwd),
+        (compCat (FunCatNatural RR RT) cFwd cInv = idCat (FunCatNatural RR RT) Fdst) :=
   let RR : StrictCat 1 := nctRCat K D R
   let RT : StrictCat 1 := nctRCat K D T
   let Fsrc := nctLFun K D T S psi ∘ nctLFun K D S R phi
@@ -6513,23 +5154,21 @@ def nativeMateCompositor_invs_transfU1
   (cInv,
    ((@cartTransf1_ext RR RT (hSetFib T)
        Fsrc Fsrc
-       (idCat (FunCatCart RR RT) Fsrc)
-       (compCat (FunCatCart RR RT) cInv cFwd)
+       (idCat (FunCatNatural RR RT) Fsrc)
+       (compCat (FunCatNatural RR RT) cInv cFwd)
        (fun (M : Obj RR) => Eq.symm (nativeMateCompositor_left_invU1 K D T S R phi psi M))),
     (@cartTransf1_ext RR RT (hSetFib T)
        Fdst Fdst
-       (compCat (FunCatCart RR RT) cFwd cInv)
-       (idCat (FunCatCart RR RT) Fdst)
+       (compCat (FunCatNatural RR RT) cFwd cInv)
+       (idCat (FunCatNatural RR RT) Fdst)
        (fun (M : Obj RR) => nativeMateCompositor_right_invU1 K D T S R phi psi M))))
 
-/-- Generic lift of any `D : NativeCoherentTargetAdjointU1 K` (`Phase CC-4`) whose base `K : StrictCat 1`
-    has path-enriched 1-Homs (via `pathHomFun` + `coreIncl`) and whose fiber categories `nctRCat K D x`
-    have locally-`hSet` Homs directly into a kernel `PseudoFun (Op K) (CatCart 1)`! -/
+-- The local map keeps the entire Hom functor on the affine base.
 def affMateMap1HomFun
     (D : NativeCoherentTargetAdjointU1 AffSchemeCat)
     (R S : Obj (Op AffSchemeCat)) :
-    Functor (Hom (Op AffSchemeCat) R S) (FunCatCart (nctRCat AffSchemeCat D R) (nctRCat AffSchemeCat D S)) :=
-  (coreIncl (FunCatCart (nctRCat AffSchemeCat D R) (nctRCat AffSchemeCat D S))) ∘
+    Functor (Hom (Op AffSchemeCat) R S) (FunCatNatural (nctRCat AffSchemeCat D R) (nctRCat AffSchemeCat D S)) :=
+  (coreIncl (FunCatNatural (nctRCat AffSchemeCat D R) (nctRCat AffSchemeCat D S))) ∘
     (pathHomFun
       (Hom (Op AffSchemeCat) R S)
       (Path (Functor (nctRCat AffSchemeCat D R) (nctRCat AffSchemeCat D S)))
@@ -6555,7 +5194,7 @@ theorem affMate_compNat_transfU1
     let PR : LocallyHSetStrictCat1 := (RR, hSetFib R)
     let PS : LocallyHSetStrictCat1 := (RS, hSetFib S)
     let PT : LocallyHSetStrictCat1 := (RT, hSetFib T)
-    compCat (FunCatCart RR RT)
+    compCat (FunCatNatural RR RT)
       ((homFun (affMateMap1HomFun D R T)
         (compCat (Op AffSchemeCat) R S T psi0 phi0)
         (compCat (Op AffSchemeCat) R S T psi1 phi1)).map0
@@ -6563,14 +5202,14 @@ theorem affMate_compNat_transfU1
           (cwhiskerPre (Op AffSchemeCat) R S T phi1 psi0 psi1 pPsi)
           (cwhiskerPost (Op AffSchemeCat) R S T psi0 phi0 phi1 pPhi)))
       (nativeMateCompositorToU1 K D T S R phi0 psi0) =
-    compCat (FunCatCart RR RT)
+    compCat (FunCatNatural RR RT)
       (nativeMateCompositorToU1 K D T S R phi1 psi1)
-      (compCat (FunCatCart RR RT)
-        (cwhiskerPre LocallyHSetCat2 PR PS PT
+      (compCat (FunCatNatural RR RT)
+        (setPre PR PS PT
           (nctLFun K D S R phi1)
           (nctLFun K D T S psi0) (nctLFun K D T S psi1)
           ((homFun (affMateMap1HomFun D S T) psi0 psi1).map0 pPsi))
-        (cwhiskerPost LocallyHSetCat2 PR PS PT
+        (setPost PR PS PT
           (nctLFun K D T S psi0)
           (nctLFun K D S R phi0) (nctLFun K D S R phi1)
           ((homFun (affMateMap1HomFun D R S) phi0 phi1).map0 pPhi))) :=
@@ -6583,7 +5222,7 @@ theorem affMate_compNat_transfU1
   let PT : LocallyHSetStrictCat1 := (RT, hSetFib T)
   Eq.rec (Obj (Hom (Op AffSchemeCat) S T)) psi0
     (fun (psik : Obj (Hom (Op AffSchemeCat) S T)) (qPsi : psi0 = psik) =>
-      compCat (FunCatCart RR RT)
+      compCat (FunCatNatural RR RT)
         ((homFun (affMateMap1HomFun D R T)
           (compCat (Op AffSchemeCat) R S T psi0 phi0)
           (compCat (Op AffSchemeCat) R S T psik phi1)).map0
@@ -6591,20 +5230,20 @@ theorem affMate_compNat_transfU1
             (cwhiskerPre (Op AffSchemeCat) R S T phi1 psi0 psik qPsi)
             (cwhiskerPost (Op AffSchemeCat) R S T psi0 phi0 phi1 pPhi)))
         (nativeMateCompositorToU1 K D T S R phi0 psi0) =
-      compCat (FunCatCart RR RT)
+      compCat (FunCatNatural RR RT)
         (nativeMateCompositorToU1 K D T S R phi1 psik)
-        (compCat (FunCatCart RR RT)
-          (cwhiskerPre LocallyHSetCat2 PR PS PT
+        (compCat (FunCatNatural RR RT)
+          (setPre PR PS PT
             (nctLFun K D S R phi1)
             (nctLFun K D T S psi0) (nctLFun K D T S psik)
             ((homFun (affMateMap1HomFun D S T) psi0 psik).map0 qPsi))
-          (cwhiskerPost LocallyHSetCat2 PR PS PT
+          (setPost PR PS PT
             (nctLFun K D T S psi0)
             (nctLFun K D S R phi0) (nctLFun K D S R phi1)
             ((homFun (affMateMap1HomFun D R S) phi0 phi1).map0 pPhi))))
     (Eq.rec (Obj (Hom (Op AffSchemeCat) R S)) phi0
       (fun (phik : Obj (Hom (Op AffSchemeCat) R S)) (qPhi : phi0 = phik) =>
-        compCat (FunCatCart RR RT)
+        compCat (FunCatNatural RR RT)
           ((homFun (affMateMap1HomFun D R T)
             (compCat (Op AffSchemeCat) R S T psi0 phi0)
             (compCat (Op AffSchemeCat) R S T psi0 phik)).map0
@@ -6612,14 +5251,14 @@ theorem affMate_compNat_transfU1
               (cwhiskerPre (Op AffSchemeCat) R S T phik psi0 psi0 rfl)
               (cwhiskerPost (Op AffSchemeCat) R S T psi0 phi0 phik qPhi)))
           (nativeMateCompositorToU1 K D T S R phi0 psi0) =
-        compCat (FunCatCart RR RT)
+        compCat (FunCatNatural RR RT)
           (nativeMateCompositorToU1 K D T S R phik psi0)
-          (compCat (FunCatCart RR RT)
-            (cwhiskerPre LocallyHSetCat2 PR PS PT
+          (compCat (FunCatNatural RR RT)
+            (setPre PR PS PT
               (nctLFun K D S R phik)
               (nctLFun K D T S psi0) (nctLFun K D T S psi0)
               ((homFun (affMateMap1HomFun D S T) psi0 psi0).map0 rfl))
-            (cwhiskerPost LocallyHSetCat2 PR PS PT
+            (setPost PR PS PT
               (nctLFun K D T S psi0)
               (nctLFun K D S R phi0) (nctLFun K D S R phik)
               ((homFun (affMateMap1HomFun D R S) phi0 phik).map0 qPhi))))
@@ -6631,76 +5270,81 @@ theorem affMate_compNat_transfU1
         (nativeMateCompositorToU1 K D T S R phi0 psi0))
       phi1 pPhi)
     psi1 pPsi
-
 def nativePseudoFunOfLeftAdjointsIntoLocallyHSet_onAff
     (D : NativeCoherentTargetAdjointU1 AffSchemeCat)
     (hSetFib : forall (x : Obj AffSchemeCat) (u v : Obj (nctRCat AffSchemeCat D x)),
       IsSetGrpdU1 (Obj (Hom (nctRCat AffSchemeCat D x) u v))) :
-    PseudoFun (Op AffSchemeCat) LocallyHSetCat2 :=
+    NaturalDiagram.Pseudo.{1,1} (Op AffSchemeCat) (nctRCat AffSchemeCat D) :=
   let K := AffSchemeCat
-  mkPseudoFun
-    (Op AffSchemeCat)
-    LocallyHSetCat2
-    (fun (R : Obj (Op AffSchemeCat)) => ((nctRCat K D R, hSetFib R) : LocallyHSetStrictCat1))
-    (affMateMap1HomFun D)
-    (fun (R : Obj (Op AffSchemeCat)) => nativeMateUnitorToU1 K D R)
-    (fun (R S T : Obj (Op AffSchemeCat))
-         (psi : Obj (Hom (Op AffSchemeCat) S T))
-         (phi : Obj (Hom (Op AffSchemeCat) R S)) =>
-      nativeMateCompositorToU1 K D T S R phi psi)
-    (fun (P0 P1 : LocallyHSetStrictCat1) (F G : Functor P0.fst P1.fst) =>
-      cartTransf1_isSet P0.fst P1.fst P1.snd F G)
-    (affMate_compNat_transfU1 D hSetFib,
+  let i : NaturalDiagram.Units.{1,1} (Op K) (nctRCat K D) (affMateMap1HomFun D) :=
+    fun R => nativeMateUnitorToU1 K D R
+  let c : NaturalDiagram.Comparisons.{1,1} (Op K) (nctRCat K D) (affMateMap1HomFun D) :=
+    fun R S T psi phi => nativeMateCompositorToU1 K D T S R phi psi
+  let laws : NaturalDiagram.Laws.{1,1} (Op K) (nctRCat K D) (affMateMap1HomFun D) i c :=
+    -- The product action moves psi first. The earlier mate lemma
+    -- moves phi first. Transport along interchange in the strict
+    -- source before using that lemma in the pseudo target.
+    ((fun (R S T : Obj (Op AffSchemeCat))
+          (psi0 psi1 : Obj (Hom (Op AffSchemeCat) S T)) (pPsi : psi0 = psi1)
+          (phi0 phi1 : Obj (Hom (Op AffSchemeCat) R S)) (pPhi : phi0 = phi1) =>
+        let c0 := compCat (Op AffSchemeCat) R S T psi0 phi0
+        let c1 := compCat (Op AffSchemeCat) R S T psi1 phi1
+        let C : StrictCat 1 := FunCatNatural (nctRCat K D R) (nctRCat K D T)
+        Eq.trans
+          (nw4CongrArgU1 (c0 = c1)
+            (Obj (Hom C (nctLFun K D T S psi0 ∘ nctLFun K D S R phi0) (nctLFun K D T R c1)))
+            (fun (h : c0 = c1) =>
+              compCat C
+                ((homFun (affMateMap1HomFun D R T) c0 c1).map0 h)
+                (nativeMateCompositorToU1 K D T S R phi0 psi0))
+            (compCat (Hom (Op AffSchemeCat) R T)
+              (cwhiskerPost (Op AffSchemeCat) R S T psi1 phi0 phi1 pPhi)
+              (cwhiskerPre (Op AffSchemeCat) R S T phi0 psi0 psi1 pPsi))
+            (compCat (Hom (Op AffSchemeCat) R T)
+              (cwhiskerPre (Op AffSchemeCat) R S T phi1 psi0 psi1 pPsi)
+              (cwhiskerPost (Op AffSchemeCat) R S T psi0 phi0 phi1 pPhi))
+            (@strictCat_middleFourInterchangeU.{1} (Op AffSchemeCat) R S T
+              psi0 psi1 pPsi phi0 phi1 pPhi))
+          (affMate_compNat_transfU1 D hSetFib R S T psi0 psi1 pPsi phi0 phi1 pPhi)),
      (nativeMate_pentagon_transfU1 K D hSetFib,
       (nativeMate_leftUnit_transfU1 K D hSetFib,
        nativeMate_rightUnit_transfU1 K D hSetFib)))
-    (nativeMateUnitor_invs_transfU1 K D hSetFib)
-    (nativeMateCompositor_invs_transfU1 K D hSetFib)
+  (affMateMap1HomFun D,(i,(c,(laws,
+    (nativeMateUnitor_invs_transfU1 K D hSetFib,nativeMateCompositor_invs_transfU1 K D hSetFib)))))
 
 def qcohMap1HomFun (R S : Obj (Op AffSchemeCat)) :
-    Functor (Hom (Op AffSchemeCat) R S) (FunCatCart (RModCat R) (RModCat S)) :=
+    Functor (Hom (Op AffSchemeCat) R S) (FunCatNatural (RModCat R) (RModCat S)) :=
   affMateMap1HomFun qcohAffTargetDatum R S
 
-def qcohPseudoFunIntoLocallyHSet : PseudoFun (Op AffSchemeCat) LocallyHSetCat2 :=
-  nativePseudoFunOfLeftAdjointsIntoLocallyHSet_onAff qcohAffTargetDatum rmodCat_hom_isSet
+def qcohDiagram := nativePseudoFunOfLeftAdjointsIntoLocallyHSet_onAff qcohAffTargetDatum rmodCat_hom_isSet
 
-/-- **Native `QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1)` (`0` Axioms!)**:
-    contravariant quasi-coherent sheaf pullback over dimension-1 `Op AffSchemeCat` (`Dual T AffSchemeCat`),
-    sending `R ↦ RModCat R` and `phi ↦ qcohNativePullback R S phi` by judgmental `rfl`, with
-    coinductive `OmegaEquiv` mate unitors (`lfUnitorEquiv`) and compositors (`lfCompositorEquiv`)! -/
-def QCohNativePseudoFun : PseudoFun (Op AffSchemeCat) (CatCart 1) :=
-  compPseudoFun locallyHSetEmbedIntoCatCart1 qcohPseudoFunIntoLocallyHSet
+def qcohPseudoFunIntoLocallyHSet :=
+  intoLocallySet (Op AffSchemeCat)
+    (fun R => (RModCat R,rmodCat_hom_isSet R)) qcohDiagram
+
+def QCohNativePseudoFun :=
+  forgetLocallySet (Op AffSchemeCat) qcohPseudoFunIntoLocallyHSet
 
 theorem qcohNativePseudoFun_map0_rfl (R : Obj (Op AffSchemeCat)) :
-    QCohNativePseudoFun.map0 R = RModCat R :=
-  rfl
+    QCohNativePseudoFun.fst.fst R = RModCat R := rfl
 
-theorem qcohNativePseudoFun_map1_rfl
-    (R S : Obj (Op AffSchemeCat)) (phi : Obj (Hom (Op AffSchemeCat) R S)) :
-    QCohNativePseudoFun.map1 phi = qcohNativePullback R S phi :=
-  rfl
+theorem qcohNativePseudoFun_map1_rfl (R S : Obj (Op AffSchemeCat)) (phi : Obj (Hom (Op AffSchemeCat) R S)) :
+    QCohNativePseudoFun.fst.snd R S phi = qcohNativePullback R S phi := rfl
 
 def qcohNativePseudoFun_unitorEquiv (R : Obj (Op AffSchemeCat)) :
-    OmegaEquiv
-      (Hom (CatCart 1) (QCohNativePseudoFun.map0 R) (QCohNativePseudoFun.map0 R))
-      (idCat (CatCart 1) (QCohNativePseudoFun.map0 R))
-      (QCohNativePseudoFun.map1 (idCat (Op AffSchemeCat) R))
-      (lfUnitor QCohNativePseudoFun R) :=
-  lfUnitorEquiv QCohNativePseudoFun R
+    Chosen.Equivalence.{1} LocalLayer.model.{1} (LocalLayer.raise.{1} (FunCatNatural (RModCat R) (RModCat R)))
+      (idFunU1 (RModCat R)) (QCohNativePseudoFun.fst.snd R R (idCat (Op AffSchemeCat) R))
+      (QCohNativePseudoFun.snd.snd.fst R) :=
+  NaturalDiagram.unitWitness.{1,1} (Op AffSchemeCat) RModCat qcohDiagram R
 
-def qcohNativePseudoFun_compositorEquiv
-    (R S T : Obj (Op AffSchemeCat))
-    (psi : Obj (Hom (Op AffSchemeCat) S T))
-    (phi : Obj (Hom (Op AffSchemeCat) R S)) :
-    OmegaEquiv
-      (Hom (CatCart 1) (QCohNativePseudoFun.map0 R) (QCohNativePseudoFun.map0 T))
-      (compCat (CatCart 1) (QCohNativePseudoFun.map1 psi) (QCohNativePseudoFun.map1 phi))
-      (QCohNativePseudoFun.map1 (compCat (Op AffSchemeCat) R S T psi phi))
-      (lfCompositor QCohNativePseudoFun R S T psi phi) :=
-  lfCompositorEquiv QCohNativePseudoFun R S T psi phi
+def qcohNativePseudoFun_compositorEquiv (R S T : Obj (Op AffSchemeCat))
+    (psi : Hom (Op AffSchemeCat) S T) (phi : Hom (Op AffSchemeCat) R S) :
+    Chosen.Equivalence.{1} LocalLayer.model.{1} (LocalLayer.raise.{1} (FunCatNatural (RModCat R) (RModCat T)))
+      (QCohNativePseudoFun.fst.snd S T psi ∘ QCohNativePseudoFun.fst.snd R S phi)
+      (QCohNativePseudoFun.fst.snd R T (compCat (Op AffSchemeCat) psi phi))
+      (QCohNativePseudoFun.snd.snd.snd R S T psi phi) :=
+  NaturalDiagram.pairWitness.{1,1} (Op AffSchemeCat) RModCat qcohDiagram R S T psi phi
 
--- `NC-48b` (iii): Twisted Adjoint Cleavage `Z2TwistedNativePseudoFun : PseudoFun (Op SetCat) (CatCart 1)`
--- retaining non-identity mate unitor (`lfUnitor = id -> Empty`) and compositor (`lfCompositor = id -> Empty`)!
 theorem z2SetCat_hom_isSet (S T : Obj Z2SetCat) :
     IsSetGrpd (Obj (Hom Z2SetCat S T)) :=
   nw4_isSet_of_eq_retract
@@ -6711,8 +5355,8 @@ theorem z2SetCat_hom_isSet (S T : Obj Z2SetCat) :
     (@cc3_pi_isSet S.fst (fun _ => T.fst) (fun _ => T.snd.fst))
 
 def z2TwistedMap1HomFun (X Y : Obj (Op SetCat)) :
-    Functor (Hom (Op SetCat) X Y) (FunCatCart Z2SetCat Z2SetCat) :=
-  fun^f (_ : Hom (Op SetCat) X Y) : FunCatCart Z2SetCat Z2SetCat => idFunU1 Z2SetCat
+    Functor (Hom (Op SetCat) X Y) (FunCatNatural Z2SetCat Z2SetCat) :=
+  fun^f (_ : Hom (Op SetCat) X Y) : FunCatNatural Z2SetCat Z2SetCat => idFunU1 Z2SetCat
 
 theorem z2Twisted_compNat_transfU1
     (X Y Z : Obj (Op SetCat))
@@ -6720,7 +5364,7 @@ theorem z2Twisted_compNat_transfU1
     (f0 f1 : Obj (Hom (Op SetCat) X Y)) (pf : f0 = f1) :
     let PZ : LocallyHSetStrictCat1 := (Z2SetCat, z2SetCat_hom_isSet)
     let idZ2 := idFunU1 Z2SetCat
-    compCat (FunCatCart Z2SetCat Z2SetCat)
+    compCat (FunCatNatural Z2SetCat Z2SetCat)
       ((homFun (z2TwistedMap1HomFun X Z)
         (compCat (Op SetCat) X Y Z g0 f0)
         (compCat (Op SetCat) X Y Z g1 f1)).map0
@@ -6728,18 +5372,18 @@ theorem z2Twisted_compNat_transfU1
           (cwhiskerPre (Op SetCat) X Y Z f1 g0 g1 pg)
           (cwhiskerPost (Op SetCat) X Y Z g0 f0 f1 pf)))
       (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X f0 g0) =
-    compCat (FunCatCart Z2SetCat Z2SetCat)
+    compCat (FunCatNatural Z2SetCat Z2SetCat)
       (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X f1 g1)
-      (compCat (FunCatCart Z2SetCat Z2SetCat)
-        (cwhiskerPre LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+      (compCat (FunCatNatural Z2SetCat Z2SetCat)
+        (setPre PZ PZ PZ idZ2 idZ2 idZ2
           ((homFun (z2TwistedMap1HomFun Y Z) g0 g1).map0 pg))
-        (cwhiskerPost LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+        (setPost PZ PZ PZ idZ2 idZ2 idZ2
           ((homFun (z2TwistedMap1HomFun X Y) f0 f1).map0 pf))) :=
   let PZ : LocallyHSetStrictCat1 := (Z2SetCat, z2SetCat_hom_isSet)
   let idZ2 := idFunU1 Z2SetCat
   Eq.rec (Obj (Hom (Op SetCat) Y Z)) g0
     (fun (gk : Obj (Hom (Op SetCat) Y Z)) (qg : g0 = gk) =>
-      compCat (FunCatCart Z2SetCat Z2SetCat)
+      compCat (FunCatNatural Z2SetCat Z2SetCat)
         ((homFun (z2TwistedMap1HomFun X Z)
           (compCat (Op SetCat) X Y Z g0 f0)
           (compCat (Op SetCat) X Y Z gk f1)).map0
@@ -6747,16 +5391,16 @@ theorem z2Twisted_compNat_transfU1
             (cwhiskerPre (Op SetCat) X Y Z f1 g0 gk qg)
             (cwhiskerPost (Op SetCat) X Y Z g0 f0 f1 pf)))
         (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X f0 g0) =
-      compCat (FunCatCart Z2SetCat Z2SetCat)
+      compCat (FunCatNatural Z2SetCat Z2SetCat)
         (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X f1 gk)
-        (compCat (FunCatCart Z2SetCat Z2SetCat)
-          (cwhiskerPre LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+        (compCat (FunCatNatural Z2SetCat Z2SetCat)
+          (setPre PZ PZ PZ idZ2 idZ2 idZ2
             ((homFun (z2TwistedMap1HomFun Y Z) g0 gk).map0 qg))
-          (cwhiskerPost LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+          (setPost PZ PZ PZ idZ2 idZ2 idZ2
             ((homFun (z2TwistedMap1HomFun X Y) f0 f1).map0 pf))))
     (Eq.rec (Obj (Hom (Op SetCat) X Y)) f0
       (fun (fk : Obj (Hom (Op SetCat) X Y)) (qf : f0 = fk) =>
-        compCat (FunCatCart Z2SetCat Z2SetCat)
+        compCat (FunCatNatural Z2SetCat Z2SetCat)
           ((homFun (z2TwistedMap1HomFun X Z)
             (compCat (Op SetCat) X Y Z g0 f0)
             (compCat (Op SetCat) X Y Z g0 fk)).map0
@@ -6764,12 +5408,12 @@ theorem z2Twisted_compNat_transfU1
               (cwhiskerPre (Op SetCat) X Y Z fk g0 g0 rfl)
               (cwhiskerPost (Op SetCat) X Y Z g0 f0 fk qf)))
           (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X f0 g0) =
-        compCat (FunCatCart Z2SetCat Z2SetCat)
+        compCat (FunCatNatural Z2SetCat Z2SetCat)
           (nativeMateCompositorToU1 SetCat z2TwistedTargetDatum Z Y X fk g0)
-          (compCat (FunCatCart Z2SetCat Z2SetCat)
-            (cwhiskerPre LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+          (compCat (FunCatNatural Z2SetCat Z2SetCat)
+            (setPre PZ PZ PZ idZ2 idZ2 idZ2
               ((homFun (z2TwistedMap1HomFun Y Z) g0 g0).map0 rfl))
-            (cwhiskerPost LocallyHSetCat2 PZ PZ PZ idZ2 idZ2 idZ2
+            (setPost PZ PZ PZ idZ2 idZ2 idZ2
               ((homFun (z2TwistedMap1HomFun X Y) f0 fk).map0 qf))))
       (locallyHSet_compNat_of_refl
         PZ PZ PZ idZ2 idZ2 idZ2
@@ -6777,52 +5421,36 @@ theorem z2Twisted_compNat_transfU1
       f1 pf)
     g1 pg
 
-def z2TwistedPseudoFunIntoLocallyHSet : PseudoFun (Op SetCat) LocallyHSetCat2 :=
+def twistedDiagram : NaturalDiagram.Pseudo.{1,1} (Op SetCat) (fun _ => Z2SetCat) :=
   let K := SetCat
   let D := z2TwistedTargetDatum
   let hSetZ2 : forall (_ : Obj SetCat) (u v : Obj Z2SetCat), IsSetGrpdU1 (Obj (Hom Z2SetCat u v)) :=
     fun _ => z2SetCat_hom_isSet
-  mkPseudoFun
-    (Op SetCat)
-    LocallyHSetCat2
-    (fun (_ : Obj (Op SetCat)) => ((Z2SetCat, z2SetCat_hom_isSet) : LocallyHSetStrictCat1))
-    z2TwistedMap1HomFun
-    (fun (X : Obj (Op SetCat)) => nativeMateUnitorToU1 K D X)
-    (fun (X Y Z : Obj (Op SetCat))
-         (g : Obj (Hom (Op SetCat) Y Z))
-         (f : Obj (Hom (Op SetCat) X Y)) =>
-      nativeMateCompositorToU1 K D Z Y X f g)
-    (fun (P0 P1 : LocallyHSetStrictCat1) (F G : Functor P0.fst P1.fst) =>
-      cartTransf1_isSet P0.fst P1.fst P1.snd F G)
-    (z2Twisted_compNat_transfU1,
-     (nativeMate_pentagon_transfU1 K D hSetZ2,
-      (nativeMate_leftUnit_transfU1 K D hSetZ2,
-       nativeMate_rightUnit_transfU1 K D hSetZ2)))
-    (nativeMateUnitor_invs_transfU1 K D hSetZ2)
-    (nativeMateCompositor_invs_transfU1 K D hSetZ2)
+  (z2TwistedMap1HomFun,((fun X => nativeMateUnitorToU1 K D X),
+    ((fun X Y Z g f => nativeMateCompositorToU1 K D Z Y X f g),
+     ((z2Twisted_compNat_transfU1,
+       (nativeMate_pentagon_transfU1 K D hSetZ2,
+        (nativeMate_leftUnit_transfU1 K D hSetZ2,nativeMate_rightUnit_transfU1 K D hSetZ2))),
+      (nativeMateUnitor_invs_transfU1 K D hSetZ2,nativeMateCompositor_invs_transfU1 K D hSetZ2)))))
 
-def Z2TwistedNativePseudoFun : PseudoFun (Op SetCat) (CatCart 1) :=
-  compPseudoFun locallyHSetEmbedIntoCatCart1 z2TwistedPseudoFunIntoLocallyHSet
+def z2TwistedPseudoFunIntoLocallyHSet :=
+  intoLocallySet (Op SetCat) (fun _ => (Z2SetCat,z2SetCat_hom_isSet)) twistedDiagram
 
-/-- **`NC-48b` (iii) Twisted Adjoint Cleavage Unitor & Compositor Refute Identity (`-> Empty`)**:
-    Even though `Z2TwistedNativePseudoFun.map1 (idCat (Op SetCat) BoolSetObj) ≡ idFunU1 Z2SetCat`
-    judgmentally by `rfl`, its mate unitor and compositor in `PseudoFun (Op SetCat) (CatCart 1)`
-    carry the non-trivial `ℤ/2` central twist and refute `= idCat -> Empty`! -/
+def Z2TwistedNativePseudoFun := forgetLocallySet (Op SetCat) z2TwistedPseudoFunIntoLocallyHSet
+
 theorem z2TwistedNativePseudoFun_unitor_ne_id
     (hId :
-      lfUnitor Z2TwistedNativePseudoFun BoolSetObj =
-        idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
+      Z2TwistedNativePseudoFun.snd.snd.fst BoolSetObj =
+        idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
     Empty :=
   z2TwistedMateUnitor_eq_id_empty hId
 
 theorem z2TwistedNativePseudoFun_compositor_ne_id
     (hId :
-      lfCompositor Z2TwistedNativePseudoFun BoolSetObj BoolSetObj BoolSetObj
+      Z2TwistedNativePseudoFun.snd.snd.snd BoolSetObj BoolSetObj BoolSetObj
         (idCat (Op SetCat) BoolSetObj) (idCat (Op SetCat) BoolSetObj) =
-      idCat (FunCatCart Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
+      idCat (FunCatNatural Z2SetCat Z2SetCat) (idFunU1 Z2SetCat)) :
     Empty :=
   z2TwistedMateCompositor_eq_id_empty hId
 
 end HigherCategory
-
-

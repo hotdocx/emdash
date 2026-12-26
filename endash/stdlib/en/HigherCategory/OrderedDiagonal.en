@@ -1,0 +1,54 @@
+import HigherCategory.TriangleInput
+namespace Diagonal
+
+-- A strict functor into a category whose arrows are ordinary lax transfors.
+-- The local pair can move together. The outer crossing is directed.
+def point.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x : Obj A) : Obj B := (H.map0 x).map0 x
+
+def local.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) :
+    Functor (Hom A x y) (Hom B ((H.map0 x).map0 x) ((H.map0 y).map0 y)) :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let first := homFun X x y
+  let second := fun^f (q : Hom A x y) : Hom B (X.map0 y) (Y.map0 y) => (H.map1 x y q).atObj y
+  fun^f (p : Hom A x y) : Hom B (X.map0 x) (Y.map0 y) =>
+    compCat B (second.map0 p) (first.map0 p)
+
+def comparison.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    Obj (Hom (Hom B ((H.map0 x).map0 x) ((H.map0 z).map0 z))
+      (compCat B ((local.{j,k} A B H y z).map0 g) ((local.{j,k} A B H x y).map0 f))
+      ((local.{j,k} A B H x z).map0 (compCat A g f))) :=
+  let X := H.map0 x
+  let Y := H.map0 y
+  let Z := H.map0 z
+  let t := H.map1 x y f
+  let u := H.map1 y z g
+  let before := compCat B (Y.map1 g) (t.atObj y)
+  let after := compCat B (t.atObj z) (X.map1 g)
+  let K : StrictCat k := Hom B (X.map0 y) (Y.map0 z)
+  let J : StrictCat k := Hom B (X.map0 x) (Z.map0 z)
+  let W := fun^f (h : K) : J => compCat B (u.atObj z) (compCat B h (X.map1 f))
+  W.map1 before after ((tlaxity t y z).atObj g)
+
+theorem identity.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x : Obj A) :
+  (local.{j,k} A B H x x).map0 (idCat A x) = idCat B (point.{j,k} A B H x) := rfl
+
+theorem right.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (f : Hom A x y) :
+  comparison.{j,k} A B H x x y (idCat A x) f =
+    idCat (Hom B (point.{j,k} A B H x) (point.{j,k} A B H y)) ((local.{j,k} A B H x y).map0 f) := rfl
+
+theorem left.{j,k} (A : GrayCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B))
+    (x y : Obj A) (f : Hom A x y) :
+  comparison.{j,k} A B H x y y f (idCat A y) =
+    idCat (Hom B (point.{j,k} A B H x) (point.{j,k} A B H y)) ((local.{j,k} A B H x y).map0 f) := rfl
+
+def read.{j,k} (A : StrictCat j) (B : StrictCat k) (H : Functor A (FunCatLax A B)) :
+    TriangleInput.Data.{j,k} A B :=
+  TriangleInput.pack.{j,k} A B (point.{j,k} A B H) (local.{j,k} A B H) (comparison.{j,k} A B H)
+
+end Diagonal

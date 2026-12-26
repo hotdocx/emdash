@@ -105,7 +105,7 @@ theorem ch5_card_fano_p2_f2 : projCardSum 2 2 = 7 := rfl
 theorem ch5_card_p3_f2 : projCardSum 2 3 = 15 := rfl
 theorem ch5_card_p2_f3 : projCardSum 3 2 = 13 := rfl
 
-def ch5_fano_equiv : ProjSpacePts Bool 2 ≃ Fin 7 := fanoPlane_equiv_fin7
+def ch5_fano_equiv : ProjSpacePts Bool 2 ≃ᵢ Fin 7 := fanoPlane_equiv_fin7
 ```
 
 ```en

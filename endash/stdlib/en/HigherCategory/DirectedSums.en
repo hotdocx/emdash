@@ -1,0 +1,49 @@
+/- Names separated by semicolons form a directed total here.
+   A comma after a single Sigma binder retains the ordinary groupoidal sum. -/
+namespace Prefix
+def keep (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma (x : K; u : D.map0 x)) (CatCart 0)) :
+    Functor (Sigma (x : K; u : D.map0 x; v : E.map0 (x,u)))
+            (Sigma (x : K; u : D.map0 x)) :=
+  fun^f (x : K; u : D.map0 x; v : E.map0 (x,u)) :
+    Sigma (a : K; b : D.map0 a) => (x,u)
+
+theorem prefixBeta (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma (x : K; u : D.map0 x)) (CatCart 0)) :
+    keep K D E = sigmaFst (Sigma+ K D) E := rfl
+
+theorem signed (K : StrictCat 0) (D : Functor K (CatCart 0)) :
+    Sigma+ (x : K; u : D.map0 x) = Sigma+ K D := rfl
+
+theorem neg (K : StrictCat 0) (D : Functor (Op K) (CatCart 0)) :
+    Sigma- (x : K; u : D.map0 x) = Sigma- K D := rfl
+
+theorem negAuto (K : StrictCat 0) (D : Functor (Op K) (CatCart 0)) :
+    Sigma (x : K; u : D.map0 x) = Sigma- K D := rfl
+
+def ordinary (K : StrictCat 0) (D : Functor K (CatCart 0)) : Type :=
+  Sigma (p : Obj (Sigma (x : K; u : D.map0 x))), Obj K
+
+-- A single explicit total groups the first two dependencies.
+def choose (K L : StrictCat 0) (D : Functor K (CatCart 0)) :=
+  fun^f (w : Sigma+ (x : K; u : D.map0 x); z : L) : K => w.fst
+
+def keepFirst (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0)) :=
+  fun^f (w : Sigma (x : K; u : D.map0 x; v : E.map0 (x,u))) : K =>
+    w.fst.fst
+
+theorem keepFirstAt (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0)) (a b : Obj (Sigma+ (Sigma+ K D) E))
+    (h : Hom (Sigma+ (Sigma+ K D) E) a b) :
+    (keepFirst K D E).map1 a b h = h.fst.fst := rfl
+
+theorem mixed (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Op (Sigma+ K D)) (CatCart 0)) :
+  Sigma (x : K; u : D.map0 x; v : E.map0 (x,u)) =
+    Sigma- (Sigma+ K D) E := rfl
+
+theorem pointTypes (K L : StrictCat 0) :
+  Hom (CatCart 0) K L = Hom (CatLax 0) K L := rfl
+
+end Prefix

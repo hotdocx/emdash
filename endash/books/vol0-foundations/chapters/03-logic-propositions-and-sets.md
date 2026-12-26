@@ -142,10 +142,10 @@ available to computation. This matters for packaged universes: a package can
 retain both a carrier and its truncation evidence while still having equality
 controlled by the carrier.
 
-The same style recurs for equality-valued equivalence evidence. Rather than
-declaring inverse-law proofs irrelevant by fiat, the theory proves that their
-classifier is a proposition. Retained evidence supports computation and
-transport; proposition-valuedness supports uniqueness and truncation.
+The same method applies to the independent left and right
+inverse problems in Chapter 4. Each fibre is contractible when
+both inverses exist. The proof keeps the actual inverse laws
+available throughout the calculation.
 
 <!-- evidence:LOGIC-TRUNCATION-EVIDENCE-PROP -->
 

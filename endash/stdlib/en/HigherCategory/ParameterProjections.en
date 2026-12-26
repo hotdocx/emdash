@@ -1,0 +1,35 @@
+/- Change all the parameters of the projection at once. -/
+namespace ParameterProjection
+
+def keep (K : StrictCat 0) (D : Functor K (CatCart 0))
+    (E : Functor (Sigma+ K D) (CatCart 0)) :
+    Functor (Sigma+ (Sigma+ K D) E) (Sigma+ K D) :=
+  fun^f (x : K; u : D.map0 x; v : E.map0 (x,u)) :
+    Sigma+ K D => (x,u)
+-- A single path in Data transports the second and third entries with the first.
+def Data : Type 1 :=
+  Sigma (K : StrictCat 0), Sigma (D : Functor K (CatCart 0)),
+    Functor (Sigma+ K D) (CatCart 0)
+
+def base (z : Data) : StrictCat 0 := Sigma+ z.fst z.snd.fst
+def total (z : Data) : StrictCat 0 := Sigma+ (base z) z.snd.snd
+def family (z : Data) : Functor (total z) (base z) :=
+  keep z.fst z.snd.fst z.snd.snd
+def bundled (z : Data) : Obj (ArrowCtx (CatCart 0)) :=
+  (total z, (base z, family z))
+def vary : Functor (Path Data) (Path (Obj (ArrowCtx (CatCart 0)))) :=
+  fun^f (z : Path Data) : Path (Obj (ArrowCtx (CatCart 0))) => bundled z
+def diagram : Functor (Path Data) (ArrowCtx (CatCart 0)) :=
+  compCat (CatCart 1) (Path Data) (Path (Obj (ArrowCtx (CatCart 0)))) (ArrowCtx (CatCart 0))
+    (coreIncl (ArrowCtx (CatCart 0))) vary
+-- No expanded comparison type is needed for this definition.
+def act := edgeAction diagram
+def square (x y : Data) (p : x = y) :
+     Obj (Hom (ArrowCtx (CatCart 0)) (bundled x) (bundled y)) :=
+  act.atObj (x,(y,p))
+theorem squareBeta (x y : Data) (p : x = y) :
+  square x y p = diagram.map1 x y p := rfl
+theorem squareId (x : Data) :
+  square x x rfl = idCat (ArrowCtx (CatCart 0)) (bundled x) := rfl
+
+end ParameterProjection

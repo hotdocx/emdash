@@ -2,7 +2,7 @@
   "id": "L0-poster-overview-and-bridge",
   "level": "L0",
   "title": "Poster Scenes 0–1: Functorial Type Theory Overview & the Adjoint Triple",
-  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.8.0 / v0.1.6) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
+  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.8.0 / v0.2.0) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
   "volumeSlug": "vol0",
   "sectionAnchor": "appendix-formal-presentation",
   "evidenceIds": [
@@ -24,8 +24,8 @@
       "posterCardRef": "hero",
       "bullets": [
         "**Unified Dependent Calculus**: Treats directed morphisms $f : x \\to_C y$, higher transfors, and univalent equality paths $p : x =_X y$ inside one bidirectional type theory.",
-        "**Trusted Computing Base (`37,716 LOC`)**: `7` core judgments and `226` explicit AST constructors in zero-dependency strict TypeScript (`< 320 KiB` gzipped browser prover).",
-        "**Zero-Axiom Scale (`v0.1.6`)**: `13,175` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** and `168` test suites."
+        "**Trusted Computing Base (`29,715 LOC`)**: `7` core judgments and `215` explicit AST constructors in zero-dependency strict TypeScript (browser prover).",
+        "**Zero-Axiom Scale (`v0.2.0`)**: `17,123` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** with 253 active test files."
       ],
       "formulas": [
         {

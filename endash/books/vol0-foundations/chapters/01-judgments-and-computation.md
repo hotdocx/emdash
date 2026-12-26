@@ -181,7 +181,7 @@ Crucially, `endash` pairs synthetic homotopy/category theory with an **untrusted
 `BigInt` computer-algebra oracle** (`src/cas/*`: Smith Normal Form over
 $\mathbb{Z}$ and $k[x]$, Buchberger Gröbner bases, syzygy modules, projective
 resolutions, and spectral-sequence page solvers) gated by **LCF-style kernel
-verification**. Every CAS tactic (`by cas_snf`, `by cas_cech`, `by cas_ext`,
+verification**. Every CAS tactic (`by cas_basis_change`, `by cas_cech`, `by cas_ext`,
 `by cas_spectral_seq`) reifies concrete witness matrices into Core terms whose
 identities ($P A Q = D$, $d \circ d = 0$, lifting witnesses) are verified
 directly by `checkTerm` with `0` axioms.
