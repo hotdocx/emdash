@@ -77,9 +77,10 @@ truth.
 
 <!-- evidence:LOGIC-TRUNCATION-PREDICATE -->
 
-> **Formal status — checked.** Evidence `LOGIC-TRUNCATION-PREDICATE`
-> covers `IsContr` and the recursive truncation predicate whose
-> `-1` and `0` specializations are proposition- and set-valuedness.
+> **Formal status — checked.** `LOGIC-TRUNCATION-PREDICATE`.
+> `IsTruncFromProp 0` is the proposition condition. Index one
+> gives sethood. The mathematical levels are respectively
+> $-1$ and $0$. See [Chapter 7](#chapter-7).
 
 <a id="chapter-3-3"></a>
 
@@ -151,7 +152,7 @@ available throughout the calculation.
 
 > **Formal status — checked.** Evidence
 > `LOGIC-TRUNCATION-EVIDENCE-PROP` establishes property-valuedness at
-> every recursive truncation level. It introduces no proof-erasure rewrite.
+> every bound indexed from propositions. The theorem gives paths between proofs.
 
 <a id="chapter-3-5"></a>
 

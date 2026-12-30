@@ -1,6 +1,16 @@
 <a id="chapter-26"></a>
 
-# 26. De-Seamed Dirichlet GRH Constructive Spine, Constructively Inhabited `SernauDirichletGRHBridge1` Toy Model, and Complete Lean 4 Concordance
+# 26. The Conditional Dirichlet Argument And Its Model
+
+Two statements have quite different inputs. The nonvanishing
+argument takes the arithmetic and analytic data, including a
+power operation with its laws, a root orbit, the comparison
+`SernauDirichletGRHBridge1` and a polar witness at the specified
+point. A positive order of vanishing at that point, away from one
+and to the right of the given bound, leads to a contradiction.
+The second statement constructs a particular instance of the
+comparison. It cannot supply the data of the first statement
+for an arbitrary character or zero.
 
 In [Chapter 23](#chapter-23), we introduced `SernauDirichletGRHBridge1` and wired `sernau_dirichlet_grh_spine_from_literature_and_star_bridge` ([Sernau 2026](#ref-sernau-grh), explicitly scoped to **Dirichlet GRH** `New.grh` / `DirichletLNonvanishingRightOfHalf` in `Statements.lean`, never unrestricted non-abelian Dedekind zeta functions). Independent post-Wave-17 review identified three remaining engineering/proof seams:
 
@@ -20,7 +30,7 @@ Across Volume I Chapters 27–28 (@vol1[chapter-27], @vol1[chapter-28]) and `Alg
    `SernauDirichletGRHBridge1` now contains **zero** `transportPrimeClassBound` and **zero** `oneSidedDataFromStarAndFiltration` fields (`8` remaining fields: `orbitMem`, `starDataAt`, `scaleCalibAt`, `mainScaleCalib`, `pntUpperCutoffQ0`, `pntUpperCutoffOne`, `combineScaleCoeffs`, `rpowExpMono`). Inside **`sernau_dirichlet_grh_spine_from_literature_and_star_bridge`**, every prime $d \equiv d_0 \pmod{q_0}$ is discharged directly by:
    - `HigherAlgebra.dvd_two_mul_succ_and_not_dvd_succ_of_cong` + generalized `HigherAlgebra.eventually_primeRemainder_le_rpow` (@vol1[chapter-27]), and
    - `HigherAlgebra.oneSidedPrimeData_of_star_and_gaussFiltration` (`PrimeScaleCalibration1` + `AlgebraicGeometry.mem_gaussFiltration_sub_defect_div_three` + `HigherAlgebra.star_inequality`)!
-2. **Complete Module-by-Module `lsernau/grh-lean` Concordance (Scoped Strictly to Dirichlet GRH)**:
+2. **Selected module correspondences for the Dirichlet case**
 
 | Upstream `lsernau/grh-lean` Module (`72fead10`) | Mathematical Role (Dirichlet GRH Only) | Verified `endash` Owner / Boundary Classification |
 | --- | --- | --- |

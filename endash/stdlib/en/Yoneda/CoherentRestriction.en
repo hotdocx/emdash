@@ -1,0 +1,52 @@
+/- Restrict the input before observing the next edge. -/
+import Yoneda.CoherentProjection
+import Yoneda.NaturalTests
+import Yoneda.LiftMarks
+open AxisCells
+open LocalFibre
+open Marked
+open MixedCell
+namespace AllMixed
+
+def cell.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) : Changes.{i,j} 0 A B :=
+  (F,(G,CoherentProjection.project.{i,j} A B F G s))
+
+theorem down.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) (x y : WObj.{i} A) :
+    let t := cell.{i,j} A B F G s
+    let v := WeakMap.apply.{i,j} A B
+    let P := WHom.{i} A x y
+    let H := WHom.{j} B (v F x) (v G y)
+    let u := MixedCell.step.{i,j} 0 A B t x y
+    cell.{i,j} P H u.fst u.snd.fst (WLocalComparison.{i,j} A B F G s x y) = u := rfl
+
+def statement.{i,j} (n : Nat) :=
+  forall (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) (p : Cell.{i} (Nat.succ n) A),
+    reversible.{j} (NaturalTests.mixed.{i,j} 0 A B (cell.{i,j} A B F G s) n p)
+
+def first.{i,j} : statement.{i,j} 0 :=
+  fun A B F G s p =>
+  let e := NaturalTests.mixed.{i,j} 0 A B (cell.{i,j} A B F G s) 0 p
+  LiftMarks.choose.{j} e.fst e.snd.fst e.snd.snd.fst e.snd.snd.snd
+    (WTurn.{i,j} A B [F,G,s] [p.fst,p.snd.fst,p.snd.snd])
+
+def next.{i,j} (n : Nat) (ih : statement.{i,j} n) : statement.{i,j} (Nat.succ n) :=
+  fun A B F G s p =>
+  let x := p.fst
+  let y := p.snd.fst
+  let v := WeakMap.apply.{i,j} A B
+  let u := MixedCell.step.{i,j} 0 A B (cell.{i,j} A B F G s) x y
+  ih (WHom.{i} A x y) (WHom.{j} B (v F x) (v G y)) u.fst u.snd.fst
+    (WLocalComparison.{i,j} A B F G s x y) p.snd.snd
+
+def every.{i,j} (n : Nat) : statement.{i,j} n :=
+  Iteration.natural.{max (i+1) (j+1)} statement.{i,j} first.{i,j} next.{i,j} n
+
+def mixed.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) :
+    NaturalTests.mixedLaw.{i,j} 0 A B (cell.{i,j} A B F G s) :=
+  fun n => every.{i,j} n A B F G s
+
+end AllMixed

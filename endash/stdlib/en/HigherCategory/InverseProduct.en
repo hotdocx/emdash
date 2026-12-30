@@ -1,0 +1,50 @@
+/- Construct the two inverse equations using the actual five
+   steps of the weak paste. The input properties of the two new
+   cells can use whiskering and multiplication again. -/
+import HigherCategory.InverseTree
+open InverseTree
+namespace InverseProduct
+
+def step.{u,v} (P : Property.{u,v}) (leaf : WitnessTerms.Leaf.{u,v} S.{u} P)
+    (act : Carry.{u,u,v} P P) (op : Join.{u,v} P) (s : Pair.{u})
+    (a : Stage.{u,v} P (first.{u} s)) (b : Stage.{u,v} P (second.{u} s)) :
+    Stage.{u,v} P (result.{u} s) :=
+  let A := s.fst
+  let x := s.snd.fst
+  let y := s.snd.snd.fst
+  let z := s.snd.snd.snd.fst
+  let f := s.snd.snd.snd.snd.fst
+  let g := s.snd.snd.snd.snd.snd
+  let i := a.fst.fst
+  let j := b.fst.fst
+  let k := WComp.{u} A z y x i j
+  let h := WComp.{u} A x y z g f
+  let xx := WHom.{u} A x x
+  let yy := WHom.{u} A y y
+  let zz := WHom.{u} A z z
+  let xy := WHom.{u} A x y
+  let yz := WHom.{u} A y z
+  let kf := WComp.{u} A x y x i f
+  let gj := WComp.{u} A z y z g j
+  let jg := WComp.{u} A y z y j g
+  let fi := WComp.{u} A y x y f i
+  let e1 : Entry.{u,v} P xx (WId.{u} A x) kf := (a.fst.snd.fst,a.snd.fst)
+  let e2 : Entry.{u,v} P yy (WId.{u} A y) jg := (b.fst.snd.fst,b.snd.fst)
+  let r1 : Entry.{u,v} P yy fi (WId.{u} A y) := (a.fst.snd.snd,a.snd.snd)
+  let r2 : Entry.{u,v} P zz gj (WId.{u} A z) := (b.fst.snd.snd,b.snd.snd)
+  let u2 := post.{u,v} P act A x y x i
+    (given.{u,v} P leaf xy (WLeft.{u} A x y f) (WLeftChoice.{u} A x y f))
+  let u3 := post.{u,v} P act A x y x i (pre.{u,v} P act A x y y f e2)
+  let u4 := post.{u,v} P act A x y x i
+    (backward.{u,v} P leaf xy (WAssoc.{u} A x y z y f g j) (WAssocChoice.{u} A x y z y f g j))
+  let u5 := given.{u,v} P leaf xx (WAssoc.{u} A x z y x h j i) (WAssocChoice.{u} A x z y x h j i)
+  let m := join.{u,v} P op xx (join.{u,v} P op xx (join.{u,v} P op xx (join.{u,v} P op xx e1 u2) u3) u4) u5
+  let c1 := given.{u,v} P leaf zz (WAssoc.{u} A z y x z j i h) (WAssocChoice.{u} A z y x z j i h)
+  let c2 := pre.{u,v} P act A z y z j
+    (backward.{u,v} P leaf yz (WAssoc.{u} A y x y z i f g) (WAssocChoice.{u} A y x y z i f g))
+  let c3 := pre.{u,v} P act A z y z j (post.{u,v} P act A y y z g r1)
+  let c4 := pre.{u,v} P act A z y z j
+    (given.{u,v} P leaf yz (WRight.{u} A y z g) (WRightChoice.{u} A y z g))
+  let n := join.{u,v} P op zz (join.{u,v} P op zz (join.{u,v} P op zz (join.{u,v} P op zz c1 c2) c3) c4) r2
+  ((k,(m.fst,n.fst)),(m.snd,n.snd))
+end InverseProduct

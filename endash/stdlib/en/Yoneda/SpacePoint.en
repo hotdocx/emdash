@@ -1,0 +1,90 @@
+/- In spaces the centre of the restricted section and the moved seed
+   are connected by the image of the actual change of coslice. -/
+import Yoneda.MovingPoint
+import Yoneda.SpaceVariation
+open LocalFibre
+open SplitAction
+open SpaceYoneda
+open ModificationPaths
+namespace SpacePoint
+
+def N (A : WeakCat 0) (a : WObj A) (F : Diag A) (U : Type) :=
+  Native (Total.coslice A a) U (pull A a F)
+def value (A : WeakCat 0) (a : WObj A) (F : Diag A) (U : Type) :=
+  ev (Total.coslice A a) U (pull A a F) (Total.source A a)
+def restrict (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F : Diag A) (U : Type) :
+    N A a F U -> N A b F U :=
+  MovingPoint.restrict.{0,1} A a b f B F U
+
+def evaluation (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F : Diag A) (U : Type) (s : N A a F U) :
+    (fun u => send A F a b f (value A a F U s u)) = value A b F U (restrict A a b f F U s) :=
+  MovingPoint.atCentre.{0,1} A a b f B F U s
+
+def identified (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b)
+    (l : Closure (Total.coslice A b)) (F : Diag A) (U : Type) (s : N A a F U) :
+    MovingPoint.transport.{0,1} A a b f B F U s = restrict A a b f F U s :=
+  let K := Total.coslice A b
+  ModificationPaths.extend K l (delta K U) (pull A b F)
+    (MovingPoint.transport.{0,1} A a b f B F U s) (restrict A a b f F U s)
+    (MovingPoint.compare.{0,1} A a b f B F U s)
+
+-- A change of f acts before an observation at any vertex.
+def change (A : WeakCat 0) (a b : WObj A) (f g : Arrow A a b) (l : Closure (Total.coslice A b))
+    (F : Diag A) (U : Type) (s : N A a F U) (m : Arrow (WHom A a b) f g) :
+    restrict A a b f F U s = restrict A a b g F U s :=
+  let K := Total.coslice A b
+  let L := DirectedYoneda.S.{0,1} A a B F U
+  let R := DirectedYoneda.S.{0,1} A b B F U
+  let T := WeakMap.{1,1} L R
+  let d := MovingPoint.action.{0,1} A a b B F U
+  let e := WeakMap.evaluation.{1,1} L R s
+  let k := WeakMap.thenWeak.{0,1,1} (WHom A a b) T R d e
+  let q := WeakCone.send.{0,1} (WHom A a b) R k f g m
+  let r := fun (p : Arrow A a b) => MovingPoint.transport.{0,1} A a b p B F U s
+  let w := ModificationPaths.extend K l (delta K U) (pull A b F) (r f) (r g) q
+  Eq.trans (Eq.symm (identified A a b f l F U s)) (Eq.trans w (identified A a b g l F U s))
+
+theorem identity (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a))
+    (F : Diag A) (U : Type) (s : N A a F U) :
+    restrict A a a (WId A a) F U s = s :=
+  let K := Total.coslice A a
+  let p := congrArg (fun (g : D A F a -> D A F a) (u : U) => g (value A a F U s u))
+    (WeakMap.unit.{0,1} A Sp F a)
+  determined K l U (pull A a F) (Total.source A a) (Total.cone A a)
+    (restrict A a a (WId A a) F U s) s (Eq.symm (Eq.trans p (evaluation A a a (WId A a) F U s)))
+
+theorem product (A : WeakCat 0) (a b c : WObj A) (f : Arrow A a b) (g : Arrow A b c)
+    (l : Closure (Total.coslice A c)) (F : Diag A) (U : Type) (s : N A a F U) :
+    restrict A a c (WComp A a b c g f) F U s =
+      restrict A b c g F U (restrict A a b f F U s) :=
+  let K := Total.coslice A c
+  let gf := WComp A a b c g f
+  let p := congrArg (fun (v : D A F a -> D A F c) (u : U) => v (value A a F U s u))
+    (WeakMap.pair.{0,1} A Sp F a b c f g)
+  let q := Eq.trans p (evaluation A a c gf F U s)
+  let w := congrArg (fun (v : U -> D A F b) (u : U) => send A F b c g (v u)) (evaluation A a b f F U s)
+  let t := restrict A a b f F U s
+  let r := Eq.trans w (evaluation A b c g F U t)
+  determined K l U (pull A c F) (Total.source A c) (Total.cone A c)
+    (restrict A a c gf F U s) (restrict A b c g F U t) (Eq.trans (Eq.symm q) r)
+
+-- Simultaneous variation uses the original square of the input transformation.
+theorem together (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b)
+    (l : Closure (Total.coslice A b)) (F G : Diag A) (U V : Type) (k : U -> V)
+    (t : HomAt A F G) (s : N A a F V) :
+    let j := fun (x : WObj A) (w : N A x F V) => SpaceVariation.after (Total.coslice A x) U
+      (pull A x F) (pull A x G) (SpaceVariation.onBase A x F G t)
+      (SpaceVariation.before (Total.coslice A x) U V (pull A x F) k w)
+    restrict A a b f G U (j a s) = j b (restrict A a b f F V s) :=
+  let L := Total.coslice A b
+  let j := fun (x : WObj A) (w : N A x F V) => SpaceVariation.after (Total.coslice A x) U
+    (pull A x F) (pull A x G) (SpaceVariation.onBase A x F G t)
+    (SpaceVariation.before (Total.coslice A x) U V (pull A x F) k w)
+  let p := evaluation A a b f G U (j a s)
+  let q := congrArg (fun (v : D A F a -> D A G b) (u : U) => v (value A a F V s (k u)))
+    (WeakMap.observe.{0,1} A Sp [F,G,t] [a,b,f])
+  let r := congrArg (fun (v : V -> D A F b) (u : U) => point A F G t b (v (k u))) (evaluation A a b f F V s)
+  determined L l U (pull A b G) (Total.source A b) (Total.cone A b)
+    (restrict A a b f G U (j a s)) (j b (restrict A a b f F V s)) (Eq.trans (Eq.symm p) (Eq.trans q r))
+
+end SpacePoint

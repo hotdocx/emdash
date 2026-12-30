@@ -1,0 +1,35 @@
+/- Read the full local action of the first-opposite embedding. -/
+import Yoneda.CoherentYoneda
+open Coherent
+open WeakDiagrams
+open DiagramAction
+open CoherentYoneda
+open LocalFibre
+open ReversibleEdge
+namespace FullFaith
+
+def H.{i} (A : WeakCat i) (a b : WObj.{i} A) := U.{i} (WHom.{i} A b a)
+def T0.{i} (A : WeakCat i) (a b : WObj.{i} A) := S.{i} A (Rep.{i} A b) a
+def functor.{i} (A : WeakCat i) := WRepresentables.{i} A
+
+def pre.{i} (A : WeakCat i) (a b : WObj.{i} A) :=
+  let Y := U.{i} (WFirstOp.{i} A)
+  let B := D.{i} A
+  WeakMap.local.{i+2,i+2} Y B (functor.{i} A) a b
+
+theorem whole.{i} (A : WeakCat i) (a b : WObj.{i} A) :
+    extension.{i} A (Rep.{i} A b) a = pre.{i} A a b := rfl
+
+def faithful.{i} (A : WeakCat i) (a b : WObj.{i} A) :
+    InverseTree.Proof.{i+3} C.{i+2} (H.{i} A a b) (T0.{i} A a b) (pre.{i} A a b) :=
+  let y := Rep.{i} A b
+  let e := equiv.{i} A y a
+  let u := InverseTree.aim.{i+3} C.{i+2} (T0.{i} A a b) (H.{i} A a b) e.fst
+  ChosenReverse.reverse.{i+3} ObserveNative.world.{i+3} u e.snd
+
+theorem identityAt.{i} (A : WeakCat i) (a : WObj.{i} A) :
+    let r := Rep.{i} A a
+    let c := WId.{i+2} (D.{i} A) r
+    WeakMap.apply.{i+2,i+2} (T0.{i} A a a) (H.{i} A a a) (evaluation.{i} A r a) c = WId.{i} A a := rfl
+
+end FullFaith

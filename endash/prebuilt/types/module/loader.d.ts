@@ -70,6 +70,7 @@ export declare function setHostEnEnsnapBundleProvider(provider: (() => VerifiedE
 export declare function registerVerifiedEnEnsnapBundle(bundle: VerifiedEnEnsnapBundleCache | null): void;
 export declare function getRegisteredVerifiedEnEnsnapBundle(): VerifiedEnEnsnapBundleCache | null;
 export declare function withEnEnsnapBundleDisabled<T>(fn: () => T): T;
+export declare function preloadHostBundles(): void;
 /**
  * Elaborate all built-in stdlib modules from scratch (ignoring any disk snapshot)
  * for snapshot generation and full uncached conformance verification.

@@ -1,0 +1,54 @@
+import HigherCategory.NativeAction
+import HigherCategory.NativeHomd
+open NativeHomd
+namespace FibreInteraction
+
+def Change.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) :=
+  WObj.{max i (j+1)} (WHom.{max i (j+1)} (LaxMap.{i,j+1} A (classifier.{j})) F G)
+
+def component.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G) (x : WObj.{i} A) :
+    Functor (fibre.{i,j} A F x) (fibre.{i,j} A G x) :=
+  NativeAction.component.{i,j+1} A (classifier.{j}) F G t x
+
+def square.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x y : WObj.{i} A) (p : WObj.{i} (WHom.{i} A x y)) :
+  Obj (Hom (FunCatCart (fibre.{i,j} A F x) (fibre.{i,j} A G y))
+    (edge.{i,j} A G x y p ∘ component.{i,j} A F G t x)
+    (component.{i,j} A F G t y ∘ edge.{i,j} A F x y p)) :=
+  NativeAction.square.{i,j+1} A (classifier.{j}) F G t x y p
+
+def send.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A)
+    (v : Obj (fibre.{i,j} A F y)) (p : WObj.{i} (WHom.{i} A x y)) :
+    Functor (dependent.{i,j} A F x u y v p)
+      (dependent.{i,j} A G x ((component.{i,j} A F G t x).map0 u) y ((component.{i,j} A F G t y).map0 v) p) :=
+  let J := component.{i,j} A F G t y
+  let w := (edge.{i,j} A F x y p).map0 u
+  let a := ((edge.{i,j} A G x y p).map0 ((component.{i,j} A F G t x).map0 u))
+  let k := (square.{i,j} A F G t x y p).atObj u
+  let R : StrictCat j := dependent.{i,j} A F x u y v p
+  let Y : StrictCat j := fibre.{i,j} A G y
+  fun^f (r : R) : Hom Y a (J.map0 v) => compCat Y a (J.map0 w) (J.map0 v) (J.map1 w v r) k
+
+theorem recover.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (p : WObj.{i} (WHom.{i} A x y)) :
+  let w := (edge.{i,j} A F x y p).map0 u
+  (send.{i,j} A F G t x u y w p).map0 (idCat (fibre.{i,j} A F y) w) =
+    (square.{i,j} A F G t x y p).atObj u := rfl
+
+def surface.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A)
+    (v : Obj (fibre.{i,j} A F y)) (p : WObj.{i} (WHom.{i} A x y))
+    (r s : Obj (dependent.{i,j} A F x u y v p)) : StrictCat j :=
+  Hom (dependent.{i,j} A F x u y v p) r s
+
+def sendSurface.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A)
+    (v : Obj (fibre.{i,j} A F y)) (p : WObj.{i} (WHom.{i} A x y))
+    (r s : Obj (dependent.{i,j} A F x u y v p)) :
+  let L := send.{i,j} A F G t x u y v p
+  let u1 := (component.{i,j} A F G t x).map0 u
+  let v1 := (component.{i,j} A F G t y).map0 v
+  Functor (surface.{i,j} A F x u y v p r s) (surface.{i,j} A G x u1 y v1 p (L.map0 r) (L.map0 s)) :=
+  homFun (send.{i,j} A F G t x u y v p) r s
+end FibreInteraction

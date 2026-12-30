@@ -1,0 +1,80 @@
+/- Extend the context by a strict-valued family over a weak base.
+   The independent movement in the base remains the first coordinate. -/
+import HigherCategory.FibreInteraction
+import HigherCategory.MovingSite
+open NativeHomd
+open FibreInteraction
+open MovingSite
+namespace MovingAction
+
+def Point.{i,j} (A : WeakCat i) (F : Family.{i,j} A) :=
+  Sigma (x : WObj.{i} A), Obj (fibre.{i,j} A F x)
+
+def Movement.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : Point.{i,j} A F) :=
+  Sigma (p : WObj.{i} (WHom.{i} A x.fst y.fst)), Obj (dependent.{i,j} A F x.fst x.snd y.fst y.snd p)
+
+def point.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : Point.{i,j} A F) : Point.{i,j} A G :=
+  (x.fst,(component.{i,j} A F G t x.fst).map0 x.snd)
+
+def movement.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x y : Point.{i,j} A F) (r : Movement.{i,j} A F x y) :
+    Movement.{i,j} A G (point.{i,j} A F G t x) (point.{i,j} A F G t y) :=
+  (r.fst,(send.{i,j} A F G t x.fst x.snd y.fst y.snd r.fst).map0 r.snd)
+
+theorem base.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x y : Point.{i,j} A F) (r : Movement.{i,j} A F x y) :
+    (movement.{i,j} A F G t x y r).fst = r.fst := rfl
+
+def natural.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x y : WObj.{i} A) (p q : WObj.{i} (WHom.{i} A x y))
+    (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q)) :=
+  LaxMap.observe.{i,j+1} A (classifier.{j}) [F,G,t] [x,y,p,q,a]
+
+def through.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A)
+    (v : Obj (fibre.{i,j} A F y)) (p q : WObj.{i} (WHom.{i} A x y))
+    (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (s : Obj (dependent.{i,j} A F x u y v q)) :
+  let u1 := (component.{i,j} A F G t x).map0 u
+  let v1 := (component.{i,j} A F G t y).map0 v
+  let S := pull.{i,j} A F x u y v p q a
+  let T := pull.{i,j} A G x u1 y v1 p q a
+  Obj (Hom (dependent.{i,j} A G x u1 y v1 p)
+    ((send.{i,j} A F G t x u y v p).map0 (S.map0 s))
+    (T.map0 ((send.{i,j} A F G t x u y v q).map0 s))) :=
+  let X := (component.{i,j} A F G t x).map0 u
+  let L := component.{i,j} A F G t y
+  let gp := (edge.{i,j} A G x y p).map0 X
+  let gq := (edge.{i,j} A G x y q).map0 X
+  let fp := (edge.{i,j} A F x y p).map0 u
+  let fq := (edge.{i,j} A F x y q).map0 u
+  let C : StrictCat j := fibre.{i,j} A G y
+  let i0 := (square.{i,j} A F G t x y p).atObj u
+  let i1 := (square.{i,j} A F G t x y q).atObj u
+  let l := compCat C gp (L.map0 fp) (L.map0 fq) (L.map1 fp fq ((change.{i,j} A F x y p q a).atObj u)) i0
+  let r := compCat C gp gq (L.map0 fq) i1 ((change.{i,j} A G x y p q a).atObj X)
+  cwhiskerPost C gp (L.map0 fq) (L.map0 v) (L.map1 fq v s) l r ((natural.{i,j} A F G t x y p q a).atObj u)
+
+def sendFace.{i,j} (A : WeakCat i) (F G : Family.{i,j} A) (t : Change.{i,j} A F G)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A)
+    (v : Obj (fibre.{i,j} A F y)) (p q : WObj.{i} (WHom.{i} A x y))
+    (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (r : Obj (dependent.{i,j} A F x u y v p)) (s : Obj (dependent.{i,j} A F x u y v q)) :
+  let u1 := (component.{i,j} A F G t x).map0 u
+  let v1 := (component.{i,j} A F G t y).map0 v
+  let r1 := (send.{i,j} A F G t x u y v p).map0 r
+  let s1 := (send.{i,j} A F G t x u y v q).map0 s
+  Functor (face.{i,j} A F x u y v p q a r s) (face.{i,j} A G x u1 y v1 p q a r1 s1) :=
+  let u1 := (component.{i,j} A F G t x).map0 u
+  let v1 := (component.{i,j} A F G t y).map0 v
+  let P := send.{i,j} A F G t x u y v p
+  let s0 := (pull.{i,j} A F x u y v p q a).map0 s
+  let s1 := (send.{i,j} A F G t x u y v q).map0 s
+  let s2 := (pull.{i,j} A G x u1 y v1 p q a).map0 s1
+  let K : StrictCat j := dependent.{i,j} A G x u1 y v1 p
+  let H : StrictCat j := face.{i,j} A F x u y v p q a r s
+  let J := through.{i,j} A F G t x u y v p q a s
+  fun^f (d : H) : Hom K (P.map0 r) s2 => compCat K (P.map0 r) (P.map0 s0) s2 J (P.map1 r s0 d)
+
+end MovingAction

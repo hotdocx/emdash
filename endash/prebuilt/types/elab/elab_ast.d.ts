@@ -166,6 +166,7 @@ export type ElabTerm = {
     readonly snd: ElabTerm;
 } | {
     readonly tag: 'e-lam';
+    readonly weak?: true;
     readonly binders: readonly ElabBinder[];
     readonly body: ElabTerm;
 } | {

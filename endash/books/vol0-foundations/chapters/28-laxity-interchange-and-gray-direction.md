@@ -9,17 +9,13 @@ F(g)\circ F(f)=F(g\circ f).
 \tag{28.1}
 $$
 
-Public functors in emdash preserve composition strictly, so (28.1) is part
-of their computational contract. This does not erase transformation-level
-laxity. A transformation between strict functors may have a noninvertible
-naturality cell, and its internal action retains that cell and its higher
-action. This is the directed comparison studied in this chapter.
-
-The previous chapters changed the target of directed witnesses. A path-valued
-target makes such a witness invertible. A strict transformation profile
-identifies it with an equality-induced arrow. Here the post/left naturality
-cell remains directed. It comes from the same internal action that supports
-dependent transport, rather than an independently supplied square axiom.
+Equation (28.1) is a conversion in the strict fragment. A transformation
+between strict functors can have a noninvertible naturality cell.
+A lax functor between weak categories can have a noninvertible
+compositor as well. These are two independent choices. We begin
+with the first, where the displayed comparison has particularly simple
+endpoints. We will then repeat the calculation in a dependent Hom
+for the second.
 
 The geometric test is the walking square. Let
 $I=\mathsf{WalkingArrow}$ and consider a selected tensor-shaped category
@@ -105,31 +101,58 @@ applied again. The next level acts on a cell between $f_0$ and $f_1$ and
 returns a cell between the corresponding laxity boundaries. Iteration, not a
 manually appended coherence record, supplies the higher observation.
 
-The usual functor compositor is obtained by taking
-$\epsilon$ to be the identity transformation of $F$. At the appropriate
-identity component, (28.4) reads
+Take the identity transformation of a **strict** $F$. In the
+resulting two-variable calculation the boundary of the cell is
 
 $$
-\phi^F_{g,f}:F(g)\circ F(f)\Longrightarrow F(g\circ f).
-\tag{28.5}
+ \phi^F_{g,f}:F(g)\circ F(f)\Longrightarrow F(g\circ f).
+ \tag{28.5}
 $$
 
-Thus the compositor is an identity-transformation specialization of whole
-naturality. It is not postulated independently of the transformation
-calculus. For public functors this specialization is strict: its canonical
-strictness evidence follows from the functor rules. Path realization still
-applies to extracted cells, but a nonidentity interchanger must come from a
-transformation whose post/left naturality remains lax, not from a non-strict
-public functor.
+It computes to the identity. On an arbitrary transformation the
+same calculation specializes to the original naturality cell when
+we put $f=1$. Setting $g=1$ instead gives the identity on the
+off-diagonal action.
 
 <!-- evidence:FUNCTORD-WHOLE-LAXITY -->
 
-> **Formal status — checked.** Evidence `FUNCTORD-WHOLE-LAXITY`. The displayed
-> internal action owns a whole laxity transformation. Ordinary post/left and
-> pre/right transformations are transparent specializations; their capped
-> cells recover the displayed witness; and the ordinary functor compositor is
-> the identity-transformation specialization. The next hom action remains
-> available. No independent naturality square is added.
+> **Formal status — checked.** `Transfor.recover`,
+> `Transfor.rightUnit` and `Transfor.compositor` give the three
+> computations in `FUNCTORD-WHOLE-LAXITY`. They concern strict
+> functor endpoints.
+
+### What A Lax Map Does To A Triangle
+
+Fix $f:x\to y$, $g:y\to z$ and $h:x\to z$ in a weak category
+$A$. The possible fillings form a category $A(x,z)(gf,h)$.
+A lax map $F:A\to B$ acts on this **entire category**. Denote
+the structural compositor of $F$ by $\mu$. The operation is
+the composite of the local action and precomposition by $\mu$,
+
+$$
+ A(x,z)(gf,h)
+ \longrightarrow B(Fx,Fz)(F(gf),Fh)
+ \longrightarrow B(Fx,Fz)(Fg\,Ff,Fh).
+$$
+
+On a filling $\alpha$ we obtain $F_{x,z}(\alpha)\,\mu_{g,f}$.
+Take $h=gf$ and $\alpha=1_{gf}$. Why can we distinguish this
+canonical image from the compositor? The local map $F_{x,z}$
+has a unit of its own. Starting at $\mu_{g,f}$, insert the left
+unit and then whisker the unit of $F_{x,z}$ by $\mu_{g,f}$. The
+result is a directed **three-cell** from the compositor to the
+canonical image. The gap disappears by computation for an actual
+strict promotion. This explains why simply writing the two
+expressions as synonyms would lose information.
+
+<!-- evidence:LAX-TRIANGLE-ACTION -->
+
+> **Formal status — checked.** `LAX-TRIANGLE-ACTION`.
+> `FillingAction.whole` is a lax map before $\alpha$ is supplied.
+> `FillingAction.fromPair` gives the directed comparison and
+> `FillingAction.strict` the strict calculation. Its local map
+> at any two fillings is again a map. Varying the earlier boundary
+> at the same time requires the corresponding dependent action.
 
 ## 28.2 Strict Functors And Profiled Transformation Homs
 
@@ -153,10 +176,10 @@ $$
 \tag{28.6}
 $$
 
-Every public functor has canonical evidence of (28.6), derived from its
-strict computation. Such evidence is an observation of the functor laws,
-not an extra parameter required to use the functor. The former strict-functor
-admission layer is no longer needed.
+For a strict map both the endpoint path and the identification
+of the cell can be reflexive at the computed compositor. A witness
+of (28.6) in the internal language does not change the reduction
+law of a free map.
 
 Transformations retain a separate profile interface. The selected internal
 hom
@@ -179,33 +202,63 @@ $$
 \tag{28.8}
 $$
 
-The classifier retains an opaque admission of a transformation satisfying the
-pre/right property. Its stable ambient view computes that leg; the post/left
-cell remains directed. Identity and composition project to the corresponding
-ambient operations. Homs between classified transformations reuse the ambient
-modifications and subsequent iterated cells.
-
-There is therefore a whole inclusion into $[A,B]$. It is the identity on
-functor objects and observes the selected transformation profile on Homs.
-Both mapping categories now use the conventional lax orientation, but the
-profiled Hom retains its own classifier. The source does not identify the
-two categories or supply a whole inverse to this inclusion. Object agreement
-alone would not justify either claim.
-
-In particular, an identity functor is already an object of (28.7). Curry,
-uncurry, join maps, and transformation graphs likewise use ordinary public
-functors. No additional strict-functor certificate is supplied for their
-admission. Strict-transfor classifiers remain meaningful because they also
-make the retained post/left naturality strict.
+In Endash the ordinary strict-endpoint instance of (28.7) is
+`FunCatLax A B`. Every arrow has the conventional right-hand action.
+Its structural comparison points from $G(f)\eta_x$ to $\eta_y F(f)$.
+The opposite head fixes the other action and reverses the comparison.
+A second sign determines the higher profile after restriction. In
+particular, exchanging two ordered inputs in an arbitrary abstraction
+is inadmissible.
 
 <!-- evidence:GRAY-COMPUTATIONAL-PROFILE -->
 
-> **Formal status — checked.** Evidence `GRAY-COMPUTATIONAL-PROFILE`.
-> `functor_is_strict` derives the property of the existing whole compositor.
-> `GrayHom_lax` has public `Functor` objects and `LaxTransfor_cat` Homs;
-> `grayhom_lax_include_func` retains the ambient higher action.
-> Neither this inclusion nor the default lax convention identifies
-> `GrayHom_lax` with `Functor_cat`.
+> **Formal status — checked.** `GRAY-COMPUTATIONAL-PROFILE`.
+> The four head computations are given in
+> `HigherCategory.OffDiagonalConventions`. Both named rows can
+> be retained whichever one is used for the native action.
+
+### Two Independent Inputs Of Coherent Evaluation
+
+For weak maps $F,G:A\to B$ let $t:F\Rightarrow G$ be coherent.
+The two rows still make sense on $A(x,y)$, with target $B(Fx,Gy)$.
+The comparison from one row to the other is itself a coherent
+transformation on that Hom. Projecting the comparison and applying
+it to $f$ gives the ordinary square. Supplying a further pair
+$f,g$ restricts at the actual earlier inputs. Varying $t$ instead
+asks for the comparison at another transformation pair. The two
+problems need different boundaries.
+
+One concise way to form coherent evaluation is by abstraction.
+In the following formula $F$ varies in the coherent mapping category.
+
+```en
+import HigherCategory.Weakening
+import Yoneda.CoherentRestriction
+
+def evaluateAt (A B : WeakCat 0) (x : WObj A) :=
+  fun^w (F : WCoherent A B) => WeakMap.apply A B F x
+
+#check Weakening.changes
+#check AllMixed.down
+#print axioms AllMixed.every
+```
+
+Here `fun^w` uses the action in the body. With a fixed map it acts
+on the argument. With a fixed argument it evaluates a changing map.
+With two independent variables it can transpose a coherent family.
+It does not infer an action for an arbitrary function on object
+types. When the indexing variable is absent, the coherent family
+of constant diagrams supplies weakening, including the action on
+a change of the constant.
+
+<!-- evidence:WEAK-MAPPING-PROFILES -->
+
+> **Formal status — checked.** `WEAK-MAPPING-PROFILES`.
+> `WLocalComparison` restricts one coherent transformation.
+> `AllMixed.down` checks its ordinary projection and `AllMixed.every`
+> iterates across a supplied input. The projection
+> and the mixed comparisons tell us nothing about invertibility
+> of an arbitrary pure component.
 
 ## 28.3 One Selected Right Closure
 
@@ -435,13 +488,15 @@ The installed biclosed interface and nerve comparison do not establish the
 full monoidal and model-comparison obligations listed above, tensor symmetry,
 or the missing degeneracy extension.
 
-The current foundation separates strict public functors from conventional
-lax transformations. It preserves the nonidentity interchanger while making
-functor composition strict. This chapter's checks concern that selected
-closure and its observations. They do not establish general confluence,
-a model of every structural rule, or the full monoidal theory.
+The ordered calculus above uses strict functors and possibly
+noninvertible crossings. A weak category also has a structural
+comparison between the two orders of moving independent factors.
+That comparison is coherently reversible. A general Gray crossing
+need not have this property. Neither observation warrants exchanging
+two dependent variables or cancelling the naturality cell of an
+arbitrary lax transformation.
 
-### Local action of the diagonal
+### Local Action Of The Diagonal
 
 The distinction is visible in a single calculation. Fix a functor
 H from A to the lax mapping category from A to B, with A and B
@@ -471,7 +526,7 @@ the local image of the filling. On a promoted strict functor the
 first step is an identity by `Moving.atStrict`. On the diagonal
 `Moving.atGray` retains the crossing.
 
-## 28.7 The End Of The Fourth Spiral
+## 28.7 Which Comparisons Can Be Reversed?
 
 The fourth spiral began by placing equality inside the directed language.
 Product paths showed groupoidal closure without a category-head rewrite. The
@@ -531,11 +586,14 @@ whole transformations versus square axioms, and directed cells versus paths.
 Passing that test does not finish Gray theory, but it gives the unfinished
 theory a computational spine.
 
-## 28.6 Ordered `k`-Stage `;` Gray Telescopes, Biclosed Crans–Gray Composition, Ara–Guetta Lax Arrows, and Global Bicategorical Strictification
+## 28.8 From Ordered Actions To Library Models
 
-Kernel `v2.3.0` and the `HigherCategory` standard library extend this computational
-spine into a unified hierarchy in which every non-strict coherence witness emerges
-from an internalized Hom, whiskering, slice, or self-representation action:
+The next examples have different sources of structure. The bicategory
+models use explicit low-dimensional operations. The ordered and
+Cartesian mapping categories supply operations of the strict kernel.
+The native weak calculus has its own mapping categories and
+structural comparisons. A proof for one interpretation transfers
+only along a specified comparison.
 
 1. **`FunCatLax` ($[A, B]_{\mathrm{lax}}$) versus `LaxFunctor2` and `LaxFunctorBicat`.**
    The surface aliases `FunCatLax A B` (`GrayHom A B`, backward-compatible with
@@ -764,4 +822,4 @@ becomes a simplex with another dimension. [Chapter 30](#chapter-30) returns to
 universal structure and keeps the same higher action through products,
 pullback base change, and dependent products. The appendices then give the
 ledger of exact notation, evidence, provenance, computation, and remaining
-research boundaries for all six spirals.
+research boundaries of the volume.

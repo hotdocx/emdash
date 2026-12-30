@@ -1,0 +1,36 @@
+import Yoneda.RaiseDiagrams
+open Coherent
+open CoherentProjection
+open LocalFibre
+open Marked
+namespace ChangeSize
+
+theorem square.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (T.{i,j} A B F G)) (x y : WObj.{i} A) (f : Arrow.{i} A x y) :
+    let X := WRaise.{i,max (max i j) k} A
+    let Y := WRaise.{j,max (max i j) k} B
+    let r := RaiseDiagrams.map.{i,j,k} A B
+    let m := RaiseDiagrams.image.{i,j,k} A B F G s
+    let t := project.{max (max i j) k,max (max i j) k} X Y (r F) (r G) m
+    WeakMap.observe.{max (max i j) k,max (max i j) k} X Y [r F,r G,t] [x,y,f] =
+      WeakMap.observe.{i,j} A B [F,G,project.{i,j} A B F G s] [x,y,f] := rfl
+
+theorem edges (A B : WeakCat 0) (F G : Map A B) (s t : WObj.{1} (T A B F G))
+    (m : Arrow.{1} (T A B F G) s t) (x y : WObj A) (f g : Arrow A x y) (h : Arrow (WHom A x y) f g) :
+    let X := WRaise.{0,1} A
+    let Y := WRaise.{0,1} B
+    let r := RaiseDiagrams.map.{0,0,1} A B
+    let d := RaiseDiagrams.image.{0,0,1} A B F G
+    let M := T A B F G
+    let L := T.{1,1} X Y (r F) (r G)
+    let v := WeakMap.local.{1,2} (Coherent.M A B) (Coherent.M.{1,1} X Y) (WIncrease.{0,0,1} A B) F G
+    let z := WeakCone.send.{1,2} M L v s t m
+    let u := project.{1,1} X Y (r F) (r G)
+    let p := WeakMap.local.{2,1} (Coherent.M.{1,1} X Y) (WeakMap.{1,1} X Y) (raw.{1,1} X Y) (r F) (r G)
+    let q := WeakMap.local.{1,0} (Coherent.M A B) (WeakMap A B) (raw A B) F G
+    let b := WeakCone.send.{2,1} L (Coherent.rawHom.{1,1} X Y (r F) (r G)) p (d s) (d t) z
+    let a := WeakCone.send.{1,0} M (Coherent.rawHom A B F G) q s t m
+    let w := project A B F G
+    WeakMap.observe.{1,1} X Y [r F,r G,u (d s),u (d t),b] [x,y,f,g,h] =
+      WeakMap.observe A B [F,G,w s,w t,a] [x,y,f,g,h] := rfl
+end ChangeSize

@@ -1,0 +1,65 @@
+/- Reflect invertibility through a coherent comparison with the
+   identity. Only local action and previous inverse trees are used. -/
+import Yoneda.WeakDiagrams
+import Yoneda.LiftMarks
+import HigherCategory.ReversibleEdge
+open LocalFibre
+open Marked
+open InverseTree
+open ReversibleEdge
+namespace ReflectArrows
+
+def cancel.{i} (A : WeakCat i) (z x y : WObj.{i} A)
+    (s : Arrow.{i} A z x) (p : Proof.{i} A z x s) (f : Arrow.{i} A x y)
+    (q : Proof.{i} A z y (WComp.{i} A z x y f s)) : Proof.{i} A x y f :=
+  let X := WHom.{i} A x x
+  let H := WHom.{i} A x y
+  let g := aim.{i} A z x s
+  let w := BinaryWitness.view.{i} S.{i} g p
+  let r := w.fst.fst
+  let t := WComp.{i} A z x y f s
+  let e := WId.{i} A x
+  let u := WComp.{i} A x z x s r
+  let c := WComp.{i} A x z y t r
+  let b := WComp.{i} A x x y f u
+  let a := WComp.{i} A x x y f e
+  let d0 := @reverse.{i} H b c (WAssoc.{i} A x z x y r s f) (WAssocChoice.{i} A x z x y r s f)
+  let d1 := @send.{i,i} X H (WPost.{i} A x x y f) u e (w.fst.snd.snd,w.snd.snd)
+  let d2 := @from.{i} H a f (WRight.{i} A x y f) (WRightChoice.{i} A x y f)
+  let d := @follow.{i} H c a f (@follow.{i} H c b a d0 d1) d2
+  let inv := ChosenReverse.reverse.{i} ObserveNative.world.{i} g p
+  let j := InverseClosure.compose.{i} A x z y r t inv q
+  LiftMarks.turn.{i} A x y c f d.fst j d.snd
+
+def reflect.{i} (A : WeakCat i) (F : Map.{i,i} A A)
+    (r : Edge.{i+1} (Coherent.M.{i,i} A A) F (WeakMap.identity.{i} A))
+    (x y : WObj.{i} A) (f : Arrow.{i} A x y)
+    (p : Proof.{i} A (WeakMap.apply.{i,i} A A F x) (WeakMap.apply.{i,i} A A F y)
+      (WeakCone.send.{i,i} A A F x y f)) : Proof.{i} A x y f :=
+  let K := Coherent.M.{i,i} A A
+  let I := WeakMap.identity.{i} A
+  let X := WeakMap.apply.{i,i} A A F x
+  let Y := WeakMap.apply.{i,i} A A F y
+  let g := WeakCone.send.{i,i} A A F x y f
+  let a := @send.{i+1,i} K A (WeakDiagrams.ev.{i,i} A A x) F I r
+  let b := @send.{i+1,i} K A (WeakDiagrams.ev.{i,i} A A y) F I r
+  let d := WComp.{i} A X x y f a.fst
+  let e := WComp.{i} A X Y y b.fst g
+  let t := CoherentProjection.project.{i,i} A A F I r.fst
+  let h := WeakMap.observe.{i,i} A A [F,I,t] [x,y,f]
+  let z := WTurn.{i,i} A A [F,I,r.fst] [x,y,f]
+  let m := @reverse.{i} (WHom.{i} A X y) d e h z
+  let n := InverseClosure.compose.{i} A X Y y g b.fst p b.snd
+  cancel.{i} A X x y a.fst a.snd f (LiftMarks.turn.{i} A X y e d m.fst n m.snd)
+
+def across.{i} (A B : WeakCat i) (V : Map.{i,i} A B) (E : Map.{i,i} B A)
+    (r : Edge.{i+1} (Coherent.M.{i,i} A A)
+      (WeakMap.thenWeak.{i,i,i} A B A V E) (WeakMap.identity.{i} A))
+    (h : Space.{i} B) (x y : WObj.{i} A) (f : Arrow.{i} A x y) : Proof.{i} A x y f :=
+  let g := WeakCone.send.{i,i} A B V x y f
+  let v := WeakMap.apply.{i,i} A B V
+  let t := chosen.{i} B (v x) (v y) g (Reversible.{i} B h (v x) (v y) g)
+  reflect.{i} A (WeakMap.thenWeak.{i,i,i} A B A V E) r x y f
+    (InverseClosure.apply.{i,i} B A E (v x) (v y) g t)
+
+end ReflectArrows

@@ -1,0 +1,56 @@
+/- Actual Hom pairs, ending in a point of the last category. The
+   natural number is an input to induction, with no maximum height. -/
+import Yoneda.WeakCone
+import HigherCategory.InverseTree
+open LocalFibre
+open Marked
+namespace AxisCells
+
+def Cell.{i} (n : Nat) : WeakCat i -> Type i :=
+  Iteration.natural.{i+1} (fun _ => WeakCat i -> Type i) WObj.{i}
+    (fun _ r A => Sigma (x : WObj.{i} A), Sigma (y : WObj.{i} A), r (WHom.{i} A x y)) n
+
+def arrow.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : Arrow.{i} A x y) : Cell.{i} 1 A := (x,(y,p))
+
+def send.{i,j} (n : Nat) :
+    forall (A : WeakCat i) (B : WeakCat j), Map.{i,j} A B -> Cell.{i} n A -> Cell.{j} n B :=
+  Iteration.natural.{max (i+1) (j+1)} (fun k => forall (A : WeakCat i) (B : WeakCat j),
+    Map.{i,j} A B -> Cell.{i} k A -> Cell.{j} k B)
+    WeakMap.apply.{i,j}
+    (fun _ step A B F p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let r := WeakMap.apply.{i,j} A B F
+      (r x,(r y,step (WHom.{i} A x y) (WHom.{j} B (r x) (r y)) (WeakMap.local.{i,j} A B F x y) p.snd.snd))) n
+
+def top.{i} (n : Nat) :
+    forall (A : WeakCat i), Cell.{i} (Nat.succ n) A -> InverseTree.Goal.{i} :=
+  Iteration.natural.{i+1} (fun k => forall (A : WeakCat i), Cell.{i} (Nat.succ k) A -> InverseTree.Goal.{i})
+    (fun A t => (A,t))
+    (fun _ next A t => next (WHom.{i} A t.fst t.snd.fst) t.snd.snd) n
+
+def reversible.{i} (g : InverseTree.Goal.{i}) :=
+  Holds.{i} (BinaryWitness.Witness.{i} InverseTree.S.{i} g)
+
+theorem same.{i} (g : InverseTree.Goal.{i}) (p q : reversible.{i} g) : p = q :=
+  property.{i} (BinaryWitness.Witness.{i} InverseTree.S.{i} g) p q
+
+def available.{i} (n : Nat) :
+    forall (A : WeakCat i) (s : All.{i} A) (t : Cell.{i} (Nat.succ n) A),
+      reversible.{i} (top.{i} n A t) :=
+  Iteration.natural.{i+1} (fun k => forall (A : WeakCat i) (s : All.{i} A) (t : Cell.{i} (Nat.succ k) A),
+    reversible.{i} (top.{i} k A t))
+    (fun A s t =>
+      let x := t.fst
+      let y := t.snd.fst
+      let p := t.snd.snd
+      witness.{i} (InverseTree.Proof.{i} A x y p)
+        (InverseTree.chosen.{i} A x y p (Reversible.{i} A (s 0) x y p)))
+    (fun _ ih A s t => ih (WHom.{i} A t.fst t.snd.fst) (LocalFibre.next.{i} A s t.fst t.snd.fst)
+      t.snd.snd) n
+
+def local.{i} (n : Nat) (A : WeakCat i) (l : Local.{i} A) (t : Cell.{i} (Nat.succ (Nat.succ n)) A) :
+    reversible.{i} (top.{i} (Nat.succ n) A t) :=
+  available.{i} n (WHom.{i} A t.fst t.snd.fst) (l t.fst t.snd.fst) t.snd.snd
+
+end AxisCells

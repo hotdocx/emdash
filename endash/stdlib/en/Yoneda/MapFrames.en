@@ -1,0 +1,56 @@
+/- Structural changes on weak maps formed using the unit and product
+   comparisons of reindexing. Both comparisons still act on changes. -/
+/- A composite acting on rows need not be presented with a fixed
+   bracketing. All comparisons below use the complementary sign. -/
+import Yoneda.ReindexProduct
+open LocalFibre
+open Marked
+namespace MapFrames
+
+def join.{i,j,k} (A : WeakCat i) (B : WeakCat j) (C : WeakCat k) :=
+  WeakMap.thenWeak.{i,j,k} A B C
+
+def assoc.{i,j,k,l} (A : WeakCat i) (B : WeakCat j) (C : WeakCat k) (D : WeakCat l)
+    (u : Map.{i,j} A B) (v : Map.{j,k} B C) (w : Map.{k,l} C D) :
+    let l0 := join.{i,j,l} A B D u (join.{j,k,l} B C D v w)
+    let r0 := join.{i,k,l} A C D (join.{i,j,k} A B C u v) w
+    Arrow.{max i l} (WeakMapGrayOplax.{i,l} A D) l0 r0 :=
+  let M := WeakMapGrayOplax.{k,l} C D
+  let T := WeakMapGrayOplax.{j,l} B D
+  let N := WeakMapGrayOplax.{i,l} A D
+  let P := WeakMap.{max k l,max i l} M N
+  let p := WeakMapGrayOplax.precomposeWeak.{j,k,l} B C D v
+  let q := WeakMapGrayOplax.precomposeWeak.{i,j,l} A B D u
+  let d := WeakMapGrayOplax.precomposeWeak.{i,k,l} A C D (join.{i,j,k} A B C u v)
+  let s := join.{max k l,max j l,max i l} M T N p q
+  let r := WeakMapGrayOplax.restrictPair.{i,j,k,l} A B C D u v
+  let ev := WeakMap.evaluation.{max k l,max i l} M N w
+  WeakCone.send.{max (max k l) i,max i l} P N ev s d r
+
+def start.{i,j} (A : WeakCat i) (B : WeakCat j) (u : Map.{i,j} A B) :
+    Arrow.{max i j} (WeakMapGrayOplax.{i,j} A B) (join.{i,i,j} A A B (WeakMap.identity.{i} A) u) u :=
+  let M := WeakMapGrayOplax.{i,j} A B
+  let T := WeakMap.{max i j,max i j} M M
+  let p := WeakMapGrayOplax.precomposeWeak.{i,i,j} A A B (WeakMap.identity.{i} A)
+  let q := WeakMap.identity.{max i j} M
+  let v := WeakMapGrayOplax.restrictId.{i,j} A B
+  let c := WeakMapGrayOplax.restrictIdChoice.{i,j} A B
+  let e := WeakMap.evaluation.{max i j,max i j} M M u
+  WeakCone.send.{max i j,max i j} T M e p q (WReverse.{max i j} T q p v c)
+
+def component.{i,j} (A : WeakCat i) (B : WeakCat j) (f g : Map.{i,j} A B)
+    (t : Arrow.{max i j} (WeakMapGrayOplax.{i,j} A B) f g) (x : WObj.{i} A) :=
+  let M := WeakMapGrayOplax.{i,j} A B
+  WeakCone.send.{max i j,j} M B (WeakMapGrayOplax.evaluation.{i,j} A B x) f g t
+
+theorem atStart.{i,j} (A : WeakCat i) (B : WeakCat j) (u : Map.{i,j} A B) (x : WObj.{i} A) :
+    component.{i,j} A B (join.{i,i,j} A A B (WeakMap.identity.{i} A) u) u (start.{i,j} A B u) x =
+      WId.{j} B (WeakMap.apply.{i,j} A B u x) := rfl
+
+theorem atAssoc.{i,j,k,l} (A : WeakCat i) (B : WeakCat j) (C : WeakCat k) (D : WeakCat l)
+    (u : Map.{i,j} A B) (v : Map.{j,k} B C) (w : Map.{k,l} C D) (x : WObj.{i} A) :
+    let l0 := join.{i,j,l} A B D u (join.{j,k,l} B C D v w)
+    let r0 := join.{i,k,l} A C D (join.{i,j,k} A B C u v) w
+    component.{i,l} A D l0 r0 (assoc.{i,j,k,l} A B C D u v w) x =
+      WId.{l} D (WeakMap.apply.{i,l} A D l0 x) := rfl
+end MapFrames

@@ -2,26 +2,24 @@
 
 # 13. Yoneda, Representability, And Profunctors
 
-Representability turns the arrows out of, or into, one object into a universal
-coordinate system. Yoneda says that a natural map out of such a coordinate
-system is determined by its value at an identity. Adjunction says that one
-hom coordinate system is represented by another object. Weighted limits will
-repeat the same argument for a more elaborate functor.
+How much of a transformation is determined by its value at an identity?
+For a set-valued diagram the answer is the entire natural transformation.
+A category-valued diagram raises a further question. When the square of
+naturality is a directed cell, can we reverse it?
 
-The ordinary Yoneda lemma is therefore the conceptual center of this part of
-the book. We first develop its univalent 1-categorical form, then identify the
-native representable families already used by arrow induction, and finally
-pass to Cat-valued profunctors. The chapter's central *checked* computation is
-a shaped co-Yoneda cut: tensor an element with the appropriate identity-shaped
-hom, apply the co-Yoneda map, and recover the original element.
+We begin with two variances of the ordinary Yoneda lemma, following
+the [HoTT Book](#ref-hott-book). We then study representation by a
+profunctor and a shaped co-Yoneda computation. In that computation
+tensoring with the appropriate identity-shaped Hom and applying the
+counit recovers the given element. The operations of this calculation
+also make sense before one has constructed general coends.
+[Kelly](#ref-kelly) supplies enriched background and
+[Bénabou](#ref-benabou) explains the bicategorical setting.
 
-The full ordinary Yoneda lemma below is mathematical development adapted from
-the [HoTT Book](#ref-hott-book). The active artifact checks native
-representables and the shaped Cat-valued co-Yoneda beta/fusion equations. It
-does not yet package a general Cat-valued Yoneda equivalence or a semantic
-coend. [Kelly](#ref-kelly) supplies enriched background for these patterns,
-while [Bénabou](#ref-benabou) is a classical reference for their bicategorical
-organization.
+Section 13.14 returns to the question about naturality. After the study
+of interchange and higher dependent Homs, [Section 29.11](#higher-yoneda)
+will give the proof for coherent transformations and explain what changes
+for lax sections and for paths.
 
 ## 13.1 Representables And Variance
 
@@ -51,7 +49,7 @@ y:\mathcal A\longrightarrow
 [\mathcal A^{\mathrm{op}},\mathsf{Set}].
 $$
 
-The active formal development also lifts this picture from sets to
+The same variance calculation extends from sets to
 Cat-valued presheaves. Its Yoneda presheaf evaluates to the represented hom,
 and restriction reuses the existing pullback of directed families. Gathering
 all arrows into $a$ produces the restriction-oriented total
@@ -69,10 +67,8 @@ by developing these constructions as mathematics, separating witness-bearing
 higher sieves from proposition-valued membership, and explaining why sieve
 pullback is the natural language of a changing probe.
 
-This bridge does not strengthen the Yoneda theorem claimed in the present
-chapter. A general Cat-valued Yoneda equivalence and full-faithfulness theorem
-remain separate from the checked representable action and shaped co-Yoneda
-calculation below.
+In this description of a sieve, the arrows all end at the representing
+object. We will also need the other choice of variance.
 
 There is a covariant mirror
 
@@ -133,11 +129,15 @@ P[f]\bigl(\alpha_a(\mathrm{id}_a)\bigr)
 =\alpha_x(f).
 $$
 
-Thus
-$\operatorname{decode}(\operatorname{encode}(\alpha))=\alpha$ by
-extensionality. The proof has the same shape as Chapter 8: choose a code by
-evaluation, decode it by functorial transport, and calculate both composites.
-Here the distinguished constructor is the identity arrow of a representable.
+To pass from this calculation to equality of transformations, use
+function extensionality for the components. After transport along that
+equality, two proofs of naturality at the same input agree because
+each value $P(x)$ is a set. This second step explains why the formal
+statement asks for set-valuedness.
+
+The proof has the same shape as the calculation of Chapter 8. Evaluation
+extracts a code, functorial transport decodes it, and the identity arrow
+is the distinguished input at which the two procedures meet.
 
 The covariant form is equally important. For
 $Q:\mathcal A\to\mathsf{Set}$,
@@ -155,10 +155,22 @@ $f:a\to x\mapsto Q[f](q)$.
 
 > **Formal status — checked (`CategoryTheory.YonedaFundamental`).** Evidence
 > `UCAT-YONEDA` (@stacks[001P], @cisinski[9.3], @mathlib[CategoryTheory.Yoneda]).
-> `CategoryTheory.yoneda_lemma_equiv` proves the `0`-axiom `TypeEquiv`
-> $\operatorname{Nat}(\mathcal{A}(-, a), P) \simeq P(a)$ via evaluation at
-> $\mathrm{id}_a$ and functorial decoding, paired with the Twisted Arrow
-> Category `TwistedArrowCat1` (@cisinski[9.2]).
+> The declaration `CategoryTheory.yoneda_lemma_equiv` takes the covariant
+> diagram $Q$ and a proof that each $Q(x)$ is a set. It gives inverse
+> data, written `≃ᵢ`. Applying it to the opposite category gives the
+> presheaf version. `OrdinaryYoneda.presheaf` uses `Equiv.ofInverseData`
+> to obtain the contractible-fibre form `≃`, with the same evaluation map.
+
+```en
+import CategoryTheory.RepresentingObject
+open CategoryTheory
+
+theorem evaluatePresheaf (C : Cat1) (a : cObj C)
+    (P : Copresheaf (OpCat1 C))
+    (sets : forall (x : cObj C), IsSetGrpd (P.fst x))
+    (s : CopshHom (OpCat1 C) (YonedaPresheaf C a) P) :
+    (OrdinaryYoneda.presheaf C a P sets).fst s = s.fst a (cId C a) := rfl
+```
 
 ## 13.3 Full Faithfulness And Uniqueness Of Representation
 
@@ -174,17 +186,39 @@ Under this equivalence, an arrow $u:a\to b$ corresponds to
 postcomposition by $u$. Hence the Yoneda embedding is fully faithful: it
 recovers every hom from the natural maps between representables.
 
-More generally, a representation of $P$ consists of an object $a$ and a
-natural isomorphism $y(a)\cong P$. If $a$ and $b$ both represent $P$, full
-faithfulness produces a canonical isomorphism $a\cong b$. When
-$\mathcal A$ is a univalent category, this isomorphism corresponds to object
-identity, and representability becomes a property rather than an uncontrolled
-choice of presentation.
+Let $s$ and $t$ present $P$ at $a$ and $b$. Thus $s^+:y(a)\to P$ and
+$s^-:P\to y(a)$ are natural maps with pointwise inverse laws. Use
+the same notation for $t$. There is a distinguished comparison
+and an arrow back,
 
-> **Formal status — checked (`CategoryTheory.YonedaFundamental`).** This
-> full-faithfulness and uniqueness result is proved with `0` axioms in
-> `yoneda_embedding_fully_faithful` and `right_adjoint_unique_eq_of_univalent`
-> under `UCAT-YONEDA` and `YONEDA-FULLY-FAITHFUL`.
+$$
+ f=t^-_a(s^+_a(1_a)):a\to b,\qquad
+ g=s^-_b(t^+_b(1_b)):b\to a.
+$$
+
+Naturality of $s^-$ moves $f$ inside $s^-$. Naturality of $t^+$
+then replaces $P(f)(t^+_b(1_b))$ by $t^+_a(1_b f)=t^+_a(f)$.
+Consequently
+$$
+ gf=s^-_a(t^+_a(f))=s^-_a(s^+_a(1_a))=1_a .
+$$
+Interchanging $s$ and $t$ gives $fg=1_b$. The arrow $f$ is uniquely
+determined by the equation $t^+_a(f)=s^+_a(1_a)$, since applying
+$t^-_a$ solves it. This constructs the isomorphism using just the
+two presentations. If the category is univalent, applying its
+isomorphism-to-identity map gives $a=b$. The specified round trip
+recovers the very same isomorphism.
+
+<!-- evidence:YONEDA-FULLY-FAITHFUL -->
+<!-- evidence:REPRESENTING-OBJECT-IDENTITY -->
+
+> **Formal status — checked.** `YONEDA-FULLY-FAITHFUL` requires
+> set-valued Homs for the fully faithful embedding. In
+> `REPRESENTING-OBJECT-IDENTITY` the maps are supplied with their
+> inverse laws. `OrdinaryYoneda.uniqueIso` and `OrdinaryYoneda.determined`
+> use no univalence. `identify` and `recoverIso` use univalence of the
+> given category. The path concerns the two representing objects.
+> Equality of all the data of two presentations is a further statement.
 
 ## 13.4 Native Representable Families
 
@@ -214,9 +248,10 @@ action on cells between possible $q$'s.
 
 <!-- evidence:CAT-REPRESENTABLE -->
 
-> **Formal status — checked.** Evidence `CAT-REPRESENTABLE`.
-> `Rep_catd` owns the fixed-source family and
-> `Rep_transport_func` owns its upper-star source action.
+> **Formal status — checked.** `CAT-REPRESENTABLE`.
+> `Transfor.rays` gives the covariant family. The construction
+> `BasedComparison.whole` identifies its action by precomposition
+> before choosing the next arrow.
 
 The outgoing-arrow category from Chapter 5 is the total category
 
@@ -274,10 +309,14 @@ This two-variable view is the bridge from Yoneda to profunctors. It makes
 contravariance and covariance simultaneous, lets endpoint functors vary, and
 turns hom transposition for an adjunction into a comparison of profunctors.
 
-The price of the richer codomain is that ordinary elementwise proofs no longer
-automatically supply all higher naturality. The active development therefore
-selects shaped elements and explicit comparison maps before claiming a
-general coend-based composition.
+Category-valued naturality has higher data. In Sections 13.6–13.12
+we use the language of profunctors to state what must be supplied
+to carry out a tensor calculation. The names of constructions
+in that discussion describe a mathematical interface inherited
+from the earlier presentation. The checked Endash examples use
+the explicit ordinary weight and coend constructions. The
+higher theorem in Section 29.11 has a different proof through
+coherent transformation categories.
 
 ## 13.6 Cat-Valued Profunctors
 
@@ -308,9 +347,9 @@ directed-family and transfor calculus of Chapters 2 and 9.
 
 <!-- evidence:PROF-CATEGORY -->
 
-> **Formal status — checked.** Evidence `PROF-CATEGORY`.
-> `Prof_base(A,B)=A^op times B`; `Prof_cat` is the fixed-endpoint
-> category and `ProfMap` its vertical-map classifier.
+> **Formal status — mathematical development.** `PROF-CATEGORY`.
+> This is the ambient profunctor notation. The ordinary calculation uses a family and its action on the two variables. The evidence register describes
+> the related checked instance and its precise scope.
 
 The Homd coefficient $Q$ of Chapter 2 is a separate curried construction
 with its specific index category $P(I)$. It does not change this product-base
@@ -376,10 +415,9 @@ $$
 
 <!-- evidence:PROF-REPRESENTABLE -->
 
-> **Formal status — checked.** Evidence `PROF-REPRESENTABLE`.
-> `Unit_prof` owns the hom profunctor, and `Hom_prof_along(F,G)` is
-> its endpoint-reindexed presentation with the two-sided `Hom_fapp0`
-> action.
+> **Formal status — mathematical development.** `PROF-REPRESENTABLE`.
+> The formula determines both actions of the Hom family. Paragraph 13.4 supplies the corresponding fixed-source computation. The evidence register describes
+> the related checked instance and its precise scope.
 
 Two specializations are useful. The **companion** of
 $F:A\to B$ is represented covariantly by `F`; the **conjoint** is
@@ -419,9 +457,9 @@ $$
 
 <!-- evidence:PROF-REINDEXING -->
 
-> **Formal status — checked.** Evidence `PROF-REINDEXING`.
-> `Prof_reindex` is the stable object owner and
-> `Prof_reindex_func` provides its vertical functorial action.
+> **Formal status — mathematical development.** `PROF-REINDEXING`.
+> Composition with the two endpoint maps explains the variance. Its compatibility with a proposed tensor would require a law on that tensor. The evidence register describes
+> the related checked instance and its precise scope.
 
 The separation between a profunctor and its reindexed view is analogous to the
 separation between WalkingEnd and `BNat`. A readable model or pullback
@@ -449,10 +487,9 @@ $$
 
 <!-- evidence:PROF-REPRESENTATION-PACKAGE -->
 
-> **Formal status — checked.** Evidence
-> `PROF-REPRESENTATION-PACKAGE`. The classifiers are
-> `IsRepresentedBy_iso` and `Representation_iso`; the current
-> comparison is ordinary isomorphism evidence in `Prof_cat`.
+> **Formal status — mathematical development.** `PROF-REPRESENTATION-PACKAGE`.
+> Here the representing functor and its two comparison maps are
+> hypotheses. Representation by an object is checked in Section 13.3.
 
 This is a useful universal-property interface even before uniqueness of the
 representing object is packaged. A weighted limit, for example, can be
@@ -488,10 +525,9 @@ The narrow application operation sends a shaped element of `R'` through
 
 <!-- evidence:PROF-SHAPED-CELLS -->
 
-> **Formal status — checked.** Evidence `PROF-SHAPED-CELLS`.
-> `Prof_transf_cat` is the endpoint-changing cell category,
-> `Prof_hom` is its unit-source specialization, and
-> `Prof_cell_apply` is the selected application operation.
+> **Formal status — mathematical development.** `PROF-SHAPED-CELLS`.
+> A moving endpoint is a parameter in this interface. Its action
+> must be supplied with the comparison.
 
 The operation is intentionally narrower than arbitrary horizontal
 composition of equipment cells. It supplies the consumer needed by the
@@ -523,31 +559,23 @@ $$
 \int^{b:B}P(a,b)\times Q(b,x).
 $$
 
-This formula is the intended mathematical reading, not a definition unfolded
-by the active kernel. `Prof_tensor` is opaque. What is exposed is the
-behavior required by current consumers:
-
-- reindexing in the outer endpoints distributes through the tensor;
-- the middle category stays fixed;
-- vertical maps in both factors induce a vertical map of tensors;
-- compatible shaped elements compose to a shaped tensor element.
+To calculate with such a composite, suppose that reindexing the two
+outer endpoints commutes with forming the tensor, that maps in the
+two factors act on tensors, and that compatible elements at the
+middle object give a tensor element. The middle category stays
+fixed. The universal property of the coend is what lets one change
+the presentation of the middle object.
 
 <!-- evidence:PROF-TENSOR -->
 
-> **Formal status — checked.** Evidence `PROF-TENSOR`. The fixed-middle
-> object is `Prof_tensor`; `Prof_tensor_func` owns fixed-endpoint
-> bifunctoriality and `Prof_tensor_hom_hom` composes shaped elements.
-
-Opacity is mathematically honest here. A genuine coend construction would
-need a quotient or universal colimit with its own eliminator and computation
-rules. The selected tensor can support tested cut-elimination interfaces
-without serving as evidence that this general construction has already been
-built.
+> **Formal status — mathematical development.** `PROF-TENSOR`.
+> This is a specification of a category-valued operation.
+> The ordinary set-valued realization by a coequalizer is
+> treated in Section 13.15.
 
 ## 13.12 The Shaped Co-Yoneda Cut
 
-The unit profunctor should behave as a unit for tensor. The active interface
-supplies natural maps in both orientations:
+The unit property requires maps in both orientations. Write them as follows.
 
 $$
 \begin{aligned}
@@ -580,16 +608,17 @@ $$
 
 <!-- evidence:PROF-COYONEDA -->
 
-> **Formal status — checked.** Evidence `PROF-COYONEDA`.
-> `Prof_coyoneda_cov_transf` and
-> `Prof_coyoneda_con_transf` are the two natural transformations;
-> their component maps have the shaped-element beta equations above.
+> **Formal status — checked.** For the ordinary instance of
+> `PROF-COYONEDA`, let $C$ be a category, $F$ a covariant
+> diagram, $x$ an object and $Z$ a set. Maps from the weighted
+> colimit with weight $C(-,x)$ to $Z$ have inverse data with
+> maps $F(x)\to Z$. The forward operation reads a cowedge at
+> $(1_x,u)$. Its inverse sends $(f,u)$ to the value on $F(f)u$.
+> `CategoryTheory.coYoneda_representable_colimit_equiv` establishes
+> the two inverse laws. The displayed higher tensor equations are
+> the intended generalization, with the stated additional structure.
 
-These equations are the chapter's central theorem. They express Yoneda-style
-evaluation as computation: insert an identity-shaped hom, form the composite,
-and the co-Yoneda counit removes the cut.
-
-The transformations also fuse with an arbitrary vertical map
+Under the stronger hypotheses the transformations also fuse with an arbitrary vertical map
 $r:P\to P'$. Applying the naturality component of co-Yoneda to
 $p\otimes\mathrm{id}$ reduces to applying `r` directly to `p`:
 
@@ -616,7 +645,7 @@ $$
 
 Yoneda explains both the representing object and its uniqueness. The
 profunctor formulation adds simultaneous naturality in the source probe and
-in $b$. For arbitrary $M:I\to A$ and $H:K\to B$, the active comparison is
+in $b$. For probes $M:I\to A$ and $H:K\to B$, the corresponding comparison is
 
 $$
 \operatorname{Hom}_B(FM,H)
@@ -626,53 +655,66 @@ $$
 
 <!-- evidence:ADJ-HOM-PROF-COMPARISON -->
 
-> **Formal status — checked.** Evidence
-> `ADJ-HOM-PROF-COMPARISON`. The adjunction supplies this reindexable
-> `ProfComparison`; its push and pull operations have the generic
-> comparison beta/eta laws.
+> **Formal status — checked.** `ADJ-HOM-PROF-COMPARISON`
+> gives the two transpositions on the object types of the Homs.
+> Reindexing the mathematical comparison explains which naturality
+> would be needed to vary both probes coherently.
 
-Conversely, an ordinary pointwise family of such representations reconstructs
-a right adjoint only after the representing objects and comparisons have been
-made coherent in $b$. The active representation package records a chosen
-representing functor and ordinary isomorphism evidence in the profunctor
-category, but no general reverse constructor from that package to
-`Adjunction` is asserted.
+Conversely, a choice of representing object for each $b$ gives a
+right adjoint only once the choices and comparison maps fit the
+arrows of the diagram.
 
 <!-- evidence:UCAT-ADJOINT-REPRESENTABILITY -->
 
 > **Formal status — checked (`CategoryTheory.YonedaFundamental`).** Evidence
 > `UCAT-ADJOINT-REPRESENTABILITY` provides `RightAdjoint1` and Yoneda
 > comparison `right_adjoint_unique_iso`, while `PROF-REPRESENTATION-PACKAGE`,
-> checked in Section 13.9, supplies the native `Cat`-valued representation
-> interface.
+> in Section 13.9 describes the corresponding representation problem
+> for higher categories.
 
 This is the bridge to weighted universals. A weighted cone construction will
 produce another profunctor; a weighted limit is the functor that represents
 it. The same comparison beta/eta laws will eliminate the corresponding
 universal cuts.
 
-## 13.14 The Full Cat-Valued Yoneda Boundary
+## 13.14 What Can Evaluation Recover?
 
-The computations capture an essential Yoneda idea: represented hom data can
-be inserted as an identity-shaped cut and then eliminated. The existing
-right-representable embedding, endpoint reindexing, shaped cells, and
-co-Yoneda maps give a credible computational core for a broader theorem.
+Replace the sets of Section 13.2 by higher categories. Let $G$ be a
+weak diagram, $Y_a(x)=\mathcal A(a,x)$, and $s:Y_a\Rightarrow G$.
+Applying its naturality square at $f:a\to x$ to $1_a$ gives the
+comparison from $G(f)(s_a(1_a))$ to $s_x(f)$, with the unit
+comparisons understood. This is exactly where the ordinary proof
+used the naturality equation. A directed square alone does not
+identify its two ends.
 
-A full Cat-valued Yoneda theorem would package more. One expects a functor
-from `A` into an appropriate presheaf or profunctor category, a precise
-mapping-category equivalence, naturality in the represented object and the
-presheaf, and a proof that the embedding is fully faithful at every retained
-cell level. Those data have not been gathered into one active theorem.
+There are three useful conclusions.
 
-<!-- evidence:YONEDA-FULLY-FAITHFUL -->
+* In the category of lax sections on the coslice, reconstruction
+  has a directed comparison back to the section. A noninvertible
+  return occurs even over the walking arrow.
+* In the coherent Hom of weak diagrams the mixed comparisons carry
+  coherent reversals. Evaluation gives a categorical equivalence.
+  Applying this result to $Y_b$ identifies the action of the whole
+  represented embedding on $\mathcal A(b,a)$.
+* For diagrams of spaces we can ask for an equivalence of **types**.
+  The passage from a modification to a path needs an identity
+  principle for the actual transformation category. We will give
+  two precise hypotheses for the two different domains.
 
-> **Formal status — checked (`CategoryTheory.YonedaFundamental`).** Evidence
-> `YONEDA-FULLY-FAITHFUL` (@stacks[001P], @cisinski[9.3],
-> @mathlib[CategoryTheory.Yoneda]). In the set-valued 1-category layer,
-> `TwistedArrowCat1`, `yoneda_lemma_equiv`, and
-> `yoneda_embedding_fully_faithful` establish the complete `0`-axiom Yoneda
-> equivalence and fully faithful Yoneda embedding, complementing the native
-> `Cat`-valued shaped co-Yoneda beta cuts above.
+<!-- evidence:COHERENT-YONEDA-EVALUATION -->
+
+> **Formal status — checked.** The middle statement uses
+> `COHERENT-YONEDA-EVALUATION`. The hypotheses, the two other
+> conclusions and their witnesses appear in
+> [Section 29.11](#higher-yoneda). The direction $b\to a$ above
+> comes from using the covariant $Y_a$. For comparison, the ordinary
+> presheaf computation in Section 13.3 uses $a\to b$
+> (@stacks[001P], @cisinski[9.3], @mathlib[CategoryTheory.Yoneda]).
+
+The example also checks the twisted arrow category
+(@cisinski[9.2]) alongside the ordinary comparison. The functor
+from discrete Booleans to the ordered pair preserves the objects,
+yet the arrow from false to true has no preimage.
 
 ```en
 import CategoryTheory.YonedaFundamental
@@ -690,8 +732,9 @@ import CategoryTheory.YonedaFundamental
 def badBackArrow : CategoryTheory.cHom CategoryTheory.DiscreteBoolCat false true := rfl
 ```
 
-The checked beta equations remain valuable without that package. They are
-local computational theorems, not merely motivational analogies.
+The co-Yoneda equations in Section 13.12 compute specified tensor
+expressions. A categorical equivalence for evaluation does not construct
+the quotient needed to compose arbitrary profunctors.
 
 ## 13.15 The Coend And Bicategorical Boundary
 
@@ -704,9 +747,9 @@ To promote the tensor to a general profunctor composition, one would need:
 - horizontal composition of arbitrary endpoint-changing cells;
 - compatibility with opposites, reindexing, and internal homs.
 
-Only selected parts of this list are active. Fixed-endpoint tensor action,
-outer reindexing, shaped composition, and both co-Yoneda counits have checked
-owners. They do not automatically assemble into a bicategory.
+The set-valued proof below uses the hypothesis that the target
+is a set. Extending the same construction to a category-valued
+target would require a separate analysis of its higher eliminators.
 
 <!-- evidence:PROF-GENERAL-COEND -->
 

@@ -1,0 +1,83 @@
+/- Frame changes on a fixed map and the whole action of a composite
+   on either leg. The domain of each retraction is a full Hom. -/
+import Yoneda.ConeEvaluation
+import Yoneda.UndoRestriction
+import Yoneda.MapFrames
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+namespace MapBeta
+
+def insert.{i} (T : WeakCat i) (p : Map.{i,i} T T) :
+    Arrow.{i} (WeakMap.{i,i} T T) p (WeakMap.thenWeak.{i,i,i} T T T (WeakMap.identity.{i} T) p) :=
+  let L := WeakMap.{i,i} T T
+  let N := WeakMapGrayOplax.{i,i} L L
+  let a := WeakMap.precomposeWeak.{i,i,i} T T T (WeakMap.identity.{i} T)
+  let b := WeakMap.identity.{i} L
+  let r := WeakMap.restrictId.{i,i} T T
+  let s := WeakMap.restrictIdChoice.{i,i} T T
+  let v := WReverse.{i} N a b r s
+  WeakCone.send.{i,i} N L (WeakMapGrayOplax.evaluation.{i,i} L L p) b a v
+
+def normal.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :=
+  let C := WView.{j} B
+  let y := value.{i,j} K B Q x
+  WPost.{j} C U y y (WeakCone.send.{i,j} K C Q x x (leg.{i} K x h x))
+def VE.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :=
+  let H := WView.{j} (Hom B U (value.{i,j} K B Q x))
+  let T := test.{i,j} K B U Q
+  WeakMap.thenWeak.{j,max i j,j} H T H (E.{i,j} K B x h U Q) (V.{i,j} K B x U Q)
+
+def expand.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :
+    let H := WView.{j} (Hom B U (value.{i,j} K B Q x))
+    Arrow.{j} (WeakMap.{j,j} H H) (normal.{i,j} K B x h U Q) (VE.{i,j} K B x h U Q) :=
+  let C := WView.{j} B
+  let L := M.{i,j} K B
+  let y := value.{i,j} K B Q x
+  let P := constant.{i,j} K B U
+  let Y := constant.{i,j} K B y
+  let H := WView.{j} (Hom B U y)
+  let M0 := WeakMap.{j,j} H H
+  let D := WHom.{max i j} L P Y
+  let T := WHom.{max i j} L P Q
+  let N := WeakMap.{max i j,j} D H
+  let t := atDiagram.{i,j} K B x h Q
+  let d := flat.{i,j} K B U y
+  let g := WPost.{max i j} L P Y Q t
+  let v := V.{i,j} K B x U Q
+  let e := V.{i,j} K B x U Y
+  let s := normal.{i,j} K B x h U Q
+  let l := WeakMap.identity.{j} H
+  let r := WeakMap.thenWeak.{j,max i j,j} H D H d e
+  let a := WeakMap.thenWeak.{j,j,j} H H H l s
+  let b := WeakMap.thenWeak.{j,j,j} H H H r s
+  let k := WeakMap.thenWeak.{max i j,j,j} D H H e s
+  let m := WeakMap.thenWeak.{max i j,max i j,j} D T H g v
+  let c := WeakMap.thenWeak.{j,max i j,j} H D H d k
+  let w := WeakMap.thenWeak.{j,max i j,j} H D H d m
+  let z := VE.{i,j} K B x h U Q
+  let ep := WeakMap.evaluation.{i,j} K C x
+  let unit := WeakMap.weakenUnit.{i,j} K B x U y
+  let pair := WeakMap.pairPost.{max i j,j} L C ep P Y Q t
+  let r0 := insert.{j} H s
+  let r1 := WeakCone.send.{j,j} M0 M0 (WeakMap.postcomposeWeak.{j,j,j} H H H s) l r unit
+  let r2 := ReindexProduct.atMap.{j,max i j,j,j} H D H H d e s
+  let r3 := WeakCone.send.{max i j,j} N M0 (WeakMap.precomposeWeak.{j,max i j,j} H D H d) k m pair
+  let r4 := UndoRestriction.revert.{j,max i j,max i j,j} H D T H d g v
+  let p1 := WComp.{j} M0 s a b r1 r0
+  let p2 := WComp.{j} M0 s b c r2 p1
+  let p3 := WComp.{j} M0 s c w r3 p2
+  WComp.{j} M0 s w z r4 p3
+
+theorem reads.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U (value.{i,j} K B Q x)) :
+    let H := WView.{j} (Hom B U (value.{i,j} K B Q x))
+    let s := normal.{i,j} K B x h U Q
+    let z := VE.{i,j} K B x h U Q
+    WeakCone.component.{j,j} H H s z (expand.{i,j} K B x h U Q) u =
+      WId.{j} H (WeakMap.apply.{j,j} H H s u) := rfl
+end MapBeta

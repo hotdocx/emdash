@@ -542,13 +542,12 @@ def termProjStrict (F : StrictCat 0) : Functor F TerminalCat :=
 def terminalProjNativeChevalley (F : StrictCat 0) :
     IsNativeChevalleyFibration (termProjStrict F) :=
   (commaSnd (idStrictFun TerminalCat) (termProjStrict F),
-    (rfl,
-      (idCat (FunCatCart F F) (idStrictFun F),
-        (idCat
-          (FunCatCart (ChevalleyCommaCat (termProjStrict F)) (ChevalleyCommaCat (termProjStrict F)))
-          (idStrictFun (ChevalleyCommaCat (termProjStrict F))),
-          (fun (_ : Obj F) => rfl,
-           fun (_ : Obj (ChevalleyCommaCat (termProjStrict F))) => rfl)))))
+    (idCat (FunCatCart F F) (idStrictFun F),
+      (idCat
+        (FunCatCart (ChevalleyCommaCat (termProjStrict F)) (ChevalleyCommaCat (termProjStrict F)))
+        (idStrictFun (ChevalleyCommaCat (termProjStrict F))),
+        (fun (_ : Obj F) => rfl,
+         fun (_ : Obj (ChevalleyCommaCat (termProjStrict F))) => rfl))))
 
 def prodFstStrict (K F : StrictCat 0) : Functor (K × F) K :=
   fun^f (kx : K × F) : K => kx.fst
@@ -569,15 +568,14 @@ def prodFstTerminalRightAdj (F : StrictCat 0) :
 def prodFstTerminalBaseChevalley (F : StrictCat 0) :
     IsNativeChevalleyFibration (prodFstStrict TerminalCat F) :=
   (prodFstTerminalRightAdj F,
-    (rfl,
-      (idCat (FunCatCart (ProdCat TerminalCat F) (ProdCat TerminalCat F)) (idStrictFun (ProdCat TerminalCat F)),
-        (idCat
-          (FunCatCart
-            (ChevalleyCommaCat (prodFstStrict TerminalCat F))
-            (ChevalleyCommaCat (prodFstStrict TerminalCat F)))
-          (idStrictFun (ChevalleyCommaCat (prodFstStrict TerminalCat F))),
-          (fun (_ : Obj (ProdCat TerminalCat F)) => rfl,
-           fun (_ : Obj (ChevalleyCommaCat (prodFstStrict TerminalCat F))) => rfl)))))
+    (idCat (FunCatCart (ProdCat TerminalCat F) (ProdCat TerminalCat F)) (idStrictFun (ProdCat TerminalCat F)),
+      (idCat
+        (FunCatCart
+          (ChevalleyCommaCat (prodFstStrict TerminalCat F))
+          (ChevalleyCommaCat (prodFstStrict TerminalCat F)))
+        (idStrictFun (ChevalleyCommaCat (prodFstStrict TerminalCat F))),
+        (fun (_ : Obj (ProdCat TerminalCat F)) => rfl,
+         fun (_ : Obj (ChevalleyCommaCat (prodFstStrict TerminalCat F))) => rfl))))
 
 /-- **3. General `K × F → K` Right-Adjoint Functor, Lali Retraction (`rfl`), & Universal
     Cartesian Lift Factorization (`0` `Cat1` Records, Valid for `Path Circle × Path Circle → Path Circle`!)**: -/

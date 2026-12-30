@@ -1,0 +1,84 @@
+import Yoneda.TestedChange
+import Yoneda.Marked
+open TestedSquare
+open TestedYoneda
+namespace NaturalInterval
+
+-- A coherent presentation of the actual transformation. The path
+-- to the realization is part of the boundary data.
+def Presented (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y) :=
+  Sigma (t : Native U V X Y d g),
+    Sigma (s : Square U V X Y d g), include U V X Y d g s = t
+
+def reversible (K : StrictCat 1) (x y : Obj K) (p : x = y) :
+    WRev.{1} (WView.{1} K) x y ((coreIncl K).map1 x y p) :=
+  Eq.rec.{1,1} (Obj K) x
+    (fun z h => WRev.{1} (WView.{1} K) x z ((coreIncl K).map1 x z h))
+    (WIdChoice.{1} (WView.{1} K) x) y p
+
+def Reversal (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (t : Native U V X Y d g) :=
+  let a := component U V X Y d g t WalkingArrow.zero
+  let b := component U V X Y d g t WalkingArrow.one
+  WRev.{1} (WView.{1} (Hom C U Y)) (g ∘ a) (b ∘ d)
+    (WeakMap.observe.{0,1} A B [promoted U V d,promoted X Y g,t]
+      [WalkingArrow.zero,WalkingArrow.one,WalkingArrow.seg])
+
+def marked (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (t : Presented U V X Y d g) : Reversal U V X Y d g t.fst :=
+  let s := t.snd.fst
+  Eq.ndrec.{1,1} (Native U V X Y d g) (include U V X Y d g s) (Reversal U V X Y d g)
+    (reversible (Hom C U Y) (g ∘ s.fst.fst) (s.fst.snd ∘ d) s.snd) t.fst t.snd.snd
+
+def Maps (Z X Y : StrictCat 0) (g : Functor X Y) :=
+  Presented Z Z X Y (id Z) g
+def restrictAt (Z X Y : StrictCat 0) (g : Functor X Y) (t : Maps Z X Y g) :=
+  component Z Z X Y (id Z) g t.fst WalkingArrow.zero
+def keep (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    Maps Z X Y g := (include Z Z X Y (id Z) g s,(s,rfl))
+def extend (Z X Y : StrictCat 0) (g : Functor X Y) (u : Functor Z X) :=
+  keep Z X Y g (build Z X Y g u)
+
+theorem etaAll (Z X Y : StrictCat 0) (g : Functor X Y) (t : Maps Z X Y g) :
+    extend Z X Y g (restrictAt Z X Y g t) = t :=
+  let s := t.snd.fst
+  let h := include Z Z X Y (id Z) g s
+  let R := Tests Z X Y g
+  let a := build Z X Y g (ev Z X Y g s)
+  let b := Eq.ndrec.{1,1} R a (fun q => keep Z X Y g a = keep Z X Y g q) rfl s (eta Z X Y g s)
+  Eq.rec.{1,1} (Native Z Z X Y (id Z) g) h
+    (fun k p => extend Z X Y g (component Z Z X Y (id Z) g k WalkingArrow.zero) =
+      ((k,(s,p)) : Maps Z X Y g)) b t.fst t.snd.snd
+
+def all (Z X Y : StrictCat 0) (g : Functor X Y) :
+    Maps Z X Y g ≃ Functor Z X :=
+  Equiv.ofInverseData (Maps Z X Y g) (Functor Z X)
+    (restrictAt Z X Y g,(extend Z X Y g,(etaAll Z X Y g,fun _ => rfl)))
+
+-- Retain the path between an arbitrary representative and the
+-- included square when calculating its actual left component.
+theorem forget (Z X Y : StrictCat 0) (g : Functor X Y) (t : Maps Z X Y g) :
+    ev Z X Y g t.snd.fst = restrictAt Z X Y g t :=
+  let s := t.snd.fst
+  Eq.ndrec.{1,1} (Native Z Z X Y (id Z) g) (include Z Z X Y (id Z) g s)
+    (fun w => ev Z X Y g s = component Z Z X Y (id Z) g w WalkingArrow.zero) rfl t.fst t.snd.snd
+
+def move (W Z U V X Y : StrictCat 0) (k : Functor W Z) (f : Functor U V) (g : Functor X Y)
+    (t : Square U V X Y f g) (s : Maps Z U V f) :=
+  keep W X Y g (TestedChange.both W Z U V X Y k f g t s.snd.fst)
+
+theorem natural (W Z U V X Y : StrictCat 0) (k : Functor W Z) (f : Functor U V) (g : Functor X Y)
+    (t : Square U V X Y f g) (s : Maps Z U V f) :
+    restrictAt W X Y g (move W Z U V X Y k f g t s) =
+    (t.fst.fst ∘ (restrictAt Z U V f s ∘ k)) :=
+  let u := ev Z U V f s.snd.fst
+  Eq.ndrec.{1,1} (Functor Z U) u
+    (fun w => (t.fst.fst ∘ (u ∘ k)) = (t.fst.fst ∘ (w ∘ k)))
+    rfl (restrictAt Z U V f s) (forget Z U V f s)
+
+theorem inverseNatural (W Z U V X Y : StrictCat 0) (k : Functor W Z) (f : Functor U V) (g : Functor X Y)
+    (t : Square U V X Y f g) (u : Functor Z U) :
+    extend W X Y g (t.fst.fst ∘ (u ∘ k)) =
+    move W Z U V X Y k f g t (extend Z U V f u) :=
+  etaAll W X Y g (move W Z U V X Y k f g t (extend Z U V f u))
+end NaturalInterval

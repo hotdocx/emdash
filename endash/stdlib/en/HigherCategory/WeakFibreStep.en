@@ -1,0 +1,28 @@
+import HigherCategory.WeakFibre
+open WeakFibre
+open NativeAction
+namespace WeakFibreStep
+
+def sent.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Positive.{i,j} A D)
+    (x : WObj.{i} A) (u : WObj.{j} (D x)) (y : WObj.{i} A) :
+    WObj.{max i j} (LaxMap.{i,j} (WHom.{i} A x y) (D y)) :=
+  LaxMap.thenWeak.{i,j,j} (WHom.{i} A x y) (WeakMap.{j,j} (D x) (D y)) (D y)
+    (E x y) (WeakMap.evaluation.{j,j} (D x) (D y) u)
+
+def pulled.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Negative.{i,j} A D)
+    (x y : WObj.{i} A) (v : WObj.{j} (D y)) :
+    WObj.{max i j} (LaxMap.{i,j} (WHom.{i} A x y) (D x)) :=
+  LaxMap.thenWeak.{i,j,j} (WHom.{i} A x y) (WeakMap.{j,j} (D y) (D x)) (D x)
+    (E x y) (WeakMap.evaluation.{j,j} (D y) (D x) v)
+
+def afterPlus.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Positive.{i,j} A D)
+    (x : WObj.{i} A) (u : WObj.{j} (D x)) (y : WObj.{i} A) (v : WObj.{j} (D y)) :
+    Negative.{i,j} (WHom.{i} A x y) (plus.{i,j} A D E x u y v) :=
+  outgoing.{i,j} (WHom.{i} A x y) (D y) (sent.{i,j} A D E x u y) v
+
+def afterMinus.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Negative.{i,j} A D)
+    (x : WObj.{i} A) (u : WObj.{j} (D x)) (y : WObj.{i} A) (v : WObj.{j} (D y)) :
+    Positive.{i,j} (WHom.{i} A x y) (minus.{i,j} A D E x u y v) :=
+  incoming.{i,j} (WHom.{i} A x y) (D x) (pulled.{i,j} A D E x y v) u
+
+end WeakFibreStep

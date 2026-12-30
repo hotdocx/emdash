@@ -1,0 +1,75 @@
+/- Apply a transformation at a variable argument using the whole
+   map on parameterized sections. The two diagrams may be weak. -/
+import Yoneda.DirectedYoneda
+import Yoneda.CoherentProjection
+import Yoneda.ActualNat
+open LocalFibre
+open Marked
+open DirectedYoneda
+namespace DirectRestriction
+
+def local.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) :=
+  let K := Total.coslice.{i} A a
+  let C := WView.{j} B
+  let L := WeakMap.{i,j} A C
+  let M := WeakMap.{i,j} K C
+  let p := Total.projection.{i,i} A (Presented.represent.{i} A a)
+  WeakMap.local.{max i j,max i j} L M (WeakMap.precomposeWeak.{i,i,j} K A C p) P Q
+
+def applyAt.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U)) :
+    Map.{max i j,max i j} (ActualNat.T.{i,j} A (WView.{j} B) P Q) (S.{i,j} A a B Q U) :=
+  let K := Total.coslice.{i} A a
+  let C := WView.{j} B
+  let M := WeakMap.{i,j} K C
+  let R := ConeRestriction.constant.{i,j} K B U
+  let p := pull.{i,j} A a B P
+  let q := pull.{i,j} A a B Q
+  let e := give.{i,j} A a B P U u
+  WeakMap.thenWeak.{max i j,max i j,max i j} (ActualNat.T.{i,j} A C P Q)
+    (WHom.{max i j} M p q) (S.{i,j} A a B Q U) (local.{i,j} A a B P Q)
+    (WPre.{max i j} M R p q e)
+
+def uncurry.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U)) :
+    Map.{max i (j+1),max i j} (Coherent.T.{i,j} A (WView.{j} B) P Q) (S.{i,j} A a B Q U) :=
+  let C := WView.{j} B
+  WeakMap.thenWeak.{max i (j+1),max i j,max i j} (Coherent.T.{i,j} A C P Q)
+    (ActualNat.T.{i,j} A C P Q) (S.{i,j} A a B Q U) (Coherent.underlying.{i,j} A C P Q)
+    (applyAt.{i,j} A a B P Q U u)
+
+def image.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U)) :=
+  WeakMap.apply.{max i j,max i j} (ActualNat.T.{i,j} A (WView.{j} B) P Q) (S.{i,j} A a B Q U)
+    (applyAt.{i,j} A a B P Q U u)
+
+theorem atInput.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.raw.{i,j} A (WView.{j} B) P Q) (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    let C := WView.{j} B
+    let t := WeakCone.component.{i,j} A C P Q s x
+    let e := compCat B (WeakCone.send.{i,j} A C P a x p) u
+    ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B Q)
+      (image.{i,j} A a B P Q U u s) (x,p) = compCat B t e := rfl
+
+def direct.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.raw.{i,j} A (WView.{j} B) P Q) :=
+  compCat B (WeakCone.component.{i,j} A (WView.{j} B) P Q s a) u
+
+def compare.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.raw.{i,j} A (WView.{j} B) P Q) (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    let r := direct.{i,j} A a B P Q U u s
+    let e := image.{i,j} A a B P Q U u s
+    let k := ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B Q)
+    let y := ConeEvaluation.value.{i,j} A B Q x
+    Hom (Hom B U y) (k (give.{i,j} A a B Q U r) (x,p)) (k e (x,p)) :=
+  let C := WView.{j} B
+  let v := WeakMap.apply.{i,j} A C
+  let h := WPre.{j} C U (v P a) (v Q x) u
+  let r := NaturalTests.mixed.{i,j} 0 A C (P,(Q,s)) 0 (a,(x,p))
+  WeakCone.send.{j,j} r.fst (WHom.{j} C U (v Q x)) h r.snd.fst r.snd.snd.fst r.snd.snd.snd
+
+end DirectRestriction

@@ -12,7 +12,7 @@
   "claims": {
     "VOL2-CH1-SPEC-YONEDA-ZARISKI": {
       "status": "checked",
-      "statement": "For set-truncated commutative rings A and B, the functor of points Spec(A)(R) := Hom_{CAlg}(A, R) satisfies constructive Yoneda anti-representability Nat(Spec B, Spec A) ≃ Hom_{CAlg}(A, B), and principal Zariski opens D(f)(R) satisfy D(1) ≃ Spec(A) and D(f g) ≃ D(f) ×_{Spec A} D(g) (EGA I §1.1–1.2, Stacks 01I7 & 01HR).",
+      "statement": "For a small family of set-carrier commutative rings containing A and B, evaluation at the identity of B gives inverse data between transformations Spec B → Spec A and homomorphisms A → B. The unit and product laws for principal opens hold on points.",
       "owners": [
         {
           "module": "AlgebraicGeometry.QCohDescent",
@@ -41,7 +41,7 @@
     },
     "VOL2-CH1-SIEVE-LOCALIZATION-REP": {
       "status": "checked",
-      "statement": "Principal Zariski sieves D_U(f) : Sheaf.Sieve in Algebra.Geometry align judgmentally with functorial unit predicates CrIsUnit, and any universal ring localization ι : A -> A_f represents D(f) via Spec(A_f)(R) ≃ D(f)(R) (EGA I §1.3, Stacks 00E0).",
+      "statement": "The principal sieve specializes to Path Unit and the unit predicates agree by reflexivity. At a given test ring R, UniversalLocalization1 includes the extension and both laws that give Spec(A_f)(R) ≃ᵢ D(f)(R).",
       "owners": [
         {
           "module": "Algebra.Geometry",
@@ -66,7 +66,7 @@
     },
     "VOL2-CH1-QCOH-BASE-CHANGE-DESCENT": {
       "status": "checked",
-      "statement": "Quasi-coherent modules on Spec(A) satisfy QCoh(Spec A) ≃ Mod_A with Γ(Spec A, M~) ≃ M, universal coequalizer scalar extension extendScalarsRMod1 (B ⊗_A M) satisfies (- ⊗_A B) ⊣ φ_* (extendScalars_adj_equiv) and assembles into the contravariant tensor-pullback pseudofunctor qcohPullbackPseudoFunctor with Beck-Chevalley mate coherence (qcoh_beck_chevalley_mate_comm) and unstraightened cloven Grothendieck fibration QCohFibCat1 -> AffSchemeCat1 (qcohFibClovenFibration, Stacks 023T), and 2-chart Laurent / pseudofunctorial cocycle descent (GluedQCohP1, pseudoTwoChartSections_equiv_gluedQCohSections) recovers Γ(P^1_R, O_{P^1}) ≃ R (EGA I §1.4 & §2.5, Stacks 01I9, 01AG, 0238, & 023T).",
+      "statement": "Under the indicated set hypotheses the affine module presentation gives the Hom and section comparisons, and evaluation at one in the scalar slot realizes the extension–restriction comparison. Two-chart gluing requires the displayed transition data.",
       "owners": [
         {
           "module": "AlgebraicGeometry.QCohDescent",

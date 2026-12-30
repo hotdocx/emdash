@@ -65,8 +65,10 @@ import { DUAL_TOTAL_OP } from '../../prebuilt/types/duality';
 import { E, ElabTerm } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
-import { ProofState, T } from '../../prebuilt/types/elab/tactics';
+import { installDosenCutTacticOnly } from '../../prebuilt/types/module/dosen_cut';
 import { mkInverseData, inverseDataG } from './equiv';
+
+export { DOSEN_CUT_SIMP_LEMMAS, installDosenCutTacticOnly } from '../../prebuilt/types/module/dosen_cut';
 
 // ============================================================================
 // 1. Transparent Došen `Adjunction(A, B, F, G)` Type & Projections
@@ -129,21 +131,17 @@ export function adjZagLawG(
 }
 
 /**
+ * F and G are indices. A path from (F,G) to itself would add independent
+ * loop data to the type of witnesses.
  * `Adjunction(A, B, F, G)` :=
  *   `Σ (unit : id_A => G o F) (counit : F o G => id_B), Zig(unit, counit) × Zag(unit, counit)`
  */
 export function adjunctionG(A: CatTerm, B: CatTerm, F: Term, G: Term): Term {
-  const fgTy = prodG(funTypeGrpd(A, B), funTypeGrpd(B, A));
-  const fgPair = pairNonDepG(funTypeGrpd(A, B), funTypeGrpd(B, A), F, G);
-  const paramPin = eqG(fgTy, fgPair, fgPair);
   const uTy = adjUnitTypeG(A, B, F, G);
   const cTy = adjCounitTypeG(A, B, F, G);
-  return prodG(
-    paramPin,
-    sigmaG('unit', uTy, (u) =>
-      sigmaG('counit', cTy, (c) =>
-        prodG(adjZigLawG(A, B, F, G, u, c), adjZagLawG(A, B, F, G, u, c)),
-      ),
+  return sigmaG('unit', uTy, (u) =>
+    sigmaG('counit', cTy, (c) =>
+      prodG(adjZigLawG(A, B, F, G, u, c), adjZagLawG(A, B, F, G, u, c)),
     ),
   );
 }
@@ -158,9 +156,6 @@ export function mkAdjunction(
   zig: Term,
   zag: Term,
 ): Term {
-  const fgTy = prodG(funTypeGrpd(A, B), funTypeGrpd(B, A));
-  const fgPair = pairNonDepG(funTypeGrpd(A, B), funTypeGrpd(B, A), F, G);
-  const paramPin = eqG(fgTy, fgPair, fgPair);
   const uTy = adjUnitTypeG(A, B, F, G);
   const cTy = adjCounitTypeG(A, B, F, G);
   const zigTy = adjZigLawG(A, B, F, G, unit, counit);
@@ -172,12 +167,7 @@ export function mkAdjunction(
     counit,
     pairNonDepG(zigTy, zagTy, zig, zag),
   );
-  const bodySigmaTy = sigmaG('unit', uTy, (u) =>
-    sigmaG('counit', cTy, (c) =>
-      prodG(adjZigLawG(A, B, F, G, u, c), adjZagLawG(A, B, F, G, u, c)),
-    ),
-  );
-  const bodyPair = pairG(
+  return pairG(
     'unit',
     uTy,
     (u) =>
@@ -187,13 +177,12 @@ export function mkAdjunction(
     unit,
     inner,
   );
-  return pairNonDepG(paramPin, bodySigmaTy, refl(fgTy, fgPair), bodyPair);
 }
 
-export const adjUnit = (adj: Term): Term => fstG(sndG(adj));
-export const adjCounit = (adj: Term): Term => fstG(sndG(sndG(adj)));
-export const adjZig = (adj: Term): Term => fstG(sndG(sndG(sndG(adj))));
-export const adjZag = (adj: Term): Term => sndG(sndG(sndG(sndG(adj))));
+export const adjUnit = (adj: Term): Term => fstG(adj);
+export const adjCounit = (adj: Term): Term => fstG(sndG(adj));
+export const adjZig = (adj: Term): Term => fstG(sndG(sndG(adj)));
+export const adjZag = (adj: Term): Term => sndG(sndG(sndG(adj)));
 
 export function adjUnitAt(A: CatTerm, B: CatTerm, F: Term, G: Term, adj: Term, a: Term): Term {
   return tapp0('cart', A, A, idFun(A), compFun(A, B, A, G, F), adjUnit(adj), a);
@@ -1259,15 +1248,6 @@ void sndFun;
 // 5. `ElabEnv` Registration + `@[simp]` Došen Cuts + `dosen_cut` Custom Tactic
 // ============================================================================
 
-export const DOSEN_CUT_SIMP_LEMMAS: readonly string[] = [
-  'Adjunction.zig',
-  'Adjunction.zag',
-  'Adjunction.mate_left_right',
-  'Adjunction.mate_right_left',
-  'Adjunction.dosen_cut_left',
-  'Adjunction.dosen_cut_right',
-];
-
 export function installAdjunctions(env: ElabEnv): ElabEnv {
   const eFunTy = (a: ElabTerm, b: ElabTerm): ElabTerm =>
     E.hom(a, b, E.catCore(catCart(0)));
@@ -1709,39 +1689,4 @@ export function installAdjunctions(env: ElabEnv): ElabEnv {
   });
 
   return installDosenCutTacticOnly(env);
-}
-
-/**
- * Attach the proof-producing `dosen_cut` tactic handler to an `ElabEnv`
- * (used both during fresh elaboration and when hydrating `Cat.Adjunction`
- * and downstream modules from a verified Core snapshot).
- */
-export function installDosenCutTacticOnly(env: ElabEnv): ElabEnv {
-  env.registerTactic('dosen_cut', (state: ProofState) => {
-    while (state.goals.length > 0 && state.goals[0]!.targetTy.tag === 'v-pi-grpd') {
-      T.intro()(state);
-    }
-    if (state.goals.length === 0) return;
-    const goal = state.goals[0]!;
-    const specializedLemmas: ElabTerm[] = [];
-    for (const loc of goal.locals) {
-      let head = loc.tyTerm;
-      while (head.tag === 'app-grpd') head = head.fn;
-      const isAdjGlobal =
-        head.tag === 'global-ref' &&
-        (head.name === 'Adjunction' || head.name === 'Adjunction.Data');
-      const isAdjSigma =
-        loc.tyVal.tag === 'v-sigma-grpd' && loc.tyVal.fst.tag === 'v-eq-grpd';
-      if (isAdjGlobal || isAdjSigma) {
-        for (const lemName of DOSEN_CUT_SIMP_LEMMAS) {
-          specializedLemmas.push(E.app(lemName, E.sym(loc.sym)));
-        }
-      }
-    }
-    const rules: readonly (ElabTerm | string)[] =
-      specializedLemmas.length > 0 ? specializedLemmas : DOSEN_CUT_SIMP_LEMMAS;
-    T.simpOnly(rules, { maxSteps: 100 })(state);
-  });
-
-  return env;
 }

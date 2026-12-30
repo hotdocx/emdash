@@ -19,25 +19,27 @@ expressions interchangeable inputs to every typing rule, while an identity path
 $p : x =_A y$ is mathematical data that can itself be transported, inverted,
 and compared.
 
-Unlike rewrite-file encodings that separate an outer logical-framework `TYPE`
-from an explicit decoding operator `τ : Grpd -> TYPE`, `endash`'s direct kernel
-organizes universes natively across cumulative levels $u = 0, 1, 2, \ldots$:
+At each universe level $i$ we will use two kinds of input.
 
-- `Grpd(u)` classifies groupoids ($n$-types and homotopy types, written
-  `Type u` in `.en` surface syntax when working in the groupoidal layer);
-- `StrictCat(u)` classifies directed categories with strict public functors and
-  iterated hom-categories; and
-- `GrayCat(u)` classifies higher categories retaining lax transformation
-  interchangers.
+* A term of `Type i` may have nontrivial identity paths and paths between
+  paths. In a type family, transport along a path has an inverse.
+* The objects of a category also form a type. The category has a
+  further operation, the directed Hom. It can contain arrows between
+  objects with no path between them.
 
-Every groupoid $A : \mathsf{Grpd}(u)$ embeds directly into $\mathsf{StrictCat}(u)$
-via the equality-path category $\mathsf{Path}(A)$, whose object classifier
-evaluates judgmentally back to $A$ (`Obj(Path(A)) ≡ A`). No auxiliary `τ`
-coercion clutters terms or proofs.
+For a type $X$, its path category $\operatorname{Path}(X)$ has object
+type $X$ and Hom from $x$ to $y$ given by
+$\operatorname{Path}(x=y)$. This is a strict presentation even when
+the identity types have no finite truncation bound.
 
-[Appendix G](#appendix-formal-presentation) gives the complete formal reading
-of this ~2,690-LOC trusted kernel (`src/{duality,ast,value,context,kernel_ops,stdlib_types,eval,check}.ts`)
-and its `.en` elaboration pipeline.
+We start with `StrictCat`, strict functors and the two ordered
+directions of transformations. The strict, path-natural and Gray
+profiles of composition have different rules when two inputs
+move together. The weak layer adds `WeakCat` with its own mapping
+categories. An explicit view, `WView`, lets us use strict data
+there. [Chapter 11](#chapter-11) explains how the different kinds
+of maps fit together. [Appendix G](#appendix-formal-presentation)
+gives the judgments and identifies the trusted operations.
 
 <a id="chapter-1-1"></a>
 
@@ -104,7 +106,7 @@ p : x =_A y
 $$
 
 is first-class mathematical data in `Eq(A, x, y)`. In `.en` surface syntax,
-propositional chains of equalities and equivalences (`≃`) are composed cleanly
+proofs of equality and chains of inverse data (`≃ᵢ`) can be composed
 using `calc` blocks, `rw`, `symm`, `trans`, and `congr`. For example, `Nat.add`
 computes on its left constructor (`0 + n ≡ n`, `succ m + n ≡ succ (m + n)`),
 whereas right-zero (`Nat.add_zero`) and associativity (`Nat.add_assoc`) are

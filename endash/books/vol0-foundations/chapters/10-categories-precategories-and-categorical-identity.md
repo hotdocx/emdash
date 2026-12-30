@@ -15,7 +15,7 @@ directed higher arrows between them. The ordinary theory is therefore an
 important specialization of functorial type theory, but it cannot serve as the
 definition of the ambient native category.
 
-## 10.1 A Translation Table, Not A Collapse
+## 10.1 From Ordinary Categories To Directed Homs
 
 The following table fixes the translation used throughout the remainder of
 the book.
@@ -62,32 +62,20 @@ data. This is precisely the simplifying hypothesis that ceases to be
 available in a genuinely higher native category: there, the equality or cell
 between two composites may itself have nontrivial higher structure.
 
-The emdash specialization replaces an external record of hom sets by a native
-category $C$ equipped with one-dimensional evidence. For every pair $x,y$,
-the witness
-
-$$
-\operatorname{IsNCat}(1,C)
-$$
-
-makes the next hom-category
-$\operatorname{Hom}_{C}(x,y)$ discrete. Its objects are the ordinary arrows;
-the discreteness evidence controls their higher equality. The same witness
-also implies the corresponding truncation bound on
-$\operatorname{Obj}(C)$, but it still says nothing about whether every
-ordinary isomorphism comes from object identity.
+A one-dimensional directed presentation has discrete Homs.
+Its arrows can still fail to have inverses. An object path gives an
+arrow, while an isomorphism involves a choice of inverse and two
+laws. Discreteness of the Homs alone gives no inverse to the
+map from object paths. We will see what changes if we assume the
+category is univalent.
 
 <!-- evidence:CAT-ITERATED-HOMS -->
 <!-- evidence:CAT-DIMENSION -->
 
-> **Formal status — checked.** Evidence `CAT-ITERATED-HOMS` and
-> `CAT-DIMENSION`. Native `Cat` has category-valued homs, `IsNCat`
-> recurses through those homs, and finite-dimensional evidence yields the
-> predicted truncation evidence for the object classifier.
-
-This gives a reliable rule of reading: use ordinary precategory reasoning
-when the hom-height assumptions make it valid, but keep the native iterated
-owner visible whenever a construction must act on the next cell.
+> **Formal status — checked.** `CAT-ITERATED-HOMS` and
+> `CAT-DIMENSION`. In particular the walking endomorphism has
+> a one-dimensionality witness. The general question about a
+> bound on the object type is treated separately in Section 7.5.
 
 ## 10.3 Isomorphism And Identity-To-Isomorphism
 
@@ -204,8 +192,9 @@ equality behaves like a groupoid.
 <!-- evidence:CAT-PATH-CATEGORY -->
 
 > **Formal status — checked.** Evidence `CAT-PATH-CATEGORY`.
-> `Path_cat`, `Path_cat_func`, and `path_map_func` retain the
-> equality-local category and its iterable functor action.
+> In `Path A` each Hom is itself the path category of
+> an identity type. A function acts on paths, and the same
+> operation applies to the next pair.
 
 The ordinary and native readings coincide only under the appropriate height
 condition. If $A$ is a 1-type, each identity type $x=y$ is a set, so

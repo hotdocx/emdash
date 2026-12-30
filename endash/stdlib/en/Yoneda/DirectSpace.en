@@ -1,0 +1,45 @@
+/- Every modification of a direct space-valued transformation is
+   an equivalence. Univalence of the transformation category then
+   identifies the complete type of modifications with paths. -/
+import Yoneda.SpaceWeight
+import Yoneda.ReflectArrows
+import Yoneda.InverseFibres
+open LocalFibre
+open LocalUnivalence
+open SpaceWeight
+namespace DirectSpace
+
+def path.{i,k} (X : Type i) :
+    Space.{max i k} (WRaise.{i,k} (WView.{i} (Path X))) :=
+  let D := WRaise.{i,k} (WView.{i} (Path X))
+  fun x y => FibreLaws.atIdentity.{max i k} (x = y) (fromPath.{max i k} D x y)
+    (fun p => Eq.rec.{max i k,max i k} X x
+      (fun z t => fromPath.{max i k} D x z t = t) rfl y p)
+
+def all (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s t : Direct A F J a)
+    (m : Arrow.{3} (T A F J a) s t) : InverseTree.Proof.{3} (T A F J a) s t m :=
+  let r := CoherentYoneda.second.{1} (base A) (atTest A F J) a
+  ReflectArrows.across.{3} (T A F J a) (H A F J a) (V A F J a) (E A F J a) r
+    (path.{1,3} (J -> SplitAction.D A F a)) s t m
+
+def groupoid (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    Groupoidal.{3} (T A F J a) :=
+  fun s t m => Marked.witness.{3} (InverseTree.Proof.{3} (T A F J a) s t m) (all A F J a s t m)
+
+def closure (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : Univalent.{3} (T A F J a)) : Space.{3} (T A F J a) :=
+  recover.{3} (T A F J a) l (groupoid A F J a)
+
+def eta (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : Univalent.{3} (T A F J a)) (s : Direct A F J a) :
+    give A F J a (get A F J a s) = s :=
+  decode.{3} (T A F J a) (closure A F J a l) (give A F J a (get A F J a s)) s (returnAt A F J a s).fst
+
+def yoneda (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : Univalent.{3} (T A F J a)) : Direct A F J a ≃ (J -> SplitAction.D A F a) :=
+  InverseFibres.equivalence.{3,0} (Direct A F J a) (J -> SplitAction.D A F a)
+    (get A F J a) (give A F J a) (eta A F J a l) (beta A F J a)
+
+theorem actual (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : Univalent.{3} (T A F J a)) : (yoneda A F J a l).fst = get A F J a := rfl
+end DirectSpace

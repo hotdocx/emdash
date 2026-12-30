@@ -1,0 +1,42 @@
+/- The joint action with complementary signs, before any choice of cone.
+   Fixing a transformation gives a transformation on the entire input Hom.
+   Interchanging its two arguments would change the signs. -/
+import Yoneda.WeakCone
+open LocalFibre
+open Marked
+namespace RowComparison
+
+def changes.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) :=
+  WHom.{max i j} (WeakMapGrayOplax.{i,j} A B) P Q
+
+def rows.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) (x y : WObj.{i} A) :=
+  WeakMapGrayOplax.{i,j} (WHom.{i} A x y)
+    (WHom.{j} B (WeakMap.apply.{i,j} A B P x) (WeakMap.apply.{i,j} A B Q y))
+
+def first.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) (x y : WObj.{i} A) :=
+  WeakMap.apply.{max i j,max i j} (changes.{i,j} A B P Q) (rows.{i,j} A B P Q x y)
+    (WeakMapGrayOplax.right.{i,j} A B P Q x y)
+
+def last.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) (x y : WObj.{i} A) :=
+  WeakMap.apply.{max i j,max i j} (changes.{i,j} A B P Q) (rows.{i,j} A B P Q x y)
+    (WeakMapGrayOplax.left.{i,j} A B P Q x y)
+
+def comparison.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) (x y : WObj.{i} A)
+    (t : WObj.{max i j} (changes.{i,j} A B P Q)) :
+    Arrow.{max i j} (rows.{i,j} A B P Q x y) (first.{i,j} A B P Q x y t) (last.{i,j} A B P Q x y t) :=
+  let D := changes.{i,j} A B P Q
+  let R := rows.{i,j} A B P Q x y
+  let V := WeakMap.{max i j,max i j} D R
+  let e := WeakMap.evaluation.{max i j,max i j} D R t
+  WeakCone.send.{max i j,max i j} V R e (WeakMapGrayOplax.right.{i,j} A B P Q x y)
+    (WeakMapGrayOplax.left.{i,j} A B P Q x y) (WeakMapGrayOplax.joint.{i,j} A B P Q x y)
+
+theorem atInput.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) (x y : WObj.{i} A)
+    (t : WObj.{max i j} (changes.{i,j} A B P Q)) (s : Arrow.{i} A x y) :
+    let H := WHom.{i} A x y
+    let U := WHom.{j} B (WeakMap.apply.{i,j} A B P x) (WeakMap.apply.{i,j} A B Q y)
+    let e := WeakMapGrayOplax.evaluation.{i,j} H U s
+    WeakCone.send.{max i j,j} (rows.{i,j} A B P Q x y) U e (first.{i,j} A B P Q x y t)
+      (last.{i,j} A B P Q x y t) (comparison.{i,j} A B P Q x y t) =
+    WeakMapGrayOplax.observe.{i,j} A B [P,Q,t] [x,y,s] := rfl
+end RowComparison

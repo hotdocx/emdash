@@ -1,0 +1,100 @@
+/- Substitute a residual lift test for naturality on each mixed cell
+   and on the two structural comparisons. Include all lower faces. -/
+import Yoneda.SignedLift
+import Yoneda.ActualNat
+open AxisCells
+open LocalFibre
+open MixedCell
+open NaturalTests
+open LiftCriterion
+open Marked
+namespace LiftFaces
+
+def Test.{j} (B : WeakCat j) :=
+  forall (n : Nat), Cell.{j} (Nat.succ (Nat.succ n)) B -> Type (j + 1)
+def implies.{j} (B : WeakCat j) (P Q : Test.{j} B) :=
+  forall (n : Nat) (p : Cell.{j} (Nat.succ (Nat.succ n)) B), P n p -> Q n p
+def original.{j} (B : WeakCat j) : Test.{j} B :=
+  fun n p => reversible.{j} (top.{j} (Nat.succ n) B p)
+
+def law.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (P : Test.{j} B) (t : Changes.{i,j} n A B) :=
+  let c := fun (h : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) =>
+    P (offset 1 n) (opposite.{max i j,j} 1 (Nat.succ n) (WeakMap.{i,j} A B) B h t)
+  Three.{max i (j+1)}
+    (forall (m : Nat) (p : Cell.{i} (Nat.succ m) A),
+      P (offset n m) (observe.{i,j} n (Nat.succ m) A B t p))
+    (forall (x : WObj.{i} A), c (empty.{i,j} A B x))
+    (forall (x y z : WObj.{i} A) (f : Arrow.{i} A x y) (g : Arrow.{i} A y z), c (pair.{i,j} A B x y z f g))
+
+def use.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (P Q : Test.{j} B) (h : implies.{j} B P Q)
+    (t : Changes.{i,j} n A B) (r : law.{i,j} n A B P t) : law.{i,j} n A B Q t :=
+  let c := fun (u : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) =>
+    h (offset 1 n) (opposite.{max i j,j} 1 (Nat.succ n) (WeakMap.{i,j} A B) B u t)
+  ((fun m p => h (offset n m) (observe.{i,j} n (Nat.succ m) A B t p) (r.fst m p)),
+    ((fun x => c (empty.{i,j} A B x) (r.snd.fst x)),
+      fun x y z f g => c (pair.{i,j} A B x y z f g) (r.snd.snd x y z f g)))
+
+def all.{i,j} (A : WeakCat i) (B : WeakCat j) (P : Test.{j} B) (n : Nat) :
+    Changes.{i,j} n A B -> Type (max i (j+1)) :=
+  Iteration.natural.{max (i+1) (j+2)} (fun k => Changes.{i,j} k A B -> Type (max i (j+1)))
+    (law.{i,j} 0 A B P)
+    (fun k ih t => Three.{max i (j+1)} (law.{i,j} (Nat.succ k) A B P t)
+      (ih (NaturalFaces.ends.{i,j} k A B t false)) (ih (NaturalFaces.ends.{i,j} k A B t true))) n
+
+def apply.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Test.{j} B) (h : implies.{j} B P Q) (n : Nat) :
+    forall (t : Changes.{i,j} n A B), all.{i,j} A B P n t -> all.{i,j} A B Q n t :=
+  Iteration.natural.{max i (j+1)} (fun k => forall (t : Changes.{i,j} k A B),
+    all.{i,j} A B P k t -> all.{i,j} A B Q k t)
+    (use.{i,j} 0 A B P Q h)
+    (fun k ih t r => (use.{i,j} (Nat.succ k) A B P Q h t r.fst,
+      (ih (NaturalFaces.ends.{i,j} k A B t false) r.snd.fst,
+       ih (NaturalFaces.ends.{i,j} k A B t true) r.snd.snd))) n
+
+def closure.{j} (B : WeakCat j) : Test.{j} B := fun n => Stable.{j} n B
+def preserve.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : NaturalFaces.Mark.{i,j} A B n t) : all.{i,j} A B (closure.{j} B) n t :=
+  apply.{i,j} A B (original.{j} B) (closure.{j} B) (fun k => stable.{j} k B) n t h
+def reflect.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : all.{i,j} A B (closure.{j} B) n t) : NaturalFaces.Mark.{i,j} A B n t :=
+  apply.{i,j} A B (closure.{j} B) (original.{j} B) (fun k => recover.{j} k B) n t h
+
+def introduce.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (t : ActualNat.raw.{i,j} A B F G)
+    (h : law.{i,j} 0 A B (closure.{j} B) (F,(G,t))) : ActualNat.arrows.{i,j} A B F G :=
+  ActualNat.lift.{i,j} A B F G t (reflect.{i,j} A B 0 (F,(G,t)) h)
+
+def eliminate.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (t : ActualNat.arrows.{i,j} A B F G) :
+    law.{i,j} 0 A B (closure.{j} B) (F,(G,t.fst)) :=
+  preserve.{i,j} A B 0 (F,(G,t.fst)) (ActualNat.tests.{i,j} A B F G t)
+
+-- For a strict target either family of represented legs suffices.
+-- In both tests the leg ranges over all objects and all arrows.
+
+def testIn.{j} (C : StrictCat j) : Test.{j} (WView.{j} C) :=
+  fun n => SignedLift.InTest.{j} n (WView.{j} C)
+def sendIn.{i,j} (A : WeakCat i) (C : StrictCat j) (n : Nat) (t : Changes.{i,j} n A (WView.{j} C))
+    (h : NaturalFaces.Mark.{i,j} A (WView.{j} C) n t) :
+    all.{i,j} A (WView.{j} C) (testIn.{j} C) n t :=
+  let B := WView.{j} C
+  apply.{i,j} A B (original.{j} B) (testIn.{j} C) (fun k => SignedLift.fromIn.{j} k B) n t h
+def readIn.{i,j} (A : WeakCat i) (C : StrictCat j) (n : Nat) (t : Changes.{i,j} n A (WView.{j} C))
+    (h : all.{i,j} A (WView.{j} C) (testIn.{j} C) n t) :
+    NaturalFaces.Mark.{i,j} A (WView.{j} C) n t :=
+  let B := WView.{j} C
+  apply.{i,j} A B (testIn.{j} C) (original.{j} B) (fun k => SignedLift.detectIn.{j} k C) n t h
+
+def testOut.{j} (C : StrictCat j) : Test.{j} (WView.{j} C) :=
+  fun n => SignedLift.OutTest.{j} n (WView.{j} C)
+def sendOut.{i,j} (A : WeakCat i) (C : StrictCat j) (n : Nat) (t : Changes.{i,j} n A (WView.{j} C))
+    (h : NaturalFaces.Mark.{i,j} A (WView.{j} C) n t) :
+    all.{i,j} A (WView.{j} C) (testOut.{j} C) n t :=
+  let B := WView.{j} C
+  apply.{i,j} A B (original.{j} B) (testOut.{j} C) (fun k => SignedLift.fromOut.{j} k B) n t h
+def readOut.{i,j} (A : WeakCat i) (C : StrictCat j) (n : Nat) (t : Changes.{i,j} n A (WView.{j} C))
+    (h : all.{i,j} A (WView.{j} C) (testOut.{j} C) n t) :
+    NaturalFaces.Mark.{i,j} A (WView.{j} C) n t :=
+  let B := WView.{j} C
+  apply.{i,j} A B (testOut.{j} C) (original.{j} B) (fun k => SignedLift.detectOut.{j} k C) n t h
+
+end LiftFaces

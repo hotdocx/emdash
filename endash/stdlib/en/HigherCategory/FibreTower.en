@@ -1,0 +1,44 @@
+/- Each of the two dependent Hom constructions is another family.
+   The new base is the actual Hom at the previous two arguments. -/
+import HigherCategory.Iteration
+import HigherCategory.NativeHomd
+import HigherCategory.NativeContra
+namespace FibreTower
+
+def Family.{j} (A : WeakCat j) (d : Bool) : Type (j+1) :=
+  Iteration.sign.{j+2} (fun _ => Type (j+1))
+    (NativeHomd.Family.{j,j} A) (NativeContra.Family.{j,j} A) d
+
+def State.{j} : Type (j+1) := Sigma (A : WeakCat j), Sigma (d : Bool), Family.{j} A d
+
+def Sections.{j} (s : State.{j}) : WObj.{j} s.fst -> StrictCat j :=
+  let A := s.fst
+  Iteration.sign.{j+1} (fun d => Family.{j} A d -> WObj.{j} A -> StrictCat j)
+    (NativeHomd.fibre.{j,j} A) (NativeContra.fibre.{j,j} A) s.snd.fst s.snd.snd
+
+def Point.{j} (s : State.{j}) := Sigma (x : WObj.{j} s.fst), Obj (Sections.{j} s x)
+def Pair.{j} (s : State.{j}) := Sigma (_ : Point.{j} s), Point.{j} s
+
+def next.{j} (s : State.{j}) (e : Pair.{j} s) : State.{j} :=
+  let A := s.fst
+  Iteration.sign.{j+1} (fun d => forall (F : Family.{j} A d),
+      Pair.{j} (A,(d,F)) -> State.{j})
+    (fun F p => (WHom.{j} A p.fst.fst p.snd.fst,(true,
+      NativeHomd.atV.{j,j} A F p.fst.fst p.snd.fst p.fst.snd p.snd.snd)))
+    (fun F p => (WHom.{j} A p.fst.fst p.snd.fst,(false,
+      NativeContra.atV.{j,j} A F p.fst.fst p.snd.fst p.fst.snd p.snd.snd)))
+    s.snd.fst s.snd.snd e
+
+def Boundaries.{j} (n : Nat) : State.{j} -> Type (j+1) :=
+  Iteration.natural.{j+2} (fun _ => State.{j} -> Type (j+1))
+    (fun _ => Unit)
+    (fun _ prev s => Sigma (e : Pair.{j} s), prev (next.{j} s e)) n
+
+def restrict.{j} (n : Nat) : forall (s : State.{j}), Boundaries.{j} n s -> State.{j} :=
+  Iteration.natural.{j+1} (fun k => forall (s : State.{j}), Boundaries.{j} k s -> State.{j})
+    (fun s _ => s) (fun _ prev s p => prev (next.{j} s p.fst) p.snd) n
+
+theorem step.{j} (n : Nat) (s : State.{j}) (e : Pair.{j} s) (p : Boundaries.{j} n (next.{j} s e)) :
+    restrict.{j} (Nat.succ n) s (e,p) = restrict.{j} n (next.{j} s e) p := rfl
+
+end FibreTower

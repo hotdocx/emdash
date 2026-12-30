@@ -1,0 +1,61 @@
+/- A relative volume compares two paths between paths. Fixing one
+   side leaves a contractible space of the other side and the volume.
+   The prefix acts by ap and keeps the actual second path. -/
+import Yoneda.FibreLaws
+open FibreLaws
+namespace PathBox
+
+def whisker (X : Type) (x y z : X) (p : x = y)
+    (a b : y = z) (u : a = b) :=
+  congrArg (fun (v : y = z) => Eq.trans p v) u
+
+def isWhisker (X : Type) (x y : X) (p : x = y) (z : X) (a b : y = z) :
+    Fibres (a = b) (Eq.trans p a = Eq.trans p b) (whisker X x y z p a b) :=
+  Eq.rec X x (fun w r => forall (c d : w = z),
+    Fibres (c = d) (Eq.trans r c = Eq.trans r d) (whisker X x w z r c d))
+    (fun c d => identity (c = d)) y p a b
+
+def sides (X : Type) (x y z w : X) (p : x = y) (q : z = w) (r : y = z) :=
+  Eq.trans p (Eq.trans r q)
+
+def isSides (X : Type) (x y z w : X) (p : x = y) (q : z = w) :
+    Fibres (y = z) (x = w) (sides X x y z w p q) :=
+  Eq.rec X x (fun a t => Fibres (a = z) (x = w) (sides X x a z w t q))
+    (Eq.rec X z (fun b t => Fibres (x = z) (x = b) (sides X x x z b rfl t))
+      (identity (x = z)) w q) y p
+
+def inverseFibre (X Y : Type) (f : X -> Y) (k : Fibres X Y f) (y : Y) :
+    Contr (Sigma (x : X), y = f x) :=
+  let A := Sigma (x : X), f x = y
+  let B := Sigma (x : X), y = f x
+  let reverse := fun (u : A) => ((u.fst,Eq.symm u.snd) : B)
+  let c := k y
+  (reverse c.fst, fun v => congrArg reverse (c.snd (v.fst,Eq.symm v.snd)))
+
+def Volume (X : Type) (x l r z : X) (p : x = l) (q : x = r)
+    (a b : l = z) (c d : r = z)
+    (first : Eq.trans q c = Eq.trans p a) (last : Eq.trans p b = Eq.trans q d)
+    (u : a = b) (v : c = d) :=
+  Eq.trans first (Eq.trans (whisker X x l z p a b u) last) = whisker X x r z q c d v
+
+def left (X : Type) (x l r z : X) (p : x = l) (q : x = r)
+    (a b : l = z) (c d : r = z)
+    (first : Eq.trans q c = Eq.trans p a) (last : Eq.trans p b = Eq.trans q d) (v : c = d) :
+    Contr (Sigma (u : a = b), Volume X x l r z p q a b c d first last u v) :=
+  let Y := x = z
+  let i := Eq.trans p a
+  let j := Eq.trans p b
+  let k := Eq.trans q c
+  let m := Eq.trans q d
+  let e : (a = b) ≃ (i = j) := (whisker X x l z p a b,isWhisker X x l p z a b)
+  let f : (i = j) ≃ (k = m) := (sides Y k i j m first last,isSides Y k i j m first last)
+  (Equiv.comp (a = b) (i = j) (k = m) f e).snd (whisker X x r z q c d v)
+
+def right (X : Type) (x l r z : X) (p : x = l) (q : x = r)
+    (a b : l = z) (c d : r = z)
+    (first : Eq.trans q c = Eq.trans p a) (last : Eq.trans p b = Eq.trans q d) (u : a = b) :
+    Contr (Sigma (v : c = d), Volume X x l r z p q a b c d first last u v) :=
+  inverseFibre (c = d) (Eq.trans q c = Eq.trans q d)
+    (whisker X x r z q c d) (isWhisker X x r q z c d)
+    (Eq.trans first (Eq.trans (whisker X x l z p a b u) last))
+end PathBox

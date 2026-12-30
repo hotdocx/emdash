@@ -1,0 +1,134 @@
+import HigherCategory.CurriedMaps
+/- The unit of transposed evaluation at a transformation supplies the
+   first directed triangle. Moving the central leg uses its square on
+   the actual two-cell from UnitAgreement. -/
+import Yoneda.UnitAgreement
+import Yoneda.ConeMovements
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+namespace EvaluationTriangle
+
+def measure.{i,j} (K : WeakCat i) (B : StrictCat j) (P Q : Map.{i,j} K (WView.{j} B))
+    (t : Arrow.{max i j} (M.{i,j} K B) P Q) (x : WObj.{i} K) :=
+  let C := WView.{j} B
+  let N := M.{i,j} K B
+  let E := WeakMapGrayOplax.{max i j,j} N C
+  let e := WeakMap.evaluation.{i,j} K C x
+  let J := WeakMap.transpose.{i,j} K C
+  let h := LaxMap.apply.{i,max i j} (WHom.{i} K x x) (WHom.{max i j} E e e)
+    (LaxMap.local.{i,max i j} K E J x x) (WId.{i} K x)
+  WeakMapGrayOplax.observe.{max i j,j} N C
+    [e,e,WId.{max i j} E e,h,LaxMap.unit.{i,max i j} K E J x] [P,Q,t]
+
+theorem unit.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B) (x : WObj.{i} K) :
+    WeakMap.unit.{i,j} K (WView.{j} B) (constant.{i,j} K B U) x =
+      idCat (Hom B U U) (idCat B U) := rfl
+
+def seed.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B)
+    (Q : Map.{i,j} K (WView.{j} B)) (x : WObj.{i} K) (u : Hom B U (value.{i,j} K B Q x)) :=
+  let y := value.{i,j} K B Q x
+  let J := WView.{j} (Hom B y y)
+  let T := WView.{j} (Hom B U y)
+  let r := WeakCone.send.{i,j} K (WView.{j} B) Q x x (WId.{i} K x)
+  WeakCone.send.{j,j} J T (WPre.{j} (WView.{j} B) U y y u) (idCat B y) r
+    (WeakMap.unit.{i,j} K (WView.{j} B) Q x)
+
+def triangle.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B)
+    (Q : Map.{i,j} K (WView.{j} B)) (x : WObj.{i} K) (t : WObj.{max i j} (test.{i,j} K B U Q)) :
+    let T : StrictCat j := Hom B U (value.{i,j} K B Q x)
+    let u := read.{i,j} K B U Q t x
+    let r := WeakMap.observe.{i,j} K (WView.{j} B) [constant.{i,j} K B U,Q,t] [x,x,WId.{i} K x]
+    let a := seed.{i,j} K B U Q x u
+    Hom (Hom T u u) (idCat T u) (compCat T r a) :=
+  measure.{i,j} K B (constant.{i,j} K B U) Q t x
+
+
+-- A directed comparison of the centre is sufficient for this orientation.
+def advance.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} K (WView.{j} B))
+    (x : WObj.{i} K) (g : Arrow.{i} K x x) (d : Arrow.{i} (WHom.{i} K x x) (WId.{i} K x) g)
+    (u : Hom B U (value.{i,j} K B Q x)) :=
+  let C := WView.{j} B
+  let y := value.{i,j} K B Q x
+  let J := WHom.{j} C y y
+  let T := WHom.{j} C U y
+  let L := WHom.{i} K x x
+  let q := WeakCone.send.{i,j} K C Q x x
+  let m := WeakCone.send.{i,j} L J (WeakMap.local.{i,j} K C Q x x) (WId.{i} K x) g d
+  WeakCone.send.{j,j} J T (WPre.{j} C U y y u) (q (WId.{i} K x)) (q g) m
+
+def adjust.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} K (WView.{j} B))
+    (x : WObj.{i} K) (g : Arrow.{i} K x x) (d : Arrow.{i} (WHom.{i} K x x) (WId.{i} K x) g)
+    (u : Hom B U (value.{i,j} K B Q x)) :=
+  let T : StrictCat j := Hom B U (value.{i,j} K B Q x)
+  compCat T (advance.{i,j} K B U Q x g d u) (seed.{i,j} K B U Q x u)
+
+def atCone.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} K (WView.{j} B))
+    (x : WObj.{i} K) (h : Cone.{i} K x)
+    (d : Arrow.{i} (WHom.{i} K x x) (WId.{i} K x) (leg.{i} K x h x))
+    (s : WObj.{max i j} (test.{i,j} K B U Q)) :
+    let T : StrictCat j := Hom B U (value.{i,j} K B Q x)
+    let P := test.{i,j} K B U Q
+    let u := read.{i,j} K B U Q s x
+    let r := extend.{i,j} K B x h U Q u
+    let a := adjust.{i,j} K B U Q x (leg.{i} K x h x) d u
+    let b := WeakCone.send.{max i j,j} P (WView.{j} T) (V.{i,j} K B x U Q) r s
+      (returns.{i,j} K B x h U Q s)
+    Hom (Hom T u u) (idCat T u) (compCat T b a) :=
+  let C := WView.{j} B
+  let T : StrictCat j := Hom B U (value.{i,j} K B Q x)
+  let u := read.{i,j} K B U Q s x
+  let a := seed.{i,j} K B U Q x u
+  let q := fun (f : Arrow.{i} K x x) => compCat B (WeakCone.send.{i,j} K C Q x x f) u
+  let g := leg.{i} K x h x
+  let p := WId.{i} K x
+  let H := WHom.{j} (WView.{j} T) (q p) u
+  let S := WHom.{j} (WView.{j} T) u u
+  let w := WPre.{j} (WView.{j} T) u (q p) u a
+  let t := fun (f : Arrow.{i} K x x) => WeakMap.observe.{i,j} K C [constant.{i,j} K B U,Q,s] [x,x,f]
+  let r := compCat T (t g) (advance.{i,j} K B U Q x g d u)
+  let n := WeakMap.observe.{i,j} K C [constant.{i,j} K B U,Q,s] [x,x,p,g,d]
+  let z := WeakCone.send.{j,j} H S w (t p) r n
+  compCat (Hom T u u) z (triangle.{i,j} K B U Q x s)
+
+
+def atSource.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) :=
+  let K := Total.coslice.{i} A a
+  let c := Total.source.{i} A a
+  let C := WView.{j} B
+  let Q := DirectedYoneda.pull.{i,j} A a B F
+  let y := value.{i,j} A B F a
+  let D := WHom.{j} C y y
+  let T := WHom.{i} K c c
+  let p := WId.{i} K c
+  let q := Total.towards.{i} A a c
+  let f := WeakCone.send.{i,j} K C Q c c
+  let m := WeakCone.send.{i,j} T D (WeakMap.local.{i,j} K C Q c c) p q (UnitAgreement.centre.{i} A a)
+  WComp.{j} D (idCat B y) (f p) (f q) m (WeakMap.unit.{i,j} K C Q c)
+
+def unitAt.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) :
+    let T := DirectedYoneda.H.{i,j} A a B F U
+    Arrow.{j} (WeakMap.{j,j} T T) (WeakMap.identity.{j} T) (DirectedYoneda.roundTrip.{i,j} A a B F U) :=
+  let C := WView.{j} B
+  let T := DirectedYoneda.H.{i,j} A a B F U
+  let y := value.{i,j} A B F a
+  WeakCone.send.{j,j} (WHom.{j} C y y) (WeakMap.{j,j} T T) (WPostAll.{j} C U y y)
+    (idCat B y) (WeakCone.send.{i,j} A C F a a (WId.{i} A a)) (atSource.{i,j} A a B F)
+
+def first.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (s : WObj.{max i j} (DirectedYoneda.S.{i,j} A a B F U)) :
+    let D := DirectedYoneda.S.{i,j} A a B F U
+    let T : StrictCat j := Hom B U (value.{i,j} A B F a)
+    let H := WView.{j} T
+    let u := DirectedYoneda.get.{i,j} A a B F U s
+    let r := DirectedYoneda.give.{i,j} A a B F U u
+    let v := DirectedYoneda.evaluate.{i,j} A a B F U
+    let start := WeakCone.component.{j,j} H H (WeakMap.identity.{j} H) (DirectedYoneda.roundTrip.{i,j} A a B F U)
+      (unitAt.{i,j} A a B F U) u
+    let finish := WeakCone.send.{max i j,j} D H v r s (DirectedYoneda.counit.{i,j} A a B F U s)
+    Hom (Hom T u u) (idCat T u) (compCat T finish start) :=
+  atCone.{i,j} (Total.coslice.{i} A a) B U (DirectedYoneda.pull.{i,j} A a B F) (Total.source.{i} A a)
+    (Total.cone.{i} A a) (UnitAgreement.centre.{i} A a) s
+end EvaluationTriangle

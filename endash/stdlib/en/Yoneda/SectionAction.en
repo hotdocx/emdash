@@ -1,0 +1,123 @@
+/- Reindexing data on an arbitrary domain X over A.
+   The laws are stated before any cone or representing vertex is chosen.
+   All changes of endomaps are handled by the native transformations. -/
+import HigherCategory.Weakening
+import Yoneda.PointAction
+import Yoneda.WeakExtension
+open Marked
+open LocalFibre
+open PointAction
+open SplitAction
+namespace SectionAction
+
+def const (X : WeakCat 0) (x : WObj X) := WeakMap.constant X X x
+def P (A X : WeakCat 0) (q : Map X A) (x : WObj X) :=
+  WeakMap.thenWeak (K X) X A (ev X x) q
+def fibre (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) :=
+  D A F (object X A q x)
+def V (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) :=
+  values (K X) A (P A X q x) F
+
+def Sec (X : WeakCat 0) (S : Diag (K X)) := D (K X) S (PointAction.id X)
+def Restrict (X : WeakCat 0) (S : Diag (K X)) :=
+  Sigma (T : Diag (K X)), Sigma (r : HomAt (K X) T S),
+    Sigma (a : forall (u : WObj (K X)), Sec X S ≃ D (K X) T u),
+      forall (u v : WObj (K X)) (h : Arrow (K X) u v) (s : Sec X S),
+        send (K X) T u v h ((a u).fst s) = (a v).fst s
+
+def reindex (X : WeakCat 0) (S : Diag (K X)) (r : Restrict X S)
+    (u : WObj (K X)) (s : Sec X S) : D (K X) S u :=
+  point (K X) r.fst S r.snd.fst u ((r.snd.snd.fst u).fst s)
+
+-- The ordinary constant diagram always supplies the fixed input.
+def canonical (X : WeakCat 0) (S : Diag (K X))
+    (r : HomAt (K X) (source (K X) S (PointAction.id X)) S) : Restrict X S :=
+  (source (K X) S (PointAction.id X),(r,((fun _ => Equiv.id (Sec X S)),fun _ _ _ _ => rfl)))
+
+-- Evaluation moves in the complementary direction to restriction.
+-- Its square is a path of functions, so it can be used in reverse.
+def Evaluation (M : WeakCat 0) (S V : Diag M) :=
+  Arrow.{1} (WeakMapGrayOplax.{0,1} M Sp) S V
+
+def apply (M : WeakCat 0) (S V : Diag M) (e : Evaluation M S V) (x : WObj M) :=
+  let N := WeakMapGrayOplax.{0,1} M Sp
+  let t := WeakMapGrayOplax.evaluation.{0,1} M Sp x
+  WeakMap.apply.{1,1} (WHom.{1} N S V) (WHom.{1} Sp (D M S x) (D M V x))
+    (WeakMap.local.{1,1} N Sp t S V) e
+
+theorem natural (M : WeakCat 0) (S V : Diag M) (e : Evaluation M S V)
+    (x y : WObj M) (h : Arrow M x y) (a : D M S x) :
+    apply M S V e y (send M S x y h a) = send M V x y h (apply M S V e x a) :=
+  let L := fun (s : D M S x) => apply M S V e y (send M S x y h s)
+  let R := fun (s : D M S x) => send M V x y h (apply M S V e x s)
+  Eq.ndrec (D M S x -> D M V y) L (fun k => L a = k a)
+    rfl R (WeakMapGrayOplax.observe.{0,1} M Sp [S,V,e] [x,y,h])
+
+def At (A X : WeakCat 0) (q : Map X A) (F : Diag A) (S : Diag (K X)) :=
+  forall (x : WObj X), Evaluation (K X) S (V A X q F x)
+def Weaken (A X : WeakCat 0) (q : Map X A) (F : Diag A) (S : Diag (K X)) :=
+  forall (x : WObj X), fibre A X q F x -> D (K X) S (const X x)
+
+def Action (A X : WeakCat 0) (q : Map X A) (F : Diag A) :=
+  let I := PointAction.id X
+  Sigma (S : Diag (K X)), Sigma (r : Restrict X S),
+  Sigma (e : At A X q F S), Sigma (j : Weaken A X q F S),
+  Sigma (_ : forall (x z : WObj X) (a : fibre A X q F x),
+    apply (K X) S (V A X q F z) (e z) (const X x) (j x a) = a),
+  Sigma (_ : forall (x : WObj X) (s : Sec X S),
+    j x (apply (K X) S (V A X q F x) (e x) I s) =
+      reindex X S r (const X x) s),
+    forall (s : Sec X S), reindex X S r I s = s
+
+def value (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (s : Sec X d.fst) (z : WObj X) : fibre A X q F z :=
+  apply (K X) d.fst (V A X q F z) (d.snd.snd.fst z) (PointAction.id X) s
+
+def Cone (X : WeakCat 0) (x : WObj X) := Arrow (K X) (const X x) (PointAction.id X)
+def Fixed (A X : WeakCat 0) (q : Map X A) (x : WObj X) (h : Cone X x) :=
+  Stable (K X) A (P A X q x) (const X x) (PointAction.id X) rfl h
+
+def build (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (x : WObj X) (h : Cone X x) (a : fibre A X q F x) : Sec X d.fst :=
+  send (K X) d.fst (const X x) (PointAction.id X) h (d.snd.snd.snd.fst x a)
+
+theorem computed (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (x : WObj X) (h : Cone X x) (a : fibre A X q F x) (z : WObj X) :
+    let f := edge (K X) A (P A X q z) (const X x) (PointAction.id X) h
+    value A X q F d (build A X q F d x h a) z = send A F (object X A q x) (object X A q z) f a :=
+  let I := PointAction.id X
+  let U := const X x
+  let j := d.snd.snd.snd.fst x
+  let W := V A X q F z
+  let t := natural (K X) d.fst W (d.snd.snd.fst z) U I h (j a)
+  Eq.trans t (congrArg (send (K X) W U I h) (d.snd.snd.snd.snd.fst x z a))
+
+theorem returns (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (x : WObj X) (h : Cone X x) (s : Sec X d.fst) :
+    build A X q F d x h (value A X q F d s x) = s :=
+  let M := K X
+  let u := const X x
+  let v := PointAction.id X
+  let r := d.snd.fst
+  let law := d.snd.snd.snd.snd
+  let k := point M r.fst d.fst r.snd.fst v
+  let j := (r.snd.snd.fst u).fst
+  let p := congrArg (send M d.fst u v h) (law.snd.fst x s)
+  let b := SplitAction.square M r.fst d.fst r.snd.fst u v h (j s)
+  Eq.trans p (Eq.trans b (Eq.trans (congrArg k (r.snd.snd.snd u v h s)) (law.snd.snd s)))
+
+theorem evaluates (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (x : WObj X) (h : Cone X x) (fixed : Fixed A X q x h) (a : fibre A X q F x) :
+    value A X q F d (build A X q F d x h a) x = a :=
+  let y := object X A q x
+  let f := edge (K X) A (P A X q x) (const X x) (PointAction.id X) h
+  let e := congrArg (fun (u : Arrow A y y) => send A F y y u a) fixed
+  Eq.trans (computed A X q F d x h a x) (Eq.trans e (PointAction.unit A F y a))
+
+def sections (A X : WeakCat 0) (q : Map X A) (F : Diag A) (d : Action A X q F)
+    (x : WObj X) (h : Cone X x) (fixed : Fixed A X q x h) :
+    Sec X d.fst ≃ fibre A X q F x :=
+  Equiv.ofInverseData (Sec X d.fst) (fibre A X q F x)
+    ((fun s => value A X q F d s x),(build A X q F d x h,
+      (returns A X q F d x h,evaluates A X q F d x h fixed)))
+end SectionAction

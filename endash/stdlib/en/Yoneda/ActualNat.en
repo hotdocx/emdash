@@ -1,0 +1,71 @@
+/- Library predicate on a given transformation or change. Both
+   earlier ends of each local Hom are retained. No map from mere
+   evidence into the coherent transformation Hom is assumed. -/
+import Yoneda.NaturalFaces
+import Yoneda.ResidualChecks
+open Marked
+open LocalFibre
+namespace ActualNat
+
+def T.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WHom.{max i j} (WeakMap.{i,j} A B) F G
+def raw.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WObj.{max i j} (T.{i,j} A B F G)
+def arrows.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  Sigma (cell : raw.{i,j} A B F G), ResidualChecks.Law.{i,j} 0 A B (F,(G,cell))
+def project.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  fun (t : arrows.{i,j} A B F G) => t.fst
+
+theorem displayed.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :
+    arrows.{i,j} A B F G =
+      (Sigma (t : raw.{i,j} A B F G), ResidualChecks.Law.{i,j} 0 A B (F,(G,t))) := rfl
+
+def lift.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : raw.{i,j} A B F G)
+    (h : NaturalTests.condition.{i,j} 0 A B (F,(G,t))) :
+    arrows.{i,j} A B F G :=
+  (t,ResidualChecks.pack.{i,j} 0 A B (F,(G,t)) h)
+
+def tests.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : arrows.{i,j} A B F G) :
+    NaturalTests.condition.{i,j} 0 A B (F,(G,project.{i,j} A B F G t)) :=
+  ResidualChecks.unpack.{i,j} 0 A B (F,(G,t.fst)) t.snd
+
+def above.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s t : arrows.{i,j} A B F G) :=
+  Sigma (m : Arrow.{max i j} (T.{i,j} A B F G) s.fst t.fst),
+    ResidualChecks.Law.{i,j} 1 A B (F,(G,(s.fst,(t.fst,m))))
+theorem higher.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s t : arrows.{i,j} A B F G) :
+    above.{i,j} A B F G s t =
+      (Sigma (m : Arrow.{max i j} (T.{i,j} A B F G) s.fst t.fst),
+        ResidualChecks.Law.{i,j} 1 A B (F,(G,(s.fst,(t.fst,m))))) := rfl
+
+def change.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (s t : arrows.{i,j} A B F G)
+    (m : Arrow.{max i j} (T.{i,j} A B F G) s.fst t.fst)
+    (p : NaturalTests.condition.{i,j} 1 A B (F,(G,(s.fst,(t.fst,m))))) :
+    above.{i,j} A B F G s t :=
+  (m,ResidualChecks.pack.{i,j} 1 A B (F,(G,(s.fst,(t.fst,m)))) p)
+
+/- Assemble the entire boundary before projecting the change. Both
+   earlier conditions are needed for the displayed family of faces. -/
+def faces.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (s t : arrows.{i,j} A B F G)
+    (m : above.{i,j} A B F G s t) : NaturalFaces.Admitted.{i,j} A B 1 :=
+  let u : MixedCell.Changes.{i,j} 1 A B := (F,(G,(s.fst,(t.fst,m.fst))))
+  (u,(ResidualChecks.unpack.{i,j} 1 A B u m.snd,(tests.{i,j} A B F G s,tests.{i,j} A B F G t)))
+
+theorem action.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (s t : arrows.{i,j} A B F G)
+    (m : above.{i,j} A B F G s t) :
+    (faces.{i,j} A B F G s t m).fst.snd.snd.snd.snd = m.fst := rfl
+
+def between.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (s t : arrows.{i,j} A B F G)
+    (m n : above.{i,j} A B F G s t) :=
+  Sigma (d : Arrow.{max i j} (WHom.{max i j} (T.{i,j} A B F G) s.fst t.fst) m.fst n.fst),
+    ResidualChecks.Law.{i,j} 2 A B (F,(G,(s.fst,(t.fst,(m.fst,(n.fst,d))))))
+
+def higherFaces.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s t : arrows.{i,j} A B F G) (m n : above.{i,j} A B F G s t)
+    (d : between.{i,j} A B F G s t m n) : NaturalFaces.Admitted.{i,j} A B 2 :=
+  let u : MixedCell.Changes.{i,j} 2 A B := (F,(G,(s.fst,(t.fst,(m.fst,(n.fst,d.fst))))))
+  (u,(ResidualChecks.unpack.{i,j} 2 A B u d.snd,
+    ((faces.{i,j} A B F G s t m).snd,(faces.{i,j} A B F G s t n).snd)))
+
+end ActualNat

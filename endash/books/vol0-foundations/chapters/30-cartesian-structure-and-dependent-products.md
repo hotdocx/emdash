@@ -28,6 +28,17 @@ counits, off-diagonal actions, and mate operations therefore retain higher
 arrows. That retained action is what distinguishes an internal computational
 presentation from a collection of objectwise bijections.
 
+There are two meanings of product here. A category can have a
+chosen product of its objects. Independently, strict categories
+have products with one another. A functor to such a product is
+classified by two functors with common domain. This supplies no
+product operation on the objects of either factor.
+
+Sections 30.1–30.8 develop the chosen structures conditionally.
+The notation includes names from the precursor calculus.
+Section 30.9 gives the precise type-family specialization of
+the three adjoints checked in Endash.
+
 ## 30.1 A Chosen Product Is A Whole Functor
 
 Let $C$ be a category. A chosen binary-product structure begins with a whole
@@ -151,13 +162,11 @@ from those pointwise paths.
 
 <!-- evidence:TRIANGULAR-BINARY-PRODUCTS -->
 
-> **Formal status — checked.** Evidence `TRIANGULAR-BINARY-PRODUCTS`. A
-> selected whole product functor, whole projections, whole represented-family
-> pairing, stable $K_1^a/K_2^a$ and pairing observations, beta,
-> distribution, eta, and selected normalization rules are active. The generic
-> product-functor action has an explicit proof-time comparison with the
-> triangular map. No free-cartesian syntax or global commuting decision
-> procedure is claimed.
+> **Formal status — mathematical development.** `TRIANGULAR-BINARY-PRODUCTS`
+> includes the independent `CartesianAdj.binary_product_hom_equiv`.
+> For small strict $C,D_1,D_2$ it gives inverse data between
+> functors $C\to D_1\times D_2$ and pairs of functors $C\to D_i$.
+> The triangular formulas use a chosen pairing and its laws.
 
 ### Whole Pairing Through The Product Adjunction
 
@@ -175,11 +184,9 @@ is upstream of the additive and homological applications in Chapter 31.
 
 <!-- evidence:ORDINARY-PRODUCT-ADJUNCTION -->
 
-> **Formal status — checked interface.** Evidence
-> `ORDINARY-PRODUCT-ADJUNCTION`. `one_cat_binary_product_adjunction` and
-> the ordinary product-category profile are declared structural operations
-> over the existing `BinaryProducts` data. Whole family pairing/unpairing
-> and their formulas are derived operations.
+> **Formal status — mathematical development.** `ORDINARY-PRODUCT-ADJUNCTION`
+> uses the general `Adjunction.homEquiv`. To apply it to
+> $\Delta\dashv P$ supply the unit, counit and both triangles.
 
 ## 30.3 The Empty Product
 
@@ -222,11 +229,10 @@ endomorphism of a terminal object to rewrite before its context is known.
 
 <!-- evidence:TERMINAL-OBJECT-COMPUTATION -->
 
-> **Formal status — checked.** Evidence `TERMINAL-OBJECT-COMPUTATION`. The
-> selected terminal object has a whole canonical-arrow transformation,
-> computing component and off-diagonal action, the cut (30.14), and
-> contractible Hom classifiers. Arbitrary uniqueness is equality evidence;
-> no bare-variable unifier or variable-headed runtime rule is installed.
+> **Formal status — mathematical development.** `TERMINAL-OBJECT-COMPUTATION`
+> records the underlying adjunction calculations. The selected
+> terminal structure supplies these cuts. A terminal object
+> need not have the indicated judgmental laws.
 
 A bounded implementation audit accepts the exact proof-time comparison
 between an arbitrary f:A→t and the selected !ₐ, while retaining their distinct
@@ -257,10 +263,10 @@ objectwise paths.
 
 <!-- evidence:WHOLE-CATEGORICAL-CONTRACTION -->
 
-> **Formal status — checked.** Evidence `WHOLE-CATEGORICAL-CONTRACTION`.
-> `CatContraction` and `CatdContraction` transparently specialize the existing
-> `OmegaEquivAlong` interface. Inverse evaluation and the derived ordinary
-> contraction are checked; no additional equivalence primitive is introduced.
+> **Formal status — mathematical development.** `WHOLE-CATEGORICAL-CONTRACTION`
+> records the mapping comparison for a supplied adjunction.
+> Contraction of a whole Hom needs comparison cells in addition
+> to a centre for the objects.
 
 ### Terminal And Initial Adjunction Presentations
 
@@ -281,34 +287,23 @@ callers provide no old terminal record or separate square proof.
 
 <!-- evidence:PRIMARY-TERMINAL-FAMILY-UNIVERSALITY -->
 
-> **Formal status — checked.** Evidence
-> `PRIMARY-TERMINAL-FAMILY-UNIVERSALITY`. Whole Hom isomorphisms,
-> invertible modifications and diagram comparisons are derived from the
-> supplied p⊣t or t⊣p and the ordinary structural profiles. Native
-> kernel/cokernel family inputs use this primary interface.
+> **Formal status — mathematical development.** `PRIMARY-TERMINAL-FAMILY-UNIVERSALITY`
+> uses the general adjunction comparison as a model. To apply
+> it to families one needs the corresponding variation of
+> the unit and counit.
 
-For ordinary C, the current extension supplies these two adjunctions from
-the original selected terminal/initial capabilities. The generic adjunction
-comparison then gives whole Hom mate functors, retained inverses and ordinary
-uniqueness observations. The maps into 1 are the actual selected mates; they
-are not cast to a preferred functor by equality transport.
-
-Derived whole diagram comparisons relate the unit/counit arrow families
-to the original terminal/initial arrow families. Both directions retain their
-inverse maps, with computing point endpoints and proved whole endpoint and
-inverse equations. The two former primitive family normalizers are no
-longer needed. This keeps the original
-terminal normal forms: the terminal component at t is propositionally equal
-to idₜ and remains computationally distinct from it. Callers supply no
-naturality-square data.
+For example, a terminal object gives a functor $t:1\to C$.
+An adjunction between the projection $p:C\to 1$ and $t$
+exhibits maps from $x$ to $t(*)$ as mates of maps from
+$p(x)$ to $*$. Varying $x$ in this comparison also varies
+the selected arrow. For an initial object the adjoints occur
+in reverse order.
 
 <!-- evidence:ORDINARY-TERMINAL-ADJUNCTIONS -->
 
-> **Formal status — checked interface.** Evidence
-> `ORDINARY-TERMINAL-ADJUNCTIONS`. The two ordinary adjunction presentations
-> are explicit structural declarations. Their unit/counit, Hom comparison,
-> inverse and ordinary contraction views are derived. They are not claimed
-> as derivations from the original terminal β rules alone.
+> **Formal status — mathematical development.** `ORDINARY-TERMINAL-ADJUNCTIONS`
+> refers to the checked comparison after choosing an adjunction.
+> Construction of either adjunction requires its own two triangles.
 
 The full selected-terminal package includes the whole ! and its cuts as well
 as object/core contractibility. Its higher strength depends on the naturality
@@ -341,11 +336,10 @@ It does not fabricate a weighted witness from pointwise beta and eta alone.
 This preserves both useful presentations without making either an alias for
 the other.
 
-The current native homology consumers use whole pairing through Δ⊣P. They
-do not require a newly derived weighted witness. A later adapter would also
-need a whole comparison between the binary weighted-cone family and the
-product-category Hom family, with agreement of the selected projections.
-That additional assembly is left to a consumer that needs it.
+To move between these presentations, compare the binary
+weighted-cone family with the product-category Hom family
+and check agreement of both projections. Pairing through
+$\Delta\dashv P$ uses the given adjunction.
 
 ## 30.5 Slices And The Always-Existing $\Sigma_u$
 
@@ -514,12 +508,10 @@ ordinary strict equations.
 
 <!-- evidence:PULLBACK-SLICE-BASE-CHANGE -->
 
-> **Formal status — checked.** Evidence `PULLBACK-SLICE-BASE-CHANGE`. Chosen
-> pullbacks form one whole exact-slice base-change family with
-> $\Sigma_u\dashv u^*$, actual unit/counit transfors, full rectangular cuts,
-> point and guarded whole mate cancellation, and derived pullback
-> object/projection/square observations. Generic family substitution
-> `Pullback_catd` remains a different construction.
+> **Formal status — mathematical development.** `PULLBACK-SLICE-BASE-CHANGE`
+> records the family case made explicit in Section 30.9.
+> General pullback in slices uses the chosen pullbacks and
+> their compatibility under change of base.
 
 ## 30.8 Dependent Products In Slices
 
@@ -593,12 +585,9 @@ introduced.
 
 <!-- evidence:SLICE-DEPENDENT-PRODUCTS -->
 
-> **Formal status — checked.** Evidence `SLICE-DEPENDENT-PRODUCTS`. A selected
-> coherent dependent-product structure supplies the whole exact-slice family
-> $\Pi_u$, the existing adjunction $u^*\dashv\Pi_u$, actual whole
-> unit/counit transfors, both full rectangular cuts, transparent whole mate
-> action, and the generic whole Hom comparison. It adds no specialized
-> composite-point or identity-action rule.
+> **Formal status — mathematical development.** `SLICE-DEPENDENT-PRODUCTS`
+> uses the dependent functions over fibres of $u$ in Section 30.9.
+> The rightmost adjoint in arbitrary slices is additional structure.
 
 ## 30.9 The Three-Adjoint Chain
 
@@ -620,7 +609,24 @@ freely related to pulling an object back. The right adjunction says that maps
 out of a pullback are represented by a dependent product. Both statements are
 internal equivalences of Hom categories with executable triangular cuts.
 
-In `endash`, two pivotal companions to (30.38) are also proved with `0` axioms:
+Here is a direct interpretation. Take $u:I\to J$ a function
+of small types, $P$ a type family over $I$ and $Q$ one over $J$.
+An arrow between two such families on the same base is a
+dependent function between their values. Put
+
+$$
+\begin{aligned}
+(u^*Q)(i)&=Q(u(i)),\\
+(\Sigma_u P)(j)&=\sum_{i:I}\sum_{e:u(i)=j}P(i),\\
+(\Pi_u P)(j)&=\prod_{i:I}\prod_{e:u(i)=j}P(i).
+\end{aligned}
+$$
+
+In either transpose evaluate at $j=u(i)$ and reflexivity.
+Conversely, eliminate $e$ to reduce a general fibre to this case.
+Identity induction and function extensionality prove the inverse
+laws. Extending them to arbitrary directed slices requires the
+earlier hypotheses. Two related constructions follow.
 
 1. **Frobenius Reciprocity (`Cat.Adjunction`):** Pullback along $u$ commutes
    canonically with dependent sums via
@@ -665,7 +671,6 @@ discipline governed every stage:
 - state coherence not yet constructed as a boundary rather than as an
   implicit equation.
 
-The result is not a claim that all cartesian higher-category theory has been
-completed. It is a checked computational spine on which the next coherence
-questions can be asked without changing what products, pullbacks, or
-dependent products mean.
+The strict functor and type-family calculations provide examples
+with explicit inverse data. The more general slice theory still
+depends on its chosen products, pullbacks and right adjoints.

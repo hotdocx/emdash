@@ -1,0 +1,64 @@
+import HigherCategory.CurriedMaps
+/- General weak-valued local action is an explicit hypothesis.
+   Representables obtain it from the curried ambient product. -/
+import HigherCategory.SignedSite
+open NativeAction
+namespace WeakFibre
+
+def Positive.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) :=
+  forall (x y : WObj.{i} A), WObj.{max i j} (LaxMap.{i,j} (WHom.{i} A x y) (WeakMap.{j,j} (D x) (D y)))
+
+def Negative.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) :=
+  forall (x y : WObj.{i} A), WObj.{max i j} (LaxMap.{i,j} (WHom.{i} A x y) (WeakMap.{j,j} (D y) (D x)))
+
+def plus.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Positive.{i,j} A D)
+    (x : WObj.{i} A) (u : WObj.{j} (D x)) (y : WObj.{i} A) (v : WObj.{j} (D y))
+    (p : WObj.{i} (WHom.{i} A x y)) : WeakCat j :=
+  let t := LaxMap.apply.{i,j} (WHom.{i} A x y) (WeakMap.{j,j} (D x) (D y)) (E x y) p
+  WHom.{j} (D y) (WeakMap.apply.{j,j} (D x) (D y) t u) v
+
+def minus.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (E : Negative.{i,j} A D)
+    (x : WObj.{i} A) (u : WObj.{j} (D x)) (y : WObj.{i} A) (v : WObj.{j} (D y))
+    (p : WObj.{i} (WHom.{i} A x y)) : WeakCat j :=
+  let t := LaxMap.apply.{i,j} (WHom.{i} A x y) (WeakMap.{j,j} (D y) (D x)) (E x y) p
+  WHom.{j} (D x) u (WeakMap.apply.{j,j} (D y) (D x) t v)
+
+def rays.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) := WHom.{j} B b (value.{i,j} A B F x)
+
+def incoming.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) : Positive.{i,j} A (rays.{i,j} A B F b) :=
+  fun x y =>
+    let X := value.{i,j} A B F x
+    let Y := value.{i,j} A B F y
+    let M := WeakMap.{j,j} (WHom.{j} B b X) (WHom.{j} B b Y)
+    LaxMap.thenWeak.{i,j,j} (WHom.{i} A x y) (WHom.{j} B X Y) M
+      (LaxMap.local.{i,j} A B F x y) (WPostAll.{j} B b X Y)
+
+def corays.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) := WHom.{j} B (value.{i,j} A B F x) b
+
+def outgoing.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) : Negative.{i,j} A (corays.{i,j} A B F b) :=
+  fun x y =>
+    let X := value.{i,j} A B F x
+    let Y := value.{i,j} A B F y
+    let M := WeakMap.{j,j} (WHom.{j} B Y b) (WHom.{j} B X b)
+    LaxMap.thenWeak.{i,j,j} (WHom.{i} A x y) (WHom.{j} B X Y) M
+      (LaxMap.local.{i,j} A B F x y) (WPreAll.{j} B X Y b)
+
+theorem first.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (rays.{i,j} A B F b x))
+    (y : WObj.{i} A) (v : WObj.{j} (rays.{i,j} A B F b y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  plus.{i,j} A (rays.{i,j} A B F b) (incoming.{i,j} A B F b) x u y v p =
+    SignedSite.incoming.{i,j} A B F b x u y v p := rfl
+
+theorem second.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (corays.{i,j} A B F b x))
+    (y : WObj.{i} A) (v : WObj.{j} (corays.{i,j} A B F b y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  minus.{i,j} A (corays.{i,j} A B F b) (outgoing.{i,j} A B F b) x u y v p =
+    SignedSite.outgoing.{i,j} A B F b x u y v p := rfl
+
+end WeakFibre

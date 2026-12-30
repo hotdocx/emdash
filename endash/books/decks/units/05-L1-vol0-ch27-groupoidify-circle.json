@@ -26,12 +26,12 @@
       "id": "ch27-1",
       "kind": "diagram",
       "kicker": "Volume 0 · §27.5 Theorem 27.1",
-      "heading": "Generic Universal Property of Groupoidify(C)",
+      "heading": "What free inversion classifies",
       "epistemicBadge": "checked",
       "bullets": [
-        "For any category $C$ and groupoidal target $G$, precomposition with the whole unit functor $\\eta_C : C \\to \\operatorname{Path}(\\mathsf{Groupoidify}(C))$ is an equivalence.",
-        "Unlike a graph-level free groupoid, $\\eta_C$ is a **whole functor**, so existing composites in $C$ become path composites automatically.",
-        "Instantiating $C = \\mathsf{WalkingEnd}$ yields $\\mathsf{Groupoidify}(\\mathsf{WalkingEnd}) \\simeq S^1$ (`Groupoidify.walking_end_equiv_circle`)."
+        "Choose a small strict category C and a type G. Restriction gives a strict functor from C to `Path G`.",
+        "Extension and restriction have inverse laws at the level of mapping types.",
+        "`Groupoidify.walking_end_equiv_circle` and `Groupoidify.walking_arrow_equiv_unit` give different answers for the two generators."
       ],
       "diagram": {
         "version": 1,
@@ -46,8 +46,8 @@
           { "from": "pgc", "to": "pg", "label": "$\\operatorname{Path}(E_{C,G}(F))$", "style": { "body": { "name": "dashed" } } }
         ]
       },
-      "narration": "Theorem twenty-seven-point-one establishes generic free inversion. Because the unit of Groupoidify is a whole functor into a path category rather than a bare graph map, composition in C is preserved automatically. Specializing C to WalkingEnd proves with zero axioms that Groupoidify of WalkingEnd is equivalent to the homotopy circle.",
-      "bookProse": "Evidence `GENERIC-GROUPOIDIFICATION-MAPPING` (`HoTT.Groupoidify`) proves `Groupoidify.universal_equiv` and `Groupoidify.walking_end_equiv_circle` with `0` axioms.",
+      "narration": "A map from the free inversion into a type restricts to a functor into the path category. Conversely, the recursor extends that whole functor. The inverse laws compare functions and strict functors as elements of types. The walking arrow becomes contractible, while the walking endomorphism gives the Circle.",
+      "bookProse": "The general mapping property has an arbitrary small target type. The separate argument assembling an edge homotopy requires a one-type target.",
       "crossRefs": ["endash:HoTT.Circle"]
     }
   ]

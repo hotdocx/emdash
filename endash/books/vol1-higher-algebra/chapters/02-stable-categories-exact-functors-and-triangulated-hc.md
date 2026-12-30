@@ -133,11 +133,14 @@ constant endofunctor `constTrueEndofunctor` fails both zero-object preservation
 
 ## 2.4 Triangle Rotation, Octahedral Composition, and Verdier Triangulated $h\mathcal{C}$
 
-In `stdlib/en/HigherAlgebra/Triangulated.en`, we formalize both **triangle
-rotation** and **octahedral cofiber composition** (@ha[1.1.2.10], @kerodon[017F])
-and assemble the **Verdier triangulated homotopy category** `TriangulatedCat`
-(@ha[1.1.3.6], @kerodon[017R]) directly over Volume 0's `PreadditiveCat`
-(@vol0[chapter-31]):
+The file `stdlib/en/HigherAlgebra/Triangulated.en` separates
+two questions. Given `TriangleRotationData` or
+`OctahedralCofiberData`, one can prove vanishing for the
+specified composites (@ha[1.1.2.10], @kerodon[017F]).
+The structure `TriangulatedCat` lists the data to be supplied
+over a preadditive category (@ha[1.1.3.6], @kerodon[017R],
+@vol0[chapter-31]). Constructing all those fields for an
+arbitrary stable input would require a further theorem.
 
 | Verdier Axiom | `TriangulatedCat` Field | Mathematical Content |
 | --- | --- | --- |

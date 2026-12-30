@@ -2,6 +2,12 @@
 
 ## Volume I — `endash` Synthetic & Computational Higher Algebra (`1.1.0-endash`)
 
+**Foundations review, 29 December 2026.** The edition number
+identifies the original volume. The current text distinguishes
+chosen categorical operations, proofs about them and computations
+on particular examples. For the strict and weak mapping profiles
+see @vol0[chapter-28] and @vol0[chapter-29], Section 29.11.
+
 This monograph is **Volume I** of the machine-checked `endash` series, building
 directly on **Volume 0** (*Functorial Type Theory: Univalent Foundations for
 Mathematics*, `1.3.0-endash`, @vol0[edition-notice]). Where Volume 0 established
@@ -29,20 +35,20 @@ Cisinski's *Synthetic Category Theory* ([Cisinski](#ref-cisinski)), Lean 4
    generalized cohomology $E^n(T) \simeq [\Sigma^\infty T_+, \Sigma^n E]_{\mathsf{Sp}} \simeq \pi_{-n}\mathrm{map}_{\mathsf{Sp}}(\Sigma^\infty T_+, E)$
    (@ha[1.4.2.1] / @kerodon[0070]);
 2. **Chapter 2** ([Stable Categories, Exact Functors, and the Triangulated Homotopy Category $h\mathcal{C}$](#chapter-2))
-   formalizes synthetic stable $(\infty,1)$-categories (@ha[1.1.1.9] / @kerodon[006P]),
-   fiber/cofiber exact triangles (@ha[1.1.2.8] / @kerodon[017D]), Eckmann–Hilton
+   takes specified stable mapping data for $(\infty,1)$-categories (@ha[1.1.1.9] / @kerodon[006P]),
+   triangles with two adjacent zero composites (@ha[1.1.2.8] / @kerodon[017D]), Eckmann–Hilton
    `AbGroup` enrichment on $\mathrm{Ext}^n_{\mathcal{C}}(X, Y)$ (@ha[1.1.2.14] / @kerodon[017G]),
-   exact functors (@ha[1.1.4.1] / @kerodon[0180]), triangle rotation and
+   exact functors (@ha[1.1.4.1] / @kerodon[0180]), supplied rotation and
    octahedral cofiber composition (@ha[1.1.2.10] / @kerodon[017F]), and the
    Verdier triangulated category structure on $h\mathcal{C}$ (@ha[1.1.3.6] / @kerodon[017R]);
 3. **Chapter 3** ([t-Structures and the Abelian Heart Theorem](#chapter-3))
    formalizes Beilinson–Bernstein–Deligne / Lurie t-structures (@ha[1.2.1.1] / @kerodon[019D]),
    degree-shift non-collapse ($A \in \mathcal{C}^\heartsuit \to A[1] \in \mathcal{C}_{\le 0} \to A \simeq 0$),
-   and **The Abelian Heart Theorem** (@ha[1.2.1.11] / @kerodon[019L]), proving
-   that $\mathcal{C}^\heartsuit := \mathcal{C}_{\ge 0} \cap \mathcal{C}_{\le 0}$
-   directly inhabits Volume 0's `AbelianCat` (@vol0[chapter-31]) and thereby
-   inherits `Coim ≃ Im`, the 6-Term Snake Lemma, and the Long Exact Sequence
-   with **zero axioms**;
+   and the heart construction with specified kernel, cokernel and
+   normality data (@ha[1.2.1.11] / @kerodon[019L]). These inputs
+   give Volume 0's `AbelianCat` (@vol0[chapter-31]). A separate
+   argument applies the snake calculation to representable groups.
+
 4. **Chapter 4** ([Massey Exact Couples and Certified Spectral Sequences](#chapter-4))
    develops categorical Massey exact couples ($d_r = j \circ k$, $d_r^2 = 0$,
    derived page $E_{r+1}$, @ha[1.2.2.1] / @kerodon[019Z]) paired with LCF-certified
@@ -217,8 +223,9 @@ Cisinski's *Synthetic Category Theory* ([Cisinski](#ref-cisinski)), Lean 4
     choice-free **`ColengthDvd`** and DVR Smith cokernel bound **`dvr_colength_le_val_of_smith`**, and Wave 18A Glued-NbE / `@[simpl_nomatch]` / `#probe` controlled unfolding (`NC-25a` & `NC-25b`).
 
 Copyright © 2026 the emdash and endash contributors. Licensed under
-[CC BY-SA 3.0](#book-license). Every `checked` claim (`92 / 92`) in
-[Appendix A](#appendix-evidence), every `49 / 49` item in
-`books/catalogs/lurie-ha-map.json`, and every positive fenced ```` ```en ```` block
-in Chapters 1–28 is verified with **zero postulated axioms** (`printAxioms === []`)
-by `endash book check`.
+[CC BY-SA 3.0](#book-license). [Appendix A](#appendix-evidence) records the checked statements
+and the exactness question from the chapter on stability. The 49 items in
+`books/catalogs/lurie-ha-map.json` specify their own formal scope.
+Book compilation links claims to declarations, checks their axiom
+reports and verifies the live examples. Bibliographic correspondence
+can extend beyond a checked statement.

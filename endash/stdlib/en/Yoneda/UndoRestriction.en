@@ -1,0 +1,58 @@
+/- Take both comparison cells from the chosen inverse. Projecting
+   its two children avoids any conversion rule for a reverse. -/
+/- A component of a chosen reversed comparison need not compute to
+   the identity. Recover both changes from its two actual children. -/
+import Yoneda.ReindexProduct
+open LocalFibre
+open Marked
+open ReindexProduct
+namespace UndoRestriction
+
+def revert.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) :=
+  let M := WeakMap.{k,l} X B
+  let N := WeakMap.{i,l} K B
+  let ev := WeakMapGrayOplax.evaluation.{max k l,max i l} M N F
+  WeakCone.send.{max (max i k) l,max i l} (arrows.{i,k,l} K X B) N ev
+    (staged.{i,j,k,l} K L X B u v) (direct.{i,j,k,l} K L X B u v) (invert.{i,j,k,l} K L X B u v)
+
+def component.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) :=
+  let t := WeakMap.thenWeak.{i,j,k} K L X u v
+  let G := WeakMap.thenWeak.{j,k,l} L X B v F
+  let P := WeakMap.thenWeak.{i,k,l} K X B t F
+  let Q := WeakMap.thenWeak.{i,j,l} K L B u G
+  WeakCone.component.{i,l} K B Q P (revert.{i,j,k,l} K L X B u v F)
+
+def atPoint.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : StrictCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X (WView.{l} B)) (z : WObj.{i} K) :
+    let C := WView.{l} B
+    let w := WeakMap.apply.{j,k} L X v (WeakMap.apply.{i,j} K L u z)
+    let y := WeakMap.apply.{k,l} X C F w
+    let D : StrictCat l := Hom B y y
+    let r := component.{i,j,k,l} K L X C u v F z
+    Sigma (_ : Hom D (idCat B y) r), Hom D r (idCat B y) :=
+  let C := WView.{l} B
+  let M := WeakMap.{k,l} X C
+  let N := WeakMap.{i,l} K C
+  let W := arrows.{i,k,l} K X C
+  let d := direct.{i,j,k,l} K L X C u v
+  let s := staged.{i,j,k,l} K L X C u v
+  let p := turn.{i,j,k,l} K L X C u v
+  let q := invert.{i,j,k,l} K L X C u v
+  let r := WeakMap.restrictPairChoice.{i,j,k,l} K L X C u v
+  let ev := WeakMapGrayOplax.evaluation.{max k l,max i l} M N F
+  let t := WeakMap.thenWeak.{max (max i k) l,max i l,l} W N C ev (WeakMap.evaluation.{i,l} K C z)
+  let w := WeakMap.apply.{j,k} L X v (WeakMap.apply.{i,j} K L u z)
+  let y := WeakMap.apply.{k,l} X C F w
+  let T := WHom.{l} C y y
+  let f := WeakMap.local.{max (max i k) l,l} W C t d d
+  let g := WeakMap.local.{max (max i k) l,l} W C t s s
+  let a := WInvUnit.{max (max i k) l} W d s p r
+  let b := WInvCounit.{max (max i k) l} W d s p r
+  let h := WComp.{max (max i k) l} W d s d q p
+  let k0 := WComp.{max (max i k) l} W s d s p q
+  (WeakCone.send.{max (max i k) l,l} (WHom.{max (max i k) l} W d d) T f (WId.{max (max i k) l} W d) h a,
+   WeakCone.send.{max (max i k) l,l} (WHom.{max (max i k) l} W s s) T g k0 (WId.{max (max i k) l} W s) b)
+
+end UndoRestriction

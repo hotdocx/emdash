@@ -1,0 +1,102 @@
+/- Vary the defining arrow and the total space simultaneously. -/
+import Yoneda.PowerChange
+open Power
+open BasedPositive
+open Restrict
+namespace BaseChange
+
+def map (E D : StrictCat 0) (p : Functor E D) (b : Left E D p)
+    (x y : Obj D) (f : Hom D x y) (a : Fibre E D p x) : Fibre E D p y :=
+  (b x y f a).fst.fst
+
+def act (X E D : StrictCat 0) (p : Functor E D) (q : Functor X D) (s : Sections X E D p q)
+    (x y : Obj X) (f : Hom X x y) :
+    Lift E D p (q.map0 x) (q.map0 y) (q.map1 x y f)
+      (value X E D p q x s) (value X E D p q y s) :=
+  let k := power X E D p s.fst
+  Eq.rec (Functor X D) k
+    (fun u r => Lift E D p (u.map0 x) (u.map0 y) (u.map1 x y f)
+      (value X E D p u x (s.fst,r)) (value X E D p u y (s.fst,r)))
+    (s.fst.map1 x y f,rfl) q s.snd
+
+theorem natural (X E D : StrictCat 0) (p : Functor E D) (b : Left E D p)
+    (q : Functor X D) (s : Sections X E D p q) (x y : Obj X) (f : Hom X x y) :
+    map E D p b (q.map0 x) (q.map0 y) (q.map1 x y f) (value X E D p q x s) =
+    value X E D p q y s :=
+  let a := value X E D p q x s
+  let H := Lift E D p (q.map0 x) (q.map0 y) (q.map1 x y f) a
+  let T := Sigma (v : Fibre E D p (q.map0 y)), H v
+  let h := b (q.map0 x) (q.map0 y) (q.map1 x y f) a
+  congrArg (fun (w : T) => w.fst) (h.snd (value X E D p q y s,act X E D p q s x y f))
+
+def rays (A : StrictCat 0) : Functor (Op A) (FunCatCart A (CatCart 0)) :=
+  fun^f (a : Op A, x : A) : CatCart 0 => Hom A a x
+def pre (A : StrictCat 0) (a b : Obj A) (f : Hom A a b) :
+    Functor (over A b) (over A a) :=
+  totalAction (forgetStrictLax ((rays A).map1 b a f))
+
+theorem atUnit (A : StrictCat 0) (a b : Obj A) (f : Hom A a b) :
+    (pre A a b f).map0 (start A b) = (b,f) := rfl
+
+def Natural (A E : StrictCat 0) (p : Functor E A) (a : Obj A) :=
+  Sections (over A a) E A p (represented A a)
+def eval (A E : StrictCat 0) (p : Functor E A) (a : Obj A) :=
+  value (over A a) E A p (represented A a) (start A a)
+
+def both (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (a b : Obj A) (f : Hom A a b) (s : Natural A E (power E H A p k) a) : Natural A H p b :=
+  PowerChange.both (over A a) (over A b) E H A (pre A a b f) p k (represented A a) s
+
+theorem compares (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (l : Left E A (power E H A p k))
+    (a b : Obj A) (f : Hom A a b) (s : Natural A E (power E H A p k) a) :
+    eval A H p b (both A E H p k a b f s) =
+      PowerChange.push E H A p k b (map E A (power E H A p k) l a b f
+        (eval A E (power E H A p k) a s)) :=
+  let X := over A a
+  let c := start A a
+  let t : Obj X := (b,f)
+  let h := (initial A a).atObj t
+  let outside := PowerChange.atBoth X (over A b) E H A (pre A a b f) p k (represented A a) (start A b) s
+  let inside := natural X E A (power E H A p k) l (represented A a) s c t h
+  Eq.trans outside (congrArg (PowerChange.push E H A p k b) (Eq.symm inside))
+
+def target (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (l : Left E A (power E H A p k)) (a b : Obj A) (f : Hom A a b)
+    (z : Fibre E A (power E H A p k) a) :=
+  PowerChange.push E H A p k b (map E A (power E H A p k) l a b f z)
+
+theorem square (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (l : Left E A (power E H A p k)) (a b : Obj A) (f : Hom A a b) :
+    (fun (s : Natural A E (power E H A p k) a) => eval A H p b (both A E H p k a b f s)) =
+    (fun (s : Natural A E (power E H A p k) a) =>
+      target A E H p k l a b f (eval A E (power E H A p k) a s)) := by
+  funext s
+  exact compares A E H p k l a b f s
+
+theorem inverseSquare (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (m : Left H A p) (l : Left E A (power E H A p k))
+    (a b : Obj A) (f : Hom A a b)
+    (u : Lifting (over A a) E A (power E H A p k)) (v : Lifting (over A b) H A p)
+    (z : Fibre E A (power E H A p k) a) :
+    let r := power E H A p k
+    both A E H p k a b f (extend (over A a) E A r u (start A a) (initial A a) (represented A a) z) =
+    extend (over A b) H A p v (start A b) (initial A b) (represented A b) (target A E H p k l a b f z) :=
+  let r := power E H A p k
+  PowerChange.inverse (Natural A E r a) (Fibre E A r a) (Natural A H p b) (Fibre H A p b)
+    (yoneda A E r a l u) (yoneda A H p b m v)
+    (both A E H p k a b f) (target A E H p k l a b f) (compares A E H p k l a b f) z
+
+theorem vertex (A E : StrictCat 0) (p : Functor E A) (l : Left E A p)
+    (a b : Obj A) (f : Hom A a b) (s : Natural A E p a) :
+    eval A E p b (both A E E p (Based.id E) a b f s) =
+      map E A p l a b f (eval A E p a s) :=
+  compares A E E p (Based.id E) l a b f s
+
+theorem diagram (A E H : StrictCat 0) (p : Functor H A) (k : Functor E H)
+    (a : Obj A) (s : Natural A E (power E H A p k) a) :
+    eval A H p a (both A E H p k a a (idCat A a) s) =
+    PowerChange.push E H A p k a (eval A E (power E H A p k) a s) :=
+  PowerChange.atBoth (over A a) (over A a) E H A (pre A a a (idCat A a)) p k
+    (represented A a) (start A a) s
+end BaseChange

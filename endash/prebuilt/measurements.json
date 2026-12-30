@@ -1,15 +1,15 @@
 {
-  "kernelPinSha256": "82b2a51c77a9e1c7e9ec1077824fd5865ff45ff9136c22efbb028d188e633da3",
-  "authoringPinSha256": "5a0ec6126c77cae013e61e46e59b2e046203eba2a6673b4eabd8555ce4c50e1d",
-  "version": "0.2.0",
+  "kernelPinSha256": "8532d2ce629163cc4899b705feafb4ad6981a998e13515e296ae6faff59d7046",
+  "authoringPinSha256": "4489dc079d42adee985f01b59332da4a247600f8392b207c0983d059243e165d",
+  "version": "0.3.0",
   "kernelVersion": "v2.8.0",
-  "totalTcbLoc": 29715,
-  "coreAstTags": 215,
-  "valueTags": 183,
-  "activeTestFiles": 253,
+  "totalTcbLoc": 33972,
+  "coreAstTags": 218,
+  "valueTags": 185,
+  "activeTestFiles": 335,
   "testCasesByTier": {
-    "source": 52,
-    "kernel": 193,
+    "source": 93,
+    "kernel": 234,
     "release": 8,
     "archive": 24
   },
@@ -24,17 +24,17 @@
     }
   },
   "library": {
-    "modules": 315,
-    "declared": 15253,
-    "records": 17108,
+    "modules": 504,
+    "declared": 19391,
+    "records": 21241,
     "byKind": {
-      "theorem": 6460,
-      "def": 10648
+      "theorem": 6931,
+      "def": 14310
     },
-    "unlisted": 1855,
-    "replayed": 315,
+    "unlisted": 1850,
+    "replayed": 504,
     "fresh": 0,
-    "reused": 315
+    "reused": 504
   },
   "showcase": {
     "modules": 12,
@@ -44,17 +44,17 @@
       "def": 75
     }
   },
-  "declaredTotal": 17123,
-  "distinctSpellings": 18774,
-  "checkedClaims": 420,
+  "declaredTotal": 21261,
+  "distinctSpellings": 22163,
+  "checkedClaims": 431,
   "byVolume": {
     "vol0-foundations": {
-      "total": 207,
-      "checked": 198
+      "total": 217,
+      "checked": 208
     },
     "vol1-higher-algebra": {
-      "total": 95,
-      "checked": 94
+      "total": 96,
+      "checked": 95
     },
     "vol2-algebraic-geometry": {
       "total": 90,
@@ -67,9 +67,9 @@
   },
   "monographVolumes": 4,
   "browser": {
-    "rawBytes": 1254150,
-    "gzipBytes": 344472
+    "rawBytes": 1354636,
+    "gzipBytes": 380014
   },
-  "literateBlocks": 160,
-  "sourceSha256": "6a9b469831b96c262d6f6a808ca78c7f5f1763bb28f7ca201061ae3035bc8135"
+  "literateBlocks": 166,
+  "sourceSha256": "4ff327d5ebd008c5278fd808fb6149126d2d61909049505ff15c5b00d88958bd"
 }

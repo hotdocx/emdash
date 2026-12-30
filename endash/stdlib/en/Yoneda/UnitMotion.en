@@ -1,0 +1,41 @@
+/- Use the square of the reverse transformation to move the unit. -/
+import Yoneda.CancelLeg
+open LocalFibre
+open Marked
+open InverseTree
+open SignedSite
+namespace UnitMotion
+
+def change.{i} (A : StrictCat i)
+    (L : Map.{i,i} (WView.{i} A) (WView.{i} A))
+    (s : Arrow.{i} (WeakMap.{i,i} (WView.{i} A) (WView.{i} A)) (WeakMap.identity.{i} (WView.{i} A)) L)
+    (h : Proof.{i} (WeakMap.{i,i} (WView.{i} A) (WView.{i} A)) (WeakMap.identity.{i} (WView.{i} A)) L s)
+    (x : Obj A) :
+    let K := WView.{i} A
+    let y := WeakMap.apply.{i,i} K K L x
+    let z := WeakMap.apply.{i,i} K K L y
+    let p := WeakCone.component.{i,i} K K (WeakMap.identity.{i} K) L s
+    Hom (Hom A y z) (p y) (WeakCone.send.{i,i} K K L x y (p x)) :=
+  let K := WView.{i} A
+  let y := WeakMap.apply.{i,i} K K L x
+  let z := WeakMap.apply.{i,i} K K L y
+  let I := WeakMap.identity.{i} K
+  let M := WeakMap.{i,i} K K
+  let d := inverse.{i} M I L s h
+  let p := WeakCone.component.{i,i} K K I L s x
+  let q := WeakCone.component.{i,i} K K L I d x
+  let r := WeakCone.component.{i,i} K K I L s y
+  let t := WeakCone.component.{i,i} K K L I d y
+  let v := WeakCone.send.{i,i} K K L x y p
+  let a := WeakMap.observe.{i,i} K K [L,I,d] [x,y,p]
+  let px := InverseClosure.apply.{i,i} M K (WeakMap.evaluation.{i,i} K K x) I L s h
+  let py := InverseClosure.apply.{i,i} M K (WeakMap.evaluation.{i,i} K K y) I L s h
+  let u := WComp.{i} K y x y p q
+  let w := WComp.{i} K y z y t v
+  let e := WComp.{i} K z y z r t
+  let b := liftPost.{i} K y y z r (WId.{i} K y) u (CancelLeg.insert.{i} K x y p px)
+  let c := liftPost.{i} K y y z r u w a
+  let k := liftPre.{i} K y z z v e (WId.{i} K z) (CancelLeg.counit.{i} K y z r py).fst
+  compCat (Hom A y z) k (compCat (Hom A y z) c b)
+
+end UnitMotion

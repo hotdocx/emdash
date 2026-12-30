@@ -8,7 +8,7 @@ cannot be characterized by its elements alone. It must say what maps *out* of
 the realized object are, how they vary, and why their restriction remembers
 exactly the original directed data.
 
-The relevant operation is **groupoidification**. Starting from a strict directed
+The relevant operation is **groupoidification**. Starting from a small strict directed
 category $C$, it produces a groupoidal classifier
 $\mathsf{Groupoidify}(C)$ and a whole functor
 
@@ -40,8 +40,8 @@ $$
 \tag{27.2}
 $$
 
-Before studying the arbitrary category $C$, we will derive (27.2) twice for
-finite shapes. The walking endomorphism tests inverse powers at one point.
+Before studying the arbitrary category $C$, we will test (27.2) on
+two generating shapes. The walking endomorphism tests inverse powers at one point.
 The walking arrow tests a generator whose endpoints differ. Together they
 show why the general constructor must be a whole functor rather than a set of
 objects followed by an unrelated graph of arrows.
@@ -95,7 +95,7 @@ R_G(h):\mathsf{WalkingEnd}\longrightarrow\operatorname{Path}(G).
 \tag{27.5}
 $$
 
-Because restriction itself is a whole functor, it also acts on equalities
+Because restriction is a function on these mapping types, it also acts on equalities
 between Circle functions and on their higher equalities. Evaluating its whole
 comparison at the walking point returns $h(\mathsf{base})$. Its generator
 observation is naturally dependent: the endpoint of the loop changes when
@@ -113,14 +113,15 @@ E_G(F)(x):=
 \tag{27.6}
 $$
 
-The object action in (27.6) is only the first layer. The extension varies as a
-whole functor in $F$. A transformation between two representations in
-$\operatorname{Path}(G)$ is pointwise equality-valued, hence pointwise
-invertible. The whole univalence machinery turns it into a path of
-representations, and applying (27.6) gives the corresponding path of Circle
-functions. One more hom action remains available after that step.
+The map (27.6) acts on paths of representations by congruence.
+There is no general step here from a pointwise invertible lax
+transformation to such a path. That would require the extra
+comparison discussed in Section 29.11.
 
-The categorical-HIT uniqueness clauses state
+Apply the generic mapping property of Section 27.5 and transport
+across the equivalence between the free inversion of the walking
+endomorphism and the Circle. With $R_G,E_G$ the resulting inverse
+maps we obtain
 
 $$
 R_G E_G=\operatorname{id},
@@ -129,14 +130,13 @@ E_G R_G=\operatorname{id}
 \tag{27.7}
 $$
 
-as paths between whole functors. Their projections recover the expected base
-and generator equations, but the whole statements are stronger: they also
-control transformations and higher action. Thus
+as paths of functions, by function extensionality applied to the
+inverse laws. In particular we have inverse data
 
 $$
 \operatorname{Map}_{\mathsf{Grpd}}(\mathsf{Circle},G)
-\simeq_{\omega}
-\operatorname{Fun}
+\simeq_{\mathrm i}
+\operatorname{Functor}
   (\mathsf{WalkingEnd},\operatorname{Path}(G)).
 \tag{27.8}
 $$
@@ -147,8 +147,9 @@ path-valued WalkingEnd representation in $G$ consists of an object $a:G$ and
 a loop $p:a=a$, together with the functorial action inherited from the source.
 Circle recursion turns exactly this pair into a function from the Circle.
 Conversely, evaluation at the base and action on the loop recover the pair.
-The whole theorem says there is no additional choice hidden at
-transformations or higher paths.
+The theorem compares types, including their iterated paths.
+It makes no assertion identifying a chosen directed Hom of
+transformations with those paths.
 
 The one-point result also illustrates why free inversion differs from merely
 adding a formal inverse symbol. Once $p^{-1}$ exists in $G$, all negative
@@ -159,13 +160,12 @@ arithmetic passage from natural to integer powers.
 
 <!-- evidence:WE-GROUP-COMPLETION -->
 
-> **Formal status — checked.** Evidence `WE-GROUP-COMPLETION`. The functor
-> (27.3) sends every directed natural power to the corresponding positive
-> Circle power. For every groupoidal $G$, whole restriction and whole Circle
-> extension give the fixed-forward equivalence (27.8), with beta/eta,
-> dependent generator projections, and retained higher action. This theorem
-> is the free inversion of one source shape, not by itself the generic
-> category-indexed construction.
+> **Formal status — checked.** `WE-GROUP-COMPLETION`.
+> `Groupoidify.walkingEndToCircle` gives the generating functor
+> and `Groupoidify.walking_end_equiv_circle` gives inverse data
+> on types. Equation (27.8) follows by precomposition and (27.20).
+> Agreement with the generator description uses the indicated
+> comparison paths.
 
 ## 27.2 The Two-Endpoint Test: WalkingArrow And Interval
 
@@ -178,12 +178,12 @@ $$
 \tag{27.9}
 $$
 
-the walking arrow. It is not an ad hoc three-field record. It is obtained from
-the join of two terminal categories, and its generator is a projection of the
-whole cross action. Consequently the source already retains a next hom action
-beyond the displayed edge.
+the walking arrow. Endash has this shape directly. The join of
+two terminal categories in Chapter 17 gives a related presentation.
+An identification of the two would require a comparison.
 
-Its groupoidal counterpart is the interval HIT:
+Write $I$ for the groupoidification of the walking arrow. We will
+call it the interval, with the following data from the unit,
 
 $$
 \mathsf{Interval}:\mathcal U,
@@ -194,63 +194,43 @@ i_0,i_1:\mathsf{Interval},
 \tag{27.10}
 $$
 
-For a family $D:\mathsf{Interval}\to\mathcal U$, the eliminator takes
-$b_0:D(i_0)$, $b_1:D(i_1)$, and a dependent path over
-$\mathsf{seg}$. It computes judgmentally at both endpoints and at the
-canonical dependent action on the segment. As for the Circle, the ordinary
-constant-family `ap` equation is retained propositionally rather than
-installed as a second runtime normal form.
-
-The comparison functor
+where $\mathsf{Interval}=I$. Restriction along
 
 $$
-j:\mathsf{WalkingArrow}\longrightarrow
-\operatorname{Path}(\mathsf{Interval})
+j:\mathsf{WalkingArrow}\longrightarrow\operatorname{Path}(I)
 \tag{27.11}
 $$
 
-sends source to $i_0$, target to $i_1$, and edge to $\mathsf{seg}$. For any
-groupoidal $G$, restricting along $j$ records the two endpoint values of an
-Interval function and its action on the segment. Extension uses Interval
-recursion on exactly those three pieces. The whole beta/eta paths give
+sends source to $i_0$, target to $i_1$ and edge to
+$\mathsf{seg}$. The generic mapping theorem gives
 
 $$
 \operatorname{Map}_{\mathsf{Grpd}}(\mathsf{Interval},G)
-\simeq_{\omega}
-\operatorname{Fun}
+\simeq_{\mathrm i}
+\operatorname{Functor}
   (\mathsf{WalkingArrow},\operatorname{Path}(G)).
 \tag{27.12}
 $$
 
-The right side of (27.12) has a particularly direct reading. A functor from
-the walking arrow chooses two objects $a_0,a_1:G$ and one path
-$p:a_0=a_1$. A transformation between two such functors chooses endpoint
-components compatible with that path, and its next action records equality of
-such compatibility data. The left side organizes the same information as a
-whole function on the Interval. Thus the equivalence tests not just two-point
-recursion but the dependent geometry of the segment.
+Every map $h:I\to G$ gives a triple
+$(h(i_0),h(i_1),\operatorname{ap}_h(\mathsf{seg}))$. The last
+entry varies dependently on the first two. If a path changes $h$,
+congruence on the triple changes both endpoints and compares the
+paths after transport.
 
-This is where an underlying-graph construction would first become visibly
-insufficient. It could remember a source vertex, target vertex, and edge, but
-it would have to recover from elsewhere how transformations act at both
-endpoints and over the edge. In the present construction those observations
-are projections of whole functor paths. Endpoint variation is not metadata
-attached after the free groupoid has been formed.
-
-Equation (27.12) is stronger evidence for the intended operation than the
-observation that the interval is contractible. Contractibility describes the
-homotopy type after it has been formed. The mapping theorem says why its two
-points and one path are freely generated by a directed arrow. It also tests
-the endpoint transport that an endomorphism-only theorem cannot see.
+For a 1-type $G$ the library gives a second calculation of
+this mapping type, this time by the triples
+$\sum_{a_0,a_1:G}(a_0=a_1)$. The bound on $G$ belongs to
+this particular theorem. The generic comparison (27.12)
+has no such premise.
 
 <!-- evidence:WALKING-INTERVAL-GROUPOIDIFICATION -->
 
-> **Formal status — checked.** Evidence
-> `WALKING-INTERVAL-GROUPOIDIFICATION`. The interval has judgmental endpoint
-> and dependent-segment computation. Restriction and extension are inverse as
-> whole functors for every groupoidal target, with separate endpoint and
-> generator projections and retained next action. The two endpoints remain
-> genuinely distinct in the tested interface.
+> **Formal status — checked.** `WALKING-INTERVAL-GROUPOIDIFICATION`.
+> `Groupoidify.walking_arrow_map_equiv` takes a proof that each
+> path type of $G$ is a set. The two endpoints in $I$ have a
+> path between them even though the two objects of the directed
+> source play different roles.
 
 ## 27.3 One Whole Constructor For An Arbitrary Category
 
@@ -379,8 +359,7 @@ The generic theorem is sensitive to the categorical structure of $C$, not
 only to its collection of arrows.
 
 The two endpoints displayed in (27.17) agree by strict functor computation.
-The current reviewer also checks the identity value of the extracted unit
-compositor. This does not collapse arbitrary transformation naturality: the
+The strict unit functor has identity compositor. This does not collapse arbitrary transformation naturality: the
 nonidentity post/left cell used by the Gray square comes from a general lax
 transformation, not the identity transformation of this unit functor.
 
@@ -473,73 +452,58 @@ completion. This indexing starts at propositions, then sets, then
 
 ## 27.6 Recovering The Interval From The Generic Theorem
 
-The generic construction and the concrete interval were formed independently,
-so their comparison is a useful recovery test. Specialize
-$\mathsf{Groupoidify}$ to $\mathsf{WalkingArrow}$. Extending the concrete unit
-(27.11) through the generic recursor gives
+How much information survives free inversion of the walking
+arrow? Let $I$ be the interval of Section 27.2. The comparison
+with the terminal type consists of maps
 
 $$
-u:\mathsf{Groupoidify}(\mathsf{WalkingArrow})
-\longrightarrow\mathsf{Interval}.
+u:I\longrightarrow\mathbf 1,\qquad u(x)=*,
 \tag{27.21}
 $$
 
-In the other direction, extend the generic unit through the concrete Interval
-recursor:
+and a choice of centre
 
 $$
-v:\mathsf{Interval}
-\longrightarrow\mathsf{Groupoidify}(\mathsf{WalkingArrow}).
+v:\mathbf 1\longrightarrow I .
 \tag{27.22}
 $$
 
-The generic beta/eta laws and the Interval beta/eta laws identify the
-restrictions of the two composites with the relevant identity
-representations. Their whole uniqueness clauses then give
+Take $v(*)=i_0$. The composite $uv$ is the identity by
+uniqueness of points in the terminal type. For $vu$, restrict
+the proposed maps along the unit. The two components of a
+comparison are reflexivity at $i_0$ and the segment at $i_1$.
+The comparison on the generating edge is reflexivity on the
+segment. Here we can pass to a homotopy because the target
+$I$ has the 1-type bound proved for this walking shape. Applying
+function extensionality gives
 
 $$
-v\circ u=\operatorname{id},
-\qquad
-u\circ v=\operatorname{id}.
+uv=\operatorname{id}_{\mathbf 1},\qquad vu=\operatorname{id}_I
 \tag{27.23}
 $$
 
-Hence
+as functions, and in particular
 
 $$
-\mathsf{Groupoidify}(\mathsf{WalkingArrow})
-\simeq\mathsf{Interval}.
+\mathsf{Groupoidify}(\mathsf{WalkingArrow})\simeq_{\mathrm i}
+\mathbf 1 .
 \tag{27.24}
 $$
 
 <!-- evidence:GROUPOIDIFICATION-INTERVAL-RECOVERY -->
 
-> **Formal status — checked.** Evidence
-> `GROUPOIDIFICATION-INTERVAL-RECOVERY`. The maps (27.21) and (27.22) are
-> selected by the two whole extension owners; both composites have whole and
-> pointwise cancellation paths; and the result is packaged as a `TypeEquiv`.
-> The two HIT classifier heads remain non-convertible.
+> **Formal status — checked.** `GROUPOIDIFICATION-INTERVAL-RECOVERY`.
+> `Groupoidify.walking_arrow_equiv_unit` supplies the maps and
+> their two inverse laws. This is a contraction of the resulting
+> type. No rule identifies its endpoints by conversion.
 
-The lack of a definitional identification is desirable. The concrete
-Interval offers a compact two-endpoint eliminator. The generic object records
-that it arose by applying one operation to a source category. Equivalence
-shows that the presentations have the same groupoidal content without
-forcing every calculation to unfold through the same syntax.
-
-The comparison illustrates a general method for relating independently useful
-HIT presentations. Map each presentation into the other by the appropriate
-recursor. Do not try to compare raw constructors syntactically. Instead,
-restrict each composite to the generating whole representation and use the
-two uniqueness principles to identify it with the identity. This method
-preserves the computational advantages of each presentation while producing
-an explicit equivalence that later proofs can transport across.
-
-It also validates the generic construction against the feature that motivated
-the Interval: distinct endpoints. The recovered equivalence could not pass
-the endpoint and segment projections if the generic unit had silently reduced
-the source to one-object endomorphism data. WalkingEnd/Circle and
-WalkingArrow/Interval are therefore complementary regression theorems, not
-two decorative examples of the same calculation.
+Contractibility is consistent with the endpoint calculation.
+For fixed $a_0:G$ the type $\sum_{a_1:G}(a_0=a_1)$ has centre
+$(a_0,\mathsf{refl})$ and is contractible by path induction.
+Letting $a_0$ vary therefore recovers $G$. Fixing both endpoints
+first leaves the path type, which can carry genuine information.
+The difference between a free and a fixed endpoint is essential
+even for this smallest example.
 
 ## 27.7 Three Operations With Different Directions
 
@@ -612,8 +576,10 @@ $$
 > `Groupoidify.map`, `Groupoidify.map_id`, `Groupoidify.map_comp`,
 > `Groupoidify.path_reflection_equiv`, `Groupoidify.adjunction_naturality`,
 > `Groupoidify.left_triangle`, and `Groupoidify.right_triangle` establish
-> covariant functoriality and the `Groupoidify ⊣ Path` adjunction with `0`
-> axioms.
+> covariant functoriality and the `Groupoidify ⊣ Path` mapping laws at the stated types.
+> This is a comparison between functions and strict functors.
+> It does not construct an adjunction between arbitrary
+> transformation categories.
 
 The next chapter turns from inversion to interchange. Here the unit compositor
 is invertible because it lands in a path category; in a genuinely directed

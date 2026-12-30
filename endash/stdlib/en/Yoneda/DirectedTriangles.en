@@ -1,0 +1,29 @@
+/- Both directed triangles on the original section category.
+   The comparison is only cancelled at an extended section. -/
+import Yoneda.ExtensionTriangle
+import Yoneda.ReturnFrame
+open LocalFibre
+open Marked
+open DirectedYoneda
+open AtSection
+namespace DirectedTriangles
+
+def stable.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B F U)) :
+    let T := S.{i,j} A a B F U
+    let s := give.{i,j} A a B F U u
+    let r := give.{i,j} A a B F U (get.{i,j} A a B F U s)
+    InverseTree.Proof.{max i j} T r s (leave.{i,j} A a B F U s) :=
+  let K := Total.coslice.{i} A a
+  let Q := pull.{i,j} A a B F
+  ReturnFrame.transfer.{i,j} K B (Total.source.{i} A a) (Total.cone.{i} A a) U Q
+    (give.{i,j} A a B F U u) (StableInput.extended.{i,j} A a B Q U u)
+
+def second.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B F U)) :
+    let T := S.{i,j} A a B F U
+    let s := give.{i,j} A a B F U u
+    let t := secondBoundary.{i,j} A a B F U u
+    Arrow.{max i j} (WHom.{max i j} T s s) (WId.{max i j} T s) t :=
+  ExtensionTriangle.second.{i,j} A a B F U u (stable.{i,j} A a B F U u)
+end DirectedTriangles

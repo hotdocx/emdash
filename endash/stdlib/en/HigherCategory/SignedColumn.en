@@ -1,0 +1,142 @@
+/- An action on an incoming or outgoing cone over a lax diagram.
+   The classifier H is strict. The indexing category can be weak.
+   Keep the weak action on the cone separate from its lax value. -/
+import HigherCategory.Weakening
+namespace SignedColumn
+
+def maps.{i,j} (K : WeakCat i) (A : StrictCat j) := LaxMap.{i,j} K (WView.{j} A)
+
+def constant.{i,j} (K : WeakCat i) (B : StrictCat j) (b : Obj B) :=
+  let I := WView TerminalCat
+  let Y := WView.{j} B
+  let cut := WeakMap.constant.{i,0} K I tt
+  let leg := WeakMap.promote.{0,j} TerminalCat B (fun^f (_ : TerminalCat) : B => b)
+  let fixed := WeakMap.thenWeak.{i,0,j} K I Y cut leg
+  WeakMap.apply.{max i j,max i j} (WeakMap.{i,j} K Y) (maps.{i,j} K B) (WeakMap.forget.{i,j} K Y) fixed
+
+def post.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) :=
+  LaxMap.postcomposeWeak.{i,j,k} K (WView.{j} A) (WView.{k} B) (WeakMap.promote.{j,k} A B H)
+
+def image.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) :=
+  WeakMap.apply.{max i j,max i k} (maps.{i,j} K A) (maps.{i,k} K B) (post.{i,j,k} K A B H)
+
+def edge.{i} (K : WeakCat i) (x y : WObj.{i} K) := WObj.{i} (WHom.{i} K x y)
+
+def step.{i,j} (K : WeakCat i) (A : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} K A))
+    (x y : WObj.{i} K) :=
+  let v := LaxMap.apply.{i,j} K A F
+  LaxMap.apply.{i,j} (WHom.{i} K x y) (WHom.{j} A (v x) (v y)) (LaxMap.local.{i,j} K A F x y)
+
+end SignedColumn
+
+open SignedColumn
+namespace IncomingColumn
+
+def total.{j,k} (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WElements.{j,k} (WView.{j} A) (WView.{k} B) (WeakMap.promote.{j,k} A B H) b
+
+def cones.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WElements.{max i j,max i k} (maps.{i,j} K A) (maps.{i,k} K B)
+    (post.{i,j,k} K A B H) (constant.{i,k} K B b)
+
+def action.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :
+    WObj.{max i (max j k)} (WeakMap.{max i (max j k),max i (max j k)}
+      (cones.{i,j,k} K A B H b) (LaxMap.{i,max j k} K (total.{j,k} A B H b))) :=
+  WPairIn.{i,j,k} K A B H b
+
+def introduce.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WeakMap.apply.{max i (max j k),max i (max j k)} (cones.{i,j,k} K A B H b)
+    (LaxMap.{i,max j k} K (total.{j,k} A B H b)) (action.{i,j,k} K A B H b)
+
+def pack.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (D : WObj.{max i j} (maps.{i,j} K A))
+    (s : edge.{max i k} (maps.{i,k} K B) (constant.{i,k} K B b) (image.{i,j,k} K A B H D)) :
+    WObj.{max i (max j k)} (LaxMap.{i,max j k} K (total.{j,k} A B H b)) :=
+  introduce.{i,j,k} K A B H b (D,s)
+
+/- Projection on the whole diagram and its changes. -/
+def projection.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  let X := WView.{j} A
+  let p := WProjection.{j,k} X (WView.{k} B) (WeakMap.promote.{j,k} A B H) b
+  LaxMap.postcomposeWeak.{i,max j k,j} K (total.{j,k} A B H b) X p
+
+def base.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WeakMap.apply.{max i (max j k),max i j} (LaxMap.{i,max j k} K (total.{j,k} A B H b))
+    (maps.{i,j} K A) (projection.{i,j,k} K A B H b)
+
+theorem point.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x : WObj.{i} K) :
+    let d := introduce.{i,j,k} K A B H b u
+    LaxMap.apply.{i,j} K (WView.{j} A) (base.{i,j,k} K A B H b d) x =
+      LaxMap.apply.{i,j} K (WView.{j} A) u.fst x := rfl
+
+theorem arrow.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x y : WObj.{i} K) (f : edge.{i} K x y) :
+    let d := introduce.{i,j,k} K A B H b u
+    step.{i,j} K (WView.{j} A) (base.{i,j,k} K A B H b d) x y f =
+      step.{i,j} K (WView.{j} A) u.fst x y f := rfl
+
+theorem label.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x y : WObj.{i} K) (f : edge.{i} K x y) :
+    let d := introduce.{i,j,k} K A B H b u
+    let R := constant.{i,k} K B b
+    let S := image.{i,j,k} K A B H u.fst
+    (step.{i,max j k} K (total.{j,k} A B H b) d x y f).snd =
+      LaxMap.observe.{i,k} K (WView.{k} B) [R,S,u.snd] [x,y,f] := rfl
+
+end IncomingColumn
+namespace OutgoingColumn
+
+def total.{j,k} (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WCoElements.{j,k} (WView.{j} A) (WView.{k} B) (WeakMap.promote.{j,k} A B H) b
+
+def cones.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WCoElements.{max i j,max i k} (maps.{i,j} K A) (maps.{i,k} K B)
+    (post.{i,j,k} K A B H) (constant.{i,k} K B b)
+
+def action.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :
+    WObj.{max i (max j k)} (WeakMap.{max i (max j k),max i (max j k)}
+      (cones.{i,j,k} K A B H b) (LaxMap.{i,max j k} K (total.{j,k} A B H b))) :=
+  WPairOut.{i,j,k} K A B H b
+
+def introduce.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WeakMap.apply.{max i (max j k),max i (max j k)} (cones.{i,j,k} K A B H b)
+    (LaxMap.{i,max j k} K (total.{j,k} A B H b)) (action.{i,j,k} K A B H b)
+
+def pack.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (D : WObj.{max i j} (maps.{i,j} K A))
+    (s : edge.{max i k} (maps.{i,k} K B) (image.{i,j,k} K A B H D) (constant.{i,k} K B b)) :
+    WObj.{max i (max j k)} (LaxMap.{i,max j k} K (total.{j,k} A B H b)) :=
+  introduce.{i,j,k} K A B H b (D,s)
+
+/- Projection on the whole diagram and its changes. -/
+def projection.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  let X := WView.{j} A
+  let p := WCoProjection.{j,k} X (WView.{k} B) (WeakMap.promote.{j,k} A B H) b
+  LaxMap.postcomposeWeak.{i,max j k,j} K (total.{j,k} A B H b) X p
+
+def base.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B) :=
+  WeakMap.apply.{max i (max j k),max i j} (LaxMap.{i,max j k} K (total.{j,k} A B H b))
+    (maps.{i,j} K A) (projection.{i,j,k} K A B H b)
+
+theorem point.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x : WObj.{i} K) :
+    let d := introduce.{i,j,k} K A B H b u
+    LaxMap.apply.{i,j} K (WView.{j} A) (base.{i,j,k} K A B H b d) x =
+      LaxMap.apply.{i,j} K (WView.{j} A) u.fst x := rfl
+
+theorem arrow.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x y : WObj.{i} K) (f : edge.{i} K x y) :
+    let d := introduce.{i,j,k} K A B H b u
+    step.{i,j} K (WView.{j} A) (base.{i,j,k} K A B H b d) x y f =
+      step.{i,j} K (WView.{j} A) u.fst x y f := rfl
+
+theorem label.{i,j,k} (K : WeakCat i) (A : StrictCat j) (B : StrictCat k) (H : Functor A B) (b : Obj B)
+    (u : WObj.{max i (max j k)} (cones.{i,j,k} K A B H b)) (x y : WObj.{i} K) (f : edge.{i} K x y) :
+    let d := introduce.{i,j,k} K A B H b u
+    let R := constant.{i,k} K B b
+    let S := image.{i,j,k} K A B H u.fst
+    (step.{i,max j k} K (total.{j,k} A B H b) d x y f).snd =
+      LaxMap.observe.{i,k} K (WView.{k} B) [S,R,u.snd] [x,y,f] := rfl
+
+end OutgoingColumn

@@ -1,0 +1,89 @@
+/- Each additional pair of the input telescope restricts the same
+   whole transformation cell. This form quantifies over the residual
+   comparisons instead of a single packaged input. -/
+import Yoneda.NaturalTests
+open LocalFibre
+open AxisCells
+open MixedCell
+open NaturalTests
+namespace ResidualChecks
+
+def depth.{i,j} (n m : Nat) :
+    forall (X : WeakCat i) (B : WeakCat j), Changes.{i,j} n X B -> Type (max i (j+1)) :=
+  Iteration.natural.{max (i+1) (j+2)}
+    (fun _ => forall (X : WeakCat i) (B : WeakCat j), Changes.{i,j} n X B -> Type (max i (j+1)))
+    (fun X B t => forall (x y : WObj.{i} X) (f : Arrow.{i} X x y),
+      reversible.{j} (mixed.{i,j} n X B t 0 (x,(y,f))))
+    (fun _ prev X B t => forall (x y : WObj.{i} X),
+      let v := WeakMap.apply.{i,j} X B
+      prev (WHom.{i} X x y) (WHom.{j} B (v t.fst x) (v t.snd.fst y))
+        (MixedCell.step.{i,j} n X B t x y)) m
+
+def fromCell.{i,j} (n m : Nat) :
+    forall (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B),
+      (forall (p : Cell.{i} (Nat.succ m) X), reversible.{j} (mixed.{i,j} n X B t m p)) ->
+      depth.{i,j} n m X B t :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B),
+      (forall (p : Cell.{i} (Nat.succ k) X), reversible.{j} (mixed.{i,j} n X B t k p)) ->
+      depth.{i,j} n k X B t)
+    (fun _ _ _ h x y f => h (x,(y,f)))
+    (fun _ ih X B t h x y =>
+      let v := WeakMap.apply.{i,j} X B
+      ih (WHom.{i} X x y) (WHom.{j} B (v t.fst x) (v t.snd.fst y)) (MixedCell.step.{i,j} n X B t x y)
+        (fun p => h (x,(y,p)))) m
+
+def toCell.{i,j} (n m : Nat) :
+    forall (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B), depth.{i,j} n m X B t ->
+      forall (p : Cell.{i} (Nat.succ m) X), reversible.{j} (mixed.{i,j} n X B t m p) :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B), depth.{i,j} n k X B t ->
+      forall (p : Cell.{i} (Nat.succ k) X), reversible.{j} (mixed.{i,j} n X B t k p))
+    (fun _ _ _ h p => h p.fst p.snd.fst p.snd.snd)
+    (fun _ ih X B t h p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let v := WeakMap.apply.{i,j} X B
+      ih (WHom.{i} X x y) (WHom.{j} B (v t.fst x) (v t.snd.fst y)) (MixedCell.step.{i,j} n X B t x y)
+        (h x y) p.snd.snd) m
+
+def Law.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B) :=
+  Three.{max i (j+1)} (forall (m : Nat), depth.{i,j} n m X B t) (emptyLaw.{i,j} n X B t) (pairLaw.{i,j} n X B t)
+
+def pack.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B)
+    (p : condition.{i,j} n X B t) : Law.{i,j} n X B t :=
+  (fun m => fromCell.{i,j} n m X B t (p.fst m),p.snd)
+def unpack.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B)
+    (p : Law.{i,j} n X B t) : condition.{i,j} n X B t :=
+  (fun m => toCell.{i,j} n m X B t (p.fst m),p.snd)
+
+def Only.{i,j} (n m : Nat) :=
+  forall (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B) (p q : depth.{i,j} n m X B t), p = q
+
+theorem first.{i,j} (n : Nat) : Only.{i,j} n 0 := by
+  intro X B t p q
+  funext x y f
+  exact AxisCells.same.{j} (mixed.{i,j} n X B t 0 (x,(y,f))) (p x y f) (q x y f)
+
+theorem nextDepth.{i,j} (n m : Nat) (ih : Only.{i,j} n m) : Only.{i,j} n (Nat.succ m) := by
+  intro X B t p q
+  funext x y
+  exact let v := WeakMap.apply.{i,j} X B
+    ih (WHom.{i} X x y) (WHom.{j} B (v t.fst x) (v t.snd.fst y)) (MixedCell.step.{i,j} n X B t x y) (p x y) (q x y)
+
+def uniqueAtDepth.{i,j} (n : Nat) :=
+  Iteration.natural.{max (i+1) (j+1)} (Only.{i,j} n) (first.{i,j} n) (nextDepth.{i,j} n)
+
+theorem back.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B) (p : Law.{i,j} n X B t) :
+    pack.{i,j} n X B t (unpack.{i,j} n X B t p) = p :=
+  let q := pack.{i,j} n X B t (unpack.{i,j} n X B t p)
+  let a : q.fst = p.fst := by
+    funext m
+    exact uniqueAtDepth.{i,j} n m X B t (q.fst m) (p.fst m)
+  assemble.{max i (j+1)} (forall (m : Nat), depth.{i,j} n m X B t)
+    (emptyLaw.{i,j} n X B t) (pairLaw.{i,j} n X B t) q p a rfl rfl
+
+theorem forth.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n X B)
+    (p : condition.{i,j} n X B t) : unpack.{i,j} n X B t (pack.{i,j} n X B t p) = p :=
+  NaturalTests.unique.{i,j} n X B t (unpack.{i,j} n X B t (pack.{i,j} n X B t p)) p
+end ResidualChecks

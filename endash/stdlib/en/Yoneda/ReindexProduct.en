@@ -1,0 +1,86 @@
+/- Successive restriction of an arbitrary weak diagram. A structural
+   comparison includes the diagram argument, before choosing any F. -/
+import Yoneda.WeakCone
+open Marked
+open LocalFibre
+namespace ReindexProduct
+
+def arrows.{i,k,l} (K : WeakCat i) (X : WeakCat k) (B : WeakCat l) :=
+  WeakMapGrayOplax.{max k l,max i l} (WeakMap.{k,l} X B) (WeakMap.{i,l} K B)
+
+def direct.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) :=
+  WeakMap.precomposeWeak.{i,k,l} K X B (WeakMap.thenWeak.{i,j,k} K L X u v)
+
+def staged.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) :=
+  WeakMap.thenWeak.{max k l,max j l,max i l} (WeakMap.{k,l} X B) (WeakMap.{j,l} L B) (WeakMap.{i,l} K B)
+    (WeakMap.precomposeWeak.{j,k,l} L X B v) (WeakMap.precomposeWeak.{i,j,l} K L B u)
+
+def turn.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) :
+    Arrow.{max (max i k) l} (arrows.{i,k,l} K X B) (direct.{i,j,k,l} K L X B u v) (staged.{i,j,k,l} K L X B u v) :=
+  WeakMap.restrictPair.{i,j,k,l} K L X B u v
+
+def invert.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) :=
+  WReverse.{max (max i k) l} (arrows.{i,k,l} K X B) (direct.{i,j,k,l} K L X B u v)
+    (staged.{i,j,k,l} K L X B u v) (turn.{i,j,k,l} K L X B u v)
+    (WeakMap.restrictPairChoice.{i,j,k,l} K L X B u v)
+
+def atMap.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) :
+    let t := WeakMap.thenWeak.{i,j,k} K L X u v
+    let G := WeakMap.thenWeak.{j,k,l} L X B v F
+    Arrow.{max i l} (WeakMap.{i,l} K B) (WeakMap.thenWeak.{i,k,l} K X B t F) (WeakMap.thenWeak.{i,j,l} K L B u G) :=
+  let M := WeakMap.{k,l} X B
+  let N := WeakMap.{i,l} K B
+  let ev := WeakMapGrayOplax.evaluation.{max k l,max i l} M N F
+  WeakCone.send.{max (max i k) l,max i l} (arrows.{i,k,l} K X B) N ev (direct.{i,j,k,l} K L X B u v)
+    (staged.{i,j,k,l} K L X B u v) (turn.{i,j,k,l} K L X B u v)
+
+theorem atVertex.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) (z : WObj.{i} K) :
+    let t := WeakMap.thenWeak.{i,j,k} K L X u v
+    let G := WeakMap.thenWeak.{j,k,l} L X B v F
+    let P := WeakMap.thenWeak.{i,k,l} K X B t F
+    let Q := WeakMap.thenWeak.{i,j,l} K L B u G
+    let w := WeakMap.apply.{j,k} L X v (WeakMap.apply.{i,j} K L u z)
+    WeakCone.component.{i,l} K B P Q (atMap.{i,j,k,l} K L X B u v F) z =
+      WId.{l} B (WeakMap.apply.{k,l} X B F w) := rfl
+
+-- Keep the square for a changing diagram before projecting it.
+def changing.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F G : Map.{k,l} X B)
+    (s : Arrow.{max k l} (WeakMap.{k,l} X B) F G) :=
+  WeakMapGrayOplax.observe.{max k l,max i l} (WeakMap.{k,l} X B) (WeakMap.{i,l} K B)
+    [direct.{i,j,k,l} K L X B u v,staged.{i,j,k,l} K L X B u v,turn.{i,j,k,l} K L X B u v] [F,G,s]
+
+theorem atChange.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F G : Map.{k,l} X B)
+    (s : Arrow.{max k l} (WeakMap.{k,l} X B) F G) (z : WObj.{i} K) :
+    let M := WeakMap.{k,l} X B
+    let N := WeakMap.{i,l} K B
+    let R := arrows.{i,k,l} K X B
+    let d := direct.{i,j,k,l} K L X B u v
+    let e := staged.{i,j,k,l} K L X B u v
+    let r := turn.{i,j,k,l} K L X B u v
+    let H := WHom.{max k l} M F G
+    let df := WeakMap.apply.{max k l,max i l} M N d F
+    let eg := WeakMap.apply.{max k l,max i l} M N e G
+    let T := WHom.{max i l} N df eg
+    let U := WeakMapGrayOplax.{max k l,max i l} H T
+    let J := WHom.{max (max i k) l} R d e
+    let a := WeakMapGrayOplax.right.{max k l,max i l} M N d e F G
+    let b := WeakMapGrayOplax.left.{max k l,max i l} M N d e F G
+    let p := WeakMap.apply.{max k l,max i l} H T (WeakMap.apply.{max (max i k) l,max (max i k) l} J U a r) s
+    let q := WeakMap.apply.{max k l,max i l} H T (WeakMap.apply.{max (max i k) l,max (max i k) l} J U b r) s
+    let w := WeakMap.apply.{j,k} L X v (WeakMap.apply.{i,j} K L u z)
+    let V := WHom.{l} B (WeakMap.apply.{k,l} X B F w) (WeakMap.apply.{k,l} X B G w)
+    let t := WeakCone.value.{i,l} K B df eg z
+    let m := changing.{i,j,k,l} K L X B u v F G s
+    WeakCone.send.{max i l,l} T V t p q m =
+      WeakMapGrayOplax.observe.{max k l,l} M B
+        [WeakMap.evaluation.{k,l} X B w,WeakMap.evaluation.{k,l} X B w,
+         WId.{max k l} (WeakMapGrayOplax.{max k l,l} M B) (WeakMap.evaluation.{k,l} X B w)] [F,G,s] := rfl
+end ReindexProduct

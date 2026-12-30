@@ -28,7 +28,7 @@ $$
 that preserve identities and composition. In the set-valued-hom
 specialization, these are ordinary functions between hom sets.
 
-A native emdash functor retains more structure. Its action on a pair of
+A strict functor in Endash retains more structure. Its action on a pair of
 objects is itself a functor
 
 $$
@@ -44,22 +44,22 @@ on higher cells by iteration.
 
 <!-- evidence:CAT-FUNCTOR-CALCULUS -->
 
-> **Formal status — checked.** Evidence `CAT-FUNCTOR-CALCULUS`.
-> `fapp0` is object action, `fapp1_func` is the full next-hom action,
-> and `fapp1_fapp0` is its value at one arrow. Public functors preserve
-> identities and composition strictly, including their iterable hom action.
+> **Formal status — checked.** `CAT-FUNCTOR-CALCULUS`.
+> In the strict fragment `F.map0` acts on objects, `homFun F x y`
+> is a whole functor on the Hom and `F.map1 x y f` is its value
+> at $f$. The same rule gives its next local action.
 
-Preservation of composition is oriented as cut elimination:
+For a strict functor, preservation of composition is a conversion,
 
 $$
-F[g]\circ F[f]\rightsquigarrow F[g\circ f].
+ F[g]\circ F[f]\equiv F[g\circ f].
 $$
 
-This applies to every public functor, without an additional admission or
-wrapper. The compositor can still be extracted from internal action, but its
-strictness is now a consequence of the default functor laws. The directed
-comparison retained for a general transformation is a different matter: strict
-functors need not be related by strictly natural transformations.
+The evaluator can combine adjacent images of a neutral functor.
+For a concrete functor it can distribute the action over the two inputs.
+Writing the equation as a conversion leaves room for both strategies.
+[Chapter 28](#chapter-28) returns to the case where the compositor
+is a cell with higher structure.
 
 ## 11.2 From Natural Transformations To Transfors
 
@@ -95,10 +95,10 @@ $$
 
 <!-- evidence:TRANSF-POINT-OFFDIAGONAL -->
 
-> **Formal status — checked.** Evidence
-> `TRANSF-POINT-OFFDIAGONAL`. The point projection is
-> `tapp0_fapp0`; `tapp1_func` and `tapp1_fapp0` expose the full and
-> capped off-diagonal actions.
+> **Formal status — checked.** `TRANSF-POINT-OFFDIAGONAL`.
+> `Transfor.residual` retains the entire functor.
+> `Transfor.offDiagonal` computes its value. `Transfor.atIdentity`
+> gives the point component.
 
 This presentation does not add exotic data to an ordinary natural
 transformation. In the one-dimensional specialization, naturality determines
@@ -122,76 +122,65 @@ $$
 h:w\to x,\qquad f:x\to y,\qquad g:y\to z.
 $$
 
-For a stable classified strict transfor $\eta$, the two naturality
-computations are
+Write $R(f)=\eta_y F[f]$ and $L(f)=G[f]\eta_x$.
+The conventional lax reading defines $\eta[f]$ by $R(f)$.
+Consequently the precomposition cut computes,
 
 $$
-\begin{aligned}
-G[g]\circ\eta[f]&\rightsquigarrow\eta[g\circ f],\\
-\eta[f]\circ F[h]&\rightsquigarrow\eta[f\circ h].
-\end{aligned}
+ \eta[f]\,F[h]\equiv\eta[fh].
 $$
 
-Setting $f$ to an identity makes the usual strict naturality square reappear. Both
-boundary composites normalize through the same off-diagonal interior
-$\eta[f]$. Thus naturality is not merely a proposition verified after a
-family of components has been assembled; the classified family action
-absorbs neighboring cuts. The default transfor is already conventional lax:
-its pre/right cut computes, while the post/left comparison remains observable.
-For $f:x\to y$, this retained comparison has direction
+On the other side we obtain an arrow. Whiskering the comparison
+$L(g)\Rightarrow R(g)$ on the right by $F[f]$ gives
 
 $$
-G[f]\circ\eta_x\Longrightarrow\eta_y\circ F[f].
+ G[g]\,\eta[f]\Longrightarrow \eta[gf].
 $$
 
-The strict-transfor classifier additionally makes the post/left cut strict.
+The alternative expression $L$ also has a computation,
+$G[g]\,L(f)\equiv L(gf)$. Naming that expression instead does
+not reverse the comparison. For an oplax transformation the
+actual comparison points from $R$ to $L$. This is a change of
+direction, independent of the choice of which side to name.
+
+The Cartesian profile supports joint application and strict
+naturality. For an unknown Cartesian transformation one can
+use the naturality **path** on the other leg. Installing two
+competing rules that absorb either neighbour of a neutral
+transformation would let the answer depend on which neighbour
+was reduced first. This is particularly visible at an identity
+where interchange brings two composites to the same boundary.
 
 <!-- evidence:TRANSF-STRICT-NATURALITY -->
 
-> **Formal status — checked.** Evidence
-> `TRANSF-STRICT-NATURALITY`. Both capped equations and their uncapped
-> hom-functor forms are runtime reductions at the stable `strict_transfor`
-> view, using the existing `tapp1*` calculus. The full forms retain action on
-> the next cells. Default lax transfors retain the post/left cell; its
-> noncollapse controls distinguish them from the strict view.
-
-This is the chapter's central checked theorem. It explains why the calculus
-uses a transfor rather than a bare dependent function of point components:
-the transfor retains a whole family action, with its chosen strict/lax profile.
+> **Formal status — checked.** `TRANSF-STRICT-NATURALITY`.
+> `OffDiagonal.nativeFusion` and `OffDiagonal.otherFusion`
+> compute in their own rows. The observation `OffDiagonal.recover`
+> recovers the original directed comparison. In the Cartesian
+> setting the strict naturality operation can compute on a
+> concrete presentation. The other cut on a free lax transformation
+> is deliberately refused.
 
 ## 11.4 The Functor Category
 
-For native categories $A$ and $B$, the category
+When $A,B$ are strict, several categories share the strict functors
+$A\to B$ as objects. In the ordinary ordered category `FunCatLax A B`
+the arrows are lax transformations. The identity is the identity
+transformation and the product is vertical composition. A further
+Hom takes two parallel transformations and retains the two functors
+at their boundary. Repetition gives modifications and higher cells.
 
-$$
-[A,B]:=\operatorname{Functor\_cat}(A,B)
-$$
-
-has strict functors $A\to B$ as objects. Its hom-category between $F$ and $G$ is
-
-$$
-\operatorname{Transf\_cat}(F,G).
-$$
-
-An identity arrow in $[A,B]$ is the identity transfor. Composition in
-$[A,B]$ is vertical composition of transfors. Iterating the hom of
-$\operatorname{Transf\_cat}(F,G)$ yields modifications and higher transfors
-without changing the ambient notion of category.
-
-The Cartesian mapping category $\operatorname{Cart}(A,B)$ has the same
-functor objects but requires strict transformations internally. It supports
-joint Cartesian evaluation and currying. The ordinary category $[A,B]$
-retains lax transformations and supports evaluation at a fixed argument.
-These two mapping categories must not be identified merely because their
-objects agree. The family coefficient $\mathsf{Cat}_{\mathrm{cart}}$ uses
-the Cartesian Homs; the public universe uses $[A,B]$.
+The Cartesian mapping category `FunCatCart A B` allows joint
+Cartesian application. The path-natural category `FunCatNatural`
+records a naturality path with its two laws. Agreement of the three
+object types does not identify the three Homs.
 
 <!-- evidence:CAT-TRANSFOR-CALCULUS -->
 
-> **Formal status — checked.** Evidence `CAT-TRANSFOR-CALCULUS`.
-> `Functor_cat` and `Transf_cat` are active native categories, and
-> `Hom_cat(Functor_cat(A,B),F,G)` reduces to the corresponding transfor
-> category.
+> **Formal status — checked.** `CAT-TRANSFOR-CALCULUS`.
+> `Transfor.onModification` and `Transfor.nextHom` retain the
+> original endpoints when passing from transformations to their
+> higher Homs.
 
 In the ordinary set-valued-hom specialization, the same construction gives a
 precategory of functors and natural transformations. Equality between natural
@@ -249,11 +238,10 @@ two routes through an arbitrary lax square.
 
 <!-- evidence:TRANSF-HORIZONTAL-CALCULUS -->
 
-> **Formal status — checked.** Evidence
-> `TRANSF-HORIZONTAL-CALCULUS`. The generic owner is
-> `comp_prod_fapp1_fapp0`; diagnostics check its point, full
-> off-diagonal, and capped off-diagonal projections. The ordinary two-formula
-> equality is its 1-categorical reading.
+> **Formal status — checked.** `TRANSF-HORIZONTAL-CALCULUS`.
+> The two whiskerings are available. The comparison between the
+> two orders need not be an identity. `Transfor.compositeCylinder`
+> checks the action of a composite at the next level.
 
 ## 11.6 Interchange And Controlled Coherence
 
@@ -319,11 +307,54 @@ natural isomorphism.
 > invertible in $[\mathcal{A}, \mathcal{B}]$ if and only if each component
 > $\eta_x : Fx \to Gx$ is an isomorphism in $\mathcal{B}$.
 
-## 11.8 The Native Functor-Category Boundary
+## 11.8 Weak And Lax Maps
+
+The distinction between maps and their transformations is particularly
+useful when the source and target have weak composition. Suppose
+$A:\mathsf{WeakCat}_i$ and $B:\mathsf{WeakCat}_j$. A lax functor has
+an empty and a binary comparison with directions
+
+$$
+ 1_{Fx}\longrightarrow F(1_x),\qquad
+ F(g)F(f)\longrightarrow F(gf).
+$$
+
+Their higher comparisons are part of the action. A weak functor
+also supplies coherent reversibility of these structural cells.
+Neither description forces the unit to be an identity by conversion.
+
+| Category | Objects | Arrows in the ordinary direction |
+| --- | --- | --- |
+| `LaxMap A B` | Lax maps | Lax transformations |
+| `WeakMap A B` | Weak maps | Lax transformations |
+| `WCoherent A B` | Weak maps | Transformations with coherently reversible mixed comparisons |
+
+An arrow in the last row can have noninvertible components. Every
+entry has its own higher Homs. The first two mapping categories
+have level $\max(i,j)$. The last has level $\max(i,j+1)$.
+The first two also admit the other choices of direction on
+transformations. Changing the direction on a square and changing
+the map's structural grade are independent decisions.
+
+When both endpoints are promotions of strict functors, an included
+strict-fragment transformation has the original computations. A new
+variable between those endpoints is a fresh input to the larger
+calculus. Its higher observations can remain unevaluated. Confusing
+these two cases would erase data on specialization.
+
+<!-- evidence:WEAK-MAPPING-PROFILES -->
+
+> **Formal status — checked.** `WEAK-MAPPING-PROFILES`.
+> `Coherent.maps` and `Coherent.hom` identify the object type
+> and the classifier Hom. Examples of the two ordinary rows
+> are `ChangingRows.WeakEnds.first` and `ChangingRows.LaxEnds.second`.
+> The local coherent comparison is explained in [Chapter 28](#chapter-28).
+
+## 11.9 The Native Functor-Category Boundary
 
 A native analogue cannot be obtained by deleting the word *set* from the
 ordinary proof. One must choose the relevant sameness of functors—object
-identity, ordinary isomorphism in `Functor_cat`, pointwise native
+identity, ordinary isomorphism in a mapping category, pointwise native
 omega-equivalence, or a higher adjoint equivalence—and then prove that the
 comparison respects:
 
@@ -338,12 +369,8 @@ active code has the functor category, the full transfor calculus, and selected
 object-path and ordinary-isomorphism lifts. It does not yet combine them into
 a general univalence theorem for native functor categories.
 
-> **Formal status — research boundary.** The missing owner is a native
-> category-univalence package stable under `Functor_cat` and coherent with
-> `tapp1_func` at every retained dimension. Chapter 15 discusses the
-> saturation problem that such a theorem would have to solve.
-
-The computational lesson survives independently of that boundary. Functors
-and transfors already form a native higher category, and their naturality is
-already internal computation. Univalence would identify the right notion of
-sameness in this existing structure.
+> **Formal status — research boundary.** Closure of a chosen
+> category-univalence condition under formation of coherent mapping
+> categories requires a theorem about the whole action. The
+> [space-valued example](#higher-yoneda) proves groupoidality and
+> identifies exactly the local univalence hypothesis it still uses.

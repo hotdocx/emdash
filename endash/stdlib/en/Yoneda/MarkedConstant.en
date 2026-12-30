@@ -1,0 +1,36 @@
+import Yoneda.Marked
+import Cat.WalkingArrow
+open Marked
+namespace MarkedConstant
+def fixed (A B : StrictCat 0) (a b : Obj B) (f : Hom B a b) : Site :=
+  let M := WeakMap (WView A) (WView B)
+  let P : StrictCat 0 := FunCatLax A B
+  let i := WeakMap.include A B
+  let u : Functor A B := fun^f (_ : A) : B => a
+  let v : Functor A B := fun^f (_ : A) : B => b
+  let U := WeakMap.promote A B u
+  let V := WeakMap.promote A B v
+  let j := WeakMap.local (WView P) M i u v
+  let t := constTransfLax A B a b f
+  let s := WeakMap.apply (WView (Hom P u v)) (WHom M U V) j t
+  (WView A,(WView B,(U,(V,s))))
+
+theorem restriction (A B : StrictCat 0) (a b : Obj B) (f : Hom B a b) (x y : Obj A) :
+  down (fixed A B a b f) x y =
+    fixed (Hom A x y) (Hom B a b) f f (idCat (Hom B a b) f) := rfl
+
+def Goal (n : Nat) :=
+  forall (A B : StrictCat 0) (a b : Obj B) (f : Hom B a b),
+    At (Nat.succ n) (fixed A B a b f)
+
+def start : Goal 0 :=
+  fun A B a b f x y p => witness (Choice (down (fixed A B a b f) x y) p)
+    (WIdChoice (WView (Hom B a b)) f)
+def higher (n : Nat) (h : Goal n) : Goal (Nat.succ n) :=
+  fun A B a b f x y => h (Hom A x y) (Hom B a b) f f (idCat (Hom B a b) f)
+
+def strong (A B : StrictCat 0) (a b : Obj B) (f : Hom B a b) :
+    Strong (fixed A B a b f) :=
+  fun n => Iteration.natural.{1} Goal start higher n A B a b f
+
+end MarkedConstant

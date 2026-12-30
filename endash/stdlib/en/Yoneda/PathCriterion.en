@@ -1,0 +1,81 @@
+/- Characterize path introduction by the space of arrows with a
+   specified source and free target. The target can vary with the arrow.
+   No completeness or discreteness of the object type is required. -/
+import Yoneda.LocalFibre
+import Yoneda.OverPaths
+open LocalFibre
+open OpenPath
+open FibreLaws
+namespace PathCriterion
+
+def Out.{i} (D : WeakCat i) (x : WObj.{i} D) :=
+  Sigma (y : WObj.{i} D), Arrow.{i} D x y
+
+def root.{i} (D : WeakCat i) (x : WObj.{i} D) : Out.{i} D x := (x,WId.{i} D x)
+
+def Based.{i} (D : WeakCat i) :=
+  forall (x : WObj.{i} D), Contr.{i} (Out.{i} D x)
+
+-- Path induction on the decoded edge, then use the counit in its fibre.
+def contract.{i} (D : WeakCat i) (l : Space.{i} D) : Based.{i} D :=
+  fun x =>
+    let T := Out.{i} D x
+    let c := root.{i} D x
+    (c,fun w =>
+      let p := decode.{i} D l x w.fst w.snd
+      let h := Eq.rec.{i,i} (WObj.{i} D) x
+        (fun y q => c = ((y,fromPath.{i} D x y q) : T)) rfl w.fst p
+      Eq.ndrec.{i,i} (Arrow.{i} D x w.fst) (fromPath.{i} D x w.fst p)
+        (fun f => c = ((w.fst,f) : T)) h w.snd (back.{i} D l x w.fst w.snd))
+
+def routes.{i} (T : Type i) (c : Contr.{i} T) (a b : T) : Contr.{i} (a = b) :=
+  let u : Contr.{i} T :=
+    (a,fun z => paste.{i} T a c.fst z (reverse.{i} T c.fst a (c.snd a)) (c.snd z))
+  let r := paste.{i} T a a b (reverse.{i} T a a (u.snd a)) (u.snd b)
+  (r,fun p => reverse.{i} (a = b) p r (toRoute.{i} T u b p))
+
+-- The fibre of the canonical map from paths is the complete code of
+-- paths between two points of Out. Both the endpoint and edge vary.
+def recover.{i} (D : WeakCat i) (h : Based.{i} D) : Space.{i} D :=
+  fun x y m =>
+    let X := WObj.{i} D
+    let T := Out.{i} D x
+    let P := Arrow.{i} D x
+    let a := root.{i} D x
+    let b : T := (y,m)
+    let c := routes.{i} T (h x) a b
+    let S := OverPaths.Code.{i} X P a b
+    let f := OverPaths.encode.{i} X P a b
+    let g := OverPaths.decode.{i} X P a b
+    (f c.fst,fun z => paste.{i} S (f c.fst) (f (g z)) z
+      (WeakExchange.ap.{i} (a = b) S f c.fst (g z) (c.snd (g z)))
+      (OverPaths.toPath.{i} X P a b z))
+
+theorem first.{i} (D : WeakCat i) (l : Space.{i} D) :
+    recover.{i} D (contract.{i} D l) = l :=
+  LocalFibre.unique.{i} D (recover.{i} D (contract.{i} D l)) l
+
+theorem second.{i} (D : WeakCat i) (h : Based.{i} D) :
+    contract.{i} D (recover.{i} D h) = h := by
+  funext x
+  exact FibreLaws.unique.{i} (Out.{i} D x) (contract.{i} D (recover.{i} D h) x) (h x)
+
+-- Observation by a type family of paths need not reduce to reflexivity
+-- on an identity. Keep its initial loop when comparing with path action.
+theorem observation.{i,j} (D : WeakCat i) (l : Space.{i} D) (R : Type j) (f : WObj.{i} D -> R)
+    (s : WObj.{i} D) (read : forall (t : WObj.{i} D), Arrow.{i} D s t -> f s = f t)
+    (t : WObj.{i} D) (m : Arrow.{i} D s t) :
+    let p := decode.{i} D l s t m
+    let r := Eq.ndrec.{i,j} (WObj.{i} D) s (fun y => f s = f y) rfl t p
+    read t m = paste.{j} R (f s) (f s) (f t) (read s (WId.{i} D s)) r :=
+  let u := read s (WId.{i} D s)
+  let ap := fun (v : WObj.{i} D) (q : s = v) =>
+    Eq.ndrec.{i,j} (WObj.{i} D) s (fun y => f s = f y) rfl v q
+  let p := decode.{i} D l s t m
+  let h := Eq.rec.{i,j} (WObj.{i} D) s (fun v q =>
+    read v (fromPath.{i} D s v q) = paste.{j} R (f s) (f s) (f v) u (ap v q))
+    (leftUnit.{j} R (f s) (f s) u) t p
+  Eq.ndrec.{i,j} (Arrow.{i} D s t) (fromPath.{i} D s t p)
+    (fun a => read t a = paste.{j} R (f s) (f s) (f t) u (ap t p)) h m (back.{i} D l s t m)
+
+end PathCriterion

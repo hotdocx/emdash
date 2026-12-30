@@ -1,0 +1,55 @@
+/- Reversibility of the final arrow is reflected after any finite
+   sequence of actual Hom restrictions. The legs in the two signed
+   tests are chosen before descending through these restrictions. -/
+import Yoneda.ReflectionOnCells
+import Yoneda.CoherentRestriction
+open LocalFibre
+open Marked
+open MixedCell
+open AxisCells
+
+namespace FixedLift
+
+/- A restriction retains the coherent grade on the entire earlier Hom.
+   Only its mixed comparisons on one transformation are needed. -/
+def comparisons.{j} : CoherentReflection.law.{j} :=
+  AllMixed.mixed.{j,j}
+
+/- An equivalence of weak categories reflects reversibility of
+   the image of an arbitrary positive-dimensional cell. -/
+def reflect.{j} (n : Nat) (A B : WeakCat j) (F : Map.{j,j} A B)
+    (e : InverseTree.Proof.{j+1} Coherent.C.{j} A B F) (p : Cell.{j} (Nat.succ n) A)
+    (h : reversible.{j} (top.{j} n B (send.{j,j} (Nat.succ n) A B F p))) :
+    reversible.{j} (top.{j} n A p) :=
+  CoherentReflection.reflect.{j} comparisons.{j} n (FixedOuter.transfer.{j} comparisons.{j} n) A B F e p h
+
+def incoming.{j} := FixedOuter.incoming.{j} comparisons.{j}
+def outgoing.{j} := FixedOuter.outgoing.{j} comparisons.{j}
+
+def testIn.{j} (B : WeakCat j) : LiftFaces.Test.{j} B :=
+  fun n => SignedLift.InTest.{j} n B
+
+def giveIn.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : NaturalFaces.Mark.{i,j} A B n t) : LiftFaces.all.{i,j} A B (testIn.{j} B) n t :=
+  LiftFaces.apply.{i,j} A B (LiftFaces.original.{j} B) (testIn.{j} B)
+    (fun k => SignedLift.fromIn.{j} k B) n t h
+
+def readIn.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : LiftFaces.all.{i,j} A B (testIn.{j} B) n t) : NaturalFaces.Mark.{i,j} A B n t :=
+  LiftFaces.apply.{i,j} A B (testIn.{j} B) (LiftFaces.original.{j} B)
+    (fun k => incoming.{j} k B) n t h
+
+def testOut.{j} (B : WeakCat j) : LiftFaces.Test.{j} B :=
+  fun n => SignedLift.OutTest.{j} n B
+
+def giveOut.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : NaturalFaces.Mark.{i,j} A B n t) : LiftFaces.all.{i,j} A B (testOut.{j} B) n t :=
+  LiftFaces.apply.{i,j} A B (LiftFaces.original.{j} B) (testOut.{j} B)
+    (fun k => SignedLift.fromOut.{j} k B) n t h
+
+def readOut.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : LiftFaces.all.{i,j} A B (testOut.{j} B) n t) : NaturalFaces.Mark.{i,j} A B n t :=
+  LiftFaces.apply.{i,j} A B (testOut.{j} B) (LiftFaces.original.{j} B)
+    (fun k => outgoing.{j} k B) n t h
+
+end FixedLift

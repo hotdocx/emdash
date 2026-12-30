@@ -1,0 +1,141 @@
+import Yoneda.LocalFibre
+open LocalFibre
+namespace Marked
+
+-- Eliminate into propositions in the stated universe. A choice of
+-- two infinite trees would give a different space of observations.
+def Holds.{j} (T : Type j) :=
+  forall (P : Type j), (forall (a b : P), a = b) -> (T -> P) -> P
+def witness.{j} (T : Type j) (x : T) : Holds.{j} T := fun _ _ h => h x
+theorem property.{j} (T : Type j) (p q : Holds.{j} T) : p = q := by
+  funext P
+  funext u
+  funext h
+  exact u (p P u h) (q P u h)
+
+def Map.{i,j} (A : WeakCat i) (B : WeakCat j) := WObj.{max i j} (WeakMap.{i,j} A B)
+def Site.{i,j} :=
+  Sigma (A : WeakCat i), Sigma (B : WeakCat j),
+  Sigma (R : Map.{i,j} A B), Sigma (F : Map.{i,j} A B), Arrow.{max i j} (WeakMap.{i,j} A B) R F
+
+def Component.{i,j} (s : Site.{i,j}) (x : WObj.{i} s.fst) :=
+  let A := s.fst
+  let B := s.snd.fst
+  let R := s.snd.snd.fst
+  let F := s.snd.snd.snd.fst
+  let M := WeakMap.{i,j} A B
+  let T := WHom.{max i j} M R F
+  let a := WeakMap.apply.{i,j} A B R x
+  let b := WeakMap.apply.{i,j} A B F x
+  let e := WeakMap.evaluation.{i,j} A B x
+  let h := WeakMap.local.{max i j,j} M B e R F
+  WeakMap.apply.{max i j,j} T (WHom.{j} B a b) h s.snd.snd.snd.snd
+
+def down.{i,j} (s : Site.{i,j}) (x y : WObj.{i} s.fst) : Site.{i,j} :=
+  let A := s.fst
+  let B := s.snd.fst
+  let R := s.snd.snd.fst
+  let F := s.snd.snd.snd.fst
+  let t := s.snd.snd.snd.snd
+  let T := WHom.{max i j} (WeakMap.{i,j} A B) R F
+  let P := WHom.{i} A x y
+  let H := WHom.{j} B (WeakMap.apply.{i,j} A B R x) (WeakMap.apply.{i,j} A B F y)
+  let U := WeakMap.{i,j} P H
+  let M := WeakMapGrayOplax.{max i j,max i j} T U
+  let l := WeakMap.left.{i,j} A B R F x y
+  let r := WeakMap.right.{i,j} A B R F x y
+  let L := WeakMap.apply.{max i j,max i j} T U l t
+  let Z := WeakMap.apply.{max i j,max i j} T U r t
+  let e := WeakMapGrayOplax.evaluation.{max i j,max i j} T U t
+  let k := WeakMap.apply.{max i j,max i j} (WHom.{max i j} M l r) (WHom.{max i j} U L Z)
+    (WeakMap.local.{max i j,max i j} M U e l r) (WeakMap.joint.{i,j} A B R F x y)
+  (P,(H,(L,(Z,k))))
+
+theorem square.{i,j} (s : Site.{i,j}) (x y : WObj.{i} s.fst) (p : Arrow.{i} s.fst x y) :
+    Component.{i,j} (down.{i,j} s x y) p =
+    WeakMap.observe.{i,j} s.fst s.snd.fst
+      [s.snd.snd.fst,s.snd.snd.snd.fst,s.snd.snd.snd.snd] [x,y,p] := rfl
+
+def Choice.{i,j} (s : Site.{i,j}) (x : WObj.{i} s.fst) :=
+  WRev.{j} s.snd.fst (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.fst x)
+    (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.snd.fst x) (Component.{i,j} s x)
+
+def Here.{i,j} (s : Site.{i,j}) :=
+  forall (x : WObj.{i} s.fst), Holds.{j} (Choice.{i,j} s x)
+
+def At.{i,j} (n : Nat) : Site.{i,j} -> Type (max i (j+1)) :=
+  Iteration.natural.{max (i+1) (j+2)} (fun _ => Site.{i,j} -> Type (max i (j+1)))
+    Here.{i,j} (fun _ prev s => forall (x y : WObj.{i} s.fst), prev (down.{i,j} s x y)) n
+
+-- Mark every positive depth. Leave the components at depth zero free.
+def Strong.{i,j} (s : Site.{i,j}) := forall (n : Nat), At.{i,j} (Nat.succ n) s
+
+def Reversible.{j} (D : WeakCat j) (s : Space.{j} D)
+    (x y : WObj.{j} D) (f : Arrow.{j} D x y) : WRev.{j} D x y f :=
+  let p := decode.{j} D s x y f
+  let h := Eq.rec.{j,j} (WObj.{j} D) x (fun z r => WRev.{j} D x z (fromPath.{j} D x z r))
+    (WIdChoice.{j} D x) y p
+  Eq.ndrec.{j,j} (Arrow.{j} D x y) (fromPath.{j} D x y p) (WRev.{j} D x y)
+    h f (back.{j} D s x y f)
+
+def available.{i,j} (s : Site.{i,j}) (l : All.{j} s.snd.fst) : Here.{i,j} s :=
+  fun x => witness.{j} (Choice.{i,j} s x)
+    (Reversible.{j} s.snd.fst (l 0)
+      (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.fst x)
+      (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.snd.fst x)
+      (Component.{i,j} s x))
+
+def localAt.{i,j} (n : Nat) :
+    forall (s : Site.{i,j}), All.{j} s.snd.fst -> At.{i,j} n s :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (s : Site.{i,j}), All.{j} s.snd.fst -> At.{i,j} k s)
+    available.{i,j} (fun _ prev s l x y => prev (down.{i,j} s x y)
+      (next.{j} s.snd.fst l (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.fst x)
+        (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.snd.fst y))) n
+def automatic.{i,j} (s : Site.{i,j}) (l : Local.{j} s.snd.fst) : Strong.{i,j} s :=
+  fun n x y => localAt.{i,j} n (down.{i,j} s x y)
+    (l (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.fst x)
+      (WeakMap.apply.{i,j} s.fst s.snd.fst s.snd.snd.snd.fst y))
+
+def Unique.{i,j} (n : Nat) := forall (s : Site.{i,j}) (p q : At.{i,j} n s), p = q
+theorem uniqueHere.{i,j} (s : Site.{i,j}) (p q : Here.{i,j} s) : p = q := by
+  funext x
+  exact property.{j} (Choice.{i,j} s x) (p x) (q x)
+theorem uniqueNext.{i,j} (n : Nat) (prev : Unique.{i,j} n) (s : Site.{i,j})
+    (p q : At.{i,j} (Nat.succ n) s) : p = q := by
+  funext x
+  funext y
+  exact prev (down.{i,j} s x y) (p x y) (q x y)
+def uniqueAt.{i,j} (n : Nat) : Unique.{i,j} n :=
+  Iteration.natural.{max (i+1) (j+1)} Unique.{i,j} uniqueHere.{i,j} uniqueNext.{i,j} n
+
+theorem unique.{i,j} (s : Site.{i,j}) (p q : Strong.{i,j} s) : p = q := by
+  funext n
+  exact uniqueAt.{i,j} (Nat.succ n) s (p n) (q n)
+
+def Natural.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  Sigma (t : Arrow.{max i j} (WeakMap.{i,j} A B) F G), Strong.{i,j} (A,(B,(F,(G,t))))
+
+theorem sameUnderlying.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s t : Natural.{i,j} A B F G) (p : s.fst = t.fst) : s = t :=
+  let T := Arrow.{max i j} (WeakMap.{i,j} A B) F G
+  let P := fun (a : T) => Strong.{i,j} (A,(B,(F,(G,a))))
+  Eq.rec.{max i j,max i (j+1)} T s.fst (fun b _ => forall (q : P b), s = (b,q))
+    (fun q => Eq.ndrec.{max i (j+1),max i (j+1)} (P s.fst) s.snd
+      (fun h => s = (s.fst,h)) rfl q (unique.{i,j} (A,(B,(F,(G,s.fst)))) s.snd q)) t.fst p t.snd
+
+-- In a local target forgetting the positive-depth property has a
+-- two-sided inverse. The proofs keep the higher universe of the marks.
+def mark.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (P F : Map.{i,j} A B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} A B) P F) : Natural.{i,j} A B P F :=
+  (s,automatic.{i,j} (A,(B,(P,(F,s)))) l)
+
+theorem underlying.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (P F : Map.{i,j} A B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} A B) P F) :
+    (mark.{i,j} A B l P F s).fst = s := rfl
+
+theorem restore.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (P F : Map.{i,j} A B)
+    (s : Natural.{i,j} A B P F) : mark.{i,j} A B l P F s.fst = s :=
+  sameUnderlying.{i,j} A B P F (mark.{i,j} A B l P F s.fst) s rfl
+
+end Marked

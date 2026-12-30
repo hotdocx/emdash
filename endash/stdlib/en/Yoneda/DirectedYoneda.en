@@ -1,0 +1,84 @@
+import HigherCategory.CurriedMaps
+/- Evaluation, extension and their directed comparisons. The target B
+   is strict. Neither the base A nor its diagram F has to be strict. -/
+import Yoneda.ConeEvaluation
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+namespace DirectedYoneda
+
+def pull.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) :=
+  WeakCone.pull.{i,j} A (WView.{j} B) F a
+
+def S.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  test.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B F)
+
+def H.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  WView.{j} (Hom B U (value.{i,j} A B F a))
+
+def evaluate.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    Map.{max i j,j} (S.{i,j} A a B F U) (H.{i,j} A a B F U) :=
+  V.{i,j} (Total.coslice.{i} A a) B (Total.source.{i} A a) U (pull.{i,j} A a B F)
+
+def extension.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    Map.{j,max i j} (H.{i,j} A a B F U) (S.{i,j} A a B F U) :=
+  E.{i,j} (Total.coslice.{i} A a) B (Total.source.{i} A a) (Total.cone.{i} A a) U (pull.{i,j} A a B F)
+
+def get.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  WeakMap.apply.{max i j,j} (S.{i,j} A a B F U) (H.{i,j} A a B F U) (evaluate.{i,j} A a B F U)
+
+def give.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  WeakMap.apply.{j,max i j} (H.{i,j} A a B F U) (S.{i,j} A a B F U) (extension.{i,j} A a B F U)
+
+theorem atEdge.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : Hom B U (value.{i,j} A B F a)) (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B F) (give.{i,j} A a B F U u) (x,p) =
+      compCat B (WeakCone.send.{i,j} A (WView.{j} B) F a x p) u := rfl
+
+def counit.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U)) :
+    Arrow.{max i j} (S.{i,j} A a B F U) (give.{i,j} A a B F U (get.{i,j} A a B F U s)) s :=
+  returns.{i,j} (Total.coslice.{i} A a) B (Total.source.{i} A a) (Total.cone.{i} A a) U (pull.{i,j} A a B F) s
+
+-- The value of VE on all arguments is postcomposition with F(1).
+def roundTrip.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let y := value.{i,j} A B F a
+  WPost.{j} (WView.{j} B) U y y (WeakCone.send.{i,j} A (WView.{j} B) F a a (WId.{i} A a))
+
+theorem atSeed.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : Hom B U (value.{i,j} A B F a)) :
+    let L := H.{i,j} A a B F U
+    get.{i,j} A a B F U (give.{i,j} A a B F U u) =
+      WeakMap.apply.{j,j} L L (roundTrip.{i,j} A a B F U) u := rfl
+
+def unit.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let L := H.{i,j} A a B F U
+    Arrow.{j} (WeakMap.{j,j} L L) (WeakMap.identity.{j} L) (roundTrip.{i,j} A a B F U) :=
+  let y := value.{i,j} A B F a
+  let L := H.{i,j} A a B F U
+  let D := WView.{j} (Hom B y y)
+  let w := WeakCone.send.{i,j} A (WView.{j} B) F a a (WId.{i} A a)
+  WeakCone.send.{j,j} D (WeakMap.{j,j} L L) (WPostAll.{j} (WView.{j} B) U y y)
+    (idCat B y) w (WeakMap.unit.{i,j} A (WView.{j} B) F a)
+
+def back.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let L := H.{i,j} A a B F U
+    Arrow.{j} (WeakMap.{j,j} L L) (roundTrip.{i,j} A a B F U) (WeakMap.identity.{j} L) :=
+  let y := value.{i,j} A B F a
+  let L := H.{i,j} A a B F U
+  let D := WView.{j} (Hom B y y)
+  let w := WeakCone.send.{i,j} A (WView.{j} B) F a a (WId.{i} A a)
+  let e := WeakMap.unit.{i,j} A (WView.{j} B) F a
+  let k := WeakMap.unitChoice.{i,j} A (WView.{j} B) F a
+  WeakCone.send.{j,j} D (WeakMap.{j,j} L L) (WPostAll.{j} (WView.{j} B) U y y)
+    w (idCat B y) (WReverse.{j} D (idCat B y) w e k)
+
+def beta.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : Hom B U (value.{i,j} A B F a)) :
+    Hom (Hom B U (value.{i,j} A B F a)) (get.{i,j} A a B F U (give.{i,j} A a B F U u)) u :=
+  let L := H.{i,j} A a B F U
+  WeakCone.component.{j,j} L L (roundTrip.{i,j} A a B F U) (WeakMap.identity.{j} L)
+    (back.{i,j} A a B F U) u
+
+end DirectedYoneda

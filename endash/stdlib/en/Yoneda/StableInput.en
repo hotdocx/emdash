@@ -1,0 +1,60 @@
+/- Stability of the actual based comparison under a weakened
+   test parameter. No chosen reverse on an arbitrary section. -/
+import Yoneda.ParameterFrame
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+open ReversibleEdge
+open ParameterFrame
+namespace StableInput
+
+def parameter.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :
+    let A := test.{i,j} K B U Q
+    let c := block.{i,j} K B x h U V Q u s
+    let t := ParameterFrame.pre.{i,j} K B U V Q u s
+    Edge.{max i j} (WHom.{max i j} A c t) (long.{i,j} K B x h U V Q u s) (short.{i,j} K B x h U V Q u s) :=
+  let A := test.{i,j} K B U Q
+  let c := block.{i,j} K B x h U V Q u s
+  let t := ParameterFrame.pre.{i,j} K B U V Q u s
+  @from.{max i j} (WHom.{max i j} A c t) (long.{i,j} K B x h U V Q u s) (short.{i,j} K B x h U V Q u s)
+    (WPointPre.{i,j} K B x h U V Q u s) (WPointPreChoice.{i,j} K B x h U V Q u s)
+
+def based.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (Q : Map.{i,j} (Total.coslice.{i} A a) (WView.{j} B)) :
+    let K := Total.coslice.{i} A a
+    let h := Total.cone.{i} A a
+    let x := Total.source.{i} A a
+    let V := value.{i,j} K B Q x
+    Stable.{i,j} K B x h V Q (atDiagram.{i,j} K B x h Q) :=
+  let K := Total.coslice.{i} A a
+  let h := Total.cone.{i} A a
+  let x := Total.source.{i} A a
+  let V := value.{i,j} K B Q x
+  let P := constant.{i,j} K B V
+  let L := M.{i,j} K B
+  let T := test.{i,j} K B V Q
+  let s := atDiagram.{i,j} K B x h Q
+  let p := extend.{i,j} K B x h V Q (read.{i,j} K B V Q s x)
+  let q := WComp.{max i j} L P P Q s (WId.{max i j} L P)
+  let m := compare.{i,j} K B x h P Q s
+  let f := @from.{max i j} T p q m (WBasedTurn.{i,j} A a B Q)
+  let g := @from.{max i j} T q s (WRight.{max i j} L P Q s) (WRightChoice.{max i j} L P Q s)
+  (@follow.{max i j} T p q s f g).snd
+
+def extended.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (Q : Map.{i,j} (Total.coslice.{i} A a) (WView.{j} B))
+    (U : Obj B) (u : Hom B U (value.{i,j} (Total.coslice.{i} A a) B Q (Total.source.{i} A a))) :
+    let K := Total.coslice.{i} A a
+    let h := Total.cone.{i} A a
+    let x := Total.source.{i} A a
+    Stable.{i,j} K B x h U Q (extend.{i,j} K B x h U Q u) :=
+  let K := Total.coslice.{i} A a
+  let h := Total.cone.{i} A a
+  let x := Total.source.{i} A a
+  let V := value.{i,j} K B Q x
+  let s := atDiagram.{i,j} K B x h Q
+  through.{i,j} K B x h U V Q u s (based.{i,j} A a B Q) (parameter.{i,j} K B x h U V Q u s)
+
+end StableInput

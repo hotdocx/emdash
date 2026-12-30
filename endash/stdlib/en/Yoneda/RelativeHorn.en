@@ -1,0 +1,96 @@
+/- The two inner horns in the displayed presentation. The projection
+   on a completed horn retains the missing base face and the given
+   3-cell. Each fibre uses that specific 3-cell in VolumeAction.law. -/
+import Yoneda.VolumeAction
+import Yoneda.PathVolume
+import Yoneda.HornFibre
+open SplitAction
+open BaseHorn
+open LocalFibre
+open TetraImage
+namespace RelativeHorn
+
+def Face (A : WeakCat 0) (F : Diag A) (x y z : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (u : Arrow A x z) (a : Tri A x y z f g u)
+    (X : D A F x) (Y : D A F y) (Z : D A F z)
+    (r : send A F x y f X = Y) (s : send A F y z g Y = Z) (m : send A F x z u X = Z) :=
+  FibreFace.Face (D A F x) (D A F y) (D A F z)
+    (send A F x y f) (send A F y z g) (send A F x z u) (image A F x y z f g u a) X Y Z r s m
+
+def Above (A : WeakCat 0) (l : Local A) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k) (d : Tri A x z w u h k) (volume : Volume A x y z w f g h u v k a b c d)
+    (X : D A F x) (Y : D A F y) (Z : D A F z) (W : D A F w)
+    (r : send A F x y f X = Y) (s : send A F y z g Y = Z) (t : send A F z w h Z = W)
+    (m : send A F x z u X = Z) (n : send A F y w v Y = W) (j : send A F x w k X = W)
+    (i : Face A F x y z f g u a X Y Z r s m) (o : Face A F y z w g h v b Y Z W s t n)
+    (e : Face A F x y w f v k c X Y W r n j) (p : Face A F x z w u h k d X Z W m t j) :=
+  PathVolume.over (D A F x) (D A F y) (D A F z) (D A F w)
+    (send A F x y f) (send A F y z g) (send A F z w h)
+    (send A F x z u) (send A F y w v) (send A F x w k)
+    (image A F x y z f g u a) (image A F y z w g h v b)
+    (image A F x y w f v k c) (image A F x z w u h k d)
+    (VolumeAction.law A l F x y z w f g h u v k a b c d volume) X Y Z W r s t m n j i o e p
+
+def omitY (A : WeakCat 0) (l : Local A) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k)
+    (X : D A F x) (Y : D A F y) (Z : D A F z) (W : D A F w)
+    (r : send A F x y f X = Y) (s : send A F y z g Y = Z) (t : send A F z w h Z = W)
+    (m : send A F x z u X = Z) (n : send A F y w v Y = W) (j : send A F x w k X = W)
+    (i : Face A F x y z f g u a X Y Z r s m) (o : Face A F y z w g h v b Y Z W s t n)
+    (e : Face A F x y w f v k c X Y W r n j) :
+    let B := Tri A x z w u h k
+    let P := fun (d : B) => Face A F x z w u h k d X Z W m t j
+    let Q := fun (d : B) => Volume A x y z w f g h u v k a b c d
+    let R := fun (d : B) (p : P d) (volume : Q d) =>
+      Above A l F x y z w f g h u v k a b c d volume X Y Z W r s t m n j i o e p
+    HornFibre.Result B P Q R :=
+  let B := Tri A x z w u h k
+  let P := fun (d : B) => Face A F x z w u h k d X Z W m t j
+  let Q := fun (d : B) => Volume A x y z w f g h u v k a b c d
+  let R := fun (d : B) (p : P d) (volume : Q d) =>
+    Above A l F x y z w f g h u v k a b c d volume X Y Z W r s t m n j i o e p
+  let base := BaseHorn.omitY A l x y z w f g h u v k a b c
+  HornFibre.solve B P Q R base (fun d volume =>
+    PathVolume.omitY (D A F x) (D A F y) (D A F z) (D A F w)
+      (send A F x y f) (send A F y z g) (send A F z w h)
+      (send A F x z u) (send A F y w v) (send A F x w k)
+      (image A F x y z f g u a) (image A F y z w g h v b)
+      (image A F x y w f v k c) (image A F x z w u h k d)
+      (VolumeAction.law A l F x y z w f g h u v k a b c d volume) X Y Z W r s t m n j i o e)
+
+def omitZ (A : WeakCat 0) (l : Local A) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (d : Tri A x z w u h k)
+    (X : D A F x) (Y : D A F y) (Z : D A F z) (W : D A F w)
+    (r : send A F x y f X = Y) (s : send A F y z g Y = Z) (t : send A F z w h Z = W)
+    (m : send A F x z u X = Z) (n : send A F y w v Y = W) (j : send A F x w k X = W)
+    (i : Face A F x y z f g u a X Y Z r s m) (o : Face A F y z w g h v b Y Z W s t n)
+    (p : Face A F x z w u h k d X Z W m t j) :
+    let B := Tri A x y w f v k
+    let P := fun (c : B) => Face A F x y w f v k c X Y W r n j
+    let Q := fun (c : B) => Volume A x y z w f g h u v k a b c d
+    let R := fun (c : B) (e : P c) (volume : Q c) =>
+      Above A l F x y z w f g h u v k a b c d volume X Y Z W r s t m n j i o e p
+    HornFibre.Result B P Q R :=
+  let B := Tri A x y w f v k
+  let P := fun (c : B) => Face A F x y w f v k c X Y W r n j
+  let Q := fun (c : B) => Volume A x y z w f g h u v k a b c d
+  let R := fun (c : B) (e : P c) (volume : Q c) =>
+    Above A l F x y z w f g h u v k a b c d volume X Y Z W r s t m n j i o e p
+  let base := BaseHorn.omitZ A l x y z w f g h u v k a b d
+  HornFibre.solve B P Q R base (fun c volume =>
+    PathVolume.omitZ (D A F x) (D A F y) (D A F z) (D A F w)
+      (send A F x y f) (send A F y z g) (send A F z w h)
+      (send A F x z u) (send A F y w v) (send A F x w k)
+      (image A F x y z f g u a) (image A F y z w g h v b)
+      (image A F x y w f v k c) (image A F x z w u h k d)
+      (VolumeAction.law A l F x y z w f g h u v k a b c d volume) X Y Z W r s t m n j i o p)
+end RelativeHorn

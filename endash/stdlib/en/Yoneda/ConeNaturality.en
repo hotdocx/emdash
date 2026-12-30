@@ -1,0 +1,56 @@
+/- Change the representing argument and the diagram. The comparison
+   goes from the transported value to the value of the restriction. -/
+import Yoneda.ConeAction
+import Yoneda.BaseChange
+open ConeAction
+open BasedPositive
+namespace ConeNaturality
+def move.{j} (A : StrictCat 0) (B : StrictCat j) (F G : Functor A B) (b : Obj B) (a c : Obj A)
+    (t : Hom (Cat.{0,j} A B) F G) (f : Hom A a c) :
+    Functor (NatAt.{0,j} A B F b a) (NatAt.{0,j} A B G b c) :=
+  let U := over A a
+  let V := over A c
+  let J := Cat.{0,j} V B
+  let r := (precompGray V U B).map0 (BaseChange.pre A a c f)
+  let d := (precompGray V A B).map0 (Restrict.represented A c)
+  let p := homFun r (Based.constant.{j} U B b) (family.{0,j} A B F a)
+  let e := d.map1 F G t
+  fun^f (s : NatAt.{0,j} A B F b a) : NatAt.{0,j} A B G b c =>
+    compCat J (Based.constant.{j} V B b) (family.{0,j} A B F c) (family.{0,j} A B G c) e (p.map0 s)
+
+def act.{j} (A : StrictCat 0) (B : StrictCat j) (F G : Functor A B) (b : Obj B) (a c : Obj A)
+    (t : Hom (Cat.{0,j} A B) F G) (f : Hom A a c) :
+    Functor (Hom B b (F.map0 a)) (Hom B b (G.map0 c)) :=
+  fun^f (u : Hom B b (F.map0 a)) : Hom B b (G.map0 c) =>
+    compCat B (t.atObj c) (compCat B (F.map1 a c f) u)
+
+theorem along.{j} (A : StrictCat 0) (B : StrictCat j) (F G : Functor A B) (b : Obj B) (a c : Obj A)
+    (t : Hom (Cat.{0,j} A B) F G) (f : Hom A a c) :
+    let h := move.{j} A B F G b a c t f
+    let r := build.{0,j} A B F b a
+    let e := ev.{0,j} A B G b c
+    ((e ∘ h) ∘ r) = act.{j} A B F G b a c t f := rfl
+
+def both.{j} (A : StrictCat 0) (B : StrictCat j) (F G : Functor A B) (b : Obj B) (a c : Obj A)
+    (t : Hom (Cat.{0,j} A B) F G) (f : Hom A a c) :
+    let S := NatAt.{0,j} A B F b a
+    let D : StrictCat j := Hom B b (G.map0 c)
+    let h := move.{j} A B F G b a c t f
+    Obj (Hom (FunCatGrayOplax S D)
+      (act.{j} A B F G b a c t f ∘ ev.{0,j} A B F b a) (ev.{0,j} A B G b c ∘ h)) :=
+  let S := NatAt.{0,j} A B F b a
+  let D : StrictCat j := Hom B b (G.map0 c)
+  let r := ev.{0,j} A B G b c ∘ move.{j} A B F G b a c t f
+  let E := build.{0,j} A B F b a ∘ ev.{0,j} A B F b a
+  ((compGrayRight S S D).map0 r).map1 E (Based.id.{j} S) (compare.{0,j} A B F b a)
+
+theorem restriction.{j} (A : StrictCat 0) (B : StrictCat j) (F : Functor A B)
+    (b : Obj B) (a c : Obj A) (f : Hom A a c) (s : Obj (NatAt.{0,j} A B F b a)) :
+    let t := idCat (Cat.{0,j} A B) F
+    (ev.{0,j} A B F b c).map0 ((move.{j} A B F F b a c t f).map0 s) = s.atObj (c,f) := rfl
+
+theorem onDiagram.{j} (A : StrictCat 0) (B : StrictCat j) (F G : Functor A B)
+    (b : Obj B) (a : Obj A) (t : Hom (Cat.{0,j} A B) F G) (s : Obj (NatAt.{0,j} A B F b a)) :
+    (ev.{0,j} A B G b a).map0 ((move.{j} A B F G b a a t (idCat A a)).map0 s) =
+    compCat B (t.atObj a) ((ev.{0,j} A B F b a).map0 s) := rfl
+end ConeNaturality

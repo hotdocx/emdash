@@ -9,7 +9,7 @@ Combining Volume I's **Harder–Narasimhan & Bost Slope Vanishing** (@vol1[chapt
 
 ---
 
-## 16.1 Unconditional Stepanov–Bombieri Multiplicity Bounds, Weil Correspondence Positivity, and LCF `by cas_stepanov`
+## 16.1 Stepanov–Bombieri Multiplicity Bounds, Weil Correspondence Positivity, and LCF `by cas_stepanov`
 
 <!-- evidence:VOL2-CH16-STEPANOV-MULTIPLICITY-AND-WEIL-GRAM -->
 
@@ -27,7 +27,7 @@ Inside `Cat.SpectralSeq` (`src/stdlib/theta_stepanov_bridge.ts`), `ThetaAlg.Step
 
 ---
 
-## 16.2 The `0`-Axiom Modular Seesaw–Theta–Slope Critical-Line Theorem and Soundness Controls (`NC-21b` & `NC-21c`)
+## 16.2 The Conditional Seesaw–Theta–Slope Argument and Soundness Controls (`NC-21b` & `NC-21c`)
 
 <!-- evidence:VOL2-CH16-MODULAR-SEESAW-SLOPE-CRITICAL-LINE -->
 

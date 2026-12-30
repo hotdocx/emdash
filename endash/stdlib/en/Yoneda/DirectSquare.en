@@ -1,0 +1,55 @@
+/- Restrict the direct coherent Hom along the represented projection.
+   The target is the entire lax section category. -/
+import Yoneda.DirectEvaluation
+import Yoneda.WeightedAction
+open DirectWeight
+open DirectEvaluation
+open LocalFibre
+namespace DirectSquare
+
+def one.{j} : StrictCat j := TerminalCat
+def seed.{j} (A : StrictCat j) (a : Obj A) : Functor one.{j} (Hom A a a) :=
+  fun^f (_ : one.{j}) : Hom A a a => idCat A a
+def source.{j} (A : StrictCat j) (a : Obj A) := w.{j} A (R.{j} A a)
+def target.{j} (A B : StrictCat j) (F : Functor A B) (b : Obj B) := w.{j} A (weight.{j} A B F b)
+def S.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  DirectedYoneda.S.{j,j+1} (WView.{j} A) a (CatCart j) (target.{j} A B F b) one.{j}
+
+def restrict.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :
+    Marked.Map.{j+2,j+1} (direct.{j} A B F a b) (S.{j} A B F a b) :=
+  DirectRestriction.uncurry.{j,j+1} (WView.{j} A) a (CatCart j)
+    (source.{j} A a) (target.{j} A B F b) one.{j} (seed.{j} A a)
+def take.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  WeakMap.apply.{j+2,j+1} (direct.{j} A B F a b) (S.{j} A B F a b) (restrict.{j} A B F a b)
+
+def read.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (z : WObj.{j+1} (S.{j} A B F a b)) (x : Obj A) (p : Hom A a x) :=
+  let K := Total.coslice.{j} (WView.{j} A) a
+  let G := DirectedYoneda.pull.{j,j+1} (WView.{j} A) a (CatCart j) (target.{j} A B F b)
+  (ConeEvaluation.read.{j,j+1} K (CatCart j) one.{j} G z (x,p)).map0 tt
+
+theorem atInput.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (p : Hom A a x) :
+    read.{j} A B F a b (take.{j} A B F a b s) x p =
+      (get.{j} A (R.{j} A a) (weight.{j} A B F b) s x).map0 p := rfl
+
+theorem eval.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) :
+    read.{j} A B F a b (take.{j} A B F a b s) a (idCat A a) = value.{j} A B F a b s := rfl
+
+theorem extended.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (u : Hom B b (F.map0 a)) (x : Obj A) (p : Hom A a x) :
+    read.{j} A B F a b (take.{j} A B F a b (extendAt.{j} A B F a b u)) x p =
+      compCat B (F.map1 a x p) u := rfl
+
+def toward.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) :
+    let u := value.{j} A B F a b s
+    let Y : StrictCat j := Hom B b (F.map0 a)
+    let v := fun^f (_ : one.{j}) : Y => u
+    let q := DirectedYoneda.give.{j,j+1} (WView.{j} A) a (CatCart j) (target.{j} A B F b) one.{j} v
+    Arrow.{j+1} (S.{j} A B F a b) q (take.{j} A B F a b s) :=
+  WeightedAction.whole.{j,j+1} (WView.{j} A) a (CatCart j) (source.{j} A a)
+    (target.{j} A B F b) one.{j} (seed.{j} A a)
+    (CoherentProjection.project.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b) s)
+end DirectSquare

@@ -1,0 +1,89 @@
+import Yoneda.TetraImage
+open BaseHorn
+open LocalFibre
+open SplitAction
+open TetraImage
+namespace VolumeAction
+
+-- A unit of a local map gives a path only at a local space.
+def onUnit (A B : WeakCat 0) (l : Local B) (F : WObj (WeakMap A B)) (x : WObj A) :
+    let y := WeakMap.apply A B F x
+    let i := WeakCone.send A B F x x (WId A x)
+    i = WId B y :=
+  let y := WeakMap.apply A B F x
+  let i := WeakCone.send A B F x x (WId A x)
+  Eq.symm (decode (WHom B y y) (l y y 0) (WId B y) i (WeakMap.unit A B F x))
+
+def reduce (D : WeakCat 0) (l : Local D)
+    (i j : WObj D) (p : Arrow D i i) (r : Arrow D j j)
+    (u : p = WId D i) (v : r = WId D j) (d a : Arrow D i j)
+    (e : Arrow (WHom D i j) (WComp D i i j d p)
+      (WComp D i j j (WId D j) (WComp D i j j r a))) : d = a :=
+  let k := WComp D i j j r a
+  let h := decode (WHom D i j) (l i j 0) (WComp D i i j d p)
+    (WComp D i j j (WId D j) k) e
+  let m := Eq.trans (congrArg (fun (g : Arrow D i i) => WComp D i i j d g) u)
+    (right D l i j d)
+  let n := Eq.trans (congrArg (fun (g : Arrow D j j) => WComp D i j j g a) v)
+    (left D l i j a)
+  Eq.trans (Eq.symm m) (Eq.trans h (Eq.trans (left D l i j k) n))
+
+def atIdentities (A : WeakCat 0) (l : Local A) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w) :
+    let u := WComp A x y z g f
+    let v := WComp A y z w h g
+    let k := WComp A x y w v f
+    let a := WId (WHom A x z) u
+    let b := WId (WHom A y w) v
+    let c := WId (WHom A x w) k
+    forall (d : Tri A x z w u h k), Volume A x y z w f g h u v k a b c d ->
+      Law A F x y z w f g h u v k a b c d :=
+  let K := WHom A x w
+  let L := underHom A l x w
+  let u := WComp A x y z g f
+  let v := WComp A y z w h g
+  let i := WComp A x z w h u
+  let k := WComp A x y w v f
+  let a := WId (WHom A x z) u
+  let b := WId (WHom A y w) v
+  let c := WId K k
+  let p := SignedSite.liftPost A x z w h u u a
+  let r := SignedSite.liftPre A x y w f v v b
+  let m := onUnit (WHom A x z) K L (WPost A x z w h) u
+  let n := onUnit (WHom A y w) K L (WPre A x y w f) v
+  let alpha := WAssoc A x y z w f g h
+  fun d e =>
+    let eq := reduce K L i k p r m n d alpha e
+    Eq.ndrec (Tri A x z w u h k) alpha (Law A F x y z w f g h u v k a b c)
+      (normalized A F x y z w f g h) d (Eq.symm eq)
+
+-- Open the diagonals in dependency order. Eliminating a face
+-- moves its opposite edge as well as every later boundary.
+def law (A : WeakCat 0) (l : Local A) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k) (d : Tri A x z w u h k)
+    (t : Volume A x y z w f g h u v k a b c d) :
+    Law A F x y z w f g h u v k a b c d :=
+  let U := WComp A x y z g f
+  let V := WComp A y z w h g
+  let P := fun (m : Arrow A x z) (r : Tri A x y z f g m)
+      (n : Arrow A y w) (s : Tri A y z w g h n)
+      (o : Arrow A x w) (i : Tri A x y w f n o) =>
+    forall (j : Tri A x z w m h o), Volume A x y z w f g h m n o r s i j ->
+      Law A F x y z w f g h m n o r s i j
+  let Q := fun (m : Arrow A x z) (r : Tri A x y z f g m)
+      (n : Arrow A y w) (s : Tri A y z w g h n) =>
+    forall (o : Arrow A x w) (i : Tri A x y w f n o), P m r n s o i
+  let R := fun (m : Arrow A x z) (r : Tri A x y z f g m) =>
+    forall (n : Arrow A y w) (s : Tri A y z w g h n), Q m r n s
+  let I := WId (WHom A x z) U
+  let J := WId (WHom A y w) V
+  let atV := fun (o : Arrow A x w) (i : Tri A x y w f V o) =>
+    elim (WHom A x w) (l x w 0) (WComp A x y w V f) (P U I V J)
+      (atIdentities A l F x y z w f g h) o i
+  let atU := fun (n : Arrow A y w) (s : Tri A y z w g h n) =>
+    elim (WHom A y w) (l y w 0) V (Q U I) atV n s
+  elim (WHom A x z) (l x z 0) U R atU u a v b k c d t
+end VolumeAction

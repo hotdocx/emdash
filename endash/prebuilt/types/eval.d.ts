@@ -4,7 +4,7 @@
  */
 import { CatTerm, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
 import { NonCartTransfMode, TransfMode } from './duality';
-import { prodPairFunVal } from './kernel_ops';
+import { sigmaFstFunVal, prodPairFunVal } from './kernel_ops';
 import { Env, VCat, VFun, VTransf, Value } from './value';
 export declare function extendEnv(env: Env, varId: number, val: Value): Env;
 /**
@@ -23,7 +23,7 @@ export declare function sndFunVal(fstCat: VCat, sndCat: VCat): VFun;
 export declare function curryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
 export declare function uncurryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun): VFun;
 export declare function homdDiagramVal(part: 'source' | 'target' | 'root', level: number, K: VCat, E: VFun): VFun | VTransf;
-export declare function sigmaFstFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, level?: number, isLaxFam?: boolean): VFun;
+export { sigmaFstFunVal };
 export declare function sigmaIntroFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, baseObj: Value, level?: number, isLaxFam?: boolean): VFun;
 export declare function evalLamFunVal(env: Env, sym: VarSym, dom: VCat, cod: VCat, body: Term): VFun;
 export declare function contextualHomBody(t: Extract<CatTerm, {

@@ -17,22 +17,20 @@ arrows contain a base arrow together with a dependent arrow above transport.
 The next hom action therefore supplies the next coherence without asking for
 a separately written coherence record.
 
-This chapter relates that native dependent presentation to the familiar
-combinatorics of standard simplexes. Injective monotone maps give a computing
-category of faces. Finite ordinals explain their combinatorics, while directed
-joins provide the formal source shapes. Representables give standard
-semisimplices. Iterated outgoing
-paths give the native dependent cells. Finally, a structural recursion builds
-one canonical dependent simplex inside every $\Delta[n]$ and maps it along
-every functor $\Delta[n]\to C$.
+There are three questions here. Can we form a type of dependent
+simplexes of arbitrary finite dimension? Can we choose a universal
+ordinal example, with every face and the action on it? Under what
+hypotheses does a nerve of such data satisfy the Segal and
+completeness laws?
 
-The constructions are deliberately semisimplicial: faces are present,
-degeneracies are not. The canonical ordinal construction computes one chosen
-simplex and its nonempty face observations in variable dimension. A further
-construction now gives whole native simplex categories and comparison maps
-with selected geometric mapping categories. Their transformation profile and
-structural assumptions are part of the theorem; they do not identify ordinary
-ordinal diagrams with arbitrary filled dependent simplexes.
+The library answers the first question by recursion with the
+whole outgoing-arrow category. Sections 29.5–29.10 also discuss
+a more ambitious ordinal presentation from the precursor calculus.
+Its code names are mathematical notation here. We distinguish the
+individual checked face computations from a general comparison
+of mapping categories. The last part of the chapter returns to
+the dependent action itself. In particular the Yoneda argument
+does not assume a nerve comparison.
 
 ## 29.1 The Shape Before The Coordinates
 
@@ -166,11 +164,11 @@ retained as well.
 
 <!-- evidence:SEMISIMPLICIAL-FACE-SUBSTRATE -->
 
-> **Formal status — checked.** Evidence
-> `SEMISIMPLICIAL-FACE-SUBSTRATE`. Skip/keep face codes, their composition,
-> the augmented injective index category, join-built ordinal shapes, Yoneda
-> standard semisimplices, and whole groupoid-to-Cat diagram realization are
-> active. No degeneracy maps or full simplex category are asserted.
+> **Formal status — checked.** `SEMISIMPLICIAL-FACE-SUBSTRATE`.
+> `Simplicial.FaceCode` and `Simplicial.DeltaInjCat1` supply
+> the injective indices. Section 29.10 treats actions that also
+> admit degeneracies. A choice of those indices alone specifies
+> no realization functor.
 
 ## 29.3 A Simplex Is An Iterated Outgoing Path
 
@@ -313,14 +311,12 @@ reading is a higher simplex.
 
 <!-- evidence:DEPENDENT-SIMPLEX-INTERNAL-ACTION -->
 
-> **Formal status — checked.** Evidence
-> `DEPENDENT-SIMPLEX-INTERNAL-ACTION`. The fixed-endpoint dependent hom is the
-> active hom of a Sigma total and retains its base/transport observations. The
-> recursive `PathOut` triangle category has whole target-line and base-line
-> projections whose hom actions expose faces $023$ and $123$. A visible
-> tetrahedral constructor computes through the existing displayed internal
-> action, and one further hom action is retained. No standalone tetrahedron
-> filler or coherence record is added.
+> **Formal status — checked.** `DEPENDENT-SIMPLEX-INTERNAL-ACTION`.
+> `Simplicial.tetrahedron_all_four_faces` tests the four faces.
+> The separate account of how they arise in a dependent Hom
+> keeps the projection functor and its action. The examples in
+> `HigherCategory.HomdSliceLiftAndTetrahedralAction` track
+> the orientation of the corresponding lifted actions.
 
 ## 29.5 Codes Without A Second Semantics
 
@@ -450,19 +446,18 @@ same intended geometry, but they retain different construction histories.
 The development does not force every code-selected face to be judgmentally
 equal to every native projection.
 
-The same construction is checked for an arbitrary target category, a selected
-computationally strict target map, and an exact path-category target. A wrong
-recursive source is rejected, the top cell is not identified with an
-arbitrary replacement, and the next action of $\epsilon_3$ remains available.
+A test of this construction must retain all five cofaces, check
+the source index and distinguish the chosen top cell from a
+parallel replacement. For a functor into a path category the
+same test must also see paths between the images.
 
 <!-- evidence:ORDINAL-DEPENDENT-FOUR-SIMPLEX -->
 
-> **Formal status — checked.** Evidence
-> `ORDINAL-DEPENDENT-FOUR-SIMPLEX`. One canonical four-simplex is constructed
-> from the generic join comparison and repeated whole `PathOut` lift. It maps
-> under every $H:\Delta[4]\to C$, exposes all five cofaces, passes strict and
-> path-valued profile checks, remains noncollapsed, and retains one higher
-> action.
+> **Formal status — mathematical development.** The four-simplex
+> above is the next application of (29.16). The registered
+> computations in `ORDINAL-DEPENDENT-FOUR-SIMPLEX` check individual
+> simplicial operations through the tetrahedron. The larger
+> ordinal comparison needs the specified whole lift.
 
 ## 29.8 The Variable-Dimensional Theorem
 
@@ -476,35 +471,58 @@ $$
 \tag{29.20}
 $$
 
-This is the present object package called `DependentSimplexObservation`. It
-contains both the intrinsic boundary code and one object of its native decoded
-category.
+Call the proposed total in (29.20) a dependent simplex
+observation. There is a simpler construction that does not need
+a choice of universal ordinal source. Define
+
+$$
+T_0(C)=\operatorname{Obj}(C),\qquad
+T_{n+1}(C)=\sum_{x:\operatorname{Obj}(C)}
+                 T_n(\operatorname{PathOut}(C,x)).
+$$
+
+Take $x:C$. At zero the constant observation is $x$. At the
+successor retain $x$ and recurse on the identity arrow at $x$,
+now an object of the outgoing category. The type of the
+recursive argument is essential. Fixing $C$ before the induction
+would prevent this substitution.
 
 <!-- evidence:ORDINAL-DEPENDENT-SIMPLEX-RECURSION -->
 
-> **Formal status — checked.** **Theorem 29.1 (the variable-dimensional ordinal
-> dependent simplex).** Evidence `ORDINAL-DEPENDENT-SIMPLEX-RECURSION`. For
-> every natural number $n$ there is a canonical
-> $s_n\in\mathsf{Obs}(\Delta[n],n)$ computed by Nat recursion and the
-> structural successor (29.16). Every $H:\Delta[n]\to C$ induces a canonical
-> observation $H_*(s_n)\in\mathsf{Obs}(C,n)$. Every nonempty injective face
-> code has a whole face observation. Base and successor computations,
-> selected source objects through dimensions zero to four, wrong-index
-> rejection, noncollapse of the successor cell, and one generic next action
-> are checked.
+> **Formal status — checked.** **Theorem 29.1 (variable dimension).**
+> For each small strict $C$ and $n:\mathbb N$, $T_n(C)$ admits a
+> constant simplex at each $x:C$. Its base vertex is $x$.
+> `HigherCategory.iteratedPathOutTotal`,
+> `HigherCategory.iteratedPathOutConstSimplex` and
+> `HigherCategory.iteratedPathOutBaseVtx_const` implement the
+> recursion and this law. `ORDINAL-DEPENDENT-SIMPLEX-RECURSION`
+> records the related finite face calculations.
 
-The theorem is uniform in $n$, but its validation claim is deliberately
-finite where readability matters. The source and successor are genuinely
-variable-dimensional; the explicit zero-through-four checks show that the
-recursor reaches the existing native classifiers and the expected finite
-geometry. They are not an induction theorem identifying the new source
-judgmentally with every earlier hand-written presentation.
+The construction also acts on varying flags. Count the vertices
+instead of the dimension and use a terminal type for the empty
+flag. At a successor keep the first vertex and a flag in its
+outgoing category. A strict functor $F:C\to D$ sends that first
+vertex to $Fx$ and acts recursively on the tail by the induced
+functor of outgoing categories. The same induction proves
+identity and composition for every such flag. For a displayed
+map, take the first step to be a transport edge. Its image
+recovers the comparison of the displayed map with transport,
+even when the flag has a further tail.
 
-The theorem also separates construction from observation. The canonical
-source lives once in $\Delta[n]$. Mapping it by $H$ uses the generic mapped
-decoder; it does not reconstruct the source in $C$. Face restriction then
-uses the generic code action. Thus source recursion, target mapping, and face
-selection are three composable whole operations.
+> **Formal status — checked.** `Geometry.sendId` and
+> `Geometry.sendComp` in `HigherCategory.ContextualSimplexAction`
+> quantify over the length and all the data of the flag.
+> `Geometry.advanceVolume` computes the volume and
+> `Geometry.compareOnFlags` observes the transported edge.
+
+**Mathematical development.** The proposed stronger comparison
+chooses $s_n$ in (29.20) at the ordinal source. Given the full
+functorial successor (29.16), iterate it starting at the unique
+vertex. Mapping $s_n$ along $H:\Delta[n]\to C$ should retain
+the result of every nonempty injective face restriction. The
+constant observation proves uniform formation and supplies a
+section of the vertex projection. It cannot by itself establish
+this naturality theorem or produce an arbitrary filling.
 
 ## 29.9 Comparison With Other Recursive Presentations
 
@@ -540,7 +558,9 @@ iterated dependent outgoing path.
 
 ## 29.10 Whole Native And Geometric Nerves
 
-The ordinary-ordinal statement must still be qualified:
+**Mathematical development.** The following comparison is a
+specification. The hypotheses on mapping profiles in this section
+matter even at dimension two.
 
 $$
 \operatorname{Functor}_{\mathrm{cat}}(\Delta_{\mathrm{ord}}[n],C)
@@ -909,7 +929,264 @@ It requires no set-truncation hypothesis on the objects or Homs.
 univalence of C to prove completeness. This comparison of chains
 does not identify arbitrary directed triangle fillings or volumes.
 
-## 29.11 The End Of The Fifth Spiral
+<a id="higher-yoneda"></a>
+
+## 29.11 Evaluation At An Identity
+
+Let $a$ be an object of a weak higher category $A$. If a rule assigns
+a value to every arrow out of $a$, what do we learn by reading the
+value at $1_a$? Section 13.2 answered this for natural transformations
+of set-valued diagrams. Now the comparison across a triangle can itself
+move. The answer depends on the transformations we allow and the
+kind of identification we want.
+
+Write $V$ for evaluation and $E$ for extension. We will distinguish
+a directed return, a categorical equivalence and an equivalence of
+types. A path between two points of a type is an additional assertion
+even when the points name transformations.
+
+### The Coslice And Its Distinguished Leg
+
+The incoming total $X=a/A$ has objects $(x,f)$ with $f:a\to x$.
+An arrow from $(x,f)$ to $(y,g)$ consists of $p:x\to y$ and a
+surface $\alpha:pf\Rightarrow g$. The projection $\pi:X\to A$ takes
+$(p,\alpha)$ to $p$. A second Hom retains the old endpoints. Over
+a change $p\Rightarrow q$ its displayed datum has the corresponding
+changed boundary.
+
+The object $c=(a,1_a)$ supplies a leg to each $(x,f)$ given by
+$(f,\rho_f)$, where $\rho_f:f1_a\Rightarrow f$. The legs belong
+to a lax transformation from the constant at $c$ to the identity
+on $X$. To see why this matters, specialize to a strict presentation.
+At the arrow $(p,\alpha)$ its square has base $\alpha$ and displayed
+identity on $\alpha$. The square remembers the actual filling,
+even when we hold its boundary fixed.
+
+<!-- evidence:SIGNED-CONTEXT-AND-RESTRICTION -->
+
+> **Formal status — checked.** `SIGNED-CONTEXT-AND-RESTRICTION`.
+> `Total.cone` is the based transformation. `PowerCone.square`
+> computes its reindexing. `BasedPositive.cell` is the strict
+> calculation. The two signs alternate on taking Homs, as in
+> `RepresentedTower.classify`. `ColumnCoordinates.returns`
+> recovers the image of an arbitrary restricted input from the
+> two coordinates. Introducing an entire diagram by pairing requires
+> a strict classifier and gives a lax diagram.
+
+### Lax Sections And A Directed Return
+
+Let $B$ be strict, $F:A\to B$ weak and $U$ an object of $B$.
+Write $S$ for the category of lax transformations from $\Delta U$
+to $F\pi$ on $X$, and $H=B(U,Fa)$. Here $\Delta$ is the weakening
+through the terminal category. In a weak setting we must retain
+that presentation when composing or restricting diagrams.
+Evaluation and extension are weak maps
+
+$$
+ S \xrightarrow{V} H,\qquad H \xrightarrow{E} S,
+ \qquad V(s)=s_c,\qquad E(u)_{(x,f)}=F(f)u .
+$$
+
+For a fixed $s$, applying its square along the distinguished leg
+gives the comparison $E(Vs)\Rightarrow s$. This operation varies
+with $s$. The comparison of the resulting endomaps has the complementary
+orientation in the parameter. The unit on $H$ comes from the unit of
+$F$ and the frame for weakening. It has an inverse. Write the two
+comparisons as $\eta:1_H\Rightarrow VE$ and
+$\epsilon:EV\Rightarrow 1_S$. The triangle cells have directions
+
+$$
+ 1_{V s}\Longrightarrow V(\epsilon_s)\,\eta_{V s},
+ \qquad
+ 1_{E u}\Longrightarrow\epsilon_{E u}\,E(\eta_u).
+$$
+
+The second triangle uses reversibility at an **extended** input. This
+distinction can be detected by an example. Take the walking arrow
+$I=(0\to1)$, the basepoint $0$, and the constant diagram at $I$ in
+the strict category of categories. Set $U=1$. A section which stays
+at $0$ and one which follows $0\to1$ evaluate to the same point.
+Reconstruction gives the flat section. At the other endpoint the
+return to the rising section gives $0\to1$. A comparison backwards
+would produce $1\to0$ in $I$.
+
+<!-- evidence:DIRECTED-YONEDA-RETURN -->
+
+> **Formal status — checked.** `DIRECTED-YONEDA-RETURN`.
+> `UnitEquivalence.unit` constructs the inverse tree. `AtSection.first`
+> and `DirectedTriangles.second` give directed cells. The reviewer
+> tests the obstruction with an actual section. No reversibility of
+> the return on every section is assumed.
+
+### A Whole Transformation Out Of A Representable
+
+Take a weak diagram $G$ from $A$ into the weak category of weak
+categories. Its values can have noninvertible arrows. Put
+$Y_a(x)=A(a,x)$ and write $[A,\mathcal C]$ for the mapping category
+with **coherent** transformations. Such a transformation has chosen
+reversibility of the mixed comparisons. Its components are still
+maps and need not be equivalences.
+
+Let $T=[A,\mathcal C](Y_a,G)$. If $A$ and the values of $G$ are at
+level $i$, the classifier is at $i+1$ and $T$ lives at $i+2$.
+Write $\uparrow$ for raising the smaller carrier to this level.
+The maps and their object calculations are
+
+$$
+ V:T\to{\uparrow}G(a),\qquad V(s)=s_a(1_a),
+ \qquad E:{\uparrow}G(a)\to T,\qquad E(u)_x(f)=G(f)u.
+$$
+
+Here is how extension is constructed before $G$, $u$ and $f$ have
+all been fixed. Evaluation at an object acts on the entire diagram
+category. Apply its Hom action to the pair $a,x$ to get the action
+of each diagram on arrows from $a$ to $x$. Exchanging the two
+arguments with their coherent action makes this a transformation
+in the diagram variable. Its component at $G$ gives the map $E$.
+Selecting $u$ leaves a whole map on $A(a,x)$. Thus changing the
+arrow acts on a variable of the construction.
+
+At $1_a$ the structural unit compares $u$ with $G(1_a)u$.
+For the other composite take $s:Y_a\Rightarrow G$ and evaluate
+its comparison on the input $1_a$. With the brackets suppressed
+the two steps are
+
+$$
+ G(f)s_a(1_a)\ \Longrightarrow\ s_x(f1_a)
+ \ \Longrightarrow\ s_x(f).
+$$
+
+The first uses mixed naturality and the second uses the right
+unitor. Both are reversible. To get the comparison of **whole**
+maps use the action on a changing transformation, the comparison
+for exchange of the arguments and the unit law for precomposition.
+This gives the two inverse witnesses, each with a continuation for
+both inverse laws. The result is a categorical equivalence between
+$T$ and $\uparrow G(a)$.
+
+Substitute $G=Y_b$. Then $E$ is the local action of the represented
+embedding. An arrow $b\to a$ acts on each $a\to x$ by
+precomposition. This explains the first opposite in
+$A^{\mathrm{op}}\to[A,\mathcal C]$. Further restriction applies
+to both endpoints of this map. One may also change $G$ by a coherent
+transformation, or vary the representing input in the comparison
+above.
+
+<!-- evidence:COHERENT-YONEDA-EVALUATION -->
+
+> **Formal status — checked.** `COHERENT-YONEDA-EVALUATION`.
+> `CoherentYoneda.equiv` gives an edge with an inverse tree in the
+> weak classifier. `FullFaith.whole` identifies the whole local
+> action by conversion. `VaryingDiagram.motion` and
+> `VaryingInput.natural` compare the actions on the two inputs.
+> The theorem is relative to the coherent mapping operations.
+> It needs no decoding of modifications into paths.
+
+```en
+import Yoneda.FullFaith
+import Yoneda.VaryingInput
+import Yoneda.VaryingDiagram
+
+#check DiagramAction.act
+#check CoherentYoneda.equiv
+#check FullFaith.whole
+#print axioms FullFaith.faithful
+```
+
+Why not require coherence on the entire coslice instead? A vertical
+arrow there can represent a noninvertible cell in a single value.
+For example take the category of strict categories and the functor
+$Y$ represented by the terminal category. A point of the coslice
+over $I$ amounts to a choice of endpoint. Its vertical movement
+from the first endpoint to the last lies over the identity of $I$.
+The identity on $Y$ is coherent. Extension on the coslice gives
+a lax section that recovers each endpoint. A coherent section here
+would force a reverse to the vertical movement. Evaluating at
+the unique point would yield the forbidden arrow $1\to0$.
+
+<!-- evidence:VERTICAL-YONEDA-OBSTRUCTION -->
+
+> **Formal status — checked.** `VERTICAL-YONEDA-OBSTRUCTION`.
+> The terms `CoherentSections.direct` and `CoherentSections.extension`
+> coexist with `CoherentSections.empty`, which excludes a section
+> coherent on every coslice movement. The two transformation domains
+> differ even in this strict example.
+
+### Reflection With One Fixed Leg
+
+Consider a reversible arrow $p:x\to y$ and precompose by it in
+$A(y,z)$. A change goes to a change in $A(x,z)$. If this image is
+reversible, can we recover reversibility of the original change
+without moving the chosen $p$?
+
+Representability supplies an equivalence on these Homs. To reflect
+a one-cell, apply the inverse map to its image and compare back
+along the two components of the equivalence. The comparison square
+is reversible even if the original cell is directed. For a further
+pair, first pass to its actual Hom, keeping both earlier endpoints.
+Use the comparisons at those two ends to change the boundaries.
+This step reduces the number of remaining pairs by one. In the two
+signed lift tests it is the **original** outer leg whose action is
+restricted throughout. Choosing an unrelated reversible leg at the
+last stage would change the test.
+
+<!-- evidence:FIXED-LEG-REFLECTION -->
+
+> **Formal status — checked.** `FIXED-LEG-REFLECTION`.
+> `YonedaPre.pre` supplies the map with inverse data.
+> `FixedLift.reflect` quantifies over the height of the input cell.
+> `FixedLift.readIn` and `FixedLift.readOut` recover the library
+> test on every required face. The converse implications are
+> `FixedLift.giveIn` and `FixedLift.giveOut`. These are recognition
+> results about the given transformations. The tests do not introduce
+> an arbitrary coherent transformation from an ordinary one.
+
+### When The Desired Conclusion Is A Path
+
+Take a small base and a space-valued diagram $F$. Keep a space $J$
+as a parameter. The direct construction uses the diagram
+$x\mapsto\operatorname{Path}(J\to F(x))$ with the required change
+of size. Let $T_J$ denote its coherent transformation category out
+of the representable. Its modifications all have inverse trees.
+Indeed, evaluation sends each to an arrow of a path category.
+The categorical equivalence reflects reversibility to the original
+Hom. This establishes invertibility before any identification of
+objects is inferred.
+
+Assume now that $T_J$ is locally univalent. This means that the
+canonical map from paths of its objects to arrows with the mere
+property of being equivalences is an equivalence. Combining the
+last two facts gives
+
+$$
+ \operatorname{Obj}(T_J)\simeq (J\to F(a)).
+$$
+
+A second statement allows a diagram $Q$ on all of $X=a/A$. Assume
+a decoder on space diagrams on $X$ taking a modification between
+two transformations to a path between those transformations.
+Applying it to the directed return yields a type equivalence
+
+$$
+ \operatorname{Obj}\bigl(\operatorname{LaxTransf}(\Delta J,Q)\bigr)
+ \simeq (J\to Q(c)).
+$$
+
+When $Q=F\pi$ these targets agree. Evaluation and extension give
+maps between the two domains, whose inverse laws use the respective
+assumptions. Neither step follows just by applying ordinary function
+extensionality to a list of components.
+
+<!-- evidence:SPACE-YONEDA-IDENTITIES -->
+
+> **Formal status — checked.** `SPACE-YONEDA-IDENTITIES`.
+> `DirectSpace.all` precedes the local univalence hypothesis in
+> `DirectSpace.yoneda`. `Decoder.over` takes its decoder explicitly.
+> `SpaceComparison.compare` has both premises. These statements
+> concern the indicated small space diagrams. They provide no
+> conversion from arbitrary directed cells to paths.
+
+## 29.12 The End Of The Fifth Spiral
 
 The earlier chapters moved repeatedly between points and arrows, local data
 and whole action, directed cells and paths. Simplexes make that movement
@@ -930,10 +1207,13 @@ not be introduced as an ever-growing list of coherence fields when the theory
 already knows how a dependent arrow acts. The retained action is the resource
 from which the next dimension is observed.
 
-The checked layers retain distinct roles. Theorem 29.1 constructs the canonical
-ordinal semi-simplex; Theorem 29.2 compares whole native and geometric face
-categories. In `HigherCategory.HomdSliceLiftAndTetrahedralAction`, the
-natural number in `homdDescend` counts the steps down a tower of Homs.
+Theorem 29.1 constructs a section in every finite dimension.
+Theorem 29.2 records particular face and degeneracy computations.
+Neither equates the whole ordinary ordinal mapping category
+with the dependent fillers.
+
+In `HigherCategory.HomdSliceLiftAndTetrahedralAction`, the
+lift data belong to the library. The natural number in `homdDescend` counts the steps down a tower of Homs.
 The first step recovers the displayed action. The incoming lift recovers the
 compositor (`readInLift_recovers_compositor`). In either orientation, the
 identity lift preserves the fibre 3-cell over an identity base cell by

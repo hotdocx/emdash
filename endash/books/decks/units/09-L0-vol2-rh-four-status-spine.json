@@ -39,7 +39,7 @@
       "id": "vol2-l0-2",
       "kind": "diagram",
       "kicker": "Volume II · Chapters 1–26 (`151` Pages, `55/55` Stacks/EGA Map)",
-      "heading": "From Zariski Descent & Serre Duality to Curve RH & Zeta Spines",
+      "heading": "From points and sections to conditional estimates",
       "diagram": {
         "version": 1,
         "nodes": [
@@ -56,8 +56,8 @@
           { "from": "bridge", "to": "spine", "label": "$\\text{explicit params}$", "style": { "body": { "name": "dashed" } } }
         ]
       },
-      "narration": "Volume Two progresses from functor-of-points schemes, quasi-coherent descent, Serre duality, and Grothendieck-Riemann-Roch to characteristic-free Hasse-Schmidt jets, universal genus-one Hasse bounds, Deligne's sign-only amplification trick, and the de-seamed Dirichlet GRH bridge interface.",
-      "bookProse": "Every arrow in the spine distinguishes unconditional algebraic/combinatorial theorems (solid arrows) from typed literature and bridge records (dashed arrows).",
+      "narration": "Yoneda on test rings describes maps of affine functors of points. On two charts the overlap identifies the common constants. Later chapters turn to arithmetic. A theorem about an input record still needs an instance of that record for the objects under study.",
+      "bookProse": "The four-status catalog separates general implications, certified instances, literature assumptions and additional hypotheses for interpretation. The illustration follows dependencies between calculations.",
       "crossRefs": ["endash:AlgebraicGeometry.SharpGenus1HasseCurveRH"]
     }
   ]

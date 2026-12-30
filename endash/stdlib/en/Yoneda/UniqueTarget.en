@@ -1,0 +1,41 @@
+/- The hypothesis is entirely local to the target category. The
+   conclusion supplies a cell on arbitrary earlier pairs in the
+   transformation Hom. Only the hypothesis contains paths. -/
+import Yoneda.ModificationPaths
+open FibreLaws
+open LocalFibre
+open Marked
+namespace UniqueTarget
+
+def below.{i} (n : Nat) : WeakCat i -> Type i :=
+  Iteration.natural.{i+1} (fun _ => WeakCat i -> Type i)
+    (fun D => Contr.{i} (WObj.{i} D))
+    (fun _ step D => forall (x y : WObj.{i} D), step (WHom.{i} D x y)) n
+
+def fill.{i} (n : Nat) : WeakCat i -> Type i :=
+  Iteration.natural.{i+1} (fun _ => WeakCat i -> Type i) WObj.{i}
+    (fun _ step D => forall (x y : WObj.{i} D), step (WHom.{i} D x y)) n
+
+def local.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B) :=
+  forall (x y : WObj.{i} A) (n : Nat), below.{j} n (WHom.{j} B
+    (WeakMap.apply.{i,j} A B P x) (WeakMap.apply.{i,j} A B Q y))
+
+def cells.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B)
+    (d : local.{i,j} A B P Q) (n : Nat) :
+    fill.{max i j} n (WHom.{max i j} (WeakMap.{i,j} A B) P Q) :=
+  WeakMap.fill.{i,j} A B P Q d n
+
+theorem reads.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B)
+    (d : local.{i,j} A B P Q) (x : WObj.{i} A) :
+    WeakCone.component.{i,j} A B P Q (cells.{i,j} A B P Q d 0) x = (d x x 0).fst := rfl
+
+theorem higher.{i,j} (A : WeakCat i) (B : WeakCat j) (P Q : Map.{i,j} A B)
+    (d : local.{i,j} A B P Q) (x : WObj.{i} A)
+    (s t : Arrow.{max i j} (WeakMap.{i,j} A B) P Q) :
+    let L := WHom.{max i j} (WeakMap.{i,j} A B) P Q
+    let H := WHom.{j} B (WeakMap.apply.{i,j} A B P x) (WeakMap.apply.{i,j} A B Q x)
+    let a := fun (w : WObj.{max i j} L) => WeakCone.component.{i,j} A B P Q w x
+    WeakCone.send.{max i j,j} L H (WeakCone.value.{i,j} A B P Q x) s t
+      (cells.{i,j} A B P Q d 1 s t) = (d x x 1 (a s) (a t)).fst := rfl
+
+end UniqueTarget

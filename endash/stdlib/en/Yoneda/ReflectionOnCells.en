@@ -1,0 +1,277 @@
+/- A complete change of functor and its mixed comparisons. -/
+import Yoneda.WholePrecomposition
+import Yoneda.WeakLiftDetection
+open AxisCells
+open LocalFibre
+open Marked
+open MixedCell
+namespace OrderedReflection
+
+def good.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ n) B) :=
+  reversible.{j} (top.{j} n B p)
+
+def image.{j} (n : Nat) (A B : WeakCat j) (F : Map.{j,j} A B) (p : Cell.{j} (Nat.succ n) A) :=
+  good.{j} n B (send.{j,j} (Nat.succ n) A B F p)
+
+/- Composing whole maps acts on the same indexed Hom sequence.
+   Carry the statement down the actual endpoints for an open n. -/
+def both.{j} (n : Nat) (A B C : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B C)
+    (p : Cell.{j} (Nat.succ n) A) :=
+  image.{j} n B C G (send.{j,j} (Nat.succ n) A B F p)
+
+def chain.{j} (n : Nat) : forall (A B C : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B C)
+    (p : Cell.{j} (Nat.succ n) A),
+    both.{j} n A B C F G p -> image.{j} n A C (WeakMap.thenWeak.{j,j,j} A B C F G) p :=
+  Iteration.natural.{j+1} (fun k => forall (A B C : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B C)
+    (p : Cell.{j} (Nat.succ k) A), both.{j} k A B C F G p ->
+      image.{j} k A C (WeakMap.thenWeak.{j,j,j} A B C F G) p)
+    (fun A B C F G p h => h)
+    (fun k ih A B C F G p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let f := WeakMap.apply.{j,j} A B F
+      let g := WeakMap.apply.{j,j} B C G
+      ih (WHom.{j} A x y) (WHom.{j} B (f x) (f y)) (WHom.{j} C (g (f x)) (g (f y)))
+        (WeakMap.local.{j,j} A B F x y) (WeakMap.local.{j,j} B C G (f x) (f y)) p.snd.snd) n
+
+def separate.{j} (n : Nat) : forall (A B C : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B C)
+    (p : Cell.{j} (Nat.succ n) A),
+    image.{j} n A C (WeakMap.thenWeak.{j,j,j} A B C F G) p -> both.{j} n A B C F G p :=
+  Iteration.natural.{j+1} (fun k => forall (A B C : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B C)
+    (p : Cell.{j} (Nat.succ k) A), image.{j} k A C (WeakMap.thenWeak.{j,j,j} A B C F G) p ->
+      both.{j} k A B C F G p)
+    (fun A B C F G p h => h)
+    (fun k ih A B C F G p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let f := WeakMap.apply.{j,j} A B F
+      let g := WeakMap.apply.{j,j} B C G
+      ih (WHom.{j} A x y) (WHom.{j} B (f x) (f y)) (WHom.{j} C (g (f x)) (g (f y)))
+        (WeakMap.local.{j,j} A B F x y) (WeakMap.local.{j,j} B C G (f x) (f y)) p.snd.snd) n
+
+def part.{j} (A B : WeakCat j) (t : Changes.{j,j} 0 A B) (n : Nat) :=
+  forall (p : Cell.{j} n A),
+    good.{j} (offset 0 n) B (observe.{j,j} 0 n A B t p)
+
+def allParts.{j} (A B : WeakCat j) (t : Changes.{j,j} 0 A B) :=
+  forall (n : Nat), part.{j} A B t n
+
+def lower.{j} (A B : WeakCat j) (t : Changes.{j,j} 0 A B) (a : allParts.{j} A B t) (x y : WObj.{j} A) :
+    let v := WeakMap.apply.{j,j} A B
+    allParts.{j} (WHom.{j} A x y) (WHom.{j} B (v t.fst x) (v t.snd.fst y)) (MixedCell.step.{j,j} 0 A B t x y) :=
+  fun n p => a (Nat.succ n) (x,(y,p))
+
+def Compare.{j} (n : Nat) :=
+  forall (A B : WeakCat j) (t : Changes.{j,j} 0 A B), allParts.{j} A B t ->
+    forall (p : Cell.{j} (Nat.succ n) A), image.{j} n A B t.snd.fst p -> image.{j} n A B t.fst p
+
+def zero.{j} : Compare.{j} 0 :=
+  fun A B t h p base =>
+  let x := p.fst
+  let y := p.snd.fst
+  let F := t.fst
+  let G := t.snd.fst
+  let v := WeakMap.apply.{j,j} A B
+  let c := WeakCone.component.{j,j} A B F G t.snd.snd
+  let f := WeakCone.send.{j,j} A B F x y p.snd.snd
+  let g := WeakCone.send.{j,j} A B G x y p.snd.snd
+  let l := WComp.{j} B (v F x) (v G x) (v G y) g (c x)
+  let r := WComp.{j} B (v F x) (v F y) (v G y) (c y) f
+  let s := WeakMap.observe.{j,j} A B [F,G,t.snd.snd] [x,y,p.snd.snd]
+  let m := LiftMarks.paste.{j} B (v F x) (v G x) (v G y) (c x) g (h 0 x) base
+  let k := LiftMarks.adjust.{j} B (v F x) (v G y) l r s m (h 1 p)
+  LiftCancellation.dropLast.{j} B (v F x) (v F y) (v G y) f (c y) (h 0 y) k
+
+end OrderedReflection
+
+open OrderedReflection
+namespace CoherentReflection
+
+def raw.{j} (A B : WeakCat j) (F G : Map.{j,j} A B)
+    (s : WObj.{j+1} (Coherent.T.{j,j} A B F G)) : Changes.{j,j} 0 A B :=
+  (F,(G,CoherentProjection.project.{j,j} A B F G s))
+
+/- The only extra hypothesis for the comparison induction. See
+   FixedLift.comparisons for its instantiation in the native system. -/
+def law.{j} :=
+  forall (A B : WeakCat j) (F G : Map.{j,j} A B) (s : WObj.{j+1} (Coherent.T.{j,j} A B F G)),
+    NaturalTests.mixedLaw.{j,j} 0 A B (raw.{j} A B F G s)
+
+def here.{j} (A B : WeakCat j) (F G : Map.{j,j} A B)
+    (s : ReversibleEdge.Edge.{j+1} (Coherent.M.{j,j} A B) F G) :
+    part.{j} A B (raw.{j} A B F G s.fst) 0 :=
+  fun x =>
+  let p := WeakDiagrams.ev.{j,j} A B x
+  let u := @ReversibleEdge.send.{j+1,j} (Coherent.M.{j,j} A B) B p F G s
+  witness.{j} (InverseTree.Proof.{j} B (WeakMap.apply.{j,j} A B F x)
+    (WeakMap.apply.{j,j} A B G x) u.fst) u.snd
+
+def all.{j} (w : law.{j}) (A B : WeakCat j) (F G : Map.{j,j} A B)
+    (s : ReversibleEdge.Edge.{j+1} (Coherent.M.{j,j} A B) F G) :
+    allParts.{j} A B (raw.{j} A B F G s.fst) :=
+  Iteration.natural.{j+1} (part.{j} A B (raw.{j} A B F G s.fst))
+    (here.{j} A B F G s) (fun n _ => w A B F G s.fst n)
+
+def reflect.{j} (w : law.{j}) (n : Nat) (h : Compare.{j} n)
+    (A B : WeakCat j) (F : Map.{j,j} A B)
+    (r : InverseTree.Proof.{j+1} Coherent.C.{j} A B F)
+    (p : Cell.{j} (Nat.succ n) A) (k : image.{j} n A B F p) : good.{j} n A p :=
+  let g := InverseTree.aim.{j+1} Coherent.C.{j} A B F
+  let v := BinaryWitness.view.{j+1} InverseTree.S.{j+1} g r
+  let G := v.fst.fst
+  let GF := WeakMap.thenWeak.{j,j,j} A B A F G
+  let I := WeakMap.identity.{j} A
+  let s : ReversibleEdge.Edge.{j+1} (Coherent.M.{j,j} A A) I GF := (v.fst.snd.fst,v.snd.fst)
+  let u := send.{j,j} (Nat.succ n) A B F p
+  let m := LiftMarks.preserve.{j} n B A G u k
+  let q := chain.{j} n A B A F G p m
+  let a := h A A (raw.{j} A A I GF s.fst) (all.{j} w A A I GF s) p q
+  LiftCriterion.reflectId.{j} n A p a
+
+def post.{j} (w : law.{j}) (n : Nat) (h : Compare.{j} n)
+    (B : WeakCat j) (x y z : WObj.{j} B) (r : Arrow.{j} B y z)
+    (a : LiftMarks.Mark.{j} B y z r) (p : Cell.{j} (Nat.succ n) (WHom.{j} B x y))
+    (k : image.{j} n (WHom.{j} B x y) (WHom.{j} B x z) (WPost.{j} B x y z r) p) :
+    good.{j} n (WHom.{j} B x y) p :=
+  fun P l v => a P l (fun b =>
+    let u := InverseClosure.apply.{j,j+1} B Coherent.C.{j} (WRays.{j} B x) y z r b
+    reflect.{j} w n h (WHom.{j} B x y) (WHom.{j} B x z) (WPost.{j} B x y z r) u p k P l v)
+
+end CoherentReflection
+
+open CoherentReflection
+namespace BothWays
+
+def Forward.{j} (n : Nat) :=
+  forall (A B : WeakCat j) (t : Changes.{j,j} 0 A B), allParts.{j} A B t ->
+    forall (p : Cell.{j} (Nat.succ n) A), image.{j} n A B t.fst p -> image.{j} n A B t.snd.fst p
+
+def turnBack.{j} (H : WeakCat j) (u v : WObj.{j} H) (a b : Arrow.{j} H u v)
+    (m : Arrow.{j} (WHom.{j} H u v) a b)
+    (h : LiftMarks.Mark.{j} (WHom.{j} H u v) a b m)
+    (k : LiftMarks.Mark.{j} H u v b) : LiftMarks.Mark.{j} H u v a :=
+  fun P l z => h P l (fun p => k P l (fun q =>
+    let g := InverseTree.aim.{j} (WHom.{j} H u v) a b m
+    let d := InverseTree.inverse.{j} (WHom.{j} H u v) a b m p
+    let e := ChosenReverse.reverse.{j} ObserveNative.world.{j} g p
+    z (LiftMarks.turn.{j} H u v b a d q e)))
+
+def first.{j} : Forward.{j} 0 :=
+  fun A B t h p base =>
+  let x := p.fst
+  let y := p.snd.fst
+  let F := t.fst
+  let G := t.snd.fst
+  let v := WeakMap.apply.{j,j} A B
+  let c := WeakCone.component.{j,j} A B F G t.snd.snd
+  let f := WeakCone.send.{j,j} A B F x y p.snd.snd
+  let g := WeakCone.send.{j,j} A B G x y p.snd.snd
+  let l := WComp.{j} B (v F x) (v G x) (v G y) g (c x)
+  let r := WComp.{j} B (v F x) (v F y) (v G y) (c y) f
+  let s := WeakMap.observe.{j,j} A B [F,G,t.snd.snd] [x,y,p.snd.snd]
+  let m := LiftMarks.paste.{j} B (v F x) (v F y) (v G y) f (c y) base (h 0 y)
+  let k := turnBack.{j} B (v F x) (v G y) l r s (h 1 p) m
+  LiftCancellation.dropFirst.{j} B (v F x) (v G x) (v G y) (c x) g (h 0 x) k
+
+def pre.{j} (w : law.{j}) (n : Nat) (h : Compare.{j} n)
+    (B : WeakCat j) (x y z : WObj.{j} B) (r : Arrow.{j} B x y)
+    (a : LiftMarks.Mark.{j} B x y r) (p : Cell.{j} (Nat.succ n) (WHom.{j} B y z))
+    (k : image.{j} n (WHom.{j} B y z) (WHom.{j} B x z) (WPre.{j} B x y z r) p) :
+    good.{j} n (WHom.{j} B y z) p :=
+  fun P l v => a P l (fun b =>
+    let u := YonedaPre.pre.{j} B x y z r b
+    reflect.{j} w n h (WHom.{j} B y z) (WHom.{j} B x z) (WPre.{j} B x y z r) u p k P l v)
+end BothWays
+
+open BothWays
+/- The two rows switch order at each input Hom. Prove the two
+   implications together. Whiskering by an invertible component
+   reflects reversibility by the preceding dimension of transfer. -/
+namespace FixedOuter
+
+def advance.{j} (w : law.{j}) (n : Nat) (h : Compare.{j} n) (k0 : Forward.{j} n) : Compare.{j} (Nat.succ n) :=
+  fun A B t v p base =>
+  let x := p.fst
+  let y := p.snd.fst
+  let F := t.fst
+  let G := t.snd.fst
+  let f := WeakMap.apply.{j,j} A B F
+  let g := WeakMap.apply.{j,j} A B G
+  let s := WeakCone.component.{j,j} A B F G t.snd.snd
+  let u := p.snd.snd
+  let D := WHom.{j} A x y
+  let L := WHom.{j} B (g x) (g y)
+  let R := WHom.{j} B (f x) (f y)
+  let M := WHom.{j} B (f x) (g y)
+  let l := WeakMap.local.{j,j} A B G x y
+  let r := WeakMap.local.{j,j} A B F x y
+  let a := WPre.{j} B (f x) (g x) (g y) (s x)
+  let b := WPost.{j} B (f x) (f y) (g y) (s y)
+  let z := LiftMarks.preserve.{j} n L M a (send.{j,j} (Nat.succ n) D L l u) base
+  let m := chain.{j} n D L M l a u z
+  let q := k0 D M (MixedCell.step.{j,j} 0 A B t x y) (lower.{j} A B t v x y) u m
+  let k := separate.{j} n D R M r b u q
+  post.{j} w n h B (f x) (f y) (g y) (s y) (v 0 y) (send.{j,j} (Nat.succ n) D R r u) k
+
+def next.{j} (w : law.{j}) (n : Nat) (h : Compare.{j} n) : Forward.{j} (Nat.succ n) :=
+  fun A B t v p base =>
+  let x := p.fst
+  let y := p.snd.fst
+  let F := t.fst
+  let G := t.snd.fst
+  let f := WeakMap.apply.{j,j} A B F
+  let g := WeakMap.apply.{j,j} A B G
+  let s := WeakCone.component.{j,j} A B F G t.snd.snd
+  let u := p.snd.snd
+  let D := WHom.{j} A x y
+  let L := WHom.{j} B (g x) (g y)
+  let R := WHom.{j} B (f x) (f y)
+  let M := WHom.{j} B (f x) (g y)
+  let l := WeakMap.local.{j,j} A B G x y
+  let r := WeakMap.local.{j,j} A B F x y
+  let a := WPre.{j} B (f x) (g x) (g y) (s x)
+  let b := WPost.{j} B (f x) (f y) (g y) (s y)
+  let z := LiftMarks.preserve.{j} n R M b (send.{j,j} (Nat.succ n) D R r u) base
+  let m := chain.{j} n D R M r b u z
+  let q := h D M (MixedCell.step.{j,j} 0 A B t x y) (lower.{j} A B t v x y) u m
+  let k := separate.{j} n D L M l a u q
+  BothWays.pre.{j} w n h B (f x) (g x) (g y) (s x) (v 0 x) (send.{j,j} (Nat.succ n) D L l u) k
+
+def both.{j} (n : Nat) := Sigma (_ : Compare.{j} n), Forward.{j} n
+def transfer.{j} (w : law.{j}) (n : Nat) : Compare.{j} n :=
+  (Iteration.natural.{j+1} both.{j} (zero.{j},first.{j})
+    (fun k ih => (advance.{j} w k ih.fst ih.snd,next.{j} w k ih.fst)) n).fst
+
+def identity.{j} (w : law.{j}) (n : Nat) (A : WeakCat j) (F : Map.{j,j} A A)
+    (s : ReversibleEdge.Edge.{j+1} (Coherent.M.{j,j} A A) (WeakMap.identity.{j} A) F)
+    (p : Cell.{j} (Nat.succ n) A) (v : image.{j} n A A F p) : good.{j} n A p :=
+  let I := WeakMap.identity.{j} A
+  LiftCriterion.reflectId.{j} n A p
+    (transfer.{j} w n A A (raw.{j} A A I F s.fst) (CoherentReflection.all.{j} w A A I F s) p v)
+
+def incoming.{j} (w : law.{j}) (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : SignedLift.InTest.{j} n B p) : reversible.{j} (top.{j} (Nat.succ n) B p) :=
+  let x := p.fst
+  let y := p.snd.fst
+  let H := WHom.{j} B x y
+  let e := WId.{j} B x
+  let g := SignedLift.atIn.{j} n B p x e
+  let k := WPre.{j} B x x y e
+  let r := @ReversibleEdge.reverse.{j+1} (Coherent.M.{j,j} H H) k (WeakMap.identity.{j} H)
+    (WPreIdentity.{j} B x y) (WPreIdentityChoice.{j} B x y)
+  identity.{j} w n H k r p.snd.snd
+    (LiftCriterion.readRight.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h x e))
+
+def outgoing.{j} (w : law.{j}) (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : SignedLift.OutTest.{j} n B p) : reversible.{j} (top.{j} (Nat.succ n) B p) :=
+  let x := p.fst
+  let y := p.snd.fst
+  let H := WHom.{j} B x y
+  let e := WId.{j} B y
+  let g := SignedLift.atOut.{j} n B p y e
+  let k := WPost.{j} B x y y e
+  let r := @ReversibleEdge.from.{j+1} (Coherent.M.{j,j} H H) (WeakMap.identity.{j} H) k
+    (WPostIdentity.{j} B x y) (WPostIdentityChoice.{j} B x y)
+  identity.{j} w n H k r p.snd.snd
+    (LiftCriterion.readLeft.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h y e))
+end FixedOuter

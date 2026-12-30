@@ -1,0 +1,59 @@
+/- Recover actual native reversals at every crossing into a locally
+   space-like target, directly from the target. The argument is the
+   original directed cell at positive depth with all its previous
+   endpoints. There is no condition on its component at a vertex. -/
+import Yoneda.NaturalTests
+open LocalFibre
+open Marked
+open AxisCells
+open MixedCell
+open NaturalTests
+namespace MixedChoice
+
+def turn.{j} (n : Nat) :
+    forall (B : WeakCat j) (h : All.{j} B) (p : Cell.{j} (Nat.succ n) B),
+      ObserveNative.Seed.{j} (top.{j} n B p) :=
+  Iteration.natural.{j+1} (fun k => forall (B : WeakCat j) (h : All.{j} B)
+    (p : Cell.{j} (Nat.succ k) B), ObserveNative.Seed.{j} (top.{j} k B p))
+    (fun B h p => Reversible.{j} B (h 0) p.fst p.snd.fst p.snd.snd)
+    (fun _ ih B h p => ih (WHom.{j} B p.fst p.snd.fst)
+      (LocalFibre.next.{j} B h p.fst p.snd.fst) p.snd.snd) n
+
+def localTurn.{j} (n : Nat) (B : WeakCat j) (h : Local.{j} B)
+    (p : Cell.{j} (Nat.succ (Nat.succ n)) B) : ObserveNative.Seed.{j} (top.{j} (Nat.succ n) B p) :=
+  turn.{j} n (WHom.{j} B p.fst p.snd.fst) (h p.fst p.snd.fst) p.snd.snd
+
+def cross.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B)
+    (m : Nat) (p : Cell.{i} (Nat.succ m) A) : ObserveNative.Seed.{j} (mixed.{i,j} n A B t m p) :=
+  localTurn.{j} (offset n m) B h (observe.{i,j} n (Nat.succ m) A B t p)
+
+def structural.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B)
+    (r : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) :
+    ObserveNative.Seed.{j} (constraint.{i,j} n A B t r) :=
+  localTurn.{j} (offset 1 n) B h (opposite.{max i j,j} 1 (Nat.succ n) (WeakMap.{i,j} A B) B r t)
+
+def unit.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B)
+    (x : WObj.{i} A) := structural.{i,j} n A B h t (empty.{i,j} A B x)
+def product.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B)
+    (x y z : WObj.{i} A) (f : Arrow.{i} A x y) (g : Arrow.{i} A y z) :=
+  structural.{i,j} n A B h t (pair.{i,j} A B x y z f g)
+
+def mark.{j} (v : InverseTree.Goal.{j}) (s : ObserveNative.Seed.{j} v) : reversible.{j} v :=
+  witness.{j} (BinaryWitness.Witness.{j} InverseTree.S.{j} v) (ObserveNative.tree.{j} v s)
+def tests.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B) :
+    condition.{i,j} n A B t :=
+  let a := fun (p : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) =>
+    mark.{j} (constraint.{i,j} n A B t p) (structural.{i,j} n A B h t p)
+  ((fun m p => mark.{j} (mixed.{i,j} n A B t m p) (cross.{i,j} n A B h t m p)),
+    ((fun x => a (empty.{i,j} A B x)),fun x y z f g => a (pair.{i,j} A B x y z f g)))
+
+theorem agrees.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B) :
+    tests.{i,j} n A B h t = NaturalTests.automatic.{i,j} n A B h t :=
+  NaturalTests.unique.{i,j} n A B t (tests.{i,j} n A B h t) (NaturalTests.automatic.{i,j} n A B h t)
+
+def back.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (h : Local.{j} B) (t : Changes.{i,j} n A B)
+    (m : Nat) (p : Cell.{i} (Nat.succ m) A) :=
+  let s := mixed.{i,j} n A B t m p
+  WReverse.{j} s.fst s.snd.fst s.snd.snd.fst s.snd.snd.snd (cross.{i,j} n A B h t m p)
+
+end MixedChoice

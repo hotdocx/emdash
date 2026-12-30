@@ -1,6 +1,6 @@
 <a id="chapter-5"></a>
 
-# Chapter 5. Coherent Search Problems and $S^1$, $C_4 \to C_2$, & $K(\mathbb{Z}, 2)$ Obstructions
+# Chapter 5. Coherent Search, Two Obstructions And A Truncated Suspension
 
 On discrete sets, if a decidable family of search problems is pointwise solvable across
 every parameter, a solution selector can often be assembled stage by stage. Once
@@ -13,9 +13,9 @@ provably refuted (`-> Empty`).
 In `Computability.CoherentSearch`, we pair **positive space-branching $W$-type dialogue
 trees** (`Computability.SearchTree`) and their Brouwer–Escardó finite-query continuity
 theorem (`Computability.evalSearchTree_agree_on_queried`) with **machine-checked
-coherence obstructions** on `Circle`, the parity cover $C_4 \to C_2$, and the
-simply-connected Postnikov target $K(\mathbb{Z}, 2) := \lVert \Sigma S^1 \rVert_2$
-(`Computability.KZ2Space`).
+coherence obstructions** on `Circle` and the parity cover
+$C_4\to C_2$. The last example constructs a truncated suspension
+(`Computability.KZ2Space`) and proves its height bound.
 
 > **Alignment Box 5.1 — Space-Branching Dialogue Trees & Homotopical Search Obstructions (@hct[5.3] / @hct[3.5] / @hct[3.6]).**
 >
@@ -73,11 +73,14 @@ groups obstruct global Lifting:
    set-level section `Computability.paritySetSection`, yet every group homomorphism
    $s : C_2 \to C_4$ satisfies $2 \cdot s(1) = s(0) = 0 \neq 2$, yielding
    `Computability.c4_c2_hom_section_obstruction`.
-3. **Simply-Connected Postnikov Target $K(\mathbb{Z}, 2)$ (@hct[3.6]):** Bridging to
-   @vol1[chapter-1] (`HoTT.Spectra`), `Computability.KZ2Space` constructs
-   $\lVert \Sigma S^1 \rVert_2 = \mathsf{Trunc}(3, \Sigma S^1)$ with certified
-   $2$-truncation witness `Computability.kz2Space_is_2_truncated`, demonstrating that
-   coherence obstructions persist even when $\pi_0$ and $\pi_1$ vanish!
+3. **A higher target (@hct[3.6]).** Starting with the suspension
+   from @vol1[chapter-1] (`HoTT.Spectra`), take
+   $\lVert\Sigma S^1\rVert_2=\mathsf{Trunc}(3,\Sigma S^1)$.
+   `Computability.kz2Space_is_2_truncated` proves the bound.
+   Identifying its second homotopy group and finding a search
+   problem detected by that group are further tasks. Chapter 17
+   illustrates why a bound alone cannot determine a homotopy group.
+
 <!-- evidence:VOL3-CH5-CIRCLE-C4-KZ2-OBSTRUCTIONS -->
 
 ```en

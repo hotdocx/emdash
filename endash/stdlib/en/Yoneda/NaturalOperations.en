@@ -1,0 +1,76 @@
+/- The coherent grade selects all mixed reversals. Its strict Cartesian
+   inclusion also computes the empty and binary comparisons. Use
+   those facts separately to qualify the underlying cell. -/
+import Yoneda.CoherentRestriction
+import Yoneda.RaiseDiagrams
+import Yoneda.ActualNat
+open LocalFibre
+open Marked
+namespace NaturalOperations
+
+def element.{i,j} (A : StrictCat i) (B : StrictCat j) (F G : Functor A B) (s : Hom (FunCatCart A B) F G) :=
+  WeakCone.send.{max i j,max i (j+1)} (WView.{max i j} (FunCatCart A B))
+    (Coherent.M.{i,j} (WView.{i} A) (WView.{j} B)) (Coherent.embed.{i,j} A B) F G s
+
+def promote.{i,j} (A : StrictCat i) (B : StrictCat j) (F G : Functor A B) (s : Hom (FunCatCart A B) F G) :
+    ActualNat.arrows.{i,j} (WView.{i} A) (WView.{j} B) (WeakMap.promote.{i,j} A B F) (WeakMap.promote.{i,j} A B G) :=
+  let X := WView.{i} A
+  let Y := WView.{j} B
+  let P := WeakMap.promote.{i,j} A B F
+  let Q := WeakMap.promote.{i,j} A B G
+  let t := element.{i,j} A B F G s
+  let u := CoherentProjection.project.{i,j} X Y P Q t
+  let a := fun (x : Obj A) =>
+    let k := NaturalTests.constraint.{i,j} 0 X Y (P,(Q,u)) (NaturalTests.empty.{i,j} X Y x)
+    LiftMarks.id.{j} k.fst k.snd.fst
+  let b := fun (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) =>
+    let k := NaturalTests.constraint.{i,j} 0 X Y (P,(Q,u)) (NaturalTests.pair.{i,j} X Y x y z f g)
+    LiftMarks.id.{j} k.fst k.snd.fst
+  ActualNat.lift.{i,j} X Y P Q u (AllMixed.mixed.{i,j} X Y P Q t,(a,b))
+
+theorem compatible.{i,j} (A : StrictCat i) (B : StrictCat j) (P Q : Functor A B) (s : Hom (FunCatCart A B) P Q) :
+    let M := WeakMap.{i,j} (WView.{i} A) (WView.{j} B)
+    (promote.{i,j} A B P Q s).fst =
+      WeakCone.send.{max i j,max i j} (WView.{max i j} (FunCatLax A B)) M (WeakMap.include.{i,j} A B)
+        P Q (forgetStrictLax s) := rfl
+
+theorem actual.{i,j} (A : StrictCat i) (B : StrictCat j) (P Q : Functor A B) (s : Hom (FunCatCart A B) P Q)
+    (x : Obj A) :
+    let v := WeakMap.promote.{i,j} A B
+    let t := promote.{i,j} A B P Q s
+    Component.{i,j} (WView.{i} A,(WView.{j} B,(v P,(v Q,t.fst)))) x = s.atObj x := rfl
+
+/- Use the actual coherent mapping category at the common universe.
+   The two whole maps preserve changing parameters. After projection
+   the change is the ordinary ordered action at the raised endpoints. -/
+def pre.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k) (F : Map.{i,j} A B) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  WPre.{(max (max i j) k)+1} WCat.{max (max i j) k} X Y Z (RaiseDiagrams.map.{i,j,k} A B F)
+
+def post.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k) (G : Map.{j,k} B D) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  WPost.{(max (max i j) k)+1} WCat.{max (max i j) k} X Y Z (RaiseDiagrams.map.{j,k,i} B D G)
+
+def before.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k)
+    (F : Map.{i,j} A B) (P Q : Map.{j,k} B D) (t : WObj.{max j (k+1)} (Coherent.T.{j,k} B D P Q)) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  let v := RaiseDiagrams.map.{j,k,i} B D
+  CoherentProjection.pre.{max (max i j) k} X Y Z (RaiseDiagrams.map.{i,j,k} A B F)
+    (v P) (v Q) (RaiseDiagrams.image.{j,k,i} B D P Q t)
+
+def after.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k)
+    (G : Map.{j,k} B D) (P Q : Map.{i,j} A B) (t : WObj.{max i (j+1)} (Coherent.T.{i,j} A B P Q)) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  let v := RaiseDiagrams.map.{i,j,k} A B
+  CoherentProjection.post.{max (max i j) k} X Y Z (v P) (v Q) (RaiseDiagrams.map.{j,k,i} B D G)
+    (RaiseDiagrams.image.{i,j,k} A B P Q t)
+
+end NaturalOperations

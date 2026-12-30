@@ -1,0 +1,76 @@
+/- A classifier consists of a map F : A → B and an anchor b.
+   Incoming legs b → Fx and outgoing legs Fx → b alternate under Hom.
+   Restrict the projection as a whole map before selecting a further cell. -/
+import Yoneda.TotalPaste
+open Presented
+open LocalFibre
+open Marked
+namespace SignedTotal
+
+def outgoing.{i,j} (A : WeakCat i) (D : Class.{i,j} A) : WeakCat.{max i j} :=
+  WCoElements.{i,j} A D.fst D.snd.fst D.snd.snd
+
+def project.{i,j} (A : WeakCat i) (D : Class.{i,j} A) :
+    Map.{max i j,i} (outgoing.{i,j} A D) A :=
+  WCoProjection.{i,j} A D.fst D.snd.fst D.snd.snd
+
+-- The two remaining classifiers still act on the whole base Hom.
+def afterIn.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (Total.category.{i,j} A D)) :
+    Class.{i,j} (WHom.{i} A x.fst y.fst) :=
+  let P := WHom.{i} A x.fst y.fst
+  let X := atObject.{i,j} A D x.fst
+  let Y := atObject.{i,j} A D y.fst
+  let H := WHom.{j} D.fst D.snd.snd Y
+  let F := WeakMap.local.{i,j} A D.fst D.snd.fst x.fst y.fst
+  let L := WPre.{j} D.fst D.snd.snd X Y x.snd
+  row.{i,j} P H (WeakMap.thenWeak.{i,j,j} P (WHom.{j} D.fst X Y) H F L) y.snd
+
+def afterOut.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (outgoing.{i,j} A D)) :
+    Class.{i,j} (WHom.{i} A x.fst y.fst) :=
+  let P := WHom.{i} A x.fst y.fst
+  let X := atObject.{i,j} A D x.fst
+  let Y := atObject.{i,j} A D y.fst
+  let H := WHom.{j} D.fst X D.snd.snd
+  let F := WeakMap.local.{i,j} A D.fst D.snd.fst x.fst y.fst
+  let R := WPost.{j} D.fst X Y D.snd.snd y.snd
+  row.{i,j} P H (WeakMap.thenWeak.{i,j,j} P (WHom.{j} D.fst X Y) H F R) x.snd
+
+theorem incomingHom.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (Total.category.{i,j} A D)) :
+    WHom.{max i j} (Total.category.{i,j} A D) x y =
+      outgoing.{i,j} (WHom.{i} A x.fst y.fst) (afterIn.{i,j} A D x y) := rfl
+
+theorem outgoingHom.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (outgoing.{i,j} A D)) :
+    WHom.{max i j} (outgoing.{i,j} A D) x y =
+      Total.category.{i,j} (WHom.{i} A x.fst y.fst) (afterOut.{i,j} A D x y) := rfl
+
+theorem incomingProjection.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (Total.category.{i,j} A D)) :
+    WeakMap.local.{max i j,i} (Total.category.{i,j} A D) A (Total.projection.{i,j} A D) x y =
+      project.{i,j} (WHom.{i} A x.fst y.fst) (afterIn.{i,j} A D x y) := rfl
+
+theorem outgoingProjection.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (outgoing.{i,j} A D)) :
+    WeakMap.local.{max i j,i} (outgoing.{i,j} A D) A (project.{i,j} A D) x y =
+      Total.projection.{i,j} (WHom.{i} A x.fst y.fst) (afterOut.{i,j} A D x y) := rfl
+
+-- Compare with the independent forward pastes. The incoming comparison
+-- using the reverse unit and compositor is in TotalPaste.
+theorem outgoingUnit.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x : WObj.{max i j} (outgoing.{i,j} A D)) :
+    WId.{max i j} (outgoing.{i,j} A D) x =
+      (WId.{i} A x.fst,SignedComposition.outgoingId.{i,j} A D.fst
+        (displayed.{i,j} A D) D.snd.snd x.fst x.snd) := rfl
+
+theorem outgoingProduct.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y z : WObj.{max i j} (outgoing.{i,j} A D))
+    (f : Arrow.{max i j} (outgoing.{i,j} A D) x y) (g : Arrow.{max i j} (outgoing.{i,j} A D) y z) :
+    WComp.{max i j} (outgoing.{i,j} A D) x y z g f =
+      (WComp.{i} A x.fst y.fst z.fst g.fst f.fst,
+       SignedComposition.outgoingPaste.{i,j} A D.fst (displayed.{i,j} A D) D.snd.snd
+         x.fst y.fst z.fst f.fst g.fst x.snd y.snd z.snd f.snd g.snd) := rfl
+
+end SignedTotal

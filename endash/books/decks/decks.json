@@ -20,6 +20,11 @@
   },
   "lexicon": [
     { "token": "endash", "spoken": "Endash", "kind": "identifier" },
+    {"token": "WeakCat", "spoken": "Weak Cat", "kind": "identifier"},
+    {"token": "WeakMap", "spoken": "weak map", "kind": "identifier"},
+    {"token": "LaxMap", "spoken": "lax map", "kind": "identifier"},
+    {"token": "WCoherent", "spoken": "the coherent mapping category", "kind": "identifier"},
+    {"token": "WLocalComparison", "spoken": "the local comparison", "kind": "identifier"},
     { "token": "WalkingEnd", "spoken": "Walking End", "kind": "identifier" },
     { "token": "WalkingArrow", "spoken": "Walking Arrow", "kind": "identifier" },
     { "token": "Groupoidify", "spoken": "Groupoid-ify", "kind": "identifier" },
@@ -44,7 +49,7 @@
     {
       "id": "executive-tour",
       "title": "Executive Overview: Direct Glued NbE & the Four-Volume Monograph",
-      "summary": "A concise introduction to how Endash verifies 17,123 declarations without postulates across directed type theory, higher algebra, algebraic geometry, and higher computability.",
+      "summary": "A concise introduction to how Endash verifies 21,261 declarations without postulates across directed type theory, higher algebra, algebraic geometry, and higher computability.",
       "targetUnitIds": [
         "L0-endash-architecture",
         "L0-vol0-directed-foundations",
@@ -58,7 +63,7 @@
     {
       "id": "ftt-poster-tour",
       "title": "Formal Type Theory Specification Poster Tour (Kernel v2.8.0 · 11 Scenes)",
-      "summary": "A complete narrated walkthrough of the ISO A0 Formal Type Theory poster: from the Groupoidify-Path-Obj adjoint triple, bitstream duality, W-types, and Nat-indexed truncations to functorial lifting, 3-cell cylinders, Glued NbE, and worked micro-derivations.",
+      "summary": "An eleven-scene tour of the poster. Compare directed and coherent evaluation, then follow variance, signed movement, strict computation and their limits.",
       "targetUnitIds": [
         "L0-poster-overview-and-bridge",
         "L1-poster-col1-universes-duality-grpd",

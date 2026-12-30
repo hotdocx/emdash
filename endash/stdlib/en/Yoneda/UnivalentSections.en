@@ -1,0 +1,71 @@
+/- Separate local univalence from the assertion that every modification
+   in the space-valued Hom is an equivalence. The latter asks for a
+   whole inverse. All component and mixed tests already have witnesses. -/
+import Yoneda.RelativeUnivalence
+import Yoneda.NaturalFaces
+import Yoneda.SpaceTriangle
+open LocalFibre
+open LocalUnivalence
+open SplitAction
+open SpaceSquare
+open ModificationPaths
+namespace UnivalentSections
+
+def Univalence (K : WeakCat 0) := forall (P Q : Diag K), Univalent.{1} (T K P Q)
+def InvertibleChanges (K : WeakCat 0) := forall (P Q : Diag K), Groupoidal.{1} (T K P Q)
+def withBoth (K : WeakCat 0) (u : Univalence K) (g : InvertibleChanges K) : Closure K :=
+  fun P Q => recover.{1} (T K P Q) (u P Q) (g P Q)
+
+def fromPaths (K : WeakCat 0) (l : Closure K) : Univalence K :=
+  fun P Q => univalent.{1} (T K P Q) (l P Q)
+def invert (K : WeakCat 0) (l : Closure K) : InvertibleChanges K :=
+  fun P Q => groupoidal.{1} (T K P Q) (l P Q)
+theorem samePaths (K : WeakCat 0) (l : Closure K) :
+    withBoth K (fromPaths K l) (invert K l) = l :=
+  ModificationPaths.unique K (withBoth K (fromPaths K l) (invert K l)) l
+
+theorem sameUnivalence (K : WeakCat 0) (u : Univalence K) (g : InvertibleChanges K) :
+    fromPaths K (withBoth K u g) = u := by
+  funext P Q
+  exact LocalUnivalence.unique.{1} (T K P Q) (fromPaths K (withBoth K u g) P Q) (u P Q)
+
+theorem sameChanges (K : WeakCat 0) (u : Univalence K) (g : InvertibleChanges K) :
+    invert K (withBoth K u g) = g := by
+  funext P Q
+  exact LocalUnivalence.property.{1} (T K P Q) (invert K (withBoth K u g) P Q) (g P Q)
+
+def V (K : WeakCat 0) (P Q : Diag K) (x : WObj K) := WHom.{1} Sp (D K P x) (D K Q x)
+def atPoint (K : WeakCat 0) (P Q : Diag K) (x : WObj K) : Marked.Map.{1,1} (T K P Q) (V K P Q x) :=
+  WeakCone.value.{0,1} K Sp P Q x
+
+def target (K : WeakCat 0) (P Q : Diag K) (x : WObj K) : Univalent.{1} (V K P Q x) :=
+  univalent.{1} (V K P Q x) (spaces (D K P x) (D K Q x) 0)
+def Vertical (K : WeakCat 0) (x : WObj K) :=
+  forall (P Q : Diag K), RelativeUnivalence.Vertical.{1} (T K P Q) (V K P Q x) (atPoint K P Q x)
+def sip (K : WeakCat 0) (x : WObj K) (v : Vertical K x) : Univalence K :=
+  fun P Q => RelativeUnivalence.total.{1} (T K P Q) (V K P Q x) (atPoint K P Q x) (target K P Q x) (v P Q)
+def fibres (K : WeakCat 0) (x : WObj K) (u : Univalence K) : Vertical K x :=
+  fun P Q => RelativeUnivalence.vertical.{1} (T K P Q) (V K P Q x) (atPoint K P Q x) (target K P Q x) (u P Q)
+
+def components (K : WeakCat 0) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) (x : WObj K) :
+    InverseTree.Proof.{1} (V K P Q x) (point K P Q s x) (point K P Q t x)
+      (component K P Q s t m x) :=
+  let a := point K P Q s x
+  let b := point K P Q t x
+  let f := component K P Q s t m x
+  let C := V K P Q x
+  InverseTree.chosen.{1} C a b f (Marked.Reversible.{1} C (spaces (D K P x) (D K Q x) 0) a b f)
+
+def comparisons (K : WeakCat 0) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) :
+    NaturalFaces.Mark.{0,1} K Sp 1 (P,(Q,(s,(t,m)))) :=
+  NaturalFaces.fill.{0,1} K Sp spaces 1 (P,(Q,(s,(t,m))))
+
+def dependent (A : WeakCat 0) (a : WObj A) (u : Univalence (Total.coslice A a))
+    (g : InvertibleChanges (Total.coslice A a)) (U : Type) (Q : Diag (Total.coslice A a)) :=
+  SpaceYoneda.dependent A a (withBoth (Total.coslice A a) u g) U Q
+def ordinary (A : WeakCat 0) (a : WObj A) (u : Univalence (Total.coslice A a))
+    (g : InvertibleChanges (Total.coslice A a)) (U : Type) (F : Diag A) :=
+  SpaceYoneda.ordinary A a (withBoth (Total.coslice A a) u g) U F
+end UnivalentSections

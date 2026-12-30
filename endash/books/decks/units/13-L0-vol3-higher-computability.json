@@ -2,13 +2,14 @@
   "id": "L0-vol3-higher-computability",
   "level": "L0",
   "title": "Volume III Overview: Synthetic & Higher Computability Theory",
-  "summary": "Rosolini semidecidable dominances, Kraus-Escardó first-hit canonical stages, directed Mealy transducers, and LCF-certified realizability over Kernel v2.1.0.",
+  "summary": "Distinguish a finite return, an available tracker, and a higher path carrying winding information.",
   "volumeSlug": "vol3",
   "sectionAnchor": "chapter-1",
   "evidenceIds": [
     "HCT-SERIES-FOUNDATION",
     "VOL3-CH1-KRAUS-ESCARDO-FIRST-HIT",
-    "VOL3-CH2-MEALY-STREAM-FUNCTORIALITY"
+    "VOL3-CH2-MEALY-STREAM-FUNCTORIALITY",
+    "VOL3-CH17-KC2-TOWER-AND-PROBES"
   ],
   "hctIds": [
     "HCT-01-ROSOLINI-DOMINANCE",
@@ -21,23 +22,24 @@
   "bridgeIn": {
     "id": "vol3-l0-bridge",
     "kind": "title",
-    "heading": "Context: Volume III Over Truncation & Well-Founded Trees",
+    "heading": "Partial computations and observations",
     "bullets": [
-      "Kernel `v2.1.0` equips `endash` with `PropTrunc = Trunc 0` and `WType`, unlocking constructive partiality and higher computability with `0` axioms."
+      "A schedule has decidable stages. A completed trace records its return.",
+      "A well-founded question tree can branch over a type with higher paths."
     ],
-    "narration": "Volume three builds directly on endash kernel version two point one, using propositional truncation and well-founded WType trees to formalize partiality, transducers, and higher realizability with zero axioms."
+    "narration": "Truncating to a proposition says that a witness exists. A program may need the witness itself. A specific schedule makes a first hit recoverable in the search example."
   },
   "slides": [
     {
       "id": "vol3-l0-1",
       "kind": "theorem",
       "kicker": "Volume III · Higher Computability · L0",
-      "heading": "Rosolini Partiality, Kraus–Escardó First-Hit, & Directed Transducers",
+      "heading": "From first return to a loop with nontrivial square",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Rosolini Dominance (`HCT-01`)**: Semidecidable schedules $P : \\mathbb{N} \\to \\mathsf{Bool}$ define halting support $\\mathsf{Halts}(P) := \\mathsf{PropTrunc}(\\Sigma n,\\, P(n) = \\mathsf{true})$ and the partiality monad $\\mathsf{Part}(A)$.",
-        "**Kraus–Escardó Escape**: Bounded first-hit search `muUpTo` extracts the unique minimal halting stage out of `PropTrunc` into `Nat` without choice axioms.",
-        "**Directed Mealy Streams (`HCT-02`)**: State-indexed causal transducers compose associatively with `WalkingEnd` clock actions and LCF-certified `cas_trace` witnesses."
+        "Partial outputs depend on a witness of termination. A schedule lets us recover its first hit.",
+        "The time parameter of `WalkingEnd` counts forward steps. Tracked execution does not supply a negative step.",
+        "Truncating a suspension bounds its path types. The generating loop of the first stage still has a nontrivial square."
       ],
       "formulas": [
         {
@@ -45,8 +47,8 @@
           "latex": "\\mathsf{Part}(A) := \\sum_{P : \\mathbb{N} \\to \\mathsf{Bool}} \\bigl(\\lVert \\Sigma n,\\, P(n) = \\mathsf{true} \\rVert_{-1} \\to A\\bigr), \\qquad \\mathsf{CanonicalHit}(P) \\simeq \\mathsf{Halts}(P)"
         }
       ],
-      "narration": "Volume three extends functorial type theory to synthetic and higher computability across eighteen zero-axiom chapters. Using propositional truncation from kernel two point one, Rosolini schedules form a Kleisli partiality monad over untruncated groupoids, Kraus-Escardo bounded search extracts canonical minimal halting stages without choice, and directed Mealy transducers compose causally along WalkingEnd streams.",
-      "bookProse": "Every theorem in Volume III is verified with `0` axioms against `Init.Prelude` (`PropTrunc`, `SetQuot`, `WType`) and the `Computability.*` `.en` hierarchy, accompanied by LCF reifiers `cas_pca`, `cas_trace`, and `cas_realizer`.",
+      "narration": "A first hit provides enough data to compute a result. Truncation limits how we can observe other witnesses. Take the suspension of two points and truncate to a one type. A loop going round twice still has winding number two. The truncation level by itself does not determine the loop group.",
+      "bookProse": "The signed integer code distinguishes a doubled loop from reflexivity in `Realizability.TruncatedSphere 1`. The classifier obstructions in Chapter 17 use separate coding hypotheses.",
       "crossRefs": [
         "endash:Computability.canonicalHit_equiv_halts",
         "endash:Computability.Part.bind",

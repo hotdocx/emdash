@@ -1,0 +1,31 @@
+import HigherCategory.MovingSite
+import HigherCategory.WeakTower
+import HigherCategory.FibreBridge
+open NativeHomd
+open MovingSite
+open WeakTower
+open FibreBridge
+
+namespace WeakAt
+
+theorem second.{j} (A : WeakCat j) (F : NativeHomd.Family.{j,j} A)
+    (x : WObj.{j} A) (u : Obj (fibre.{j,j} A F x)) (y : WObj.{j} A) (v : Obj (fibre.{j,j} A F y))
+    (p q : WObj.{j} (WHom.{j} A x y)) (a : WObj.{j} (WHom.{j} (WHom.{j} A x y) p q))
+    (r : Obj (dependent.{j,j} A F x u y v p)) (s : Obj (dependent.{j,j} A F x u y v q)) :
+  let start : State.{j,j} := (A,(up.{j,j} A F,(false,forward.{j,j} A F)))
+  let first : Pair.{j,j} start := ((x,u),(y,v))
+  let rest : Pair.{j,j} (next.{j,j} start first) := ((p,r),(q,s))
+  (restrict.{j,j} 2 start (first,(rest,tt))).snd.fst a = WView.{j} (face.{j,j} A F x u y v p q a r s) := rfl
+
+theorem third.{j} (A : WeakCat j) (F : NativeHomd.Family.{j,j} A)
+    (x : WObj.{j} A) (u : Obj (fibre.{j,j} A F x)) (y : WObj.{j} A) (v : Obj (fibre.{j,j} A F y))
+    (p q : WObj.{j} (WHom.{j} A x y)) (a b : WObj.{j} (WHom.{j} (WHom.{j} A x y) p q))
+    (c : WObj.{j} (WHom.{j} (WHom.{j} (WHom.{j} A x y) p q) a b))
+    (r : Obj (dependent.{j,j} A F x u y v p)) (s : Obj (dependent.{j,j} A F x u y v q))
+    (d : Obj (face.{j,j} A F x u y v p q a r s)) (e : Obj (face.{j,j} A F x u y v p q b r s)) :
+  let start : State.{j,j} := (A,(up.{j,j} A F,(false,forward.{j,j} A F)))
+  let first : Pair.{j,j} start := ((x,u),(y,v))
+  let rest : Pair.{j,j} (next.{j,j} start first) := ((p,r),(q,s))
+  let last : Pair.{j,j} (next.{j,j} (next.{j,j} start first) rest) := ((a,d),(b,e))
+  (restrict.{j,j} 3 start (first,(rest,(last,tt)))).snd.fst c = WView.{j} (volume.{j,j} A F x u y v p q a b c r s d e) := rfl
+end WeakAt

@@ -1,0 +1,42 @@
+import HigherCategory.CurriedMaps
+/- Fixing the earlier or the later argument of composition gives two
+   whole maps. Their squares are the two orientations of interchange. -/
+namespace CurriedInterchange
+
+def first.{j} (C : WeakCat j) (x y z : WObj.{j} C) (f g : WObj.{j} (WHom.{j} C x y))
+    (a : WObj.{j} (WHom.{j} (WHom.{j} C x y) f g)) :=
+  let P := WHom.{j} C x y
+  let Q := WHom.{j} C y z
+  let D := WHom.{j} C x z
+  let M := WeakMap.{j,j} Q D
+  let L := WPreAll.{j} C x y z
+  let first := WPre.{j} C x y z f
+  let last := WPre.{j} C x y z g
+  WeakMap.apply.{j,j} (WHom.{j} P f g) (WHom.{j} M first last) (WeakMap.local.{j,j} P M L f g) a
+
+def second.{j} (C : WeakCat j) (x y z : WObj.{j} C) (g h : WObj.{j} (WHom.{j} C y z))
+    (b : WObj.{j} (WHom.{j} (WHom.{j} C y z) g h)) :=
+  let P := WHom.{j} C x y
+  let Q := WHom.{j} C y z
+  let D := WHom.{j} C x z
+  let M := WeakMap.{j,j} P D
+  let L := WPostAll.{j} C x y z
+  let first := WPost.{j} C x y z g
+  let last := WPost.{j} C x y z h
+  WeakMap.apply.{j,j} (WHom.{j} Q g h) (WHom.{j} M first last) (WeakMap.local.{j,j} Q M L g h) b
+
+theorem cross.{j} (C : WeakCat j) (x y z : WObj.{j} C)
+    (f g : WObj.{j} (WHom.{j} C x y)) (h k : WObj.{j} (WHom.{j} C y z))
+    (a : WObj.{j} (WHom.{j} (WHom.{j} C x y) f g)) (b : WObj.{j} (WHom.{j} (WHom.{j} C y z) h k)) :
+  WeakMap.observe.{j,j} (WHom.{j} C y z) (WHom.{j} C x z)
+    [WPre.{j} C x y z f,WPre.{j} C x y z g,first.{j} C x y z f g a] [h,k,b] =
+  WExchange.{j} C x y z f g h k a b := rfl
+
+theorem other.{j} (C : WeakCat j) (x y z : WObj.{j} C)
+    (f g : WObj.{j} (WHom.{j} C x y)) (h k : WObj.{j} (WHom.{j} C y z))
+    (a : WObj.{j} (WHom.{j} (WHom.{j} C x y) f g)) (b : WObj.{j} (WHom.{j} (WHom.{j} C y z) h k)) :
+  WeakMap.observe.{j,j} (WHom.{j} C x y) (WHom.{j} C x z)
+    [WPost.{j} C x y z h,WPost.{j} C x y z k,second.{j} C x y z h k b] [f,g,a] =
+  WBackExchange.{j} C x y z f g h k a b := rfl
+
+end CurriedInterchange

@@ -10,12 +10,20 @@ maps every claim ID to its status, its active `0`-axiom `endash` declarations
 evidence table below is generated directly from `evidence.json` after verifying
 every witness against the kernel-checked `GlobalEnv` (`printAxioms === []`).
 
-An **owner** is a kernel-checked `0`-axiom declaration in one of `endash`'s
-standard-library modules. A **reviewer** is an executable test file under
-`endash/tests/` that exercises both positive computations and negative soundness
-controls (`NC-1` through `NC-14c`). Rows labeled **`research-boundary`** or
-unformalized **`mathematical-development`** deliberately carry no purported
-proof owner so open metatheory is never conflated with kernel-checked theorems.
+An **owner** is a declaration checked without additional axioms.
+A **reviewer** is an independently registered test that exercises a
+specified calculation or boundary. Registration and mathematical
+coverage are different questions. For example the kernel checks
+the specialization of Yoneda to a set-valued diagram with a set
+hypothesis. A neighboring discussion of other targets does not
+inherit the theorem by proximity.
+
+Read the **statement** column for the checked scope. The source
+register also retains earlier mathematical context where that
+discussion extends beyond the statement. A note marked *mathematical
+development* explains the additional argument or hypothesis. The
+associated identifier locates checked ingredients. Open research
+boundaries have no purported proof owners.
 
 The **MathOps** authority chain is strictly one-way:
 
@@ -23,13 +31,10 @@ The **MathOps** authority chain is strictly one-way:
 trusted NbE kernel -> 0-axiom GlobalEnv owner -> test reviewer -> evidence.json -> book HTML/Blueprint
 ```
 
-Downstream rendering and SHA-256 receipts audit synchronization and prevent
-drift, while mathematical truth rests solely on `endash`'s ~2,690-LOC trusted
-kernel.
-
-> **Formal status — checked.** This appendix describes traceability; the
-> [accompanying `endash` codebase](#ref-endash-artifact) remains the proof
-> authority, and `endash book check` validates every row before generating the
-> table below.
+The [codebase](#ref-endash-artifact) supplies the definitions
+and proofs. Book compilation checks references against that
+environment. A rendering receipt establishes which inputs were
+used. The rules of Core, including the higher inductive signatures,
+remain part of the trusted mathematical assumptions.
 
 <!-- generated:book-evidence-table -->

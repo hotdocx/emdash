@@ -1,50 +1,61 @@
 /- Close a dependent family of binary observations under specified
    operations. Each rule uses the current observation of its two inputs.
    The later observations may themselves be finite applications of the
-   same operations. The resulting certificate still lives in Type. -/
+   same operations. The resulting certificate stays at the level of the scheme. -/
 import HigherCategory.BinaryWitness
 open BinaryWitness
 namespace WitnessTerms
 
-structure Signature (S : Scheme) where
-  op : Type 1
-  lhs : op -> Index S
-  rhs : op -> Index S
-  result : op -> Index S
+-- The signature can have operations at a larger level than their
+-- results, including a map applied to evidence in a different universe.
+def Signature.{u,v} (S : Scheme.{u}) : Type ((max u v)+2) :=
+  Sigma (T : Type ((max u v)+1)), Sigma (_ : T -> Index.{u} S), Sigma (_ : T -> Index.{u} S), T -> Index.{u} S
 
-def Op (S : Scheme) (D : Signature S) := @Signature.op S D
-def L (S : Scheme) (D : Signature S) := @Signature.lhs S D
-def R (S : Scheme) (D : Signature S) := @Signature.rhs S D
-def K (S : Scheme) (D : Signature S) := @Signature.result S D
+def Signature.mk.{u,v} (S : Scheme.{u}) (T : Type ((max u v)+1)) (l r t : T -> Index.{u} S) : Signature.{u,v} S := (T,(l,(r,t)))
+def Op.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) := D.fst
+def L.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) := D.snd.fst
+def R.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) := D.snd.snd.fst
+def K.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) := D.snd.snd.snd
 
-def Leaf (S : Scheme) (P : Index S -> Type 1) : Type 1 :=
-  forall (i : Index S), Witness S i -> P i
+def Leaf.{u,v} (S : Scheme.{u}) (P : Index.{u} S -> Type ((max u v)+1)) : Type ((max u v)+1) :=
+  forall (i : Index.{u} S), Witness.{u} S i -> P i
 
-def Node (S : Scheme) (D : Signature S) (P : Index S -> Type 1) : Type 1 :=
-  forall (a : Op S D), P (L S D a) -> P (R S D a) -> P (K S D a)
+def Node.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (P : Index.{u} S -> Type ((max u v)+1)) : Type ((max u v)+1) :=
+  forall (a : Op.{u,v} S D), P (L.{u,v} S D a) -> P (R.{u,v} S D a) -> P (K.{u,v} S D a)
 
-def Transition (S : Scheme) (D : Signature S) : Type 2 :=
-  forall (P : Index S -> Type 1), Leaf S P -> Node S D P ->
-    forall (a : Op S D), More.{0,1} S P (L S D a) -> More.{0,1} S P (R S D a) -> More.{0,1} S P (K S D a)
+def Transition.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) : Type ((max u v)+2) :=
+  forall (P : Index.{u} S -> Type ((max u v)+1)), Leaf.{u,v} S P -> Node.{u,v} S D P ->
+    forall (a : Op.{u,v} S D), More.{u,(max u v)+1} S P (L.{u,v} S D a) ->
+      More.{u,(max u v)+1} S P (R.{u,v} S D a) -> More.{u,(max u v)+1} S P (K.{u,v} S D a)
 
-def Attachment (S : Scheme) (D : Signature S) (P : Index S -> Type 1) (i : Index S) : Type 1 :=
-  Sigma (a : Op S D), Sigma (_ : P (L S D a)), Sigma (_ : P (R S D a)), K S D a = i
+def Attachment.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (P : Index.{u} S -> Type ((max u v)+1)) (i : Index.{u} S) : Type ((max u v)+1) :=
+  Sigma (a : Op.{u,v} S D), Sigma (_ : P (L.{u,v} S D a)), Sigma (_ : P (R.{u,v} S D a)), K.{u,v} S D a = i
 
-def Add (S : Scheme) (D : Signature S) (P : Index S -> Type 1) (i : Index S) : Type 1 :=
-  Sum (P i) (Attachment S D P i)
+-- Encode alternatives by a dependent sum over Bool. This works at
+-- the level of the finite program even when it exceeds Type 1.
+def Branch.{l} (A B : Type l) := Sigma (b : Bool), Iteration.sign.{l+1} (fun _ => Type l) A B b
+def split.{l,k} (A B : Type l) (P : Branch.{l} A B -> Type k)
+    (f : forall (a : A), P (false,a)) (g : forall (b : B), P (true,b)) (t : Branch.{l} A B) : P t :=
+  Iteration.sign.{max l k} (fun b => forall (x : Iteration.sign.{l+1} (fun _ => Type l) A B b), P (b,x))
+    f g t.fst t.snd
+def dispatch.{l,k} (A B : Type l) (X : Type k) (f : A -> X) (g : B -> X) :=
+  split.{l,k} A B (fun _ => X) f g
 
-def Level (S : Scheme) (D : Signature S) (n : Nat) : Index S -> Type 1 :=
-  Nat.rec (fun _ => Index S -> Type 1) (fun i => Witness S i)
-    (fun _ P => Add S D P) n
+def Add.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (P : Index.{u} S -> Type ((max u v)+1)) (i : Index.{u} S) : Type ((max u v)+1) :=
+  Branch.{(max u v)+1} (P i) (Attachment.{u,v} S D P i)
 
-def Program (S : Scheme) (D : Signature S) (i : Index S) : Type 1 :=
-  Sigma (n : Nat), Level S D n i
+def Level.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (n : Nat) : Index.{u} S -> Type ((max u v)+1) :=
+  Iteration.natural.{(max u v)+2} (fun _ => Index.{u} S -> Type ((max u v)+1)) (fun i => Witness.{u} S i)
+    (fun _ P => Add.{u,v} S D P) n
 
-def leaf (S : Scheme) (D : Signature S) : Leaf S (Program S D) :=
+def Program.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (i : Index.{u} S) : Type ((max u v)+1) :=
+  Sigma (n : Nat), Level.{u,v} S D n i
+
+def leaf.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) : Leaf.{u,v} S (Program.{u,v} S D) :=
   fun i w => (0,w)
 
-def more (S : Scheme) (D : Signature S) (n : Nat) (i : Index S)
-    (t : Level S D n i) : Level S D (Nat.succ n) i := inl t
+def more.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (n : Nat) (i : Index.{u} S)
+    (t : Level.{u,v} S D n i) : Level.{u,v} S D (Nat.succ n) i := (false,t)
 
 def plus (n m : Nat) := Nat.rec (fun _ => Nat) n (fun k r => Nat.succ r) m
 
@@ -59,61 +70,61 @@ def swap (n m : Nat) : plus n m = plus m n :=
   Nat.rec (fun k => plus n k = plus k n) (Eq.symm (addZero n))
     (fun k h => Eq.trans (congrArg Nat.succ h) (addOne k n)) m
 
-def pad (S : Scheme) (D : Signature S) (n m : Nat) (i : Index S) (t : Level S D n i) :
-    Level S D (plus n m) i :=
-  Nat.rec (fun k => Level S D (plus n k) i) t
-    (fun k h => more S D (plus n k) i h) m
+def pad.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (n m : Nat) (i : Index.{u} S) (t : Level.{u,v} S D n i) :
+    Level.{u,v} S D (plus n m) i :=
+  Iteration.natural.{(max u v)+1} (fun k => Level.{u,v} S D (plus n k) i) t
+    (fun k h => more.{u,v} S D (plus n k) i h) m
 
-def node (S : Scheme) (D : Signature S) : Node S D (Program S D) :=
+def node.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) : Node.{u,v} S D (Program.{u,v} S D) :=
   fun a p q =>
     let n := p.fst
     let m := q.fst
-    let v := pad S D n m (L S D a) p.snd
-    let w := pad S D m n (R S D a) q.snd
-    let u := Eq.ndrec Nat (plus m n) (fun k => Level S D k (R S D a)) w (plus n m) (swap m n)
-    let term : Attachment S D (Level S D (plus n m)) (K S D a) := (a,(v,(u,rfl)))
-    (Nat.succ (plus n m),inr term)
+    let left := pad.{u,v} S D n m (L.{u,v} S D a) p.snd
+    let w := pad.{u,v} S D m n (R.{u,v} S D a) q.snd
+    let right := Eq.ndrec.{0,(max u v)+1} Nat (plus m n) (fun k => Level.{u,v} S D k (R.{u,v} S D a)) w (plus n m) (swap m n)
+    let term : Attachment.{u,v} S D (Level.{u,v} S D (plus n m)) (K.{u,v} S D a) := (a,(left,(right,rfl)))
+    (Nat.succ (plus n m),(true,term))
 
 def either (A B C : Type 1) (l : A -> C) (r : B -> C) (s : Sum A B) : C := by
   cases s with
   | inl a => exact l a
   | inr b => exact r b
 
-def inject (S : Scheme) (D : Signature S) (i : Index S) (w : Witness S i) :
-    More.{0,1} S (Program S D) i :=
-  let h := root S i w
-  (h,(leaf S D (next S i h false) (child S i w false),
-      leaf S D (next S i h true) (child S i w true)))
+def inject.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (i : Index.{u} S) (w : Witness.{u} S i) :
+    More.{u,(max u v)+1} S (Program.{u,v} S D) i :=
+  let h := root.{u} S i w
+  (h,(leaf.{u,v} S D (next.{u} S i h false) (child.{u} S i w false),
+      leaf.{u,v} S D (next.{u} S i h true) (child.{u} S i w true)))
 
-def run (S : Scheme) (D : Signature S) (step : Transition S D) (n : Nat) :
-    forall (i : Index S), Level S D n i -> More.{0,1} S (Program S D) i :=
-  Nat.rec (fun k => forall (i : Index S), Level S D k i -> More.{0,1} S (Program S D) i)
-    (inject S D)
+def run.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (step : Transition.{u,v} S D) (n : Nat) :
+    forall (i : Index.{u} S), Level.{u,v} S D n i -> More.{u,(max u v)+1} S (Program.{u,v} S D) i :=
+  Iteration.natural.{(max u v)+1} (fun k => forall (i : Index.{u} S), Level.{u,v} S D k i -> More.{u,(max u v)+1} S (Program.{u,v} S D) i)
+    (inject.{u,v} S D)
     (fun k ih i =>
-      let A := Level S D k
-      let result := More.{0,1} S (Program S D)
-      either (A i) (Attachment S D A i) (result i)
+      let A := Level.{u,v} S D k
+      let result := More.{u,(max u v)+1} S (Program.{u,v} S D)
+      dispatch.{(max u v)+1,(max u v)+1} (A i) (Attachment.{u,v} S D A i) (result i)
         (ih i)
         (fun t =>
           let a := t.fst
-          let p := ih (L S D a) t.snd.fst
-          let q := ih (R S D a) t.snd.snd.fst
-          let layer := step (Program S D) (leaf S D) (node S D) a p q
-          Eq.ndrec (Index S) (K S D a) result layer i t.snd.snd.snd)) n
+          let p := ih (L.{u,v} S D a) t.snd.fst
+          let q := ih (R.{u,v} S D a) t.snd.snd.fst
+          let layer := step (Program.{u,v} S D) (leaf.{u,v} S D) (node.{u,v} S D) a p q
+          Eq.ndrec.{u+1,(max u v)+1} (Index.{u} S) (K.{u,v} S D a) result layer i t.snd.snd.snd)) n
 
-def rule (S : Scheme) (D : Signature S) (step : Transition S D) :
-    Rule.{0,1} S (Program S D) :=
-  fun i t => run S D step t.fst i t.snd
+def rule.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (step : Transition.{u,v} S D) :
+    Rule.{u,(max u v)+1} S (Program.{u,v} S D) :=
+  fun i t => run.{u,v} S D step t.fst i t.snd
 
-def combine (S : Scheme) (D : Signature S) (step : Transition S D) (a : Op S D)
-    (p : Witness S (L S D a)) (q : Witness S (R S D a)) : Witness S (K S D a) :=
-  produce.{0,1} S (Program S D) (rule S D step) (K S D a)
-    (node S D a (leaf S D (L S D a) p) (leaf S D (R S D a) q))
+def combine.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (step : Transition.{u,v} S D) (a : Op.{u,v} S D)
+    (p : Witness.{u} S (L.{u,v} S D a)) (q : Witness.{u} S (R.{u,v} S D a)) : Witness.{u} S (K.{u,v} S D a) :=
+  produce.{u,(max u v)+1} S (Program.{u,v} S D) (rule.{u,v} S D step) (K.{u,v} S D a)
+    (node.{u,v} S D a (leaf.{u,v} S D (L.{u,v} S D a) p) (leaf.{u,v} S D (R.{u,v} S D a) q))
 
-theorem firstLayer (S : Scheme) (D : Signature S) (step : Transition S D) (a : Op S D)
-    (p : Witness S (L S D a)) (q : Witness S (R S D a)) :
-  root S (K S D a) (combine S D step a p q) =
-    (step (Program S D) (leaf S D) (node S D) a
-      (inject S D (L S D a) p) (inject S D (R S D a) q)).fst := rfl
+theorem firstLayer.{u,v} (S : Scheme.{u}) (D : Signature.{u,v} S) (step : Transition.{u,v} S D) (a : Op.{u,v} S D)
+    (p : Witness.{u} S (L.{u,v} S D a)) (q : Witness.{u} S (R.{u,v} S D a)) :
+  root.{u} S (K.{u,v} S D a) (combine.{u,v} S D step a p q) =
+    (step (Program.{u,v} S D) (leaf.{u,v} S D) (node.{u,v} S D) a
+      (inject.{u,v} S D (L.{u,v} S D a) p) (inject.{u,v} S D (R.{u,v} S D a) q)).fst := rfl
 
 end WitnessTerms

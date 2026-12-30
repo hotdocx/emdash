@@ -1,0 +1,133 @@
+/- A small type classified by its truncation bound. Zero counts
+   propositions. The classifier itself belongs to Type 1. -/
+import HigherCategory.Iteration
+namespace TruncatedTypes
+
+theorem property (d : Nat) : forall (A : Type), IsProp (IsTruncFromProp d A) := by
+  induction d with
+  | zero =>
+    intro A h k
+    funext x y
+    exact IsTruncFromProp.succ 0 A h x y (h x y) (k x y)
+  | succ n ih =>
+    intro A h k
+    funext x y
+    exact ih (x = y) (h x y) (k x y)
+
+def U (d : Nat) := Sigma (X : Type), IsTruncFromProp d X
+
+def forget (d : Nat) (X Y : U d) (p : X = Y) : X.fst = Y.fst :=
+  Eq.rec.{1,1} (U d) X (fun Z _ => X.fst = Z.fst) rfl Y p
+
+def put (d : Nat) (X : U d) (v : IsTruncFromProp d X.fst) (q : X.snd = v) :
+    X = (X.fst,v) :=
+  Eq.rec.{0,1} (IsTruncFromProp d X.fst) X.snd (fun w _ => X = (X.fst,w)) rfl v q
+
+def lift (d : Nat) (X Y : U d) (p : X.fst = Y.fst) : X = Y :=
+  Eq.rec.{1,1} Type X.fst
+    (fun B _ => forall (v : IsTruncFromProp d B), X = (B,v))
+    (fun v => put d X v (property d X.fst X.snd v)) Y.fst p Y.snd
+
+theorem project (d : Nat) (X : U d) (v : IsTruncFromProp d X.fst) (q : X.snd = v) :
+    forget d X (X.fst,v) (put d X v q) = rfl :=
+  Eq.rec.{0,1} (IsTruncFromProp d X.fst) X.snd
+    (fun w p => forget d X (X.fst,w) (put d X w p) = rfl) rfl v q
+
+theorem onCarrier (d : Nat) (X Y : U d) (p : X.fst = Y.fst) :
+    forget d X Y (lift d X Y p) = p :=
+  Eq.rec.{1,1} Type X.fst
+    (fun B u => forall (v : IsTruncFromProp d B), forget d X (B,v) (lift d X (B,v) u) = u)
+    (fun v => project d X v (property d X.fst X.snd v)) Y.fst p Y.snd
+
+theorem atRefl (d : Nat) (X : U d) : lift d X X rfl = rfl :=
+  let D := IsTruncFromProp d X.fst
+  let h := property d X.fst
+  let p := h X.snd X.snd
+  Eq.ndrec.{0,1} (X.snd = X.snd) rfl
+    (fun q => put d X X.snd q = rfl) rfl p
+    (IsTruncFromProp.succ 0 D h X.snd X.snd rfl p)
+
+theorem onPair (d : Nat) (X Y : U d) (p : X = Y) :
+    lift d X Y (forget d X Y p) = p :=
+  Eq.rec.{1,1} (U d) X (fun Z q => lift d X Z (forget d X Z q) = q) (atRefl d X) Y p
+
+def carriers (d : Nat) (X Y : U d) : (X = Y) ≃ (X.fst = Y.fst) :=
+  Equiv.ofInverseData (X = Y) (X.fst = Y.fst)
+    (forget d X Y,(lift d X Y,(onPair d X Y,onCarrier d X Y)))
+
+def univalence (d : Nat) (X Y : U d) : (X = Y) ≃ (X.fst ≃ Y.fst) :=
+  Equiv.comp (X = Y) (X.fst = Y.fst) (X.fst ≃ Y.fst)
+    (Equiv.univalence X.fst Y.fst) (carriers d X Y)
+
+def realize (d : Nat) (X Y : U d) (e : X.fst ≃ Y.fst) : X = Y :=
+  lift d X Y (Equiv.ua X.fst Y.fst e)
+
+theorem recover (d : Nat) (X Y : U d) (e : X.fst ≃ Y.fst) :
+    (univalence d X Y).fst (realize d X Y e) = e :=
+  let p := forget d X Y (realize d X Y e)
+  let u := Equiv.ua X.fst Y.fst e
+  let f := Equiv.fromPath X.fst Y.fst
+  Eq.rec.{1,1} (X.fst = Y.fst) p (fun q _ => f q = e -> f p = e) (fun a => a)
+    u (onCarrier d X Y u) (Equiv.equivalenceRoundTrip X.fst Y.fst e)
+
+/- A retract on the carriers induces a retract between the
+   corresponding path spaces, with both endpoint transports. -/
+def between (A B : Type) (i : A -> B) (r : B -> A)
+    (h : forall (a : A), r (i a) = a) (x y : A) (p : i x = i y) : x = y :=
+  Eq.trans (Eq.symm (h x)) (Eq.trans (congrArg r p) (h y))
+
+theorem undo (A : Type) (x y : A) (p : x = y) :
+    Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec A x (fun z u => Eq.trans (Eq.symm u) u = rfl) rfl y p
+
+theorem returns (A B : Type) (i : A -> B) (r : B -> A)
+    (h : forall (a : A), r (i a) = a) (x y : A) (p : x = y) :
+    between A B i r h x y (congrArg i p) = p :=
+  Eq.rec A x (fun z u => between A B i r h x z (congrArg i u) = u)
+    (undo A (r (i x)) x (h x)) y p
+
+theorem retract (d : Nat) :
+    forall (A B : Type) (i : A -> B) (r : B -> A),
+      (forall (x : A), r (i x) = x) -> IsTruncFromProp d B -> IsTruncFromProp d A := by
+  induction d with
+  | zero =>
+    intro A B i r h k x y
+    exact between A B i r h x y (k (i x) (i y))
+  | succ n ih =>
+    intro A B i r h k x y
+    exact ih (x = y) (i x = i y) (fun p => congrArg i p)
+      (between A B i r h x y) (returns A B i r h x y) (k (i x) (i y))
+
+def reflect (d : Nat) (A : Type) : U d := (Trunc d A,Trunc.isTrunc d A)
+
+def restrict (d : Nat) (A B : Type) (g : Trunc d A -> B) :=
+  fun (x : A) => g (@Trunc.mk d A x)
+
+theorem point (d : Nat) (A B : Type) (h : IsTruncFromProp d B) (f : A -> B) :
+    restrict d A B (Trunc.rec d A B h f) = f := rfl
+
+theorem unique (d : Nat) (A B : Type) (h : IsTruncFromProp d B) (g : Trunc d A -> B) :
+    Trunc.rec d A B h (restrict d A B g) = g := by
+  funext u
+  exact let f := Trunc.rec d A B h (restrict d A B g)
+    Trunc.ind d A (fun z => f z = g z)
+      (fun z => IsTruncFromProp.succ d B h (f z) (g z))
+      (fun x => rfl) u
+
+def universal (d : Nat) (A B : Type) (h : IsTruncFromProp d B) :
+    (Trunc d A -> B) ≃ (A -> B) :=
+  Equiv.ofInverseData (Trunc d A -> B) (A -> B)
+    (restrict d A B,(Trunc.rec d A B h,(unique d A B h,point d A B h)))
+
+def act (d : Nat) (A B : Type) (f : A -> B) : Trunc d A -> Trunc d B :=
+  Trunc.rec d A (Trunc d B) (Trunc.isTrunc d B) (fun x => @Trunc.mk d B (f x))
+
+theorem identity (d : Nat) (A : Type) :
+    act d A A (fun x => x) = (fun x => x) :=
+  unique d A (Trunc d A) (Trunc.isTrunc d A) (fun x => x)
+
+theorem compose (d : Nat) (A B C : Type) (f : A -> B) (g : B -> C) :
+    act d A C (fun x => g (f x)) = (fun u => act d B C g (act d A B f u)) :=
+  unique d A (Trunc d C) (Trunc.isTrunc d C) (fun u => act d B C g (act d A B f u))
+
+end TruncatedTypes

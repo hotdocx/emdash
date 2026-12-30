@@ -41,3 +41,25 @@ node endash/dist/endash-cli.cjs book check
 node endash/dist/endash-cli.cjs book build
 node endash/dist/endash-cli.cjs book query heartToAbelianCat
 ```
+
+## Following The Hypotheses
+
+To read a comparison with *Higher Algebra*, start with its input
+and then locate the map whose laws are checked. An axiom report
+can be empty even when a theorem takes substantial data. The
+following distinctions recur throughout the volume.
+
+| Chapters | What to look for |
+| --- | --- |
+| 1–3 | Pointed maps retain their basepoint paths. The stable mapping data and rotations are supplied. Adjacent zero composites need a further argument for exactness. The abelian heart uses the extra hypotheses of Section 3.3. |
+| 4–6 | Start with a given exact couple or resolution. Certificates apply to the displayed pages and products. Roof composition uses Ore data. The normalization calculation in Chapter 6 is in degrees zero and one. |
+| 7–9 | Compare the action of tensor on a changing input with a pairing specified on prespectra. The monadicity argument uses split forks. Check the coefficient ring and degree before applying a homology calculation. |
+| 10–12 | The trace consumes duality data. The derivation calculation assumes a universal differential module at the representation step. The étale and singular examples use the displayed truncated polynomial rings. |
+| 13–15 | Keep the acting group, stabilizer and module structures fixed when reading an equivalence. A certificate for the indicated presentation needs a comparison before being used for another one. |
+| 16–18 | An additive invariant takes relations from a specified exact structure. A point of the free loop space carries an actual loop. The adjunction and excision data in a six-functor calculation are inputs. |
+| 19–22 | Slope comparisons use the chosen filtration and rank assumptions. The valuation result requires a Smith factorization. The Fourier calculations have specified coefficient and independence hypotheses. |
+| 23–28 | The analytic arguments use rational and regular Cauchy data. Retain the divisibility, height and dispersion assumptions in the statements. An estimate for the indicated data leaves the construction of those data as a separate question. |
+
+For example, the element type in an action may be the same in
+two presentations while the action on an arrow differs. See the
+Boolean example in Section 8.3 and compare @vol0[chapter-29].

@@ -312,6 +312,12 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Print has no horizontal scrollbar. KaTeX separates a display into
+     indivisible bases at mathematical breakpoints. Leave those bases
+     intact, allow a line break between them and reserve room for tags. */
+  .math-display, .math-display .katex-display { overflow: visible !important; }
+  .katex-display > .katex, .katex-display > .katex > .katex-html { white-space: normal !important; }
+  .katex-display > .katex > .katex-html:has(> .tag) { padding-inline: 3.75em; }
   .en-literate-card, blockquote { break-inside: avoid-page; }
   h1, h2, h3, h4 { break-after: avoid-page; }
   .book-cover-page {
@@ -383,13 +389,13 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
         <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 0 · 1.3.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol0/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory: Univalent Foundations for Mathematics</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>198/207</strong> 0-axiom checked evidence claims · <strong>18</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>208/217</strong> 0-axiom checked evidence claims · <strong>23</strong> live-verified <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol0/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 0 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 1 · 1.1.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol1/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume I: Synthetic &amp; Computational Higher Algebra</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>94/95</strong> 0-axiom checked evidence claims · <strong>70</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>95/96</strong> 0-axiom checked evidence claims · <strong>71</strong> live-verified <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol1/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 1 Reader →</a></p>
     </div>
 <div class="vol-card">
@@ -1951,9 +1957,9 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
               </tr>
 <tr id="hct-HCT-17-CLASSIFIER-OBSTRUCTION" data-status="proved-0-axioms">
                 <td><strong>HCT-17-CLASSIFIER-OBSTRUCTION</strong><br/><span style="color:#64748b;font-size:0.82em">HCT thm:full-no-classifier</span></td>
-                <td><strong>Non-Existence of Unbounded Subterminal / Partial-Map Classifier on 1-Groupoids</strong><br/>The classifier obstruction has the stated truncation and localization assumptions.<br/><span style="color:#475569;font-size:0.86em">Iterated KC2Space tower, discrete probe loop triviality vs. Circle loop separation, and both localized NoBoolPowersetInjection and unconditional 0-axiom Cantor–Russell classifier obstructions (NC-30 iv)</span><br/><span style="color:#0369a1;font-size:0.82em"><strong>Constructive Note:</strong> Isolates Bauer&#39;s (2015) intuitionistic consistency of (Nat -&gt; Bool) ↪ Nat by proving both the explicit NoBoolPowersetInjection form and the unconditional universe-polymorphic Cantor–Russell obstruction with 0 axioms.</span></td>
+                <td><strong>Loop probes and two obstructions to coding families</strong><br/>The tower has the stated truncation bound. The localized obstruction assumes no Boolean powerset injection and a proposed retraction. The diagonal obstruction refutes a code agreeing at its own index for every family.<br/><span style="color:#475569;font-size:0.86em">The first truncated sphere has a loop with nontrivial square. Discrete probes miss the Circle loop. Two separate arguments obstruct coding families (NC-30 iv).</span><br/><span style="color:#0369a1;font-size:0.82em"><strong>Constructive Note:</strong> Isolates Bauer&#39;s (2015) intuitionistic consistency of (Nat -&gt; Bool) ↪ Nat by proving both the explicit NoBoolPowersetInjection form and the unconditional universe-polymorphic Cantor–Russell obstruction with 0 axioms.</span></td>
                 <td><span class="evidence-pill checked">proved-0-axioms</span></td>
-                <td><code>Realizability.ClassifierObstruction:Realizability.kc2Space_isTrunc</code><br/><code>Realizability.ClassifierObstruction:Realizability.classifier_obstruction_localized</code><br/><code>Realizability.ClassifierObstruction:Realizability.classifier_obstruction_unconditional</code><br/><code>Realizability.ClassifierObstruction:Realizability.prop_classifier_obstruction_unconditional</code></td>
+                <td><code>Realizability.ClassifierObstruction:Realizability.truncatedSphere_isTrunc</code><br/><code>Realizability.ClassifierObstruction:Realizability.first_sphere_not_exponent_two</code><br/><code>Realizability.ClassifierObstruction:Realizability.classifier_obstruction_localized</code><br/><code>Realizability.ClassifierObstruction:Realizability.classifier_obstruction_unconditional</code><br/><code>Realizability.ClassifierObstruction:Realizability.prop_classifier_obstruction_unconditional</code></td>
                 <td><a href="./vol3/index.html#chapter-17">chapter-17</a></td>
               </tr>
 <tr id="hct-HCT-18-EFFECTIVE-ANALYSIS-ALGEBRA" data-status="proved-0-axioms">

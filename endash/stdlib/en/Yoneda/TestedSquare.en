@@ -1,0 +1,62 @@
+/- A path of entire functors on the coefficient category supplies
+   the comparison. Neither component functor is required to be an
+   equivalence. Retain both endpoint identifications on changes. -/
+import Yoneda.ArrowMap
+namespace TestedSquare
+
+def C := CatCart 0
+def I := WalkingArrow
+def A := WView I
+def B := WView.{1} C
+def N := WeakMap.{0,1} A B
+def M : StrictCat 1 := FunCatLax I C
+def family (X Y : StrictCat 0) (g : Functor X Y) : Functor I C :=
+  walkingArrowRec C X Y g
+def promoted (X Y : StrictCat 0) (g : Functor X Y) := WeakMap.promote.{0,1} I C (family X Y g)
+
+def Ends (U V X Y : StrictCat 0) := Sigma (_ : Functor U X), Functor V Y
+def Fill (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y) (s : Ends U V X Y) :=
+  (g ∘ s.fst) = (s.snd ∘ d)
+def Square (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y) :=
+  OverPaths.Total.{1} (Ends U V X Y) (Fill U V X Y d g)
+def paths (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (s t : Square U V X Y d g) :=
+  OverPaths.equiv (Ends U V X Y) (Fill U V X Y d g) s t
+
+def T (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y) :=
+  WHom.{1} N (promoted U V d) (promoted X Y g)
+def Native (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y) :=
+  WObj.{1} (T U V X Y d g)
+
+def include (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (s : Square U V X Y d g) : Native U V X Y d g :=
+  let R := family U V d
+  let F := family X Y g
+  let K : StrictCat 1 := Hom C U Y
+  let h := (coreIncl K).map1 (g ∘ s.fst.fst) (s.fst.snd ∘ d) s.snd
+  let t := walkingArrowIndLax C R F s.fst.fst s.fst.snd h
+  let L := WView.{1} M
+  WeakMap.apply.{1,1} (WHom.{1} L R F) (T U V X Y d g)
+    (WeakMap.local.{1,1} L N (WeakMap.include.{0,1} I C) R F) t
+
+def component (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (t : Native U V X Y d g) (i : Obj I) :=
+  let P := WView.{1} (Hom C ((family U V d).map0 i) ((family X Y g).map0 i))
+  let h := WeakMap.evaluation.{0,1} A B i
+  WeakMap.apply.{1,1} (T U V X Y d g) P (WeakMap.local.{1,1} N B h (promoted U V d) (promoted X Y g)) t
+
+theorem base (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (s : Square U V X Y d g) :
+    component U V X Y d g (include U V X Y d g s) WalkingArrow.zero = s.fst.fst := rfl
+
+theorem image (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (s : Square U V X Y d g) :
+    component U V X Y d g (include U V X Y d g s) WalkingArrow.one = s.fst.snd := rfl
+
+theorem actual (U V X Y : StrictCat 0) (d : Functor U V) (g : Functor X Y)
+    (s : Square U V X Y d g) :
+    let k := include U V X Y d g s
+    WeakMap.observe.{0,1} A B [promoted U V d,promoted X Y g,k]
+      [WalkingArrow.zero,WalkingArrow.one,WalkingArrow.seg] =
+    (coreIncl (Hom C U Y)).map1 (g ∘ s.fst.fst) (s.fst.snd ∘ d) s.snd := rfl
+end TestedSquare

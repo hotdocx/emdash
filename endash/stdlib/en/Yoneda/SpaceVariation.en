@@ -1,0 +1,92 @@
+/- Changes of parameters and diagrams on the actual weak Hom. Both
+   orders evaluate by conversion. Lifting equality to the transformation
+   uses the same independent closure as the Yoneda equivalence. -/
+import Yoneda.SpaceYoneda
+open LocalFibre
+open SplitAction
+open SpaceYoneda
+open ModificationPaths
+namespace SpaceVariation
+
+def T (K : WeakCat 0) (U : Type) (Q : Diag K) := SpaceSquare.T K (delta K U) Q
+
+def weight (K : WeakCat 0) (U V : Type) :=
+  WeakCone.send.{1,1} Sp (SpaceSquare.M K) (ConeRestriction.delta.{0,1} K B) U V
+
+def pre (K : WeakCat 0) (U V : Type) (Q : Diag K) (f : U -> V) :
+    Marked.Map.{1,1} (T K V Q) (T K U Q) :=
+  WPre.{1} (SpaceSquare.M K) (delta K U) (delta K V) Q (weight K U V f)
+
+def post (K : WeakCat 0) (U : Type) (Q R : Diag K) (t : HomAt K Q R) :
+    Marked.Map.{1,1} (T K U Q) (T K U R) :=
+  WPost.{1} (SpaceSquare.M K) (delta K U) Q R t
+
+def before (K : WeakCat 0) (U V : Type) (Q : Diag K) (f : U -> V) :=
+  WeakMap.apply.{1,1} (T K V Q) (T K U Q) (pre K U V Q f)
+
+def after (K : WeakCat 0) (U : Type) (Q R : Diag K) (t : HomAt K Q R) :=
+  WeakMap.apply.{1,1} (T K U Q) (T K U R) (post K U Q R t)
+
+theorem left (K : WeakCat 0) (U V : Type) (Q R : Diag K) (f : U -> V) (t : HomAt K Q R) (x : WObj K) :
+    (fun (s : Native K V Q) => ev K U R x (after K U Q R t (before K U V Q f s))) =
+      (fun (s : Native K V Q) (u : U) => point K Q R t x (ev K V Q x s (f u))) := rfl
+
+theorem right (K : WeakCat 0) (U V : Type) (Q R : Diag K) (f : U -> V) (t : HomAt K Q R) (x : WObj K) :
+    (fun (s : Native K V Q) => ev K U R x (before K U V R f (after K V Q R t s))) =
+      (fun (s : Native K V Q) (u : U) => point K Q R t x (ev K V Q x s (f u))) := rfl
+
+-- Before any extensionality we have the directed associator and its
+-- chosen reverse. A mere pointwise equation need not give this path.
+def bracket (K : WeakCat 0) (U V : Type) (Q R : Diag K) (f : U -> V) (t : HomAt K Q R) (s : Native K V Q) :
+    Arrow.{1} (T K U R) (after K U Q R t (before K U V Q f s)) (before K U V R f (after K V Q R t s)) :=
+  WAssoc.{1} (SpaceSquare.M K) (delta K U) (delta K V) Q R (weight K U V f) s t
+
+def orders (K : WeakCat 0) (l : Closure K) (U V : Type) (Q R : Diag K) (f : U -> V)
+    (t : HomAt K Q R) (s : Native K V Q) :
+    after K U Q R t (before K U V Q f s) = before K U V R f (after K V Q R t s) :=
+  ModificationPaths.extend K l (delta K U) R (after K U Q R t (before K U V Q f s))
+    (before K U V R f (after K V Q R t s)) (bracket K U V Q R f t s)
+
+-- A change of diagrams on A acts by the actual precomposition on a/A.
+def onBase (A : WeakCat 0) (a : WObj A) (F G : Diag A) :
+    HomAt A F G -> HomAt (Total.coslice A a) (pull A a F) (pull A a G) :=
+  let K := Total.coslice A a
+  let q := Total.projection A (Presented.represent A a)
+  WeakCone.send.{1,1} (SpaceSquare.M A) (SpaceSquare.M K) (WeakMap.precomposeWeak.{0,0,1} K A Sp q) F G
+
+theorem natural (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a))
+    (U V : Type) (F G : Diag A) (f : U -> V) (t : HomAt A F G) (z : V -> D A F a) :
+    let K := Total.coslice A a
+    let Q := pull A a F
+    let R := pull A a G
+    let x := Total.source A a
+    let h := Total.cone A a
+    after K U Q R (onBase A a F G t) (before K U V Q f (give K V Q x h z)) =
+      give K U R x h (fun u => point A F G t a (z (f u))) :=
+  let K := Total.coslice A a
+  let Q := pull A a F
+  let R := pull A a G
+  let x := Total.source A a
+  let h := Total.cone A a
+  let g := fun (v : V -> D A F a) (u : U) => point A F G t a (v (f u))
+  let w := after K U Q R (onBase A a F G t) (before K U V Q f (give K V Q x h z))
+  determined K l U R x h w (give K U R x h (g z))
+    (Eq.trans (congrArg g (beta A a V F z)) (Eq.symm (beta A a U G (g z))))
+
+theorem dependent (A : WeakCat 0) (a : WObj A) (c : Closure (Total.coslice A a))
+    (U V : Type) (Q R : Diag (Total.coslice A a)) (f : U -> V) (t : HomAt (Total.coslice A a) Q R)
+    (z : V -> D (Total.coslice A a) Q (Total.source A a)) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    let h := Total.cone A a
+    before K U V R f (after K V Q R t (give K V Q x h z)) =
+      give K U R x h (fun u => point K Q R t x (z (f u))) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  let g := fun (v : V -> D K Q x) (u : U) => point K Q R t x (v (f u))
+  let w := before K U V R f (after K V Q R t (give K V Q x h z))
+  determined K c U R x h w (give K U R x h (g z))
+    (Eq.trans (congrArg g (Eq.symm (atCentre A a V Q z))) (atCentre A a U R (g z)))
+
+end SpaceVariation

@@ -2,7 +2,7 @@
  * Core Semantic Operations, Došen Spine Normalizer, Leibniz Laxity Evaluator,
  * 2-Periodic Polarized Sigma, and Type-Directed Conversion (`conv`) for `endash`.
  */
-import { CommaMode, SigmaPolarity } from './ast';
+import { CommaMode, DirectedHead, Term, SigmaPolarity } from './ast';
 import { Duality, NonCartTransfMode, TransfMode, NaturalMode } from './duality';
 import { VBaseCellCatCore, VCat, VCatCore, VCellSpine, VCommaCatCore, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VModifCatCore, VNeutral, VPathAtom, VPathSpine, VStructCatCore, VStructHomSpine, VTransf, VTransfCatCore, Value } from './value';
 export declare function familyUniverse(cod: VCat): number;
@@ -190,6 +190,7 @@ export declare function constFunVal(dom: VCat, cod: VCat, val: Value): VFun;
 export declare function dualFunVal(sigma: Duality, dom: VCat, cod: VCat, fun: VFun): VFun;
 export declare function sigmaReindexFunVal(pol: SigmaPolarity, dom: VCat, base: VCat, sub: VFun, fam: VFun): VFun;
 export declare function postcompFunVal(cat: VCat, w: Value, x: Value, y: Value, g: Value): VFun;
+export declare function fixedHomAction(level: number, C: VCat, src: VFun, dst: VFun, a0: Value, b0: Value, a1: Value, b1: Value): VFun | undefined;
 export declare function precompFunVal(cat: VCat, x: Value, y: Value, z: Value, f: Value): VFun;
 /**
  * Simultaneous Cartesian product composition `Hom(x,y) x Hom(y,z) -> Hom(x,z)`
@@ -343,11 +344,30 @@ export declare function buildCartTransfNatIdTy(domVal: VCat, codVal: VCat, srcFu
 export declare function buildCartTransfNatCompTy(domVal: VCat, codVal: VCat, srcFun: VFun, dstFun: VFun, evalAt: (x: Value) => Value, evalNatEq: (x: Value, y: Value, p: Value) => VPathSpine): VGrpd;
 export declare function cartTransfMkVal(dom: VCat, cod: VCat, srcFun: VFun, dstFun: VFun, atObjFn: Value, natEqFn: Value, natIdFn: Value, natCompFn: Value): VTransf;
 export declare function cwhiskerVal(side: 'post' | 'pre', cat: VCat, x: Value, y: Value, z: Value, arrow: Value, h0: Value, h1: Value, cell2: Value, higherTrail?: readonly Value[]): Value;
-export declare function basedEnds(pol: SigmaPolarity, ambient: VCat, anchor: Value): {
+export declare function sigmaFstFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, level?: number, isLaxFam?: boolean): VFun;
+export declare function basedEnds(pol: SigmaPolarity, ambient: VCat, anchor: Value, level?: number): {
     dom: VCat;
     cod: VCat;
     src: VFun;
     dst: VFun;
 };
-export declare function basedConeVal(pol: SigmaPolarity, ambient: VCat, anchor: Value): VTransf;
+export declare function basedConeVal(pol: SigmaPolarity, ambient: VCat, anchor: Value, level?: number): VTransf;
+export declare function sameDirectedHead(h: DirectedHead, k: DirectedHead): boolean;
+export declare function directedObservationForQuotation(v: Value): VNeutral | undefined;
+export declare function directedConstant(raw: DirectedHead): {
+    ty: VGrpd;
+    val: Value;
+};
+type OpenAction = Extract<VNeutral, {
+    tag: 'n-weak-body';
+}>;
+type WeakLam = Extract<Term, {
+    tag: 'lam-weak';
+}>;
+export declare function weakAbstraction(t: WeakLam, outside: (p: Term, ty: VGrpd) => Value, mentions: (p: Term, id: number) => boolean): {
+    ty: VGrpd;
+    val: Value;
+};
+export declare function replayWeakAbstraction(t: OpenAction, force: (v: Value) => Value): Value | null;
+export declare function readWeakAbstraction(t: OpenAction, read: (ty: VGrpd, v: Value) => Term): Term;
 export {};

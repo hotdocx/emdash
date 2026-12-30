@@ -2,78 +2,56 @@
 
 # How To Read This Book
 
-This book is **Volume 0** (*Foundations*) of a two-volume formal monograph
-series. Readers aiming directly for pointed homotopy theory, spectra, stable
-$\infty$-categories, triangulated homotopy categories $h\mathcal{C}$,
-t-structure Abelian hearts $\mathcal{C}^\heartsuit$, spectral sequences, and
-multiplicative `Ext` algebras can consult Chapters 1–2, 26, 30, 31, and 32
-here before opening **Volume I** (*Synthetic & Computational Higher Algebra*).
+This is **Volume 0** of a four-volume series. The next volumes cover
+higher algebra, algebraic geometry and higher computability. Each
+later volume may use earlier ones. All the foundations needed for
+the main example are developed here.
 
-Within Volume 0:
-
-- The **shortest route** is the [prologue](#prologue) followed by
-  [Chapter 8](#chapter-8) (`WalkingEnd(base, base) ≃ Nat`).
-- The **foundational route** reads Chapters [1](#chapter-1)–[7](#chapter-7)
-  first and returns to [Chapter 8](#chapter-8) with every kernel interface in
-  hand.
-- The **category and univalence spiral** runs through Chapters
-  [9](#chapter-9)–[17](#chapter-17), culminating in `SIP`, Rezk completion,
-  weighted limits/colimits, computational `JoinCat`, and the Cone–Coslice
-  adjunction.
-- The **local-to-global geometry spiral** runs through Chapters
-  [18](#chapter-18)–[24](#chapter-24), culminating in `0`-axiom `Sheafify`,
-  global sections $\Gamma(\mathbb{P}^1_R, \mathcal{O}) \simeq R$,
-  non-affineness over $\mathbb{F}_2$, and certified $\mathcal{O}(n)$ Čech
-  cohomology.
-- The **groupoidal, higher-dimensional, and homological spirals** span Chapters
-  [25](#chapter-25)–[32](#chapter-32), culminating in `Circle`, `Groupoidify ⊣ Path`,
-  `GrayCat`, simplicial/cubical nerves and Kan fillers, LCCC Frobenius &
-  `Pushout`/`Trunc0`, `AbelianCat` Snake/LES + LCF CAS, Lean `List`
-  subsumption, and exploratory directed cone spectra.
-
-Five reading paths make the dependencies explicit:
-
-| Reader | Main path | Consult when needed |
+| Question | Start here | Then read |
 | --- | --- | --- |
-| type theorist | Prologue; Chapters 1, 3–8, 10, 12, 15, 25–27, 29, 30, and 32 | Chapters 2, 9, and 28 for directed action and laxity; Appendix G for the `Q`-free NbE kernel |
-| category theorist | Prologue; Chapters 2, 5, and 8–32 | Chapters 1, 3, 4, and 7 for equality, propositions, univalence, and height |
-| algebraic geometer | Chapters 13, 16, 18–24, 30, and 31 | Chapters 2, 3, 5, 6, and 12 for directed families, HITs, and adjunctions |
-| higher-algebra reader (preparing for Vol. I) | Chapters 1, 2, 12, 17, 26, 27, and 30–32 | Volume I, Chapters 1–5 for $\mathsf{Sp}$, stable categories, $\mathcal{C}^\heartsuit$, AHSS/UCSS, and `Ext` algebras |
-| implementer / external reviewer | Chapters 1, 2, 8, 14, 15, 20, 24, 27, 31, and 32; Appendices A, B, E, F, and G | `endash/playground/index.html` and `dist/books/` Blueprint |
+| How does a directed loop compute? | [Prologue](#prologue), [Chapter 8](#chapter-8) | 5–7 for induction and height, 26–27 for free inversion |
+| What moves in a context? | [Chapter 2](#chapter-2) | 9, 11 and 28–29 for off-diagonal action, interchange and simplices |
+| When can an equivalence give a path? | [Chapter 4](#chapter-4) | 10, 12, 15 and 25 for the different categories involved |
+| What does evaluation at an identity recover? | [Chapter 13](#chapter-13) | 16–17 for weighted constructions and [Section 29.11](#higher-yoneda) for the higher results |
+| How does a cover act on a probe? | [Chapter 18](#chapter-18) | 19–24 for sheaves and the projective line |
+| Which tools lead into higher algebra? | [Chapter 12](#chapter-12) | 26, 27, 30–33 for spectra, homology and symmetry |
+| How can a calculation be checked? | [Appendix B](#appendix-evidence) | Appendices E–G for evaluation, proof status and the formal rules |
 
 ## Executable Review And Browser Prover
 
-To verify every `<!-- evidence:... -->` claim, cross-volume reference, and
-literate ```` ```en ```` block offline:
+The reader links each checked claim to its declaration and each
+live example to its source. The local build verifies dependencies,
+checks the examples and constructs the four-volume site. In the
+source checkout, after building the CLI, one may also check a revised
+manuscript without rendering it.
 
 ```bash
 node endash/dist/endash-cli.cjs book check
-node endash/dist/endash-cli.cjs book build
 ```
 
-Opening `endash/dist/books/index.html` launches the zero-CDN static
-**Four-Volume Reader & Interactive Blueprint**, with direct *"Open in
-Playground"* links into `endash/playground/index.html` (browser prover engine + pre-verified `0`-axiom stdlib snapshot pack).
+Open `endash/dist/books/index.html` to explore the reading routes,
+evidence tables and links to the browser prover. An exported tree
+uses the CLI under `prebuilt/` and the paths in its own guide.
 
 ## Notation Conventions
 
-Composition is written in diagrammatic categorical order:
+Write $g\circ f$ for first $f$, then $g$. The strict fragment
+uses `Functor` with profiled transformation Homs. `WeakMap` and
+`LaxMap` form other mapping categories, with reversible or directed
+structural comparisons. `WCoherent` has weak maps as its objects
+and a different Hom from the ordinary lax one. Brackets $[A,B]$
+refer to the mapping category specified in the surrounding section.
 
-$$
-g\circ f : x\longrightarrow z
-$$
-
-means “first $f$, then $g$.” Public functors in `StrictCat(u)` preserve
-identities and composition strictly; default transformations in `Transf(±)` are
-conventional lax. Admitted directed families $E : K \to \mathsf{Cat}_{\mathrm{cart}}$
-use the Cartesian coefficient category, 2-periodic `Sigma(±)`, and direct
-`Q`-free dependent `Hom_d` (`homd` / `homdc`). Bitstream dualities
-`{ diff, tail }` distinguish dimension-one `op` ($T$), dimension-two `co`
-($C_2$), above-one `coAbove2` ($R$), and all-positive `totalOp` ($O$).
+Earlier presentations of this theory use names such as
+`Functor_cat`, `tapp1_func` and `ProfComparison`. In mathematical
+derivations they denote a construction or a proposed interface.
+Executable blocks use Endash syntax. The status notes and the
+register distinguish the exact checked result from any stronger
+mathematical context in which it appears.
 
 ## Evidence Status
 
-Every theorem-like assertion carries one of four statuses in `evidence.json`:
+When following an argument, distinguish these four statuses.
 
 - **Checked.** An active `0`-axiom `endash` declaration (`printAxioms === []`)
   and an executable test suite establish the stated interface.

@@ -1,20 +1,18 @@
 # Volume 0 Book Verification & Release Checklist
 
-The source manifest in `books/vol0-foundations/book.json` owns the Volume 0
-edition version (`1.0.0-endash`) and chapter manifest (`00`..`32` + Appendices
-`A`–`G`). Generated HTML reader pages and SVG blueprint graphs under
-`dist/books/` are build outputs, never authoring authorities.
+The volume manifest `book.json` records edition `1.3.0-endash`,
+the prologue, 33 chapters, appendices A–G and supporting material.
+The original date belongs to that edition. A local working revision
+is recorded separately in the front matter.
 
-From the repository root:
+For a local integration check, follow the active package guidance.
+Check the source profile before the full build when the checker
+changes. The build already verifies the series and constructs its
+static reader. The kernel and artifact profiles cover additional
+regressions and local render checks. Their success leaves publication
+as a separate decision.
 
-```bash
-node endash/scripts/build.mjs
-node endash/dist/endash-cli.cjs book check
-node endash/dist/endash-cli.cjs book build
-./scripts/pnpmw --dir endash run check
-```
-
-Before tagging or releasing a new multi-volume edition:
+An authorized publication also requires the following review.
 
 - update `edition`, `editionVersion`, `publicationDate`, and `status` in
   `book.json` together;

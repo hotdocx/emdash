@@ -1,0 +1,45 @@
+/- The identity of the weak coslice is a chosen paste. Its specified
+   incoming cone has the correct vertex up to a path. -/
+import Yoneda.SectionAction
+open LocalFibre
+open FibreLaws
+open Total
+namespace Coslice
+
+def single (D : WeakCat 0) (s : Space D) (f : WObj D -> WObj D)
+    (h : forall (u : WObj D), f u = u) (y : WObj D) :
+    Contr (Sigma (u : WObj D), Arrow D (f u) y) :=
+  let T := Sigma (u : WObj D), f u = y
+  let V := Sigma (u : WObj D), Arrow D (f u) y
+  let r := fun (t : T) => ((t.fst,fromPath D (f t.fst) y t.snd) : V)
+  let c := atIdentity (WObj D) f h y
+  (r c.fst,fun v =>
+    let z : T := (v.fst,decode D s (f v.fst) y v.snd)
+    Eq.trans (congrArg r (c.snd z))
+      (congrArg (fun (d : Arrow D (f v.fst) y) => ((v.fst,d) : V)) (back D s (f v.fst) y v.snd)))
+
+def initial (A : WeakCat 0) (l : Local A) (a : WObj A) (w : WObj (coslice A a)) :
+    Contr (Arrow (coslice A a) (source A a) w) :=
+  let P := WHom A a w.fst
+  let f := fun (p : WObj P) => WComp A a a w.fst p (WId A a)
+  let s := l a w.fst 0
+  single P s f (fun p => decode P s (f p) p (WRight A a w.fst p)) w.snd
+
+theorem based (A : WeakCat 0) (l : Local A) (a : WObj A) :
+    let X := coslice A a
+    let c := source A a
+    towards A a c = WId X c :=
+  let X := coslice A a
+  let c := source A a
+  let p := initial A l a c
+  Eq.trans (Eq.symm (p.snd (towards A a c))) (p.snd (WId X c))
+
+def id (A : WeakCat 0) (a : WObj A) :=
+  let X := coslice A a
+  WeakMap.thenWeak X X X (WeakMap.identity X) (WeakMap.identity X)
+
+theorem fixedAt (A : WeakCat 0) (l : Local A) (a : WObj A) :
+    let X := coslice A a
+    SectionAction.Fixed X X (id A a) (source A a) (cone A a) :=
+  based A l a
+end Coslice

@@ -111,7 +111,7 @@ Before capping at $g$, `hom_postcomp_func` remains a functor between
 hom-categories, so its action on 2-cells between possible values of $g$ is
 still available.
 
-For a general public functor $K$, the strict functor law likewise identifies
+For a strict functor $K$, preservation of composition likewise identifies
 consecutive action by $K[p]$ and $K[q]$ with action by $K[q\circ p]$.
 The whole represented-hom owners retain this computation before the final
 arrow argument is supplied; no extra strict-functor wrapper is required.
@@ -154,17 +154,15 @@ That reversal is contravariance, not a special exception to associativity.
 > proof-time comparisons where selecting a second runtime normal form would
 > be harmful.
 
-### 9.2.3 Why There Is No Global Associativity Rewrite
+### 9.2.3 Associativity And The Normal Form
 
-The ordinary associator is available as a proof-time comparison and as
-propositional evidence. It is not installed as a pair of unrestricted runtime
-rules. Such rules would either orient every composite toward a normal form
-that ignores semantic owners or permit both bracketings and loop.
-
-Star accumulation is narrower. It reassociates exactly when one side is a
-represented-hom action, and its result retains that action as a stable head.
-The same policy will govern the next three levels: eliminate the cut at the
-construction that understands it.
+In a free Hom of a strict category the evaluator reads a composite
+as a typed sequence of arrows. Concatenating three sequences yields
+the same sequence in either bracketing. No global search for the next
+associativity rewrite is needed. The other strict presentations use
+their own operations, for example the two projections of a product.
+A weak composite, by contrast, carries its brackets. Changing them
+uses an associator whose source and target are part of its type.
 
 ## 9.3 Family Cuts
 
@@ -183,57 +181,45 @@ action on 2-cells between arrows $f$.
 
 <!-- evidence:TRANSF-POINT-OFFDIAGONAL -->
 
-> **Formal status — checked.** Evidence `TRANSF-POINT-OFFDIAGONAL`.
-> `tapp0_fapp0` observes the point component, while `tapp1_func` and
-> `tapp1_fapp0` expose the iterable and capped off-diagonal actions.
+> **Formal status — checked.** `TRANSF-POINT-OFFDIAGONAL`.
+> `Transfor.residual` gives the action before the arrow is chosen.
+> `Transfor.atIdentity` gives its component.
 
-### 9.3.1 Example 3: The Two Naturality Cuts
+### 9.3.1 Two Naturality Cuts
 
-Take arrows
-
-$$
-h:w\to x,\qquad f:x\to y,\qquad g:y\to z.
-$$
-
-For the stable view of a classified strict transfor $\eta$, there are two
-neighboring cuts, one on each side of the varying arrow:
+Let $h:w\to x$, $f:x\to y$, $g:y\to z$. Begin with a lax
+transformation between strict functors. Endash takes the right-hand
+row $\eta[f]\equiv\eta_y\circ F[f]$. Thus
 
 $$
-\begin{aligned}
-G[g]\circ\eta[f]&\rightsquigarrow\eta[g\circ f],\\
-\eta[f]\circ F[h]&\rightsquigarrow\eta[f\circ h].
-\end{aligned}
+ \eta[f]\circ F[h] \equiv \eta[f\circ h].
 $$
 
-The first source and target are $Fx\to Gz$; the second are $Fw\to Gy$.
-In each case the selected normal form is one off-diagonal action on the
-composite source arrow. The action still uses `tapp1_fapp0`; the stable
-strict-profile head authorizes both runtime reductions. A default lax
-transfor already has the pre/right reduction and retains the post/left
-comparison. At the uncapped level
-`tapp1_func` remains a functor between hom-categories, so a 2-cell between
-$f$ and $f'$ is carried to a 2-cell between $\eta[f]$ and $\eta[f']$ after
-the cut has normalized.
+For the other neighbour take the naturality comparison at $g$ and
+whisker it on the right by $F[f]$. This gives
+
+$$
+ G[g]\circ\eta[f]\ \Longrightarrow\ \eta[g\circ f].
+$$
+
+Putting $f=1$ recovers naturality at $g$. Putting $g=1$ instead
+gives the identity on the chosen action. To see both operations
+on the whole Hom, leave $f$ free and then vary it along a surface.
+At no stage is a reverse to the directed comparison required.
+
+For a Cartesian transformation there is also a path expressing the
+other naturality law. A concrete presentation may compute that path
+to reflexivity. A free variable retains its specified naturality
+evidence. Keeping a single orientation for the cut prevents a neutral
+transformation from absorbing two adjacent factors in competing ways.
 
 <!-- evidence:TRANSF-STRICT-NATURALITY -->
 
-> **Formal status — checked.** Evidence `TRANSF-STRICT-NATURALITY`. Both
-> full-functor and capped-arrow forms reuse the generic `tapp*` calculus at
-> the stable classified strict view. Raw evidence supplies paths; it does
-> not make the post/left cut strict on every ambient transformation.
-
-The familiar strict naturality square is the identity-boundary instance. For
-$f:x\to y$, the expressions $G[f]\circ\eta_x$ and
-$\eta_y\circ F[f]$ both normalize through the common interior $\eta[f]$.
-For a general ambient transfor these boundaries are connected by its
-retained post/left cell. OneCat targets turn the appropriate cells into ordinary
-equality paths; a classified strict view additionally selects computation.
-
-Identity and vertical composition follow the same architecture. The identity
-transfor and a vertical composite live in the transformation category, so
-their component projections use the generic identity and composition
-calculus. Higher transfors arise by iterating the next hom rather than by
-inventing a separate coherence language at every dimension.
+> **Formal status — checked.** `TRANSF-STRICT-NATURALITY`.
+> The two substitutions are `Transfor.recover` and
+> `Transfor.rightUnit`. The Cartesian and path-natural profiles
+> have different conditions on the joint action. See
+> [Chapter 11](#chapter-11) for the distinction.
 
 ## 9.4 Structural Cuts
 
@@ -470,49 +456,33 @@ computation laws are higher-level cut elimination. Adjunction triangles are
 the first example; representability, co-Yoneda, and weighted limits continue
 the same line.
 
-### 9.5.1 Example 6: The Two Adjunction Triangles
+### 9.5.1 Example 6 — The Two Adjunction Triangles
 
 Let $F:R\to L$ be left adjoint to $G:L\to R$, with unit
 $\eta:\mathrm{id}_R\Rightarrow GF$ and counit
 $\varepsilon:FG\Rightarrow\mathrm{id}_L$.
-
-For $g:X\to X'$ in $R$ and $f:FX'\to Y$ in $L$, the left triangle cut is
-
-$$
-\varepsilon[f]\circ F[\eta[g]]
-\rightsquigarrow
-f\circ F[g].
-$$
-
-Both sides have source $FX$ and target $Y$. The selected normal form removes
-the adjacent unit-counit detour while preserving the ordinary functor action
-$F[g]$.
-
-Dually, for $f:X\to GY'$ in $R$ and $g:Y'\to Y$ in $L$, the right triangle
-cut is
+For $g:X\to X'$ in $R$ and $f:FX'\to Y$ in $L$, the first cut is
 
 $$
-G[\varepsilon[g]]\circ\eta[f]
-\rightsquigarrow
-G[g]\circ f.
+ \varepsilon[f]\circ F[\eta[g]]=f\circ F[g].
 $$
 
-Both sides have source $X$ and target $GY$. The selected normal form again
-removes the universal detour and retains the functorial image of the boundary
-arrow.
+For $f:X\to GY'$ in $R$ and $g:Y'\to Y$ in $L$ the other is
 
-The owners are not arbitrary transformations with the same types. They are
-the stable unit and counit observations of the indexed `Adjunction` witness,
-and both equations are runtime reductions. Their components use the
-off-diagonal `tapp1` action, so action on higher cells in $f$ and $g$ remains
-part of the surrounding functorial calculus.
+$$
+ G[\varepsilon[g]]\circ\eta[f]=G[g]\circ f.
+$$
+
+Naturality moves the outside factors past the unit or counit.
+The indicated adjunction supplies the two component triangles.
+A proof can eliminate either detour without a new conversion rule.
 
 <!-- evidence:ADJ-TRIANGLE-CUTS -->
 
-> **Formal status — checked.** Evidence `ADJ-TRIANGLE-CUTS`.
-> `unit_adj_transf` and `counit_adj_transf` are the selected observations
-> that trigger the two reductions. Independently named unit-shaped and
-> counit-shaped transfors do not acquire these computations by type alone.
+> **Formal status — checked.** `ADJ-TRIANGLE-CUTS`.
+> `Adjunction.dosen_cut_left` and `Adjunction.dosen_cut_right`
+> are paths at this chosen adjunction. [Chapter 12](#chapter-12)
+> explains the two arguments.
 
 ### 9.5.2 Example 7: The Shaped Co-Yoneda Beta Cut
 
@@ -534,18 +504,17 @@ $$
 \varepsilon^L_P(\mathrm{id}\otimes p)\rightsquigarrow p.
 $$
 
-The source is a shaped element of the corresponding tensor and the target is
-the original shaped element of $P$. The normal form is $p$; the owners are the
-two `Prof_coyoneda_*` transformations; and the equality mode is runtime
-reduction on the selected shaped cells. Naturality-fusion remains available
-for a profunctor map $P\to P'$, so this beta law is not merely a capped
-set-level equation.
+For these formulas the premise is a shaped tensor with the
+indicated maps and unit computations. The formula explains what
+an identity-shaped input buys. It does not construct a coend for
+arbitrary categories.
 
 <!-- evidence:PROF-COYONEDA -->
 
-> **Formal status — checked.** Evidence `PROF-COYONEDA`. Chapter 13 develops
-> the representable and profunctor context required to read this calculation
-> as the computational core of Yoneda.
+> **Formal status — mathematical development.** `PROF-COYONEDA`
+> points to the related checked weighted constructions. The
+> hypotheses on the shaped tensor are separate from the
+> [coherent Yoneda theorem](#higher-yoneda).
 
 ### 9.5.3 Example 8: Weighted-Limit Beta And Eta
 
@@ -559,27 +528,17 @@ $$
 \mathsf{pull}(s):R\Longrightarrow\operatorname{Cone}_W(M,F).
 $$
 
-Their universal cuts reduce in both directions:
-
-$$
-\mathsf{pull}(\mathsf{push}(r))\rightsquigarrow r,
-\qquad
-\mathsf{push}(\mathsf{pull}(s))\rightsquigarrow s.
-$$
-
-The source and target are profunctor maps of the displayed kinds, and the
-normal forms are the original maps $r$ and $s$. The generic owners are
-`prof_comparison_push` and `prof_comparison_pull`; the weighted names
-merely specialize their types. The equality mode is runtime beta/eta
-reduction. The comparison can still be reindexed, symmetrized, and composed,
-so the higher universal structure is retained instead of being collapsed to
-a chosen set-level bijection.
+Given this representation, its two inverse laws compare
+$\mathsf{pull}(\mathsf{push}(r))$ with $r$ and
+$\mathsf{push}(\mathsf{pull}(s))$ with $s$. The comparison
+needs to act on the probes if we want to reindex the result.
 
 <!-- evidence:PROF-COMPARISON-BETA-ETA -->
 
-> **Formal status — checked.** Evidence
-> `PROF-COMPARISON-BETA-ETA`. Chapter 16 turns this general comparison
-> calculus into the weighted-limit interface.
+> **Formal status — mathematical development.** The two cuts
+> are schematic. `PROF-COMPARISON-BETA-ETA` records the
+> corresponding checked constructions of cones and limits.
+> [Chapter 16](#chapter-16) gives their hypotheses.
 
 ### 9.5.4 Example 9: A Right Adjoint Preserves The Weighted Limit
 
@@ -666,10 +625,10 @@ fibrewise transfor and point components at objects of each fibre.
 
 <!-- evidence:TRANSFD-FIBRE-COMPONENTS -->
 
-> **Formal status — checked.** Evidence `TRANSFD-FIBRE-COMPONENTS`. The
-> stable displayed presentations are `Transfd_cat` and `Transfd`;
-> `Fibre_transf` and `Fibre_transf_app` expose their fibre and object
-> projections.
+> **Formal status — checked.** `TRANSFD-FIBRE-COMPONENTS`.
+> In the represented case a change between transformations acts
+> on the same off-diagonal Hom. `Transfor.onModification`
+> exposes the corresponding action.
 
 When the base moves along $p:x\to y$, the two relevant transports do not have
 to be equal. Starting with $u:E[x]$, the internal displayed hom action gives
@@ -686,10 +645,10 @@ stricter computation needs its own profile or qualified constructor instance.
 
 <!-- evidence:FUNCTORD-DISPLAYED-LAXITY -->
 
-> **Formal status — checked.** Evidence
-> `FUNCTORD-DISPLAYED-LAXITY`. The endpoint functors are
-> `functord_transport_lhs_func` and `functord_transport_rhs_func`; the
-> active component is `fdapp1_int_cell`.
+> **Formal status — checked.** `FUNCTORD-DISPLAYED-LAXITY`.
+> `Directed.transportComparison` reads the fibre coordinate on
+> the canonical transport. Its endpoints use the two orders of
+> moving and applying the displayed map.
 
 For a fibre arrow $\alpha:E[p](u)\to v$, the capped displayed action has the
 readable form
@@ -699,9 +658,9 @@ $$
 D[p](\Phi_xu)\longrightarrow\Phi_yv.
 $$
 
-The direct internal-hom projection is the runtime owner. Expanding it into
-this composite on every use would discard the stable higher action and give
-the comparison a second owner.
+This composite is the computed second projection of the action
+on the total. Keeping the map on the total gives an input for
+another Hom even after the first projection has been read.
 
 ## 9.8 Total Categories And The WalkingEnd Decoder
 
@@ -724,10 +683,10 @@ $v=E[p](u)$ and $\alpha$ is the identity.
 
 <!-- evidence:FUNCTORD-SIGMA-ACTION -->
 
-> **Formal status — checked.** Evidence `FUNCTORD-SIGMA-ACTION`.
-> `sigma_map_func` owns the total functor, whose arrow projection uses the
-> capped internal displayed action rather than reconstructing a comparison
-> composite.
+> **Formal status — checked.** `FUNCTORD-SIGMA-ACTION`.
+> `Directed.projection` computes the first projection on the
+> whole functor. `Directed.action` gives the second projection
+> on the supplied pair of base and fibre arrows.
 
 For the contextual WalkingEnd decoder
 
@@ -751,33 +710,18 @@ discreteness of the target hom-category.
 
 ## 9.9 The Packaging Boundary
 
-The calculus now has a continuous line from local arrow composition to
-weighted universal properties. Its discipline is equally important in the
-negative direction.
-
-- The arbitrary-$K$ product benchmark needs a general chosen-product
-  interface. Its $\mathsf{Cat}$ instance still awaits one narrow packaged
-  projection/composition comparison; neither gap justifies broad product eta.
-- A displayed family morphism has a whole internal laxity transformation and
-  its component projection ladder. Ordinary post/left and pre/right surfaces
-  are transparent specializations of that owner rather than duplicate
-  naturality squares.
-- General ends, coends, and arbitrary Kan extensions require universal
-  interfaces stronger than the selected profunctor operations.
-- Runtime conversion, proof-time comparison, internal equality, and
-  equivalence remain different judgments.
+A formula for a single arrow and a map of its entire Hom carry
+different information. For instance $F[p]$ determines one input to
+the calculation of laxity. The map on the Hom additionally acts on
+a comparison $p\Rightarrow q$. Passing to the Hom again retains
+that earlier pair. The action of a displayed map has to make these
+steps with the dependent boundaries in place.
 
 <!-- evidence:FUNCTORD-WHOLE-LAXITY -->
 
-> **Formal status — checked.** Evidence `FUNCTORD-WHOLE-LAXITY`. The whole
-> displayed owner, both ordinary variance surfaces, their capped cells, and
-> the functor-compositor specialization are active. Their next actions remain
-> in the generic hom calculus. Public functor computation and the default
-> pre/right transfor leg are strict; the post/left comparison remains directed.
-> A complete weak omega-category coherence
-> theorem remains outside this checked boundary.
-
-Cut elimination is therefore not a feature catalogue. It is the organizing
-principle by which functorial type theory decides what should compute, what
-should merely compare, and what higher structure must remain visible after a
-calculation is complete.
+> **Formal status — checked.** `FUNCTORD-WHOLE-LAXITY`.
+> `Transfor.compositor` specializes the action at the identity
+> transformation of a strict functor. `Transfor.cylinder` and
+> `Transfor.nextCylinder` read the next changes. The directed
+> compositor of a general lax functor is discussed separately
+> in [Chapter 28](#chapter-28).

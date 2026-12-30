@@ -1,0 +1,85 @@
+/- The action underlying represented evaluation. It works on all
+   directed transformations, including those that pass only the
+   indicated square test. Retain the movement of the input. -/
+import Yoneda.DirectMove
+import Yoneda.TotalImage
+open LocalFibre
+open Marked
+open DirectWeight
+open DirectSquare
+namespace RawWeight
+
+def domain.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  ActualNat.T.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b)
+
+def point.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (f : Hom A a x) :
+    Map.{j+1,j} (domain.{j} A B F a b) (WView.{j} (Hom B b (F.map0 x))) :=
+  let X : StrictCat j := Hom A a x
+  let Y : StrictCat j := Hom B b (F.map0 x)
+  let T : StrictCat (j+1) := FunCatCart X Y
+  let k := fun^f (h : T) : Y => h.map0 f
+  WeakMap.thenWeak.{j+1,j+1,j} (domain.{j} A B F a b) (WView.{j+1} T) (WView.{j} Y)
+    (WeakCone.value.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b) x)
+    (WeakMap.promote.{j+1,j} T Y k)
+
+def evaluate.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (f : Hom A a x) :=
+  WeakMap.apply.{j+1,j} (domain.{j} A B F a b) (WView.{j} (Hom B b (F.map0 x)))
+    (point.{j} A B F a b x f)
+
+def restrict.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  DirectRestriction.applyAt.{j,j+1} (WView.{j} A) a (CatCart j)
+    (source.{j} A a) (target.{j} A B F b) one.{j} (seed.{j} A a)
+
+def take.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  WeakMap.apply.{j+1,j+1} (domain.{j} A B F a b) (S.{j} A B F a b) (restrict.{j} A B F a b)
+
+theorem atInput.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+1} (domain.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    read.{j} A B F a b (take.{j} A B F a b s) x f = evaluate.{j} A B F a b x f s := rfl
+
+theorem observe.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (p : Hom A a x) (s t : WObj.{j+1} (domain.{j} A B F a b))
+    (m : Arrow.{j+1} (domain.{j} A B F a b) s t) :
+    let D := domain.{j} A B F a b
+    let K := S.{j} A B F a b
+    let Y := WView.{j} (Hom B b (F.map0 x))
+    let u := take.{j} A B F a b
+    let w := WeakCone.send.{j+1,j+1} D K (restrict.{j} A B F a b) s t m
+    WeakCone.send.{j+1,j} K Y (DirectMove.look.{j} A B F a b x p) (u s) (u t) w =
+    WeakCone.send.{j+1,j} D Y (point.{j} A B F a b x p) s t m := rfl
+
+def compare.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+1} (domain.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    let v := evaluate.{j} A B F a b
+    Hom (Hom B b (F.map0 x)) (compCat B (F.map1 a x f) (v a (idCat A a) s)) (v x f s) :=
+  (TotalImage.atEdge.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b) s a x f).atObj
+    (idCat A a)
+
+def reversible.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+1} (domain.{j} A B F a b)) (x : Obj A) (f : Hom A a x)
+    (h : TotalImage.condition.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b) s a x f) :
+    let v := evaluate.{j} A B F a b
+    LiftMarks.Mark.{j+1} (WView.{j+1} (Hom B b (F.map0 x)))
+      (compCat B (F.map1 a x f) (v a (idCat A a) s)) (v x f s) (compare.{j} A B F a b s x f) :=
+  let X : StrictCat j := Hom A a a
+  let Y : StrictCat j := Hom B b (F.map0 x)
+  let L : StrictCat (j+1) := FunCatCart X Y
+  let ev := fun^f (t : L) : Y => t.map0 (idCat A a)
+  let D := source.{j} A a
+  let G := target.{j} A B F b
+  let r := NaturalTests.mixed.{j,j+1} 0 (WView.{j} A) C.{j} (D,(G,s)) 0 (a,(x,f))
+  LiftMarks.map.{j+1} (WView.{j+1} L) (WView.{j+1} Y) (WeakMap.promote.{j+1,j+1} L Y ev)
+    r.snd.fst r.snd.snd.fst r.snd.snd.snd h
+
+def fromTests.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : ActualNat.arrows.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b))
+    (x : Obj A) (f : Hom A a x) :
+    let v := evaluate.{j} A B F a b
+    LiftMarks.Mark.{j+1} (WView.{j+1} (Hom B b (F.map0 x)))
+      (compCat B (F.map1 a x f) (v a (idCat A a) s.fst)) (v x f s.fst) (compare.{j} A B F a b s.fst x f) :=
+  let h := ActualNat.tests.{j,j+1} (WView.{j} A) C.{j} (source.{j} A a) (target.{j} A B F b) s
+  reversible.{j} A B F a b s.fst x f (h.fst 0 (a,(x,f)))
+
+end RawWeight

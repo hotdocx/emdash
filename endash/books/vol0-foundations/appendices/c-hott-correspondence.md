@@ -143,7 +143,7 @@ Second, free groupoidal realization inverts the generator without silently
 adding an inverse inside the original directed category. That comparison is
 checked in `HoTT.Groupoidify`: `Groupoidify(WalkingEnd) ≃ Circle`
 (`Groupoidify.walking_end_equiv_circle`), covariant source functoriality
-(`Groupoidify.map`, `map_id`, `map_comp`), and the full reflection adjunction
+(`Groupoidify.map`, `map_id`, `map_comp`), and the reflection laws on mapping types
 `Groupoidify ⊣ Path` (`Groupoidify.path_reflection_equiv`, `left_triangle`,
 `right_triangle`).
 

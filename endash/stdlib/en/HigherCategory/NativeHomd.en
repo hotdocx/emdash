@@ -1,0 +1,77 @@
+/- The root varies the base arrow before either fibre argument is chosen.
+   Its target retains the negative source and positive target together. -/
+namespace NativeHomd
+def rows.{j} (V : StrictCat j) : Functor (Op V) (FunCatCart V (CatCart j)) :=
+  fun^f (x : Op V, y : V) : CatCart j => Hom V x y
+
+def coefficient.{j} (U V : StrictCat j) :
+    Functor (FunCatCart U V) (FunCatCart U (Op (FunCatCart V (CatCart j)))) :=
+  let H := opFun (rows.{j} V)
+  fun^f (h : FunCatCart U V, u : U) : Op (FunCatCart V (CatCart j)) => H.map0 (h.map0 u)
+
+theorem read.{j} (U V : StrictCat j) (h : Functor U V) (u : Obj U) (v : Obj V) :
+    (((coefficient.{j} U V).map0 h).map0 u).map0 v = Hom V (h.map0 u) v := rfl
+
+def classifier.{j} := WView.{j+1} (CatCart j)
+def Family.{i,j} (A : WeakCat i) := WObj.{max i (j+1)} (LaxMap.{i,j+1} A (classifier.{j}))
+def fibre.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x : WObj.{i} A) : StrictCat j :=
+  LaxMap.apply.{i,j+1} A (classifier.{j}) F x
+
+def matrix.{j} (U V : StrictCat j) : StrictCat (j+1) := FunCatCart U (Op (FunCatCart V (CatCart j)))
+def local.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A) :=
+  LaxMap.local.{i,j+1} A (classifier.{j}) F x y
+
+def root.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A) :=
+  let U : StrictCat j := fibre.{i,j} A F x
+  let V : StrictCat j := fibre.{i,j} A F y
+  let H := WHom.{i} A x y
+  let K := WView.{j+1} (FunCatCart U V)
+  let L := WView.{j+1} (matrix.{j} U V)
+  let G := WeakMap.promote.{j+1,j+1} (FunCatCart U V) (matrix.{j} U V) (coefficient.{j} U V)
+  LaxMap.thenWeak.{i,j+1,j+1} H K L (local.{i,j} A F x y) G
+
+def edge.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y)) : Functor (fibre.{i,j} A F x) (fibre.{i,j} A F y) :=
+  let S := WView.{j+1} (FunCatCart (fibre.{i,j} A F x) (fibre.{i,j} A F y))
+  LaxMap.apply.{i,j+1} (WHom.{i} A x y) S (local.{i,j} A F x y) p
+
+def over.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y)) :
+    Functor (Op (fibre.{i,j} A F x)) (FunCatCart (fibre.{i,j} A F y) (CatCart j)) :=
+  let M : StrictCat (j+1) := matrix.{j} (fibre.{i,j} A F x) (fibre.{i,j} A F y)
+  opFun (LaxMap.apply.{i,j+1} (WHom.{i} A x y) (WView.{j+1} M) (root.{i,j} A F x y) p)
+
+def atU.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A)
+    (u : Obj (fibre.{i,j} A F x)) :=
+  let U : StrictCat j := fibre.{i,j} A F x
+  let V : StrictCat j := fibre.{i,j} A F y
+  let M : StrictCat (j+1) := matrix.{j} U V
+  let N : StrictCat (j+1) := Op (FunCatCart V (CatCart j))
+  let ev := fun^f (J : M) : N => J.map0 u
+  LaxMap.thenWeak.{i,j+1,j+1} (WHom.{i} A x y) (WView.{j+1} M) (WView.{j+1} N)
+    (root.{i,j} A F x y) (WeakMap.promote.{j+1,j+1} M N ev)
+
+def atV.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A)
+    (u : Obj (fibre.{i,j} A F x)) (v : Obj (fibre.{i,j} A F y)) :=
+  let V : StrictCat j := fibre.{i,j} A F y
+  let N : StrictCat (j+1) := FunCatCart V (CatCart j)
+  let ev := fun^f (J : N) : CatCart j => J.map0 v
+  let Q := WeakMap.promote.{j+1,j+1} (Op N) (Op (CatCart j)) (opFun ev)
+  LaxMap.thenWeak.{i,j+1,j+1} (WHom.{i} A x y) (WView.{j+1} (Op N)) (WView.{j+1} (Op (CatCart j)))
+    (atU.{i,j} A F x y u) Q
+
+def dependent.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p : WObj.{i} (WHom.{i} A x y)) : StrictCat j :=
+  LaxMap.apply.{i,j+1} (WHom.{i} A x y) (WView.{j+1} (Op (CatCart j))) (atV.{i,j} A F x y u v) p
+
+theorem order.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  (((over.{i,j} A F x y p).map0 u).map0 v) = dependent.{i,j} A F x u y v p := rfl
+
+theorem beta.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  dependent.{i,j} A F x u y v p = Hom (fibre.{i,j} A F y) ((edge.{i,j} A F x y p).map0 u) v := rfl
+end NativeHomd

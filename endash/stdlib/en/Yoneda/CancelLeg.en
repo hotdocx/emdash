@@ -1,0 +1,58 @@
+/- Cancel a common reversible leg in a directed comparison. The
+   comparison itself remains directed. -/
+import Yoneda.WeakCone
+import HigherCategory.ReversibleEdge
+open LocalFibre
+open SignedSite
+open InverseTree
+namespace CancelLeg
+
+def counit.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : Proof.{i} A x y p) :
+    let q := inverse.{i} A x y p h
+    let r := WComp.{i} A y x y p q
+    ReversibleEdge.Edge.{i} (WHom.{i} A y y) r (WId.{i} A y) :=
+  let v := BinaryWitness.view.{i} S.{i} (aim.{i} A x y p) h
+  (v.fst.snd.snd,v.snd.snd)
+
+def insert.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : Proof.{i} A x y p) :=
+  let q := inverse.{i} A x y p h
+  let r := WComp.{i} A y x y p q
+  let c := counit.{i} A x y p h
+  inverse.{i} (WHom.{i} A y y) r (WId.{i} A y) c.fst c.snd
+
+def right.{i} (A : WeakCat i) (x y z : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : Proof.{i} A x y p) (f g : Arrow.{i} A y z)
+    (m : Arrow.{i} (WHom.{i} A x z) (WComp.{i} A x y z f p) (WComp.{i} A x y z g p)) :
+    Arrow.{i} (WHom.{i} A y z) f g :=
+  let q := inverse.{i} A x y p h
+  let r := WComp.{i} A y x y p q
+  let e := WId.{i} A y
+  let C := WHom.{i} A y z
+  let v := WComp.{i} A y y z
+  let f0 := v f e
+  let f1 := v f r
+  let g0 := v g e
+  let g1 := v g r
+  let l := WComp.{i} A x y z f p
+  let n := WComp.{i} A x y z g p
+  let i1 := WComp.{i} A y x z l q
+  let i2 := WComp.{i} A y x z n q
+  let a := WComp.{i} C f f0 f1 (liftPost.{i} A y y z f e r (insert.{i} A x y p h)) (WBackRight.{i} A y z f)
+  let b := WComp.{i} C f f1 i1 (WAssoc.{i} A y x y z q p f) a
+  let c := WComp.{i} C f i1 i2 (liftPre.{i} A y x z q l n m) b
+  let d := WComp.{i} C f i2 g1 (WBackAssoc.{i} A y x y z q p g) c
+  let k := WComp.{i} C f g1 g0 (liftPost.{i} A y y z g r e (counit.{i} A x y p h).fst) d
+  WComp.{i} C f g0 g (WRight.{i} A y z g) k
+
+def fixed.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : Proof.{i} A x y p) (g : Arrow.{i} A y y)
+    (m : Arrow.{i} (WHom.{i} A x y) p (WComp.{i} A x y y g p)) :
+    Arrow.{i} (WHom.{i} A y y) (WId.{i} A y) g :=
+  let e := WId.{i} A y
+  let c := WComp.{i} A x y y
+  let t := WComp.{i} (WHom.{i} A x y) (c e p) p (c g p) m (WBackLeft.{i} A x y p)
+  right.{i} A x y y p h e g t
+
+end CancelLeg

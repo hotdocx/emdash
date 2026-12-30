@@ -1,0 +1,83 @@
+import Yoneda.WeakYoneda
+open WeakYoneda
+open LocalFibre
+open SplitAction
+namespace WeakNaturality
+
+-- Evaluating a section at any position determines its value after
+-- further postcomposition. This calculation uses the actual compositor.
+theorem action (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (s : Natural A a F d) (x y : WObj A) (p : Arrow A a x) (q : Arrow A x y) :
+    send A F x y q (read A a F d s x p) = read A a F d s y (WComp A a x y q p) :=
+  let u := ev A a F d s
+  let first := Eq.symm (congrArg (send A F x y q) (determines A a F d s x p))
+  let second := congrArg (fun (h : D A F a -> D A F y) => h u)
+    (WeakMap.pair.{0,1} A Sp F a x y p q)
+  Eq.trans first (Eq.trans second (determines A a F d s y (WComp A a x y q p)))
+
+-- Change of the representing point and the diagram together.
+def move (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F G : Diag A)
+    (t : HomAt A F G) (d : Data A a F) (e : Data A b G) (s : Natural A a F d) :=
+  WeakYoneda.extend A b G e (point A F G t b (read A a F d s b f))
+
+theorem actual (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F G : Diag A)
+    (t : HomAt A F G) (d : Data A a F) (e : Data A b G) (s : Natural A a F d)
+    (x : WObj A) (p : Arrow A b x) :
+    read A b G e (move A a b f F G t d e s) x p =
+      point A F G t x (read A a F d s x (WComp A a b x p f)) :=
+  let z := read A a F d s b f
+  let r := atArrow A b G e (point A F G t b z) x p
+  let w := SplitAction.square A F G t b x p z
+  Eq.trans r (Eq.trans w (congrArg (point A F G t x) (action A a F d s b x f p)))
+
+theorem square (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F G : Diag A)
+    (t : HomAt A F G) (d : Data A a F) (e : Data A b G) :
+    (fun (s : Natural A a F d) => ev A b G e (move A a b f F G t d e s)) =
+      (fun (s : Natural A a F d) => point A F G t b (send A F a b f (ev A a F d s))) := by
+  funext s
+  exact Eq.trans (beta A b G e (point A F G t b (read A a F d s b f)))
+    (congrArg (point A F G t b) (Eq.symm (determines A a F d s b f)))
+
+theorem inverse (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F G : Diag A)
+    (t : HomAt A F G) (d : Data A a F) (e : Data A b G) :
+    (fun (u : D A F a) => move A a b f F G t d e (WeakYoneda.extend A a F d u)) =
+    (fun (u : D A F a) => WeakYoneda.extend A b G e (point A F G t b (send A F a b f u))) := by
+  funext u
+  exact congrArg (WeakYoneda.extend A b G e) (congrArg (point A F G t b) (atArrow A a F d u b f))
+
+theorem otherOrder (A : WeakCat 0) (a b : WObj A) (f : Arrow A a b) (F G : Diag A)
+    (t : HomAt A F G) (d : Data A a F) (e : Data A b G) (s : Natural A a F d) :
+    send A G a b f (point A F G t a (ev A a F d s)) = ev A b G e (move A a b f F G t d e s) :=
+  let p := SplitAction.square A F G t a b f (ev A a F d s)
+  let q := congrArg (point A F G t b) (determines A a F d s b f)
+  Eq.trans p (Eq.trans q (Eq.symm (beta A b G e (point A F G t b (read A a F d s b f)))))
+
+theorem identity (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (s : Natural A a F d) :
+    move A a a (WId A a) F F (WId.{1} (WeakMap.{0,1} A Sp) F) d d s = s :=
+  eta A a F d s
+
+theorem composition (A : WeakCat 0) (a b c : WObj A) (f : Arrow A a b) (g : Arrow A b c)
+    (F G H : Diag A) (t : HomAt A F G) (u : HomAt A G H)
+    (d : Data A a F) (e : Data A b G) (k : Data A c H) (s : Natural A a F d) :
+    move A b c g G H u e k (move A a b f F G t d e s) =
+    move A a c (WComp A a b c g f) F H (WComp.{1} (WeakMap.{0,1} A Sp) F G H u t) d k s :=
+  let change := actual A a b f F G t d e s c g
+  congrArg (WeakYoneda.extend A c H k) (congrArg (point A G H u c) change)
+
+def changeOfPresentation (A : WeakCat 0) (a : WObj A) (F : Diag A) (d e : Data A a F) :
+    Natural A a F d ≃ Natural A a F e :=
+  Equiv.comp (Natural A a F d) (D A F a) (Natural A a F e)
+    (Equiv.symm (Natural A a F e) (D A F a) (represented A a F e)) (represented A a F d)
+
+theorem preserves (A : WeakCat 0) (a : WObj A) (F : Diag A) (d e : Data A a F)
+    (s : Natural A a F d) (x : WObj A) (p : Arrow A a x) :
+    read A a F e ((changeOfPresentation A a F d e).fst s) x p = read A a F d s x p :=
+  Eq.trans (atArrow A a F e (ev A a F d s) x p) (determines A a F d s x p)
+
+-- Equality of two candidates follows from a path at the distinguished
+-- value because the action gives paths back to the entire sections.
+theorem detects (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (s t : Natural A a F d) (p : ev A a F d s = ev A a F d t) : s = t :=
+  Eq.trans (Eq.symm (eta A a F d s)) (Eq.trans (congrArg (WeakYoneda.extend A a F d) p) (eta A a F d t))
+end WeakNaturality

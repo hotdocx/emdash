@@ -2,9 +2,9 @@
 
 # 16. Grothendieck $K_0$ of Stable and Exact Categories
 
-Chapters 2 and 3 established synthetic stable $(\infty,1)$-categories (@ha[1.1.1.9]), Verdier triangulated homotopy categories $h\mathcal{C}$ (@ha[1.1.3.6] / @kerodon[017R]), and Beilinson–Bernstein–Deligne abelian hearts $\mathcal{C}^\heartsuit$ (@ha[1.2.1.11] / @vol0[chapter-31]). Following Grothendieck's *SGA 6* ([Grothendieck SGA 6](#ref-sga), @sga[6.IV.2]; @stacks[0B0F]) and Lurie's *Higher Algebra* ([Lurie 2017](#ref-lurie-ha), @ha[1.2.2.4] / @mathlib[Algebra.Category.ModuleCat.KTheory]), the **zeroth algebraic $K$-group $K_0(\mathcal{C})$** is the universal abelian group decategorifying exact sequences or fiber/cofiber triangles into additive equations $[Y] = [X] + [Z]$.
+Chapters 2 and 3 introduced the data of stable $(\infty,1)$-categories (@ha[1.1.1.9]), Verdier triangulated homotopy categories $h\mathcal{C}$ (@ha[1.1.3.6] / @kerodon[017R]), and Beilinson–Bernstein–Deligne abelian hearts $\mathcal{C}^\heartsuit$ (@ha[1.2.1.11] / @vol0[chapter-31]). Following Grothendieck's *SGA 6* ([Grothendieck SGA 6](#ref-sga), @sga[6.IV.2]; @stacks[0B0F]) and Lurie's *Higher Algebra* ([Lurie 2017](#ref-lurie-ha), @ha[1.2.2.4] / @mathlib[Algebra.Category.ModuleCat.KTheory]), the **zeroth algebraic $K$-group $K_0(\mathcal{C})$** is the universal abelian group decategorifying exact sequences or fiber/cofiber triangles into additive equations $[Y] = [X] + [Z]$.
 
-In this chapter (`AlgebraicGeometry.GrothendieckK0Chern`, `0` axioms), we formalize universal $K_0$-receptors on exact/abelian categories and on Verdier/stable categories, prove **Euler–Poincaré alternating-sum invariance** $\sum (-1)^i [C^i] = \sum (-1)^i [H^i(C^\bullet)]$, prove **suspension negation $[X[1]] = -[X]$**, and preview the geometric $K_0$-classification $K_0^{\mathrm{glued}}(\mathbb{P}^1_R) \simeq \mathbb{Z} \oplus \mathbb{Z}$.
+In this chapter (`AlgebraicGeometry.GrothendieckK0Chern`, `0` axioms), we study additive maps out of exact and stable presentations. Given the corresponding receptor and the stated bounded three-term data, we prove **Euler–Poincaré alternating-sum invariance** $\sum (-1)^i [C^i] = \sum (-1)^i [H^i(C^\bullet)]$, prove **suspension negation $[X[1]] = -[X]$**, and preview the geometric $K_0$-classification $K_0^{\mathrm{glued}}(\mathbb{P}^1_R) \simeq \mathbb{Z} \oplus \mathbb{Z}$.
 
 ---
 

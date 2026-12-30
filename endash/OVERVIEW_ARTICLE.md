@@ -2,6 +2,7 @@
 
 - **Manuscript Type**: Executive Overview Outline (`1.1.0`, Public Edition)
 - **Date**: 2026-12-25
+- **Endash 0.3.0 revision** 29 December 2026
 - **Full Research Paper**: [RESEARCH_PAPER.md](./RESEARCH_PAPER.md) ([PDF](./books/pdf/endash-research-paper.pdf))
 - **Formal Specification**: [FORMAL_TYPE_THEORY.md](./FORMAL_TYPE_THEORY.md) · [SPECIFICATION.md](./SPECIFICATION.md)
 - **Language, Tactic, & Tooling Reference**: [LANGUAGE_AND_TOOLING_GUIDE.md](./LANGUAGE_AND_TOOLING_GUIDE.md)
@@ -11,19 +12,22 @@
 
 ## Abstract
 
-**`endash`** checks a functorial type theory with ordinary
-dependent terms, directed categories and higher transformations.
-A movement in an extended context pairs the earlier movement with
-a dependent cell over it. Applying a map to the whole pair retains
-the input needed for the next restriction. The same operation
-explains the faces of a triangle and the volume of a tetrahedron.
+What does a transformation remember about the arrow it acts on?
+Start with an arrow $f:x\to y$ and a transformation $s:F\Rightarrow G$.
+In the ordinary lax convention the off-diagonal action is $s_y F(f)$.
+The other composite $G(f)s_x$ points **towards** it by a comparison.
+Changing $f$ tests the action on an entire Hom. Varying $s$ as well
+tests whether the comparison retains its earlier arguments.
 
-The checker distinguishes strict, path-valued and directed
-interchange. The library supplies the comparisons of weak
-structures and constructs recursive inverse witnesses with
-indexed trees. The system also includes an `.en` elaborator,
-certified computer algebra and glued normalization by evaluation.
-Its TypeScript trusted computing base occupies `29,715 LOC`, kernel `v2.8.0`, `215` Core AST tags, `183` `Value` tags. It has no external runtime dependencies.
+Endash makes both questions part of functorial dependent type theory.
+It supports weak $\omega$-categories, weak or lax functors and iterated
+lax transformations. The coherent mapping category selects reversible
+mixed comparisons. Its transformations can still have noninvertible
+components. These distinctions lead to different conclusions when
+one evaluates at an identity. The strict fragment computes by glued
+normalization by evaluation.
+
+Its TypeScript trusted computing base occupies `33,972 LOC`, kernel `v2.8.0`, `218` Core AST tags, `185` `Value` tags. It has no external runtime dependencies.
 
 The total below counts native globals, declared library names and
 showcase declarations. Generated entries and theorems have separate
@@ -32,21 +36,40 @@ hypotheses, specific calculations and interpretation obligations.
 An inverse package written `≃ᵢ` supplies two chosen homotopies.
 The surface equivalence `≃` requires contractible fibres.
 
-Across **`17,123` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `15,253` `.en` library declarations in `315` modules + `219` showcase declarations in `12` showcases), `endash` compiles and audits a **Four-Volume Machine-Checked Monograph Series** (`420` checked claims, `160` live literate `.en` blocks, and `4` literature concordances):
-1. **Volume 0 — Functorial Type Theory: Univalent Foundations for Mathematics (`1.3.0-endash`, Ch. 1–33)**: Unifying Lean-style inductive mathematics, `WType` polynomial initial algebras, `Nat`-indexed HoTT truncations, Homotopy Type Theory ($S^1$, univalence, Structure Identity Principle, Rezk completion, Grayson univalent symmetry), directed category theory (`WalkingEnd`, `WalkingArrow`, `JoinCat`, `Groupoidify ⊣ Path`, Twisted Arrow, Kan extensions, split & cloven Grothendieck fibrations `ClovenDispFibration1 ↔ PseudoFunctor`, lax $\int_{\mathcal{C}} F$ unstraightening, transport-free `NativeDispCat` & pure Regime-1 `CommaCat` / `Cat.Adjunction` Street–Chevalley adjoint fibrations `IsNativeChevalleyFibration`, and Emergent Adjoint-Mate `PseudoFunctor` extraction `pseudoFunctorOfLeftAdjointsToStrict` / transport-free `nativePseudoFunctorOfLeftAdjoints`), two-sided Crans–Gray biclosed calculus (`flipGray`/`precompGray`), 3D Gray cubes $\mathbf{I}^{\otimes 3}$, ordered diagonal and middle-four interchange (`diagGrayLax_compositor_assoc`), `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` universal squares (`commaSquareTransf`, `commaUniversalEquiv`), & Ara–Guetta covariant/contravariant lax arrow/comma $\omega$-categories, first-class whole & relative `Homd^±_{D,E,FF}` (`nw2EmergentNonStrictFdapp1_eq_seg`), the five skew laws and the two Cayley actions.
-   The path model keeps all nine facets of the five-input
-   associahedron. The span model has type `SpanPseudoCat : CellContext.Base.{1}`. Its representation lands in `CatNatural 1`.
-   `spanTargetPair` constructs an inverse witness on the whole
-   comparison at a pair of spans. Unit cancellation is proved at
-   each object. The corresponding whole paths are additional
-   premises of `spanTargetUnit`. `CoherentWeakFunCat` checks composition
-   over strict targets, while `natDoubling_skewPostcomp_7_le_5_empty`
-   prevents a general directed postcomposition. CaTT provides a
-   separate test of substitution on paths. Further topics include
-   full simplicial `DeltaCat1` degeneracies & `PathOut` Street-oriental lax $\omega$-functors, internalized slice-action lax functors & Bénabou monads, directed `SkewCat` & Bénabou `Bicat` $(a \circ -)$ Cayley–Yoneda self-representation, general `Bicat` morphisms, modifications, propositional `IsAdjEquivBicat`, global `YonedaStrict2Cat` biequivalence, globally univalent bicategories (`UnivCat1Bicat` 2D univalence) & `DispBicat` modular total univalence (Bicategorical SIP), native synthetic $(\infty, 1)$-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`, `pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, `pointedSpace_SIP`, spine-normalized `StructCat` Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat` & `freeForgetMonoidAdj`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`), all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial $(\infty, 2)$ nerves, Grothendieck sheafification (Locality Theorem 20.1), and homological algebra (general 6-term Snake & nonsplit LES).
-2. **Volume I — Synthetic & Computational Higher Algebra (`1.1.0-endash`, Ch. 1–28, `49/49` Lurie *Higher Algebra* / *Symmetry* entries with checked owners)**: Spectra `Sp` & generalized cohomology, stable $(\infty,1)$-categories & the Abelian Heart Theorem (`HA 1.2.1.11`), Day convolution, Barr–Beck monadicity, dualizability & traces, Kähler differentials & the cotangent complex $\mathbb{L}_{B/A}$, Schreier–Sims / Todd–Coxeter LCF group theory (`by cas_group`), Morita/Azumaya algebras, free loop spaces $\mathcal{L}X = X^{S^1}$ & cyclic homology (`by cas_cyclic`), six-functor recollement & Verdier duality, Harder–Narasimhan filtrations & Bost slope vanishing, Fock–Gram / Weil representation / Rallis seesaw (`by cas_theta`), Smith Normal Form & DVR cokernel colengths (`by cas_smith`), finite Fourier–Gauss duality (`by cas_gauss`), regular Cauchy reals $\mathbb{R}_{\mathrm{Cauchy}}$ & forward-Taylor Dirichlet $\eta(s)$, choice-free spherical Behrend 3-AP-free sets, and Hilbert–Schmidt dispersion / Wolsey submodular greedy closure.
-3. **Volume II — Synthetic & Computational Algebraic Geometry (`0.8.0-endash`, Ch. 1–26 + Appendices B & C, `55/55` Stacks/EGA/SGA/Weil/RH entries with checked owners & `39/39` 4-status `rh-spine-map.json` v2 concordance)**: Functor-of-points $\mathrm{Spec}(A)$, contravariant `QCoh` tensor-pullback `PseudoFunctor` (both on `Cat1` with unstraightened cloven fibration $\mathrm{QCoh}_{\mathrm{fib}} \to \mathrm{Aff}$, `@[stacks "023T"]`, and directly on native `StrictCat 1` `AffSchemeCat` / `RModCat` via `qcohNativeAdjunction`, `qcohNativePullbackPseudo`, & the action `QCohNativePseudoFun` into `CatNatural 1`), pseudofunctorial chart descent, & faithfully flat `fppf` Amitsur descent, $\mathrm{Pic}(\mathbb{P}^1_R) \cong \mathbb{Z}$, Euler exact sequence & Serre duality, Gröbner Hilbert–Serre polynomials (`by cas_hilbert`), synthetic tangent bundles $TX = X^{\mathbb{D}}$, $K_0(\mathbb{P}^1_R) \cong \mathbb{Z}^2$, algebraic de Rham / Connes–HKR (`by cas_derham`), $\lambda$-rings & Grothendieck–Riemann–Roch, Joyal $\delta$-rings & Witt vectors $W_2(\mathbb{F}_2) \cong \mathbb{Z}/4\mathbb{Z}$, Lefschetz–Weil Frobenius traces (`by cas_lefschetz`), higher jets $\mathbb{D}_m$ & Hasse derivatives, sharp genus-1 Hasse curve RH ($t^2 \le 4q$), the **`2611.00789v1` short sign-only Deligne Frobenius Weil bound** modulo pre-1993 étale/Weak-Lefschetz geometry, and the de-seamed **5-Engine Constructive Zeta & Dirichlet GRH Spine** with universal `0`-axiom toy-model inhabitation (`sernau_bridge_toy_model_inhabited`).
-4. **Volume III — Synthetic & Higher Computability Theory (`1.0.0-endash`, Ch. 1–18 + Appendices A & B, `18/18` `higher-computability-map.json` entries with checked owners)**: Kraus–Escardó `FirstHit` dominances, oriented Mealy transducers, `FunCatLax` (`FunctorLax`) stateless clock families vs. genuinely non-strict $2\times$ clock-divider `NormalLaxFunctor2` & the library action `ClockDiv2Native : NormalSkew.Normal DiscreteNatAddCat OrderedNatAddCat` (`clockDiv2NormalLaxFunctor`, `clockDiv2Native_compositor_non_omegaEquiv`, & `phaseDiv2Mealy`), Joyal–Street–Verity feedback traces, $S^1$ / $C_4 \to C_2$ / $K(\mathbb{Z}, 2)$ coherent search obstructions, `WType` universal evaluator (`codeS11` by `rfl`), Markov-free halting/Rice/totality/co-halting obstructions, Kleene's Second Recursion Theorem in the `ua` semantic equalizer & live 17-tick quine, higher PCAs & Blum–Swan realizers (`by cas_pca`, `by cas_trace`, `by cas_realizer`), higher assemblies & Turing categories, choice-free Hyland's Effective Topos $\mathcal{E}\mathrm{ff}$ ($\neg\mathrm{LEM}$, $\neg\neg$-topology, Post's theorem), native Boolean univalence obstruction vs. 6-tick $C_2$-tracked `ua(xor)`, Internal Church's Thesis, the Cantor–Russell Full-Witness No-Classifier Theorem, and Specker Cauchy real zero-test undecidability.
+Across **`21,261` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `19,391` `.en` library declarations in `504` modules + `219` showcase declarations in `12` showcases), `endash` compiles and audits a **Four-Volume Machine-Checked Monograph Series** (`431` checked claims, `166` live literate `.en` blocks, and `4` literature concordances):
+1. **Foundations.** The walking endomorphism has natural-number
+   powers. Its free inversion has integer winding numbers.
+   Volume 0, Section 29.11, separates the directed, categorical and
+   identity-type forms of Yoneda.
+2. **Higher algebra.** Change a dependent input of tensor, compare
+   the two composites in a supplied triangle, or compute a
+   particular differential in a resolution. Each example states
+   the data required before the calculation starts.
+3. **Geometry.** The affine test uses ordinary Yoneda with set
+   hypotheses. The two-chart calculation describes the first
+   Čech quotient for every integer twist. The arithmetic chapters
+   distinguish finite witnesses and implications that still take
+   literature or comparison hypotheses.
+4. **Higher computability.** A program is data and its evaluation
+   has a finite budget. The realization arguments specify exactly
+   which choices of tracker can or cannot be made.
+
+One additional example shows how structural choices affect a
+comparison. The path model retains all nine facets of the
+five-input associahedron. The span model has type
+`SpanPseudoCat : CellContext.Base.{1}`. Its representation lands in `CatNatural 1`.
+`spanTargetPair` supplies an inverse on the comparison of a pair.
+For the unit the cancellations are given at objects. The two
+whole paths are separate inputs. The library presentation
+`CoherentWeakFunCat` proves closure with strict targets. The
+native coherent Hom of weak maps has its own formation and
+projection rules.
+
+The browser runs a standalone engine with a separate offline library
+pack. The CLI and browser accept the same explicit language. A full
+library example needs the matching pack, including its original sources.
+The proof checker, the package manifest and the book register answer
+different questions about a calculation.
 
 ---
 
@@ -77,7 +100,59 @@ construction described below.
 
 ---
 
-### Intrinsic Hom revision
+### Keeping the input free
+
+Take a weak category $A$ and objects $x,y$ in it. For a coherent
+transformation $s:F\Rightarrow G$, consider the two maps
+
+$$
+ A(x,y)\rightrightarrows B(Fx,Gy),\qquad
+ f\longmapsto G(f)s_x,\quad f\longmapsto s_yF(f).
+$$
+
+`WLocalComparison` gives a coherent transformation between those
+maps. The formula at a particular $f$ is only its object
+observation. If a surface changes $f$, restriction acts on that
+surface using the original two whiskerings. If $s$ also changes,
+the two observation orders can have different boundaries. One
+must compare their types and use the indicated change of boundary.
+
+The abstraction `fun^w (F : WCoherent A B) => WeakMap.apply A B F x`
+derives evaluation with its action on a changing diagram. The
+weak map is the output of a typing rule. A bare assignment on
+objects gives no evidence of variation along directed arrows.
+For a diagram with an incoming leg, `WPairIn` maps both
+coordinates together. At an edge it retains the image in the base
+and the comparison square in the fibre. This introduction takes
+a strict classifier, a weak indexing category and a lax diagram.
+The dual `WPairOut` uses the opposite placement of the leg.
+
+### Why the grade matters to Yoneda
+
+In the simplest example the base is the walking arrow $0\to1$.
+Use the constant diagram at this same category. The section
+that stays at zero and the section that traverses the edge
+have the same initial value. Reconstructing from that value
+returns the constant section. The comparison back to the other
+section at the last object is $0\to1$. It has no reverse.
+
+The categorical Yoneda theorem instead starts with the coherent
+Hom out of the representable $A(a,-)$. Evaluation sends $s$ to
+$s_a(1_a)$. Its inverse sends $u$ to the transformation acting
+by $f\mapsto G(f)u$. Reversibility of the mixed comparison and
+the unitor supplies the second inverse law with its further
+witnesses. The theorem also permits a change of representing
+object and a coherent change of diagram.
+
+For a space diagram, interpreting transformations as points of
+a type raises a further question. All modifications in the
+corresponding coherent Hom admit inverse witnesses. The passage
+to paths uses local univalence of that category. The separate
+result on sections over the coslice uses a modification-to-path
+operation. Ordinary function extensionality on component functions
+does not supply those comparisons here.
+
+### Intrinsic Hom And Movement
 
 Endash 0.2.0 corrects an error in v0.1.6. That
 distribution could accept a closed term of Empty when a comma
@@ -257,14 +332,33 @@ would contract the circle. The checker now rejects that identification.
 ## 3. Four-Volume Formalization Summary
 
 ### 3.1 Volume 0 — *Functorial Type Theory* (`1.3.0-endash`, Ch. 1–33)
-- **Classical, Combinatorial, & Univalent Symmetry**: `Lean.Init.Data.List` subsumption, `Fintype1`, Pigeonhole, permutations & sign ($|A_n|\cdot 2 = n!$), Grayson loop-group symmetry $(BG, \mathrm{sh}_G)$, principal $G$-torsors, Lagrange, and Burnside.
-- **HoTT, Univalence, & Localization HITs**: $\Omega(S^1) \simeq \mathbb{Z}$, `¬IsSetGrpd Circle`, Structure Identity Principle Theorem 15.3, `(R ≅ S) ≃ (R = S)` on `CommRing1`, Rezk completion, `JoinCat(A, B)`, and `Groupoidify(WalkingEnd) ≃ Circle` (`Groupoidify ⊣ Path`).
-- **Category Theory, Non-Strict Higher Categories, Fibrations, Sheaves, & Homology**: Došen adjunctions, LCCC $\Sigma_u \dashv u^* \dashv \Pi_u$, weighted (co)limits, Twisted Arrow, Kan extensions, **Grothendieck Fibrations & Straightening–Unstraightening**, Crans–Gray 3D Gray cubes $\mathbf{I}^{\otimes 3}$ & Ara–Guetta lax arrow/comma $\omega$-categories, full simplicial `DeltaCat1` degeneracies & `PathOut` Street-oriental lax $\omega$-functors, `NormalLaxFunctor2 ≃ InternalizedSliceLaxAction2` & Bénabou's `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`, **$(a \circ -)$ Cayley–Yoneda Self-Representation on `SkewCat`/`Bicat`, general `Bicat` morphisms, modifications, propositional `IsAdjEquivBicat`, & global `YonedaStrict2Cat B` biequivalence**, **all-$n$ Rezk Complete Segal $(\infty, 1)$-spaces & thin 2-complicial $(\infty, 2)$ nerves**, Yoneda-reindexed `Sheafify` HIT (**Locality Theorem 20.1**), general 6-term Snake, and LCF-certified $\mathbb{P}^1$ Čech cohomology.
+The object type of a strict category may have higher paths.
+An arrow is extra data. For example the walking endomorphism
+has a single object, but its powers are indexed by the natural
+numbers. A generic functorial argument distinguishes the identity
+functor from the one constant at that object.
+
+Free inversion explains the change of arithmetic. The walking
+endomorphism gives the Circle and the walking arrow gives a
+contractible type. The mapping property in each case relates maps
+of types to whole strict functors. The based loop calculation
+uses the signed integers and the path law of the Circle recursor.
+
+For the same distinction in a geometric calculation, restriction
+of glue in the cover completion composes the given probe. The
+comparison with gluing on the pulled-back sieve is a path. The
+inverse laws for restriction on matching families use the set bound.
+The universal property concerns maps into a set-valued sheaf.
 
 ### 3.2 Volume I — *Synthetic & Computational Higher Algebra* (`1.1.0-endash`, Ch. 1–28, `49/49` HA)
-- **Spectra, Stable `Ext`, & the Abelian Heart**: $\Omega$-spectra `Sp`, $E^n(T) \simeq \pi_{-n}\,\mathrm{map}_{\mathsf{Sp}}(\Sigma^\infty T_+, E)$, HA Thm. 1.1.2.14 `AbGroup` enrichment, triangulated $h\mathcal{C}$, **The Abelian Heart Theorem (`HA 1.2.1.11`, `heartToAbelianCat`)**, smash products, and LCF-certified `Ext`/`Tor` & UCSS/AHSS spectral sequences (`by cas_ext`, `by cas_spectral_seq`).
-- **Day Convolution, Barr–Beck, Cotangent $\mathbb{L}_{B/A}$, Morita, Cyclic Homology, & Six Functors**: Bounded Dold–Kan, Day convolution $F \circledast G$, relative tensor $M \otimes_A N$, Barr–Beck monadicity, dualizability & Dennis trace, Kähler differentials & Hensel étale invariance (`@ha[7.5.1.1]`), Schreier–Sims / Todd–Coxeter CGT (`by cas_group` on $A_5$), Morita/Azumaya algebras, free loop spaces $\mathcal{L}X = X^{S^1}$ & Goodwillie cyclic homology (`by cas_cyclic`), and six-functor recollement & Verdier duality.
-- **Slopes, Weil Seesaw, Smith Colengths, Cauchy Eta, Spherical Behrend, & Dispersion**: Harder–Narasimhan concavity & Bost slope vanishing, Fock–Gram / Weil representation / $m$-step Rallis seesaw (`by cas_theta`), Smith Normal Form & DVR cokernel colengths (`by cas_smith`, `dvr_colength_le_val_of_smith`), finite Fourier–Gauss duality (`by cas_gauss`), regular Cauchy reals $\mathbb{R}_{\mathrm{Cauchy}}$ with Bishop tightness, forward-Taylor $\eta(s)$ (`not_isNontrivialZetaZero_three_quarters`), **choice-free spherical Behrend 3-AP-free sets (`exists_spherical_behrend_three_term_free`)**, and **Hilbert–Schmidt dispersion + Wolsey submodular greedy (`enough_forms_of_hs_dispersion`, `long_forms_height_closure`)**.
+For a specified stable mapping structure, adjacent zero composites
+give an inclusion of the image in the kernel on components.
+Exactness requires a further comparison. The abelian heart uses
+`HeartBBDData`, including closure under biproducts, kernel and
+cokernel data and a coimage–image isomorphism. The six-term
+snake applies to the indicated abelian groups. For the multiplicative
+examples distinguish the chosen tensor on changing arguments, the
+split coequalizer calculations and individual matrix certificates.
 
 #### Scope of the higher algebra results
 
@@ -304,15 +398,39 @@ The Segal equivalence is proved for powers of a space. The prespectrum
 pairing adds a chosen left suspension assembly and a pointwise homotopy.
 A fully coherent two-sided smash product remains open.
 
-### 3.3 Volume II — *Synthetic & Computational Algebraic Geometry* (`0.8.0-endash`, Ch. 1–26 + App. B & C, `55/55` AG & `39/39` v2 RH Spine)
-- **Schemes, `fppf` Descent, Picard, Serre Duality, $K_0$, GRR, Witt, & Lefschetz–Weil**: `Spec(A)`, Zariski `QCoh` & `fppf` Amitsur descent, $\mathrm{Pic}(\mathbb{P}^1_R) \cong \mathbb{Z}$, Euler exact sequence & Serre duality, Gröbner Hilbert–Serre polynomials (`by cas_hilbert`), synthetic tangent $TX = X^{\mathbb{D}}$, $K_0(\mathbb{P}^1_R) \cong \mathbb{Z}^2$, algebraic de Rham / Connes–HKR (`by cas_derham`), $\lambda$-rings & Grothendieck–Riemann–Roch, Witt $W_2(\mathbb{F}_2) \cong \mathbb{Z}/4\mathbb{Z}$, and Lefschetz–Weil Frobenius traces (`by cas_lefschetz`).
-- **Sharp Curve RH, Sign-Only Deligne Weil Bound (`2611.00789v1`), & 4-Status Dirichlet GRH Spine**: Hasse–Schmidt derivatives, Stepanov multiplicity (`by cas_stepanov` + odd-$\mathbb{F}_q$ `universal_odd_char_weierstrass_stepanov_bound`), **sharp genus-1 Hasse bound `sharp_genus1_hasse_trace_sq_le_four_q` ($t^2 \le 4q$)**, **`2611.00789v1` sign-only Deligne Frobenius bound (`deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz`)** modulo pre-1993 étale/Weak-Lefschetz assumptions, and the 4-status [`rh-spine-map.json`](./books/catalogs/rh-spine-map.json) v2 (`28` universal + `5` certified-instances + `3` pre-2026 classical literature + `3` 2026 bridge) culminating in the de-seamed `sernau_dirichlet_grh_spine_from_literature_and_star_bridge` + universal `0`-axiom `sernau_bridge_toy_model_inhabited`.
+### 3.3 Geometry And Computability
 
-### 3.4 Volume III — *Synthetic & Higher Computability Theory* (`1.0.0-endash`, Ch. 1–18 + App. A & B, `18/18` HCT)
-- **Functorial Transducers, Non-Strict Clock Dividers, Coherent Search, Universal `WType` Evaluator, & Semantic Recursion**: Kraus–Escardó `CanonicalHit P ≃ᵢ Halts P`, Mealy stream composition, `FunCatLax` (`FunctorLax`) stateless clock families vs. genuinely non-strict $2\times$ clock-divider `NormalLaxFunctor2` (`clockDiv2NormalLaxFunctor`, `clockDiv2_refutes_strict`, `phaseDiv2Mealy`), Joyal–Street–Verity feedback trace (`immediateExit` vs. `perpetualLoop`), $S^1$ / $C_4 \to C_2$ / $K(\mathbb{Z}, 2)$ coherent search obstructions, `WType` `CodeVal` universal evaluator (`codeS11` in 6 ticks by `rfl`), Markov-free halting/Rice/totality/co-halting obstructions, Kleene's Second Recursion Theorem in `SemanticHaltsEqualizer` via `ua` + live 17-tick quine, and higher PCAs (`circleFreeComb_not_isSet`, `abstractVar`, Blum–Swan realizers via `by cas_pca` / `cas_trace` / `cas_realizer`).
-- **Higher Assemblies, Hyland's $\mathcal{E}\mathrm{ff}$, Boolean `ua(xor)`, Church's Thesis, & Classifier Obstructions**: `Nat`-uniform `truncWitnessAssembly`, Cockett–Hofstra Turing factorization, choice-free `SetQuot` PER objects in $\mathcal{E}\mathrm{ff}$ (`eff_internal_lem_refuted`), `realizNotNot` & Post's theorem, `native_boolean_univalence_obstruction` vs. 6-tick `trackedBoolTransport_correct` (`uaXor`), `internal_church_thesis` & `no_extensional_index_selector`, both localized and unconditional Cantor–Russell Full-Witness No-Classifier Theorems (`classifier_obstruction_unconditional`), and Specker Cauchy real zero-test undecidability.
+The affine comparison evaluates a map of functors of points at
+an identity of a test ring. The principal-open presentation at
+a test ring uses a chosen localization law there. Agreement of
+two sequences of coefficients under $z\mapsto-z$ leaves a
+single constant. For each integer twist, the library gives inverse
+data comparing the carriers of global sections and first Čech
+classes with the corresponding free powers.
 
----
+The arithmetic catalog distinguishes 28 universally quantified
+entries, five certified instances, three literature inputs and
+three further bridge requirements. A proof quantified over a
+package of hypotheses leaves those hypotheses in scope. In
+particular, neither the critical-strip application nor its
+Dirichlet counterpart is an unconditional theorem about the
+intended analytic objects.
+
+### Higher computability in Volume III
+
+An assembly map retains a tracking condition. The internal
+Church thesis result gives mere existence of a program for
+a tracked natural-number map. A uniform choice of an index
+would have additional consequences, and the library rules out
+the specified extensional selector.
+
+A higher example begins with two points, suspends them and
+truncates to a 1-type. The result retains the integer winding
+numbers of the Circle. The proof in `Realizability.ClassifierObstruction`
+maps a generating loop into this type and reads back its square.
+The winding number is two, so that square is nontrivial. This
+rules out identifying the space with a delooping of the group
+of order two on the basis of truncation alone.
 
 ## 4. Public Library SHA-256 Pins
 
@@ -326,5 +444,5 @@ Every public library source file below is distributed verbatim in [`stdlib/`](./
 | `PrimeSums`, Dispersion, & Wolsey | `stdlib/en/HigherAlgebra/PrimeSumsDispersionWolsey.en` | `HigherAlgebra.enough_forms_of_hs_dispersion` | `9699dd63f7e480c7ecff8e09c949cf9992d0eb472738a8a63876bafcca386fc0` |
 | De-Seamed Constructive Zeta Spine | `stdlib/en/AlgebraicGeometry/ConstructiveZetaSpine.en` | `AlgebraicGeometry.sernau_bridge_toy_model_inhabited` | `1c47b2bf58ce022b3f65fa722611deeff9fd56b645aafde21d491f9a8301499e` |
 | Higher Computability `.en` Showcase | `stdlib/en/ComputabilityShowcase.en` | `Showcase.Computability.internal_church_thesis_nat` | `9814c88da0dfa1a785c13accbd75c0d8da83a1e5c837963bc005f7ed467fd9f7` |
-| Full-Witness Classifier Obstruction | `stdlib/en/Realizability/ClassifierObstruction.en` | `Realizability.classifier_obstruction_unconditional` | `6ec728e4bbfbc6cc840367ebf6b71628943976076dd1aff4c476efe03f45b211` |
+| Diagonal obstruction to coding families | `stdlib/en/Realizability/ClassifierObstruction.en` | `Realizability.classifier_obstruction_unconditional` | `23af236fde8c01591535ad4a5f9fb871abf2b4e79ffd1b88ae881ff585b469f8` |
 | Non-Strict Higher Category Showcase | `stdlib/en/NonStrictHigherCategoryShowcase.en` | `Showcase.NonStrictHigherCategory.cayley_yoneda_extracts_associator_rfl` | `76d4cb45a4e4dda27412d5dd39381e9d5d2e8d6bb82b3f9139cedddbbd7c26da` |

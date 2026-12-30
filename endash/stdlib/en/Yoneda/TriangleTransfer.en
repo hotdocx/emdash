@@ -1,0 +1,58 @@
+/- For an equivalence, the triangle on evaluation determines the
+   triangle on extension. Allow the two types to live at different levels. -/
+import Init.Prelude
+namespace TriangleTransfer
+
+def ap.{i,j} (S : Type i) (T : Type j) (f : S -> T) (x y : S) (p : x = y) :=
+  Eq.ndrec.{i,j} S x (fun z => f x = f z) rfl y p
+
+theorem compose.{i,j,k} (R : Type i) (S : Type j) (T : Type k) (f : R -> S) (g : S -> T)
+    (x y : R) (p : x = y) :
+    ap.{j,k} S T g (f x) (f y) (ap.{i,j} R S f x y p) = ap.{i,k} R T (fun z => g (f z)) x y p :=
+  Eq.rec.{i,k} R x (fun y p =>
+    ap.{j,k} S T g (f x) (f y) (ap.{i,j} R S f x y p) = ap.{i,k} R T (fun z => g (f z)) x y p)
+    rfl y p
+
+theorem product.{i,j} (S : Type i) (T : Type j) (f : S -> T) (x y z : S) (p : x = y) (q : y = z) :
+    ap.{i,j} S T f x z (Eq.trans p q) = Eq.trans (ap.{i,j} S T f x y p) (ap.{i,j} S T f y z q) :=
+  Eq.rec.{i,j} S y (fun z q => ap.{i,j} S T f x z (Eq.trans p q) =
+    Eq.trans (ap.{i,j} S T f x y p) (ap.{i,j} S T f y z q)) rfl z q
+
+theorem cut.{i} (X : Type i) (x y z : X) (p : x = y) (a b : y = z)
+    (e : Eq.trans p a = Eq.trans p b) : a = b :=
+  Eq.rec.{i,i} X x (fun y p => forall (a b : y = z), Eq.trans p a = Eq.trans p b -> a = b)
+    (fun a b h => h) y p a b e
+
+theorem onUnit.{i} (X : Type i) (f : X -> X) (q : forall (x : X), x = f x) (x : X) :
+    ap.{i,i} X X f x (f x) (q x) = q (f x) :=
+  let h := Eq.rec.{i,i} X x (fun y p =>
+    Eq.trans (q x) (ap.{i,i} X X f x y p) = Eq.trans p (q y)) rfl (f x) (q x)
+  cut.{i} X x (f x) (f (f x)) (q x) (ap.{i,i} X X f x (f x) (q x)) (q (f x)) h
+
+theorem reflect.{i,j} (S : Type i) (T : Type j) (v : S -> T) (e : T -> S)
+    (r : forall (s : S), e (v s) = s) (x : S) (p : x = x) (h : ap.{i,j} S T v x x p = rfl) :
+    p = rfl :=
+  let F := fun (s : S) => e (v s)
+  let u := Eq.rec.{i,i} S x (fun y t =>
+    Eq.trans (r x) t = Eq.trans (ap.{i,i} S S F x y t) (r y)) rfl x p
+  let t := Eq.ndrec.{j,i} (v x = v x) (ap.{i,j} S T v x x p)
+    (fun w => ap.{i,i} S S F x x p = ap.{j,i} T S e (v x) (v x) w)
+    (Eq.symm (compose.{i,j,i} S T S v e x x p)) rfl h
+  let k := Eq.ndrec.{i,i} (F x = F x) (ap.{i,i} S S F x x p)
+    (fun z => Eq.trans (r x) p = Eq.trans z (r x)) u rfl t
+  cut.{i} S (F x) x x (r x) p rfl k
+
+theorem second.{i,j} (S : Type i) (T : Type j) (v : S -> T) (e : T -> S)
+    (r : forall (s : S), e (v s) = s) (q : forall (u : T), u = v (e u))
+    (h : forall (s : S), (rfl : v s = v s) =
+      Eq.trans (q (v s)) (ap.{i,j} S T v (e (v s)) s (r s))) (u : T) :
+    Eq.trans (ap.{j,i} T S e u (v (e u)) (q u)) (r (e u)) = rfl :=
+  let F := fun (z : T) => v (e z)
+  let p := ap.{j,i} T S e u (F u) (q u)
+  let w := Eq.trans (compose.{j,i,j} T S T e v u (F u) (q u)) (onUnit.{j} T F q u)
+  let t := ap.{i,j} S T v (e (F u)) (e u) (r (e u))
+  let n := Eq.ndrec.{j,j} (F u = F (F u)) (q (F u)) (fun z => Eq.trans z t = rfl)
+    (Eq.symm (h (e u))) (ap.{i,j} S T v (e u) (e (F u)) p) (Eq.symm w)
+  let k := product.{i,j} S T v (e u) (e (F u)) (e u) p (r (e u))
+  reflect.{i,j} S T v e r (e u) (Eq.trans p (r (e u))) (Eq.trans k n)
+end TriangleTransfer

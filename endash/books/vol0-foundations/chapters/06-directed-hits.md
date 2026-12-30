@@ -71,10 +71,11 @@ one-dimensional: every hom-category is discrete.
 
 <!-- evidence:WE-SIGNATURE -->
 
-> **Formal status — checked.** Evidence `WE-SIGNATURE`.
-> `WalkingEnd_cat`, `walking_base`, and `walking_loop` are
-> opaque declarations. `walking_end_is_one_cat` is explicit signature
-> evidence; it does not unfold the category into a concrete presentation.
+> **Formal status — checked.** `WE-SIGNATURE`.
+> `WalkingEnd.Cat`, `WalkingEnd.base` and `WalkingEnd.loop`
+> expose the directed signature. Its dimension witness applies
+> to each Hom. No reduction of the category to the natural numbers
+> is required.
 
 One-dimensionality is a height condition, not an invertibility condition. It
 says that parallel 2-cells in each hom are equality-like and that there are no
@@ -132,7 +133,7 @@ over the whole of `W`.
 
 > **Formal status — checked.** Evidence
 > `WE-CONTEXTUAL-ELIMINATOR`. The owner is
-> `walking_end_ind_funcd`. Its base component computes to `u`, and
+> the contextual eliminator `walking-ind-funcd`. Its base component computes to `u`, and
 > its displayed action on the literal generator computes to the component of
 > `sigma` at the selected source object.
 
@@ -184,15 +185,11 @@ $$
 
 <!-- evidence:DHIT-DERIVED-ELIMINATORS -->
 
-> **Formal status — checked.** Evidence `DHIT-DERIVED-ELIMINATORS`.
-> `walking_end_ind_sec` is a transparent specialization of the contextual
-> eliminator. The ordinary recursor is derived from it and then made opaque;
-> its public head owns checked base, loop and strict-composition observations.
-
-This dependency is architecturally important. There is one semantic
-elimination principle, not three unrelated black boxes. The derived views
-retain the generic functor and transfor action, which is why a recursor-built
-object such as `Code` can later be acted on at higher cells.
+> **Formal status — checked.** `DHIT-DERIVED-ELIMINATORS`.
+> A section is the specialization with terminal source. The
+> ordinary recursion calculation is used by the code family
+> of `WalkingEnd.encode`. Its base and generator cases can
+> both be read through the action of the functor.
 
 ## 6.5 What “Computes” Means
 
@@ -270,16 +267,10 @@ $$
 
 <!-- evidence:WE-SPIRAL -->
 
-> **Formal status — checked.** Evidence `WE-SPIRAL`. The selected
-> `walking_power_spiral` is the explicit restricted-core-inclusion
-> construction, and `walking_power_spiral_cell` exposes the directed
-> component shown above.
-
-The spiral is a small but representative lesson in functorial type theory.
-Carrier equality supplies useful input, yet the consumer asks for a coherent
-cell with functorial higher action. The bridge between the two must be an
-explicit construction; it cannot be hidden by treating every directed hom as
-an identity type.
+> **Formal status — checked.** `WE-SPIRAL`. The power spiral
+> is a transformation in the construction of the contextual
+> decoder. Its point component and its compatibility with the
+> generating step are used in the proof of `WalkingEnd.power_encode`.
 
 ## 6.7 The Derived Decoder Interface
 

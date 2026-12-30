@@ -5,7 +5,7 @@
  * eliminating manual variable-ID plumbing while constructing 100% explicit,
  * backend-independent `Term` / `CatTerm` AST nodes checked by `check.ts`.
  */
-import { CatTerm, CommaMode, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
+import { CatTerm, CommaMode, DirectedGrade, DirectedHead, DirectedOp, DisplayedBodyTerm, NaturalCellTerm, PairBranch, SigmaPolarity, Term, VarSym } from './ast';
 import { Duality, NonCartTransfMode, TransfMode } from './duality';
 export declare const catVar: (sym: VarSym) => CatTerm;
 export declare const catCart: (level?: number) => CatTerm;
@@ -44,6 +44,7 @@ export declare const v: (sym: VarSym) => Term;
 export declare const globalRef: (name: string) => Term;
 export declare const grpdU: (level?: number) => Term;
 export declare const strictCatU: (level?: number) => Term;
+export declare const directedOp: (op: DirectedOp, levels: readonly number[], grade?: DirectedGrade, mode?: NonCartTransfMode) => DirectedHead;
 export declare const grayCatU: (level?: number) => Term;
 export declare const catAsTerm: (cat: CatTerm) => Term;
 export declare const objGrpd: (cat: CatTerm) => Term;
@@ -80,6 +81,7 @@ export declare const sigmaG: (name: string, fst: Term, snd: (x: Term, sym: VarSy
 export declare const prodG: (fst: Term, snd: Term) => Term;
 export declare const pairG: (name: string, fstTy: Term, sndTy: (x: Term) => Term, fst: Term, snd: Term) => Term;
 export declare const pairNonDepG: (fstTy: Term, sndTy: Term, fst: Term, snd: Term) => Term;
+export declare const pairTreeG: (pairTy: Term, tree: PairBranch) => Term;
 export declare const sigmaFibre: (pairTy: Term, at: Term) => Term;
 export declare const fstG: (pair: Term) => Term;
 export declare const sndG: (pair: Term) => Term;

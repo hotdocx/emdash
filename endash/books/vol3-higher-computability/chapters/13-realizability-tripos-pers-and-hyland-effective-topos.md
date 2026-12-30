@@ -6,11 +6,13 @@ To pass from Higher Assemblies to a full elementary topos with power objects, su
 classification, and exact quotients, Hyland constructed the **Effective Topos** $\mathcal{E}\!\mathit{ff}$
 from the **realizability tripos** $\mathbf{P}(X) = \mathcal{P}(|A|)^X$ by adjoining
 quotients of non-standard partial equivalence relations (@hct[12.3],
-@eff[EffectiveTopos.Realizability.Eff]). In `Realizability.EffectiveTopos`, we construct
-both the realizability tripos and PER objects choice-free with `0` axioms, materialize
-their global quotient carriers via `v2.1.0` `SetQuot`, and prove the foundational
-separation theorem that **internal Excluded Middle fails in $\mathcal{E}\!\mathit{ff}$**
-(`NC-29b` Part 2)!
+@eff[EffectiveTopos.Realizability.Eff]). The construction here uses
+`Realizability.EffectiveTopos` for the entailment operations and
+partial equivalence relations. The quotient of the represented
+carrier is a set. The obstruction in Section 13.2 refutes a
+specified uniform realizer of excluded middle. Constructing every
+elementary topos operation on such objects and identifying the
+result with the classical formulation would be a larger theorem.
 
 > **Alignment Box 13.1 — Realizability Tripos, `SetQuot` PERs, & Failure of Internal `LEM` (@hct[12.3] / @eff[EffectiveTopos.Realizability.Eff]).**
 >

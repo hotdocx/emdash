@@ -1,0 +1,87 @@
+/- Finite derivations for each observation of an infinite witness.
+   The mixed-universe generator carries an already chosen source
+   witness. Its two formal premises are the identity at its source. -/
+import HigherCategory.InverseProduct
+import HigherCategory.InverseImage
+open InverseTree
+namespace InverseClosure
+
+def Source.{u,v} := Sigma (t : Apply.{v,u}), BinaryWitness.Witness.{v} S.{v} t.fst
+def seed.{u,v} (s : Source.{u,v}) :=
+  let p := image.{v,u} s.fst
+  let B := p.fst
+  let y := p.snd.fst
+  aim.{u} B y y (WId.{u} B y)
+def identity.{u,v} (s : Source.{u,v}) : BinaryWitness.Witness.{u} S.{u} (seed.{u,v} s) :=
+  let p := image.{v,u} s.fst
+  let B := p.fst
+  let y := p.snd.fst
+  chosen.{u} B y y (WId.{u} B y) (WIdChoice.{u} B y)
+
+def Regular.{u} := WitnessTerms.Branch.{u+1} (Apply.{u,u}) (Pair.{u})
+def Tag.{u,v} := WitnessTerms.Branch.{(max u v)+1} (Regular.{u}) (Source.{u,v})
+def acting.{u,v} (d : Apply.{u,u}) : Tag.{u,v} := (false,(false,d))
+def product.{u,v} (p : Pair.{u}) : Tag.{u,v} := (false,(true,p))
+def outside.{u,v} (s : Source.{u,v}) : Tag.{u,v} := (true,s)
+
+def left.{u,v} : Tag.{u,v} -> Goal.{u} :=
+  WitnessTerms.dispatch.{(max u v)+1,u+1} (Regular.{u}) (Source.{u,v}) (Goal.{u})
+    (WitnessTerms.dispatch.{u+1,u+1} (Apply.{u,u}) (Pair.{u}) (Goal.{u}) (fun d => d.fst) first.{u}) seed.{u,v}
+def right.{u,v} : Tag.{u,v} -> Goal.{u} :=
+  WitnessTerms.dispatch.{(max u v)+1,u+1} (Regular.{u}) (Source.{u,v}) (Goal.{u})
+    (WitnessTerms.dispatch.{u+1,u+1} (Apply.{u,u}) (Pair.{u}) (Goal.{u}) (fun d => d.fst) second.{u}) seed.{u,v}
+def target.{u,v} : Tag.{u,v} -> Goal.{u} :=
+  WitnessTerms.dispatch.{(max u v)+1,u+1} (Regular.{u}) (Source.{u,v}) (Goal.{u})
+    (WitnessTerms.dispatch.{u+1,u+1} (Apply.{u,u}) (Pair.{u}) (Goal.{u}) image.{u,u} result.{u})
+    (fun s => image.{v,u} s.fst)
+
+def signature.{u,v} : WitnessTerms.Signature.{u,v} S.{u} :=
+  WitnessTerms.Signature.mk.{u,v} S.{u} Tag.{u,v} left.{u,v} right.{u,v} target.{u,v}
+
+def external.{u,v} (P : Property.{u,v}) (leaf : WitnessTerms.Leaf.{u,v} S.{u} P)
+    (step : WitnessTerms.Node.{u,v} S.{u} signature.{u,v} P)
+    (t : Apply.{v,u}) (w : BinaryWitness.Witness.{v} S.{v} t.fst) :
+    P (image.{v,u} t) :=
+  let s : Source.{u,v} := (t,w)
+  let q := leaf (seed.{u,v} s) (identity.{u,v} s)
+  step (outside.{u,v} s) q q
+
+def rule.{u,v} : WitnessTerms.Transition.{u,v} S.{u} signature.{u,v} :=
+  fun P leaf step =>
+    let goal := fun (a : Tag.{u,v}) => Stage.{u,v} P (left.{u,v} a) ->
+      Stage.{u,v} P (right.{u,v} a) -> Stage.{u,v} P (target.{u,v} a)
+    let act := fun (d : Apply.{u,u}) (p : P d.fst) => step (acting.{u,v} d) p p
+    let join := fun (s : Pair.{u}) => step (product.{u,v} s)
+    let regular := WitnessTerms.split.{u+1,(max u v)+1} (Apply.{u,u}) (Pair.{u})
+      (fun b => goal (false,b))
+      (fun t m _ => InverseImage.step.{u,u,v,(max u v)+1} P P leaf act join t m)
+      (InverseProduct.step.{u,v} P leaf act join)
+    WitnessTerms.split.{(max u v)+1,(max u v)+1} (Regular.{u}) (Source.{u,v}) goal regular
+      (fun t _ _ => InverseImage.step.{v,u,v,v} (BinaryWitness.Witness.{v} S.{v}) P leaf
+        (external.{u,v} P leaf step) join t.fst (BinaryWitness.view.{v} S.{v} t.fst.fst t.snd))
+
+def compose.{u} (A : WeakCat u) (x y z : WObj.{u} A) (f : ArrowOf.{u} A x y) (g : ArrowOf.{u} A y z)
+    (p : Proof.{u} A x y f) (q : Proof.{u} A y z g) :
+    Proof.{u} A x z (WComp.{u} A x y z g f) :=
+  let s : Pair.{u} := (A,(x,(y,(z,(f,g)))))
+  WitnessTerms.combine.{u,u} S.{u} signature.{u,u} rule.{u,u} (product.{u,u} s) p q
+
+def apply.{i,j} (A : WeakCat i) (B : WeakCat j) (F : MapOf.{i,j} A B)
+    (x y : WObj.{i} A) (f : ArrowOf.{i} A x y) (p : Proof.{i} A x y f) :
+    let v := WeakMap.apply.{i,j} A B F
+    Proof.{j} B (v x) (v y) (actOn.{i,j} A B F x y f) :=
+  let s : Source.{j,i} := ((aim.{i} A x y f,(B,F)),p)
+  let e := identity.{j,i} s
+  WitnessTerms.combine.{j,i} S.{j} signature.{j,i} rule.{j,i} (outside.{j,i} s) e e
+
+theorem onProduct.{u} (A : WeakCat u) (x y z : WObj.{u} A) (f : ArrowOf.{u} A x y) (g : ArrowOf.{u} A y z)
+    (p : Proof.{u} A x y f) (q : Proof.{u} A y z g) :
+    inverse.{u} A x z (WComp.{u} A x y z g f) (compose.{u} A x y z f g p q) =
+      WComp.{u} A z y x (inverse.{u} A x y f p) (inverse.{u} A y z g q) := rfl
+
+theorem onMap.{i,j} (A : WeakCat i) (B : WeakCat j) (F : MapOf.{i,j} A B)
+    (x y : WObj.{i} A) (f : ArrowOf.{i} A x y) (p : Proof.{i} A x y f) :
+    let v := WeakMap.apply.{i,j} A B F
+    inverse.{j} B (v x) (v y) (actOn.{i,j} A B F x y f) (apply.{i,j} A B F x y f p) =
+      actOn.{i,j} A B F y x (inverse.{i} A x y f p) := rfl
+end InverseClosure

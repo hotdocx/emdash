@@ -1,0 +1,68 @@
+/- A section restricts along diagrams of arbitrary parameters.
+   Use the whole naturality squares of the two restriction maps. -/
+import Yoneda.Marked
+open Marked
+open LocalFibre
+namespace SplitAction
+
+def Sp := WView.{1} (GrpdCat 0)
+def Diag (K : WeakCat 0) := Map.{0,1} K Sp
+def D (K : WeakCat 0) (F : Diag K) (x : WObj K) : Type :=
+  WeakMap.apply.{0,1} K Sp F x
+def send (K : WeakCat 0) (F : Diag K) (x y : WObj K) (h : Arrow K x y) :
+    D K F x -> D K F y :=
+  let P := WHom K x y
+  let T := WHom.{1} Sp (D K F x) (D K F y)
+  WeakMap.apply.{0,1} P T (WeakMap.local.{0,1} K Sp F x y) h
+
+def HomAt (K : WeakCat 0) (P Q : Diag K) := Arrow.{1} (WeakMap.{0,1} K Sp) P Q
+def point (K : WeakCat 0) (P Q : Diag K) (t : HomAt K P Q) (x : WObj K) :
+    D K P x -> D K Q x :=
+  Component.{0,1} (K,(Sp,(P,(Q,t)))) x
+
+def square (K : WeakCat 0) (P Q : Diag K) (t : HomAt K P Q)
+    (x y : WObj K) (h : Arrow K x y) (a : D K P x) :
+    send K Q x y h (point K P Q t x a) = point K P Q t y (send K P x y h a) :=
+  let L := fun (b : D K P x) => send K Q x y h (point K P Q t x b)
+  let R := fun (b : D K P x) => point K P Q t y (send K P x y h b)
+  Eq.ndrec (D K P x -> D K Q y) L (fun k => L a = k a)
+    rfl R (WeakMap.observe.{0,1} K Sp [P,Q,t] [x,y,h])
+
+-- S is a diagram of sections, V evaluates them at a vertex.
+-- R restricts the source sections over a change of parameter.
+-- Neither local law below mentions transport in S along h.
+def E (K : WeakCat 0) (S V : Diag K) (e : HomAt K S V) := point K S V e
+def R (K : WeakCat 0) (T S : Diag K) (r : HomAt K T S) := point K T S r
+
+def extend (K : WeakCat 0) (S V : Diag K) (x y : WObj K) (h : Arrow K x y)
+    (j : D K V y -> D K S x) (a : D K V y) : D K S y :=
+  send K S x y h (j a)
+
+theorem atStart (K : WeakCat 0) (S V : Diag K) (e : HomAt K S V)
+    (x y : WObj K) (h : Arrow K x y)
+    (j : D K V y -> D K S x) (base : forall (a : D K V y),
+       send K V x y h (E K S V e x (j a)) = a)
+    (a : D K V y) : E K S V e y (extend K S V x y h j a) = a :=
+  Eq.trans (Eq.symm (square K S V e x y h (j a))) (base a)
+
+theorem atEnd (K : WeakCat 0) (T S V : Diag K) (e : HomAt K S V) (r : HomAt K T S)
+    (x y : WObj K) (h : Arrow K x y)
+    (j : D K V y -> D K S x) (i : D K S y -> D K T x)
+    (start : forall (b : D K S y), j (E K S V e y b) = R K T S r x (i b))
+    (endAt : forall (b : D K S y), R K T S r y (send K T x y h (i b)) = b)
+    (b : D K S y) : extend K S V x y h j (E K S V e y b) = b :=
+  Eq.trans (congrArg (send K S x y h) (start b))
+    (Eq.trans (square K T S r x y h (i b)) (endAt b))
+
+def presentation (K : WeakCat 0) (T S V : Diag K) (e : HomAt K S V) (r : HomAt K T S)
+    (x y : WObj K) (h : Arrow K x y)
+    (j : D K V y -> D K S x) (i : D K S y -> D K T x)
+    (base : forall (a : D K V y), send K V x y h (E K S V e x (j a)) = a)
+    (start : forall (b : D K S y), j (E K S V e y b) = R K T S r x (i b))
+    (endAt : forall (b : D K S y), R K T S r y (send K T x y h (i b)) = b) :
+    D K S y ≃ D K V y :=
+  Equiv.ofInverseData (D K S y) (D K V y)
+    (E K S V e y,(extend K S V x y h j,
+      (atEnd K T S V e r x y h j i start endAt,atStart K S V e x y h j base)))
+
+end SplitAction

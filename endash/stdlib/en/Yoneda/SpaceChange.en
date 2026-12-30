@@ -1,0 +1,30 @@
+import Yoneda.SpaceHom
+import HigherCategory.MovingSite
+open SpaceClassifier
+open SpaceHom
+namespace SpaceChange
+
+def observed (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (p q : LocalFibre.Arrow A x y) (a : LocalFibre.Arrow (WHom A x y) p q) :
+    send A F x y p u = send A F x y q u :=
+  let P := WHom A x y
+  let Q := WHom.{1} spaces (F0 A F x) (F0 A F y)
+  let L := LaxMap.local.{0,1} A spaces F x y
+  congrArg (fun (f : F0 A F x -> F0 A F y) => f u)
+    (NativeAction.map1.{0,1} P Q L p q a)
+
+theorem changes (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (p q : LocalFibre.Arrow A x y) (a : LocalFibre.Arrow (WHom A x y) p q) :
+    congrArg (fun (k : Unit -> F0 A F y) => k tt)
+      ((MovingSite.change.{0,1} A (move A F) x y p q a).atObj (embed (F0 A F x) u))
+    = observed A F x y u p q a := rfl
+
+theorem pull (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (p q : LocalFibre.Arrow A x y) (a : LocalFibre.Arrow (WHom A x y) p q)
+    (w : send A F x y q u = v) :
+    SpaceHom.out A F x y u v p
+      ((MovingSite.pull.{0,1} A (move A F) x (embed (F0 A F x) u) y (embed (F0 A F y) v) p q a).map0
+        (back A F x y u v q w)) =
+      Eq.trans (observed A F x y u p q a) w := rfl
+
+end SpaceChange

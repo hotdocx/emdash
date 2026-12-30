@@ -1,0 +1,66 @@
+import HigherCategory.Weakening
+import Yoneda.Presented
+import Yoneda.PointAction
+import HigherCategory.BasedMovement
+open Presented
+open Marked
+open LocalFibre
+namespace Total
+
+def category.{i,j} (A : WeakCat i) (D : Class.{i,j} A) : WeakCat.{max i j} :=
+  WElements.{i,j} A D.fst D.snd.fst D.snd.snd
+def projection.{i,j} (A : WeakCat i) (D : Class.{i,j} A) :
+    Map.{max i j,i} (category.{i,j} A D) A :=
+  WProjection.{i,j} A D.fst D.snd.fst D.snd.snd
+
+def point.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x : WObj.{i} A)
+    (u : WObj.{j} (fibre.{i,j} A D x)) : WObj.{max i j} (category.{i,j} A D) :=
+  (x,u)
+def movement.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (u : WObj.{j} (fibre.{i,j} A D x)) (v : WObj.{j} (fibre.{i,j} A D y))
+    (p : Arrow.{i} A x y) (m : WObj.{j} (over.{i,j} A D x y p u v)) :
+    Arrow.{max i j} (category.{i,j} A D) (point.{i,j} A D x u) (point.{i,j} A D y v) :=
+  (p,m)
+
+theorem object.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (w : WObj.{max i j} (category.{i,j} A D)) :
+    WeakMap.apply.{max i j,i} (category.{i,j} A D) A (projection.{i,j} A D) w = w.fst := rfl
+theorem arrow.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (category.{i,j} A D)) (f : Arrow.{max i j} (category.{i,j} A D) x y) :
+    let C := category.{i,j} A D
+    WeakMap.apply.{max i j,i} (WHom.{max i j} C x y) (WHom.{i} A x.fst y.fst)
+      (WeakMap.local.{max i j,i} C A (projection.{i,j} A D) x y) f = f.fst := rfl
+
+theorem unit.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (w : WObj.{max i j} (category.{i,j} A D)) :
+    (WId.{max i j} (category.{i,j} A D) w).fst = WId.{i} A w.fst := rfl
+theorem pair.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y z : WObj.{max i j} (category.{i,j} A D))
+    (f : Arrow.{max i j} (category.{i,j} A D) x y) (g : Arrow.{max i j} (category.{i,j} A D) y z) :
+    (WComp.{max i j} (category.{i,j} A D) x y z g f).fst = WComp.{i} A x.fst y.fst z.fst g.fst f.fst := rfl
+
+def coslice.{i} (A : WeakCat i) (a : WObj.{i} A) := category.{i,i} A (represent.{i} A a)
+def source.{i} (A : WeakCat i) (a : WObj.{i} A) : WObj.{i} (coslice.{i} A a) := (a,WId.{i} A a)
+def fixed.{i} (A : WeakCat i) (a : WObj.{i} A) :=
+  WeakMap.constant.{i,i} (coslice.{i} A a) (coslice.{i} A a) (source.{i} A a)
+def cone.{i} (A : WeakCat i) (a : WObj.{i} A) :
+    let C := coslice.{i} A a
+    Arrow.{i} (WeakMap.{i,i} C C) (fixed.{i} A a) (WeakMap.identity.{i} C) :=
+  WBased.{i} A a
+
+def towards.{i} (A : WeakCat i) (a : WObj.{i} A) (w : WObj.{i} (coslice.{i} A a)) :
+    Arrow.{i} (coslice.{i} A a) (source.{i} A a) w :=
+  let C := coslice.{i} A a
+  Component.{i,i} (C,(C,(fixed.{i} A a,(WeakMap.identity.{i} C,cone.{i} A a)))) w
+
+theorem atArrow.{i} (A : WeakCat i) (a x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    towards.{i} A a (x,p) = (p,WRight.{i} A a x p) := rfl
+
+def parameter (A : WeakCat 0) (a : WObj A) :=
+  let C := coslice A a
+  let M := WeakMap C C
+  WeakMap.thenWeak M C A (PointAction.ev C (source A a)) (projection A (represent A a))
+
+theorem stationary (A : WeakCat 0) (a : WObj A) :
+    let C := coslice A a
+    PointAction.Stable (WeakMap C C) A (parameter A a)
+      (fixed A a) (WeakMap.identity C) rfl (cone A a) := rfl
+
+end Total

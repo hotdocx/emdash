@@ -1,0 +1,32 @@
+import Yoneda.WeakExtension
+open WeakCone
+open LocalFibre
+open Marked
+open WeakExtension
+open Total
+namespace WeakChange
+
+def here (A B : WeakCat 0) (F : Map A B) (b : WObj B) (a : WObj A) (w : WObj (coslice A a)) :=
+  let X := coslice A a
+  value X B (constant X B b) (finish A B F a) w
+def first (A B : WeakCat 0) (F : Map A B) (b : WObj B) (a : WObj A) :=
+  send (WHom B b (atPoint A B F a)) (NatAt A B F b a) (ext A B F b a)
+
+theorem movement (A B : WeakCat 0) (F : Map A B) (b : WObj B) (a : WObj A)
+    (u v : Arrow B b (atPoint A B F a)) (m : Arrow (WHom B b (atPoint A B F a)) u v)
+    (x : WObj A) (p : Arrow A a x) :
+    let P := NatAt A B F b a
+    let Q := WHom B b (atPoint A B F x)
+    let t := extendAt A B F b a
+    send P Q (here A B F b a (x,p)) (t u) (t v) (first A B F b a u v m) =
+      SignedSite.liftPost B b (atPoint A B F a) (atPoint A B F x) (send A B F a x p) u v m := rfl
+
+def direct (A B : WeakCat 0) (F : Map A B) (b : WObj B) (a : WObj A) (x : WObj A) (p : Arrow A a x) :=
+  let X := coslice A a
+  let M := NatAt A B F b a
+  let u := source A a
+  let v : WObj X := (x,p)
+  let R := constant X B b
+  let D := finish A B F a
+  WeakMap.joint X B R D u v
+end WeakChange

@@ -14,16 +14,14 @@ identify those regions by inversion, and then prove that the identification is
 effective. That is the atlas-first route. Or one may begin with a global object
 already carrying two affine-line charts, take their actual intersection, and
 check that its two inherited coordinate descriptions are Laurent coordinates.
-That is the global-first route. The present development reaches the second
-route exactly. It does not silently acquire the first.
+That is the global-first route.
 
-This distinction makes the projective line an unusually revealing example.
-The coordinate calculation is not deferred: it is constructed from polynomial
-and localization universal properties. The common region is not an invented
-overlap: it is an actual selected intersection of charts in the global slice.
-Yet the global object itself remains supplied. The calculation is complete at
-its stated boundary, and the boundary says precisely what a later construction
-must add.
+Sections 24.1–24.6 follow the second route as mathematical
+development. The global object, the chosen intersection and its
+coordinate identifications remain hypotheses. Section 24.7
+examines a separate two-chart calculation with specified coefficient
+types. Passing from the first description to that calculation
+requires a comparison of the two presentations of sections.
 
 ## 24.1 Two Affine Views Of One Line
 
@@ -138,11 +136,12 @@ whole localization-factor agreement.
 
 <!-- evidence:LAURENT-TRANSITIONS-BY-UNIVERSALITY -->
 
-> **Formal status — checked.** Evidence
-> `LAURENT-TRANSITIONS-BY-UNIVERSALITY`. The construction is transparent and
-> rule-free. It supplies neither a global projective object nor a theorem that
-> the two maps in (24.6) are inverse for arbitrary polynomial and localization
-> presentations.
+> **Formal status — mathematical development.** Theorem 24.1
+> uses the two universal properties. Its checked operation on unit
+> data, `Geometry.laurent_universal_swap_equiv` in
+> `LAURENT-TRANSITIONS-BY-UNIVERSALITY`, swaps the entries of
+> a two-sided inverse pair and swaps the two equations with them.
+> Swapping twice computes back to the original pair.
 
 ## 24.3 One Overlap Ring, Not Two Isomorphic Copies
 
@@ -211,11 +210,12 @@ both endomorphisms wholly with its identity.
 
 <!-- evidence:LAURENT-COMMON-OVERLAP -->
 
-> **Formal status — checked and assumption-explicit.** Evidence
-> `LAURENT-COMMON-OVERLAP`. The identity paths are whole paths of
-> structured maps, not elementwise equations gathered into an external
-> compatibility square. No claim is made that every pair of localization
-> presentations admits those paths.
+> **Formal status — mathematical development.** Theorem 24.2
+> concerns structured maps into a supplied overlap ring. The
+> involution `Geometry.laurent_formal_equiv` in
+> `LAURENT-COMMON-OVERLAP` acts on coefficients by $z\mapsto -z$.
+> An equality of ring maps would additionally need the ring laws
+> and the stipulated universal properties.
 
 ## 24.4 The Sieve Beneath The Principal Region
 
@@ -290,11 +290,11 @@ duplicating any of those global owners.
 
 <!-- evidence:ACTUAL-SCHEME-LAURENT-OVERLAP -->
 
-> **Formal status — checked.** Evidence
-> `ACTUAL-SCHEME-LAURENT-OVERLAP`. This is a thin dependent adapter. It does
-> not add a transition or cocycle field to the general scheme presentation,
-> construct the overlap, infer Laurent coordinates from arbitrary charts, or
-> glue a global scheme from them.
+> **Formal status — mathematical development.** To use
+> `ACTUAL-SCHEME-LAURENT-OVERLAP` at the level of schemes,
+> the actual product in the slice must be supplied together
+> with the two presentations there. The coefficient involution
+> alone supplies neither identification.
 
 ## 24.6 The Supplied Projective-Line Total
 
@@ -336,10 +336,10 @@ whole identity paths.
 
 <!-- evidence:SUPPLIED-P1 -->
 
-> **Formal status — checked.** Evidence `SUPPLIED-P1`. The total and its
-> observations compute by dependent-pair projection, feeding directly into the
-> global-section, non-affineness, and twisting-sheaf Čech cohomology theorems
-> of Section 24.7 below.
+> **Formal status — mathematical development.** Theorem 24.4
+> describes the information recovered by projection under these
+> hypotheses. The results grouped under `SUPPLIED-P1` treat the
+> explicit coefficient presentation in the next section.
 
 $$
 \begin{aligned}
@@ -356,46 +356,63 @@ The first passage uses a selected limit in the slice. The second adds algebraic
 presentations to maps already inherited from the global object. The third
 constructs transition maps and retains their whole comparison with identity.
 
-## 24.7 Global Sections, Non-Affineness, And Twisting Cohomology Of $\mathbb{P}^1$
+## 24.7 Global Sections, The Affine Line And Twisting Cohomology
 
-Over the two-chart Laurent gluing presentation $(A[t], A[u], A[t, t^{-1}], u = t^{-1})$,
-`endash` (`Algebra.Geometry`) carries the calculation all the way to global
-invariants and constructive scheme separation with `0` axioms:
+Take a pointed set $(R,0)$. Let $p,q:\mathbb N\to R$ be two
+sequences of coefficients. Extend each by zero to the negative
+integers and write $\tilde p,\tilde q$ for the extensions. On the
+overlap the coordinate change $u=t^{-1}$ asks for
 
-1. **Global Sections ($\Gamma(\mathbb{P}^1_R, \mathcal{O}) \simeq R$):** A pair
-   of polynomials $(p(t), q(u))$ agreeing in $R[t, t^{-1}]$ under $u = t^{-1}$
-   must vanish in all positive degrees of $t$ and $t^{-1}$, forcing both to
-   equal the same constant in $R$ (`Geometry.P1GlobalSections`,
-   `Geometry.p1_global_sections_equiv_base`).
-2. **Constructive Non-Affineness ($\mathbb{P}^1_{\mathbb{F}_2} \not\simeq \mathbb{A}^1_{\mathbb{F}_2}$):**
-   Over $\mathbb{F}_2$, $\Gamma(\mathbb{P}^1_{\mathbb{F}_2}, \mathcal{O}) \simeq \mathbb{F}_2$
-   has two elements whereas $\mathbb{F}_2[t]$ is infinite
-   (`Geometry.affine_line_f2_not_equiv_base`), proving constructively with `0`
-   axioms that the projective line is **not** isomorphic to the affine line
-   (`Geometry.p1_not_affine_line_f2`)!
-3. **LCF-Certified Twisting-Sheaf Čech Cohomology $H^i(\mathbb{P}^1_k, \mathcal{O}(n))$:**
-   Transition multiplication by $t^{-n}$ defines the two-chart Čech differential
-   $d^0_n : k[t] \oplus k[u] \to k[t, t^{-1}]$ (with varying-ring $d^2 = 0$),
-   and `by cas_cech` certifies the exact Smith Normal Form ranks for
-   $n \in \{-2, -1, 0, 1, 2\}$ over both $\mathbb{F}_2$ and $\mathbb{Q}$
-   (`Geometry.P1_Om2_D_F2`, `Geometry.P1_O0_D_F2`, `Geometry.P1_O2_D_F2`,
-   `Geometry.P1_Om2_D_Q`), verifying Serre duality
-   $\dim H^0(\mathcal{O}(n)) = \dim H^1(\mathcal{O}(-n-2))$ and Riemann–Roch
-   $\chi(\mathcal{O}(n)) = n + 1$ inside the kernel!
+$$
+\tilde p(z)=\tilde q(-z)\qquad(z:\mathbb Z).
+$$
+
+1. **Compatible sections.** For positive $z$ the right side vanishes.
+   For negative $z$ the left side vanishes. At zero the constants agree.
+   The type of compatible pairs therefore has inverse data with $R$.
+   Take the common constant in one direction and put it at degree zero
+   in both sequences in the other. Function extensionality compares the
+   coefficients and sethood compares the agreement proofs. The
+   calculation needs no finite-support hypothesis.
+2. **Separation from the affine line.** For the two-element carrier
+   the result differs from the library's affine-line polynomial type.
+   That type has three distinct elements $0,1,t$. An equivalence would
+   inject these three into two points. This argument rules out one
+   proposed identification. A proof of non-affineness would have to
+   exclude every affine candidate.
+
+For twisting sheaves, multiplication by the transition monomial
+shifts the allowed exponents on one side. Counting exponents
+shared by the two charts gives the global sections. Counting the
+missing exponents gives the first Čech quotient. In particular,
+the free powers have indices
+
+$$
+r_0(n)=\max(n+1,0),\qquad r_1(n)=\max(-n-1,0).
+$$
+
+The first missing exponent occurs at $n=-2$, when the quotient
+retains the coefficient of $t^{-1}$. The formulas give
+$r_0(n)-r_1(n)=n+1$ and $r_0(n)=r_1(-n-2)$.
 
 <!-- evidence:P1-GLOBAL-NONAFFINE-COHOMOLOGY -->
 
-> **Formal status — checked.** Evidence `P1-GLOBAL-NONAFFINE-COHOMOLOGY`.
-> `Geometry.p1_global_sections_equiv_base`, `Geometry.p1_not_affine_line_f2`,
-> and the LCF-certified twisting-sheaf Čech cohomology witnesses
-> `Geometry.P1_Om2_D_F2`, `Geometry.P1_O0_D_F2`, `Geometry.P1_O2_D_F2`, and
-> `Geometry.P1_Om2_D_Q` are verified with `0` axioms.
+> **Formal status — checked.** `P1-GLOBAL-NONAFFINE-COHOMOLOGY`.
+> `Geometry.p1_global_sections_equiv_base` uses a pointed set.
+> `Geometry.p1_not_affine_line_f2` refutes inverse data with
+> the affine-line example. The matrix checks for $-2\le n\le 2$
+> over $\mathbb F_2$ and $\mathbb Q$ include `Geometry.P1_Om2_D_F2`,
+> `Geometry.P1_O0_D_F2`, `Geometry.P1_O2_D_F2` and `Geometry.P1_Om2_D_Q`.
+> Volume II, Chapter 3, gives the general argument for set-valued
+> commutative rings. `AlgebraicGeometry.h0_p1_all_int_equiv` and
+> `AlgebraicGeometry.h1_p1_all_int_equiv` give inverse data on
+> carriers for every integer $n$. `AlgebraicGeometry.riemann_roch_p1`
+> checks the Euler characteristic. The rank symmetry alone does
+> not specify a duality pairing.
 
 ## 24.8 Graded `Proj` And Higher Projective Space $\mathbb{P}^n$
 
-With global sections, non-affineness, and twisting cohomology of $\mathbb{P}^1$
-established on the two-chart Laurent presentation, the remaining geometric
-extension is the general graded `Proj` construction:
+The two-chart calculation suggests the graded presentations
 
 $$
 \mathbf P^1_A=\operatorname{Proj} A[x_0,x_1],
@@ -419,40 +436,23 @@ commutative rings, homogeneous localization, irrelevant-ideal covers, and
 atlas-first qcqs gluing for all $n \ge 2$ remains a clean next layer built atop
 the checked $\mathbb{P}^1$ theory above.
 
-> **Formal status — mathematical development and research boundary.**
-> While $\Gamma(\mathbb{P}^1_R, \mathcal{O}) \simeq R$, non-affineness over
-> $\mathbb{F}_2$, and twisting Čech cohomology $H^i(\mathbb{P}^1_k, \mathcal{O}(n))$
-> are checked in `Algebra.Geometry`, general graded `Proj` and $\mathbb{P}^n_A$
-> for arbitrary $n$ remain future algebraic-geometry extensions.
+> **Formal status — mathematical development.** The graded
+> construction for arbitrary $n$ and its comparison with the
+> two-chart calculation remain open in this account.
 
 ## 24.9 The Boundary Is Part Of The Mathematics
 
-The achievement of this chapter is not that a familiar object has been renamed
-as a dependent record. It is that the local coordinate calculation takes place
-on the actual inherited overlap of one global structure presheaf. The two
-restriction maps are not copied. The Laurent transitions are not postulated as
-unstructured functions. The equation $u=t^{-1}$ is realized by polynomial and
-localization universality and compared wholly on one literal ring.
+Over a given intersection we know what it would take to interpret
+the coefficient involution geometrically. The two charts would
+have to identify the inherited restrictions with the specified
+Laurent maps. The equalities of coefficients from Section 24.7
+provide a test for that interpretation.
 
-At the same time, existence remains visible. The global object, its cover, its
-affine realizations, the selected intersection, and the Laurent identity paths
-are supplied at the points where the current theory needs them. This prevents
-a computational presentation from being mistaken for an atlas-effectivity
-theorem. It also turns future work into a precise mathematical program: build
-the missing global object, then discharge the assumptions of the existing
-consumer.
-
-The larger methodological lesson reaches beyond projective geometry. Actual
-presheaves, sieves, sites, rings, and categorical limits can be computationally
-internal because they live inside a functorial type theory whose equations are
-checked by an outer logical framework. One need not replace them with an
-abstract modal object language in order to compute. But internal computation
-does not abolish mathematical hypotheses. It makes their location observable.
-
-The third spiral of the book therefore ends where a good construction should
-end: not with a vague promise that gluing will work, and not with a denial that
-gluing matters, but with a coordinate theorem on an honest overlap and a clear
-account of the global theorem still owed.
+In particular, producing the scheme from a diagram of charts,
+proving that the chart intersection has these coordinates and
+comparing its structure sheaf with the coefficient model are
+three separate tasks. Assuming a solution to the first does
+not discharge the other two.
 
 The fourth spiral changes direction without abandoning that discipline. It
 returns to the book's first contrast—reversible paths and noninvertible

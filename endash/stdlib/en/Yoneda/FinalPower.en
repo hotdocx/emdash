@@ -1,0 +1,46 @@
+import Yoneda.Restrict
+open FibreLaws
+open Power
+namespace FinalPower
+
+-- A dependent sum of contractible types has a contraction, including
+-- the path in the transported second component.
+def sum (X : Type) (P : X -> Type) (c : Contr X) (d : forall (x : X), Contr (P x)) :
+    Contr (Sigma (x : X), P x) :=
+  let a := (d c.fst).fst
+  ((c.fst,a),fun z =>
+    Eq.rec X c.fst (fun y _ => forall (v : P y),
+      ((c.fst,a) : Sigma (x : X), P x) = (y,v))
+      (fun v => congrArg (fun (w : P c.fst) => ((c.fst,w) : Sigma (x : X), P x)) ((d c.fst).snd v))
+      z.fst (c.snd z.fst) z.snd)
+
+def goal (D : StrictCat 0) (x y : Obj D) (f : Hom D x y)
+    (a : Fibre D D (Based.id D) x) (b : Fibre D D (Based.id D) y) :=
+  Contr (Lift D D (Based.id D) x y f a b)
+
+def fibres (D : StrictCat 0) (x y : Obj D) (f : Hom D x y)
+    (a : Fibre D D (Based.id D) x) (b : Fibre D D (Based.id D) y) :
+    goal D x y f a b :=
+  let X := Obj D
+  Eq.rec X a.fst (fun u p => forall (g : Hom D u y), goal D u y g (a.fst,p) b)
+    (fun g => Eq.rec X b.fst (fun v q => forall (h : Hom D a.fst v),
+      goal D a.fst v h (a.fst,rfl) (b.fst,q))
+      (FibreLaws.identity (Obj (Hom D a.fst b.fst))) y b.snd g) x a.snd f
+
+def left (D : StrictCat 0) : Left D D (Based.id D) :=
+  fun x y f a => sum (Fibre D D (Based.id D) y)
+    (Lift D D (Based.id D) x y f a) (FibreLaws.identity (Obj D) y) (fibres D x y f a)
+
+def powers (X D : StrictCat 0) : Lifting X D D (Based.id D) :=
+  left (Cat X D)
+
+-- The identity projection is the total presentation of the constant
+-- final family. This concerns every input diagram, including a variable q.
+def final (X D : StrictCat 0) (q : Functor X D) :
+    Contr (Sections X D D (Based.id D) q) :=
+  FibreLaws.identity (Functor X D) q
+
+def atRepresentable (D : StrictCat 0) (x : Obj D) :=
+  Restrict.yoneda D D (Based.id D) x (left D) (powers (BasedPositive.over D x) D)
+
+end FinalPower

@@ -1,0 +1,70 @@
+/- Incoming composition uses the selected reverse only at u. The weak
+   structure supplies a whole reverse. Negative paste uses only
+   the forward comparison. -/
+import HigherCategory.NativeHomd
+import HigherCategory.NativeContra
+import HigherCategory.SignedComposition
+open NativeHomd
+namespace NativePasting
+
+def unitAt.{j} (A : WeakCat j) (F : NativeHomd.Family.{j,j} A)
+    (x : WObj.{j} A) (u : Obj (fibre.{j,j} A F x))
+    (turn : SignedComposition.UnitTurn.{j,j+1} A (classifier.{j}) F x) :
+    Obj (dependent.{j,j} A F x u x u (WId.{j} A x)) :=
+  turn.atObj u
+
+def paste.{j} (A : WeakCat j) (F : NativeHomd.Family.{j,j} A)
+    (x y z : WObj.{j} A) (f : WObj.{j} (WHom.{j} A x y)) (g : WObj.{j} (WHom.{j} A y z))
+    (u : Obj (fibre.{j,j} A F x)) (v : Obj (fibre.{j,j} A F y)) (w : Obj (fibre.{j,j} A F z))
+    (a : Obj (dependent.{j,j} A F x u y v f)) (b : Obj (dependent.{j,j} A F y v z w g))
+    (turn : SignedComposition.PairTurn.{j,j+1} A (classifier.{j}) F x y z f g) :
+    Obj (dependent.{j,j} A F x u z w (WComp.{j} A x y z g f)) :=
+  let R : StrictCat j := fibre.{j,j} A F z
+  let h := edge.{j,j} A F y z g
+  let s := (edge.{j,j} A F x z (WComp.{j} A x y z g f)).map0 u
+  let t := (edge.{j,j} A F x y f).map0 u
+  let p := compCat R s (h.map0 t) (h.map0 v) (h.map1 t v a) (turn.atObj u)
+  compCat R s (h.map0 v) w b p
+
+def weakPaste.{j} (A : WeakCat j) (P : WObj.{j+1} (WeakMap.{j,j+1} A (classifier.{j})))
+    (x y z : WObj.{j} A) (f : WObj.{j} (WHom.{j} A x y)) (g : WObj.{j} (WHom.{j} A y z)) :=
+  let F := NativeAction.forget.{j,j+1} A (classifier.{j}) P
+  let turn := SignedComposition.weakPair.{j,j+1} A (classifier.{j}) P x y z f g
+  fun (u : Obj (fibre.{j,j} A F x)) (v : Obj (fibre.{j,j} A F y)) (w : Obj (fibre.{j,j} A F z))
+      (a : Obj (dependent.{j,j} A F x u y v f)) (b : Obj (dependent.{j,j} A F y v z w g)) =>
+      paste.{j} A F x y z f g u v w a b turn
+
+def forcesTurnAt.{j} (A : WeakCat j) (F : NativeHomd.Family.{j,j} A)
+    (x y z : WObj.{j} A) (f : WObj.{j} (WHom.{j} A x y)) (g : WObj.{j} (WHom.{j} A y z))
+    (m : forall (u : Obj (fibre.{j,j} A F x)) (v : Obj (fibre.{j,j} A F y)) (w : Obj (fibre.{j,j} A F z)),
+      Obj (dependent.{j,j} A F x u y v f) -> Obj (dependent.{j,j} A F y v z w g) ->
+      Obj (dependent.{j,j} A F x u z w (WComp.{j} A x y z g f)))
+    (u : Obj (fibre.{j,j} A F x)) :
+    Obj (Hom (fibre.{j,j} A F z) ((edge.{j,j} A F x z (WComp.{j} A x y z g f)).map0 u)
+      ((edge.{j,j} A F y z g).map0 ((edge.{j,j} A F x y f).map0 u))) :=
+  let v := (edge.{j,j} A F x y f).map0 u
+  let w := (edge.{j,j} A F y z g).map0 v
+  m u v w (idCat (fibre.{j,j} A F y) v) (idCat (fibre.{j,j} A F z) w)
+
+end NativePasting
+
+namespace ContraPasting
+def unitAt.{j} (A : WeakCat j) (F : NativeContra.Family.{j,j} A)
+    (x : WObj.{j} A) (u : Obj (NativeContra.fibre.{j,j} A F x)) :
+    Obj (NativeContra.dependent.{j,j} A F x u x u (WId.{j} A x)) :=
+  (LaxMap.unit.{j,j+1} A (NativeContra.classifier.{j}) F x).atObj u
+
+def paste.{j} (A : WeakCat j) (F : NativeContra.Family.{j,j} A)
+    (x y z : WObj.{j} A) (f : WObj.{j} (WHom.{j} A x y)) (g : WObj.{j} (WHom.{j} A y z))
+    (u : Obj (NativeContra.fibre.{j,j} A F x)) (v : Obj (NativeContra.fibre.{j,j} A F y))
+    (w : Obj (NativeContra.fibre.{j,j} A F z))
+    (a : Obj (NativeContra.dependent.{j,j} A F x u y v f)) (b : Obj (NativeContra.dependent.{j,j} A F y v z w g)) :
+    Obj (NativeContra.dependent.{j,j} A F x u z w (WComp.{j} A x y z g f)) :=
+  let R : StrictCat j := NativeContra.fibre.{j,j} A F x
+  let h := NativeContra.edge.{j,j} A F x y f
+  let s := (NativeContra.edge.{j,j} A F x z (WComp.{j} A x y z g f)).map0 w
+  let t := (NativeContra.edge.{j,j} A F y z g).map0 w
+  let p := compCat R u (h.map0 v) (h.map0 t) (h.map1 v t b) a
+  let compare := LaxMap.pair.{j,j+1} A (NativeContra.classifier.{j}) F x y z f g
+  compCat R u (h.map0 t) s (compare.atObj w) p
+end ContraPasting

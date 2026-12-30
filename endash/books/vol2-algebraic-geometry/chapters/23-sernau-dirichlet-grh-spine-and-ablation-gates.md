@@ -32,7 +32,7 @@ To eliminate synthetic Goodhart risks where bridge records return unprojected `P
 
 <!-- evidence:VOL2-CH23-SERNAU-DIRICHLET-GRH-SPINE -->
 
-Keeping epistemic boundaries 100% transparent ([Appendix C](#appendix-c)):
+Read the three kinds of input separately ([Appendix C](#appendix-c)).
 
 - **Proved Universally Inside Endash (`proved-0-axioms-universal`)**: Repaired forward-Taylor $\eta(s)$ + `not_isNontrivialZetaZero_three_quarters`, `stepanov_count` + `mem_gaussFiltration_sub_defect_div_three`, centered `primeRemainderReal` + `sum_vonMangoldt_div_le` + `primeRemainder_sub_primeRemainder_floor_le` + `eventually_primeRemainder_le_rpow` + `LFunction_ne_zero_of_primeRemainder_le`, `log_product_formula` + `HeightLe_nonneg_of_one` + `covolume_add_index_nonneg` + `star_inequality`, and `sharp_genus1_hasse_trace_sq_le_four_q`;
 - **Pre-2026 Classical Literature Boundary (`classical-literature-boundary`)**: Pre-2026 published analytic continuation of $\zeta(s)$ / $L(s, \chi)$, Landau's Mellin-polar non-negative residue lemma (`IsPolar.landau`), and PNT in arithmetic progressions at the auxiliary upper cutoff $x_1$;
@@ -49,9 +49,13 @@ Under `SernauDirichletGRHBridge1`, **`sernau_dirichlet_grh_spine_from_literature
 1. **Unused-Proof-Binder Rejection (`auditDiscardedProofArguments`, `DISCARDED_PROOF_ARGUMENT`)**:
    `proof_graph.ts` and `comparator.ts` inspect elaborated kernel lambda bodies via `termMentionsVar` and deterministically reject proof-discarding lambdas (`fun (h : P) => ...` where `h` does not occur in the body);
 2. **Programmatic Semantic Ablation Harness (`runSemanticAblationCheck`)**:
-   Verifies that mutating mathematical exponents or hypotheses—(a) weakening $(\log b)^5 \mapsto (\log b)^7$ in `star_inequality`, (b) replacing centered `primeRemainderRat` with `uncenteredCesaroRampRat`, (c) dropping the $[\frac{1}{2}, 1]$ weight-rise window in `SernauRootLemma`, or (d) omitting $p = 2$ from `log_product_formula`—causes **genuine kernel typechecking failure**, proving that every proof step is load-bearing;
+   Verifies that mutating mathematical exponents or hypotheses—(a) weakening $(\log b)^5 \mapsto (\log b)^7$ in `star_inequality`, (b) replacing centered `primeRemainderRat` with `uncenteredCesaroRampRat`, (c) dropping the $[\frac{1}{2}, 1]$ weight-rise window in `SernauRootLemma`, or (d) omitting $p = 2$ from `log_product_formula`—causes **genuine kernel typechecking failure**, showing that these particular altered inputs fail the checks;
 3. **Exact `snap.env.globals` Symbol & Epistemic Citation Hygiene (`UNVERIFIED_INLINE_ENDASH_SYMBOL`, `EPISTEMIC_CITATION_VIOLATION`)**:
-   `book_compiler.ts` verifies that 100% of backticked qualified Endash identifiers across all volumes exist verbatim in `snap.env.globals` and rejects unverified preprint citations or misattributions of `New.grh` as unrestricted `Dedekind GRH`.
+   `book_compiler.ts` resolves identifiers in the audited namespace
+   prefixes against the library and rejects particular known
+   citation errors. It does not check that a claim in prose
+   follows from a declaration. The Dirichlet conditions above
+   do not range over arbitrary Dedekind zeta functions.
 
 ```en
 import AlgebraicGeometry.ConstructiveZetaSpine

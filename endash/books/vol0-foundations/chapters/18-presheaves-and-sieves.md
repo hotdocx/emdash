@@ -94,10 +94,12 @@ $$
 F^*X:=X\circ F^{\mathrm{op}}.
 $$
 
-The active construction realizes this whole operation by reusing the existing
-pullback of directed Cat-valued families. It does not invent a second calculus
-for presheaves. That economy will matter repeatedly: local geometry should
-inherit functoriality from the categorical structure already present.
+In a category-valued model we can use the pullback of directed
+families for this operation. Sections 18.1–18.3 give the mathematical
+description at that generality. For the site calculus used in Chapters
+19 and 20 we will keep a smaller amount of data. Only the proposition
+of membership and its stability under precomposition are required at
+an ordinary sieve.
 
 ## 18.2 The Representable Field Of Probes
 
@@ -144,14 +146,13 @@ postcomposing probes, and the maximal higher sieve remains maximal.
 
 <!-- evidence:PSH-YONEDA-HIGHER-SIEVE -->
 
-> **Formal status — checked.** Evidence `PSH-YONEDA-HIGHER-SIEVE`. The active
-> construction has a visible category of Cat-valued presheaves, restriction
-> along a functor, the Yoneda presheaf with value
-> $\operatorname{Hom}_{\mathcal K}(V,U)$, the restriction-oriented arrow
-> total and opposite slice, and a higher-sieve classifier whose maximal
-> object is stable under pullback. The slice and higher-sieve presentations
-> compare through a shared family representation; they are not declared to
-> be definitionally identical.
+> **Formal status — mathematical development.** The question
+> category explains the variance of a higher sieve. The entry
+> `PSH-YONEDA-HIGHER-SIEVE` checks the ordinary sieve operations
+> used below. Identifying a category of higher witnesses with
+> an equivalent slice presentation would need a comparison on
+> transformations as well. Section 29.11 gives the separate
+> representable calculation for the coherent mapping category.
 
 ## 18.3 From Witnesses To Membership
 
@@ -183,7 +184,7 @@ extra law written beside the data. It is the functorial action of the data.
 Why require a *subterminal category* rather than merely proposition-valued
 objects? Because a category with a unique object can still have many directed
 endomorphisms. Ordinary membership is intended to retain no such hidden
-motion. The active condition combines proposition-valued objects with exact
+motion. The subterminal interpretation combines proposition-valued objects with exact
 groupoidality, leaving the categorical analogues of the empty and terminal
 possibilities. The evidence that a coefficient is subterminal is itself a
 proposition, so it does not create competing ways for one arrow to belong.
@@ -233,12 +234,13 @@ $p\circ q:W\to U$.
 
 <!-- evidence:ORDINARY-SIEVE-PULLBACK -->
 
-> **Formal status — checked.** Evidence `ORDINARY-SIEVE-PULLBACK`. The active
-> construction supplies the pullback sieve, reuses the whole higher-sieve action,
-> preserves subterminal evidence, and exposes the membership computation.
-> Because an ordinary sieve retains proof fields, identity pullback is not
-> claimed to reconstruct the entire package by raw definitional reduction;
-> this does not change the membership formula above.
+> **Formal status — checked.** `ORDINARY-SIEVE-PULLBACK`.
+> `Sheaf.Sieve` packages proposition-valued membership with a
+> map witnessing closure under precomposition. The membership
+> formula gives pullback. `Sheaf.pullback_sieve_comp` handles
+> successive pullbacks. At a member every further refinement is
+> a member by `Sheaf.member_pullback_is_maximal`. This last
+> statement is pointwise.
 
 Pullback is the reason sieves are the right language for locality. A property
 stated only at $U$ can be accidental. A sieve records in advance how the
@@ -296,8 +298,9 @@ finer probes.
 <!-- evidence:COMM-RING-INVERTIBILITY-SIEVE -->
 
 > **Formal status — checked.** Evidence
-> `COMM-RING-INVERTIBILITY-SIEVE`. For a selected commutative-ring-valued
-> presheaf and section, the active construction supplies an ordinary sieve, and
+> `COMM-RING-INVERTIBILITY-SIEVE`. Given rings, restriction homomorphisms,
+> their composition law and a section, `Geometry.zariskiPrincipalSieve`
+> supplies an ordinary sieve. Its
 > membership at $p:V\to U$ computes to unit evidence for the restricted
 > section $p^*s$.
 
@@ -366,8 +369,8 @@ compete with one another.
 > **Formal status — mathematical development.** The comparison with Zeuner's
 > compact-open support is an attributed reformulation of the representation
 > problem, principally adapted from his definition of locally ringed lattices
-> and his functor-of-points development. The active emdash result in this
-> chapter is the ordinary invertibility sieve. No theorem identifying the
+> and his functor-of-points development. The checked calculation
+> here concerns the ordinary invertibility sieve. No theorem identifying the
 > general emdash site-relative scheme interface with Zeuner's qcqs schemes is
 > claimed here.
 

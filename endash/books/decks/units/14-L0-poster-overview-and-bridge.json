@@ -1,15 +1,18 @@
 {
   "id": "L0-poster-overview-and-bridge",
   "level": "L0",
-  "title": "Poster Scenes 0–1: Functorial Type Theory Overview & the Adjoint Triple",
-  "summary": "Hero overview of the ISO A0 Formal Type Theory specification (v2.8.0 / v0.2.0) and the fundamental Groupoidify-Path-Obj adjoint triple connecting directed ω-categories and univalent ∞-groupoids.",
+  "title": "Poster tour · Directed action and evaluation",
+  "summary": "Three outcomes of evaluation at an identity and the map from directed arrows to paths.",
   "volumeSlug": "vol0",
   "sectionAnchor": "appendix-formal-presentation",
   "evidenceIds": [
     "TT-EQUALITY-INDUCTION",
     "TT-WTYPE-TREES",
     "TT-NAT-TRUNC-LADDER",
-    "GROUPOIDIFY-SOURCE-FUNCTOR-ADJUNCTION"
+    "GROUPOIDIFY-SOURCE-FUNCTOR-ADJUNCTION",
+    "DIRECTED-YONEDA-RETURN",
+    "COHERENT-YONEDA-EVALUATION",
+    "SPACE-YONEDA-IDENTITIES"
   ],
   "epistemicStatus": "checked",
   "audienceTags": ["broad", "specialist", "formal-audit"],
@@ -20,49 +23,48 @@
       "id": "poster-hero",
       "kind": "title",
       "kicker": "Poster Scene 01 · Hero Banner · Spec v2.8.0",
-      "heading": "Functorial Type Theory: Directed ω-Categories & Univalent ∞-Groupoids",
+      "heading": "Functorial dependent type theory in Endash",
       "posterCardRef": "hero",
       "bullets": [
-        "**Unified Dependent Calculus**: Treats directed morphisms $f : x \\to_C y$, higher transfors, and univalent equality paths $p : x =_X y$ inside one bidirectional type theory.",
-        "**Trusted Computing Base (`29,715 LOC`)**: `7` core judgments and `215` explicit AST constructors in zero-dependency strict TypeScript (browser prover).",
-        "**Zero-Axiom Scale (`v0.2.0`)**: `17,123` machine-checked declarations (`printAxioms === []`) across **4 Monograph Volumes (`Vol. 0–III`)** with 253 active test files."
+        "`WeakCat` admits weak categories. The strict fragment computes on explicit strict presentations.",
+        "`WeakMap` and `LaxMap` have ordinary lax transformations. `WCoherent` selects coherent transformations between weak maps.",
+        "The checker spans `33,972 LOC`. The inventory distinguishes `21,261` declared names and 335 active test files."
       ],
       "formulas": [
         {
-          "label": "Directed Morphisms Without Silent Inversion vs. Univalent Groupoids",
-          "latex": "\\Gamma \\vdash C : \\mathsf{StrictCat}(u) \\le \\mathsf{GrayCat}(u), \\qquad \\Gamma \\vdash X : \\mathsf{Grpd}(u)"
+          "label": "The comparison acts on the whole Hom",
+          "latex": "G(f)s_x \\Longrightarrow s_y F(f),\\qquad f\\in A(x,y)"
         }
       ],
-      "narration": "Functorial Type Theory unifies synthetic directed category theory and univalent homotopy type theory inside a single machine-checked foundation. In endash version zero point one point four, a TypeScript kernel of about thirty-seven thousand lines implements seven bidirectional judgments and two hundred and twenty-four explicit Core constructors with zero runtime dependencies, verifying twelve thousand eight hundred and fifty-eight zero-axiom declarations across four monograph volumes.",
-      "bookProse": "The ISO A0 specification poster organizes `endash` Spec `v2.8.0` into an architectural bridge strip above nine technical cards spanning universes, bitstream duality, `Grpd(u)`, `Obj/Hom` unfolding, functorial lifting, coinductive transfors, directed HITs, Glued NbE, and metatheoretic derivations.",
+      "narration": "Functorial type theory asks what happens to a term when a variable moves along an arrow. We can repeat that question inside a Hom. A weak map carries reversible structural comparisons. A lax map carries directed ones. The choice of transformation matters independently.",
+      "bookProse": "Read the examples in Volume 0, Chapters 28 and 29. The first difference is the grade of the map. The second concerns which transformations can connect such maps.",
       "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WalkingEnd.encode"]
     },
     {
       "id": "poster-bridge",
       "kind": "diagram",
       "kicker": "Poster Scene 02 · Row 2 Architectural Bridge",
-      "heading": "The Fundamental Adjoint Triple & Four Soundness Safeguards",
+      "heading": "What can evaluation at an identity recover?",
       "posterCardRef": "bridge",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Adjoint Triple**: Free localization $\\mathsf{Groupoidify}(C) \\dashv \\mathsf{Path}(X) \\dashv \\mathsf{Obj}(C)$ links directed $\\omega$-categories to univalent $\\infty$-groupoids.",
-        "**One-Way Core Inclusion**: $\\mathsf{Core\\_incl}_C : \\mathsf{Path}(\\mathsf{Obj}\\,C) \\to C$ embeds equalities as arrows without forcing directed arrows to invert.",
-        "**Four Soundness Safeguards**: Non-collapse ($\\neg\\mathsf{IsIso}(\\mathsf{loop})$), Gray non-exchange (`;`), contravariant `Hom` lock ($\\mathsf{lock}_T$), and `Q`-free `homd`."
+        "For lax sections the return $EVs\\to s$ can be directed.",
+        "For coherent transformations from a representable the evaluation is a categorical equivalence.",
+        "For space-valued diagrams the path comparison has an extra hypothesis."
       ],
       "diagram": {
         "version": 1,
         "nodes": [
-          { "name": "cat", "label": "$\\mathsf{StrictCat}(u)$", "left": 140, "top": 90 },
-          { "name": "grpd", "label": "$\\mathsf{Grpd}(u)$", "left": 560, "top": 90 }
+          {"name": "sections", "label": "$S$", "left": 136, "top": 101},
+          {"name": "fibre", "label": "$H$", "left": 570, "top": 101}
         ],
         "arrows": [
-          { "from": "cat", "to": "grpd", "label": "$\\mathsf{Groupoidify}$", "curve": -2 },
-          { "from": "grpd", "to": "cat", "label": "$\\mathsf{Path}$" },
-          { "from": "cat", "to": "grpd", "label": "$\\mathsf{Obj}$", "curve": 2, "label_alignment": "under" }
+          {"from": "sections", "to": "fibre", "label": "$V\\;\\mathsf{evaluate}$", "curve": -2},
+          {"from": "fibre", "to": "sections", "label": "$E\\;\\mathsf{extend}$", "curve": -2, "label_alignment": "under"}
         ]
       },
-      "narration": "At the heart of the specification sits the adjoint triple Groupoidify left adjoint to Path left adjoint to Obj. Obj extracts the underlying groupoid of objects while discarding non-invertible arrows; Path equips any groupoid with reversible identity morphisms; and Groupoidify freely adjoins inverses to every directed generator. Four kernel safeguards ensure directed arrows never collapse into symmetric paths.",
-      "bookProse": "Every horizontal bridge between `StrictCat(u)` and `Grpd(u)` is explicit: `Path(X)` embeds groupoids fully faithfully, `Obj(C)` forgets directed arrows, and `Groupoidify(C)` localizes directed spines only when explicitly requested.",
+      "narration": "Think of a section on a single arrow. From its first value we can reconstruct the constant section. If the original section rises along the arrow, there is a comparison back to it, but no route down. Coherent Yoneda gives a categorical equivalence in its own mapping category. Recovering a path of transformations needs a further assumption.",
+      "bookProse": "For a weak diagram into a strict target, V evaluates a lax section at the distinguished point of the coslice. E extends that value along the diagram. The unit has an inverse. The return on an arbitrary section can be directed.",
       "crossRefs": ["endash:WalkingEnd.toCircleHom", "endash:HoTT.Circle"]
     }
   ]

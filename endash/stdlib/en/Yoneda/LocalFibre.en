@@ -1,0 +1,99 @@
+/- Local space condition for the canonical map from paths.
+   Depth counts further Homs after the one at x,y. -/
+import HigherCategory.NativeAction
+import Init.Nat
+import Yoneda.FibreLaws
+open FibreLaws
+namespace LocalFibre
+
+def Arrow.{i} (A : WeakCat i) (x y : WObj.{i} A) := WObj.{i} (WHom.{i} A x y)
+def fromPath.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : x = y) : Arrow.{i} A x y :=
+  Eq.rec.{i,i} (WObj.{i} A) x (fun z _ => Arrow.{i} A x z) (WId.{i} A x) y p
+
+def Space.{i} (D : WeakCat i) : Type i :=
+  forall (x y : WObj.{i} D), Fibres.{i} (x = y) (Arrow.{i} D x y) (fromPath.{i} D x y)
+
+def At.{i} (n : Nat) : WeakCat i -> Type i :=
+  Iteration.natural.{i+1} (fun _ => WeakCat i -> Type i)
+    Space.{i} (fun _ prev D => forall (x y : WObj.{i} D), prev (WHom.{i} D x y)) n
+
+def All.{i} (D : WeakCat i) := forall (n : Nat), At.{i} n D
+def Local.{i} (A : WeakCat i) := forall (x y : WObj.{i} A), All.{i} (WHom.{i} A x y)
+
+def next.{i} (D : WeakCat i) (h : All.{i} D) (x y : WObj.{i} D) : All.{i} (WHom.{i} D x y) :=
+  fun n => h (Nat.succ n) x y
+def underHom.{i} (A : WeakCat i) (h : Local.{i} A) (x y : WObj.{i} A) :
+    Local.{i} (WHom.{i} A x y) :=
+  next.{i} (WHom.{i} A x y) (h x y)
+
+def decode.{i} (D : WeakCat i) (s : Space.{i} D) (x y : WObj.{i} D) (f : Arrow.{i} D x y) :=
+  (s x y f).fst.fst
+def back.{i} (D : WeakCat i) (s : Space.{i} D) (x y : WObj.{i} D) (f : Arrow.{i} D x y) :
+    fromPath.{i} D x y (decode.{i} D s x y f) = f :=
+  (s x y f).fst.snd
+def forth.{i} (D : WeakCat i) (s : Space.{i} D) (x y : WObj.{i} D) (p : x = y) :
+    decode.{i} D s x y (fromPath.{i} D x y p) = p :=
+  let f := fromPath.{i} D x y p
+  let T := Sigma (r : x = y), fromPath.{i} D x y r = f
+  let c := s x y f
+  Eq.ndrec.{i,i} T c.fst (fun u => c.fst.fst = u.fst) rfl (p,rfl) (c.snd (p,rfl))
+
+theorem pathRead.{i} (T : Type i) (x y : T) (p : x = y) :
+    fromPath.{i} (WView.{i} (Path T)) x y p = p :=
+  Eq.rec.{i,i} T x (fun y p => fromPath.{i} (WView.{i} (Path T)) x y p = p) rfl y p
+
+def paths.{i} (T : Type i) : Space.{i} (WView.{i} (Path T)) :=
+  fun x y => atIdentity.{i} (x = y) (fromPath.{i} (WView.{i} (Path T)) x y)
+    (pathRead.{i} T x y)
+
+def pathAll.{i} (n : Nat) : forall (T : Type i), At.{i} n (WView.{i} (Path T)) :=
+  Iteration.natural.{i+1} (fun k => forall (T : Type i), At.{i} k (WView.{i} (Path T)))
+    paths.{i} (fun _ prev T x y => prev (x = y)) n
+
+def spaces.{i} : Local.{i+1} (WView.{i+1} (GrpdCat i)) :=
+  fun X Y n => pathAll.{i+1} n (X -> Y)
+
+theorem unique.{i} (D : WeakCat i) (s t : Space.{i} D) : s = t := by
+  funext x
+  funext y
+  exact property.{i} (x = y) (Arrow.{i} D x y) (fromPath.{i} D x y) (s x y) (t x y)
+
+def Irrelevant.{i} (n : Nat) :=
+  forall (D : WeakCat i) (p q : At.{i} n D), p = q
+
+theorem step.{i} (n : Nat) (h : Irrelevant.{i} n) (D : WeakCat i)
+    (p q : At.{i} (Nat.succ n) D) : p = q := by
+  funext x
+  funext y
+  exact h (WHom.{i} D x y) (p x y) (q x y)
+
+def atDepth.{i} (n : Nat) : Irrelevant.{i} n :=
+  Iteration.natural.{i+1} Irrelevant.{i} unique.{i} step.{i} n
+
+theorem same.{i} (A : WeakCat i) (p q : Local.{i} A) : p = q := by
+  funext x
+  funext y
+  funext n
+  exact atDepth.{i} n (WHom.{i} A x y) (p x y n) (q x y n)
+
+-- Object completeness is an additional property. Test invertibility
+-- by precomposition on mapping spaces at every target.
+def Invertible.{i} (A : WeakCat i) (x y : WObj.{i} A) (f : Arrow.{i} A x y) :=
+  forall (z : WObj.{i} A), Fibres.{i} (Arrow.{i} A y z) (Arrow.{i} A x z)
+    (fun g => WComp.{i} A x y z g f)
+def Iso.{i} (A : WeakCat i) (x y : WObj.{i} A) :=
+  Sigma (f : Arrow.{i} A x y), Invertible.{i} A x y f
+
+def unitIso.{i} (A : WeakCat i) (s : Local.{i} A) (x : WObj.{i} A) : Iso.{i} A x x :=
+  (WId.{i} A x, fun z =>
+    atIdentity.{i} (Arrow.{i} A x z) (fun g => WComp.{i} A x x z g (WId.{i} A x))
+      (fun g => decode.{i} (WHom.{i} A x z) (s x z 0)
+        (WComp.{i} A x x z g (WId.{i} A x)) g (WRight.{i} A x z g)))
+
+def toIso.{i} (A : WeakCat i) (s : Local.{i} A) (x y : WObj.{i} A) (p : x = y) :
+    Iso.{i} A x y :=
+  Eq.ndrec.{i,i} (WObj.{i} A) x (Iso.{i} A x) (unitIso.{i} A s x) y p
+
+def Complete.{i} (A : WeakCat i) (s : Local.{i} A) :=
+  forall (x y : WObj.{i} A), Fibres.{i} (x = y) (Iso.{i} A x y) (toIso.{i} A s x y)
+end LocalFibre

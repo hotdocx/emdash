@@ -1,0 +1,58 @@
+/- The library observes a native map at an arbitrary local depth.
+   A native reversal supplies the observations of a chosen inverse tree. -/
+import HigherCategory.LocalMaps
+import HigherCategory.Chosen
+import HigherCategory.NativeAction
+open Ambient
+open Chosen
+namespace ObserveNative
+
+def world.{j} : Operations.{j} :=
+  Operations.mk.{j} (WeakCat j) WObj.{j} WHom.{j} WId.{j} WComp.{j}
+
+def comparisons.{j} : Comparisons.{j} world.{j} :=
+  @Comparisons.mk.{j} world.{j} WLeft.{j} WRight.{j}
+    (fun C w x y z h g f => WAssoc.{j} C w x y z f g h)
+
+def Seed.{j} (g : Goal.{j} world.{j}) :=
+  WRev.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd
+
+def step.{j} : BinaryWitness.Rule.{j,j} (scheme.{j} world.{j}) Seed.{j} :=
+  fun g p =>
+    let A := g.fst
+    let x := g.snd.fst
+    let y := g.snd.snd.fst
+    let f := g.snd.snd.snd
+    let d := WReverse.{j} A x y f p
+    let s := WInvUnit.{j} A x y f p
+    let t := WInvCounit.{j} A x y f p
+    ((d,(s,t)),(WInvUnitChoice.{j} A x y f p,WInvCounitChoice.{j} A x y f p))
+
+def tree.{j} (g : Goal.{j} world.{j}) (p : Seed.{j} g) : Certificate.{j} world.{j} g :=
+  BinaryWitness.produce.{j,j} (scheme.{j} world.{j}) Seed.{j} step.{j} g p
+
+theorem original.{j} (A : WeakCat j) (x y : WObj.{j} A)
+    (f : WObj.{j} (WHom.{j} A x y)) (p : WRev.{j} A x y f) :
+    let g : Goal.{j} world.{j} := (A,(x,(y,f)))
+    (inspect.{j} world.{j} g (tree.{j} g p)).fst = WReverse.{j} A x y f p := rfl
+
+def associative.{j} : Associative.{j} world.{j} comparisons.{j} :=
+  fun A w x y z h g f =>
+    let a := WComp.{j} A w y z h (WComp.{j} A w x y g f)
+    let b := WComp.{j} A w x z (WComp.{j} A x y z h g) f
+    let u := WAssoc.{j} A w x y z f g h
+    tree.{j} (WHom.{j} A w z,(a,(b,u))) (WAssocChoice.{j} A w x y z f g h)
+
+def family : LocalMaps.Family world world :=
+  @LocalMaps.Family.mk world world (fun A B => WObj (LaxMap A B)) LaxMap.apply LaxMap.local
+
+def structureAt : LocalMaps.Lax world world family :=
+  @LocalMaps.Lax.mk world world family LaxMap.unit (fun A B F x y z g f => LaxMap.pair A B F x y z f g)
+
+def compareAt (n : Nat) (A B : WeakCat 0) (F : WObj (LaxMap A B)) (b : Boundary world n A) :=
+  LocalMaps.atDepth world world family structureAt n A B F b
+
+theorem firstLocal (A B : WeakCat 0) (F : WObj (LaxMap A B)) (x y : WObj A) :
+  (LocalMaps.descend world world family 1 A B F (x,(y,tt))).snd.snd = LaxMap.local A B F x y := rfl
+
+end ObserveNative

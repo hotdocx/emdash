@@ -1,0 +1,72 @@
+import Yoneda.Total
+import HigherCategory.SignedComposition
+open Marked
+open LocalFibre
+open Total
+namespace WeakCone
+
+def atPoint.{i,j} (X : WeakCat i) (B : WeakCat j) (F : Map.{i,j} X B) :=
+  WeakMap.apply.{i,j} X B F
+def send.{i,j} (X : WeakCat i) (B : WeakCat j) (F : Map.{i,j} X B) (x y : WObj.{i} X) :=
+  WeakMap.apply.{i,j} (WHom.{i} X x y)
+    (WHom.{j} B (atPoint.{i,j} X B F x) (atPoint.{i,j} X B F y)) (WeakMap.local.{i,j} X B F x y)
+def change.{i,j} (X : WeakCat i) (B : WeakCat j) (F : Map.{i,j} X B) :=
+  WeakMap.postcomposeWeak.{i,i,j} X X B F
+def push.{i,j} (X : WeakCat i) (B : WeakCat j) (F : Map.{i,j} X B) :=
+  let K := WeakMap.{i,i} X X
+  let M := WeakMap.{i,j} X B
+  send.{i,max i j} K M (change.{i,j} X B F)
+
+def pull.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A) :=
+  WeakMap.thenWeak.{i,i,j} (coslice.{i} A a) A B (projection.{i,i} A (Presented.represent.{i} A a)) F
+
+def start.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A) :=
+  let X := coslice.{i} A a
+  WeakMap.thenWeak.{i,i,j} X X B (fixed.{i} A a) (pull.{i,j} A B F a)
+
+def finish.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A) :=
+  let X := coslice.{i} A a
+  WeakMap.thenWeak.{i,i,j} X X B (WeakMap.identity.{i} X) (pull.{i,j} A B F a)
+
+def image.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A) :
+    Arrow.{max i j} (WeakMap.{i,j} (coslice.{i} A a) B) (start.{i,j} A B F a) (finish.{i,j} A B F a) :=
+  let X := coslice.{i} A a
+  push.{i,j} X B (pull.{i,j} A B F a) (fixed.{i} A a) (WeakMap.identity.{i} X) (cone.{i} A a)
+
+def component.{i,j} (X : WeakCat i) (B : WeakCat j) (P D : Map.{i,j} X B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} X B) P D) :=
+  Component.{i,j} (X,(B,(P,(D,s))))
+
+theorem transport.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (a x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    component.{i,j} (coslice.{i} A a) B (start.{i,j} A B F a) (finish.{i,j} A B F a)
+      (image.{i,j} A B F a) (x,p) = send.{i,j} A B F a x p := rfl
+
+def sections.{i,j} (X : WeakCat i) (B : WeakCat j) (P D : Map.{i,j} X B) :=
+  WHom.{max i j} (WeakMap.{i,j} X B) P D
+def build.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A)
+    (P : Map.{i,j} (coslice.{i} A a) B) :=
+  let C := WeakMap.{i,j} (coslice.{i} A a) B
+  WPost.{max i j} C P (start.{i,j} A B F a) (finish.{i,j} A B F a) (image.{i,j} A B F a)
+
+def value.{i,j} (X : WeakCat i) (B : WeakCat j) (P D : Map.{i,j} X B) (w : WObj.{i} X) :=
+  WeakMap.local.{max i j,j} (WeakMap.{i,j} X B) B (WeakMap.evaluation.{i,j} X B w) P D
+def evaluation.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A)
+    (P : Map.{i,j} (coslice.{i} A a) B) :=
+  value.{i,j} (coslice.{i} A a) B P (finish.{i,j} A B F a) (source.{i} A a)
+
+def extend.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A)
+    (P : Map.{i,j} (coslice.{i} A a) B) :=
+  let X := coslice.{i} A a
+  WeakMap.apply.{max i j,max i j} (sections.{i,j} X B P (start.{i,j} A B F a))
+    (sections.{i,j} X B P (finish.{i,j} A B F a)) (build.{i,j} A B F a P)
+
+theorem formula.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (a : WObj.{i} A)
+    (P : Map.{i,j} (coslice.{i} A a) B)
+    (s : WObj.{max i j} (sections.{i,j} (coslice.{i} A a) B P (start.{i,j} A B F a)))
+    (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    let X := coslice.{i} A a
+    component.{i,j} X B P (finish.{i,j} A B F a) (extend.{i,j} A B F a P s) (x,p) =
+      WComp.{j} B (atPoint.{i,j} X B P (x,p)) (atPoint.{i,j} A B F a) (atPoint.{i,j} A B F x)
+        (send.{i,j} A B F a x p) (component.{i,j} X B P (start.{i,j} A B F a) s (x,p)) := rfl
+end WeakCone

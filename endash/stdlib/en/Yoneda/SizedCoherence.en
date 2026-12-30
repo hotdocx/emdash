@@ -1,0 +1,82 @@
+import Yoneda.RaiseDiagrams
+import Yoneda.ChangeSize
+import Yoneda.CrossFromExchange
+open Coherent
+open CoherentProjection
+open LocalFibre
+open Marked
+namespace SizedCoherence
+
+def left.{i} (A : WeakCat i) (x y : WObj.{i} A) := WPostIdentityChoice.{i} A x y
+def right.{i} (A : WeakCat i) (x y : WObj.{i} A) := WPreIdentityChoice.{i} A x y
+
+theorem atRight.{i} (A : WeakCat i) (x y : WObj.{i} A) :
+    let H := WHom.{i} A x y
+    let k := WPre.{i} A x x y (WId.{i} A x)
+    project.{i,i} H H k (WeakMap.identity.{i} H) (WPreIdentity.{i} A x y) =
+      WeakMap.rightUnit.{i} A x y := rfl
+
+theorem atLeft.{i} (A : WeakCat i) (x y : WObj.{i} A) :
+    let H := WHom.{i} A x y
+    let k := WPost.{i} A x y y (WId.{i} A y)
+    project.{i,i} H H (WeakMap.identity.{i} H) k (WPostIdentity.{i} A x y) =
+      WeakMap.leftUnit.{i} A x y := rfl
+
+theorem pre.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (p q : Arrow.{i} A x y) (s : Arrow.{i} (WHom.{i} A x y) p q) :
+    let H := WHom.{i} A x y
+    let L := WHom.{i} A y z
+    let W := WHom.{i} A x z
+    let t := WeakCone.send.{i,i+1} H (M.{i,i} L W) (WPreFamily.{i} A x y z) p q s
+    project.{i,i} L W (WPre.{i} A x y z p) (WPre.{i} A x y z q) t =
+      CurriedInterchange.first.{i} A x y z p q s := rfl
+theorem post.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (p q : Arrow.{i} A y z) (s : Arrow.{i} (WHom.{i} A y z) p q) :
+    let H := WHom.{i} A y z
+    let L := WHom.{i} A x y
+    let W := WHom.{i} A x z
+    let t := WeakCone.send.{i,i+1} H (M.{i,i} L W) (WPostFamily.{i} A x y z) p q s
+    project.{i,i} L W (WPost.{i} A x y z p) (WPost.{i} A x y z q) t =
+      CurriedInterchange.second.{i} A x y z p q s := rfl
+
+def prior.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  WPreFamily.{(max (max i j) k)+1} C.{max (max i j) k} X Y Z
+def later.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  WPostFamily.{(max (max i j) k)+1} C.{max (max i j) k} X Y Z
+
+def joint.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k)
+    (F G : Map.{i,j} A B) (P Q : Map.{j,k} B D)
+    (s : WObj.{max i (j+1)} (T.{i,j} A B F G))
+    (t : WObj.{max j (k+1)} (T.{j,k} B D P Q)) :=
+  let X := WRaise.{i,max (max i j) k} A
+  let Y := WRaise.{j,max (max i j) k} B
+  let Z := WRaise.{k,max (max i j) k} D
+  let e := RaiseDiagrams.map.{i,j,k} A B
+  let d := RaiseDiagrams.map.{j,k,i} B D
+  let h := RaiseDiagrams.image.{i,j,k} A B F G s
+  let r := RaiseDiagrams.image.{j,k,i} B D P Q t
+  WExchangeChoice.{(max (max i j) k)+1} C.{max (max i j) k} X Y Z (e F) (e G) (d P) (d Q) h r
+
+theorem mixed.{i,j,k} (A : WeakCat i) (B : WeakCat j) (D : WeakCat k)
+    (F G : Map.{i,j} A B) (P Q : Map.{j,k} B D)
+    (s : WObj.{max i (j+1)} (T.{i,j} A B F G))
+    (t : WObj.{max j (k+1)} (T.{j,k} B D P Q)) (x : WObj.{i} A) :
+    let X := WRaise.{i,max (max i j) k} A
+    let Y := WRaise.{j,max (max i j) k} B
+    let Z := WRaise.{k,max (max i j) k} D
+    let e := RaiseDiagrams.map.{i,j,k} A B
+    let d := RaiseDiagrams.map.{j,k,i} B D
+    let h := RaiseDiagrams.image.{i,j,k} A B F G s
+    let r := RaiseDiagrams.image.{j,k,i} B D P Q t
+    let f := WeakCone.component.{i,j} A B F G (project.{i,j} A B F G s) x
+    let v := WeakMap.apply.{i,j} A B
+    CrossFromExchange.square.{max (max i j) k} X Y Z (e F) (e G) (d P) (d Q) h r x =
+      WeakMap.observe.{j,k} B D [P,Q,project.{j,k} B D P Q t] [v F x,v G x,f] := rfl
+
+end SizedCoherence

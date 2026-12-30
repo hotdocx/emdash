@@ -7,7 +7,7 @@ This repository provides everything an AI/LLM agent needs to author, inspect, re
 - `prebuilt/endash-cli.cjs` — Standalone Node.js CLI (`check`, `goals`, `axioms`, `eval`, `cas`, `tags`, `pkg build`, `book check|build|query`, `compare-challenge`, `stdlib`).
 - `prebuilt/endash-mcp.cjs` — Zero-dependency JSON-RPC 2.0 STDIO Model Context Protocol (MCP) server exposing 8 agentic tools (`endash_check_module`, `endash_goals_at`, `endash_run_tactic_probe`, `endash_cas_certify`, `endash_list_stdlib`, `endash_query_tags`, `endash_verify_challenge`, `endash_query_book`).
 - `prebuilt/types/sdk.d.ts` — Full TypeScript `.d.ts` interface definitions for programmatic AST/elaborator/CAS usage and native library inspection.
-- `stdlib/en/` — **327 plain-source `.en` files** (`315` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `Computability/`, `GroupTheory/`, `HigherAlgebra/`, `HigherCategory/`, `Realizability/` + `12` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
+- `stdlib/en/` — **516 plain-source `.en` files** (`504` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `Computability/`, `GroupTheory/`, `HigherAlgebra/`, `HigherCategory/`, `Realizability/` + `12` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
 - `stdlib/ts/` — **42 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
 - `books/` — Source Markdown, `evidence.json`, and literature catalogs for Volumes `0`, `I`, `II`, and `III`, plus rendered PDFs in `books/pdf/`.
 - `LANGUAGE_AND_TOOLING_GUIDE.md`, `SPECIFICATION.md`, & `RESEARCH_PAPER.md` — Complete `.en` grammar, tactic catalog, attribute syntax, type-theoretic rules, and research article.
@@ -34,6 +34,21 @@ builds the two projections by ordinary Hom on signed contexts.
 all earlier faces. For a moving tetrahedron see
 `HigherCategory.MovementGeometry`. Check the type of a movement
 with `#movement` before trying to fill a directed comparison.
+
+Use `fun^w` to introduce a weak map when the body has directed
+action. For a changing diagram, keep the input in the correct
+mapping category. The example in the [guide](./LANGUAGE_AND_TOOLING_GUIDE.md#coherent-evaluation)
+tests both universe orders. Choose `WCoherent` for an intrinsically
+coherent transformation. To test a given lax cell, start with
+`Yoneda.ActualNat`. A proof that a comparison can be reversed
+does not select the reverse for a computation.
+
+For the indexed truncation convention see `HigherCategory.TruncatedTypes`.
+Index zero gives propositions and index one gives sets. In
+`Realizability.ClassifierObstruction` use `TruncatedSphere`
+for the truncation of the iterated suspension of Bool. At height
+one a doubled loop distinguishes this type from a delooping of
+the two-element group.
 
 ## 2. Recommended Agent Loop for Authoring `.en` Proofs
 

@@ -1,0 +1,76 @@
+/- Both signed pastes and change of anchor as a whole variable. -/
+import Yoneda.Anchor
+open LocalFibre
+open Marked
+open SignedSite
+open Anchor
+namespace AnchorLeg
+def inEdge.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) :=
+  let T := plus.{i,j} A B F
+  WeakCone.send.{max i j,max i j} (T c) (T b) (pre.{i,j} A B F b c f)
+def outEdge.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) :=
+  let T := minus.{i,j} A B F
+  WeakCone.send.{max i j,max i j} (T b) (T c) (post.{i,j} A B F b c f)
+
+theorem first.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (x y : WObj.{max i j} (plus.{i,j} A B F c))
+    (p : Arrow.{max i j} (plus.{i,j} A B F c) x y) :
+    let X := WeakMap.apply.{i,j} A B F x.fst
+    let Y := WeakMap.apply.{i,j} A B F y.fst
+    let q := WeakCone.send.{i,j} A B F x.fst y.fst p.fst
+    let r := WComp.{j} B c X Y q x.snd
+    let s := WComp.{j} B b c X x.snd f
+    let h := liftPre.{j} B b c Y f r y.snd p.snd
+    let k := WAssoc.{j} B b c X Y f x.snd q
+    inEdge.{i,j} A B F b c f x y p =
+      (p.fst,WComp.{j} (WHom.{j} B b Y) (WComp.{j} B b X Y q s) (WComp.{j} B b c Y r f)
+        (WComp.{j} B b c Y y.snd f) h k) := rfl
+
+theorem second.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (x y : WObj.{max i j} (minus.{i,j} A B F b))
+    (p : Arrow.{max i j} (minus.{i,j} A B F b) x y) :
+    let X := WeakMap.apply.{i,j} A B F x.fst
+    let Y := WeakMap.apply.{i,j} A B F y.fst
+    let q := WeakCone.send.{i,j} A B F x.fst y.fst p.fst
+    let r := WComp.{j} B X Y b y.snd q
+    let s := WComp.{j} B Y b c f y.snd
+    let h := liftPost.{j} B X b c f x.snd r p.snd
+    let k := WAssoc.{j} B X Y b c q y.snd f
+    outEdge.{i,j} A B F b c f x y p =
+      (p.fst,WComp.{j} (WHom.{j} B X c) (WComp.{j} B X b c f x.snd) (WComp.{j} B X b c f r)
+        (WComp.{j} B X Y c s q) k h) := rfl
+
+def varies.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f g : Arrow.{j} B b c) (t : Arrow.{j} (WHom.{j} B b c) f g) :=
+  let T := plus.{i,j} A B F
+  WeakCone.send.{j,max i j} (WHom.{j} B b c) (WeakMap.{max i j,max i j} (T c) (T b))
+    (WAnchorIn.{i,j} A B F b c) f g t
+
+theorem vertical.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f g : Arrow.{j} B b c) (t : Arrow.{j} (WHom.{j} B b c) f g)
+    (z : WObj.{max i j} (plus.{i,j} A B F c)) :
+    let T := plus.{i,j} A B F
+    let u := Anchor.incoming.{i,j} A B F b c f z
+    let v := Anchor.incoming.{i,j} A B F b c g z
+    let e := WId.{max i j} (T b) u
+    let X := WeakMap.apply.{i,j} A B F z.fst
+    let p := WeakCone.send.{i,j} A B F z.fst z.fst (WId.{i} A z.fst)
+    let k := liftPost.{j} B b c X z.snd f g t
+    WeakCone.component.{max i j,max i j} (T c) (T b) (pre.{i,j} A B F b c f) (pre.{i,j} A B F b c g)
+      (varies.{i,j} A B F b c f g t) z =
+      (WId.{i} A z.fst,WComp.{j} (WHom.{j} B b X) (WComp.{j} B b X X p u.snd)
+        u.snd v.snd k e.snd) := rfl
+
+theorem higher.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (x y : WObj.{max i j} (plus.{i,j} A B F c))
+    (p q : Arrow.{max i j} (plus.{i,j} A B F c) x y)
+    (m : Arrow.{max i j} (WHom.{max i j} (plus.{i,j} A B F c) x y) p q) :
+    let T := plus.{i,j} A B F
+    let r := Anchor.incoming.{i,j} A B F b c f
+    let L := WHom.{max i j} (T c) x y
+    let R := WHom.{max i j} (T b) (r x) (r y)
+    let J := WeakMap.local.{max i j,max i j} (T c) (T b) (pre.{i,j} A B F b c f) x y
+    (WeakCone.send.{max i j,max i j} L R J p q m).fst = m.fst := rfl
+end AnchorLeg

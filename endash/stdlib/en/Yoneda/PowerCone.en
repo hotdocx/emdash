@@ -1,0 +1,62 @@
+/- A map into a weak coslice supplies a cone with the actual
+   substitutions at both ends. This construction uses WBased only
+   for the identity on the coslice. It does not classify all cones. -/
+import Yoneda.WeakCone
+open Total
+open LocalFibre
+open Marked
+namespace PowerCone
+
+def to.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) := Map.{i,j} K (coslice.{j} A a)
+
+def restrict.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) :=
+  let X := coslice.{j} A a
+  let R := WeakMap.precomposeWeak.{i,j,j} K X X r
+  WeakMap.local.{j,max i j} (WeakMap.{j,j} X X) (WeakMap.{i,j} K X) R
+    (fixed.{j} A a) (WeakMap.identity.{j} X)
+
+def start.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) :=
+  let X := coslice.{j} A a
+  WeakMap.thenWeak.{i,j,j} K X X r (fixed.{j} A a)
+
+def finish.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) :=
+  let X := coslice.{j} A a
+  WeakMap.thenWeak.{i,j,j} K X X r (WeakMap.identity.{j} X)
+
+def lift.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) :
+    Arrow.{max i j} (WeakMap.{i,j} K (coslice.{j} A a)) (start.{i,j} K A a r) (finish.{i,j} K A a r) :=
+  let X := coslice.{j} A a
+  let T := WHom.{j} (WeakMap.{j,j} X X) (fixed.{j} A a) (WeakMap.identity.{j} X)
+  let U := WHom.{max i j} (WeakMap.{i,j} K X) (start.{i,j} K A a r) (finish.{i,j} K A a r)
+  WeakMap.apply.{j,max i j} T U (restrict.{i,j} K A a r) (cone.{j} A a)
+
+theorem object.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) (x : WObj.{i} K) :
+    let X := coslice.{j} A a
+    let p := WeakMap.apply.{i,j} K X r x
+    WeakCone.component.{i,j} K X (start.{i,j} K A a r) (finish.{i,j} K A a r) (lift.{i,j} K A a r) x =
+      (p.snd,WRight.{j} A a p.fst p.snd) := rfl
+
+theorem square.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a)
+    (x y : WObj.{i} K) (f : Arrow.{i} K x y) :
+    let X := coslice.{j} A a
+    let p := WeakMap.apply.{i,j} K X r
+    let z := WeakCone.send.{i,j} K X r x y f
+    WeakMap.observe.{i,j} K X [start.{i,j} K A a r,finish.{i,j} K A a r,lift.{i,j} K A a r] [x,y,f] =
+      WeakMap.observe.{j,j} X X [fixed.{j} A a,WeakMap.identity.{j} X,cone.{j} A a] [p x,p y,z] := rfl
+
+def projected.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) :=
+  let X := coslice.{j} A a
+  let p := projection.{j,j} A (Presented.represent.{j} A a)
+  WeakCone.send.{max i j,max i j} (WeakMap.{i,j} K X) (WeakMap.{i,j} K A)
+    (WeakMap.postcomposeWeak.{i,j,j} K X A p) (start.{i,j} K A a r) (finish.{i,j} K A a r)
+    (lift.{i,j} K A a r)
+
+theorem leg.{i,j} (K : WeakCat i) (A : WeakCat j) (a : WObj.{j} A) (r : to.{i,j} K A a) (x : WObj.{i} K) :
+    let X := coslice.{j} A a
+    let p := projection.{j,j} A (Presented.represent.{j} A a)
+    let u := WeakMap.thenWeak.{i,j,j} K X A (start.{i,j} K A a r) p
+    let v := WeakMap.thenWeak.{i,j,j} K X A (finish.{i,j} K A a r) p
+    WeakCone.component.{i,j} K A u v (projected.{i,j} K A a r) x =
+      (WeakMap.apply.{i,j} K X r x).snd := rfl
+
+end PowerCone

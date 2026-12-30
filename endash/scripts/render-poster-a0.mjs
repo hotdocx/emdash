@@ -340,13 +340,13 @@ export function generateQrCodeSvg(url, darkColor = '#0f172a', lightColor = '#fff
 }
 
 // ----------------------------------------------------------------------------
-// Inline Vector SVG Diagrams (Adjoint Triple + Coinductive 3-Cell Cylinder)
+// Inline Vector SVG Diagrams (Free inversion + Coinductive 3-Cell Cylinder)
 // ----------------------------------------------------------------------------
 const SVG_SERIF = "'KaTeX_Main', 'Liberation Serif', 'DejaVu Serif', 'Noto Sans Math', serif";
 const SVG_SANS = "'KaTeX_SansSerif', 'Noto Sans', 'DejaVu Sans', sans-serif";
 
-export const adjointTripleSvg = `
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 262" class="diagram-svg" role="img" aria-label="Adjoint triple Groupoidify dashv Path dashv Obj">
+export const inversionSvg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 262" class="diagram-svg" role="img" aria-label="Free inversion, path categories and the object projection">
   <defs>
     <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
       <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e3a8a"/>
@@ -364,7 +364,7 @@ export const adjointTripleSvg = `
   <text x="148" y="52" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="22" fill="#0f524b">Directed ω-Categories</text>
   <text x="148" y="83" text-anchor="middle" font-family="${SVG_SERIF}" font-size="19.5" fill="#0f172a">StrictCat(u) ≤ GrayCat(u)</text>
   <line x1="32" y1="99" x2="264" y2="99" stroke="#99f6e4" stroke-width="1.6"/>
-  <text x="148" y="125" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">• Strict ω-functors + lax ω-transfors</text>
+  <text x="148" y="125" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">Strict maps, lax transformations</text>
   <text x="148" y="150" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">• Cat<tspan dy="3.5" font-size="11.5">cart</tspan><tspan dy="-3.5">(u) : Strict,  Cat</tspan><tspan dy="3.5" font-size="11.5">lax</tspan><tspan dy="-3.5">(u) : Gray</tspan></text>
   <text x="148" y="175" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">• Non-invertible k-cells ∀ k ≥ 1</text>
 
@@ -389,8 +389,8 @@ export const adjointTripleSvg = `
   <rect x="358" y="84" width="224" height="31" rx="6.5" fill="#ffffff" stroke="#5eead4" stroke-width="1.6"/>
   <text x="470" y="105" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="19" fill="#0f766e">Path(X) : StrictCat(u)</text>
 
-  <!-- Turnstile 2 -->
-  <text x="470" y="137" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="19" fill="#475569">⊥</text>
+  <!-- Projection to the object type -->
+  <text x="470" y="137" text-anchor="middle" font-family="${SVG_SANS}" font-size="14" fill="#475569">Obj(Path X) ≡ X</text>
 
   <!-- Bottom Arrow: Obj (C -> Grpd) -->
   <path d="M 292 148 C 398 172, 542 172, 646 148" fill="none" stroke="#1e3a8a" stroke-width="2.7" marker-end="url(#arr-navy)"/>
@@ -1048,8 +1048,8 @@ code.inline-code {
   <header class="hero-banner">
     <div class="hero-main">
       <div class="hero-eyebrow">Formal Type Theory Specification &nbsp;·&nbsp; endash · v${POSTER_SPEC_PINS.endashVersion} &nbsp;·&nbsp; Spec v${POSTER_SPEC_PINS.specVersion}</div>
-      <h1 class="hero-title">Functorial Type Theory: A Proof Assistant for ω-Categories</h1>
-      <p class="hero-subtitle">Univalent ∞-Groupoids, Directed Strict &amp; Gray ω-Categories, Coinductive ω-Transfors, and Machine-Checked Mathematics in <strong>endash</strong></p>
+      <h1 class="hero-title">Functorial Dependent Type Theory in Endash</h1>
+      <p class="hero-subtitle">Weak ω-categories, weak or lax functors and iterated transformations, with a computational strict fragment</p>
       <div class="hero-pills">
         <span class="hero-pill">${POSTER_SPEC_PINS.tcbLocFormatted} LOC Zero-Dependency Glued-NbE Kernel</span>
         <span class="hero-pill">${POSTER_SPEC_PINS.judgmentCount} Judgments &amp; ${POSTER_SPEC_PINS.coreAstConstructors} Explicit Core Constructors</span>
@@ -1071,14 +1071,14 @@ code.inline-code {
 
   <!-- ==================== ROW 2: ARCHITECTURAL BRIDGE STRIP ==================== -->
   <section class="bridge-strip">
-    <div>${adjointTripleSvg}</div>
+    <div>${inversionSvg}</div>
     <div class="safeguards-box">
-      <h2 class="safeguards-title">Why Strict ω-Functors + Coinductive Lax ω-Transfors + StrictCat ≤ GrayCat?</h2>
+      <h2 class="safeguards-title">What can evaluation at an identity recover?</h2>
       <div class="safeguards-grid">
-        <div class="sg-item"><strong>1. No Eckmann–Hilton Collapse:</strong> ${m('\\CatLax(u) : \\GrayCat(u+1)')} retains unilateral whiskering without Cartesian middle-four interchange, while ${m('\\Path(X)')} hosts full univalent homotopy (${m('\\pi_1(\\SOne) \\simeq \\Int')}).</div>
-        <div class="sg-item"><strong>2. Decidable ω-Functoriality:</strong> Strict ω-functors avoid undecidable weak-ω coherence word problems, while positive cells of ${m('\\Functor_m(A,B)')} form an untruncated coinductive lax ω-transfor tower (${m('k \\ge 1')}).</div>
-        <div class="sg-item"><strong>3. Q-Free Dependent Fibrations:</strong> Directed families are ${m('\\Catd_u(K) := \\Functor(K, \\CatCart(u))')} with ${m('\\Pi_K \\Const_K(C) \\cong \\Functor_{\\lax}(K, C)')} and 2-periodic totals ${m('\\Sigma^+(K,E), \\Sigma^-(B,H)')}—zero profunctor hierarchy ${m('Q')}.</div>
-        <div class="sg-item"><strong>4. Small Trusted Core + LCF CAS:</strong> Lean-4-style <code class="inline-code">.en</code> modules, implicit unification, tactics, and <code class="inline-code">BigInt</code> SNF/Gröbner/spectral solvers elaborate to explicit Core derivations verified with <code class="inline-code">printAxioms = []</code>.</div>
+        <div class="sg-item"><strong>1. A directed return.</strong> For lax sections on ${m("a/A")}, evaluation at ${m("(a,1_a)")} and extension have a reversible unit. The return ${m("EVs\\to s")} can be irreversible.</div>
+        <div class="sg-item"><strong>2. Coherent Yoneda.</strong> For weak ${m("G")} and ${m("Y_a=A(a,-)")}, evaluation ${m("s\\mapsto s_a(1_a)")} gives a categorical equivalence ${m("[A,\\mathcal{C}](Y_a,G)\\simeq\\uparrow G(a)")}.</div>
+        <div class="sg-item"><strong>3. The inverse acts on arrows.</strong> Extend ${m("u")} by ${m("f\\mapsto G(f)u")}. Coherent transformations have reversible mixed comparisons. Their components may be directed.</div>
+        <div class="sg-item"><strong>4. Paths need a hypothesis.</strong> For space diagrams, modifications in the direct Hom are invertible. Local univalence there gives the equivalence of types.</div>
       </div>
     </div>
   </section>
@@ -1096,12 +1096,12 @@ code.inline-code {
           <h2 class="card-title">Universe Stratification &amp; Classifier ω-Categories</h2>
         </div>
         <div class="card-body">
-          <p>At each level the native category profiles share strict units and composition. They differ on interchange.</p>
+          <p>Strict, path-natural and Gray profiles share strict composition. They differ on simultaneous changes.</p>
           <ul class="tight-list">
             <li>${m('\\Grpd(u)')}: intensional Martin-Löf ∞-groupoids; embeds faithfully into ${m('\\StrictCat(u)')} via ${m('\\Path(X)')}.</li>
             <li>${m('\\StrictCat(u)')}: strict ω-categories admitting simultaneous product composition ${m('\\Hom_C(x,y) \\times \\Hom_C(y,z) \\to \\Hom_C(x,z)')} (Godement interchange holds judgmentally).</li>
             <li>${m('\\GrayCat(u)')}: sesqui-/Gray-ω-categories with unilateral composition functors ${m('(g \\circ -)')} and ${m('(- \\circ f)')}, without simultaneous ${m('\\times')}-interchange.</li>
-            <li><strong>CatNatural</strong> retains paths of naturality. <strong>CatLax 0</strong> is Gray. The library supplies directed unit constraints, associators and chosen inverse witnesses.</li>
+            <li><strong>CatNatural</strong> retains paths. <strong>CatLax 0</strong> is Gray. In <strong>WeakCat</strong> the structural unitors, associators and exchange have chosen inverse witnesses.</li>
           </ul>
           <table class="spec-table">
             <thead>
@@ -1128,7 +1128,7 @@ code.inline-code {
           <h2 class="card-title">Bitstream Duality Group ${m('\\DGrp')} &amp; Bunched Contexts</h2>
         </div>
         <div class="card-body">
-          <p>Dimension-1 opposite ${m('T = (-)^{\\mathsf{op}}')} and all-cell opposite ${m('O = (-)^\\circ')} generate the abelian exponent-2 group of eventually-constant bitstreams ${m('\\DGrp := \\{\\sigma : \\Nat_{\\ge 1} \\to \\{0,1\\}\\} \\cong \\Int_2^* \\times \\Int_2')}, represented in ${m('O(1)')} by ${m('(\\mathsf{diff}, \\mathsf{tail}) \\in \\Nat \\times \\{0,1\\}')} with ${m('\\sigma(d) = \\mathsf{tail} \\oplus \\mathsf{bit}_{d-1}(\\mathsf{diff})')}:</p>
+          <p>Dualities choose dimensions independently with an eventually two-periodic tail. In dimension ${m("d")} use ${m("\\sigma(d)=t_{d\\bmod 2}\\oplus\\mathsf{bit}_{d-1}(\\mathsf{diff})")}. Composition is XOR. In the table below both tail bits coincide.</p>
           <table class="spec-table">
             <thead>
               <tr><th>Gen.</th><th>${m('(\\mathsf{diff},\\mathsf{tail})')}</th><th>Bits ${m('\\sigma(1,2,3,\\dots)')}</th><th>Shift Operators &amp; Involutive Laws</th></tr>
@@ -1173,12 +1173,13 @@ code.inline-code {
           <div class="subhead">Inductive ${m('\\WType')}-Trees, Univalence, &amp; ${m('\\Nat')}-Indexed Truncation</div>
           <p>${m('\\Grpd(u)')} has ${m('\\Pi, \\Sigma')} (${m('\\beta,\\eta')}), ${m('\\Unit')} (${m('\\eta')}), ${m('\\Empty, \\mathsf{Bool}, \\Nat, +, \\mathsf{List}')}, polynomial well-founded trees ${m('\\WType_{a:A} B(a)')} (including ∞-groupoid branching ${m('B(a)')}), and involutive spines ${m('x =_A y')} (${m('p^{-1} \\bullet p \\equiv \\refl_x')}, no UIP):</p>
           <div class="eq-box navy" style="font-size:17.4pt;">
-            ${m('J(A,x,P,d,x,\\refl_x) \\equiv d, \\qquad \\coe(\\ua(f,g,\\eta,\\varepsilon), a) \\equiv f(a), \\qquad \\coe(\\sym(\\ua\\,e), b) \\equiv g(b)')}<br/>
+            ${m("J(A,x,P,d,x,\\refl_x)\\equiv d, \\qquad \\coe(\\ua\\,e,a)\\equiv e.\\mathsf{to}(a), \\qquad \\coe(\\sym(\\ua\\,e),b)\\equiv e^{-1}(b)")}<br/>
             ${m('\\welim(P,\\mathsf{step},\\supm(a,f)) \\;\\equiv\\; \\mathsf{step}(a,\\,f,\\,\\lambda b.\\,\\welim(P,\\mathsf{step},f(b)))')}
           </div>
           <ul class="tight-list">
-            <li><strong>Uniform Truncation (${m('\\Trunc(d, X) = \\|X\\|_{d-1}, \\; d \\in \\Nat')}):</strong> ${m('\\IsTrunc_{d-1}(P)')}-gated ${m('\\truncInd')} (${m('d{=}0')}: ${m('\\|X\\|_{-1}')} prop-truncation blocking Kraus's Paradox; ${m('d{=}1')}: ${m('\\|X\\|_0')} set quotients; ${m('d{=}3')}: ${m('K(\\Int,2)')}), with judgmental ${m('\\truncInd(\\dots, \\lvert x\\rvert) \\equiv i(x)')}.</li>
+            <li><strong>Uniform truncation.</strong> ${m("\\Trunc(d,X)=\\|X\\|_{d-1}")} starts with propositions at zero and sets at one. Restricting a map along the point constructor is an equivalence when its target has the indicated bound.</li>
             <li><strong>Higher Groupoids (${m('\\SOne, \\Pushout(f,g), \\mathsf{ua\\_id\\_loop}')}):</strong> Point constructors compute judgmentally (${m('\\mathsf{ind}(\\mathsf{base}) \\equiv b')}) with propositional path-β (${m('\\apd(\\mathsf{ind}, \\mathsf{loop}) = \\ell')}).</li>
+            <li><strong>Two kinds of evidence.</strong> An inverse with two homotopies gives contractible fibres. For types of the same truncation bound, univalence identifies paths of packages with equivalences of their carriers.</li>
           </ul>
         </div>
       </section>
@@ -1217,6 +1218,8 @@ code.inline-code {
             ${ruleBox(['\\sigma \\in \\DGrp', '\\mathsf{lock}_{s_F(\\sigma)}(\\Gamma) \\vdash_{\\fun} \\ulcorner E \\urcorner : \\CatCart(u)'], '\\Gamma \\vdash_{\\fun} \\ulcorner \\Dual(\\sigma, E) \\urcorner : \\CatCart(u)', 'FUN-DUAL')}
           </div>
           <p><strong>Contravariant Guard:</strong> <code class="inline-code">FUN-HOM</code> statically rejects diagonal ${m('\\lambda^f(x:C).\\,\\Hom_C(x,x)')} because in ${m('\\mathsf{lock}_T(\\Gamma; x:^{\\fun} C)')}, ${m('s=x')} has type ${m('C^{\\mathsf{op}} \\not\\equiv C')}!</p>
+          <div class="subhead">The coherent classifier</div>
+          <div class="eq-box">${m("\\mathsf{WCat}_i(A,B)\\equiv\\mathsf{WCoherent}(A,B)")}. Its objects are weak maps. A transformation restricts to a coherent comparison of the two rows on ${m("A(x,y)")}.</div>
         </div>
       </section>
 
@@ -1253,22 +1256,24 @@ code.inline-code {
       <section class="card theme-teal" style="flex: 1.24;">
         <div class="card-header">
           <span class="card-num">6</span>
-          <h2 class="card-title">Coinductive ω-Transfors (${m('k \\ge 1')}) &amp; Q-Free Dependent ${m('\\Sigma^\\pm / \\Pi')}</h2>
+          <h2 class="card-title">Transformations, Dependent Hom and Signed Totals</h2>
         </div>
         <div class="card-body">
           <ul class="tight-list">
-            <li><strong>1-Transfors (${m('\\varepsilon : F \\Rightarrow_m G')}):</strong> Point ${m('\\varepsilon_x : F[x] \\to_B G[x]')}, Došen off-diagonal ${m('\\varepsilon[f] := \\varepsilon_y \\circ F[f]')} (${m('\\cart/\\lax')}), and coinductive laxity ${m('\\varepsilon_{\\lax}(f) : G[f] \\circ \\varepsilon_x \\Rightarrow_B \\varepsilon_y \\circ F[f]')} obeying ${m('\\varepsilon_{\\lax}(g \\circ f) \\equiv (\\varepsilon_{\\lax}(g) \\triangleleft F[f]) \\circ_2 (G[g] \\triangleright \\varepsilon_{\\lax}(f))')}.</li>
-            <li><strong>Higher ${m('k')}-Transfors (${m('k \\ge 2')}, ${m('\\theta : \\mu \\Rrightarrow_m \\nu')}):</strong> Point ${m('k')}-cell ${m('\\theta_x \\in \\Hom^k_B')} plus (for ${m('m \\in \\{\\lax,\\oplax\\}')}) a coinductive ${m('(k+1)')}-cylinder filler ${m('\\theta_{\\lax}(x,y) \\in \\Transf^k_{\\lax}(\\Hom_A(x,y), \\Hom_B(F[x],G[y]))')}:</li>
+            <li><strong>Strict endpoints.</strong> For a lax transformation ${m("t:F\\Rightarrow G")} the chosen action is ${m("t[f]\\equiv t_y F(f)")}. The whole comparison ${m("G(f)t_x\\Rightarrow t[f]")} acts on changes of ${m("f")}. Setting ${m("f=1_x")} recovers the component.</li>
+            <li><strong>Higher Homs.</strong> A modification ${m("\\theta:s\\Rightarrow t")} compares both squares. Restriction retains both earlier ends at any finite depth. In <strong>WCoherent</strong> this operation still returns a coherent comparison on the entire input Hom.</li>
           </ul>
           ${cylinderDiagramSvg}
           <div class="eq-box amber">
-            <strong>Constant-Section Theorem (All ω-Dimensions):</strong> For ${m('C : \\StrictCat(u)')}, ${m('\\Pi_K(\\Const_K(C)) \\cong \\Functor_{\\lax}(K, C)')} holds at every cell dimension ${m('k = 0, 1, 2, \\dots, \\omega')} with ${m('\\mathsf{const\\_sec\\_to\\_fun}(\\mathsf{fun\\_to\\_const\\_sec}(F)) \\equiv F')} by ${m('\\refl')}.
+            <strong>On a triangle.</strong> A lax map sends ${m("\\alpha:gf\\Rightarrow h")} to ${m("F(\\alpha)\\,\\mu_{g,f}")}. The local unit compares the compositor with the image of the identity filling. For a strict promotion they agree by conversion.
           </div>
-          <div class="subhead">Q-Free 2-Periodic Grothendieck Totals ${m('\\Sigma^+(K, E)')} &amp; ${m('\\Sigma^-(B, H)')}</div>
+          <div class="subhead">Successive Homs of strict families alternate signs</div>
           <div class="eq-box" style="font-size:17.2pt;">
             ${m('\\Hom_{\\Sigma^+(K,E)}((x,u),(y,v)) \\equiv \\Sigma^-\\!(\\Hom_K(x,y),\\, \\Homd^+_E(u,v)), \\quad \\Homd^+_E(u,v)[f] := \\Hom_{E[y]}(E[f](u), v)')}<br/>
-            ${m('\\Hom_{\\Sigma^-(B,H)}((x,u),(y,v)) \\equiv \\Dual(T,\\, \\Sigma^+(\\Dual(C_2, \\Hom_B(y,x)),\\, \\Homd^-_H(u,v))), \\;\\; \\Homd^-_H(u,v)[g] := \\Hom_{H[y]}(u, H[g](v))')}
+            ${m('\\Hom_{\\Sigma^-(B,H)}((x,u),(y,v)) \\equiv \\Sigma^+\\!(\\Hom_B(x,y),\\, \\Homd^-_H(u,v)), \\quad \\Homd^-_H(u,v)[f] := \\Hom_{H[x]}(u,H[f^{\\mathsf{op}}](v))')}
           </div>
+          <p><strong>Keep the base arrow fixed.</strong> For ${m("r,s:E[f]u\\to v")} a surface from ${m("r")} to ${m("s")} lies over ${m("1_f")}. Changing ${m("f")} changes the displayed Hom itself.</p>
+          <p><strong>Change the entire column.</strong> With a strict classifier, a lax diagram and a compatible transformation together give a lax diagram in the signed total. The map on these pairs is weak.</p>
         </div>
       </section>
 
@@ -1297,8 +1302,10 @@ code.inline-code {
           </div>
           <ul class="tight-list">
             <li><strong><code class="inline-code">Groupoidify(C)</code> (${m('\\Groupoidify \\dashv \\Path')}):</strong> Universal ${m('\\eta_C : C \\to \\Path(\\Groupoidify(C))')} is <strong>judgmentally spine-homomorphic</strong> (${m('\\eta_C[g \\circ f] \\equiv \\eta_C[g] \\bullet \\eta_C[f]')}, ${m('\\eta_C[\\id_x] \\equiv \\refl')}), with judgmental ${m('\\mathsf{rec}(F, \\mathsf{pt}\\,x) \\equiv F[x]')} and propositional ${m('\\ap_{\\mathsf{rec}(F)}(\\eta_C[f]) = F[f]')}.</li>
-            <li><strong><code class="inline-code">Sheafify(K, cov, P)</code> (${m('a_J \\dashv \\iota : \\mathsf{Sh}(K,J) \\hookrightarrow \\mathsf{Psh}(K)')}):</strong> Yoneda-reindexed amalgamation ${m('\\mathsf{glue}(U, V, \\alpha : V \\to_K U, S, h_{\\mathsf{cov}}, \\mathsf{match})')} closes under site restriction judgmentally (${m('(a_J P)[\\beta](\\mathsf{glue}(\\alpha,\\dots)) \\equiv \\mathsf{glue}(\\alpha\\circ\\beta,\\dots)')}).</li>
+            <li><strong>Sheafify.</strong> On a small site with local path Homs or their finite products, restriction reindexes the gluing constructor by composition. The recursor takes a supplied map into a set-valued sheaf. Pullback preservation is a separate problem.</li>
           </ul>
+          <div class="subhead">A directed return can fail to reverse</div>
+          <div class="eq-box rust">Over the walking arrow, take the constant diagram at the walking arrow. A flat section and a rising section agree at zero. At one, the return maps the reconstructed zero to one. Reversing it would require an arrow ${m("1\\to 0")}.</div>
         </div>
       </section>
 
@@ -1320,7 +1327,7 @@ code.inline-code {
           <ol class="tight-list" start="3">
             <li><strong>Finite Coinductive Conversion:</strong> ${m('\\theta_1 \\equiv \\theta_2')} in ${m('\\Transf^k_m')} checks ${m('(\\theta_1)_{x_0} \\equiv (\\theta_2)_{x_0}')} in ${m('\\Hom^k_B')} and tests ${m('\\theta_{\\lax}(x_0,x_1)[\\mathbf{p}]')} at a <em>single</em> generic functorial arrow ${m('\\mathbf{p} :^{\\fun} \\Hom_A(x_0,x_1)')} per outer ${m('\\Functor_{\\lax}')} codomain layer.</li>
             <li><strong>Height-Directed Glued NbE:</strong> Global <code class="inline-code">def</code>s carry topological height ${m('h(d) := 1 + \\max_{c \\in \\mathsf{deps}(d)} h(c)')} for speculative argument congruence (unfolding the taller head first on mismatch); <code class="inline-code">theorem</code>s are sealed opaque.</li>
-            <li><strong>Substitution in v2.8.</strong> A naturality path can remain a nontrivial loop when its endpoints coincide. Conversion compares the supplied witness. Slice lifts preserve the base and fibre components.</li>
+            <li><strong>Substitution.</strong> A naturality path can be a nontrivial loop even at identical endpoints. Conversion compares the supplied witness. An open weak comparison can remain unevaluated.</li>
           </ol>
         </div>
       </section>
@@ -1337,7 +1344,7 @@ code.inline-code {
               <div class="deriv-card-title">A. ${m('\\Hom_{\\WalkingEnd}(\\star, \\star) \\simeq \\Nat')} &amp; ${m('\\neg\\IsIso(\\mathsf{loop})')}</div>
               <div>1. Instantiate <code class="inline-code">WE-IND</code> into ${m('\\Const(\\GrpdCat(0))')} at ${m('(\\Nat, \\mathsf{succ})')} to obtain ${m('\\mathsf{act} : \\WalkingEnd \\to \\GrpdCat(0)')} with ${m('\\mathsf{act}[\\star] \\equiv \\Nat')} and ${m('\\mathsf{act}[\\mathsf{loop}] \\equiv \\mathsf{succ}')}.</div>
               <div>2. Set ${m('\\mathsf{encode}(w) := \\mathsf{act}[w](0)')}. By spine homomorphism:<br/>${m('\\mathsf{encode}(\\mathsf{loop}^3) \\equiv \\mathsf{succ}^3(0) \\equiv 3')} <strong>by ${m('\\refl_3')}</strong>!</div>
-              <div>3. <code class="inline-code">WE-IND</code> proves ${m('\\mathsf{decode}(\\mathsf{encode}(w)) = w')}. If ${m('\\mathsf{loop}\\circ g = \\id_\\star')}, applying ${m('\\ap_{\\mathsf{encode}}')} yields ${m('\\mathsf{succ}(\\mathsf{encode}\\,g) = 0 \\to \\Empty')}.</div>
+              <div>3. The contextual decoder gives ${m("w\\Rightarrow\\mathsf{power}(\\mathsf{encode}(w))")}. Discreteness of the Hom gives a path. Successor misses zero, so the generator has no inverse.</div>
             </div>
             <div class="deriv-card">
               <div class="deriv-card-title">B. ${m('\\Groupoidify(\\WalkingEnd) \\simeq \\SOne')}</div>
@@ -1351,9 +1358,9 @@ code.inline-code {
               <tr><th>Metatheoretic / Verification Property</th><th>Status</th></tr>
             </thead>
             <tbody>
-              <tr><td>Explicit Core checking &amp; <code class="inline-code">0</code>-axiom library (${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations across 4 volumes including Yoneda, Fibrations, Topoi, HA Heart, GRR, Hasse/Deligne Weil, Eff)</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
+              <tr><td>Explicit Core checking of ${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations. Examples include directed and coherent Yoneda, weighted limits and exactness in a supplied homology window.</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
               <tr><td>LCF certificate solvers (<code class="inline-code">BigInt</code> Smith Normal Form, Gröbner bases, spectral sequences, trace/PCA reifiers) elaborated into Core terms</td><td><span class="status-pill-ok">Checked (LCF Core)</span></td></tr>
-              <tr><td>Consistency models (${m('(\\Nat,+,0)')} for <code class="inline-code">WalkingEnd</code>; ${m('\\neg\\IsSet(\\SOne)')}; ${m('\\neg\\IsIso(\\mathsf{loop})')}; Kraus &amp; ${m('\\WType')} guards) &amp; <code class="inline-code">${POSTER_SPEC_PINS.ncRange}</code></td><td><span class="status-pill-ok">${POSTER_SPEC_PINS.activeTestFiles} active test files</span></td></tr>
+              <tr><td>Controls include ${m("\\neg\\IsSet(\\SOne)")}, ${m("\\neg\\IsIso(\\mathsf{loop})")}, blocked diagonal contraction and rejection of unrestricted path conversion. <code class="inline-code" style="white-space:nowrap;">${POSTER_SPEC_PINS.ncRange}</code></td><td><span class="status-pill-ok">${POSTER_SPEC_PINS.activeTestFiles} active test files</span></td></tr>
               <tr><td>General user-declared higher-dimensional directed HIT schema (positivity &amp; coherence checker)</td><td><span class="status-pill-open">Open Research</span></td></tr>
               <tr><td>Global strong normalization, canonicity, decidability of ${m('\\equiv')}, &amp; complete weak ${m('(\\infty,\\omega)')}-category semantics</td><td><span class="status-pill-open">Open Metatheory</span></td></tr>
             </tbody>

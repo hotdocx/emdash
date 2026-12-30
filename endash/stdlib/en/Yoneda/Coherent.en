@@ -1,0 +1,39 @@
+import HigherCategory.CurriedMaps
+import Yoneda.WeakCone
+import HigherCategory.CurriedInterchange
+open LocalFibre
+open Marked
+namespace Coherent
+
+def C.{j} := WCat.{j}
+def M.{i,j} (A : WeakCat i) (B : WeakCat j) : WeakCat.{max i (j+1)} := WCoherent.{i,j} A B
+
+theorem objectsOf.{j} : WObj.{j+1} C.{j} = WeakCat j := rfl
+theorem hom.{j} (A B : WeakCat j) : WHom.{j+1} C.{j} A B = M.{j,j} A B := rfl
+theorem maps.{i,j} (A : WeakCat i) (B : WeakCat j) :
+    WObj.{max i (j+1)} (M.{i,j} A B) = Map.{i,j} A B := rfl
+theorem identity.{j} (A : WeakCat j) : WId.{j+1} C.{j} A = WeakMap.identity.{j} A := rfl
+theorem compose.{j} (A B D : WeakCat j) (F : Map.{j,j} A B) (G : Map.{j,j} B D) :
+    WComp.{j+1} C.{j} A B D G F = WeakMap.thenWeak.{j,j,j} A B D F G := rfl
+
+def T.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WHom.{max i (j+1)} (M.{i,j} A B) F G
+def rawHom.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WHom.{max i j} (WeakMap.{i,j} A B) F G
+
+def underlying.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WeakMap.local.{max i (j+1),max i j} (M.{i,j} A B) (WeakMap.{i,j} A B)
+    (WCoherentForget.{i,j} A B) F G
+
+def exchange.{j} (A B D : WeakCat j) (F G : Map.{j,j} A B) (H K : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B F G)) (t : WObj.{j+1} (T.{j,j} B D H K)) :=
+  WExchangeChoice.{j+1} C.{j} A B D F G H K s t
+
+def higher.{j} (A B D : WeakCat j) (F G : Map.{j,j} A B) (H K : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B F G)) (t : WObj.{j+1} (T.{j,j} B D H K)) :=
+  CurriedInterchange.cross.{j+1} C.{j} A B D F G H K s t
+
+def embed.{i,j} (A : StrictCat i) (B : StrictCat j) :
+    Map.{max i j,max i (j+1)} (WView.{max i j} (FunCatCart A B)) (M.{i,j} (WView.{i} A) (WView.{j} B)) :=
+  WFromCartesian.{i,j} A B
+end Coherent

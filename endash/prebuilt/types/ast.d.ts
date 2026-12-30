@@ -16,6 +16,127 @@ export declare class EndashTypeError extends Error {
 export declare function universeLevel(value: number): number;
 export declare function shiftUniverse(level: number, offset?: number): number;
 export declare function maxUniverse(first: number, ...others: number[]): number;
+export declare const jointOperations: Readonly<{
+    readonly 'coherent-turn': 2;
+    readonly 'change-unit': 2;
+    readonly 'change-counit': 2;
+    readonly 'to-joint': 2;
+    readonly 'from-joint': 2;
+    readonly agreement: 2;
+    readonly 'observe-joint': 2;
+    readonly 'observe-transpose': 2;
+    readonly 'joint-site': 2;
+    readonly 'transpose-site': 2;
+}>;
+export declare const directedArities: Readonly<{
+    readonly 'coherent-turn': 2;
+    readonly 'change-unit': 2;
+    readonly 'change-counit': 2;
+    readonly 'to-joint': 2;
+    readonly 'from-joint': 2;
+    readonly agreement: 2;
+    readonly 'observe-joint': 2;
+    readonly 'observe-transpose': 2;
+    readonly 'joint-site': 2;
+    readonly 'transpose-site': 2;
+    readonly category: 1;
+    readonly object: 1;
+    readonly view: 1;
+    readonly hom: 1;
+    readonly identity: 1;
+    readonly compose: 1;
+    readonly 'weak-universe': 1;
+    readonly coherent: 2;
+    readonly 'coherent-raw': 2;
+    readonly 'coherent-local': 2;
+    readonly 'coherent-include': 2;
+    readonly 'coherent-constant': 2;
+    readonly 'first-op': 1;
+    readonly raise: 2;
+    readonly 'level-map': 2;
+    readonly 'raise-source': 2;
+    readonly 'coherent-raise': 3;
+    readonly 'action-up': 2;
+    readonly 'at-compare': 2;
+    readonly rays: 1;
+    readonly 'contra-rep': 1;
+    readonly swap: 1;
+    readonly 'swap-beta': 1;
+    readonly left: 1;
+    readonly right: 1;
+    readonly associate: 1;
+    readonly 'back-left': 1;
+    readonly 'back-right': 1;
+    readonly 'back-associate': 1;
+    readonly pre: 1;
+    readonly post: 1;
+    readonly exchange: 1;
+    readonly 'back-exchange': 1;
+    readonly pentagon: 1;
+    readonly triangle: 1;
+    readonly reversible: 1;
+    readonly reverse: 1;
+    readonly 'inverse-unit': 1;
+    readonly 'inverse-counit': 1;
+    readonly 'first-triangle': 1;
+    readonly 'second-triangle': 1;
+    readonly 'pair-pre': 2;
+    readonly 'pair-post': 2;
+    readonly 'weaken-unit': 2;
+    readonly 'unit-left-all': 1;
+    readonly 'unit-right-all': 1;
+    readonly 'identity-map': 1;
+    readonly then: 3;
+    readonly precompose: 3;
+    readonly postcompose: 3;
+    readonly forget: 2;
+    readonly 'constant-at': 2;
+    readonly based: 1;
+    readonly 'cone-along': 3;
+    readonly 'cone-self': 2;
+    readonly 'cone-unit': 2;
+    readonly 'based-turn': 2;
+    readonly 'point-pre': 2;
+    readonly 'restrict-id': 2;
+    readonly 'restrict-pair': 4;
+    readonly 'anchor-in': 2;
+    readonly 'anchor-out': 2;
+    readonly 'over-in': 2;
+    readonly 'over-out': 2;
+    readonly 'pair-in': 3;
+    readonly 'pair-out': 3;
+    readonly elements: 2;
+    readonly projection: 2;
+    readonly coelements: 2;
+    readonly coprojection: 2;
+    readonly maps: 2;
+    readonly apply: 2;
+    readonly local: 2;
+    readonly promote: 2;
+    readonly include: 2;
+    readonly fill: 2;
+    readonly unit: 2;
+    readonly pair: 2;
+    readonly triple: 2;
+    readonly evaluation: 2;
+    readonly transpose: 2;
+    readonly 'row-left': 2;
+    readonly 'row-right': 2;
+    readonly joint: 2;
+}>;
+export type DirectedOp = keyof typeof directedArities;
+export type DirectedGrade = 'weak' | 'lax';
+export interface DirectedHead {
+    readonly tag: 'directed-op';
+    readonly op: DirectedOp;
+    readonly levels: readonly number[];
+    readonly binders?: readonly [number, number];
+    /** Project the coherent reversal of this particular structural cell. */
+    readonly witness?: true;
+    readonly grade: DirectedGrade;
+    readonly outer?: DirectedGrade;
+    readonly mode: NonCartTransfMode;
+}
 export type SigmaPolarity = '+' | '-';
 export type CommaMode = 'lax' | 'oplax' | 'cart';
 export interface VarSym {
@@ -238,8 +359,19 @@ export type CatTerm = {
     readonly dstFib: Term;
     readonly baseArrow: Term;
 };
+/** Only the root of a checked tuple is a term. Branches introduce
+ * dependent pairs against the type determined by the enclosing sum. */
+export type PairBranch = readonly [PairPart, PairPart];
+export type PairPart = Term | PairBranch;
+export declare function isPairBranch(part: PairPart): part is PairBranch;
 /** Unified term & `Grpd`-type syntax. */
-export type Term = {
+export type Term = DirectedHead | {
+    readonly tag: 'lam-weak';
+    readonly sym: VarSym;
+    readonly level: number;
+    readonly dom: Term;
+    readonly body: Term;
+} | {
     readonly tag: 'var';
     readonly sym: VarSym;
 } | {
@@ -376,6 +508,10 @@ export type Term = {
     readonly sndTy: Term;
     readonly fst: Term;
     readonly snd: Term;
+} | {
+    readonly tag: 'pair-tree';
+    readonly pairTy: Term;
+    readonly tree: PairBranch;
 }
 /** The second family of a computed dependent sum at a checked first entry. */
  | {

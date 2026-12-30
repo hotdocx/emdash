@@ -44,10 +44,12 @@ identity types until they reach contractibility.
 
 <!-- evidence:LOGIC-TRUNCATION-PREDICATE -->
 
-> **Formal status — checked.** Evidence
-> `LOGIC-TRUNCATION-PREDICATE`. `IsTruncGrpd` implements this
-> recursion, with `IsPropGrpd` and `IsSetGrpd` as the proposition
-> and set abbreviations.
+> **Formal status — checked.** `LOGIC-TRUNCATION-PREDICATE`.
+> Endash uses a natural number $d$ for the bound $d-1$. The base
+> of `IsTruncFromProp` is `IsProp` at $d=0$, and $d=1$ is
+> `IsSetGrpd`. The contractible case has its own definition.
+> We write $n$ for the mathematical level and $d$ for the code
+> throughout the computations below.
 
 This is a property of an existing classifier. Supplying
 `h:isTrunc_n(A)` does not replace `A` by a quotient, erase its
@@ -69,15 +71,15 @@ witness for later use without turning it into observable structure.
 
 <!-- evidence:LOGIC-TRUNCATION-EVIDENCE-PROP -->
 
-> **Formal status — checked.** Evidence
-> `LOGIC-TRUNCATION-EVIDENCE-PROP`. The theorem is uniform in the
-> truncation level and the classifier.
+> **Formal status — checked.** `LOGIC-TRUNCATION-EVIDENCE-PROP`.
+> `TruncatedTypes.property` quantifies over a natural number $d$ and
+> a small type. At zero, compare the two candidate proofs on $x,y$.
+> Either proof makes the type a proposition, hence a set, so the two
+> paths agree. For a successor apply the induction hypothesis to
+> the identity type. Function extensionality finishes both steps.
 
-There is a useful distinction between **retaining** evidence and
-**erasing** it. Emdash generally retains evidence in Sigma-like packages so a
-consumer can project it. Proposition-valuedness then proves that two choices
-are equal when equality is needed. This is constructive proof irrelevance,
-not an instruction to remove the field from the data representation.
+The proof gives a path between the witnesses. We may retain the
+actual witness in a dependent pair and project it whenever it is needed.
 
 ## 7.3 Closure Principles
 
@@ -117,8 +119,8 @@ pairs as a base path together with a path over it.
 <!-- evidence:TRUNC-CLOSURE -->
 
 > **Formal status — checked.** Evidence `TRUNC-CLOSURE`. The active
-> operations are `is_trunc_grpd_succ`, `is_trunc_pi`, and
-> `is_trunc_sigma`, each with recursive base and successor behavior.
+> operations are `IsTruncFromProp.succ`, `IsTruncFromProp.pi`
+> and `IsTruncFromProp.sigma`, at every natural-number index.
 
 Truncation is also invariant under equivalence and closed under retracts. For
 the latter, suppose `Y` is a retract of `X`: there are maps
@@ -132,54 +134,56 @@ bound on `X` descends to `Y`.
 
 <!-- evidence:TRUNC-RETRACT -->
 
-> **Formal status — checked.** Evidence `TRUNC-RETRACT`.
-> `is_trunc_retract` works uniformly at every recursive truncation
-> level from explicit retraction data.
+> **Formal status — checked.** `TRUNC-RETRACT`.
+> `TruncatedTypes.retract` takes a section, a retraction and the
+> pointwise return paths $h_y:r(sy)=y$. At the successor step it
+> applies the induction hypothesis to a retract of path spaces.
 
-These closure results are not merely a catalogue. Pi closure makes
-proposition evidence stable under universal quantification; Sigma closure
-controls total spaces and evidence-retaining universes; retract closure lets a
-normalization or equivalence argument transfer height to a less explicit
-carrier.
+The latter retraction sends $p:sy=sy'$ to
+$h_y^{-1}\cdot\mathsf{ap}_r(p)\cdot h_{y'}$, with composition in
+path order. The two endpoint adjustments are essential. Path induction
+reduces the return law to cancelling $h_y^{-1}$ against $h_y$.
 
 ## 7.4 Universes Of Truncated Classifiers
 
-For each level `n`, the package
+For a bound coded by $d$ put
 
 $$
-\mathsf{TruncGrpdU}(n)
-  :=\sum_{A:\mathsf{Grpd}}\mathsf{isTrunc}_n(A)
+ \mathcal U_d=\sum_{A:\mathcal U}\mathsf{IsTruncFromProp}(d,A).
 $$
 
-retains a classifier and its truncation evidence. Since the evidence is a
-proposition, equality of packages is governed by the carriers rather than by
-an arbitrary choice of proof.
-
-The selected truncated-universe univalence theorem identifies package
-equality with carrier equivalence:
+This classifier of small types lies in the next universe. Write $|X|$
+for the carrier of $X:\mathcal U_d$. How does a path between two
+packages remember the bound? The answer factors into two steps,
 
 $$
-(X=Y)
-\simeq
-\mathsf{TypeEquiv}
-  (\mathsf{carrier}(X),\mathsf{carrier}(Y)).
+ (X=Y)\ \simeq\ (|X|=|Y|)\ \simeq\ (|X|\simeq |Y|).
 $$
 
-Both directions and their round trips are named. This is a useful, precise
-univalent universe: it ranges over classifiers already equipped with one
-fixed truncation bound.
+For the first equivalence project a path to the carriers. In reverse,
+induct on the carrier path. When it is reflexivity there remain two
+truncation witnesses on one type. Section 7.2 gives a path between
+them. The projection law follows by path induction. For the other
+law the base case asks whether the chosen path from the witness to
+itself agrees with reflexivity. It does, because a proposition is a set.
+
+Only the second step uses univalence of the universe of small types.
+A carrier equivalence therefore determines a path of packages, and
+projecting this path back to an equivalence recovers the specified
+map with its fibre evidence. Even when $X$ and $Y$ coincide, the
+chosen equivalence can act nontrivially on elements.
 
 <!-- evidence:UNIV-TRUNCATED -->
 
-> **Formal status — checked.** Evidence `UNIV-TRUNCATED`. The package
-> is `TruncGrpdU`; `trunc_grpd_univalence_type_equiv` supplies the
-> carrier equivalence between package identity and `TypeEquiv`.
+> **Formal status — checked.** `UNIV-TRUNCATED`.
+> In `HigherCategory.TruncatedTypes`, `carriers` and `univalence`
+> give the two stages. `recover` recovers the given equivalence.
+> The proof `onCarrier` uses path induction. The round trip on an
+> arbitrary carrier path does not compute by reflexivity.
 
-The adjective “restricted” matters. This theorem does not by itself identify
-objects in an arbitrary directed category with ordinary categorical
-isomorphisms. Nor does it construct a truncation of an arbitrary input. It is
-a univalence theorem for an evidence-retaining subuniverse of the groupoidal
-classifier universe.
+This argument concerns objects given by small types with a property.
+A directed category needs its own hypothesis relating object paths to
+its equivalences.
 
 ## 7.5 Finite Directed Dimension
 
@@ -210,31 +214,28 @@ nonidentity directed 1-arrows, but each of its hom-categories is discrete. A
 two-dimensional category may have nontrivial 2-cells, while the next homs are
 discrete, and so on.
 
-There is a corresponding object-truncation level:
+What can be concluded about the object type? In dimension zero
+discreteness includes sethood of the objects. In a successor step
+the hypothesis refers to Homs. To pass from a bound there to a bound
+on $x=y$ we need a comparison. For example suppose the map
 
 $$
-\begin{aligned}
-\mathsf{catLevel}(0)&=0,\\
-\mathsf{catLevel}(n+1)&=\mathsf{catLevel}(n)+1.
-\end{aligned}
+ (x=y)\longrightarrow\operatorname{Obj}(C(x,y))
 $$
 
-If `C` has categorical dimension `n`, then its object classifier is
-truncated at `catLevel(n)`. In particular, objects of a discrete category
-form a set, and objects of a one-dimensional category form a 1-truncated
-classifier.
+has a retraction at every required pair. Then Section 7.3 transfers
+the truncation bound on the right to the identity type on the left.
+Iterating this argument, with the corresponding retractions in the
+successive Homs, gives the object bound. An inclusion of paths with
+no return data does not give this proof.
 
 <!-- evidence:CAT-DIMENSION -->
 
-> **Formal status — checked.** Evidence `CAT-DIMENSION`. `IsNCat`
-> owns the homwise recursion, `cat_dim_trunc_level` computes the
-> corresponding groupoidal level, and `ncat_obj_trunc` proves the
-> object-truncation consequence.
-
-This bridge does not collapse the two notions. `IsNCat` constrains all
-iterated directed homs; object truncation records only equality structure on
-the object classifier. Two categories can have equally truncated object
-classifiers while differing radically in their directed arrows.
+> **Formal status — mathematical development.** The conditional
+> argument above uses retractions at the stated levels. In Endash
+> the recursive directed dimension test is used to type the walking
+> examples. `CAT-DIMENSION` records concrete category constructions.
+> It supplies no general return map from arrows to paths.
 
 ## 7.6 One-Dimensionality Of The Walking Endomorphism
 
@@ -271,8 +272,10 @@ hom-category.
 <!-- evidence:WE-ONE-DIMENSIONAL -->
 
 > **Formal status — checked.** Evidence `WE-ONE-DIMENSIONAL`.
-> `walking_end_hom_discrete` specializes the dimension witness, and
-> `walking_end_based_cell_to_path` converts a based 2-cell to equality.
+> The one-dimensionality witness of the walking endomorphism
+> specializes to discreteness on its Homs. The proof of
+> `WalkingEnd.power_encode` uses the resulting conversion of
+> a normalization cell into a path.
 
 This operation is local to the next hom. It does **not** produce an arrow
 $q\to p$, an inverse for `p`, or an inverse for `ell` in
@@ -324,65 +327,59 @@ This separation is a model for later proofs:
 The intermediate cell can carry an orientation or support further
 composition even when its equality shadow cannot.
 
-## 7.8 From Properties To A Classified Reflector
+## 7.8 From Properties To A Reflector
 
-A truncation operation assigns to every classifier $A$ a new classifier
-$\lVert A\rVert_n$, together with a universal map and elimination into
-$n$-truncated targets. The active groupoidal layer now realizes this idea in
-a classified form. The category $\mathsf{NType}(n)$ contains retained
-$n$-truncated classifiers, and
+The predicate asks whether an existing type has a bound. Truncation
+constructs a new type. With the same index $d$ the pair consisting
+of `Trunc d A` and its truncation witness is an element of
+$\mathcal U_d$. Write $\iota$ for the point constructor.
+
+Given a type $B$ with the required bound, restriction along $\iota$
+is an equivalence
 
 $$
-\mathsf{Trunc}_n(A):\mathsf{NType}(n)
+ (\lVert A\rVert_{d-1}\to B)\ \simeq\ (A\to B).
 $$
 
-is the primary result. Decoding its carrier gives the ambient classifier
-$\lVert A\rVert_n$. The point constructor computes, while dependent
-elimination is restricted to motives that themselves land in
-$\mathsf{NType}(n)$. Recursion derives a whole map action; identity,
-composition, and a retained path action follow from that same eliminator
-rather than from an unrelated registry of truncation laws.
+The inverse is recursion. Restriction of the extension computes
+to the original map. In the opposite order compare the extension
+of the restriction with the original map at each truncated point.
+The motive is an identity type of $B$. Monotonicity gives the
+required bound for that motive, so induction applies. On a point
+of $A$ the two values agree by computation. Function extensionality
+gives the path of functions.
 
-This reflector extends rather than replaces the predicates and closure
-theorems developed earlier in the chapter. The predicates state when a given
-classifier is already truncated. The reflector constructs a classified
-truncated target. Finite categorical height remains separate: WalkingEnd's
-one-dimensionality is signature evidence and is not obtained by truncating an
-arbitrary directed category after the fact.
+This proof also gives the identity and composition laws for the map
+induced by truncating both ends of a function. For composition the
+two candidates extend the same map from $A$, namely
+$x\mapsto \iota(g(fx))$.
 
 <!-- evidence:TRUNC-REFLECTOR -->
 
-> **Formal status — checked.** Evidence `TRUNC-REFLECTOR`. The active
-> construction is a computational groupoidal truncation reflector with
-> classified motives. A general directed categorical truncation, arbitrary
-> quotient/HIT schema, and comparison with every classical hub-and-spoke
-> presentation remain future work.
+> **Formal status — checked.** `TRUNC-REFLECTOR`.
+> `TruncatedTypes.reflect` builds the package.
+> `TruncatedTypes.universal` proves the mapping property.
+> `TruncatedTypes.identity` and `TruncatedTypes.compose`
+> give paths. None of these operations constructs a truncation
+> of an arbitrary directed category.
 
-We now have every prerequisite for the main proof: equality-local action,
-functors and directed families, contextual elimination, equivalence packages,
-recursive truncation, and homwise categorical height. The next chapter puts
-them together without identifying direction with invertibility; Chapter 26
-later returns to the reflector through the connectedness of the Circle.
+## 7.9 Propositions, Sets And Higher Bounds
 
-## 7.9 Nat-Indexed `(d - 1)`-Truncation (`Trunc`), Propositional Truncation (`PropTrunc`), And Set Quotients (`SetQuot`)
+Here are useful ways of reading the code $d$.
 
-Starting in kernel `v2.1.0`, the groupoidal truncation ladder is unified across
-all finite Postnikov heights by the `Nat`-indexed classifier
-`Trunc (d : Nat) (A : Type) : Type`, representing HoTT `(d - 1)`-truncation
-$\lVert A \rVert_{d-1}$ gated by the uniform predicate `IsTruncFromProp d P`:
+| Code | Mathematical bound | Elimination |
+| --- | --- | --- |
+| $0$ | Proposition, level $-1$ | Into proposition-valued motives |
+| $1$ | Set, level $0$ | Into set-valued motives |
+| $2$ | Groupoid, level $1$ | Into motives whose identity types are sets |
+| $d+1$ | Level $d$ | The bound at $d$ holds on each identity type |
 
-- at `d = 0`, `IsTruncFromProp 0 P` reduces definitionally to `IsProp P`, so
-  `PropTrunc A := Trunc 0 A` is HoTT propositional truncation $\lVert A \rVert_{-1}$
-  (`Merely A`), eliminating judgmentally into homotopy propositions while
-  blocking Kraus's Paradox (`PropTrunc Bool -> Bool`) on non-propositional
-  codomains;
-- at `d = 1`, `IsTruncFromProp 1 P` reduces definitionally to `IsSetGrpd P`, so
-  `Trunc 1 A` agrees up to mutual `0`-axiom equivalence with `Trunc0 A` and
-  supports general set quotients `SetQuot A R := Trunc 1 (Coeq _ A fst snd)`;
-- at arbitrary `d : Nat`, `IsTruncFromProp` is closed under `succ`, `Unit`,
-  `Pi`, and `Sigma` (`0` axioms by genuine `Nat`-induction), and `Trunc d A`
-  constructs higher Eilenberg–MacLane spaces such as `Trunc 3 (Susp Circle)`
-  ($K(\mathbb{Z}, 2)$) without separate per-dimension HIT primitives.
+The separate spelling `Trunc0` denotes **set** truncation. The
+maps `Trunc.toTrunc0` and `Trunc.ofTrunc0` relate it to `Trunc 1`.
+The set quotient uses this bound after forming a coequalizer.
+At a higher index, `Trunc 3 (Susp Circle)` is a 2-type by construction.
+Identifying it with a specified Eilenberg–MacLane space also needs a
+calculation of its homotopy groups.
 
 ```en
 import Init.Prelude
@@ -400,8 +397,10 @@ theorem vol0SetQuotSound (r : 0 = 0) :
   SetQuot.sound r
 ```
 
-Eliminating `PropTrunc Bool` directly into the non-propositional set `Bool` is
-deterministically rejected by the `IsTruncFromProp 0 Bool` motive guard:
+A constant map from `PropTrunc Bool` to `Bool` is harmless.
+Trying to recover the original Boolean using the point equation of
+the recursor fails. A proof that `Bool` is a set does not meet the
+proposition bound on the motive.
 
 ```en invalid
 import Init.Prelude

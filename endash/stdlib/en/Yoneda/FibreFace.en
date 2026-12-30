@@ -1,0 +1,52 @@
+import Yoneda.TetraImage
+import Yoneda.PathBox
+open TetraImage
+namespace FibreFace
+
+def atValue {X Y : Type} (x : X) (f g : X -> Y) (p : f = g) :=
+  congrArg (fun (k : X -> Y) => k x) p
+
+def Face (X Y Z : Type) (f : X -> Y) (g : Y -> Z) (u : X -> Z)
+    (a : (fun (x : X) => g (f x)) = u) (x : X) (y : Y) (z : Z)
+    (r : f x = y) (s : g y = z) (m : u x = z) :=
+  Eq.trans (atValue x (fun i => g (f i)) u a) m = Eq.trans (congrArg g r) s
+
+def Law (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W)
+    (u : X -> Z) (v : Y -> W) (k : X -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (c : (fun (x : X) => v (f x)) = k) (d : (fun (x : X) => h (u x)) = k) :=
+  Eq.trans (bottom f (fun y => h (g y)) v b) c = Eq.trans (top h (fun x => g (f x)) u a) d
+
+def front (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W)
+    (u : X -> Z) (v : Y -> W) (k : X -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (c : (fun (x : X) => v (f x)) = k) (d : (fun (x : X) => h (u x)) = k)
+    (t : Law X Y Z W f g h u v k a b c d) (x : X) (w : W) (j : k x = w) :
+    let p := congrArg h (atValue x (fun i => g (f i)) u a)
+    let q := atValue (f x) (fun i => h (g i)) v b
+    Eq.trans q (Eq.trans (atValue x (fun i => v (f i)) k c) j) =
+      Eq.trans p (Eq.trans (atValue x (fun i => h (u i)) k d) j) :=
+  let src := fun (i : X) => h (g (f i))
+  congrArg (fun (r : src = k) => Eq.trans (atValue x src k r) j) t
+
+def cross (Y W : Type) (u v : Y -> W) (b : u = v) (x y : Y) (r : x = y) :
+    Eq.trans (congrArg u r) (atValue y u v b) =
+    Eq.trans (atValue x u v b) (congrArg v r) :=
+  Eq.rec Y x (fun z p =>
+    Eq.trans (congrArg u p) (atValue z u v b) =
+    Eq.trans (atValue x u v b) (congrArg v p)) rfl y r
+
+def rear (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W) (u : X -> Z) (v : Y -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (x : X) (y : Y) (z : Z) (w : W) (r : f x = y) (s : g y = z) (t : h z = w)
+    (m : u x = z) (n : v y = w)
+    (e : Face X Y Z f g u a x y z r s m) (i : Face Y Z W g h v b y z w s t n) :
+    let p := congrArg h (atValue x (fun l => g (f l)) u a)
+    let q := atValue (f x) (fun l => h (g l)) v b
+    Eq.trans p (Eq.trans (congrArg h m) t) = Eq.trans q (Eq.trans (congrArg v r) n) :=
+  let hg := fun (l : Y) => h (g l)
+  let first := congrArg (fun (d : g (f x) = z) => Eq.trans (congrArg h d) t) e
+  let second := congrArg (fun (d : hg y = w) => Eq.trans (congrArg hg r) d) (Eq.symm i)
+  let third := congrArg (fun (d : hg (f x) = v y) => Eq.trans d n) (cross Y W hg v b (f x) y r)
+  Eq.trans first (Eq.trans second third)
+end FibreFace

@@ -1,0 +1,73 @@
+import HigherCategory.CurriedMaps
+/- A represented diagram is specified by its whole classifying map
+   and an anchor. The anchor remains variable in the universal family.
+   In particular the classifier need not be a universe of categories. -/
+import HigherCategory.WeakFibre
+import Yoneda.Marked
+open Marked
+namespace Presented
+
+def Class.{i,j} (A : WeakCat i) :=
+  Sigma (B : WeakCat j), Sigma (_ : Map.{i,j} A B), WObj.{j} B
+def row.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b : WObj.{j} B) : Class.{i,j} A := (B,(F,b))
+
+def atObject.{i,j} (A : WeakCat i) (D : Class.{i,j} A) :=
+  WeakMap.apply.{i,j} A D.fst D.snd.fst
+def fibre.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x : WObj.{i} A) :=
+  WHom.{j} D.fst D.snd.snd (atObject.{i,j} A D x)
+def classify.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A) :=
+  let B := D.fst
+  let b := D.snd.snd
+  let X := atObject.{i,j} A D x
+  let Y := atObject.{i,j} A D y
+  let M := WeakMap.{j,j} (fibre.{i,j} A D x) (fibre.{i,j} A D y)
+  WeakMap.thenWeak.{i,j,j} (WHom.{i} A x y) (WHom.{j} B X Y) M
+    (WeakMap.local.{i,j} A B D.snd.fst x y) (WPostAll.{j} B b X Y)
+
+def act.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y)) :
+    Map.{j,j} (fibre.{i,j} A D x) (fibre.{i,j} A D y) :=
+  let M := WeakMap.{j,j} (fibre.{i,j} A D x) (fibre.{i,j} A D y)
+  WeakMap.apply.{i,j} (WHom.{i} A x y) M (classify.{i,j} A D x y) p
+
+def send.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y)) :=
+  WeakMap.apply.{j,j} (fibre.{i,j} A D x) (fibre.{i,j} A D y) (act.{i,j} A D x y p)
+
+def over.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y))
+    (u : WObj.{j} (fibre.{i,j} A D x)) (v : WObj.{j} (fibre.{i,j} A D y)) :=
+  WHom.{j} (fibre.{i,j} A D y) (send.{i,j} A D x y p u) v
+
+def displayed.{i,j} (A : WeakCat i) (D : Class.{i,j} A) :=
+  NativeAction.forget.{i,j} A D.fst D.snd.fst
+
+theorem asFamily.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (p : WObj.{i} (WHom.{i} A x y))
+    (u : WObj.{j} (fibre.{i,j} A D x)) (v : WObj.{j} (fibre.{i,j} A D y)) :
+    over.{i,j} A D x y p u v =
+    WeakFibre.plus.{i,j} A (fibre.{i,j} A D)
+      (WeakFibre.incoming.{i,j} A D.fst (displayed.{i,j} A D) D.snd.snd) x u y v p := rfl
+
+def represent.{i} (A : WeakCat i) : WObj.{i} A -> Class.{i,i} A :=
+  row.{i,i} A A (WeakMap.identity.{i} A)
+
+theorem object.{i} (A : WeakCat i) (a x : WObj.{i} A) :
+    fibre.{i,i} A (represent.{i} A a) x = WHom.{i} A a x := rfl
+
+theorem transport.{i} (A : WeakCat i) (a x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y))
+    (u : WObj.{i} (WHom.{i} A a x)) :
+    send.{i,i} A (represent.{i} A a) x y f u = WComp.{i} A a x y f u := rfl
+
+def anchor.{i} (A : WeakCat i) (a b x : WObj.{i} A) :
+    Map.{i,i} (WHom.{i} A a b)
+      (WeakMap.{i,i} (fibre.{i,i} A (represent.{i} A b) x) (fibre.{i,i} A (represent.{i} A a) x)) :=
+  WPreAll.{i} A a b x
+
+def change.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (x y : WObj.{i} A)
+    (f g : WObj.{i} (WHom.{i} A x y)) :=
+  let K := WHom.{i} A x y
+  let M := WeakMap.{j,j} (fibre.{i,j} A D x) (fibre.{i,j} A D y)
+  WeakMap.local.{i,j} K M (classify.{i,j} A D x y) f g
+end Presented

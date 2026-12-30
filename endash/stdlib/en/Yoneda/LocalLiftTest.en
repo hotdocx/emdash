@@ -1,0 +1,105 @@
+/- Detect reversibility at the last two dimensions of each actual
+   comparison. The leg varies in that local category. This differs
+   from fixing one leg at the outermost dimension before descending. -/
+import Yoneda.LiftFaces
+import Yoneda.ReflectArrows
+open AxisCells
+open LocalFibre
+open Marked
+open LiftCriterion
+open SignedLift
+open MixedCell
+namespace LocalLiftTest
+
+def Two.{j} := forall (B : WeakCat j), Cell.{j} 2 B -> Type (j+1)
+
+def incoming.{j} : Two.{j} := InTest.{j} 0
+def outgoing.{j} : Two.{j} := OutTest.{j} 0
+def rev.{j} : Two.{j} := fun B p => reversible.{j} (top.{j} 1 B p)
+
+def readsIn.{j} (B : WeakCat j) (p : Cell.{j} 2 B) (h : incoming.{j} B p) : rev.{j} B p :=
+  let x := p.fst
+  let y := p.snd.fst
+  let D := WHom.{j} B x y
+  let u := WId.{j} B x
+  let k := WPre.{j} B x x y u
+  let g := atIn.{j} 0 B p x u
+  let t := readRight.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h x u)
+  let z := @ReversibleEdge.from.{j+1} (Coherent.M.{j,j} D D) k (WeakMap.identity.{j} D)
+    (WPreIdentity.{j} B x y) (WPreIdentityChoice.{j} B x y)
+  let e := p.snd.snd
+  fun P l r => t P l (fun w => r (ReflectArrows.reflect.{j} D k z e.fst e.snd.fst e.snd.snd w))
+
+def readsOut.{j} (B : WeakCat j) (p : Cell.{j} 2 B) (h : outgoing.{j} B p) : rev.{j} B p :=
+  let x := p.fst
+  let y := p.snd.fst
+  let D := WHom.{j} B x y
+  let u := WId.{j} B y
+  let k := WPost.{j} B x y y u
+  let g := atOut.{j} 0 B p y u
+  let t := readLeft.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h y u)
+  let z := @ReversibleEdge.reverse.{j+1} (Coherent.M.{j,j} D D) (WeakMap.identity.{j} D) k
+    (WPostIdentity.{j} B x y) (WPostIdentityChoice.{j} B x y)
+  let e := p.snd.snd
+  fun P l r => t P l (fun w => r (ReflectArrows.reflect.{j} D k z e.fst e.snd.fst e.snd.snd w))
+
+/- Restrict first. Each step substitutes both actual ends from the
+   preceding column, and then retains the rest of the cell. -/
+def onPair.{j} (P : Two.{j}) (n : Nat) :
+    forall (B : WeakCat j), Cell.{j} (Nat.succ (Nat.succ n)) B -> Type (j+1) :=
+  Iteration.natural.{j+2}
+    (fun k => forall (B : WeakCat j), Cell.{j} (Nat.succ (Nat.succ k)) B -> Type (j+1))
+    P (fun _ ih B p => ih (WHom.{j} B p.fst p.snd.fst) p.snd.snd) n
+
+def local.{j} (P : Two.{j}) (B : WeakCat j) : LiftFaces.Test.{j} B :=
+  fun n => onPair.{j} P n B
+
+def read.{j} (P : Two.{j}) (h : forall (B : WeakCat j) (p : Cell.{j} 2 B), P B p -> rev.{j} B p) (n : Nat) :
+    forall (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B),
+      onPair.{j} P n B p -> LiftFaces.original.{j} B n p :=
+  Iteration.natural.{j+1} (fun k => forall (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ k)) B),
+    onPair.{j} P k B p -> LiftFaces.original.{j} B k p)
+    h (fun _ ih B p => ih (WHom.{j} B p.fst p.snd.fst) p.snd.snd) n
+
+def write.{j} (P : Two.{j}) (h : forall (B : WeakCat j) (p : Cell.{j} 2 B), rev.{j} B p -> P B p) (n : Nat) :
+    forall (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B),
+      LiftFaces.original.{j} B n p -> onPair.{j} P n B p :=
+  Iteration.natural.{j+1} (fun k => forall (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ k)) B),
+    LiftFaces.original.{j} B k p -> onPair.{j} P k B p)
+    h (fun _ ih B p => ih (WHom.{j} B p.fst p.snd.fst) p.snd.snd) n
+
+/- Induct also in the dimension of the change of transformation.
+   Keep both lower faces, all mixed dimensions, the unit and the pair. -/
+def checks.{i,j} (P : Two.{j}) (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B) :=
+  LiftFaces.all.{i,j} A B (local.{j} P B) n t
+
+def giveIn.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : NaturalFaces.Mark.{i,j} A B n t) : checks.{i,j} incoming.{j} A B n t :=
+  LiftFaces.apply.{i,j} A B (LiftFaces.original.{j} B) (local.{j} incoming.{j} B)
+    (fun k => write.{j} incoming.{j} (fromIn.{j} 0) k B) n t h
+
+def recoverIn.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : checks.{i,j} incoming.{j} A B n t) : NaturalFaces.Mark.{i,j} A B n t :=
+  LiftFaces.apply.{i,j} A B (local.{j} incoming.{j} B) (LiftFaces.original.{j} B)
+    (fun k => read.{j} incoming.{j} readsIn.{j} k B) n t h
+
+def giveOut.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : NaturalFaces.Mark.{i,j} A B n t) : checks.{i,j} outgoing.{j} A B n t :=
+  LiftFaces.apply.{i,j} A B (LiftFaces.original.{j} B) (local.{j} outgoing.{j} B)
+    (fun k => write.{j} outgoing.{j} (fromOut.{j} 0) k B) n t h
+
+def recoverOut.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : checks.{i,j} outgoing.{j} A B n t) : NaturalFaces.Mark.{i,j} A B n t :=
+  LiftFaces.apply.{i,j} A B (local.{j} outgoing.{j} B) (LiftFaces.original.{j} B)
+    (fun k => read.{j} outgoing.{j} readsOut.{j} k B) n t h
+
+/- Conversion of criteria needs no chosen comparison. -/
+def exchange.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) (t : Changes.{i,j} n A B)
+    (h : checks.{i,j} incoming.{j} A B n t) : checks.{i,j} outgoing.{j} A B n t :=
+  giveOut.{i,j} A B n t (recoverIn.{i,j} A B n t h)
+
+def spaces.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (n : Nat) (t : Changes.{i,j} n A B) :
+    checks.{i,j} incoming.{j} A B n t :=
+  giveIn.{i,j} A B n t (NaturalFaces.fill.{i,j} A B l n t)
+
+end LocalLiftTest

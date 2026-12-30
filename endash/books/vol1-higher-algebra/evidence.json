@@ -289,7 +289,7 @@
     },
     "VOL1-CH2-ROTATION-AND-TRIANGULATED-HC": {
       "status": "checked",
-      "statement": "Triangle rotation and octahedral cofiber composition (HA Prop. 1.1.2.10) assemble with Volume 0's PreadditiveCat into a Verdier TriangulatedCat structure on hC satisfying representable Hom annihilation and rotated boundary annihilation (-f[1]) ∘ h = 0 (HA Thm. 1.1.3.6).",
+      "statement": "Rotation, octahedral and triangulated structures are specified inputs. Under the indicated hypotheses the representable composite and the rotated boundary composite vanish. The zero category supplies examples.",
       "owners": [
         {
           "module": "HigherAlgebra.Triangulated",
@@ -376,7 +376,7 @@
     },
     "VOL1-CH3-ABELIAN-HEART-THM": {
       "status": "checked",
-      "statement": "Lurie Higher Algebra Theorem 1.2.1.11 (Beilinson–Bernstein–Deligne): the heart C^♡ of a t-structure directly inhabits Volume 0's AbelianCat (Cat.Homology) with truncated kernels, truncated cokernels, binary biproducts, and canonical Coim_♡(f) ≃ Im_♡(f) isomorphism.",
+      "statement": "Given an additive category, shifts and HeartBBDData with biproduct closure, kernel and cokernel data and a coimage–image isomorphism, heartToAbelianCat constructs an AbelianCat.",
       "owners": [
         {
           "module": "HigherAlgebra.TStructureHeart",
@@ -409,7 +409,7 @@
     },
     "VOL1-CH3-HEART-INHERITED-SNAKE-LES": {
       "status": "checked",
-      "statement": "Because heartToAbelianCat returns Volume 0's exact AbelianCat type, every t-structure heart C^♡ automatically inherits Kernel.incl_monic, Cokernel.proj_epic, Biproduct.eta, the 6-Term Snake Lemma (Snake.six_term_exact), and Long Exact Sequence connecting-map agreement (LES.direct_delta_and_snake_agreement) with 0 axioms.",
+      "statement": "The supplied heart data give monicity, epicity, the biproduct equation and the coimage comparison. The six-term snake applies to homomorphisms between representable abelian groups with zero triple composite. A separate Boolean and zero group example tests the connecting lift.",
       "owners": [
         {
           "module": "HigherAlgebra.TStructureHeart",
@@ -736,7 +736,7 @@
     },
     "VOL1-CH6-HEART-TRUNCATED-KERNELS": {
       "status": "checked",
-      "statement": "Constructive heart kernels ker_♡(f) := τ_{>=0} fib(f) and cokernels coker_♡(f) := τ_{<=0} cofib(f) satisfy Volume 0's exact Abelian.KernelData and Abelian.CokernelData universal properties directly from fiber/cofiber lifting and t-structure orthogonality (HA Prop. 1.2.1.10).",
+      "statement": "The given TruncatedFiberHeartSpec and TruncatedCofiberHeartSpec yield the corresponding kernel and cokernel data inside the heart. The hypotheses include lifts and their laws.",
       "owners": [
         {
           "module": "HigherAlgebra.DoldKanDerived",
@@ -1087,7 +1087,7 @@
     },
     "VOL1-CH9-HOCHSCHILD-ETALE-VS-SINGULAR": {
       "status": "checked",
-      "statement": "Normalized cyclic Hochschild complexes and LCF-certified by cas_hochschild theorems separate étale HKR vanishing HH_1(R × R) = HH_2(R × R) = 0 from periodic dual numbers HH_k(F_2[x]/(x^2)) ≅ F_2^2, HH_k(Q[x]/(x^2)) ≅ Q, and integral 2-torsion HH_1(Z[x]/(x^2)) ≅ Z ⊕ Z/2Z, while rejecting non-associative multiplication tables in checkTerm (NC-15b Part 3, HA §5.3.3.1).",
+      "statement": "The displayed normalized Hochschild certificates distinguish the étale product in degrees zero through two over F₂, the dual numbers over F₂ through degree three and the degree-one torsion over the integers. The periodic formula in the text explains the pattern.",
       "owners": [
         {
           "module": "Cat.SpectralSeq",
@@ -1264,7 +1264,7 @@
     },
     "VOL1-CH11-DERIVATIONS-SQZERO-KAEHLER": {
       "status": "checked",
-      "statement": "Relative A-derivations Der_A(B, M), trivial square-zero extensions TrivSqZeroExt1(B, M) = B ⊕ M with ideal square vanishing, and the section/Kähler corepresentability equivalences Der_A(B, M) ≃ Hom_{CAlg_{A//B}}(B, B ⊕ M) ≃ Hom_B(Ω^1_{B/A}, M) (HA Prop. 7.3.4.14 / Stacks 00RO) are proved with 0 axioms.",
+      "statement": "For set carriers B and M the derivations have inverse data with augmented sections of the trivial square-zero extension. Given a universal Kähler differential module the module-map presentation has inverse data with these sections as well.",
       "owners": [
         {
           "module": "HigherAlgebra.CotangentDeformation",
@@ -3058,6 +3058,35 @@
           "caseId": "spherical-behrend-sparsity-and-colength-dvd",
           "file": "tests/phase_u4_spherical_behrend_sparsity_and_colength_dvd.test.ts",
           "symbol": "HigherAlgebra.carry_overflow_breaks_base_encoding"
+        }
+      ]
+    },
+    "VOL1-TENSOR-MOVEMENT": {
+      "status": "checked",
+      "statement": "In the Cartesian category of endofunctors, fixing one factor of multiplication sends a directed movement of a representable family to the image by the restricted tensor action, including the indicated dependent comparison.",
+      "owners": [
+        {
+          "module": "HigherAlgebra.TensorMovement",
+          "symbol": "AlgebraAction.tensorMovement"
+        },
+        {
+          "module": "HigherAlgebra.TensorMovement",
+          "symbol": "AlgebraAction.tensorIndex"
+        },
+        {
+          "module": "HigherAlgebra.TensorMovement",
+          "symbol": "AlgebraAction.tensorAction"
+        },
+        {
+          "module": "HigherAlgebra.TensorMovement",
+          "symbol": "AlgebraAction.tensorTotal"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "edition-yoneda-and-movement",
+          "file": "tests/phase_dr_edition.test.ts",
+          "symbol": "AlgebraAction.tensorTotal"
         }
       ]
     }

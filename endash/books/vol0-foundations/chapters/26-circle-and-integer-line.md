@@ -19,7 +19,7 @@ argument. Only in Chapter 27 will the relationship with the directed walking
 endomorphism be promoted to a universal free-inversion theorem.
 
 The calculation has four layers. First, successor on natural numbers is
-localized to an invertible shift, producing an internal Integer classifier.
+extended to an invertible shift on the signed integers.
 Second, the Circle is given its point, loop, and dependent computation.
 Third, univalence turns integer successor into the monodromy of a family over
 the Circle; transport in this family records winding number. Finally,
@@ -29,8 +29,8 @@ endpoint of the Circle.
 
 ## 26.1 Integers By Inverting Successor
 
-The Integer classifier is not introduced as a new datatype with positive and
-negative constructors. It is obtained from the sequential telescope
+How can a shift with no predecessor at zero become invertible?
+A useful model puts copies of the naturals into a sequence,
 
 $$
 \mathbb N\xrightarrow{\mathsf{succ}}
@@ -39,16 +39,18 @@ $$
 \tag{26.1}
 $$
 
-by the set-truncated telescope-localization construction of Chapter 7. Write
+The set-truncated colimit of this sequence would give a telescope
+description. The calculation here uses a direct signed presentation,
 
 $$
-\mathsf{Integer}=\operatorname{Tel}(\mathbb N,\mathsf{succ}).
+\mathsf{Integer}=\mathbb N+\mathbb N,\qquad
+\mathsf{inl}(x)=+x,\quad \mathsf{inr}(n)=-(n+1).
 \tag{26.2}
 $$
 
 A representative at stage $n$ with value $x$ will be denoted $[n,x]$ and has
-the intended reading $x-n$. The telescope constructor identifies the
-diagonal step
+the intended reading $x-n$. Cancel one unit from each index until one is zero. This gives
+a signed value respecting the diagonal step
 
 $$
 [n+1,x+1]=[n,x].
@@ -56,30 +58,11 @@ $$
 $$
 
 Thus $[0,0]$ represents zero, $[0,x]$ represents the nonnegative integer
-$x$, and $[1,0]$ represents negative one. No subtraction operation is needed
-to define the carrier. The notation $x-n$ explains the invariant respected
-by (26.3); the formal object is the localized telescope itself.
-
-This presentation separates arithmetic content from notation. A signed
-datatype would choose, at the outset, between a nonnegative and a negative
-constructor and would then require normalization at their boundary. The
-telescope instead records a history: $n$ applications of the inverse shift
-and a current natural value $x$. The diagonal equality (26.3) performs the
-cancellation that signed notation normally hides. A later theorem may choose
-canonical representatives, but the Circle proof does not depend on that
-choice.
-
-The construction also isolates exactly what “integer” means at this stage.
-The proof needs a set with a distinguished zero and an invertible successor,
-together with an eliminator that respects the localization equation. It does
-not need addition, multiplication, order, or the universal property of the
-group completion of the natural-number monoid. Those structures may be built
-later from the same carrier. Declining to presuppose them makes the eventual
-loop calculation more informative: integer behaviour is forced by reversible
-successor, not smuggled in through a ready-made ring.
-
-The forward telescope action descends to integer successor. Shifting the
-stage supplies its inverse, predecessor:
+$x$, and $[1,0]$ represents negative one. In the signed representation successor takes a nonnegative
+index to its successor, takes $-1$ to zero and takes $-(n+2)$
+to $-(n+1)$. Predecessor takes zero to $-1$, takes $+(n+1)$
+to $+n$ and takes $-(n+1)$ to $-(n+2)$. These cases give both
+inverse laws, including the crossings at zero.
 
 $$
 \mathsf{succ},\mathsf{pred}:\mathsf{Integer}\longrightarrow
@@ -103,23 +86,18 @@ $$
 and transport along (26.5) agrees with the actual successor function. This is
 the path that will drive the universal cover.
 
-The telescope is set-truncated by construction. Its dependent eliminator is
-therefore restricted to set-valued motives. To define a section over all
-integers, it is enough to define it on every stage representative $[n,x]$,
-give a dependent path over (26.3), and show that each target fibre is a set.
-This restriction is not an inconvenience hidden by notation: it will match
-exactly the one-dimensional boundary of the Circle loop space used by the
-decoder.
+The two summands are sets and their injections are disjoint.
+Sethood follows by encoding equality separately in each summand
+and by the empty type in the mixed cases. We will use this bound
+when identifying loops in the Circle.
 
 <!-- evidence:INTEGER-LOCALIZATION-LINE -->
 
-> **Formal status — checked.** Evidence `INTEGER-LOCALIZATION-LINE`. The
-> Integer carrier is a transparent facade over the successor telescope;
-> successor and predecessor have explicit inverse paths; successor is a
-> retained equivalence and universe path; and set-targeted elimination
-> computes on stage representatives. No addition, signed normal-form
-> equivalence, ordered-ring structure, or universal additive-group-completion
-> theorem is claimed here.
+> **Formal status — checked.** `INTEGER-LOCALIZATION-LINE`.
+> `Int.succEquiv` gives the two functions and inverse laws,
+> `Int.isSet` the bound. Equation (26.1) explains the arithmetic.
+> The implementation does not require a theorem identifying this
+> sum with a telescope.
 
 ## 26.2 A Circle That Computes On Its Loop
 
@@ -158,16 +136,15 @@ $$
 \tag{26.8}
 $$
 
-The section computes judgmentally at the point constructor. More
-significantly, its canonical dependent action computes judgmentally at the
-path constructor:
+The section computes at the base point. Its dependent action on
+the generating loop comes with a path. The two judgments are
 
 $$
 \begin{aligned}
 \mathsf{circle\_ind}(D,b,\ell)(\mathsf{base})
   &\equiv b,\\
 \operatorname{apd}(\mathsf{circle\_ind}(D,b,\ell),\mathsf{loop})
-  &\equiv \ell.
+  &= \ell.
 \end{aligned}
 \tag{26.9}
 $$
@@ -186,7 +163,7 @@ $$
 \tag{26.10}
 $$
 
-Its dependent action inherits the second reduction in (26.9), represented as
+Its dependent action inherits the second path in (26.9), represented as
 the constant-family path-over built from $\ell$. The familiar ordinary
 equation
 
@@ -210,30 +187,24 @@ transport has been converted back into a path of $B$. If one installed only
 to control the function family in (26.20). Rule (26.9) supplies that control
 at the actual higher-constructor owner.
 
-This is the first HIT in the book whose higher constructor has a selected
-judgmental dependent beta. The lesson is not that every appealing higher
-equation should become a rewrite. The safe unit of computation is the action
-of the eliminator on its own constructor, with its full dependent type
-retained. Readable constant-family equations may remain propositional when a
-second reduction would duplicate normal forms or disturb unrelated equality
-proofs.
+For a concrete example take the family of codes defined below.
+Its motive is the universe of small types. The declared level of
+the eliminator must accommodate that universe. A bound on the path
+types of the Circle does not impose the same bound on its motives.
 
 <!-- evidence:CIRCLE-HIT-COMPUTATION -->
 
-> **Formal status — checked.** Evidence `CIRCLE-HIT-COMPUTATION`. Point beta
-> and dependent loop beta are runtime computations at their stable owners;
-> the named dependent beta is reflexivity after reduction. Constant-family
-> recursion inherits the dependent computation. Its ordinary `ap` equation
-> remains a checked propositional path, and unrelated sections do not
-> collapse to the supplied loop datum.
+> **Formal status — checked.** `CIRCLE-HIT-COMPUTATION`.
+> The point equation computes. `circle-ind-loop-beta` supplies
+> the dependent path. In `Circle.Code_loop` the constant-family
+> comparison turns that path into the ordinary equation for the
+> action on the loop.
 
 > **Attribution and adaptation boundary.** The Circle signature and the
 > universal-cover rhythm below structurally adapt the [HoTT Book](#ref-hott-book),
-> Sections 6.2 and 8.1. The present account uses the active emdash dependent
-> computation boundary, successor-localized Integer rather than the Book's
-> signed/quotient presentation, and whole categorical realizations. It does
-> not import the HoTT Book's flattening proof or silently claim all of its
-> later homotopy-group consequences.
+> Sections 6.2 and 8.1. We use signed integers and the dependent
+> loop path of (26.9). The calculation here does not import
+> the flattening proof or its later homotopy-group applications.
 
 ## 26.3 The Universal Cover As Monodromy
 
@@ -352,39 +323,28 @@ $$
 \tag{26.17}
 $$
 
-The telescope presentation asks for a slightly subtler definition. A stage
-representative $[n,x]$ should decode to the loop power corresponding to
-$x-n$. Rather than first choosing a signed normal form, the construction
-recurses simultaneously on $n$ and $x$. Along the diagonal it cancels one
-positive and one negative step, so that
+Use the positive powers on the first summand. At
+$\mathsf{inr}(n)$ take the $(n+1)$-st power of the inverse
+loop. In the two-index notation of Section 26.1, canceling
+common successors first gives
 
 $$
-\mathsf{power}(n+1,x+1)\equiv\mathsf{power}(n,x).
+\mathsf{power}(n+1,x+1)=\mathsf{power}(n,x).
 \tag{26.18}
 $$
 
-The coherence required by the telescope relation (26.3) is therefore literal
-reflexivity. Integer elimination then gives the based decoder
+This is an interpretation of the indices. The actual based
+decoder eliminates the sum of (26.2),
 
 $$
 \mathsf{decode}_{\mathsf{base}}:
-\mathsf{Integer}\longrightarrow
-(\mathsf{base}=\mathsf{base}),
+\mathsf{Integer}\longrightarrow(\mathsf{base}=\mathsf{base}).
 \tag{26.19}
 $$
 
-with the expected computations at zero, nonnegative representatives, and
-negative one. The required target is a set because the Circle signature says
-that its path types are sets. This is the exact point where the truncation
-level of the telescope eliminator and the dimension of the Circle meet.
-
-The three boundary cases make the construction concrete. At stage zero,
-$[0,x]$ decodes to the $x$th positive power. At value zero, $[n,0]$ decodes
-to the $n$th inverse power. When both indices are successors, the definition
-removes one loop and one inverse loop simultaneously and returns to the
-preceding stage. These are computations of the representative-level decoder,
-not a post hoc proof that two separately normalized signed expressions happen
-to agree.
+For example $[0,x]$ gives the $x$th positive power, while
+$[n,0]$ gives the $n$th inverse power. The definitions agree
+at $[0,0]$ because the zeroth power is reflexivity.
 
 The decoder must now be generalized over the endpoint, just as the encoder
 was. Consider the family
@@ -439,10 +399,9 @@ $$
 \tag{26.23}
 $$
 
-The reverse composite begins at the base. One proves by natural and
-telescope induction that positive loop powers encode to $[0,n]$, inverse
-powers encode to $[n,0]$, and the general simultaneous power encodes to its
-own representative $[n,x]$. Integer induction then gives
+For the reverse composite use (26.14). By induction the $n$th
+positive power encodes to $[0,n]$ and the $n$th inverse power
+to $[n,0]$. The two cases of the signed sum give
 
 $$
 \mathsf{encode}_{\mathsf{base}}
@@ -477,9 +436,9 @@ $\mathsf{Circle}_{\mathrm{cat}}:=\operatorname{Path}(\mathsf{Circle})$.
 Its based hom carrier is definitionally the same loop space, so there is also
 
 $$
-\operatorname{Hom}_{\mathsf{Circle}_{\mathrm{cat}}}
-  (\mathsf{base},\mathsf{base})
-\simeq\mathsf{Integer}.
+\operatorname{Obj}\bigl(\operatorname{Hom}_{\mathsf{Circle}_{\mathrm{cat}}}
+  (\mathsf{base},\mathsf{base})\bigr)
+\simeq_{\mathrm i}\mathsf{Integer}.
 \tag{26.27}
 $$
 
@@ -488,44 +447,29 @@ This is the precise meaning of the shorthand
 endomorphism carrier of the path category, not the type of all self-maps of
 the Circle.
 
-The result is retained at three levels. Equation (26.26) is an intrinsic
-type equivalence. Equation (26.27) reads the same carrier as a categorical
-hom. Applying the whole path-category action to the selected encoder gives a
-categorical equivalence
+The maps in (26.26) act on paths by congruence and hence
+also on iterated paths. If we use path categories on the two
+carriers, the corresponding forward functor has type
 
 $$
-\operatorname{Hom}_{\mathrm{cat}}
-  (\mathsf{base},\mathsf{base})
-\simeq_{\omega}
-\operatorname{Path}(\mathsf{Integer}),
+\operatorname{Path}(\mathsf{base}=\mathsf{base})
+\longrightarrow \operatorname{Path}(\mathsf{Integer}).
 \tag{26.28}
 $$
 
-whose forward functor acts by the encoder and retains higher equality action.
-Neither category head is rewritten to the other. The selected
-one-dimensional Circle evidence and the equivalence with the set
-$\mathsf{Integer}$ also give two independent proofs that the based hom is a
-set.
-
-The distinction among these three packages prevents an easy overstatement.
-A `TypeEquiv` is enough to transport properties of the carrier and to select
-the encode/decode functions. The categorical hom reading says where that
-carrier occurs in the directed language. The whole categorical equivalence
-adds action on equalities between loops and on their iterated equalities.
-None of them, by itself, is a judgmental identification of the two category
-expressions, and none yet says that the equivalence preserves a separately
-packaged group operation. Each level answers a different downstream question
-without forcing the strongest possible interface on every reader.
+The inverse laws on carriers give the two homotopies. Packaging
+a categorical equivalence at a particular transformation grade
+would be another step. Neither formula identifies the two
+category expressions by conversion.
 
 <!-- evidence:CIRCLE-LOOP-INTEGER -->
 
 > **Formal status — checked.** **Theorem 26.1 (the Circle loop space).**
-> Evidence `CIRCLE-LOOP-INTEGER`. Endpoint-dependent encode and decode are
-> inverse. Their based specializations form an explicit `TypeEquiv` between
-> the intrinsic loop space and successor-localized Integer; the categorical
-> hom has the same carrier; and a separate whole equality-valued categorical
-> equivalence is retained. No category-head rewrite or group-structure
-> preservation theorem is included in this result.
+> `CIRCLE-LOOP-INTEGER`. `Circle.loopSpaceEquivInt` and
+> `Circle.homPathEquivInt` use the same inverse data. The bounded
+> path types and `Circle.loopSpace_isSet_fromEquiv` give two ways
+> to recover sethood. A comparison of group structures would
+> add a multiplicative law.
 
 ## 26.6 Monodromy Beyond Successor
 
@@ -558,13 +502,10 @@ restriction canonical; here it serves as a geometric consumer of monodromy.
 
 <!-- evidence:CIRCLE-MONODROMY -->
 
-> **Formal status — checked.** Evidence `CIRCLE-MONODROMY`. A selected
-> self-equivalence determines a Circle-indexed groupoid family; its base and
-> loop observations have the expected values; transport around the loop
-> agrees with the equivalence's forward map; and whole restriction recovers
-> the corresponding WalkingEnd representation. The result is a consumer of
-> the concrete WalkingEnd–Circle universality theorem, not a second primitive
-> monodromy axiom.
+> **Formal status — formal consequence.** `CIRCLE-MONODROMY`.
+> Apply Circle recursion into the universe with the path of the given
+> equivalence. Use (26.11) and transport along univalence. The
+> checked successor example is `Circle.Code_loop`.
 
 ## 26.7 Connected Without Choosing Paths
 
@@ -636,8 +577,8 @@ The change from $\mathbb N$ to Integer is not an analogy imposed after the
 proof. It is the effect of reversibility inside the proof. Positive composites
 of the directed generator remain distinct natural powers because no inverse
 exists. Positive and negative powers of the Circle loop cancel because path
-symmetry supplies an inverse. The telescope relation makes the same
-cancellation computational on integer representatives.
+symmetry supplies an inverse. Equation (26.3) describes the corresponding
+cancellation on representatives.
 
 The canonical map from the walking endomorphism sees only the upper half of
 this arithmetic. Its $n$th directed power maps to the nonnegative integer

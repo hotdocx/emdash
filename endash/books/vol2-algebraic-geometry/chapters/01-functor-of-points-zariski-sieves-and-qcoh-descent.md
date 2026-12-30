@@ -61,6 +61,15 @@ $$
 \mathrm{Nat}(\mathrm{Spec}\,B,\; \mathrm{Spec}\,A) \;\simeq\; \mathrm{Hom}_{\mathrm{CAlg}}(A, B).
 $$
 
+Here choose a small indexing type $U$, a ring at each index
+and indices for $A$ and $B$. Naturality refers to maps between
+the selected test rings. The inverse sends $a:A\to B$ to
+$\varphi\mapsto\varphi a$. Evaluating at $1_B$ recovers $a$.
+Conversely, naturality at $\varphi:B\to R$ shows that the
+action is determined by the value at $1_B$. Sethood makes the
+law fields agree. These are inverse data on ordinary diagram maps
+as in @vol0[chapter-13].
+
 Given $f \in A$, a point $\varphi : A \to R$ lies in the **principal Zariski open
 subfunctor** $D(f)(R)$ (`ZariskiOpenPts A R f`, @ega[I.1.2] / @stacks[01HR]) when
 $\varphi(f)$ is invertible in $R$ (`CrIsUnit`). Because multiplicative inverses in
@@ -73,12 +82,14 @@ and $D(fg)(R) \simeq D(f)(R) \times_{\mathrm{Spec}(A)(R)} D(g)(R)$ (`zariskiOpen
 <!-- evidence:VOL2-CH1-SIEVE-LOCALIZATION-REP -->
 
 Under `setCommRingToGeo`, `CrIsUnit` is judgmentally equal (`crIsUnit_defeq_geo := rfl`)
-to `Geometry.IsUnitElem` (@vol0[chapter-21]), so `affinePrincipalZariskiSieve`
-instantiates Volume 0's `Sheaf.Sieve` (@vol0[chapter-20]) with pullback stability
-holding by `rfl`. Whenever $\iota : A \to A_f$ satisfies the universal property of
-inverting $f$ (`IsAlgLocalization1`, @ega[I.1.3] / @stacks[00E0] /
-@mathlib[AlgebraicGeometry.StructureSheaf]), `zariskiOpen_representable_by_localization`
-constructs:
+to `Geometry.IsUnitElem` (@vol0[chapter-21]). The example
+`affinePrincipalZariskiSieve` uses `Sheaf.Sieve` on `Path Unit`
+with constant ring and identity restrictions (@vol0[chapter-20]).
+At a given $R$, take $\iota:A\to A_f$ with
+`UniversalLocalization1` data at $R$ (@ega[I.1.3] / @stacks[00E0] /
+@mathlib[AlgebraicGeometry.StructureSheaf]). The lift,
+agreement on $A$ and uniqueness give inverse data in
+`zariskiOpen_representable_by_localization`.
 
 $$
 \mathrm{Spec}(A_f)(R) \;\simeq\; D(f)(R).
@@ -88,12 +99,21 @@ $$
 
 <!-- evidence:VOL2-CH1-QCOH-BASE-CHANGE-DESCENT -->
 
-Evaluating base-changed modules $R \otimes_A M$ at the identity chart recovers
-$\mathrm{QCoh}(\mathrm{Spec}\,A) \simeq \mathrm{Mod}_A$ (`qcoh_spec_hom_equiv_rmod_hom`,
-`qcoh_spec_global_sections_equiv`, @ega[I.1.4] / @stacks[01I9]), while scalar
-extension and restriction along $\psi : A \to B$ form the **pullback–pushforward
-adjunction** $f^* \dashv f_*$ (`qcoh_pullback_pushforward_adj_equiv`, @ega[I.1.5] /
-@stacks[01AG] / @vol1[chapter-8]):
+For the affine module presentation, a map between the diagrams
+of $M,N$ has inverse data with a module homomorphism for a
+set-valued target (`qcoh_spec_hom_equiv_rmod_hom`). Evaluation
+at the unit of the regular module recovers global sections
+for set-valued $M$ (`qcoh_spec_global_sections_equiv`,
+@ega[I.1.4] / @stacks[01I9]). Classifying arbitrary module
+sheaves would additionally require essential surjectivity.
+
+For $\psi:A\to B$, encode a map out of scalar extension by
+its balanced action on a scalar and a vector. Evaluation at
+$1$ in the scalar slot gives an $A$-linear map to the restricted
+module. Conversely multiply the scalar by the image of the vector.
+For a set-valued target the operations are inverse
+(`qcoh_pullback_pushforward_adj_equiv`, @ega[I.1.5] /
+@stacks[01AG] / @vol1[chapter-8]). In tensor notation this reads
 
 $$
 \mathrm{Hom}_{\mathrm{Mod}_B}(B \otimes_A M,\; N) \;\simeq\; \mathrm{Hom}_{\mathrm{Mod}_A}(M,\; f_* N).
@@ -115,7 +135,7 @@ $\pi_{\mathrm{QCoh}} : \mathrm{QCoh}_{\mathrm{fib}} \to \mathrm{Aff}$ (`QCohFibC
 `qcohFibClovenFibration`), proves equivalence on 2-chart $\mathbb{P}^1_R$ with
 `TwoChartQCohDatum` (`pseudoTwoChartSections_equiv_gluedQCohSections`), and lifts the
 entire scalar extension–restriction adjunction and contravariant pullback
-pseudofunctor in Kernel `v2.6.0` (`CategoryTheory.NativeStrictAdjointMatesAndQCoh`)
+pseudofunctor via the construction introduced in `v2.6.0` (`CategoryTheory.NativeStrictAdjointMatesAndQCoh`)
 directly to native `StrictCat 1` categories `HigherCategory.CommRingCat`,
 `HigherCategory.AffSchemeCat`, and `HigherCategory.RModCat` via `StructCat`
 comprehension (`CategoryTheory.qcohNativeAdjunction`,
@@ -124,7 +144,7 @@ comprehension (`CategoryTheory.qcohNativeAdjunction`,
 `HigherCategory.QCohNativePseudoFun` records the resulting point,
 edge, change, unit and pair data with target `CatNatural 1`,
 retaining non-identity twisted-mate coherence in
-`HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`) with `0` base-associativity transports.
+`HigherCategory.z2TwistedNativePseudoFun_compositor_ne_id`.
 
 ## 1.4 `NC-18a` (Part 2) & `NC-40a` Soundness Controls and Live `.en` Verification
 

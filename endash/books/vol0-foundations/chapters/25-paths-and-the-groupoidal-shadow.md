@@ -161,12 +161,12 @@ $$
 
 <!-- evidence:GROUPOIDAL-PRODUCT-CLOSURE -->
 
-> **Formal status — checked.** **Theorem 25.1 (product-path closure).** Evidence
-> `GROUPOIDAL-PRODUCT-CLOSURE`. The canonical comparison (25.5) is
-> judgmentally identity on objects, and its actual action on every hom has an
-> explicit split/join equivalence. The theorem does not add a category-head
-> rewrite between the two categories in (25.4), nor does it postulate a whole
-> inverse functor or a complete equivalence of categories.
+> **Formal status — mathematical development.** **Theorem 25.1
+> (product paths).** Splitting and joining are inverse on each
+> path type by identity elimination. `GROUPOIDAL-PRODUCT-CLOSURE`
+> records the checked product extensionality and square
+> calculations. They do not identify the two categories in (25.4)
+> by conversion.
 
 The restraint in the final sentence is useful. The mathematical content
 needed by later transport arguments is already present: a product path may be
@@ -269,13 +269,12 @@ visible.
 
 <!-- evidence:GROUPOIDAL-PRODUCT-TRANSPORT -->
 
-> **Formal status — checked.** **Theorem 25.2 (the product-transport
-> diamond).** Evidence
-> `GROUPOIDAL-PRODUCT-TRANSPORT`. Transport along the joined product path
-> agrees with both coordinate orders, and the comparisons compose to the
-> coherent lower edge (25.14). The construction uses primitive right-based
-> equality induction; it introduces no product-specific transport axiom and
-> no second eliminator.
+> **Formal status — mathematical development.** **Theorem 25.2
+> (product transport).** The two coordinate orders compare by
+> induction on the two paths, reducing to transport along
+> reflexivity. `GROUPOIDAL-PRODUCT-TRANSPORT` records the checked
+> product and square examples. The entire dependent diagram would
+> need its own internal proof.
 
 ## 25.4 One Transport, Three Presentations
 
@@ -370,14 +369,14 @@ $$
 \begin{array}{rcl}
 \text{general lax transfor}&:&\text{the post/left cell may be noninvertible},\\
 \text{path target}&:&\text{every such cell is invertible by symmetry},\\
-\text{public functor compositor}&:&\text{strict by the default functor laws}.
+\text{strict functor compositor}&:&\text{strict by the default functor laws}.
 \end{array}
 \tag{25.20}
 $$
 
 The distinction is between the type of a cell and the computation of the
 particular owner that produced it. Path symmetry explains invertibility in a
-path target; the public functor laws explain the stricter compositor value.
+path target; the strict functor laws explain the stricter compositor value.
 Neither fact forces a general transformation's post/left cell to be an
 identity. Chapter 28 uses that retained laxity for the Gray interchanger.
 
@@ -391,14 +390,13 @@ action can be iterated further.
 
 <!-- evidence:PATH-PSEUDO-LAXITY -->
 
-> **Formal status — checked.** **Theorem 25.3 (path-realized
-> pseudo-laxity).** Evidence
-> `PATH-PSEUDO-LAXITY`. The generic compositor of
-> $\operatorname{Path}(f)$ decodes to an equality between paths; symmetry
-> gives its inverse; its formal endpoints compare propositionally with the
-> two expressions in (25.18); and its whole form retains one next hom action.
-> No new rewrite or unification rule, pseudofunctor classifier, inverse
-> record, or complete weak $\omega$-groupoid theorem is claimed.
+> **Formal status — mathematical development.** **Theorem 25.3
+> (path-realized pseudo-laxity).** A comparison realized as
+> a path admits reversal by symmetry. The path and product
+> examples in `PATH-PSEUDO-LAXITY` do not supply an inverse for
+> an arbitrary directed cell. For an arbitrary lax map of weak
+> categories, the structural comparison itself must be considered
+> (Chapter 28).
 
 Theorem 25.3 is small but conceptually decisive. It shows that the directed
 and groupoidal layers do not need unrelated accounts of coherence. A witness

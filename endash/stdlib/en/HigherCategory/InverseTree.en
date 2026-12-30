@@ -1,0 +1,96 @@
+/- Reuse the binary witness scheme for the native directed category.
+   A choice with triangle data supplies a tree. The definitions here
+   do not perform the converse operation. -/
+import HigherCategory.ObserveNative
+import HigherCategory.WitnessTerms
+namespace InverseTree
+
+def ArrowOf.{u} (C : WeakCat u) (x y : WObj.{u} C) := WObj.{u} (WHom.{u} C x y)
+def MapOf.{i,j} (A : WeakCat i) (B : WeakCat j) := WObj.{max i j} (WeakMap.{i,j} A B)
+def actOn.{i,j} (A : WeakCat i) (B : WeakCat j) (F : MapOf.{i,j} A B) (x y : WObj.{i} A) :=
+  let g := WeakMap.apply.{i,j} A B F
+  WeakMap.apply.{i,j} (WHom.{i} A x y) (WHom.{j} B (g x) (g y)) (WeakMap.local.{i,j} A B F x y)
+
+def S.{u} := Chosen.scheme.{u} ObserveNative.world.{u}
+def Goal.{u} := BinaryWitness.Index.{u} S.{u}
+def aim.{u} (C : WeakCat u) (x y : WObj.{u} C) (f : ArrowOf.{u} C x y) : Goal.{u} := (C,(x,(y,f)))
+def Proof.{u} (C : WeakCat u) (x y : WObj.{u} C) (f : ArrowOf.{u} C x y) :=
+  BinaryWitness.Witness.{u} S.{u} (aim.{u} C x y f)
+
+def chosen.{u} (C : WeakCat u) (x y : WObj.{u} C) (f : ArrowOf.{u} C x y) (e : WRev.{u} C x y f) :
+    Proof.{u} C x y f := ObserveNative.tree.{u} (aim.{u} C x y f) e
+def inverse.{u} (C : WeakCat u) (x y : WObj.{u} C) (f : ArrowOf.{u} C x y) (p : Proof.{u} C x y f) :=
+  (BinaryWitness.root.{u} S.{u} (aim.{u} C x y f) p).fst
+
+def Property.{u,v} := Goal.{u} -> Type ((max u v)+1)
+def Stage.{u,v} := BinaryWitness.More.{u,(max u v)+1} S.{u}
+
+def Pair.{u} :=
+  Sigma (A : WeakCat u), Sigma (x : WObj.{u} A), Sigma (y : WObj.{u} A), Sigma (z : WObj.{u} A),
+    Sigma (_ : ArrowOf.{u} A x y), ArrowOf.{u} A y z
+
+def first.{u} (p : Pair.{u}) : Goal.{u} :=
+  aim.{u} p.fst p.snd.fst p.snd.snd.fst p.snd.snd.snd.snd.fst
+def second.{u} (p : Pair.{u}) : Goal.{u} :=
+  aim.{u} p.fst p.snd.snd.fst p.snd.snd.snd.fst p.snd.snd.snd.snd.snd
+def result.{u} (p : Pair.{u}) : Goal.{u} :=
+  let A := p.fst
+  let x := p.snd.fst
+  let y := p.snd.snd.fst
+  let z := p.snd.snd.snd.fst
+  let f := p.snd.snd.snd.snd
+  aim.{u} A x z (WComp.{u} A x y z f.snd f.fst)
+
+def Apply.{i,j} :=
+  Sigma (s : Goal.{i}), Sigma (B : WeakCat j), MapOf.{i,j} s.fst B
+def image.{i,j} (t : Apply.{i,j}) : Goal.{j} :=
+  let C := t.fst.fst
+  let B := t.snd.fst
+  let F := t.snd.snd
+  let x := t.fst.snd.fst
+  let y := t.fst.snd.snd.fst
+  let h := WeakMap.apply.{i,j} C B F
+  aim.{j} B (h x) (h y) (actOn.{i,j} C B F x y t.fst.snd.snd.snd)
+
+def Join.{u,v} (P : Property.{u,v}) :=
+  forall (p : Pair.{u}), P (first.{u} p) -> P (second.{u} p) -> P (result.{u} p)
+def Carry.{i,j,v} (P : Property.{i,v}) (Q : Property.{j,v}) :=
+  forall (a : Apply.{i,j}), P a.fst -> Q (image.{i,j} a)
+
+def Entry.{u,v} (P : Property.{u,v}) (C : WeakCat u) (x y : WObj.{u} C) :=
+  Sigma (f : ArrowOf.{u} C x y), P (aim.{u} C x y f)
+
+def given.{u,v} (P : Property.{u,v}) (p : WitnessTerms.Leaf.{u,v} S.{u} P)
+    (C : WeakCat u) {x y : WObj.{u} C} (f : ArrowOf.{u} C x y) (r : WRev.{u} C x y f) :
+    Entry.{u,v} P C x y :=
+  (f,p (aim.{u} C x y f) (chosen.{u} C x y f r))
+
+def backward.{u,v} (P : Property.{u,v}) (p : WitnessTerms.Leaf.{u,v} S.{u} P)
+    (C : WeakCat u) {x y : WObj.{u} C} (f : ArrowOf.{u} C x y) (r : WRev.{u} C x y f) :
+    Entry.{u,v} P C y x :=
+  given.{u,v} P p C (WReverse.{u} C x y f r) (WReverseChoice.{u} C x y f r)
+
+def join.{u,v} (P : Property.{u,v}) (m : Join.{u,v} P)
+    (C : WeakCat u) {x y z : WObj.{u} C} (f : Entry.{u,v} P C x y) (g : Entry.{u,v} P C y z) :
+    Entry.{u,v} P C x z :=
+  let q : Pair.{u} := (C,(x,(y,(z,(f.fst,g.fst)))))
+  (WComp.{u} C x y z g.fst f.fst,m q f.snd g.snd)
+
+def carry.{u,v} (P : Property.{u,v}) (h : Carry.{u,u,v} P P) (A B : WeakCat u)
+    (F : MapOf.{u,u} A B) {x y : WObj.{u} A} (e : Entry.{u,v} P A x y) :
+    Entry.{u,v} P B (WeakMap.apply.{u,u} A B F x) (WeakMap.apply.{u,u} A B F y) :=
+  let d : Apply.{u,u} := (aim.{u} A x y e.fst,(B,F))
+  (actOn.{u,u} A B F x y e.fst,h d e.snd)
+
+def pre.{u,v} (P : Property.{u,v}) (h : Carry.{u,u,v} P P)
+    (A : WeakCat u) (x y z : WObj.{u} A) (f : ArrowOf.{u} A x y) {g g0 : ArrowOf.{u} A y z}
+    (e : Entry.{u,v} P (WHom.{u} A y z) g g0) :
+    Entry.{u,v} P (WHom.{u} A x z) (WComp.{u} A x y z g f) (WComp.{u} A x y z g0 f) :=
+  @carry.{u,v} P h (WHom.{u} A y z) (WHom.{u} A x z) (WPre.{u} A x y z f) g g0 e
+
+def post.{u,v} (P : Property.{u,v}) (h : Carry.{u,u,v} P P)
+    (A : WeakCat u) (x y z : WObj.{u} A) (g : ArrowOf.{u} A y z) {f f0 : ArrowOf.{u} A x y}
+    (e : Entry.{u,v} P (WHom.{u} A x y) f f0) :
+    Entry.{u,v} P (WHom.{u} A x z) (WComp.{u} A x y z g f) (WComp.{u} A x y z g f0) :=
+  @carry.{u,v} P h (WHom.{u} A x y) (WHom.{u} A x z) (WPost.{u} A x y z g) f f0 e
+end InverseTree

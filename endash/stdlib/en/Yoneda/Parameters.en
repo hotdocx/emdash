@@ -1,0 +1,75 @@
+/- Restrictions with chosen endpoint paths. Transport the entire
+   operation before observing an individual arrow or its change. -/
+import Yoneda.Marked
+import Yoneda.OverPaths
+open Marked
+open LocalFibre
+namespace Parameters
+
+def xy.{i,j} (X : Type i) (P : X -> X -> Type j) (x y u v : X)
+    (p : x = u) (q : y = v) (s : P x y) :=
+  Eq.ndrec.{i,j} X y (P u) (Eq.ndrec.{i,j} X x (fun w => P w y) s u p) v q
+def yx.{i,j} (X : Type i) (P : X -> X -> Type j) (x y u v : X)
+    (p : x = u) (q : y = v) (s : P x y) :=
+  Eq.ndrec.{i,j} X x (fun w => P w v) (Eq.ndrec.{i,j} X y (P x) s v q) u p
+
+theorem commute.{i,j} (X : Type i) (P : X -> X -> Type j) (x y u v : X)
+    (p : x = u) (q : y = v) (s : P x y) :
+    xy.{i,j} X P x y u v p q s = yx.{i,j} X P x y u v p q s :=
+  Eq.rec.{i,j} X x (fun z e => xy.{i,j} X P x y z v e q s = yx.{i,j} X P x y z v e q s)
+    rfl u p
+
+-- The parameters can themselves be mapping objects or higher Homs.
+def Family.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) := Map.{j,max i k} X (WeakMap.{i,k} A B)
+def row.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (d : Family.{i,j,k} A X B) (u : WObj.{j} X) :=
+  WeakMap.apply.{j,max i k} X (WeakMap.{i,k} A B) d u
+def Line.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) :=
+  Map.{j,max i k} (WHom.{j} X u v) (WHom.{max i k} (WeakMap.{i,k} A B) F G)
+def line.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (d : Family.{i,j,k} A X B) (u v : WObj.{j} X) :
+    Line.{i,j,k} A X B u v (row.{i,j,k} A X B d u) (row.{i,j,k} A X B d v) :=
+  WeakMap.local.{j,max i k} X (WeakMap.{i,k} A B) d u v
+
+def Fibre.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) :=
+  Sigma (d : Family.{i,j,k} A X B), Sigma (_ : row.{i,j,k} A X B d u = F), row.{i,j,k} A X B d v = G
+
+def whole.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) (h : Fibre.{i,j,k} A X B u v F G) :
+    Line.{i,j,k} A X B u v F G :=
+  xy.{max i k,max j (max i k)} (Map.{i,k} A B) (Line.{i,j,k} A X B u v) (row.{i,j,k} A X B h.fst u) (row.{i,j,k} A X B h.fst v)
+    F G h.snd.fst h.snd.snd (line.{i,j,k} A X B h.fst u v)
+def other.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) (h : Fibre.{i,j,k} A X B u v F G) :
+    Line.{i,j,k} A X B u v F G :=
+  yx.{max i k,max j (max i k)} (Map.{i,k} A B) (Line.{i,j,k} A X B u v) (row.{i,j,k} A X B h.fst u) (row.{i,j,k} A X B h.fst v)
+    F G h.snd.fst h.snd.snd (line.{i,j,k} A X B h.fst u v)
+theorem order.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) (h : Fibre.{i,j,k} A X B u v F G) :
+    whole.{i,j,k} A X B u v F G h = other.{i,j,k} A X B u v F G h :=
+  commute.{max i k,max j (max i k)} (Map.{i,k} A B) (Line.{i,j,k} A X B u v) (row.{i,j,k} A X B h.fst u) (row.{i,j,k} A X B h.fst v)
+    F G h.snd.fst h.snd.snd (line.{i,j,k} A X B h.fst u v)
+
+def T.{i,k} (A : WeakCat i) (B : WeakCat k) (F G : Map.{i,k} A B) := WHom.{max i k} (WeakMap.{i,k} A B) F G
+def observe.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B)
+    (act : Line.{i,j,k} A X B u v F G) (g : Arrow.{j} X u v) :=
+  WeakMap.apply.{j,max i k} (WHom.{j} X u v) (T.{i,k} A B F G) act g
+def change.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B)
+    (act : Line.{i,j,k} A X B u v F G) (g g2 : Arrow.{j} X u v) (m : Arrow.{j} (WHom.{j} X u v) g g2) :
+    Arrow.{max i k} (T.{i,k} A B F G) (observe.{i,j,k} A X B u v F G act g) (observe.{i,j,k} A X B u v F G act g2) :=
+  let Z := WHom.{j} X u v
+  let M := T.{i,k} A B F G
+  WeakMap.apply.{j,max i k} (WHom.{j} Z g g2) (WHom.{max i k} M (observe.{i,j,k} A X B u v F G act g) (observe.{i,j,k} A X B u v F G act g2))
+    (WeakMap.local.{j,max i k} Z M act g g2) m
+
+theorem both.{i,j,k} (A : WeakCat i) (X : WeakCat j) (B : WeakCat k) (u v : WObj.{j} X) (F G : Map.{i,k} A B) (h : Fibre.{i,j,k} A X B u v F G)
+    (g g2 : Arrow.{j} X u v) (m : Arrow.{j} (WHom.{j} X u v) g g2) :
+    let L := Line.{i,j,k} A X B u v F G
+    let P := fun (act : L) => Arrow.{max i k} (T.{i,k} A B F G) (observe.{i,j,k} A X B u v F G act g) (observe.{i,j,k} A X B u v F G act g2)
+    let l := whole.{i,j,k} A X B u v F G h
+    let r := other.{i,j,k} A X B u v F G h
+    let a := change.{i,j,k} A X B u v F G
+    OverPaths.move.{max j (max i k)} L P l r (order.{i,j,k} A X B u v F G h) (a l g g2 m) = a r g g2 m :=
+  let L := Line.{i,j,k} A X B u v F G
+  let P := fun (act : L) => Arrow.{max i k} (T.{i,k} A B F G) (observe.{i,j,k} A X B u v F G act g) (observe.{i,j,k} A X B u v F G act g2)
+  let l := whole.{i,j,k} A X B u v F G h
+  let a := change.{i,j,k} A X B u v F G
+  Eq.rec.{max j (max i k),max j (max i k)} L l (fun r p => OverPaths.move.{max j (max i k)} L P l r p (a l g g2 m) = a r g g2 m)
+    rfl (other.{i,j,k} A X B u v F G h) (order.{i,j,k} A X B u v F G h)
+
+end Parameters

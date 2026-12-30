@@ -1,0 +1,58 @@
+/- Probe a space diagram by maps out of the space J. The first
+   argument of the direct Hom is the represented diagram itself. -/
+import Yoneda.VaryingDiagram
+import Yoneda.Decoder
+import Yoneda.LocalUnivalence
+open Marked
+open LocalFibre
+open SplitAction
+open ReversibleEdge
+namespace SpaceWeight
+
+def base (A : WeakCat 0) := WRaise.{0,1} A
+def raised (A : WeakCat 0) (F : Diag A) := WRaiseSource.{0,1} A Sp F
+def atTest (A : WeakCat 0) (F : Diag A) (J : Type) : WObj.{3} (WeakDiagrams.D.{1} (base A)) :=
+  WeakMap.thenWeak.{1,1,2} (base A) Sp Coherent.C.{1} (raised A F) (WRays.{1} Sp J)
+
+theorem fibre (A : WeakCat 0) (F : Diag A) (J : Type) (x : WObj A) :
+    WeakDiagrams.X.{1} (base A) (atTest A F J) x = WView.{1} (Path (J -> D A F x)) := rfl
+
+def T (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :=
+  WeakDiagrams.S.{1} (base A) (atTest A F J) a
+def Direct (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) := WObj.{3} (T A F J a)
+def H (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :=
+  WeakDiagrams.U.{1} (WView.{1} (Path (J -> D A F a)))
+def V (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
+    Map.{3,3} (T A F J a) (H A F J a) := DiagramAction.evaluation.{1} (base A) (atTest A F J) a
+def E (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
+    Map.{3,3} (H A F J a) (T A F J a) := DiagramAction.extension.{1} (base A) (atTest A F J) a
+
+def get (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
+    Direct A F J a -> (J -> D A F a) :=
+  WeakMap.apply.{3,3} (T A F J a) (H A F J a) (V A F J a)
+def give (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
+    (J -> D A F a) -> Direct A F J a :=
+  WeakMap.apply.{3,3} (H A F J a) (T A F J a) (E A F J a)
+def read (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (x : WObj A) (p : Arrow A a x) : J -> D A F x :=
+  let S := WeakDiagrams.component.{1} (base A) (WRays.{1} (base A) a) (atTest A F J) s x
+  WeakMap.apply.{1,1} (WHom.{1} (base A) a x) (WView.{1} (Path (J -> D A F x))) S p
+
+theorem evaluation (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) (s : Direct A F J a) :
+    get A F J a s = read A F J a s a (WId A a) := rfl
+
+theorem along (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A)
+    (u : J -> D A F a) (x : WObj A) (p : Arrow A a x) :
+    read A F J a (give A F J a u) x p = (fun j => SplitAction.send A F a x p (u j)) := rfl
+
+def beta (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) (u : J -> D A F a) :
+    get A F J a (give A F J a u) = u :=
+  Eq.symm (congrArg (fun (h : D A F a -> D A F a) j => h (u j)) (WeakMap.unit.{0,1} A Sp F a))
+
+def returnAt (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) (s : Direct A F J a) :
+    Edge.{3} (T A F J a) (give A F J a (get A F J a s)) s :=
+  let C := T A F J a
+  let R := CoherentYoneda.EV.{1} (base A) (atTest A F J) a
+  let x := CoherentYoneda.second.{1} (base A) (atTest A F J) a
+  @ReversibleEdge.send.{4,3} (Coherent.M.{3,3} C C) C (WeakDiagrams.ev.{3,3} C C s) R (WeakMap.identity.{3} C) x
+end SpaceWeight

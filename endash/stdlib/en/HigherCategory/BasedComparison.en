@@ -1,0 +1,39 @@
+/- Read a section on a coslice in two basic examples.
+   The first has a free composable arrow. The second uses a path. -/
+import HigherCategory.BasedMovement
+open BasedPositive
+namespace BasedComparison
+def classes.{k} := CatCart k
+
+def motive.{j} (C : StrictCat j) (x z : Obj C) :=
+  let P := sigmaFst C (Based.rays.{j+1} C x)
+  fun^f (w : over.{j+1} C x) : classes.{j+1} =>
+    Hom (CatCart j) (Hom C (P.map0 w) z) (Hom C x z)
+
+def extend.{j} (C : StrictCat j) (x z : Obj C) :=
+  BasedInduction.extend.{j+1} C x (motive.{j} C x z) (idCat (CatCart j) (Hom C x z))
+
+def act.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y) : Functor (Hom C y z) (Hom C x z) :=
+  ((extend.{j} C x z).map0 (y,p)).snd
+
+theorem product.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y) (q : Hom C y z) :
+    (act.{j} C x y z p).map0 q = compCat C x y z q p := rfl
+
+def pre.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y) :=
+  fun^f (q : Hom C y z) : Hom C x z => compCat C x y z q p
+
+theorem whole.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y) :
+    act.{j} C x y z p = pre.{j} C x y z p := rfl
+
+theorem higher.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y)
+    (q r : Hom C y z) (s : Hom (Hom C y z) q r) :
+    (act.{j} C x y z p).map1 q r s =
+      (pre.{j} C x y z p).map1 q r s := rfl
+
+theorem path.{j} (A : Type j) (D : Functor (Path A) (CatCart j))
+    (x y : A) (u : Obj (D.map0 x)) (p : x = y) :
+    (D.map1 x y p).map0 u = Eq.ndrec.{j,j} A x (fun z => Obj (D.map0 z)) u y p :=
+  Eq.rec.{j,j} A x (fun z r => (D.map1 x z r).map0 u =
+    Eq.ndrec.{j,j} A x (fun w => Obj (D.map0 w)) u z r) rfl y p
+
+end BasedComparison

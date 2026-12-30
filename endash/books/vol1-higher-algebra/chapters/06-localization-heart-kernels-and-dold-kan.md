@@ -96,10 +96,10 @@ cancel on both sides:
 
 ## 6.3 Constructive Heart Kernels and Cokernels via Truncated Fibers
 
-In Chapter 3, `heartToAbelianCat` (@ha[1.2.1.11]) packaged truncated kernels and
-cokernels into `HeartBBDData`. In `HigherAlgebra.DoldKanDerived`, we prove
-Lurie's constructive prescription (@ha[1.2.1.10], @kerodon[019K], @stacks[010Q])
-from first principles:
+Chapter 3 builds the abelian structure from `HeartBBDData`
+(@ha[1.2.1.11]). Where do its kernel and cokernel data come
+from? The familiar prescription (@ha[1.2.1.10], @kerodon[019K],
+@stacks[010Q]) suggests
 
 $$
 \ker_{\heartsuit}(f : X \to Y) := \tau_{\ge 0}\,\mathrm{fib}(f),
@@ -107,19 +107,24 @@ $$
 \mathrm{coker}_{\heartsuit}(f : X \to Y) := \tau_{\le 0}\,\mathrm{cofib}(f).
 $$
 
-Specifically, for any test object $T \in \mathcal{C}^\heartsuit$ and morphism
-$g : T \to X$ with $f \circ g = 0$, the fiber universal property lifts $g$ to
-$\mathrm{fib}(f)$, $\tau_{\ge 0}$-counit universality lifts $T \in \mathcal{C}_{\ge 0}$
-uniquely into $\tau_{\ge 0}\mathrm{fib}(f)$, and t-structure Hom-orthogonality
-eliminates ambiguity (`derive_heart_kernel_from_trunc_fiber`, and dually
-`derive_heart_cokernel_from_trunc_cofiber`).
+In `HigherAlgebra.DoldKanDerived` the proof takes
+`TruncatedFiberHeartSpec`. Its projection is killed by $f$.
+It supplies the coconnectivity of the truncation and the lift
+of each $g:T\to X$ from a heart object with $fg=0$, with the
+required factorization and uniqueness. The truncation is
+connective by the t-structure, so it belongs to the heart.
+`derive_heart_kernel_from_trunc_fiber` packages the kernel
+there. The dual `derive_heart_cokernel_from_trunc_cofiber` uses
+`TruncatedCofiberHeartSpec`. Existence of these specifications
+does not follow here from the two predicates on objects.
+
 <!-- evidence:VOL1-CH6-HEART-TRUNCATED-KERNELS -->
 
 ## 6.4 Constructive Bounded Dold–Kan Correspondence ($N \rightleftarrows \Gamma$)
 
 Between truncated simplicial Abelian groups `SimplicialAb1` ($A_1 \underset{d_1}{\overset{d_0}{\rightrightarrows}} A_0$
-with codegeneracy $s_0 : A_0 \to A_1$ satisfying $d_0 s_0 = \mathrm{id} = d_1 s_0$)
-and connective 1-term chain complexes `ConnectiveChain1` ($\partial : C_1 \to C_0$),
+with degeneracy $s_0 : A_0 \to A_1$ satisfying $d_0 s_0 = \mathrm{id} = d_1 s_0$)
+and connective two-term chain complexes `ConnectiveChain1` ($\partial : C_1 \to C_0$),
 the Moore normalization functor $N_1(A) := \ker(d_0)$ with differential
 $\partial := d_1|_{N_1(A)}$ and its inverse
 $\Gamma_1(C) := C_1 \oplus C_0$ (`doldKanGamma`, with $d_0(c_1, c_0) = c_0$,

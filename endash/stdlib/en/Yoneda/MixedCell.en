@@ -1,0 +1,61 @@
+/- One axis records a transformation and any further changes of it.
+   Action at the next input pair uses the transposed action on the
+   remaining transformation argument. No fixed dimension bound. -/
+import Yoneda.TransformationCell
+open LocalFibre
+open Marked
+open AxisCells
+open TransformationCell
+namespace MixedCell
+
+def offset (n : Nat) := Iteration.natural (fun _ => Nat) n (fun _ k => Nat.succ k)
+def height (n m : Nat) := Nat.succ (offset n m)
+
+def Changes.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) :=
+  Cell.{max i j} (Nat.succ n) (WeakMap.{i,j} X B)
+def Other.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j) :=
+  Cell.{max i j} (Nat.succ n) (WeakMapGrayOplax.{i,j} X B)
+
+def step.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j)
+    (t : Changes.{i,j} n X B) (x y : WObj.{i} X) :
+    let u := WeakMap.apply.{i,j} X B
+    Changes.{i,j} n (WHom.{i} X x y) (WHom.{j} B (u t.fst x) (u t.snd.fst y)) :=
+  coAct.{max i j,max i j} n (cross.{i,j} X B t.fst t.snd.fst x y) t.snd.snd
+
+def otherStep.{i,j} (n : Nat) (X : WeakCat i) (B : WeakCat j)
+    (t : Other.{i,j} n X B) (x y : WObj.{i} X) :
+    let u := WeakMap.apply.{i,j} X B
+    Other.{i,j} n (WHom.{i} X x y) (WHom.{j} B (u t.fst x) (u t.snd.fst y)) :=
+  act.{max i j,max i j} n (coCross.{i,j} X B t.fst t.snd.fst x y) t.snd.snd
+
+def observe.{i,j} (n m : Nat) :
+    forall (X : WeakCat i) (B : WeakCat j), Changes.{i,j} n X B -> Cell.{i} m X -> Cell.{j} (height n m) B :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (X : WeakCat i) (B : WeakCat j),
+      Changes.{i,j} n X B -> Cell.{i} k X -> Cell.{j} (height n k) B)
+    (fun X B t x => AxisCells.send.{max i j,j} (Nat.succ n) (WeakMap.{i,j} X B) B
+      (WeakMap.evaluation.{i,j} X B x) t)
+    (fun _ ih X B t p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let v := WeakMap.apply.{i,j} X B
+      let a := v t.fst x
+      let b := v t.snd.fst y
+      (a,(b,ih (WHom.{i} X x y) (WHom.{j} B a b) (step.{i,j} n X B t x y) p.snd.snd))) m
+
+def opposite.{i,j} (n m : Nat) :
+    forall (X : WeakCat i) (B : WeakCat j), Other.{i,j} n X B -> Cell.{i} m X -> Cell.{j} (height n m) B :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (X : WeakCat i) (B : WeakCat j),
+      Other.{i,j} n X B -> Cell.{i} k X -> Cell.{j} (height n k) B)
+    (fun X B t x => AxisCells.send.{max i j,j} (Nat.succ n) (WeakMapGrayOplax.{i,j} X B) B
+      (WeakMapGrayOplax.evaluation.{i,j} X B x) t)
+    (fun _ ih X B t p =>
+      let x := p.fst
+      let y := p.snd.fst
+      let v := WeakMap.apply.{i,j} X B
+      let a := v t.fst x
+      let b := v t.snd.fst y
+      (a,(b,ih (WHom.{i} X x y) (WHom.{j} B a b) (otherStep.{i,j} n X B t x y) p.snd.snd))) m
+
+end MixedCell

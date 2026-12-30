@@ -1,14 +1,16 @@
 {
   "id": "L0-endash-architecture",
   "level": "L0",
-  "title": "Direct Glued NbE & the Four-Artefact Blueprint (v0.2.0 · Spec v2.8.0)",
-  "summary": "How Endash v0.2.0 verifies 17,123 zero-axiom declarations directly in a 29,715-line TypeScript kernel across four monograph volumes without an external profunctor ladder.",
+  "title": "Functorial dependent type theory in Endash",
+  "summary": "How directed actions are checked, what the library proves and where to read the hypotheses.",
   "volumeSlug": "series",
   "evidenceIds": [
     "TT-EQUALITY-INDUCTION",
     "TT-WTYPE-TREES",
     "TT-NAT-TRUNC-LADDER",
-    "CAT-FUNCTOR-CALCULUS"
+    "CAT-FUNCTOR-CALCULUS",
+    "WEAK-MAPPING-PROFILES",
+    "COHERENT-YONEDA-EVALUATION"
   ],
   "epistemicStatus": "checked",
   "audienceTags": ["broad", "specialist", "formal-audit"],
@@ -18,26 +20,26 @@
     {
       "id": "arch-1",
       "kind": "title",
-      "kicker": "Series Overview · L0 · v0.2.0",
-      "heading": "Functorial Type Theory Without the Profunctor Ladder",
+      "kicker": "Series overview · Endash",
+      "heading": "How does a term act when its input changes?",
       "bullets": [
-        "**Direct Glued NbE Kernel (`v2.8.0`)**: `29,715` lines of strict TypeScript (`215` Core constructors, `0` runtime npm dependencies, offline browser engine).",
-        "**Zero-Axiom Library (`v0.2.0`)**: `17,123` machine-checked declarations across `22` native modules and `327` `.en` files (`printAxioms === []`), including `WType` and uniform `Nat`-indexed `Trunc`.",
-        "**Synchronized Artefacts**: Kernel TCB, `evidence.json` concordances, 4-volume monographs (`Vol. 0–III`), ISO A0 specification poster, and progressive narrated slidedecks."
+        "A dependent movement pairs an earlier movement with a cell above it.",
+        "`WeakMap` and `LaxMap` retain different comparison data. `WCoherent` selects the coherent transformations.",
+        "The `v2.8.0` specification covers a `33,972 LOC` checker and `218` Core constructors. The library and examples contain `21,261` declared names."
       ],
-      "narration": "Welcome to endash version zero point one point four, a standalone proof assistant for directed and univalent functorial type theory. Rather than compiling surface syntax through an external Lambdapi profunctor ladder, endash evaluates and checks directed morphisms, bitstream variances, well-founded WType trees, and higher inductive categories directly via glued normalization by evaluation, verifying twelve thousand eight hundred and fifty-eight zero-axiom declarations.",
-      "bookProse": "The `endash` direct kernel (`29,715 LOC`) collapses multi-layer LF encodings into direct normalization-by-evaluation algorithms while preserving strictness, bitstream variance, and non-collapse soundness invariants across `StrictCat`, `GrayCat`, and `Grpd`.",
+      "narration": "A function can tell us what happens at each object. A directed map must also act on the arrows between those objects. In Endash we can bind the changing argument, keep its whole action, and repeat the operation inside another Hom.",
+      "bookProse": "The strict fragment computes by normalization. The weak fragment also permits a well-typed action to remain unevaluated. Both are checked as explicit terms.",
       "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WType.rec", "endash:PropTrunc.empty_elim"]
     },
     {
       "id": "arch-2",
       "kind": "diagram",
       "kicker": "Kernel Soundness Invariants",
-      "heading": "Strict vs. Gray Categories & Four-Artefact Verification",
+      "heading": "From a checked term to a mathematical claim",
       "bullets": [
-        "`StrictCat` supports Cartesian product composition; `Cat_lax` lives in `GrayCat` where semicolon `;` telescopes forbid exchange.",
-        "Eventually two-periodic bitstream duality masks track opposite shifts across arbitrary hom-depths and displayed families.",
-        "Every chapter, poster card, and slide decklet is audited against live kernel globals and explicit negative-control refutations (`NC-1..NC-52b`)."
+        "`StrictCat` allows simultaneous action on a product. The Gray profile keeps an ordered comparison.",
+        "The signature records the strength, the direction and both endpoints of a changing cell.",
+        "The evidence register points from a statement to a declaration. The tests also check ill-typed specializations."
       ],
       "diagram": {
         "version": 1,
@@ -54,8 +56,8 @@
           { "from": "books", "to": "decks", "label": "$\\text{anchors}$" }
         ]
       },
-      "narration": "Soundness rests on strict invariants: StrictCat and GrayCat remain separated, bunched contexts distinguish Cartesian comma bunches from ordered semicolon telescopes, and directed morphisms never silently invert into groupoidal paths. That same deterministic discipline links the kernel to our evidence ledgers, the four-volume monograph, the specification poster, and these modular presentation slices.",
-      "bookProse": "Because each expository unit declares its formal owners and prerequisite concepts, the compiler verifies mathematical claims, code blocks, and epistemic badges automatically without locking presenters to a single transcript.",
+      "narration": "Start from the type of the theorem. A statement may require an entire diagram, a set condition or the choice of a reverse. The book links the statement to its declaration and to tests of the relevant boundary. Neither a count of names nor an empty axiom list eliminates those arguments.",
+      "bookProse": "A theorem with no postulated dependencies can still take substantial inputs. The text, proof and application should use the same hypotheses.",
       "crossRefs": ["endash:HoTT.Circle"]
     }
   ]

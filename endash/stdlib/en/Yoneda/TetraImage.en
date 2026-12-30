@@ -1,0 +1,105 @@
+/- The image of the actual tetrahedron. The long and short
+   composites begin at the same function between spaces. -/
+import Yoneda.BaseHorn
+open BaseHorn
+open LocalFibre
+open SplitAction
+namespace TetraImage
+
+def image (A : WeakCat 0) (F : Diag A) (x y z : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (u : Arrow A x z) (a : Tri A x y z f g u) :
+    (fun (t : D A F x) => send A F y z g (send A F x y f t)) = send A F x z u :=
+  let S := FillingAction.site A x y z f g u
+  let T := FillingAction.site.{1} Sp (D A F x) (D A F y) (D A F z)
+    (send A F x y f) (send A F y z g) (send A F x z u)
+  let L := NativeAction.forget.{0,1} A Sp F
+  LaxMap.apply.{0,1} S T (FillingAction.whole.{0,1} A Sp L x y z f g u) a
+
+def canonical (A : WeakCat 0) (F : Diag A) (x y z : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) :
+    let w := WComp A x y z g f
+    WeakMap.pair.{0,1} A Sp F x y z f g = image A F x y z f g w (WId (WHom A x z) w) :=
+  FillingAction.fromPair.{0,1} A Sp (NativeAction.forget.{0,1} A Sp F) x y z f g
+
+def top {X Y Z : Type} (k : Y -> Z) (p q : X -> Y) (s : p = q) :
+    (fun (u : X) => k (p u)) = (fun (u : X) => k (q u)) :=
+  congrArg (fun (m : X -> Y) (u : X) => k (m u)) s
+def bottom {X Y Z : Type} (k : X -> Y) (p q : Y -> Z) (s : p = q) :
+    (fun (u : X) => p (k u)) = (fun (u : X) => q (k u)) :=
+  congrArg (fun (m : Y -> Z) (u : X) => m (k u)) s
+
+def Law (A : WeakCat 0) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k) (d : Tri A x z w u h k) :=
+  let X := D A F x
+  let Y := D A F y
+  let P := send A F x y f
+  let Q := send A F y z g
+  let R := send A F z w h
+  let U := send A F x z u
+  let V := send A F y w v
+  let l := top R (fun (s : X) => Q (P s)) U (image A F x y z f g u a)
+  let r := bottom P (fun (s : Y) => R (Q s)) V (image A F y z w g h v b)
+  Eq.trans r (image A F x y w f v k c) = Eq.trans l (image A F x z w u h k d)
+
+def main (A : WeakCat 0) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w) :
+    let X := D A F x
+    let Y := D A F y
+    let P := send A F x y f
+    let Q := send A F y z g
+    let R := send A F z w h
+    let u := WComp A x y z g f
+    let v := WComp A y z w h g
+    let k := WComp A x y w v f
+    let U := send A F x z u
+    let V := send A F y w v
+    let l := top R (fun (s : X) => Q (P s)) U (WeakMap.pair.{0,1} A Sp F x y z f g)
+    let r := bottom P (fun (s : Y) => R (Q s)) V (WeakMap.pair.{0,1} A Sp F y z w g h)
+    Eq.trans r (WeakMap.pair.{0,1} A Sp F x y w f v) =
+      Eq.trans l (image A F x z w u h k (WAssoc A x y z w f g h)) :=
+  WeakMap.triple.{0,1} A Sp F x y z w f g h
+
+-- The action on the identity filling includes the local unit.
+-- Insert all three comparisons before using the triple.
+def substitute (S T U : Type) (P : S -> T -> U -> Type)
+    (a b : S) (p : a = b) (c d : T) (q : c = d) (e f : U) (r : e = f)
+    (z : P a c e) : P b d f :=
+  Eq.ndrec U e (P b d) (Eq.ndrec T c (fun k => P b k e)
+    (Eq.ndrec S a (fun k => P k c e) z b p) d q) f r
+
+def normalized (A : WeakCat 0) (F : Diag A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w) :
+    let u := WComp A x y z g f
+    let v := WComp A y z w h g
+    let k := WComp A x y w v f
+    Law A F x y z w f g h u v k (WId (WHom A x z) u) (WId (WHom A y w) v)
+      (WId (WHom A x w) k) (WAssoc A x y z w f g h) :=
+  let X := D A F x
+  let Y := D A F y
+  let P := send A F x y f
+  let Q := send A F y z g
+  let R := send A F z w h
+  let u := WComp A x y z g f
+  let v := WComp A y z w h g
+  let k := WComp A x y w v f
+  let U := send A F x z u
+  let V := send A F y w v
+  let K := send A F x w k
+  let d := image A F x z w u h k (WAssoc A x y z w f g h)
+  let L := (fun (s : X) => Q (P s)) = U
+  let M := (fun (s : Y) => R (Q s)) = V
+  let N := (fun (s : X) => V (P s)) = K
+  let expr := fun (a : L) (b : M) (c : N) =>
+    Eq.trans (bottom P (fun (s : Y) => R (Q s)) V b) c =
+      Eq.trans (top R (fun (s : X) => Q (P s)) U a) d
+  substitute L M N expr
+    (WeakMap.pair.{0,1} A Sp F x y z f g) (image A F x y z f g u (WId (WHom A x z) u))
+      (canonical A F x y z f g)
+    (WeakMap.pair.{0,1} A Sp F y z w g h) (image A F y z w g h v (WId (WHom A y w) v))
+      (canonical A F y z w g h)
+    (WeakMap.pair.{0,1} A Sp F x y w f v) (image A F x y w f v k (WId (WHom A x w) k))
+      (canonical A F x y w f v) (main A F x y z w f g h)
+end TetraImage

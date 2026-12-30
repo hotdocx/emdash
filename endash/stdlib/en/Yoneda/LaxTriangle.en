@@ -1,0 +1,55 @@
+/- A directed change at evaluation lifts back through any return
+   that can be cancelled on the selected input. -/
+import Yoneda.UnitMotion
+import Yoneda.MapFrames
+open Marked
+open LocalFibre
+open InverseTree
+open SignedSite
+namespace LaxTriangle
+
+def commute.{i} (S : WeakCat i) (R : Map.{i,i} S S)
+    (t : Arrow.{i} (WeakMapGrayOplax.{i,i} S S) R (WeakMap.identity.{i} S))
+    (s : WObj.{i} S) (g : Arrow.{i} S s s) (p : Arrow.{i}
+      (WHom.{i} S (WeakMap.apply.{i,i} S S R s) (WeakMap.apply.{i,i} S S R s))
+      (WId.{i} S (WeakMap.apply.{i,i} S S R s)) (WeakCone.send.{i,i} S S R s s g)) :
+    let a := WeakMap.apply.{i,i} S S R s
+    let c := MapFrames.component.{i,i} S S R (WeakMap.identity.{i} S) t s
+    Arrow.{i} (WHom.{i} S a s) c (WComp.{i} S a s s g c) :=
+  let I := WeakMap.identity.{i} S
+  let a := WeakMap.apply.{i,i} S S R s
+  let f := WeakCone.send.{i,i} S S R s s g
+  let c := MapFrames.component.{i,i} S S R I t s
+  let H := WHom.{i} S a s
+  let e := WId.{i} S a
+  let d := WComp.{i} S a a s c f
+  let h := WComp.{i} H c (WComp.{i} S a a s c e) d
+    (liftPost.{i} S a a s c e f p) (WBackRight.{i} S a s c)
+  WComp.{i} H c d (WComp.{i} S a s s g c) (WeakMapGrayOplax.observe.{i,i} S S [R,I,t] [s,s,g]) h
+
+def up.{i,j} (A : WeakCat i) (B : WeakCat j) (E : Map.{i,j} A B) (x : WObj.{i} A) (g : Arrow.{i} A x x)
+    (h : Arrow.{i} (WHom.{i} A x x) (WId.{i} A x) g) :
+    let y := WeakMap.apply.{i,j} A B E x
+    Arrow.{j} (WHom.{j} B y y) (WId.{j} B y) (WeakCone.send.{i,j} A B E x x g) :=
+  let y := WeakMap.apply.{i,j} A B E x
+  let K := WHom.{j} B y y
+  let id := WId.{i} A x
+  let k := WeakCone.send.{i,j} (WHom.{i} A x x) K (WeakMap.local.{i,j} A B E x x) id g h
+  let f := WeakCone.send.{i,j} A B E x x
+  WComp.{j} K (WId.{j} B y) (f id) (f g) k (WeakMap.unit.{i,j} A B E x)
+
+def finish.{i,j} (S : WeakCat i) (H : WeakCat j)
+    (V : Map.{i,j} S H) (E : Map.{j,i} H S)
+    (t : Arrow.{i} (WeakMapGrayOplax.{i,i} S S) (WeakMap.thenWeak.{i,j,i} S H S V E) (WeakMap.identity.{i} S))
+    (s : WObj.{i} S) (g : Arrow.{i} S s s)
+    (h : Proof.{i} S (WeakMap.apply.{j,i} H S E (WeakMap.apply.{i,j} S H V s)) s
+      (MapFrames.component.{i,i} S S (WeakMap.thenWeak.{i,j,i} S H S V E) (WeakMap.identity.{i} S) t s))
+    (d : Arrow.{j} (WHom.{j} H (WeakMap.apply.{i,j} S H V s) (WeakMap.apply.{i,j} S H V s))
+      (WId.{j} H (WeakMap.apply.{i,j} S H V s)) (WeakCone.send.{i,j} S H V s s g)) :
+    Arrow.{i} (WHom.{i} S s s) (WId.{i} S s) g :=
+  let R := WeakMap.thenWeak.{i,j,i} S H S V E
+  let c := MapFrames.component.{i,i} S S R (WeakMap.identity.{i} S) t s
+  let p := up.{j,i} H S E (WeakMap.apply.{i,j} S H V s) (WeakCone.send.{i,j} S H V s s g) d
+  CancelLeg.fixed.{i} S (WeakMap.apply.{i,i} S S R s) s c h g (commute.{i} S R t s g p)
+
+end LaxTriangle

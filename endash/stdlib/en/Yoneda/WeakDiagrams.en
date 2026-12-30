@@ -1,0 +1,44 @@
+/- A diagram takes values in the weak classifier. A transformation
+   has actual weak maps as its components. -/
+import Yoneda.CoherentProjection
+open Coherent
+open Marked
+open LocalFibre
+/- This action is a weak abstraction. Before choosing f the term
+   is a map of the entire Hom. Each application uses the varying map
+   at the fixed argument u. -/
+def WActAt.{i,j} (A : WeakCat i) (P : Map.{i,j+1} A C.{j})
+    (x y : WObj.{i} A) (u : WObj.{j} (WeakMap.apply.{i,j+1} A C.{j} P x)) :
+    Map.{i,j} (WHom.{i} A x y) (WeakMap.apply.{i,j+1} A C.{j} P y) :=
+  let X := WeakMap.apply.{i,j+1} A C.{j} P x
+  let Y := WeakMap.apply.{i,j+1} A C.{j} P y
+  fun^w (f : WHom.{i} A x y) =>
+    WeakMap.apply.{j,j} X Y (WeakMap.apply.{i,j+1} (WHom.{i} A x y)
+      (M.{j,j} X Y) (WeakMap.local.{i,j+1} A C.{j} P x y) f) u
+
+def WTranspose.{i,j} (A : WeakCat i) (B : WeakCat j) :=
+  fun^w (x : A) =>
+    fun^w (F : WCoherent.{i,j} A B) =>
+      WeakMap.apply.{i,j} A B F x
+
+namespace WeakDiagrams
+def D.{j} (A : WeakCat j) := M.{j,j+1} A C.{j}
+def Rep.{j} (A : WeakCat j) := WRays.{j} A
+def component.{j} (A : WeakCat j) (P Q : WObj.{j+2} (D.{j} A))
+    (s : Arrow.{j+2} (D.{j} A) P Q) :=
+  WeakCone.component.{j,j+1} A C.{j} P Q (CoherentProjection.project.{j,j+1} A C.{j} P Q s)
+
+def ev.{i,j} (A : WeakCat i) (B : WeakCat j) (a : WObj.{i} A) :=
+  WeakMap.thenWeak.{max i (j+1),max i j,j}
+    (M.{i,j} A B) (WeakMap.{i,j} A B) B (CoherentProjection.raw.{i,j} A B) (WeakMap.evaluation.{i,j} A B a)
+def U.{i} (A : WeakCat i) := WRaise.{i,i+2} A
+def Z.{i} (A : WeakCat i) := M.{i+2,i+1} (D.{i} A) C.{i}
+def pair.{i} (A : WeakCat i) := WTranspose.{i,i+1} A C.{i}
+def col.{i} (A : WeakCat i) (a : WObj.{i} A) := ev.{i,i+1} A C.{i} a
+
+def X.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  WeakMap.apply.{i,i+1} A C.{i} G a
+def S.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  WHom.{i+2} (D.{i} A) (WRays.{i} A a) G
+
+end WeakDiagrams

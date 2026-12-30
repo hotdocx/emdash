@@ -1,0 +1,62 @@
+/- A change of anchor acts on a whole signed total. Its comparison
+   with projection is a transformation over the original base. -/
+import Yoneda.SignedTotal
+import Yoneda.WeakCone
+open LocalFibre
+open Marked
+open Presented
+namespace Anchor
+def plus.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) :=
+  WElements.{i,j} A B F
+def minus.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) :=
+  WCoElements.{i,j} A B F
+
+def pre.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b c : WObj.{j} B) :=
+  let T := plus.{i,j} A B F
+  WeakMap.apply.{j,max i j} (WHom.{j} B b c) (WeakMap.{max i j,max i j} (T c) (T b))
+    (WAnchorIn.{i,j} A B F b c)
+
+def post.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b c : WObj.{j} B) :=
+  let T := minus.{i,j} A B F
+  WeakMap.apply.{j,max i j} (WHom.{j} B b c) (WeakMap.{max i j,max i j} (T b) (T c))
+    (WAnchorOut.{i,j} A B F b c)
+
+def incoming.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b c : WObj.{j} B) (f : Arrow.{j} B b c) :=
+  let T := plus.{i,j} A B F
+  WeakMap.apply.{max i j,max i j} (T c) (T b) (pre.{i,j} A B F b c f)
+def outgoing.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b c : WObj.{j} B) (f : Arrow.{j} B b c) :=
+  let T := minus.{i,j} A B F
+  WeakMap.apply.{max i j,max i j} (T b) (T c) (post.{i,j} A B F b c f)
+
+theorem before.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (z : WObj.{max i j} (plus.{i,j} A B F c)) :
+    incoming.{i,j} A B F b c f z =
+      (z.fst,WComp.{j} B b c (WeakMap.apply.{i,j} A B F z.fst) z.snd f) := rfl
+
+theorem after.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (z : WObj.{max i j} (minus.{i,j} A B F b)) :
+    outgoing.{i,j} A B F b c f z =
+      (z.fst,WComp.{j} B (WeakMap.apply.{i,j} A B F z.fst) b c f z.snd) := rfl
+
+def inBase.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) :=
+  let T := plus.{i,j} A B F
+  WeakMap.thenWeak.{max i j,max i j,i} (T c) (T b) A (pre.{i,j} A B F b c f) (WProjection.{i,j} A B F b)
+def over.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) :
+    Arrow.{max i j} (WeakMap.{max i j,i} (plus.{i,j} A B F c) A) (inBase.{i,j} A B F b c f)
+      (WProjection.{i,j} A B F c) := WAnchorInOver.{i,j} A B F b c f
+
+theorem projects.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b c : WObj.{j} B) (f : Arrow.{j} B b c) (z : WObj.{max i j} (plus.{i,j} A B F c)) :
+    WeakCone.component.{max i j,i} (plus.{i,j} A B F c) A (inBase.{i,j} A B F b c f)
+      (WProjection.{i,j} A B F c) (over.{i,j} A B F b c f) z = WId.{i} A z.fst := rfl
+
+def change.{i} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b) :
+    Map.{i,i} (Total.coslice.{i} A b) (Total.coslice.{i} A a) :=
+  pre.{i,i} A A (WeakMap.identity.{i} A) a b f
+
+theorem atCentre.{i} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b) :
+    WeakMap.apply.{i,i} (Total.coslice.{i} A b) (Total.coslice.{i} A a) (change.{i} A a b f)
+      (Total.source.{i} A b) = (b,WComp.{i} A a b b (WId.{i} A b) f) := rfl
+end Anchor

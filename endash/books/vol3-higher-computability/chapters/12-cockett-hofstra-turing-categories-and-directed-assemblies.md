@@ -45,8 +45,13 @@ Given any computable split retract $A \xrightarrow{\mathrm{sec}} \mathsf{CodeVal
 Karoubi assembly whose modesty holds unconditionally (`Realizability.retractAssembly_isModest`).
 Equipping any assembly $X$ with a tracked step morphism $\mathrm{step} : \mathsf{AsmMorphism}(X, X)$
 induces the `WalkingEnd` clock action `Realizability.runDirectedClockAssembly` via Došen
-encoding, reducing judgmentally to the identity map at zero ticks
-(`Realizability.runDirectedClockAssembly_zero`).
+encoding. The program reads the hom element by `WalkingEnd.encode`
+and iterates the tracked endomorphism that many times. The
+underlying function at zero ticks is the identity by reflexivity
+(`Realizability.runDirectedClockAssembly_zero`). The clock
+itself has no negative tick. Even if a particular step happens
+to be reversible, that extra fact supplies no reverse to the
+clock generator.
 <!-- evidence:VOL3-CH12-KAROUBI-AND-DIRECTED-ASSEMBLIES -->
 
 ```en

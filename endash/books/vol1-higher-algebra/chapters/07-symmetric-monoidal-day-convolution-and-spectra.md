@@ -11,9 +11,16 @@ presheaf and spectrum functor categories via coends (@vol0[chapter-13],
 @vol0[chapter-16], @vol0[chapter-17]).
 
 In this chapter we informalize `CategoryTheory.MonoidalDay` and
-`HigherAlgebra.SymmetricMonoidalSpectra` (`0` axioms), culminating in the
-**sphere prespectrum** $\mathbb{S} := \Sigma^\infty S^0_*$ and symmetric
-monoidal smash pairing on spectra (@ha[7.1.1.5] / @kerodon[01C0]).
+`HigherAlgebra.SymmetricMonoidalSpectra`. We study the
+**sphere prespectrum** $\mathbb{S} := \Sigma^\infty S^0_*$ and specified
+pairings of prespectra (@ha[7.1.1.5] / @kerodon[01C0]).
+
+Here the change of input in a tensor really is a directed action.
+We can therefore ask what it does to a dependent arrow or a
+surface before evaluating on any chosen elements. Keep this
+strict example separate from a pair of prespectra with supplied
+bond comparisons. Specifying a coherent pairing does not by
+itself construct a symmetric monoidal category of all spectra.
 
 > **Alignment Box 7.1 — Multi-Source Synthesis: Symmetric Monoidal Categories, Day Convolution, & $\mathsf{Sp}^\otimes$ (@ha[2.1.3.1], @ha[2.2.6.2], @ha[7.1.1.5] / @kerodon[01B8] / @stacks[0FFK] / @cisinski[9.5] / @mathlib[CategoryTheory.Monoidal.DayConvolution]).**
 >
@@ -63,6 +70,37 @@ satisfying the triangle identity.
   monoidal categories are strictly more general than braided or symmetric
   monoidal categories.
 <!-- evidence:VOL1-CH7-SYMMETRIC-CLOSED-MONOIDAL -->
+
+### What Multiplication Does To A Dependent Movement
+
+There is a small example of functorial variation before any coend
+enters. Let $C$ be the category of endofunctors of a strict category
+$B$ with Cartesian transformations. Fix $h$ and write $M_h$ for
+multiplication with $h$ as the first input. A point in the family
+$C(f,-)$ at $x$ is an arrow $a:f\to x$. Given $p:x\to y$ and a
+point $b:f\to y$, a directed movement also specifies a cell
+$s:pa\Rightarrow b$.
+
+We can feed this movement into multiplication at once. Alternatively,
+apply the Hom action of $M_h$ at $f,y$ to $s$. The resulting cell
+has source $M_h(p)M_h(a)$ and target $M_h(b)$. The two constructions
+agree by computation. This is the dependence on the arrow in
+@vol0[chapter-2] applied to an operation of higher algebra.
+
+```en
+import HigherAlgebra.TensorMovement
+
+#check AlgebraAction.tensorIndex
+#check AlgebraAction.tensorMovement
+#print axioms AlgebraAction.tensorAction
+#print axioms AlgebraAction.tensorTotal
+```
+
+<!-- evidence:VOL1-TENSOR-MOVEMENT -->
+
+> **Formal status — checked.** `VOL1-TENSOR-MOVEMENT`. This computation
+> concerns the specified endofunctor category. We still need a separate
+> universal property to define convolution.
 
 ## 7.2 Day Convolution and Internal Hom via Synthetic Coends
 

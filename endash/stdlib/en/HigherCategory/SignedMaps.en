@@ -1,0 +1,108 @@
+import HigherCategory.SignedSite
+open NativeAction
+open SignedSite
+namespace SignedMaps
+
+def incomingAction.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (b : WObj.{j} B) (x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y))
+    (u : WObj.{j} (WHom.{j} B b (value.{i,j} A B F x)))
+    (v : WObj.{j} (WHom.{j} B b (value.{i,j} A B F y))) :
+    let a := WComp.{j} B b (value.{i,j} A B F x) (value.{i,j} A B G x) (component.{i,j} A B F G t x) u
+    let e := WComp.{j} B b (value.{i,j} A B F y) (value.{i,j} A B G y) (component.{i,j} A B F G t y) v
+    WObj.{j} (WeakMap.{j,j} (incoming.{i,j} A B F b x u y v f) (incoming.{i,j} A B G b x a y e f)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let S := value.{i,j} A B G x
+  let T := value.{i,j} A B G y
+  let l := component.{i,j} A B F G t x
+  let r := component.{i,j} A B F G t y
+  let p := map1.{i,j} A B F x y f
+  let q := map1.{i,j} A B G x y f
+  let m := square.{i,j} A B F G t x y f
+  let c := WComp.{j} B X S T q l
+  let d := WComp.{j} B X Y T r p
+  let K := WHom.{j} B b T
+  let a := WComp.{j} B b X S l u
+  let e := WComp.{j} B b Y T r v
+  let h := WComp.{j} B b X Y p u
+  let c0 := WComp.{j} B b S T q a
+  let c1 := WComp.{j} B b X T c u
+  let c2 := WComp.{j} B b X T d u
+  let c3 := WComp.{j} B b Y T r h
+  let first := WAssoc.{j} B b X S T u l q
+  let mid := liftPre.{j} B b X T u c d m
+  let last := WBackAssoc.{j} B b X Y T u p r
+  let edge := WComp.{j} K c0 c2 c3 last (WComp.{j} K c0 c1 c2 mid first)
+  let J := WeakMap.local.{j,j} (WHom.{j} B b Y) K (WPost.{j} B b Y T r) h v
+  let H := WPre.{j} K c0 c3 e edge
+  WeakMap.thenWeak.{j,j,j} (incoming.{i,j} A B F b x u y v f) (WHom.{j} K c3 e) (WHom.{j} K c0 e) J H
+
+def outgoingAction.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (b : WObj.{j} B) (x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y))
+    (u : WObj.{j} (WHom.{j} B (value.{i,j} A B G x) b))
+    (v : WObj.{j} (WHom.{j} B (value.{i,j} A B G y) b)) :
+    let a := WComp.{j} B (value.{i,j} A B F x) (value.{i,j} A B G x) b u (component.{i,j} A B F G t x)
+    let e := WComp.{j} B (value.{i,j} A B F y) (value.{i,j} A B G y) b v (component.{i,j} A B F G t y)
+    WObj.{j} (WeakMap.{j,j} (outgoing.{i,j} A B G b x u y v f) (outgoing.{i,j} A B F b x a y e f)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let S := value.{i,j} A B G x
+  let T := value.{i,j} A B G y
+  let l := component.{i,j} A B F G t x
+  let r := component.{i,j} A B F G t y
+  let p := map1.{i,j} A B F x y f
+  let q := map1.{i,j} A B G x y f
+  let m := square.{i,j} A B F G t x y f
+  let c := WComp.{j} B X S T q l
+  let d := WComp.{j} B X Y T r p
+  let K := WHom.{j} B X b
+  let a := WComp.{j} B X S b u l
+  let e := WComp.{j} B Y T b v r
+  let h := WComp.{j} B S T b v q
+  let c0 := WComp.{j} B X S b h l
+  let c1 := WComp.{j} B X T b v c
+  let c2 := WComp.{j} B X T b v d
+  let c3 := WComp.{j} B X Y b e p
+  let first := WBackAssoc.{j} B X S T b l q v
+  let mid := liftPost.{j} B X T b v c d m
+  let last := WAssoc.{j} B X Y T b p r v
+  let edge := WComp.{j} K c0 c2 c3 last (WComp.{j} K c0 c1 c2 mid first)
+  let J := WeakMap.local.{j,j} (WHom.{j} B S b) K (WPre.{j} B X S b l) u h
+  let H := WPost.{j} K a c0 c3 edge
+  WeakMap.thenWeak.{j,j,j} (outgoing.{i,j} A B G b x u y v f) (WHom.{j} K a c0) (WHom.{j} K a c3) J H
+
+theorem incomingSquare.{i,j} (A : WeakCat i) (D : StrictCat j)
+    (F G : WObj.{max i j} (LaxMap.{i,j} A (WView.{j} D)))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A (WView.{j} D)) F G))
+    (x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) :
+  let B := WView.{j} D
+  let b := value.{i,j} A B F x
+  let u := WId.{j} B b
+  let p := map1.{i,j} A B F x y f
+  let a := component.{i,j} A B F G t x
+  let e := WComp.{j} B b (value.{i,j} A B F y) (value.{i,j} A B G y)
+    (component.{i,j} A B F G t y) p
+  let S := incoming.{i,j} A B F b x u y p f
+  let T := incoming.{i,j} A B G b x a y e f
+  let act := incomingAction.{i,j} A B F G t b x y f u p
+  WeakMap.apply.{j,j} S T act (WId.{j} (WHom.{j} B b (value.{i,j} A B F y)) p) =
+    square.{i,j} A B F G t x y f := rfl
+
+theorem outgoingSquare.{i,j} (A : WeakCat i) (D : StrictCat j)
+    (F G : WObj.{max i j} (LaxMap.{i,j} A (WView.{j} D)))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A (WView.{j} D)) F G))
+    (x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) :
+  let B := WView.{j} D
+  let b := value.{i,j} A B G y
+  let v := WId.{j} B b
+  let q := map1.{i,j} A B G x y f
+  let a := WComp.{j} B (value.{i,j} A B F x) (value.{i,j} A B G x) b q (component.{i,j} A B F G t x)
+  let e := component.{i,j} A B F G t y
+  let S := outgoing.{i,j} A B G b x q y v f
+  let T := outgoing.{i,j} A B F b x a y e f
+  let act := outgoingAction.{i,j} A B F G t b x y f q v
+  WeakMap.apply.{j,j} S T act (WId.{j} (WHom.{j} B (value.{i,j} A B G x) b) q) =
+    square.{i,j} A B F G t x y f := rfl
+end SignedMaps

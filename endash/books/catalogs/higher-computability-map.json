@@ -432,17 +432,21 @@
     {
       "id": "HCT-17-CLASSIFIER-OBSTRUCTION",
       "hctRef": "thm:full-no-classifier",
-      "title": "Non-Existence of Unbounded Subterminal / Partial-Map Classifier on 1-Groupoids",
+      "title": "Loop probes and two obstructions to coding families",
       "classicalMechanism": "Sheridan Appendix A: nontrivial torsor M_G -> JBG invisible on discrete probes + classical Cantor 2^λ > λ",
-      "syntheticEndashMechanism": "Iterated KC2Space tower, discrete probe loop triviality vs. Circle loop separation, and both localized NoBoolPowersetInjection and unconditional 0-axiom Cantor–Russell classifier obstructions (NC-30 iv)",
-      "formalScope": "The classifier obstruction has the stated truncation and localization assumptions.",
+      "syntheticEndashMechanism": "The first truncated sphere has a loop with nontrivial square. Discrete probes miss the Circle loop. Two separate arguments obstruct coding families (NC-30 iv).",
+      "formalScope": "The tower has the stated truncation bound. The localized obstruction assumes no Boolean powerset injection and a proposed retraction. The diagonal obstruction refutes a code agreeing at its own index for every family.",
       "status": "proved-0-axioms",
       "vol0Prereqs": ["chapter-7", "chapter-26", "chapter-27"],
       "vol3Section": "chapter-17",
       "endashOwners": [
         {
           "module": "Realizability.ClassifierObstruction",
-          "symbol": "Realizability.kc2Space_isTrunc"
+          "symbol": "Realizability.truncatedSphere_isTrunc"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.first_sphere_not_exponent_two"
         },
         {
           "module": "Realizability.ClassifierObstruction",

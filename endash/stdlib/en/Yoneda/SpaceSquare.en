@@ -1,0 +1,74 @@
+/- A modification of space diagrams identifies both components and the
+   naturality witness over every edge. Keep the two endpoint paths until
+   the cylinder relates the two transported fillings. -/
+import Yoneda.OverPaths
+import Yoneda.SplitAction
+import HigherCategory.SignedSite
+open LocalFibre
+open SplitAction
+open SignedSite
+namespace SpaceSquare
+
+-- The homotopy pullback of postcomposition by g and precomposition by d.
+def Ends (U V X Y : Type) := Sigma (_ : U -> X), V -> Y
+
+def Fill (U V X Y : Type) (d : U -> V) (g : X -> Y) (a : Ends U V X Y) :=
+  (fun (u : U) => g (a.fst u)) = (fun (u : U) => a.snd (d u))
+
+def Square (U V X Y : Type) (d : U -> V) (g : X -> Y) :=
+  OverPaths.Total (Ends U V X Y) (Fill U V X Y d g)
+
+-- For h and k on the component functions, the native comparison on a
+-- modification has precisely this direction. Eliminate h and k separately.
+def Condition (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Square U V X Y d g) (h : s.fst.fst = t.fst.fst) (k : s.fst.snd = t.fst.snd) :=
+  let L := liftPost.{1} Sp U X Y g s.fst.fst t.fst.fst h
+  let R := liftPre.{1} Sp U V Y d s.fst.snd t.fst.snd k
+  Eq.trans L t.snd = Eq.trans s.snd R
+
+theorem merge (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s : Square U V X Y d g) (a : U -> X) (h : s.fst.fst = a)
+    (b : V -> Y) (k : s.fst.snd = b) (w : Fill U V X Y d g (a,b))
+    (m : Condition U V X Y d g s ((a,b),w) h k) : s = ((a,b),w) :=
+  Eq.rec (U -> X) s.fst.fst (fun a h =>
+    forall (b : V -> Y) (k : s.fst.snd = b) (w : Fill U V X Y d g (a,b)),
+      Condition U V X Y d g s ((a,b),w) h k -> s = ((a,b),w))
+    (fun b k => Eq.rec (V -> Y) s.fst.snd (fun b k =>
+      forall (w : Fill U V X Y d g (s.fst.fst,b)),
+        Condition U V X Y d g s ((s.fst.fst,b),w) rfl k -> s = ((s.fst.fst,b),w))
+      (fun w p => Eq.ndrec (Fill U V X Y d g s.fst) s.snd (fun z => s = (s.fst,z))
+        rfl w (Eq.symm p)) b k) a h b k w m
+
+-- The witness above uses no hypothesis about paths of transformations.
+def M (K : WeakCat 0) := WeakMap.{0,1} K Sp
+
+def T (K : WeakCat 0) (P Q : Diag K) := WHom.{1} (M K) P Q
+
+def squareAt (K : WeakCat 0) (P Q : Diag K) (s : HomAt K P Q)
+    (x y : WObj K) (f : Arrow K x y) :
+    Square (D K P x) (D K P y) (D K Q x) (D K Q y) (send K P x y f) (send K Q x y f) :=
+  ((point K P Q s x,point K P Q s y),WeakMap.observe.{0,1} K Sp [P,Q,s] [x,y,f])
+
+def component (K : WeakCat 0) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) (x : WObj K) :
+    point K P Q s x = point K P Q t x :=
+  let H := WHom.{1} Sp (D K P x) (D K Q x)
+  let e := WeakMap.local.{1,1} (M K) Sp (WeakMap.evaluation.{0,1} K Sp x) P Q
+  let R := WHom.{1} H (point K P Q s x) (point K P Q t x)
+  WeakMap.apply.{1,1} (WHom.{1} (T K P Q) s t) R (WeakMap.local.{1,1} (T K P Q) H e s t) m
+
+theorem overEdge (K : WeakCat 0) (P Q : Diag K) (s t : HomAt K P Q) (m : Arrow.{1} (T K P Q) s t)
+    (x y : WObj K) (f : Arrow K x y) :
+    squareAt K P Q s x y f = squareAt K P Q t x y f :=
+  let w := squareAt K P Q t x y f
+  let b := component K P Q s t m
+  merge (D K P x) (D K P y) (D K Q x) (D K Q y) (send K P x y f) (send K Q x y f)
+    (squareAt K P Q s x y f) w.fst.fst (b x) w.fst.snd (b y) w.snd
+    (WeakMap.observe.{0,1} K Sp [P,Q,s,t,m] [x,y,f])
+
+theorem family (K : WeakCat 0) (P Q : Diag K) (s t : HomAt K P Q) (m : Arrow.{1} (T K P Q) s t) :
+    squareAt K P Q s = squareAt K P Q t := by
+  funext x y f
+  exact overEdge K P Q s t m x y f
+
+end SpaceSquare

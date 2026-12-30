@@ -1,0 +1,65 @@
+/- A structure identity criterion. For a fixed source object, project
+   its outgoing equivalences to a contractible total of base data.
+   Only the fibre over the selected base point has to be contracted. -/
+import Yoneda.LocalUnivalence
+import HigherCategory.InverseClosure
+import Yoneda.WeakCone
+open LocalFibre
+open FibreLaws
+open LocalUnivalence
+namespace RelativeUnivalence
+
+def Fibre.{u,v} (S : Type u) (T : Type v) (f : S -> T) (t : T) := Sigma (s : S), f s = t
+def up.{u,v} (S : Type u) (T : Type v) (f : S -> T) (t : T) (b : Contr.{v} T)
+    (l : Contr.{max u v} (Fibre.{u,v} S T f t)) : Contr.{u} S :=
+  let U := Fibre.{u,v} S T f t
+  let g := fun (s : S) => ((s, (PathCriterion.routes.{v} T b (f s) t).fst) : U)
+  (l.fst.fst,fun s => Eq.ndrec.{max u v,u} U l.fst (fun h => l.fst.fst = h.fst)
+    rfl (g s) (l.snd (g s)))
+
+def down.{u,v} (S : Type u) (T : Type v) (f : S -> T) (t : T) (b : Contr.{v} T) (l : Contr.{u} S) :
+    Contr.{max u v} (Fibre.{u,v} S T f t) :=
+  let P := fun (s : S) => f s = t
+  let R := Fibre.{u,v} S T f t
+  let p : R := (l.fst,(PathCriterion.routes.{v} T b (f l.fst) t).fst)
+  (p,fun w =>
+    let e := l.snd w.fst
+    let u := OverPaths.move.{max u v} S P p.fst w.fst e p.snd
+    let v0 := (PathCriterion.routes.{v} T b (f w.fst) t)
+    let h := (PathCriterion.routes.{v} (P w.fst) v0 u w.snd).fst
+    OverPaths.decode.{max u v} S P p w (e,h))
+
+-- Project the actual tree by a weak map, hiding the choice of data.
+def image.{i} (A B : WeakCat i) (F : Marked.Map.{i,i} A B) (x y : WObj.{i} A)
+    (q : Equivalence.{i} A x y) :
+    let v := WeakMap.apply.{i,i} A B F
+    Equivalence.{i} B (v x) (v y) :=
+  let v := WeakMap.apply.{i,i} A B F
+  let g := WeakCone.send.{i,i} A B F x y q.fst
+  let k := InverseClosure.apply.{i,i} A B F x y q.fst
+  (g,fun T l h => q.snd T l (fun w => h (k w)))
+
+def project.{i} (A B : WeakCat i) (F : Marked.Map.{i,i} A B) (x : WObj.{i} A) (w : Out.{i} A x) :
+    Out.{i} B (WeakMap.apply.{i,i} A B F x) :=
+  (WeakMap.apply.{i,i} A B F w.fst,image.{i} A B F x w.fst w.snd)
+
+def Vertical.{i} (A B : WeakCat i) (F : Marked.Map.{i,i} A B) :=
+  forall (x : WObj.{i} A),
+    let y := WeakMap.apply.{i,i} A B F x
+    Contr.{i+1} (Fibre.{i+1,i+1} (Out.{i} A x) (Out.{i} B y) (project.{i} A B F x)
+      (y,LocalUnivalence.identity.{i} B y))
+
+def total.{i} (A B : WeakCat i) (F : Marked.Map.{i,i} A B) (b : Univalent.{i} B) (v : Vertical.{i} A B F) :
+    Univalent.{i} A :=
+  classify.{i} A (fun x =>
+    let y := WeakMap.apply.{i,i} A B F x
+    up.{i+1,i+1} (Out.{i} A x) (Out.{i} B y) (project.{i} A B F x)
+      (y,LocalUnivalence.identity.{i} B y) (based.{i} B b y) (v x))
+
+def vertical.{i} (A B : WeakCat i) (F : Marked.Map.{i,i} A B) (b : Univalent.{i} B) (a : Univalent.{i} A) :
+    Vertical.{i} A B F :=
+  fun x =>
+    let y := WeakMap.apply.{i,i} A B F x
+    down.{i+1,i+1} (Out.{i} A x) (Out.{i} B y) (project.{i} A B F x)
+      (y,LocalUnivalence.identity.{i} B y) (based.{i} B b y) (based.{i} A a x)
+end RelativeUnivalence

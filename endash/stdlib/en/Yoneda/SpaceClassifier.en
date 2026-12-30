@@ -1,0 +1,52 @@
+import Yoneda.LocalFibre
+namespace SpaceClassifier
+
+def C := CatCart 1
+def X := GrpdCat 0
+def spaces := WView.{1} X
+def dot : Functor X C := fun^f (Y : X) : C => Hom X Unit Y
+theorem point (Y : Type) : dot.map0 Y = Path (Unit -> Y) := rfl
+def embed (Y : Type) (y : Y) : Obj (dot.map0 Y) := fun _ => y
+def forget (Y : Type) (y : Obj (dot.map0 Y)) : Y := y tt
+theorem unit (Y : Type) (y : Y) : forget Y (embed Y y) = y := rfl
+theorem counit (Y : Type) (y : Obj (dot.map0 Y)) : embed Y (forget Y y) = y := by
+  funext t
+  exact rfl
+theorem atMap (Y Z : Type) (f : Y -> Z) (y : Y) :
+  (dot.map1 Y Z f).map0 (embed Y y) = embed Z (f y) := rfl
+
+def lift := WeakMap.promote.{1,2} X C dot
+
+def move (A : WeakCat 0) (F : WObj.{1} (LaxMap.{0,1} A spaces)) :
+    WObj.{2} (LaxMap.{0,2} A (WView.{2} C)) :=
+  LaxMap.thenWeak.{0,1,2} A spaces (WView.{2} C) F lift
+
+theorem atObject (A : WeakCat 0) (F : WObj.{1} (LaxMap.{0,1} A spaces)) (x : WObj A) :
+  LaxMap.apply.{0,2} A (WView.{2} C) (move A F) x =
+    Path (Unit -> LaxMap.apply.{0,1} A spaces F x) := rfl
+
+def V := WView.{2} C
+def functors (A : WeakCat 0) := LaxMap.{0,1} A spaces
+def categories (A : WeakCat 0) := LaxMap.{0,2} A V
+def reclassify (A : WeakCat 0) :
+    WObj.{2} (WeakMap.{1,2} (functors A) (categories A)) :=
+  LaxMap.postcomposeWeak.{0,1,2} A spaces V lift
+
+theorem whole (A : WeakCat 0) (F : WObj.{1} (functors A)) :
+    WeakMap.apply.{1,2} (functors A) (categories A) (reclassify A) F = move A F := rfl
+
+def act (A : WeakCat 0) (F G : WObj.{1} (functors A)) :=
+  WeakMap.local.{1,2} (functors A) (categories A) (reclassify A) F G
+
+def pushed (A : WeakCat 0) (F G : WObj.{1} (functors A))
+    (t : WObj.{1} (WHom.{1} (functors A) F G)) :=
+  WeakMap.apply.{1,2} (WHom.{1} (functors A) F G) (WHom.{2} (categories A) (move A F) (move A G))
+    (act A F G) t
+
+theorem component (A : WeakCat 0) (F G : WObj.{1} (functors A))
+    (t : WObj.{1} (WHom.{1} (functors A) F G)) (x : WObj A)
+    (v : NativeAction.value.{0,1} A spaces F x) :
+    (NativeAction.component.{0,2} A V (move A F) (move A G) (pushed A F G t) x).map0 (fun (_ : Unit) => v) =
+    (fun (_ : Unit) => NativeAction.component.{0,1} A spaces F G t x v) := rfl
+
+end SpaceClassifier

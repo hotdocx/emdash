@@ -1,0 +1,103 @@
+/- The action at a cone yields a transformation from the actual EV
+   composite to the identity. The component law retains the unitors. -/
+import Yoneda.MapFrames
+import Yoneda.ConeEvaluation
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+namespace WholeReturn
+
+def EV.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :=
+  let D := WView.{j} (Hom B U (value.{i,j} K B Q x))
+  let T := test.{i,j} K B U Q
+  WeakMap.thenWeak.{max i j,j,max i j} T D T (V.{i,j} K B x U Q) (E.{i,j} K B x h U Q)
+
+def start.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :
+    let P := constant.{i,j} K B U
+    let T := test.{i,j} K B U Q
+    Arrow.{max i j} (WeakMapGrayOplax.{max i j,max i j} T T)
+      (EV.{i,j} K B x h U Q) (upper.{i,j} K B x h P Q) :=
+  let q := value.{i,j} K B Q x
+  let D := WView.{j} (Hom B U q)
+  let T := test.{i,j} K B U Q
+  let P := constant.{i,j} K B U
+  let R := constant.{i,j} K B q
+  let M0 := M.{i,j} K B
+  let H := WHom.{max i j} M0 P R
+  let w := WPost.{max i j} M0 P R Q (atDiagram.{i,j} K B x h Q)
+  MapFrames.assoc.{max i j,j,max i j,max i j} T D H T
+    (V.{i,j} K B x U Q) (flat.{i,j} K B U q) w
+
+def fixRight.{i,j} (K : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :=
+  let P := constant.{i,j} K B U
+  let L := M.{i,j} K B
+  WPre.{max i j} L P P Q (WId.{max i j} L P)
+
+def finish.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :
+    let P := constant.{i,j} K B U
+    let T := test.{i,j} K B U Q
+    Arrow.{max i j} (WeakMapGrayOplax.{max i j,max i j} T T)
+      (lower.{i,j} K B x h P Q) (WeakMap.identity.{max i j} T) :=
+  let P := constant.{i,j} K B U
+  let T := test.{i,j} K B U Q
+  let G := WeakMapGrayOplax.{max i j,max i j} T T
+  let u := fixRight.{i,j} K B U Q
+  let alpha := MapFrames.start.{max i j,max i j} T T u
+  let beta := WeakMapGrayOplax.rightUnit.{max i j} (M.{i,j} K B) P Q
+  WComp.{max i j} G (lower.{i,j} K B x h P Q) u (WeakMap.identity.{max i j} T) beta alpha
+
+def counit.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :
+    let T := test.{i,j} K B U Q
+    Arrow.{max i j} (WeakMapGrayOplax.{max i j,max i j} T T)
+      (EV.{i,j} K B x h U Q) (WeakMap.identity.{max i j} T) :=
+  let P := constant.{i,j} K B U
+  let T := test.{i,j} K B U Q
+  let G := WeakMapGrayOplax.{max i j,max i j} T T
+  let a := EV.{i,j} K B x h U Q
+  let b := upper.{i,j} K B x h P Q
+  let c := lower.{i,j} K B x h P Q
+  let r := WComp.{max i j} G a b c (whole.{i,j} K B x h P Q) (start.{i,j} K B x h U Q)
+  WComp.{max i j} G a c (WeakMap.identity.{max i j} T) (finish.{i,j} K B x h U Q) r
+
+def component.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :=
+  let T := test.{i,j} K B U Q
+  MapFrames.component.{max i j,max i j} T T (EV.{i,j} K B x h U Q)
+    (WeakMap.identity.{max i j} T) (counit.{i,j} K B x h U Q)
+
+def compareAt.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (t : WObj.{max i j} (test.{i,j} K B U Q)) :
+    let T := test.{i,j} K B U Q
+    let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+    Arrow.{max i j} (WHom.{max i j} T v t) (component.{i,j} K B x h U Q t)
+      (returns.{i,j} K B x h U Q t) :=
+  let T := test.{i,j} K B U Q
+  let P := constant.{i,j} K B U
+  let L := M.{i,j} K B
+  let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+  let w := WComp.{max i j} L P P Q t (WId.{max i j} L P)
+  let m := compare.{i,j} K B x h P Q t
+  let r := WRight.{max i j} L P Q t
+  let a := WComp.{max i j} T v v w m (WId.{max i j} T v)
+  let b := WComp.{max i j} T w w t r (WId.{max i j} T w)
+  let f := SignedSite.liftPre.{max i j} T v w t a b r (WRight.{max i j} T w t r)
+  let g := SignedSite.liftPost.{max i j} T v w t r a m (WRight.{max i j} T v w m)
+  WComp.{max i j} (WHom.{max i j} T v t) (WComp.{max i j} T v w t b a)
+    (WComp.{max i j} T v w t r a) (WComp.{max i j} T v w t r m) g f
+
+theorem projected.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (t : WObj.{max i j} (test.{i,j} K B U Q)) (z : WObj.{i} K) :
+    let T := test.{i,j} K B U Q
+    let P := constant.{i,j} K B U
+    let C := WView.{j} B
+    let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+    let Z := WHom.{j} C U (value.{i,j} K B Q z)
+    let a := component.{i,j} K B x h U Q t
+    WeakCone.send.{max i j,j} T Z (WeakCone.value.{i,j} K C P Q z) v t a =
+      WeakMap.observe.{i,j} K C [P,Q,t] [x,z,leg.{i} K x h z] := rfl
+end WholeReturn

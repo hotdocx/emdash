@@ -2,8 +2,8 @@
 
 **Read the Books & Research Papers:**
 - **emdash Monograph (`v3.2`)** — [*Functorial Type Theory: Univalent Foundations for Mathematics*](./docs/emdash-book.pdf) ([Markdown](./docs/emdash-book.md) · [Overview Paper PDF](./docs/emdash3_2.pdf) · [Zenodo DOI `10.5281/zenodo.21544186`](https://doi.org/10.5281/zenodo.21544186) · [Live Integrated Reviewer](https://hotdocx.github.io/emdash/))
-- **endash Research Paper, ISO A0 Poster, & Formal Type Theory (`v0.2.0`)** — [*Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./endash/books/pdf/endash-research-paper.pdf) ([Markdown](./endash/RESEARCH_PAPER.md) · [Formal Type Theory Rules](./endash/FORMAL_TYPE_THEORY.md) · [ISO A0 Specification Poster PDF](./endash/books/poster/endash-formal-type-theory-poster-a0.pdf) · [Narrated Poster Presentation](https://hotdocx.github.io/slideshows/endash-ftt-poster-2026/) · [Executive Overview PDF](./endash/books/pdf/endash-overview-article.pdf))
-- **endash Four-Volume Series · 420 checked claims and 160 executable blocks**
+- **endash Research Paper, ISO A0 Poster, & Formal Type Theory (`v0.3.0`)** — [*Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in `endash`*](./endash/books/pdf/endash-research-paper.pdf) ([Markdown](./endash/RESEARCH_PAPER.md) · [Formal Type Theory Rules](./endash/FORMAL_TYPE_THEORY.md) · [ISO A0 Specification Poster PDF](./endash/books/poster/endash-formal-type-theory-poster-a0.pdf) · [Earlier Narrated Poster Presentation](https://hotdocx.github.io/slideshows/endash-ftt-poster-2026/) · [Executive Overview PDF](./endash/books/pdf/endash-overview-article.pdf))
+- **endash Four-Volume Series · 431 checked claims and 166 executable blocks**
   - [**Volume 0** — *Functorial Type Theory: Univalent Foundations for Mathematics* (`1.3.0-endash`)](./endash/books/pdf/endash-vol0-foundations.pdf)
   - [**Volume I** — *Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra* (`1.1.0-endash`)](./endash/books/pdf/endash-vol1-higher-algebra.pdf)
   - [**Volume II** — *Functorial Type Theory, Volume II: Synthetic & Computational Algebraic Geometry* (`0.8.0-endash`)](./endash/books/pdf/endash-vol2-algebraic-geometry.pdf)
@@ -21,11 +21,13 @@ The repository unites two complementary realizations of the same foundational ma
 
 1. **`emdash` (`v3.2`, [`emdash2/`](./emdash2/) + [`src/v3_2/`](./src/v3_2/) + [`packages/emdash/`](./packages/emdash/))**:
    The authoritative Lambdapi logical-framework specification (`emdash2/emdash3_2.lp` and one-way extension modules), paired with a backend-neutral explicit Core checker in TypeScript, a client-side browser reviewer, native polynomial/homological algebra engines, and AI-native workspace/plugin workflows ([`plugins/emdash/`](./plugins/emdash/README.md) & [`plugins/emdash-cloud/`](./plugins/emdash-cloud/README.md)).
-2. **`endash` (`v0.2.0`, [`endash/`](./endash/README.md) & [`github.com/hotdocx/endash`](https://github.com/hotdocx/endash))**:
-   A standalone, zero-dependency direct **Glued Normalization-by-Evaluation (NbE)** prover, Lean 4-compatible `.en` surface language, LCF-certified `BigInt` CAS, CLI/MCP server, browser prover, and four-volume `0`-axiom monograph library (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`).
+2. **`endash` (`v0.3.0`, [`endash/`](./endash/README.md) & [`github.com/hotdocx/endash`](https://github.com/hotdocx/endash))**:
+   A standalone prover for weak ω-categories, weak or lax ω-functors and iterated transformations, with a computational strict fragment. The kernel has no runtime dependencies. The distribution includes the `.en` standard library, certified algebra, CLI, MCP server, offline browser prover and four volumes of checked mathematics.
 
 > **Endash proof-checking correction.** Upgrade both Endash packages to
-> v0.2.0 and recheck earlier proof sources. The v0.1.6 checker could
+> v0.3.0 and recheck earlier proof sources. This version corrects
+> a comparison involving identity transformations in v0.2.0.
+> The v0.1.6 checker could
 > accept a closed term of `Empty` by losing a higher comparison in a
 > comma construction. The path-induction fix in that version addressed
 > a separate issue. Regenerate snapshots with the matching library.
@@ -42,7 +44,7 @@ The repository unites two complementary realizations of the same foundational ma
 | [`emdash-template/`](./emdash-template/) | Standalone client-side browser workbench & [live integrated reviewer](https://hotdocx.github.io/emdash/) | `./scripts/pnpmw run reviewer:dev` |
 | [`emdash2/print/`](./emdash2/print/) & [`emdash2/book/`](./emdash2/book/) | Deterministic monograph & overview typesetting and PDF verification pipeline for the `emdash` book | `./scripts/pnpmw run book:check` |
 | [`plugins/`](./plugins/emdash/README.md) | Local & cloud Codex/MCP algebra goal-assistant plugins (`emdash` & `emdash-cloud`) | [`EMDASH_SCIENTIFIC_COMPUTING_STRATEGY.md`](./docs/EMDASH_SCIENTIFIC_COMPUTING_STRATEGY.md) |
-| [`endash/`](./endash/README.md) | Standalone direct Glued-NbE prover (`v0.2.0`), `327` plain `.en` + `42` plain `.ts` source files (`17,123` declarations), CLI/MCP/Playground, ISO A0 Poster, and 4-volume monograph PDFs | [`endash/README.md`](./endash/README.md), [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md), [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) |
+| [`endash/`](./endash/README.md) | Standalone direct Glued-NbE prover (`v0.3.0`), `516` plain `.en` + `42` plain `.ts` source files (`21,261` declarations), CLI/MCP/Playground, ISO A0 Poster, and 4-volume monograph PDFs | [`endash/README.md`](./endash/README.md), [`endash/FORMAL_TYPE_THEORY.md`](./endash/FORMAL_TYPE_THEORY.md), [`endash/RESEARCH_PAPER.md`](./endash/RESEARCH_PAPER.md) |
 
 ---
 
@@ -87,7 +89,7 @@ For contributor workflow, SOPs, and multi-agent handoffs, see [`AGENTS.md`](./AG
   - The textual surface adapter accepts reviewed mathematical constructions and fails closed outside them.
   - Displayed contexts support arbitrary finite depth in the canonical ordered sibling/Sigma normal form (including displayed-functorial and displayed-natural witnesses), together with qualified depth-generic finite Hom-category recursion. Arbitrary dependency or variance DAGs, general mixed introduction/curry, exchange across dependency, and unrestricted displayed coherence remain open; see [`EMDASH_FOUNDATIONS_MAIN_HANDOFF.md`](./docs/EMDASH_FOUNDATIONS_MAIN_HANDOFF.md) and [`EMDASH_FOUNDATIONS.md`](./emdash2/reports/EMDASH_FOUNDATIONS.md).
   - Historical TypeScript feasibility-prototype mechanisms retained in repository history are documented in [`TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md`](./docs/TYPESCRIPT_ELABORATOR_V3_2_HANDOFF.md) and are not an authority over `v3.2`.
-- **Endash 0.2.0** checks 17,123 declared names across built-ins, library modules and showcases. The four volumes identify the scope and hypotheses of each checked claim. The [formal presentation](./endash/FORMAL_TYPE_THEORY.md) and [research paper](./endash/RESEARCH_PAPER.md) distinguish checked proofs from open metatheory and the analytic assumptions of Volume II.
+- **Endash 0.3.0** checks 21,261 declared names across built-ins, library modules and showcases. Volume 0 distinguishes a directed comparison from a categorical equivalence and an equivalence of types in its Yoneda proofs. Volume III corrects the interpretation of truncated spheres using the winding number of a doubled loop. The [formal presentation](./endash/FORMAL_TYPE_THEORY.md) and [research paper](./endash/RESEARCH_PAPER.md) distinguish checked proofs from open metatheory and the analytic assumptions of Volume II.
 
 ---
 

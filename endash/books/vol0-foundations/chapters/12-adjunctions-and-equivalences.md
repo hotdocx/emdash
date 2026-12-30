@@ -40,72 +40,47 @@ $$
 (G\varepsilon)\circ(\eta G)=\mathrm{id}_G.
 $$
 
-The active `Adjunction` classifier keeps $F$ and $G$ as indices. Its
-`unit_adj_transf` and `counit_adj_transf` observations are stable
-computational heads. This matters: triangle computation is attached to the
-selected adjunction witness, not to every pair of transformations having the
-same displayed types.
+For small strict categories Endash keeps $F$ and $G$ as indices of
+`Adjunction`. One supplies a Cartesian transformation $\eta$, a
+Cartesian transformation $\varepsilon$, and the two families of
+component triangle paths. Giving these four pieces completes the
+construction. The indices carry no additional choice of a loop from
+$(F,G)$ to itself. In a type with higher paths such a choice could
+introduce additional data.
 
-The direct-TypeScript authoring layer can package already declared
-$F$, $G$, $\eta$, and $\varepsilon$—or a counit and whole natural hom
-transpose—as an indexed witness with proof-time agreements. It expands into
-ordinary logical-framework declarations: no new adjunction notion and no
-runtime alias. [Appendix G.5](#appendix-formal-presentation-g5) places this
-convenience at its precise trust boundary.
+These triangle laws can be applied at arbitrary objects. Further
+coherence of an adjunction of weak categories would be a stronger
+request. We will keep it separate from this construction.
 
 ## 12.2 The Triangle Cuts
 
-The checked equations are stronger than the diagonal component formulas.
-Take
+Take $g:X\to X'$ in $A$ and $f:FX'\to Y$ in $B$. Using the
+off-diagonal actions from Chapter 9, the first triangle gives
 
 $$
-g:X\to X',
-\qquad
-f:FX'\to Y.
+ \varepsilon[f]\circ F[\eta[g]]=f\circ F[g].
 $$
 
-The left triangle cut is
+Indeed, write $\eta[g]$ as $\eta_{X'}\circ g$ and use naturality
+to express $\varepsilon[f]$ as $f\circ\varepsilon_{FX'}$. The
+middle pair is now precisely the first triangle at $X'$. Dually,
+for $f:X\to GY'$ and $g:Y'\to Y$ the second triangle gives
 
 $$
-\varepsilon[f]\circ F[\eta[g]]
-\rightsquigarrow
-f\circ F[g].
+ G[\varepsilon[g]]\circ\eta[f]=G[g]\circ f.
 $$
 
-Both sides are arrows $FX\to Y$. The unit moves $g$ into the $GF$ boundary,
-the functor $F$ acts on that off-diagonal component, and the counit removes the
-resulting $FG$ detour.
-
-Dually, for
-
-$$
-f:X\to GY',
-\qquad
-g:Y'\to Y,
-$$
-
-the right triangle cut is
-
-$$
-G[\varepsilon[g]]\circ\eta[f]
-\rightsquigarrow
-G[g]\circ f.
-$$
-
-Both sides are arrows $X\to GY$. Setting $f$ and $g$ to suitable identities
-recovers the familiar pointwise triangle identities. Retaining arbitrary
-$f$ and $g$ exhibits the naturality and higher action consumed by the cut.
+These equations use the indicated paths in the adjunction witness.
+For a neutral witness the checker cannot replace the path proof
+by reflexivity. The tactic for a triangle cut recognizes the
+indexed family and constructs a proof of the equation.
 
 <!-- evidence:ADJ-TRIANGLE-CUTS -->
 
-> **Formal status — checked.** Evidence `ADJ-TRIANGLE-CUTS`. The indexed
-> owner is `Adjunction`; `unit_adj_transf` and
-> `counit_adj_transf` expose the rigid observations that trigger both
-> runtime reductions.
-
-These are the chapter's central checked computations. They illustrate the
-general policy from Chapter 9: a universal detour reduces only at the
-universal construction that owns it.
+> **Formal status — checked.** `ADJ-TRIANGLE-CUTS`.
+> `Adjunction.zig` and `Adjunction.zag` are the two component laws.
+> The two-variable versions are `Adjunction.dosen_cut_left` and
+> `Adjunction.dosen_cut_right`.
 
 ## 12.3 Transposing Arrows
 
@@ -132,121 +107,61 @@ naturality makes the construction contravariant in $a$ and covariant in $b$.
 This is why transposition is more than a family of bijections: it is a
 comparison of represented hom functors.
 
-In the active interface, let $M:I\to A$ and $H:K\to B$ be arbitrary probes.
-The reindexed comparison has the profunctor form
-
-$$
-\operatorname{Hom}_B(FM,H)
-\simeq
-\operatorname{Hom}_A(M,GH).
-$$
-
-The endpoints $I$ and $K$ remain variable, so naturality in both arguments is
-part of the comparison. Maps into either side can be pushed across the
-adjunction and pulled back, with beta and eta computation supplied by the
-generic comparison owner.
+For probes $M:I\to A$ and $H:K\to B$ one would like to retain this
+comparison as a natural equivalence of profunctors in the two probe
+variables. The component at $i,k$ is obtained by using $M(i)$ and
+$H(k)$ in the previous formulas. Keeping the probes variable
+requires the corresponding actions on transformations as well.
 
 <!-- evidence:ADJ-HOM-PROF-COMPARISON -->
 
-> **Formal status — checked.** Evidence
-> `ADJ-HOM-PROF-COMPARISON`.
-> `Adjunction_hom_prof_comparison` is the binary representable
-> comparison, and `Adjunction_hom_prof_comparison_along` reindexes it
-> along arbitrary probes. Its push/pull beta and eta laws are inherited from
-> `ProfComparison`; no second adjunction-specific cancellation calculus is
-> added.
+> **Formal status — checked.** `ADJ-HOM-PROF-COMPARISON`.
+> `Adjunction.homEquiv` gives inverse data for the **object types**
+> of the two Homs. The maps at those types agree with the formulas
+> for mates. The whole profunctor formulation is a mathematical
+> interpretation of the component calculation.
 
-The component formulas above are the mathematical reading of this package.
-The stable runtime owner is the profunctor comparison, not a global rewrite
-that expands every mate into a unit/counit composite.
+### Reconstructing The Triangles
 
-### Constructing An Ordinary Adjunction From Whole Hom Data
+Suppose an ordinary adjunction is instead specified by a comparison
+$\Phi$ of hom sets, natural in the two variables, with inverse $\Psi$.
+Take
 
-Suppose A and B are ordinary categories and the original F and G are supplied
-with a whole natural comparison
+$$
+ \eta_a=\Phi_{a,Fa}(1_{Fa}),\qquad
+ \varepsilon_b=\Psi_{Gb,b}(1_{Gb}).
+$$
 
-```text
-i : Hom_B(F−,−) ≅ Hom_A(−,G−).
-```
-
-The comparison includes both selected maps and their inverse laws. Its
-naturality already varies both endpoints. The internal construction takes
-identity images and obtains whole transformations
-
-```text
-η : id_A ⇒ G∘F,             ε : F∘G ⇒ id_B,
-η_a = i_(a,Fa)(id_Fa),      ε_b = i⁻¹_(Gb,b)(id_Gb).
-```
-
-The native Hom action and its graph carry these components together as
-transformations. Their nonidentity action is inherited from the original
-comparison. Native naturality and the same selected inverse give both triangle
-laws, including whole modifications and ordinary equality observations.
-Callers supply the whole comparison; the construction supplies its unit,
-counit and laws without additional naturality-square inputs.
+Naturality carries the two identities to the formulas for transposition.
+Substituting $u=1_{Fa}$ into $\Psi\Phi(u)=u$ yields the first triangle.
+Substituting $v=1_{Gb}$ into $\Phi\Psi(v)=v$ yields the second.
+The naturality assumptions are what make the two families of arrows
+natural transformations.
 
 <!-- evidence:ORDINARY-HOM-COMPARISON-DATA -->
-
-> **Formal status — checked.** Evidence `ORDINARY-HOM-COMPARISON-DATA`.
-> The whole η/ε constructions, component and action laws, and both whole
-> triangle laws are definitions. They retain the ordinary guards and the
-> original comparison and inverse.
-
-Write make_adjunction(i) for the separate ordinary introduction rule:
-
-```text
-make_adjunction(i) : Adjunction(F,G)
-```
-
-This is one explicit structural constructor into the existing indexed classifier.
-Its Hom comparison agrees with i at proof time. Scoped views expose the same
-agreement for the selected maps, components and applications, while the
-canonical computation heads retain the triangle cuts from Section 12.2.
-Whole agreement between the native unit/counit and the constructed η/ε is
-derived through the existing mate formulas and ordinary modifications.
-
 <!-- evidence:ORDINARY-ADJUNCTION-INTRODUCTION -->
 
-> **Formal status — checked interface.** Evidence
-> `ORDINARY-ADJUNCTION-INTRODUCTION`. The constructor
-> `one_cat_adjunction_from_hom_comparison` is declared; its input
-> and whole unit/counit agreement laws are derived. Seven scoped unification
-> views preserve the existing runtime heads. The reviewer checks both Došen
-> rectangles, both mate directions, and use on whole functor families.
+> **Formal status — mathematical development.** The two equations
+> above are the ordinary reconstruction argument. The register
+> records the related checked transpositions and the consequence
+> `Adjunction.zag_of_homEquiv`. A family of inverse functions alone
+> would not justify a new introduction rule for higher adjunctions.
 
-This introduction supplies a witness from already available whole data. An
-existing structural adjunction can be replaced by it only when that input
-comparison can itself be constructed independently. The postcomposition lift
-below remains an explicit structural operation.
+### Adjunctions On Functor Families
 
-### Adjunctions On Whole Functor Families
-
-Let F:R→L and G:L→R be a chosen adjoint pair, F⊣G. For a parameter category
-B, postcomposition gives functors between the categories of B-indexed families.
-In the ordinary-target presentation they again form an adjunction:
-
-(F∘−) ⊣ (G∘−).
-
-For A:B→R and D:B→L, a whole transformation F∘A⇒D therefore has a mate
-A⇒G∘D. The unit at A is the original unit whiskered by A; the counit at D
-is the original counit whiskered by D. The same Hom comparison supplies both
-mate directions and their inverse computation. Naturality in the B-variable
-belongs to these whole transformations, so a caller supplies no separate
-family of naturality-square proofs.
-
-The current interface retains the original F and G and explicitly requires
-R and L to be ordinary categories. It declares the postcomposition adjunction
-lift and the ordinary functor-category profile as structural operations. It
-does not claim to construct those operations from the older pointwise β rules.
-This distinction applies even when a mathematical adjunction is familiar:
-the checked computational presentation includes selected action and cuts.
+Given a diagram $M:I\to A$, apply the unit at each $M(i)$.
+Similarly a diagram $H:I\to B$ gives the counit components at
+$H(i)$. In the ordinary setting whiskering preserves the
+naturality squares and the two triangles. This gives the
+postcomposition adjunction. With higher transformations we
+can also ask how the comparisons of the mates vary.
 
 <!-- evidence:ORDINARY-ADJUNCTION-FAMILIES -->
 
-> **Formal status — checked interface.** Evidence
-> `ORDINARY-ADJUNCTION-FAMILIES`. The structural owners are
-> `one_cat_postcomp_adjunction` and `one_cat_functor_category`.
-> Whole mate functors and their observations are derived from that data.
+> **Formal status — checked.** `ORDINARY-ADJUNCTION-FAMILIES`.
+> `Adjunction.postcomp_zig_pointwise` verifies the first
+> component equation for postcomposition. The construction of a
+> general coherent higher adjunction would require additional laws.
 
 ### Whole Universal Operations
 
@@ -337,42 +252,20 @@ g^*\circ f^*
 \tag{12.3}
 $$
 
-The first removes a unit followed by elimination. The second combines two
-successive extensions into one smaller extension cut. Their orientation is
-part of the computational presentation: the right-hand side retains one
-triangular owner rather than expanding both extensions into multiplication and
-functor action.
-
-The standard multiplication component also compiles into this language:
-
-$$
-\mu_X\rightsquigarrow
-(\operatorname{id}_{TX})^*.
-\tag{12.4}
-$$
-
-This monad calculus lives in the ambient category $A$. An explicit Kleisli
-category would package objects and Kleisli composition as a separate
-construction. It is not needed for the reductions (12.3), and the active
-interface does not introduce one merely to rename ordinary composition with
-extension.
-
-For the adjunction-generated instance, the canonical monad unit computes at
-runtime. The adjunction unit is also a proof-time usability endpoint for that
-same declaration. Multiplication computes to $G\varepsilon F$, while its
-component-first extension normal form and whole-first semantic component are
-joined by a non-opaque equality path. These are two presentations of one
-selected multiplication, not parallel monad structures.
+The first formula removes a unit followed by extension. In the second
+one use naturality of multiplication, followed by associativity,
+to replace two successive uses of multiplication by the single
+outer extension shown on the right. These orientations describe how
+to **use** the equations. The endofunctor and multiplication retain
+their higher action regardless of which direction a proof uses.
 
 <!-- evidence:MONAD-TRIANGULAR-COMPUTATION -->
 
-> **Formal status — checked.** Evidence
-> `MONAD-TRIANGULAR-COMPUTATION`. A selected monad has whole unit,
-> multiplication, and extension owners; the two ambient cuts (12.3) and the
-> multiplication-component bridge compute. `adjunction_monad` constructs the
-> selected instance with runtime unit and transparent $G\varepsilon F$
-> multiplication semantics. Free-monad syntax, a global commuting decision
-> procedure, and an explicit Kleisli category are not claimed.
+> **Formal status — checked.** `MONAD-TRIANGULAR-COMPUTATION`.
+> `Monad.left_unit`, `Monad.right_unit` and `Monad.assoc`
+> are theorems for the monad of an indexed adjunction. The
+> displayed extension equations are read using those laws.
+> They are not global conversions on arbitrary endofunctors.
 
 ## 12.5 Adjoints As Representability
 
@@ -578,12 +471,14 @@ the forward arrow as an argument.
 > forward arrow. It does not prove the full-faithful/essentially-surjective
 > characterization of functors.
 
-At the functor level, an adjunction has checked triangle cuts and a checked
-binary representable comparison. These facts are sufficient for the later
-weighted-limit preservation theorem. They are not yet a complete native
-theory of categorical equivalence.
+For a functor the [coherent Yoneda calculation](#higher-yoneda)
+proves a specific fully faithful embedding. It identifies the map
+on a whole Hom and supplies inverse trees. The general recognition
+problem for equivalences of weak categories has additional hypotheses.
+We can already state it without asking for a judgmental equality
+between objects in the classifier.
 
-For every strict category $C$ and groupoidal type $G$,
+For every small strict category $C$ and small type $G$,
 restriction along the groupoidification unit gives
 
 $$
@@ -603,11 +498,50 @@ reflection adjunction `Groupoidify ⊣ Path` (`Groupoidify.path_reflection_equiv
 
 > **Formal status — checked.** Evidence
 > `GENERIC-GROUPOIDIFICATION-MAPPING`. Chapter 27 constructs the unit,
-> recursor, concrete `WalkingEnd`/`Circle` and `WalkingArrow`/`Interval`
+> recursor, concrete `WalkingEnd`/`Circle` and `WalkingArrow`/`Unit`
 > comparisons, source functoriality `Groupoidify.map`, and the packaged
 > `Groupoidify ⊣ Path` adjunction (`0` axioms).
 
-## 12.12 The Native Higher Boundary
+### Why A Mate Needs The Chosen Comparisons
+
+A higher analogue starts with weak functors $F,G$ and reversible
+coherent transformations $\eta:1\Rightarrow GF$ and
+$\varepsilon:FG\Rightarrow1$. If no triangular compatibility was
+specified, the endomorphism
+$G(\varepsilon_y)\circ\eta_{Gy}$ can be a nontrivial equivalence.
+Call it $d_y$. At this component correct the counit by setting
+
+$$
+ \varepsilon'_y=\varepsilon_y\circ F(d_y^{-1}).
+$$
+
+The chosen inverse and its higher comparisons matter. After moving
+$d_y^{-1}$ past the unit by naturality, the corrected triangle
+contains $d_y d_y^{-1}$. The specified cancellation can now be
+used. For a directed $k:Fx\to y$ and $u:x\to Gy$ the two
+comparison problems have boundaries
+
+$$
+ k\Longrightarrow \varepsilon'_y F(u),
+ \qquad G(k)\eta_x\Longrightarrow u .
+$$
+
+Action by $G$ followed by the corrected triangle carries the first
+comparison to the second. In the other direction use the chosen
+reverse of the corrected return, remove the reversible component of
+$\eta$ on the right and use the coherent naturality of the counit.
+All these steps act on the **comparison**, which may itself have no
+reverse. This argument gives maps on the two Homs. It leaves the
+two inverse laws as a further question. It also explains why an
+independent choice of two transposed comparisons cannot be declared
+equal simply because their endpoints match.
+
+> **Formal status — mathematical development.** This discussion
+> distinguishes a componentwise correction from a globally coherent
+> adjunction on weak categories. The small adjunction of Section 12.1
+> assumes its component triangles from the outset.
+
+## 12.12 The General Recognition Problem
 
 A higher fully-faithful functor should compare whole hom-categories, then the
 homs between their arrows, and so on. A higher essential-surjectivity

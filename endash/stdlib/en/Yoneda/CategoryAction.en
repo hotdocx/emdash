@@ -1,0 +1,53 @@
+/- The test category is the unit. Evaluation and extension act on
+   the entire category of lax sections over the coslice. -/
+import Yoneda.ConeAction
+open ConeAction
+open BasedPositive
+namespace CategoryAction
+
+def C := CatCart 0
+def H (X : StrictCat 0) : StrictCat 1 := Hom C TerminalCat X
+def insert (X : StrictCat 0) : Functor X (H X) :=
+  fun^f (x : X, _ : TerminalCat) : X => x
+def take (X : StrictCat 0) : Functor (H X) X :=
+  fun^f (f : H X) : X => f.map0 tt
+theorem leave (X : StrictCat 0) : (take X ∘ insert X) = Based.id X := rfl
+
+def S (A : StrictCat 0) (F : Functor A C) (a : Obj A) := NatAt.{0,1} A C F TerminalCat a
+def get (A : StrictCat 0) (F : Functor A C) (a : Obj A) : Functor (S A F a) (F.map0 a) :=
+  take (F.map0 a) ∘ ev.{0,1} A C F TerminalCat a
+def put (A : StrictCat 0) (F : Functor A C) (a : Obj A) : Functor (F.map0 a) (S A F a) :=
+  build.{0,1} A C F TerminalCat a ∘ insert (F.map0 a)
+
+theorem beta (A : StrictCat 0) (F : Functor A C) (a : Obj A) :
+    (get A F a ∘ put A F a) = Based.id (F.map0 a) := rfl
+def counitAt (A : StrictCat 0) (F : Functor A C) (a : Obj A) :
+    let T := S A F a
+    Obj (Hom (FunCatGrayOplax T T) (put A F a ∘ get A F a) (Based.id.{1} T)) :=
+  compare.{0,1} A C F TerminalCat a
+
+theorem first (A : StrictCat 0) (F : Functor A C) (a : Obj A) :
+    let T := S A F a
+    let Q : StrictCat 0 := F.map0 a
+    let e := get A F a
+    let r := put A F a
+    ((compGrayRight T T Q).map0 e).map1 (r ∘ e) (Based.id.{1} T) (counitAt A F a)
+      = idCat (FunCatGrayOplax T Q) e := rfl
+
+theorem second (A : StrictCat 0) (F : Functor A C) (a : Obj A) :
+    let T := S A F a
+    let Q : StrictCat 0 := F.map0 a
+    let e := get A F a
+    let r := put A F a
+    ((compGrayRight Q T T).map1 (r ∘ e) (Based.id.{1} T) (counitAt A F a)).atObj r
+      = idCat (FunCatGrayOplax Q T) r := rfl
+
+theorem computed (A : StrictCat 0) (F : Functor A C) (a : Obj A)
+    (u : Obj (F.map0 a)) (x : Obj A) (f : Hom A a x) :
+    (((put A F a).map0 u).atObj (x,f)).map0 tt = (F.map1 a x f).map0 u := rfl
+
+theorem movement (A : StrictCat 0) (F : Functor A C) (a : Obj A)
+    (s : Obj (S A F a)) (x : Obj A) (f : Hom A a x) :
+    (((counitAt A F a).atObj s).atObj (x,f)).atObj tt =
+      ((tlaxity s (start A a) (x,f)).atObj (f,idCat (Hom A a x) f)).atObj tt := rfl
+end CategoryAction

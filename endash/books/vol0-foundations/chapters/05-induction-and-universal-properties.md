@@ -136,11 +136,11 @@ construction produces a reverse arrow, and no invertibility premise is used.
 
 <!-- evidence:IND-PATHOUT -->
 
-> **Formal status — checked.** Evidence `IND-PATHOUT`.
-> `PathOut_cat` is the Sigma total of the fixed-source
-> representable, `pathout_refl_obj` is its distinguished object, and
-> `pathout_refl_arrow` is the canonical Sigma transport arrow
-> `rho`.
+> **Formal status — checked.** `IND-PATHOUT`. The name
+> `BasedPositive.over` denotes the signed total and
+> `BasedPositive.start` the identity point. The whole based
+> transformation is `BasedPositive.initial`.
+> `BasedPositive.cell` computes its square at a given movement.
 
 The name “PathOut” emphasizes an analogy, not an identification. When
 `Z=Path(A)`, its objects really are equality paths out of `x`.
@@ -198,29 +198,21 @@ in each fibre.
 
 <!-- evidence:IND-ARROW -->
 
-> **Formal status — checked.** Evidence `IND-ARROW`. The fixed-source
-> section is `path_ind_sec`; `PathInd_func` packages its action in the
-> motive and base datum, and `PathInd_transfd` internalizes the theorem
-> while the source object varies.
+> **Formal status — checked.** `IND-ARROW`. For a strict category
+> and an admitted family on this total, `BasedInduction.extend`
+> is a functor to the corresponding dependent sum. Its first
+> projection is the identity functor. `atUnit` gives the input
+> at the distinguished point, and `movement` computes the
+> image of a moving input including its fibre component.
 
-For a motive pulled back from $Z$, a displayed map out of the representable
-family supplies this section through the forward uncurrying constructor.
-The section is still evaluated at the total object $(y,p)$; it is not
-silently retyped as a displayed map over $Z$. The higher-profile distinction
-and the remaining implementation correction are recorded in
-[Appendix G](#appendix-formal-presentation).
-
-There are three layers here, and it helps not to conflate them:
-
-- `path_ind_sec` is the readable theorem at a fixed source;
-- `PathInd_func` says that this theorem acts functorially on motives and
-  their data;
-- `PathInd_transfd` records coherence as the source object moves.
-
-The third layer uses the contravariant source action of `PathOut` and
-the corresponding pullback of motives. Its naturality is internal to the
-displayed transformation. One need not append an external family of
-hand-written commuting squares.
+This description keeps the whole section at a fixed source. Changing
+the source calls for a further argument. An arrow into the old
+source changes the base by precomposition, and a motive on the new
+base must be related to the old one. In the weak setting even a
+change of anchor can require associators in its action on the
+displayed labels. We treat the specific change of representable in
+[Section 29.11](#higher-yoneda). There is no general identification
+of all sections of a total with displayed maps on the original base.
 
 ## 5.5 Composition As A Diagnostic
 
@@ -245,54 +237,33 @@ Thus ordinary categorical composition appears as transport from the identity
 case. The resulting operation is still packaged functorially, so its action on
 higher cells remains available to later constructions.
 
+For the calculation in Endash we fix $z$ before applying induction.
+At $(y,p)$ choose the category of functors
+$\operatorname{Hom}_Z(y,z)\to\operatorname{Hom}_Z(x,z)$.
+A change of $y$ acts contravariantly on the first Hom. Taking
+functors out of it changes the variance a second time. This gives
+a covariant motive on the coslice. At $(x,1_x)$ we have the identity
+functor. Extend it and project the second component. At $p$ the
+result is the **whole** precomposition functor. We can therefore
+apply it to an arrow $q$ or use its local action on a change of $q$.
+
 <!-- evidence:IND-COMPOSITION -->
 
-> **Formal status — checked.** Evidence `IND-COMPOSITION`.
-> `CompMotive_catd` is the represented motive,
-> `path_comp_sec` is the induced section, and
-> `path_comp_func` exposes composition as the object action of a
-> functor.
+> **Formal status — checked.** `IND-COMPOSITION`.
+> `BasedComparison.motive` takes the classifier of categories at
+> the next universe, retaining the original Hom size.
+> `BasedComparison.whole` computes before $q$ is chosen.
+> `product` and `higher` check the next two actions. The construction
+> with all representables varying at once motivates this fixed-$z$
+> computation. The latter is the scope of these three lemmas.
 
-This benchmark is more informative than a proof that some carrier-level
-function exists. It checks the direction of `rho`, the variance of the
-representable, and the agreement of the generic Sigma and Pi constructions.
-If any of those are reversed, the result has the wrong endpoints before one
-even asks for associativity.
-
-### From mathematical notation to executable evidence
-
-There is now a small reviewer-facing notation for following this construction
-through the TypeScript implementation:
-
-```text
-PathOut(Z, x)
-rho(Z, x, y, p)
-Ind(Z, x, E, u)
-compose(Z, x, y, z, p, q)
+```en
+import HigherCategory.BasedComparison
+#check BasedInduction.movement
+#check BasedComparison.motive
+#print axioms BasedComparison.whole
+#print axioms BasedComparison.higher
 ```
-
-These are four views of the development above: the outgoing-arrow category,
-its canonical arrow from the reflexive object, the induced section, and the
-value of the composition functor at $q$. They are not a second foundation or
-a new declaration language. Parsing one of them merely records which
-construction is being discussed, with its variables and source location.
-
-This distinction matters in a browser. The browser can display that the
-corresponding construction was qualified at the pinned semantic checkpoints,
-but it says explicitly that it has not rerun the semantic check. An explicit
-Node invocation such as
-`./scripts/emdash pathout check composition-normal-form` instead assembles the
-existing theory profile, checks the resulting explicit Core term with the
-TypeScript checker, and compares the composition term with its reviewed
-normal form. Only that result is labelled a fresh TypeScript semantic check;
-the first assembly in a process may take several minutes.
-
-The division of labour mirrors the mathematics. The `endash` direct-kernel
-evaluator owns primitive path induction (`J`), `PathOut`, and generic functorial
-action, while the derived induction and composition constructions remain
-transparent `0`-axiom library declarations checked both in Node CLI/MCP and in
-the zero-CDN browser prover (`dist/endash-browser.js`). The notation therefore
-makes the evidence easier to inspect without changing what counts as evidence.
 
 ## 5.6 Returning To Literal Equality
 
@@ -314,16 +285,15 @@ $$
 
 <!-- evidence:IND-PATH-COMPARISON -->
 
-> **Formal status — checked.** Evidence `IND-PATH-COMPARISON`.
-> `path_cat_structured_transport_agrees_ind_eqr` compares the existing
-> directed-family action with primitive right-based equality induction. It
-> does not introduce a second equality eliminator or turn the comparison into
-> a global rewrite.
+> **Formal status — checked.** `IND-PATH-COMPARISON`.
+> `BasedComparison.path` proves this equation for a strict
+> family by path induction. In the reflexivity case the family
+> acts by the identity functor. At a free path the equality
+> needs this proof. The checker does not identify the two
+> expressions by conversion.
 
-This is the precise relation between the equality-local and directed views.
-Functorial transport extends beyond equality paths; on a literal path
-category, it agrees with `J` by a theorem. The groupoidal case is
-therefore recovered without making all directed arrows groupoidal.
+The argument works here because the base is a path category.
+There is no step which inverts an arbitrary directed arrow.
 
 ## 5.7 Contextual Elimination
 

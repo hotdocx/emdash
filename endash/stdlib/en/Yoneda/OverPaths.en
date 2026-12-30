@@ -1,0 +1,43 @@
+/- A path of lifts may move its boundary. -/
+import Init.Prelude
+namespace OverPaths
+
+def Total.{i} (X : Type i) (P : X -> Type i) := Sigma (x : X), P x
+def move.{i} (X : Type i) (P : X -> Type i) (x y : X) (p : x = y) (u : P x) : P y :=
+  Eq.ndrec.{i,i} X x P u y p
+
+def Code.{i} (X : Type i) (P : X -> Type i) (a b : Total.{i} X P) :=
+  Sigma (p : a.fst = b.fst), move.{i} X P a.fst b.fst p a.snd = b.snd
+
+def encode.{i} (X : Type i) (P : X -> Type i) (a b : Total.{i} X P) (p : a = b) :
+    Code.{i} X P a b :=
+  Eq.ndrec.{i,i} (Total.{i} X P) a (Code.{i} X P a) (rfl,rfl) b p
+
+def decode.{i} (X : Type i) (P : X -> Type i) (a b : Total.{i} X P) (h : Code.{i} X P a b) :
+    a = b :=
+  Eq.rec.{i,i} X a.fst (fun y r => forall (v : P y),
+    move.{i} X P a.fst y r a.snd = v -> a = (y,v))
+    (fun v q => Eq.ndrec.{i,i} (P a.fst) a.snd (fun u => a = (a.fst,u)) rfl v q)
+    b.fst h.fst b.snd h.snd
+
+theorem fromPath.{i} (X : Type i) (P : X -> Type i) (a b : Total.{i} X P) (p : a = b) :
+    decode.{i} X P a b (encode.{i} X P a b p) = p :=
+  Eq.rec.{i,i} (Total.{i} X P) a
+    (fun z q => decode.{i} X P a z (encode.{i} X P a z q) = q) rfl b p
+
+def Law.{i} (X : Type i) (P : X -> Type i) (a : Total.{i} X P)
+    (y : X) (p : a.fst = y) (v : P y) (q : move.{i} X P a.fst y p a.snd = v) :=
+  encode.{i} X P a (y,v) (decode.{i} X P a (y,v) (p,q)) = (p,q)
+
+theorem toPath.{i} (X : Type i) (P : X -> Type i) (a b : Total.{i} X P)
+    (h : Code.{i} X P a b) : encode.{i} X P a b (decode.{i} X P a b h) = h :=
+  Eq.rec.{i,i} X a.fst (fun y p => forall (v : P y)
+    (q : move.{i} X P a.fst y p a.snd = v), Law.{i} X P a y p v q)
+    (fun v q => Eq.rec.{i,i} (P a.fst) a.snd (Law.{i} X P a a.fst rfl) rfl v q)
+    b.fst h.fst b.snd h.snd
+
+def equiv (X : Type 1) (P : X -> Type 1) (a b : Total.{1} X P) : (a = b) ≃ Code.{1} X P a b :=
+  Equiv.ofInverseData (a = b) (Code.{1} X P a b)
+    (encode.{1} X P a b,(decode.{1} X P a b,(fromPath.{1} X P a b,toPath.{1} X P a b)))
+
+end OverPaths

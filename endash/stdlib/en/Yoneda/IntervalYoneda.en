@@ -1,0 +1,47 @@
+/- The identity diagram on a space U is the arrow represented at
+   the left vertex with coefficient U. The input is a general map
+   of arrows as defined by the homotopy pullback. -/
+import Yoneda.AtInterval
+open ArrowMap
+namespace IntervalYoneda
+
+def id (U : Type) : U -> U := fun x => x
+def Maps (U X Y : Type) (g : X -> Y) := Square U U X Y (id U) g
+
+def sections (U X Y : Type) (g : X -> Y) :=
+  AtInterval.Section (U -> X) (U -> Y) (fun f u => g (f u))
+
+def toSection (U X Y : Type) (g : X -> Y) (s : Maps U X Y g) : sections U X Y g :=
+  (s.fst.fst,(s.fst.snd,s.snd))
+def fromSection (U X Y : Type) (g : X -> Y) (s : sections U X Y g) : Maps U X Y g :=
+  ((s.fst,s.snd.fst),s.snd.snd)
+
+def regroup (U X Y : Type) (g : X -> Y) : Maps U X Y g ≃ sections U X Y g :=
+  Equiv.ofInverseData (Maps U X Y g) (sections U X Y g)
+    (toSection U X Y g,(fromSection U X Y g,((fun _ => rfl),fun _ => rfl)))
+
+def weighted (U X Y : Type) (g : X -> Y) : Maps U X Y g ≃ (U -> X) :=
+  Equiv.comp (Maps U X Y g) (sections U X Y g) (U -> X)
+    (AtInterval.result (U -> X) (U -> Y) (fun f u => g (f u))) (regroup U X Y g)
+
+def test (X : Type) : (Unit -> X) ≃ X :=
+  Equiv.ofInverseData (Unit -> X) X
+    ((fun f => f tt),((fun x _ => x),((fun _ => rfl),fun _ => rfl)))
+
+def ordinary (X Y : Type) (g : X -> Y) : Maps Unit X Y g ≃ X :=
+  Equiv.comp (Maps Unit X Y g) (Unit -> X) X (test X) (weighted Unit X Y g)
+
+def NativeMaps (X Y : Type) (g : X -> Y) := Graph Unit Unit X Y (id Unit) g
+
+def presented (X Y : Type) (g : X -> Y) : NativeMaps X Y g ≃ X :=
+  Equiv.comp (NativeMaps X Y g) (Maps Unit X Y g) X
+    (ordinary X Y g) (agreement Unit Unit X Y (id Unit) g)
+
+theorem compute (X Y : Type) (g : X -> Y) (s : NativeMaps X Y g) :
+    (presented X Y g).fst s = atPoint Unit Unit X Y (id Unit) g s.snd.fst l tt := rfl
+
+theorem image (X Y : Type) (g : X -> Y) (x : X) :
+    let t := Equiv.inverse (NativeMaps X Y g) X (presented X Y g) x
+    atPoint Unit Unit X Y (id Unit) g t.snd.fst r tt = g x := rfl
+
+end IntervalYoneda

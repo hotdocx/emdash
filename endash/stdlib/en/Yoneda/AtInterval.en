@@ -1,0 +1,60 @@
+import Yoneda.PointAction
+import Yoneda.ArrowMap
+open ArrowMap
+open PointAction
+open SplitAction
+namespace AtInterval
+
+-- u and v index restriction along the constant-left and identity
+-- self maps of the interval. Evaluation at the left vertex is constant.
+def P : Functor I I := fun^f (_ : I) : I => l
+def param := WeakMap.promote I I P
+def step : Stable A A param l r rfl e := rfl
+def Section (X Y : Type) (g : X -> Y) :=
+  Sigma (x : X), Sigma (y : Y), g x = y
+def AtLeft (X : Type) := Section X X (fun x => x)
+def u (X : Type) (a : X) : AtLeft X := (a,(a,rfl))
+def push (X Y : Type) (g : X -> Y) (t : AtLeft X) : Section X Y g :=
+  (t.fst,(g t.snd.fst,congrArg g t.snd.snd))
+def H (X Y : Type) (g : X -> Y) := ArrowMap.K (AtLeft X) (Section X Y g) (push X Y g)
+def S0 (X Y : Type) (g : X -> Y) := WeakMap.promote.{0,1} I S (H X Y g)
+
+def include (U V : Functor I S) (t : Hom M U V) :=
+  let D := WView.{1} M
+  let H := WHom.{1} D U V
+  let T := WHom.{1} N (WeakMap.promote.{0,1} I S U) (WeakMap.promote.{0,1} I S V)
+  WeakMap.apply.{1,1} H T (WeakMap.local.{1,1} D N (WeakMap.include.{0,1} I S) U V) t
+
+def evalAt (X Y : Type) (g : X -> Y) :
+    HomAt A (S0 X Y g) (values A A param (k X Y g)) :=
+  let V := compCat (CatCart 1) I I S (ArrowMap.K X Y g) P
+  let t := walkingArrowIndLax S (H X Y g) V
+    (fun (t : AtLeft X) => t.fst) (fun (t : Section X Y g) => t.fst) rfl
+  include (H X Y g) V t
+
+-- The action of the section on the generator is its stored path.
+def incident (X Y : Type) (g : X -> Y) (t : Section X Y g) :
+    push X Y g (u X t.fst) = t :=
+  Eq.rec Y (g t.fst) (fun y p => push X Y g (u X t.fst) = (t.fst,(y,p))) rfl t.snd.fst t.snd.snd
+
+def action (X Y : Type) (g : X -> Y) :
+    HomAt A (source A (S0 X Y g) r) (S0 X Y g) :=
+  let T := fun^f (_ : I) : S => Section X Y g
+  let h : (fun (t : Section X Y g) => push X Y g (u X t.fst)) = (fun (t : Section X Y g) => t) := by
+    funext t
+    exact incident X Y g t
+  include T (H X Y g) (walkingArrowIndLax S T (H X Y g)
+    (fun (t : Section X Y g) => u X t.fst) (fun (t : Section X Y g) => t) h)
+
+def data (X Y : Type) (g : X -> Y) : Data A A param (k X Y g) (S0 X Y g) l r rfl :=
+  (evalAt X Y g,(action X Y g,(u X,((fun _ => rfl),((fun _ => rfl),fun _ => rfl)))))
+
+def result (X Y : Type) (g : X -> Y) : Section X Y g ≃ X :=
+  equivalence A A param (k X Y g) (S0 X Y g) l r rfl (data X Y g) e step
+
+theorem evaluate (X Y : Type) (g : X -> Y) (t : Section X Y g) :
+    (result X Y g).fst t = t.fst := rfl
+theorem inverse (X Y : Type) (g : X -> Y) (x : X) :
+    Equiv.inverse (Section X Y g) X (result X Y g) x = (x,(g x,rfl)) := rfl
+
+end AtInterval

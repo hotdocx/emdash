@@ -1,0 +1,78 @@
+/- The fibre criterion at arbitrary universes. Keep the supplied
+   inverse by adjusting its counit, using path induction only. -/
+import Yoneda.FibreLaws
+import Yoneda.TriangleTransfer
+open FibreLaws
+open TriangleTransfer
+namespace InverseFibres
+
+def trans.{i} {T : Type i} {x y z : T} (p : x = y) (q : y = z) : x = z :=
+  compCat (Path T) x y z q p
+def undo.{i} {T : Type i} {x y : T} (p : x = y) :=
+  OpenPath.reverse.{i} T x y p
+
+def natural.{i} (X : Type i) (f : X -> X) (u : forall (x : X), f x = x)
+    (x y : X) (p : x = y) :
+    trans.{i} (ap.{i,i} X X f x y p) (u y) = trans.{i} (u x) p :=
+  Eq.rec.{i,i} X x (fun z q =>
+    trans.{i} (ap.{i,i} X X f x z q) (u z) = trans.{i} (u x) q) rfl y p
+
+def same.{i} (X : Type i) (f : X -> X) (u : forall (x : X), f x = x) (x : X) :
+    ap.{i,i} X X f (f x) x (u x) = u (f x) :=
+  let p := ap.{i,i} X X f (f x) x (u x)
+  let q := u (f x)
+  Eq.rec.{i,i} X (f x) (fun y r => trans.{i} p r = trans.{i} q r -> p = q)
+    (fun h => h) x (u x) (natural.{i} X f u (f x) x (u x))
+
+def adjust.{i,j} (X : Type i) (Y : Type j) (f : X -> Y) (g : Y -> X)
+    (u : forall (x : X), g (f x) = x) (v : forall (y : Y), f (g y) = y) (y : Y) :=
+  let x := g y
+  trans.{j} (undo.{j} (v (f x))) (trans.{j} (ap.{i,j} X Y f (g (f x)) x (u x)) (v y))
+
+def cancel.{j} (Y : Type j) (x y z : Y) (r : x = y) (p : y = z) :
+    trans.{j} (undo.{j} r) (trans.{j} r p) = p :=
+  Eq.rec.{j,j} Y x (fun v q => forall (t : v = z), trans.{j} (undo.{j} q) (trans.{j} q t) = t)
+    (fun _ => rfl) y r p
+
+def triangle.{i,j} (X : Type i) (Y : Type j) (f : X -> Y) (g : Y -> X)
+    (u : forall (x : X), g (f x) = x) (v : forall (y : Y), f (g y) = y) (a : X) :
+    adjust.{i,j} X Y f g u v (f a) = ap.{i,j} X Y f (g (f a)) a (u a) :=
+  let b := f a
+  let x := g b
+  let y := f x
+  let d := g y
+  let e := f d
+  let p := ap.{i,j} X Y f x a (u a)
+  let w := fun (m : e = y) => trans.{j} (undo.{j} (v y)) (trans.{j} m (v b))
+  let F := fun (t : Y) => f (g t)
+  let h := fun (s : d = x) => ap.{i,j} X Y f d x s
+  let r := ap.{i,i} X X (fun (t : X) => g (f t)) x a (u a)
+  let m := same.{i} X (fun (t : X) => g (f t)) u a
+  let c := compose.{j,i,j} Y X Y g f y b p
+  let k := ap.{i,j} (d = x) (e = y) h (ap.{j,i} Y X g y b p) r (compose.{i,j,i} X Y X f g x a (u a))
+  let l := trans.{j} (undo.{j} c) (trans.{j} k (ap.{i,j} (d = x) (e = y) h r (u x) m))
+  let one := ap.{j,j} (e = y) (y = b) w (h (u x)) (ap.{j,j} Y Y F y b p) (undo.{j} l)
+  let two := ap.{j,j} (e = b) (y = b) (fun q => trans.{j} (undo.{j} (v y)) q)
+    (trans.{j} (ap.{j,j} Y Y F y b p) (v b)) (trans.{j} (v y) p) (natural.{j} Y F v y b p)
+  trans.{j} one (trans.{j} two (cancel.{j} Y e y b (v y) p))
+
+def fibres.{i,j} (X : Type i) (Y : Type j) (f : X -> Y) (g : Y -> X)
+    (u : forall (x : X), g (f x) = x) (v : forall (y : Y), f (g y) = y) :
+    Fibres.{max i j} X Y f :=
+  let V := adjust.{i,j} X Y f g u v
+  let T := fun (y : Y) => Sigma (x : X), f x = y
+  let c := fun (y : Y) => ((g y,V y) : T y)
+  fun y => (c y,fun z =>
+    let a := z.fst
+    let b := f a
+    let x := g b
+    let p := ap.{i,j} X Y f x a (u a)
+    let h := ap.{j,max i j} (f x = b) (T b) (fun q => ((x,q) : T b)) (V b) p (triangle.{i,j} X Y f g u v a)
+    let k := Eq.rec.{i,max i j} X x (fun t q => ((x,ap.{i,j} X Y f x t q) : T (f t)) = (t,rfl))
+      rfl a (u a)
+    Eq.rec.{j,max i j} Y b (fun d p => c d = (a,p)) (trans.{max i j} h k) y z.snd)
+
+def equivalence.{i,j} (X : Type i) (Y : Type j) (f : X -> Y) (g : Y -> X)
+    (u : forall (x : X), g (f x) = x) (v : forall (y : Y), f (g y) = y) : X ≃ Y :=
+  (f,fibres.{i,j} X Y f g u v)
+end InverseFibres

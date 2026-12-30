@@ -2,11 +2,12 @@
   "id": "L1-vol2-ch14-certified-weil-trace",
   "level": "L1",
   "title": "Volume II Chapter 14: Certified Frobenius Traces Over Small Prime Fields",
-  "summary": "How `WeilTraceCert` (`by cas_lefschetz`) certifies exact point counts, Newton–Lefschetz identities, and Lagrange four-square witnesses at p = 2, 3, 5, 7.",
+  "summary": "A finite-field point count and its trace certificate, with the exact range of the computation.",
   "volumeSlug": "vol2",
   "sectionAnchor": "chapter-14",
   "evidenceIds": [
-    "VOL2-CH1-SPEC-YONEDA-ZARISKI"
+    "VOL2-CH1-SPEC-YONEDA-ZARISKI",
+    "VOL2-CH14-CERTIFIED-ELLIPTIC-WEIL-BOUNDS"
   ],
   "rhSpineIds": [
     "RH-CURVE-02A-WEIL-TRACE-CERTIFIED-ELLIPTIC",
@@ -43,7 +44,7 @@
           "latex": "\\#E(\\mathbb{F}_5) = 9 \\implies a_5 = 6 - 9 = -3 \\implies 4(5) - (-3)^2 = 11 = 3^2 + 1^2 + 1^2 + 0^2 \\ge 0"
         }
       ],
-      "narration": "Before proving the general theorem for arbitrary finite fields, Chapters fourteen and sixteen build concrete, independently replayable controls. Using certified Lefschetz and Stepanov tactics, endash verifies exact point counts, auxiliary polynomial jet vanishing, and Lagrange four-square slack witnesses at primes two, three, five, seven, and eleven—explicitly badged as certified instances rather than universal theorems.",
+      "narration": "For the displayed cubic over the field of five elements the count is nine. Subtract nine from six to get trace minus three. Twenty minus nine is eleven, a sum of four squares. This certifies the inequality for the chosen curve.",
       "bookProse": "On One Big Math (`https://hotdocx.github.io/lab/applications`), readers can run this exact $\\mathbb{F}_5$ enumeration interactively and compare it against Chapter 24's universal proof.",
       "crossRefs": [
         "endash:AlgebraicGeometry.LefschetzWeilTrace",

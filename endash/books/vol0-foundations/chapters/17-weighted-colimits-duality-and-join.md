@@ -7,11 +7,12 @@ Colimits classify cocones by homs *out of* one. Every variance reverses:
 companions replace conjoints, left adjoints replace right adjoints, and the
 universal arrows point away from the colimit.
 
-Opposite duality makes this reversal a proof method rather than an invitation
-to duplicate the theory. The active weighted-colimit classifier is defined
-through the weighted-limit classifier in opposite categories. Its
-preservation theorem follows the implication, reindexing, and mate steps
-of Chapter 16, using the transposed whole Hom comparison.
+In a setting with the required opposite categories, the
+colimit argument is the dual of the limit argument. This part
+of the chapter gives the mathematical derivation. The Endash
+calculation with sets as targets constructs a weighted colimit
+by a coend. The more general dual argument assumes a whole
+comparison compatible with reindexing.
 
 The second half of the chapter gives this duality a directed geometry. The
 join $A\star B$ contains a left part, a right part, and an internally natural
@@ -92,7 +93,7 @@ W:J\rightsquigarrow J',
 C:J'\to B,
 $$
 
-the active definition is
+one can make the following dual definition.
 
 $$
 \operatorname{IsWeightedColimit}_{B}(F,W,C)
@@ -118,20 +119,17 @@ $$
 
 so it recovers the desired cocone orientation.
 
-The owner `WeightedColimit_con` is transparent to
-`IsWeightedLimit_cov_comp` after applying `Op_func` and
-`Op_prof`. The conversion operations between a limit witness and the
-corresponding opposite colimit witness are identity-like wrappers after
-double-opposite and product-swap computation. Colimit beta/eta therefore
-comes from the same profunctor comparison used for limits.
+The change here is the **first** opposite of the category,
+together with interchange of the two variables of the profunctor.
+Reversing arrows in every dimension would have a different
+effect on naturality.
 
 <!-- evidence:OP-DUALITY -->
 
-> **Formal status — checked.** Evidence `OP-DUALITY`. The involutive
-> category and functor transpose, together with product-swap `Op_prof`,
-> justify this variance reversal. The total-opposite adjunction package has
-> a different type and is not used to define this classifier. No independent
-> colimit cancellation calculus is introduced.
+> **Formal status — mathematical development.** `OP-DUALITY`
+> covers involution and its action on the relevant Homs. The
+> argument about the colimit additionally assumes the limit
+> comparison on the opposite categories.
 
 ## 17.3 Conical Colimits And Left Kan Extensions
 
@@ -141,7 +139,7 @@ $$
 \mathbf 1^{J}:J\rightsquigarrow\mathbf 1.
 $$
 
-For a vertex $c:\mathbf 1\to B$, the active classifier
+For a vertex $c:\mathbf 1\to B$, the dual formula
 
 $$
 \operatorname{IsWeightedColimit}
@@ -195,24 +193,20 @@ $$
 \right).
 $$
 
-The focused variance audit checks both active substitutions:
-`Terminal_prof J Terminal_cat` and `Companion_prof K` inhabit the
-weight slot of `WeightedColimit_con`. As in Chapter 16, this does not by
-itself identify the opaque opposite residual with a semantic category of
-cocones.
+At a terminal weight the comparison asks for ordinary cocones.
+The companion instead indexes each component by an arrow from
+the image of $K$. The variance in the first variable explains
+why a **presheaf** serves as weight here.
 
 <!-- evidence:WEIGHTED-COLIMIT-SPECIALIZATIONS -->
 
-> **Formal status — checked (`Cat.JoinSpectra`, `CategoryTheory.IdempotentsWeightedEnds`).**
-> Evidence `WEIGHTED-COLIMIT-SPECIALIZATIONS` (@stacks[002P], @cisinski[9.5],
-> @mathlib[CategoryTheory.Limits.Shapes.End]). `CategoryTheory.IdempotentsWeightedEnds`
-> constructs `WeightedColimitSet` via `CoendSet`, proves the terminal-weight
-> specialization $\mathrm{colim}^{\mathbf{1}} F \simeq \mathrm{Cocone}(F)$
-> (`terminal_weight_colimit_equiv_cocone`) and the **co-Yoneda representable
-> density formula** $\int^{c:\mathcal{C}} \mathcal{C}(c, X) \times F(c) \simeq F(X)$
-> (`coYoneda_representable_colimit_equiv`) with `0` axioms, complementing
-> `WEIGHTED-END-KAN-SEMANTICS` (`LanObj`, `cofinal_colim_map_equiv`) and native
-> `WeightedColimit_con` preservation.
+> **Formal status — checked.** `WEIGHTED-COLIMIT-SPECIALIZATIONS`
+> (@stacks[002P], @cisinski[9.5], @mathlib[CategoryTheory.Limits.Shapes.End]).
+> `CategoryTheory.WeightedColimitSet` uses a coend. Its terminal
+> weight has the stated cocone property. The representable case
+> in `CategoryTheory.coYoneda_representable_colimit_equiv` gives
+> inverse data on maps into a supplied set. This is precisely
+> the mapping property used in Section 13.12.
 
 The companion/conjoint distinction is now visible in one table:
 
@@ -226,36 +220,20 @@ deceptively interchangeable. The endpoints are the type-level variance audit.
 
 ## 17.4 Left Adjoints Preserve Weighted Colimits
 
-Let
+Take small strict categories $A,B$ with set-valued Homs,
+strict functors $S:A\to B$, $R:B\to A$ and a specified
+adjunction $S\dashv R$. Write $A_1,B_1$ for the ordinary
+categories underneath them. For an ordinary index $J$, a weight
+$W$ on $J^{\mathrm{op}}$ and a diagram $F:J\to A_1$, suppose
+$C$ carries the structure of a $W$-weighted colimit of $F$.
 
-$$
-S:A\longrightarrow B,
-\qquad
-R:B\longrightarrow A,
-\qquad
-S\dashv R,
-$$
-
-and suppose
-
-$$
-C:J'\longrightarrow A
-$$
-
-carries a comparison certifying it as the $W$-weighted colimit of
-$F:J\to A$. The definition first reads this as a weighted-limit comparison
-in $T(A)$. The adjunction supplies a whole Hom-profunctor comparison;
-product-swap duality transposes that comparison, retaining its actual inverse.
-Reindexing and implication then give the same three-comparison pattern as in
-Theorem 16.1, represented by
-
-$$
-S^{\mathrm{op}}C^{\mathrm{op}}
-=(SC)^{\mathrm{op}}.
-$$
-
-Turning the result back around gives a $W$-weighted-colimit comparison for
-$SF$ represented by $SC$.
+Postcompose the cocone by $S$. To test it against $b:B$,
+transpose every leg along the adjunction. The image of a composite
+under transposition agrees with the corresponding composite of the
+transposed leg by naturality of the mate. This gives the cocone
+equations over $Rb$. The reverse mate does the same in the other
+direction. The two set hypotheses let us compare cocones by
+their legs once the equations have been proved.
 
 At the level of cocones, the three-comparison proof is the familiar chain
 
@@ -271,29 +249,30 @@ $$
 \end{aligned}
 $$
 
-The first and last steps are adjunction mates, and the middle step is the
-given colimit representation. The implementation obtains this chain from the
-transposed whole Hom comparison, reusing profunctor comparison, implication,
-and reindexing. It needs no opposite unit/counit package or new primitive
-colimit comparison.
+The outer steps are adjunction mates. The middle step is the
+supplied colimit representation. To conclude that the new cocone
+is universal we use naturality of the three comparisons in the
+probe. Agreement on individual objects would lose that information.
 
 <!-- evidence:WEIGHTED-COLIMIT-PRESERVATION -->
 
-> **Theorem 17.1 — Left adjoints preserve selected weighted colimits.**
-> Given a computational $W$-weighted-colimit comparison for $F$ and an
-> adjunction $S\dashv R$, the active construction returns a computational
-> comparison for $SF$ represented by $SC$.
+> **Theorem 17.1 — Left adjoints preserve the supplied weighted colimits.**
+> With the data above, a $W$-weighted colimit of $F$ gives
+> a $W$-weighted colimit of $SF$ with vertex $SC$.
 >
-> **Formal status — checked.** Evidence
-> `WEIGHTED-COLIMIT-PRESERVATION`. The owner
-> `left_adjoint_preserves_weighted_colimit_con` uses the transposed Hom
-> comparison of the supplied adjunction. The theorem remains conditional on
-> the supplied colimit comparison.
+> **Formal status — checked.** `WEIGHTED-COLIMIT-PRESERVATION`.
+> `JoinSpectra.left_adjoint_preserves_weighted_colimits` takes
+> the indexed adjunction and both set hypotheses. Compare the
+> covariant weight of Theorem 16.1.
 
-Consequently, the terminal and companion specializations yield the familiar
-interface-level corollaries: left adjoints preserve selected conical colimits
-and selected left Kan extensions. No new proof is hidden behind either
-phrase.
+**Mathematical development.** A weight with an additional parameter
+may represent a whole functor $C:J'\to A$. In a profunctor calculus
+with the transpose and implication of Section 16.8, one would
+transpose the whole representation and use
+$S^{\mathrm{op}}C^{\mathrm{op}}=(SC)^{\mathrm{op}}$.
+That argument still requires the comparison to respect change of
+the parameter and higher cells. The theorem above uses a single
+vertex.
 
 ## 17.5 A Variance Ledger
 
@@ -315,7 +294,7 @@ computational owners.
 
 ## 17.6 The Directed Join Signature
 
-For native categories $A$ and $B$, the primitive join is a category
+For small strict categories $A$ and $B$, the directed join is a category
 
 $$
 A\star B
@@ -354,9 +333,9 @@ $$
 
 Because $\chi$ is a profunctor cell, naturality in both $a$ and $b$ is part
 of one internal datum. It is not an externally quantified family followed by
-a separately asserted equation. For shaped functors $a:I\to A$ and
-$b:I\to B$, `join_cross_hom` evaluates the same cell to the corresponding
-shaped cross arrow and retains its higher action.
+a separately asserted equation. With a common parameter $i:I$, substitute
+$a(i),b(i)$ in the two slots, keeping their opposite variances.
+The cross cell already records naturality before that substitution.
 
 There is no reverse constructor
 $\iota_B(b)\to\iota_A(a)$. The join is directed even when $A$ and $B$
@@ -370,7 +349,7 @@ $$
 H:A\star B\longrightarrow E,
 $$
 
-the active nondependent recursor accepts:
+take a small strict target $E$ and supply the following data.
 
 1. a functor $F:A\to E$;
 2. a functor $G:B\to E$;
@@ -383,7 +362,7 @@ the active nondependent recursor accepts:
    \operatorname{Hom}_{E}(F-,G-).
    $$
 
-It returns `join_elim_func F G gamma`. The two restrictions compute:
+Extension returns $H$. Its restrictions have the following computations.
 
 $$
 \begin{aligned}
@@ -399,18 +378,16 @@ $$
 H(\chi)\rightsquigarrow\gamma.
 $$
 
-The literal third owner is `join_elim_cross_transf`. It records the
-cross-cell beta rule without adding a broad equation for arbitrary functor
-application to primitive join syntax.
+The last observation uses the chosen crossing in its original
+orientation. Transport along the other two observations cannot
+supply that crossing.
 
 <!-- evidence:JOIN-RECURSOR -->
 
-> **Formal status — checked.** Evidence `JOIN-RECURSOR`. The active
-> owners are `Join_cat`, `join_fst_func`, `join_snd_func`,
-> `join_cross_transf`, `join_cross_hom`, `join_elim_func`, and
-> `join_elim_cross_transf`. The checked interface is a nondependent
-> recursor with its three observations; it is not yet a uniqueness theorem
-> for all functors out of the join.
+> **Formal status — checked.** `JOIN-RECURSOR`.
+> The directed join has the two inclusions, their crossing and
+> the mapping comparison `JoinSpectra.join_universal_equiv`.
+> Section 17.10 explains the additional premises for a collage.
 
 The recursor repeats the book’s computational pattern. The inclusions and
 cross cell introduce the join; restriction and the selected cross
@@ -520,7 +497,7 @@ In `endash` (`Cat.JoinSpectra`), the terminal-profunctor join $A \star B$
    $\mathrm{left}\text{-}\mathrm{right} \equiv \mathbf{1}$,
    $\mathrm{right}\text{-}\mathrm{left} \equiv \mathsf{Empty}$) compute by NbE
    `refl` (`JoinSpectra.join_groupoid_no_backward`, `JoinSpectra.join_cross_not_iso`);
-2. the full universal mapping equivalence out of $A \star B$ is proved with
+2. inverse data between the type of strict functors out of the join and the type of triples in Section 17.7 satisfy
    both $\beta$ and $\eta$ laws (`JoinSpectra.join_universal_equiv`);
 3. the opposite-duality swap $(A \star B)^{\mathrm{op}} \cong B^{\mathrm{op}} \star A^{\mathrm{op}}$
    is proved (`JoinSpectra.join_op_iso_swap`); and

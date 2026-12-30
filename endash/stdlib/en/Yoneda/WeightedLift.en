@@ -1,0 +1,41 @@
+/- A weighted comparison at f needs only the square at f. -/
+import Yoneda.WeakLiftDetection
+import Yoneda.DirectRestriction
+open LocalFibre
+open Marked
+open DirectedYoneda
+open DirectRestriction
+namespace OneSquare
+
+/- At a variable weight u only the square at f is used. -/
+def compareAt.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : Arrow.{max i j} (WeakMap.{i,j} A (WView.{j} B)) P Q)
+    (x : WObj.{i} A) (f : Arrow.{i} A a x)
+    (h : TotalImage.condition.{i,j} A (WView.{j} B) P Q s a x f) :
+    let w := direct.{i,j} A a B P Q U u s
+    let t := DirectRestriction.image.{i,j} A a B P Q U u s
+    let r := ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B Q)
+    LiftMarks.Mark.{j} (H.{i,j} A x B Q U) (r (give.{i,j} A a B Q U w) (x,f)) (r t (x,f))
+      (compare.{i,j} A a B P Q U u s x f) :=
+  let C := WView.{j} B
+  let v := WeakMap.apply.{i,j} A C
+  let k := WPre.{j} C U (v P a) (v Q x) u
+  let r := NaturalTests.mixed.{i,j} 0 A C (P,(Q,s)) 0 (a,(x,f))
+  LiftMarks.map.{j} r.fst (WHom.{j} C U (v Q x)) k r.snd.fst r.snd.snd.fst r.snd.snd.snd h
+
+/- Recover the previous hypothesis by its projection. This also
+   works when the specified conditions are an ordinary library type. -/
+def fromTests.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.arrows.{i,j} A (WView.{j} B) P Q) (x : WObj.{i} A) (f : Arrow.{i} A a x) :=
+  compareAt.{i,j} A a B P Q U u s.fst x f ((ActualNat.tests.{i,j} A (WView.{j} B) P Q s).fst 0 (a,(x,f)))
+
+def fromCoherent.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A (WView.{j} B) P Q))
+    (x : WObj.{i} A) (f : Arrow.{i} A a x) :=
+  compareAt.{i,j} A a B P Q U u (CoherentProjection.project.{i,j} A (WView.{j} B) P Q s) x f
+    (LiftDetection.chosenSquares.{i,j} A (WView.{j} B) P Q s a x f)
+
+end OneSquare

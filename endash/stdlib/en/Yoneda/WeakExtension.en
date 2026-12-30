@@ -1,0 +1,99 @@
+import HigherCategory.Weakening
+import Yoneda.WeakCone
+open LocalFibre
+open WeakCone
+open Total
+open Marked
+namespace WeakExtension
+
+def constant.{i,j} (K : WeakCat i) (B : WeakCat j) (b : WObj.{j} B) :=
+  WeakMap.constant.{i,j} K B b
+def point.{i,j} (K : WeakCat i) (B : WeakCat j) (F : Map.{i,j} K B) (x : WObj.{i} K)
+    (b : WObj.{j} B) :=
+  WeakMap.constantAt.{i,j} K B F x b
+def target.{i,j} (K : WeakCat i) (B : WeakCat j) (F : Map.{i,j} K B) (x : WObj.{i} K) :=
+  WeakMap.thenWeak.{i,i,j} K K B (constant.{i,i} K K x) F
+
+def weaken.{i,j} (K : WeakCat i) (B : WeakCat j) (F : Map.{i,j} K B) (x : WObj.{i} K)
+    (b : WObj.{j} B) :=
+  let H := WHom.{j} B b (atPoint.{i,j} K B F x)
+  let S := sections.{i,j} K B (constant.{i,j} K B b) (target.{i,j} K B F x)
+  WeakMap.apply.{j,max i j} H S (point.{i,j} K B F x b)
+
+theorem here.{i,j} (K : WeakCat i) (B : WeakCat j) (F : Map.{i,j} K B) (x : WObj.{i} K)
+    (b : WObj.{j} B) (u : Arrow.{j} B b (atPoint.{i,j} K B F x)) (z : WObj.{i} K) :
+    component.{i,j} K B (constant.{i,j} K B b) (target.{i,j} K B F x)
+      (weaken.{i,j} K B F x b u) z = u := rfl
+
+def NatAt.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A) :=
+  let X := coslice.{i} A a
+  sections.{i,j} X B (constant.{i,j} X B b) (finish.{i,j} A B F a)
+
+def ext.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A) :
+    Map.{j,max i j} (WHom.{j} B b (atPoint.{i,j} A B F a)) (NatAt.{i,j} A B F b a) :=
+  let X := coslice.{i} A a
+  let P := constant.{i,j} X B b
+  let T := sections.{i,j} X B P (start.{i,j} A B F a)
+  let H := WHom.{j} B b (atPoint.{i,j} A B F a)
+  let W := point.{i,j} X B (pull.{i,j} A B F a) (source.{i} A a) b
+  WeakMap.thenWeak.{j,max i j,max i j} H T (NatAt.{i,j} A B F b a) W (build.{i,j} A B F a P)
+
+def ev.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A) :
+    Map.{max i j,j} (NatAt.{i,j} A B F b a) (WHom.{j} B b (atPoint.{i,j} A B F a)) :=
+  evaluation.{i,j} A B F a (constant.{i,j} (coslice.{i} A a) B b)
+def extendAt.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A) :=
+  atPoint.{j,max i j} (WHom.{j} B b (atPoint.{i,j} A B F a))
+    (NatAt.{i,j} A B F b a) (ext.{i,j} A B F b a)
+
+theorem act.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b : WObj.{j} B) (a : WObj.{i} A) (u : Arrow.{j} B b (atPoint.{i,j} A B F a))
+    (x : WObj.{i} A) (f : Arrow.{i} A a x) :
+    let X := coslice.{i} A a
+    component.{i,j} X B (constant.{i,j} X B b) (finish.{i,j} A B F a)
+      (extendAt.{i,j} A B F b a u) (x,f) =
+    WComp.{j} B b (atPoint.{i,j} A B F a) (atPoint.{i,j} A B F x) (send.{i,j} A B F a x f) u := rfl
+
+def read.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A) :=
+  atPoint.{max i j,j} (NatAt.{i,j} A B F b a) (WHom.{j} B b (atPoint.{i,j} A B F a))
+    (ev.{i,j} A B F b a)
+
+def beta.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b : WObj.{j} B) (a : WObj.{i} A) (u : Arrow.{j} B b (atPoint.{i,j} A B F a)) :
+    Arrow.{j} (WHom.{j} B b (atPoint.{i,j} A B F a))
+      (read.{i,j} A B F b a (extendAt.{i,j} A B F b a u)) u :=
+  let H := NativeAction.forget.{i,j} A B F
+  SignedComposition.incomingId.{i,j} A B H b a u (SignedComposition.weakUnit.{i,j} A B F a)
+
+theorem retraction.{i,j} (A : WeakCat i) (B : WeakCat j) (s : Local.{j} B) (F : Map.{i,j} A B)
+    (b : WObj.{j} B) (a : WObj.{i} A) :
+    let H := Arrow.{j} B b (atPoint.{i,j} A B F a)
+    (fun (u : H) => read.{i,j} A B F b a (extendAt.{i,j} A B F b a u)) = (fun (u : H) => u) := by
+  funext u
+  exact decode.{j} (WHom.{j} B b (atPoint.{i,j} A B F a)) (s b (atPoint.{i,j} A B F a) 0)
+    (read.{i,j} A B F b a (extendAt.{i,j} A B F b a u)) u (beta.{i,j} A B F b a u)
+
+def look.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (b : WObj.{j} B) (a : WObj.{i} A) :=
+  let X := coslice.{i} A a
+  component.{i,j} X B (constant.{i,j} X B b) (finish.{i,j} A B F a)
+
+def compare.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (b : WObj.{j} B) (a : WObj.{i} A)
+    (t : WObj.{max i j} (NatAt.{i,j} A B F b a)) (w : WObj.{i} (coslice.{i} A a)) :
+    let k := look.{i,j} A B F b a
+    let u := read.{i,j} A B F b a t
+    Arrow.{j} (WHom.{j} B b (atPoint.{i,j} A B F w.fst))
+      (k (extendAt.{i,j} A B F b a u) w) (k t w) :=
+  let X := coslice.{i} A a
+  let s := source.{i} A a
+  let h := towards.{i} A a w
+  let P := constant.{i,j} X B b
+  let Q := finish.{i,j} A B F a
+  let H := atPoint.{i,j} A B F w.fst
+  let k := look.{i,j} A B F b a
+  let u := read.{i,j} A B F b a t
+  let v := k t w
+  let m := WComp.{j} B b b H v (WId.{j} B b)
+  let l := k (extendAt.{i,j} A B F b a u) w
+  WComp.{j} (WHom.{j} B b H) l m v (WRight.{j} B b H v)
+    (WeakMap.observe.{i,j} X B [P,Q,t] [s,w,h])
+end WeakExtension

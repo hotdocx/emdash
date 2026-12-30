@@ -1,0 +1,55 @@
+/- At a coefficient Z the represented interval diagram is the identity
+   on Z. Evaluation acts on an actual included transformation. -/
+import Yoneda.TestedSquare
+open TestedSquare
+namespace TestedYoneda
+
+def id (Z : StrictCat 0) : Functor Z Z := idCat C Z
+def Tests (Z X Y : StrictCat 0) (g : Functor X Y) := Square Z Z X Y (id Z) g
+def build (Z X Y : StrictCat 0) (g : Functor X Y) (f : Functor Z X) :
+    Tests Z X Y g := ((f,g ∘ f),rfl)
+def ev (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) : Functor Z X :=
+  component Z Z X Y (id Z) g (include Z Z X Y (id Z) g s) WalkingArrow.zero
+
+theorem eta (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    build Z X Y g (ev Z X Y g s) = s :=
+  let f := s.fst.fst
+  Eq.rec.{1,1} (Functor Z Y) (g ∘ f)
+    (fun k p => build Z X Y g f = ((f,k),p)) rfl s.fst.snd s.snd
+
+def represented (Z X Y : StrictCat 0) (g : Functor X Y) :
+    Tests Z X Y g ≃ Functor Z X :=
+  Equiv.ofInverseData (Tests Z X Y g) (Functor Z X)
+    (ev Z X Y g,(build Z X Y g,(eta Z X Y g,fun _ => rfl)))
+
+-- The full homotopy fibre includes the identification of the test
+-- functor. The conclusion is stable for changes inside arbitrary Z.
+def fibre (Z X Y : StrictCat 0) (g : Functor X Y) (f : Functor Z X) :=
+  (represented Z X Y g).snd f
+
+theorem retrieve (Z X Y : StrictCat 0) (g : Functor X Y) (f : Functor Z X) :
+    Equiv.inverse (Tests Z X Y g) (Functor Z X) (represented Z X Y g) f = build Z X Y g f := rfl
+
+-- Change the test object by a whole functor.
+def restrict (W Z X Y : StrictCat 0) (g : Functor X Y) (k : Functor W Z)
+    (s : Tests Z X Y g) : Tests W X Y g :=
+  let f := s.fst.fst
+  let h := s.fst.snd
+  let p := Eq.ndrec.{1,1} (Functor Z Y) (g ∘ f) (fun a => (g ∘ (f ∘ k)) = (a ∘ k)) rfl h s.snd
+  ((f ∘ k,h ∘ k),p)
+
+theorem change (W Z X Y : StrictCat 0) (g : Functor X Y) (k : Functor W Z)
+    (s : Tests Z X Y g) :
+    ev W X Y g (restrict W Z X Y g k s) = (ev Z X Y g s ∘ k) := rfl
+
+theorem changeBack (W Z X Y : StrictCat 0) (g : Functor X Y) (k : Functor W Z)
+    (f : Functor Z X) :
+    restrict W Z X Y g k (build Z X Y g f) = build W X Y g (f ∘ k) := rfl
+
+theorem onHigher (Z X Y : StrictCat 0) (g : Functor X Y) (f : Functor Z X)
+    (u v : Obj Z) :
+    let t := include Z Z X Y (id Z) g (build Z X Y g f)
+    let l := component Z Z X Y (id Z) g t WalkingArrow.one
+    homFun l u v = (homFun g (f.map0 u) (f.map0 v) ∘ homFun f u v) := rfl
+
+end TestedYoneda

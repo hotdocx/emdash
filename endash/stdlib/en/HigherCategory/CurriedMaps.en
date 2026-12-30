@@ -1,0 +1,50 @@
+-- The coherent identity comparison and its selected reversal
+-- are the unit of the same representable used for postcomposition.
+def WPostIdentity.{i} (A : WeakCat i) (x y : WObj.{i} A) :=
+  WeakMap.unit.{i,i+1} A WCat.{i} (WRays.{i} A x) y
+
+def WPostIdentityChoice.{i} (A : WeakCat i) (x y : WObj.{i} A) :=
+  WeakMap.unitChoice.{i,i+1} A WCat.{i} (WRays.{i} A x) y
+
+-- First opposition fixes the higher directions within the Hom.
+-- The unit of the opposite representable points from the identity
+-- to precomposition by 1. Use its specified reversal.
+def WPreIdentity.{i} (A : WeakCat i) (x y : WObj.{i} A) :=
+  let H := WHom.{i} A x y
+  let O := WFirstOp.{i} A
+  let P := WPre.{i} A x x y (WId.{i} A x)
+  WReverse.{i+1} (WCoherent.{i,i} H H) (WeakMap.identity.{i} H) P
+    (WPostIdentity.{i} O y x) (WPostIdentityChoice.{i} O y x)
+
+def WPreIdentityChoice.{i} (A : WeakCat i) (x y : WObj.{i} A) :=
+  let H := WHom.{i} A x y
+  let O := WFirstOp.{i} A
+  let P := WPre.{i} A x x y (WId.{i} A x)
+  WReverseChoice.{i+1} (WCoherent.{i,i} H H) (WeakMap.identity.{i} H) P
+    (WPostIdentity.{i} O y x) (WPostIdentityChoice.{i} O y x)
+
+def WPostFamily.{i} (A : WeakCat i) (x y z : WObj.{i} A) :=
+  WeakMap.local.{i,i+1} A WCat.{i} (WRays.{i} A x) y z
+
+def WPreFamily.{i} (A : WeakCat i) (x y z : WObj.{i} A) :=
+  let U := WHom.{i} A x y
+  let V := WHom.{i} A y z
+  let W := WHom.{i} A x z
+  fun^w (f : U) => fun^w (g : V) =>
+    WeakMap.apply.{i,i} U W (WeakMap.apply.{i,i+1} V (WCoherent.{i,i} U W)
+      (WPostFamily.{i} A x y z) g) f
+
+-- A raw row is the same coherent row followed by the forgetful map.
+def WPostAll.{i} (A : WeakCat i) (x y z : WObj.{i} A) :=
+  let U := WHom.{i} A x y
+  let V := WHom.{i} A y z
+  let W := WHom.{i} A x z
+  WeakMap.thenWeak.{i,i+1,i} V (WCoherent.{i,i} U W) (WeakMap.{i,i} U W)
+    (WPostFamily.{i} A x y z) (WCoherentForget.{i,i} U W)
+
+def WPreAll.{i} (A : WeakCat i) (x y z : WObj.{i} A) :=
+  let U := WHom.{i} A x y
+  let V := WHom.{i} A y z
+  let W := WHom.{i} A x z
+  WeakMap.thenWeak.{i,i+1,i} U (WCoherent.{i,i} V W) (WeakMap.{i,i} V W)
+    (WPreFamily.{i} A x y z) (WCoherentForget.{i,i} V W)

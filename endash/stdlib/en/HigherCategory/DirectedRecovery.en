@@ -1,0 +1,36 @@
+import HigherCategory.NativeHomd
+import HigherCategory.NativeContra
+import HigherCategory.DependentHom
+open NativeHomd
+namespace NativeRecovery
+
+def lift.{j} (K : StrictCat j) (E : Functor K (CatCart j)) :
+    Family.{j,j} (WView.{j} K) := LaxMap.promote.{j,j+1} K (CatCart j) E
+
+theorem same.{j} (K : StrictCat j) (E : Functor K (CatCart j))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) (f : Hom K x y) :
+  dependent.{j,j} (WView.{j} K) (lift.{j} K E) x u y v f = Hom E f u v := rfl
+
+theorem whole.{j} (K : StrictCat j) (E : Functor K (CatCart j))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) :
+  NativeHomd.atV.{j,j} (WView.{j} K) (lift.{j} K E) x y u v =
+    LaxMap.promote.{j,j+1} (Hom K x y) (Op (CatCart j)) (opFun (Hom E x u y v)) := rfl
+end NativeRecovery
+
+namespace ContraRecovery
+
+def lift.{j} (K : StrictCat j) (E : Functor (Op K) (CatCart j)) :
+    NativeContra.Family.{j,j} (WView.{j} K) :=
+  LaxMap.promote.{j,j+1} K (Op (CatCart j)) (opFun E)
+
+theorem same.{j} (K : StrictCat j) (E : Functor (Op K) (CatCart j))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) (f : Hom K x y) :
+  NativeContra.dependent.{j,j} (WView.{j} K) (lift.{j} K E) x u y v f = Hom (E.map0 x) u ((E.map1 y x f).map0 v) := rfl
+
+theorem whole.{j} (K : StrictCat j) (E : Functor (Op K) (CatCart j))
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (E.map0 y)) :
+  let t := idCat (FunCatOplax (Op K) (CatCart j)) E
+  NativeContra.atV.{j,j} (WView.{j} K) (lift.{j} K E) x y u v =
+    LaxMap.promote.{j,j+1} (Hom K x y) (CatCart j) (@Homd.contra.{j} K E E t x u y v) := rfl
+
+end ContraRecovery

@@ -1,0 +1,125 @@
+/- Evaluation on the actual transformation type. The only premise used
+   for eta is a closure property for all Hom pairs of the input shape.
+   It is independent of the chosen cone and of any Yoneda inverse. -/
+import Yoneda.EvaluationTriangle
+import Yoneda.ModificationPaths
+import Yoneda.Coslice
+open SplitAction
+open LocalFibre
+open ModificationPaths
+namespace SpaceYoneda
+
+def B := GrpdCat 0
+def delta (K : WeakCat 0) := ConeRestriction.constant.{0,1} K B
+def Native (K : WeakCat 0) (U : Type) (Q : Diag K) := HomAt K (delta K U) Q
+def ev (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) : Native K U Q -> (U -> D K Q x) :=
+  fun s => point K (delta K U) Q s x
+def give (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : ConeRestriction.Cone K x) :
+    (U -> D K Q x) -> Native K U Q :=
+  ConeEvaluation.extend.{0,1} K B x h U Q
+
+theorem compute (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : ConeRestriction.Cone K x)
+    (u : U -> D K Q x) (y : WObj K) :
+    ev K U Q y (give K U Q x h u) = (fun z => send K Q x y (ConeRestriction.leg K x h y) (u z)) := rfl
+
+def modification (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : ConeRestriction.Cone K x)
+    (s : Native K U Q) :
+    Arrow.{1} (SpaceSquare.T K (delta K U) Q) (give K U Q x h (ev K U Q x s)) s :=
+  ConeEvaluation.returns.{0,1} K B x h U Q s
+
+-- Full squares already agree without a hypothesis on identity types.
+theorem squares (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : ConeRestriction.Cone K x)
+    (s : Native K U Q) :
+    let record := SpaceSquare.squareAt K (delta K U) Q
+    record (give K U Q x h (ev K U Q x s)) = record s :=
+  SpaceSquare.family K (delta K U) Q (give K U Q x h (ev K U Q x s)) s (modification K U Q x h s)
+
+def eta (K : WeakCat 0) (l : Closure K) (U : Type) (Q : Diag K)
+    (x : WObj K) (h : ConeRestriction.Cone K x) (s : Native K U Q) :
+    give K U Q x h (ev K U Q x s) = s :=
+  ModificationPaths.extend K l (delta K U) Q (give K U Q x h (ev K U Q x s)) s (modification K U Q x h s)
+
+theorem projects (K : WeakCat 0) (l : Closure K) (U : Type) (Q : Diag K)
+    (x : WObj K) (h : ConeRestriction.Cone K x) (s : Native K U Q) (y : WObj K) :
+    let r := give K U Q x h (ev K U Q x s)
+    let p := Eq.ndrec.{1,0} (Native K U Q) r (fun w => ev K U Q y r = ev K U Q y w)
+      rfl s (eta K l U Q x h s)
+    p = WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,y,ConeRestriction.leg K x h y] :=
+  evaluates K l (delta K U) Q (give K U Q x h (ev K U Q x s)) s (modification K U Q x h s) y
+
+theorem determined (K : WeakCat 0) (l : Closure K) (U : Type) (Q : Diag K)
+    (x : WObj K) (h : ConeRestriction.Cone K x) (s t : Native K U Q)
+    (p : ev K U Q x s = ev K U Q x t) : s = t :=
+  let r := give K U Q x h
+  let u := ev K U Q x s
+  let v := ev K U Q x t
+  Eq.trans (Eq.symm (eta K l U Q x h s))
+    (Eq.trans (Eq.ndrec.{0,1} (U -> D K Q x) u (fun w => r u = r w) rfl v p) (eta K l U Q x h t))
+
+-- For a general cone, evaluation of the extension acts by the central
+-- endomorphism. A based cone identifies it with the identity.
+theorem based (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : ConeRestriction.Cone K x)
+    (e : ConeRestriction.leg K x h x = WId K x) (u : U -> D K Q x) :
+    ev K U Q x (give K U Q x h u) = u :=
+  let p := congrArg (fun (f : Arrow K x x) (z : U) => send K Q x x f (u z)) e
+  Eq.trans p (congrArg (fun (f : D K Q x -> D K Q x) (z : U) => f (u z))
+    (Eq.symm (WeakMap.unit.{0,1} K Sp Q x)))
+
+def viaLocality (A : WeakCat 0) (l : Local A) (a : WObj A) (c : Closure (Total.coslice A a))
+    (U : Type) (Q : Diag (Total.coslice A a)) :
+    Native (Total.coslice A a) U Q ≃ (U -> D (Total.coslice A a) Q (Total.source A a)) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  Equiv.ofInverseData (Native K U Q) (U -> D K Q x)
+    (ev K U Q x,(give K U Q x h,(eta K c U Q x h,based K U Q x h (Coslice.based A l a))))
+
+-- In a space the image of the central comparison is already a
+-- path. This works even when the base Hom is genuinely directed.
+def atCentre (A : WeakCat 0) (a : WObj A) (U : Type) (Q : Diag (Total.coslice A a))
+    (u : U -> D (Total.coslice A a) Q (Total.source A a)) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    u = ev K U Q x (give K U Q x (Total.cone A a) u) :=
+  EvaluationTriangle.adjust.{0,1} (Total.coslice A a) B U Q (Total.source A a)
+    (Total.towards A a (Total.source A a)) (UnitAgreement.centre A a) u
+
+def dependent (A : WeakCat 0) (a : WObj A) (c : Closure (Total.coslice A a))
+    (U : Type) (Q : Diag (Total.coslice A a)) :
+    Native (Total.coslice A a) U Q ≃ (U -> D (Total.coslice A a) Q (Total.source A a)) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  Equiv.ofInverseData (Native K U Q) (U -> D K Q x)
+    (ev K U Q x,(give K U Q x h,(eta K c U Q x h,fun u => Eq.symm (atCentre A a U Q u))))
+
+def pull (A : WeakCat 0) (a : WObj A) (F : Diag A) := DirectedYoneda.pull.{0,1} A a B F
+
+-- Pullbacks need only the unit of F, even over a non-local base.
+theorem beta (A : WeakCat 0) (a : WObj A) (U : Type) (F : Diag A) (u : U -> D A F a) :
+    let K := Total.coslice A a
+    let Q := pull A a F
+    let x := Total.source A a
+    ev K U Q x (give K U Q x (Total.cone A a) u) = u :=
+  DirectedYoneda.beta.{0,1} A a B F U u
+
+def ordinary (A : WeakCat 0) (a : WObj A) (c : Closure (Total.coslice A a)) (U : Type) (F : Diag A) :
+    Native (Total.coslice A a) U (pull A a F) ≃ (U -> D A F a) :=
+  let K := Total.coslice A a
+  let Q := pull A a F
+  let x := Total.source A a
+  let h := Total.cone A a
+  Equiv.ofInverseData (Native K U Q) (U -> D A F a)
+    (ev K U Q x,(give K U Q x h,(eta K c U Q x h,beta A a U F)))
+
+-- The cone suffices for uniqueness of all transformations into the
+-- constant singleton from a constant test. No central equation is used.
+def final (K : WeakCat 0) (l : Closure K) (x : WObj K) (h : ConeRestriction.Cone K x) (U : Type) :
+    FibreLaws.Contr.{1} (Native K U (delta K Unit)) :=
+  let Q := delta K Unit
+  let k := give K U Q x h (fun _ => tt)
+  (k,fun s => determined K l U Q x h k s rfl)
+
+def finalOnCoslice (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a)) (U : Type) :=
+  final (Total.coslice A a) l (Total.source A a) (Total.cone A a) U
+end SpaceYoneda

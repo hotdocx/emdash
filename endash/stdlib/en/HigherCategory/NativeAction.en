@@ -1,0 +1,38 @@
+/- First applications of whole directed actions. -/
+namespace NativeAction
+def value.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x : WObj.{i} A) : WObj.{j} B := LaxMap.apply.{i,j} A B F x
+
+def map1.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x y : WObj.{i} A) :=
+  LaxMap.apply.{i,j} (WHom.{i} A x y)
+    (WHom.{j} B (value.{i,j} A B F x) (value.{i,j} A B F y))
+    (LaxMap.local.{i,j} A B F x y)
+
+def forget.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (WeakMap.{i,j} A B)) :=
+  WeakMap.apply.{max i j,max i j} (WeakMap.{i,j} A B) (LaxMap.{i,j} A B)
+    (WeakMap.forget.{i,j} A B) F
+
+def component.{i,j} (A : WeakCat i) (B : WeakCat j)
+    (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (x : WObj.{i} A) : WObj.{j} (WHom.{j} B (value.{i,j} A B F x) (value.{i,j} A B G x)) :=
+  let M := LaxMap.{i,j} A B
+  let S := WHom.{max i j} M F G
+  let V := WHom.{j} B (value.{i,j} A B F x) (value.{i,j} A B G x)
+  let E := LaxMap.evaluation.{i,j} A B x
+  WeakMapGrayOplax.apply.{max i j,j} S V (WeakMapGrayOplax.local.{max i j,j} M B E F G) t
+
+def square.{i,j} (A : WeakCat i) (B : WeakCat j)
+    (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (x y : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) :
+    let X := value.{i,j} A B F x
+    let Y := value.{i,j} A B G y
+    let a := WComp.{j} B X (value.{i,j} A B G x) Y
+      (map1.{i,j} A B G x y f) (component.{i,j} A B F G t x)
+    let b := WComp.{j} B X (value.{i,j} A B F y) Y
+      (component.{i,j} A B F G t y) (map1.{i,j} A B F x y f)
+    WObj.{j} (WHom.{j} (WHom.{j} B X Y) a b) :=
+  LaxMap.observe.{i,j} A B [F,G,t] [x,y,f]
+end NativeAction

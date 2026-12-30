@@ -2,7 +2,7 @@
   "id": "L1-vol2-ch24-sharp-hasse",
   "level": "L1",
   "title": "Volume II Chapter 24: Kummer Biquadratics & Sharp Genus-1 Hasse Bound (t² ≤ 4q)",
-  "summary": "Deriving Z-bilinearity and deg([a]·1 - [b]·π) = a² - abt + b²q ≥ 0 purely from the Nat parallelogram law to prove t² ≤ 4q universally.",
+  "summary": "Derive the degree bound using the data of the indicated Kummer model and its parallelogram law.",
   "volumeSlug": "vol2",
   "sectionAnchor": "chapter-24",
   "evidenceIds": [
@@ -19,11 +19,11 @@
   "bridgeIn": {
     "id": "vol2-ch24-bridge",
     "kind": "title",
-    "heading": "From Finite Primes to Universal Odd-Fq Elliptic Curves",
+    "heading": "From a point count to a general implication",
     "bullets": [
       "Given Frobenius $\\pi$ with $\\deg(1) = 1$, $\\deg(\\pi) = q$, and $\\deg(1 - \\pi) = \\#E(\\mathbb{F}_q)$, how do we prove $t^2 \\le 4q$ for **all** $q$ without choice or complex embeddings?"
     ],
-    "narration": "Moving from individual primes to arbitrary odd prime powers q, Chapter twenty-four proves Hasse's sharp bound t squared at most four q constructively from pure polynomial algebra and the natural-number parallelogram law."
+    "narration": "A count checks one curve. The next calculation takes a model with a degree operation and a parallelogram law. The inequality then holds for every such input."
   },
   "slides": [
     {
@@ -67,7 +67,7 @@
           "latex": "0 \\le \\deg([t]\\cdot 1 - [2]\\cdot \\pi) =_{\\mathbb{Z}} t^2 - 2t^2 + 4q = 4q - t^2 \\implies t^2 \\le 4q"
         }
       ],
-      "narration": "Second, starting solely from the natural-number parallelogram law on endomorphism degrees—without assuming bilinearity or quadratic forms in advance—three-variable parallelogram induction proves full integer bilinearity of the pairing. Evaluating the nonnegative degree of t times identity minus two times Frobenius yields four q minus t squared, establishing the sharp genus-one Hasse bound with zero axioms and zero choice.",
+      "narration": "The supplied degree law gives a bilinear pairing on the specified endomorphisms. Evaluate the resulting quadratic expression at the trace and two. Its nonnegativity gives four times the field order minus the trace squared. For odd trace a congruence sharpens the inequality.",
       "bookProse": "Moreover, for odd trace $t$, congruence modulo $4$ sharpens the bound to $t^2 + 3 \\le 4q$ (`odd_trace_hasse_sharpening`), attained with equality $(-3)^2 + 3 = 12 = 4 \\cdot 3$ on `ordinaryF3SharpCurveWitness`.",
       "crossRefs": [
         "endash:AlgebraicGeometry.sharp_genus1_hasse_trace_sq_le_four_q",

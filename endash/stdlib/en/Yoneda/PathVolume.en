@@ -1,0 +1,78 @@
+/- Four fixed vertices, six dependent edges and a chosen action of
+   the base volume. Vary the missing face and the volume together. -/
+import Yoneda.FibreFace
+open FibreFace
+open FibreLaws
+namespace PathVolume
+
+def over (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W)
+    (u : X -> Z) (v : Y -> W) (k : X -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (c : (fun (x : X) => v (f x)) = k) (d : (fun (x : X) => h (u x)) = k)
+    (l : Law X Y Z W f g h u v k a b c d)
+    (x : X) (y : Y) (z : Z) (w : W)
+    (r : f x = y) (s : g y = z) (t : h z = w)
+    (m : u x = z) (n : v y = w) (j : k x = w)
+    (i : Face X Y Z f g u a x y z r s m) (o : Face Y Z W g h v b y z w s t n)
+    (e : Face X Y W f v k c x y w r n j) (p : Face X Z W u h k d x z w m t j) :=
+  let src := h (g (f x))
+  let left := h (u x)
+  let right := v (f x)
+  let ru := congrArg h (atValue x (fun q => g (f q)) u a)
+  let rv := atValue (f x) (fun q => h (g q)) v b
+  let a0 := Eq.trans (atValue x (fun q => h (u q)) k d) j
+  let a1 := Eq.trans (congrArg h m) t
+  let b0 := Eq.trans (atValue x (fun q => v (f q)) k c) j
+  let b1 := Eq.trans (congrArg v r) n
+  let first := front X Y Z W f g h u v k a b c d l x w j
+  let last := rear X Y Z W f g h u v a b x y z w r s t m n i o
+  PathBox.Volume W src left right w ru rv a0 a1 b0 b1 first last p e
+
+def omitY (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W)
+    (u : X -> Z) (v : Y -> W) (k : X -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (c : (fun (x : X) => v (f x)) = k) (d : (fun (x : X) => h (u x)) = k)
+    (l : Law X Y Z W f g h u v k a b c d)
+    (x : X) (y : Y) (z : Z) (w : W)
+    (r : f x = y) (s : g y = z) (t : h z = w)
+    (m : u x = z) (n : v y = w) (j : k x = w)
+    (i : Face X Y Z f g u a x y z r s m) (o : Face Y Z W g h v b y z w s t n)
+    (e : Face X Y W f v k c x y w r n j) :
+    Contr (Sigma (p : Face X Z W u h k d x z w m t j), over X Y Z W f g h u v k a b c d l x y z w r s t m n j i o e p) :=
+  let src := h (g (f x))
+  let left := h (u x)
+  let right := v (f x)
+  let ru := congrArg h (atValue x (fun q => g (f q)) u a)
+  let rv := atValue (f x) (fun q => h (g q)) v b
+  let a0 := Eq.trans (atValue x (fun q => h (u q)) k d) j
+  let a1 := Eq.trans (congrArg h m) t
+  let b0 := Eq.trans (atValue x (fun q => v (f q)) k c) j
+  let b1 := Eq.trans (congrArg v r) n
+  let first := front X Y Z W f g h u v k a b c d l x w j
+  let last := rear X Y Z W f g h u v a b x y z w r s t m n i o
+  PathBox.left W src left right w ru rv a0 a1 b0 b1 first last e
+
+def omitZ (X Y Z W : Type) (f : X -> Y) (g : Y -> Z) (h : Z -> W)
+    (u : X -> Z) (v : Y -> W) (k : X -> W)
+    (a : (fun (x : X) => g (f x)) = u) (b : (fun (y : Y) => h (g y)) = v)
+    (c : (fun (x : X) => v (f x)) = k) (d : (fun (x : X) => h (u x)) = k)
+    (l : Law X Y Z W f g h u v k a b c d)
+    (x : X) (y : Y) (z : Z) (w : W)
+    (r : f x = y) (s : g y = z) (t : h z = w)
+    (m : u x = z) (n : v y = w) (j : k x = w)
+    (i : Face X Y Z f g u a x y z r s m) (o : Face Y Z W g h v b y z w s t n)
+    (p : Face X Z W u h k d x z w m t j) :
+    Contr (Sigma (e : Face X Y W f v k c x y w r n j), over X Y Z W f g h u v k a b c d l x y z w r s t m n j i o e p) :=
+  let src := h (g (f x))
+  let left := h (u x)
+  let right := v (f x)
+  let ru := congrArg h (atValue x (fun q => g (f q)) u a)
+  let rv := atValue (f x) (fun q => h (g q)) v b
+  let a0 := Eq.trans (atValue x (fun q => h (u q)) k d) j
+  let a1 := Eq.trans (congrArg h m) t
+  let b0 := Eq.trans (atValue x (fun q => v (f q)) k c) j
+  let b1 := Eq.trans (congrArg v r) n
+  let first := front X Y Z W f g h u v k a b c d l x w j
+  let last := rear X Y Z W f g h u v a b x y z w r s t m n i o
+  PathBox.right W src left right w ru rv a0 a1 b0 b1 first last p
+end PathVolume

@@ -1,0 +1,72 @@
+/- The complete space of presented maps into the final diagram.
+   The source diagram d is arbitrary and need not be representable.
+   Probing with Z retains the entire parameter category. -/
+import HigherCategory.Weakening
+import Yoneda.WeakYoneda
+import Yoneda.NaturalInterval
+import Yoneda.FibreLaws
+open FibreLaws
+open TestedSquare
+open NaturalInterval
+namespace FinalDiagram
+
+def one := TerminalCat
+def terminal : Functor one one := TestedYoneda.id one
+
+def erase (U : StrictCat 0) : Functor U one := fun^f (_ : U) : one => tt
+def uniqueMap (U : StrictCat 0) : Contr.{1} (Functor U one) :=
+  (erase U,fun _ => rfl)
+
+-- In a contractible space paths out of the centre are unique,
+-- including when both displayed paths have the same two ends.
+def uniquePath (U : StrictCat 0) (f g : Functor U one) (p q : f = g) : p = q :=
+  let K := Functor U one
+  let c := uniqueMap U
+  let r := toRoute.{1} K c g p
+  let s := toRoute.{1} K c g q
+  let v := OpenPath.paste.{1} K c.fst c.fst g
+    (OpenPath.reverse.{1} K c.fst c.fst (c.snd c.fst)) (c.snd g)
+  OpenPath.paste.{1} (f = g) p v q r (OpenPath.reverse.{1} (f = g) q v s)
+
+def centre (U V : StrictCat 0) (d : Functor U V) :
+    Square U V one one d terminal := ((erase U,erase V),rfl)
+
+def singleton (U V : StrictCat 0) (d : Functor U V) :
+    Contr.{1} (Square U V one one d terminal) :=
+  let E := Ends U V one one
+  let P := Fill U V one one d terminal
+  let t := centre U V d
+  (t,fun s => OverPaths.decode.{1} E P t s (rfl,
+    uniquePath U (terminal ∘ s.fst.fst) (s.fst.snd ∘ d) rfl s.snd))
+
+def constantFinal (U V : StrictCat 0) (d : Functor U V) :
+    Contr.{1} (Presented U V one one d terminal) :=
+  let L := Square U V one one d terminal
+  let T := Native U V one one d terminal
+  let k := include U V one one d terminal
+  let C := Presented U V one one d terminal
+  let h := fun (s : L) => ((k s,(s,rfl)) : C)
+  let p := singleton U V d
+  (h p.fst,fun t =>
+    let s := t.snd.fst
+    let b := Eq.ndrec.{1,1} L p.fst (fun x => h p.fst = h x) rfl s (p.snd s)
+    Eq.rec.{1,1} T (k s) (fun v q => h p.fst = (v,(s,q))) b t.fst t.snd.snd)
+
+def withTest (Z U V : StrictCat 0) (d : Functor U V) :
+    Functor (ProdCat Z U) (ProdCat Z V) :=
+  fun^f (s : ProdCat Z U) : ProdCat Z V => (s.fst,d.map0 s.snd)
+
+def represents (Z U V : StrictCat 0) (d : Functor U V) :
+    Presented (ProdCat Z U) (ProdCat Z V) one one (withTest Z U V d) terminal ≃
+      Functor Z one :=
+  let p := withTest Z U V d
+  let T := Presented (ProdCat Z U) (ProdCat Z V) one one p terminal
+  let t := constantFinal (ProdCat Z U) (ProdCat Z V) p
+  Equiv.ofInverseData T (Functor Z one)
+    ((fun _ => erase Z),((fun _ => t.fst),(t.snd,(uniqueMap Z).snd)))
+def projection (A : WeakCat 0) (a : WObj A) (d : WeakYoneda.Data A a (WeakMap.constant.{0,1} A SplitAction.Sp Unit)) :
+    FibreLaws.Contr (WeakYoneda.Natural A a (WeakMap.constant.{0,1} A SplitAction.Sp Unit) d) :=
+  let F := WeakMap.constant.{0,1} A SplitAction.Sp Unit
+  (WeakYoneda.extend A a F d tt,fun s => WeakYoneda.eta A a F d s)
+
+end FinalDiagram

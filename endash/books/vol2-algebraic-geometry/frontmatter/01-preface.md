@@ -19,15 +19,15 @@ three complementary perspectives inside one `0`-axiom, `0`-`Classical.choice`,
 `0`-`native_decide` kernel (@vol0[chapter-20], @vol0[chapter-23], @vol1[chapter-10],
 @vol1[chapter-11]):
 
-1. **Unified Functor of Points + Zariski Sieves + Chart Descent.** An affine
-   scheme is simultaneously its Yoneda functor of points
-   $\mathrm{Spec}(A)(R) := \mathrm{Hom}_{\mathrm{CAlg}}(A, R)$ (@ega[I.1.1] /
-   @stacks[01I7]) and a Grothendieck site of principal Zariski sieves
-   $D_U(f) : \mathrm{Sheaf.Sieve}$ (@ega[I.1.3] / @stacks[00E0] / @vol0[chapter-21]).
-   Evaluating global sections of $\widetilde{M}$ on $\mathrm{Spec}(A)$ computes
-   judgmentally by evaluating at $\mathrm{id}_A$, while non-affine projective
-   varieties glue constructively via explicit Laurent transition cocycles (`GluedQCohP1`,
-   `PicGluedP1`, `Omega1P1Sections`).
+1. **From points to sections.** An affine represented by $A$
+   assigns $\mathrm{Hom}_{\mathrm{CAlg}}(A,R)$ to a test ring
+   $R$ (@ega[I.1.1] / @stacks[01I7]). Its principal open tests
+   the invertibility of the image of $f$ (@ega[I.1.3] /
+   @stacks[00E0] / @vol0[chapter-21]). Representability needs
+   the specified localization. For the two-chart calculation
+   we supply transition data and compare sections on the
+   overlap (`GluedQCohP1`, `PicGluedP1`, `Omega1P1Sections`).
+
 2. **Direct Reuse of Volume 0 & Volume I Infrastructure.** Rather than re-proving
    homological or infinitesimal foundations for schemes from scratch, Chapter 2
    instantiates Volume I's dualizable $\leftrightarrow$ f.g. projective module

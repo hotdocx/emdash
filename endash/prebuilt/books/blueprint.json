@@ -11,9 +11,9 @@
       "editionVersion": "1.3.0-endash",
       "dependsOnVolumes": [],
       "sectionCount": 48,
-      "totalClaims": 207,
-      "checkedClaims": 198,
-      "literateBlocksChecked": 18,
+      "totalClaims": 217,
+      "checkedClaims": 208,
+      "literateBlocksChecked": 23,
       "sections": [
         {
           "id": "edition-notice",
@@ -154,6 +154,7 @@
             "262-base-change-and-evaluation",
             "27-representables-and-variance",
             "271-a-hom-over-a-movement",
+            "272-a-surface-over-one-arrow",
             "28-the-interfaces-needed-by-the-main-proof"
           ],
           "evidenceIds": [
@@ -168,9 +169,10 @@
             "CAT-DISPLAYED-EVALUATION",
             "CAT-REPRESENTABLE",
             "CAT-DEPENDENT-HOM",
-            "CAT-SIGMA-HOM"
+            "CAT-SIGMA-HOM",
+            "WEAK-BASE-DEPENDENT-HOM"
           ],
-          "literateBlockCount": 1
+          "literateBlockCount": 2
         },
         {
           "id": "chapter-3",
@@ -254,7 +256,6 @@
             "53-the-category-of-outgoing-arrows",
             "54-fixed-source-arrow-induction",
             "55-composition-as-a-diagnostic",
-            "from-mathematical-notation-to-executable-evidence",
             "56-returning-to-literal-equality",
             "57-contextual-elimination",
             "58-universal-properties-what-is-and-is-not-packaged",
@@ -270,7 +271,7 @@
             "IND-GENERAL-INITIALITY",
             "TT-WTYPE-TREES"
           ],
-          "literateBlockCount": 1
+          "literateBlockCount": 2
         },
         {
           "id": "chapter-6",
@@ -315,8 +316,8 @@
             "75-finite-directed-dimension",
             "76-one-dimensionality-of-the-walking-endomorphism",
             "77-the-exact-height-step-in-encodedecode",
-            "78-from-properties-to-a-classified-reflector",
-            "79-nat-indexed--truncation-propositional-truncation-and-set-quotients"
+            "78-from-properties-to-a-reflector",
+            "79-propositions-sets-and-higher-bounds"
           ],
           "evidenceIds": [
             "LOGIC-TRUNCATION-PREDICATE",
@@ -405,9 +406,9 @@
             "92-arrow-cuts",
             "921-example-1-postcomposition-accumulates",
             "922-example-2-precomposition-reverses-the-action-order",
-            "923-why-there-is-no-global-associativity-rewrite",
+            "923-associativity-and-the-normal-form",
             "93-family-cuts",
-            "931-example-3-the-two-naturality-cuts",
+            "931-two-naturality-cuts",
             "94-structural-cuts",
             "941-example-4-the-productprojection-benchmark-in-a-general-category",
             "942-the-checked-cat-specialized-legs",
@@ -453,7 +454,7 @@
           "anchors": [
             "chapter-10",
             "10-categories-precategories-and-categorical-identity",
-            "101-a-translation-table-not-a-collapse",
+            "101-from-ordinary-categories-to-directed-homs",
             "102-the-ordinary-precategory-specialization",
             "103-isomorphism-and-identity-to-isomorphism",
             "104-five-nearby-notions-of-sameness",
@@ -490,7 +491,8 @@
             "115-whiskering-and-horizontal-composition",
             "116-interchange-and-controlled-coherence",
             "117-the-ordinary-functor-category-theorem",
-            "118-the-native-functor-category-boundary"
+            "118-weak-and-lax-maps",
+            "119-the-native-functor-category-boundary"
           ],
           "evidenceIds": [
             "CAT-FUNCTOR-CALCULUS",
@@ -498,7 +500,8 @@
             "TRANSF-STRICT-NATURALITY",
             "CAT-TRANSFOR-CALCULUS",
             "TRANSF-HORIZONTAL-CALCULUS",
-            "UCAT-FUNCTOR-CATEGORY"
+            "UCAT-FUNCTOR-CATEGORY",
+            "WEAK-MAPPING-PROFILES"
           ],
           "literateBlockCount": 0
         },
@@ -514,8 +517,8 @@
             "121-indexed-adjunction-data",
             "122-the-triangle-cuts",
             "123-transposing-arrows",
-            "constructing-an-ordinary-adjunction-from-whole-hom-data",
-            "adjunctions-on-whole-functor-families",
+            "reconstructing-the-triangles",
+            "adjunctions-on-functor-families",
             "whole-universal-operations",
             "124-the-monad-generated-by-an-adjunction",
             "125-adjoints-as-representability",
@@ -525,7 +528,8 @@
             "129-adjointification",
             "1210-identity-of-ordinary-categories",
             "1211-what-the-active-equivalence-layer-proves",
-            "1212-the-native-higher-boundary"
+            "why-a-mate-needs-the-chosen-comparisons",
+            "1212-the-general-recognition-problem"
           ],
           "evidenceIds": [
             "ADJ-TRIANGLE-CUTS",
@@ -566,11 +570,13 @@
             "1311-tensor-as-a-selected-composite",
             "1312-the-shaped-co-yoneda-cut",
             "1313-adjunctions-as-representable-hom-comparisons",
-            "1314-the-full-cat-valued-yoneda-boundary",
+            "1314-what-can-evaluation-recover",
             "1315-the-coend-and-bicategorical-boundary"
           ],
           "evidenceIds": [
             "UCAT-YONEDA",
+            "YONEDA-FULLY-FAITHFUL",
+            "REPRESENTING-OBJECT-IDENTITY",
             "CAT-REPRESENTABLE",
             "PROF-CATEGORY",
             "PROF-REPRESENTABLE",
@@ -581,10 +587,10 @@
             "PROF-COYONEDA",
             "ADJ-HOM-PROF-COMPARISON",
             "UCAT-ADJOINT-REPRESENTABILITY",
-            "YONEDA-FULLY-FAITHFUL",
+            "COHERENT-YONEDA-EVALUATION",
             "PROF-GENERAL-COEND"
           ],
-          "literateBlockCount": 2
+          "literateBlockCount": 3
         },
         {
           "id": "chapter-14",
@@ -671,7 +677,7 @@
             "167-right-kan-extensions-as-conjoint-weighted-limits",
             "168-adjunction-mates-transport-representables",
             "169-the-preservation-theorem",
-            "1610-ordinary-limit-and-kan-extension-corollaries",
+            "1610-ordinary-limits-and-kan-extensions",
             "1611-ends-coends-and-dependent-universal-constructions"
           ],
           "evidenceIds": [
@@ -891,7 +897,7 @@
             "244-the-sieve-beneath-the-principal-region",
             "245-laurent-coordinates-on-the-actual-scheme-overlap",
             "246-the-supplied-projective-line-total",
-            "247-global-sections-non-affineness-and-twisting-cohomology-of-mathbbp1",
+            "247-global-sections-the-affine-line-and-twisting-cohomology",
             "248-graded-and-higher-projective-space-mathbbpn",
             "249-the-boundary-is-part-of-the-mathematics"
           ],
@@ -991,24 +997,28 @@
             "chapter-28",
             "28-laxity-interchange-and-the-gray-direction",
             "281-whole-laxity-before-components",
+            "what-a-lax-map-does-to-a-triangle",
             "282-strict-functors-and-profiled-transformation-homs",
+            "two-independent-inputs-of-coherent-evaluation",
             "283-one-selected-right-closure",
             "284-the-walking-square-from-coevaluation",
             "285-the-oriented-interchanger",
             "286-what-this-does-and-does-not-call-gray",
             "local-action-of-the-diagonal",
-            "287-the-end-of-the-fourth-spiral",
-            "286-ordered--stage-gray-telescopes-biclosed-cransgray-composition-araguetta-lax-arrows-and-global-bicategorical-strictification"
+            "287-which-comparisons-can-be-reversed",
+            "288-from-ordered-actions-to-library-models"
           ],
           "evidenceIds": [
             "FUNCTORD-WHOLE-LAXITY",
+            "LAX-TRIANGLE-ACTION",
             "GRAY-COMPUTATIONAL-PROFILE",
+            "WEAK-MAPPING-PROFILES",
             "GRAY-RIGHT-CLOSURE",
             "GRAY-WALKING-INTERCHANGER",
             "NATIVE-NERVE-FACE-COMPARISON",
             "GRAY-CURRYING-AND-CAYLEY-YONEDA-SELF-REP"
           ],
-          "literateBlockCount": 1
+          "literateBlockCount": 2
         },
         {
           "id": "chapter-29",
@@ -1018,6 +1028,7 @@
           "topAnchor": "chapter-29",
           "anchors": [
             "chapter-29",
+            "higher-yoneda",
             "29-simplexes-from-dependent-homs",
             "291-the-shape-before-the-coordinates",
             "292-faces-form-a-computing-category",
@@ -1035,7 +1046,13 @@
             "reading-the-component-before-choosing-an-edge",
             "two-ways-to-move-a-simplex",
             "what-can-be-iterated",
-            "2911-the-end-of-the-fifth-spiral"
+            "2911-evaluation-at-an-identity",
+            "the-coslice-and-its-distinguished-leg",
+            "lax-sections-and-a-directed-return",
+            "a-whole-transformation-out-of-a-representable",
+            "reflection-with-one-fixed-leg",
+            "when-the-desired-conclusion-is-a-path",
+            "2912-the-end-of-the-fifth-spiral"
           ],
           "evidenceIds": [
             "SEMISIMPLICIAL-FACE-SUBSTRATE",
@@ -1044,9 +1061,15 @@
             "ORDINAL-DEPENDENT-SIMPLEX-RECURSION",
             "NATIVE-NERVE-FACE-COMPARISON",
             "SIMPLICIAL-CUBICAL-DEGENERACY-KAN",
-            "FULL-DELTA-STREET-LAX-AND-SEGAL-SPACES"
+            "FULL-DELTA-STREET-LAX-AND-SEGAL-SPACES",
+            "SIGNED-CONTEXT-AND-RESTRICTION",
+            "DIRECTED-YONEDA-RETURN",
+            "COHERENT-YONEDA-EVALUATION",
+            "VERTICAL-YONEDA-OBSTRUCTION",
+            "FIXED-LEG-REFLECTION",
+            "SPACE-YONEDA-IDENTITIES"
           ],
-          "literateBlockCount": 3
+          "literateBlockCount": 4
         },
         {
           "id": "chapter-30",
@@ -1112,8 +1135,7 @@
             "what-the-three-row-calculation-establishes",
             "3111-a-nonsplit-example-with-a-nonzero-connecting-map",
             "retaining-the-actual-presentations",
-            "the-complete-native-les-certificate",
-            "retained-observations-and-retired-implementations",
+            "what-a-complete-sequence-certificate-would-require",
             "3112-computation-qualifications-and-further-work"
           ],
           "evidenceIds": [
@@ -1410,6 +1432,7 @@
             "appendix-formal-presentation-g7",
             "appendix-g-formal-presentation-of-functorial-type-theory-in",
             "g1-judgments-bunched-contexts-and-universes",
+            "weak-categories-and-changes-of-argument",
             "directed-substitution-and-path-induction",
             "g2-bitstream-dualities-coinductive--transfors-and-2-periodic",
             "g3-kernel-architecture-snapshot-verification-and-soundness-controls",
@@ -1544,9 +1567,9 @@
         "vol0"
       ],
       "sectionCount": 35,
-      "totalClaims": 95,
-      "checkedClaims": 94,
-      "literateBlocksChecked": 70,
+      "totalClaims": 96,
+      "checkedClaims": 95,
+      "literateBlocksChecked": 71,
       "sections": [
         {
           "id": "edition-notice",
@@ -1584,7 +1607,8 @@
             "how-to-read",
             "how-to-read-volume-i-the-three-artefact-triangle",
             "conventions-in-each-chapter",
-            "verifying-and-querying-locally"
+            "verifying-and-querying-locally",
+            "following-the-hypotheses"
           ],
           "evidenceIds": [],
           "literateBlockCount": 0
@@ -1663,8 +1687,8 @@
             "chapter-3-t-structures-and-the-abelian-heart-theorem",
             "31-t-structures-hom-orthogonality-and-the-heart-full-subcategory",
             "32-degree-shift-non-collapse-part-2b",
-            "33-theorem-12111-axioms",
-            "34-inheriting-volume-0s-snake-lemma-and-long-exact-sequence",
+            "33-the-abelian-category-from-heart-data",
+            "34-representable-groups-and-the-snake",
             "35-verified-literate-session"
           ],
           "evidenceIds": [
@@ -1753,6 +1777,7 @@
             "chapter-7",
             "chapter-7-symmetric-monoidal-categories-day-convolution-and-monoidal-spectra",
             "71-monoidal-braided-symmetric-and-closed-monoidal-categories",
+            "what-multiplication-does-to-a-dependent-movement",
             "72-day-convolution-and-internal-hom-via-synthetic-coends",
             "73-the-sphere-prespectrum-mathbbs-and-symmetric-monoidal-smash-on-spectra",
             "pointed-finite-sets-and-inert-projections",
@@ -1760,10 +1785,11 @@
           ],
           "evidenceIds": [
             "VOL1-CH7-SYMMETRIC-CLOSED-MONOIDAL",
+            "VOL1-TENSOR-MOVEMENT",
             "VOL1-CH7-DAY-CONVOLUTION-INTERNAL-HOM",
             "VOL1-CH7-SPHERE-SPECTRUM-DAY-SMASH"
           ],
-          "literateBlockCount": 2
+          "literateBlockCount": 3
         },
         {
           "id": "chapter-8",
@@ -1776,7 +1802,7 @@
             "chapter-8-algebras-modules-relative-tensor-products-and-barrbeck-monadicity",
             "81-associative-algebras-commutative-algebras-and-tensor-coproducts",
             "82-modules-relative-tensor-product-m-otimesa-n-and-change-of-scalars",
-            "83-barrbeck-monadicity-and-the-beckchevalley-transformation",
+            "83-split-coequalizers-and-the-beckchevalley-transformation",
             "what-remains-visible-after-forgetting-coherence",
             "changing-a-cell-in-the-algebra",
             "the-space-of-extensions-of-a-word-map",
@@ -2304,12 +2330,14 @@
           "id": "how-to-read",
           "kind": "frontmatter",
           "path": "frontmatter/02-how-to-read.md",
-          "title": "How To Read Volume II: Nine-Source Blueprint & Three-Volume DAG",
+          "title": "How To Read Volume II",
           "topAnchor": "how-to-read",
           "anchors": [
             "how-to-read",
-            "how-to-read-volume-ii-nine-source-blueprint-three-volume-dag",
-            "conventions-across-volume-ii"
+            "how-to-read-volume-ii",
+            "conventions-across-volume-ii",
+            "local-commands",
+            "reading-a-theorem-with-parameters"
           ],
           "evidenceIds": [],
           "literateBlockCount": 0
@@ -2634,8 +2662,8 @@
           "anchors": [
             "chapter-16",
             "chapter-16-stepanov-multiplicity-weil-correspondence-positivity-and-the-modular-iterated-thetaslope-zero-free-architecture",
-            "161-unconditional-stepanovbombieri-multiplicity-bounds-weil-correspondence-positivity-and-lcf",
-            "162-the--axiom-modular-seesawthetaslope-critical-line-theorem-and-soundness-controls"
+            "161-stepanovbombieri-multiplicity-bounds-weil-correspondence-positivity-and-lcf",
+            "162-the-conditional-seesawthetaslope-argument-and-soundness-controls"
           ],
           "evidenceIds": [
             "VOL2-CH16-STEPANOV-MULTIPLICITY-AND-WEIL-GRAM",
@@ -2825,11 +2853,11 @@
           "id": "chapter-26",
           "kind": "chapter",
           "path": "chapters/26-deseamed-dirichlet-grh-spine-and-inhabited-bridge.md",
-          "title": "26. De-Seamed Dirichlet GRH Constructive Spine, Constructively Inhabited   Toy Model, and Complete Lean 4 Concordance",
+          "title": "26. The Conditional Dirichlet Argument And Its Model",
           "topAnchor": "chapter-26",
           "anchors": [
             "chapter-26",
-            "26-de-seamed-dirichlet-grh-constructive-spine-constructively-inhabited-toy-model-and-complete-lean-4-concordance",
+            "26-the-conditional-dirichlet-argument-and-its-model",
             "261-de-seamed-and-external-deduction",
             "262-constructively-inhabited-de-seamed-witness",
             "263-seam-3-constant-motive-closure-ocaml-extraction-hygiene-wave-18-ablations-part-2"
@@ -2877,12 +2905,12 @@
           "id": "appendix-c",
           "kind": "appendix",
           "path": "appendices/c-stepanov-weil-alpoge-rh-spine.md",
-          "title": "Appendix C. Four-Status Audit Ledger, Split Pre-1993 / Pre-2026 Classical vs. 2026 Bridge Boundaries, Sign-Only Deligne Bound, De-Seamed Dirichlet GRH Spine, and Anti-Goodhart Extraction & Ablation Gates",
+          "title": "Appendix C. The Scope Of The Arithmetic And Geometric Comparisons",
           "topAnchor": "appendix-c",
           "anchors": [
             "appendix-c",
             "appendix-rh-spine",
-            "appendix-c-four-status-audit-ledger-split-pre-1993-pre-2026-classical-vs-2026-bridge-boundaries-sign-only-deligne-bound-de-seamed-dirichlet-grh-spine-and-anti-goodhart-extraction-ablation-gates",
+            "appendix-c-the-scope-of-the-arithmetic-and-geometric-comparisons",
             "c1-four-status-scientific-audit-ledger-exact-quantifier-scope",
             "c2-connected-constructive-spines-mechanical-anti-goodhart-closure",
             "c3-anti-vacuity-consistency-models-per-pillar-omissions",
@@ -3001,7 +3029,8 @@
           "topAnchor": "how-to-read",
           "anchors": [
             "how-to-read",
-            "how-to-read-volume-iii"
+            "how-to-read-volume-iii",
+            "which-observations-are-available"
           ],
           "evidenceIds": [],
           "literateBlockCount": 0
@@ -3097,11 +3126,11 @@
           "id": "chapter-5",
           "kind": "chapter",
           "path": "chapters/05-coherent-search-problems-and-homotopical-obstructions.md",
-          "title": "Chapter 5. Coherent Search Problems and $S^1$, $C_4 \\to C_2$, & $K(\\mathbb{Z}, 2)$ Obstructions",
+          "title": "Chapter 5. Coherent Search, Two Obstructions And A Truncated Suspension",
           "topAnchor": "chapter-5",
           "anchors": [
             "chapter-5",
-            "chapter-5-coherent-search-problems-and-s1-c4-to-c2-kmathbbz-2-obstructions",
+            "chapter-5-coherent-search-two-obstructions-and-a-truncated-suspension",
             "51-space-branching-question-trees-and-modulus-continuity",
             "52-coherent-search-obstructions-on-s1-c4-to-c2-and-kmathbbz-2"
           ],
@@ -3313,13 +3342,13 @@
           "id": "chapter-17",
           "kind": "chapter",
           "path": "chapters/17-iterated-deloopings-and-full-witness-classifier-obstruction.md",
-          "title": "Chapter 17. Iterated   Deloopings and the Full-Witness Classifier Obstruction",
+          "title": "Chapter 17. Truncated Spheres, Loop Probes And Classifier Obstructions",
           "topAnchor": "chapter-17",
           "anchors": [
             "chapter-17",
-            "chapter-17-iterated-deloopings-and-the-full-witness-classifier-obstruction",
-            "171-iterated-deloopings-and-discrete-vs-probes",
-            "172-localized-and-unconditional-full-witness-classifier-obstructions"
+            "chapter-17-truncated-spheres-loop-probes-and-classifier-obstructions",
+            "171-suspensions-and-the-order-of-a-loop",
+            "172-two-precise-obstructions"
           ],
           "evidenceIds": [
             "VOL3-CH17-KC2-TOWER-AND-PROBES",
@@ -9748,10 +9777,10 @@
     {
       "id": "HCT-17-CLASSIFIER-OBSTRUCTION",
       "hctRef": "thm:full-no-classifier",
-      "title": "Non-Existence of Unbounded Subterminal / Partial-Map Classifier on 1-Groupoids",
+      "title": "Loop probes and two obstructions to coding families",
       "classicalMechanism": "Sheridan Appendix A: nontrivial torsor M_G -> JBG invisible on discrete probes + classical Cantor 2^λ > λ",
-      "syntheticEndashMechanism": "Iterated KC2Space tower, discrete probe loop triviality vs. Circle loop separation, and both localized NoBoolPowersetInjection and unconditional 0-axiom Cantor–Russell classifier obstructions (NC-30 iv)",
-      "formalScope": "The classifier obstruction has the stated truncation and localization assumptions.",
+      "syntheticEndashMechanism": "The first truncated sphere has a loop with nontrivial square. Discrete probes miss the Circle loop. Two separate arguments obstruct coding families (NC-30 iv).",
+      "formalScope": "The tower has the stated truncation bound. The localized obstruction assumes no Boolean powerset injection and a proposed retraction. The diagonal obstruction refutes a code agreeing at its own index for every family.",
       "status": "proved-0-axioms",
       "vol0Prereqs": [
         "chapter-7",
@@ -9762,7 +9791,11 @@
       "endashOwners": [
         {
           "module": "Realizability.ClassifierObstruction",
-          "symbol": "Realizability.kc2Space_isTrunc"
+          "symbol": "Realizability.truncatedSphere_isTrunc"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.first_sphere_not_exponent_two"
         },
         {
           "module": "Realizability.ClassifierObstruction",

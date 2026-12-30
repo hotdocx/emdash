@@ -1,0 +1,60 @@
+/- Forget the indexing variable by taking the object action of
+   the coherent family of constant diagrams. -/
+namespace WeakMap
+def constant.{i,j} (A : WeakCat i) (B : WeakCat j) (b : WObj.{j} B) :
+    WObj.{max i j} (WeakMap.{i,j} A B) :=
+  WeakMap.apply.{j,max i (j+1)} B (WCoherent.{i,j} A B) (WConstantDiagrams.{i,j} A B) b
+end WeakMap
+
+namespace Weakening
+
+theorem object.{i,j} (A : WeakCat i) (B : WeakCat j) (b : WObj.{j} B) (x : WObj.{i} A) :
+    WeakMap.apply.{i,j} A B (WeakMap.constant.{i,j} A B b) x = b := rfl
+
+theorem arrow.{i,j} (A : WeakCat i) (B : WeakCat j) (b : WObj.{j} B) (x y : WObj.{i} A)
+    (f : WObj.{i} (WHom.{i} A x y)) :
+    WeakMap.apply.{i,j} (WHom.{i} A x y) (WHom.{j} B b b)
+      (WeakMap.local.{i,j} A B (WeakMap.constant.{i,j} A B b) x y) f = WId.{j} B b := rfl
+
+theorem promoted.{i,j} (A : StrictCat i) (B : StrictCat j) (b : Obj B) :
+    WeakMap.constant.{i,j} (WView.{i} A) (WView.{j} B) b =
+      WeakMap.promote.{i,j} A B (fun^f (_ : A) : B => b) := rfl
+
+/- The entire coherent Hom acts on a change of b. -/
+def move.{i,j} (A : WeakCat i) (B : WeakCat j) (b c : WObj.{j} B) :=
+  let C := WCoherent.{i,j} A B
+  WeakMap.local.{j,max i (j+1)} B C (WConstantDiagrams.{i,j} A B) b c
+
+def changes.{i,j} (A : WeakCat i) (B : WeakCat j) (b c : WObj.{j} B) :=
+  let C := WCoherent.{i,j} A B
+  let d := WeakMap.constant.{i,j} A B
+  WeakMap.apply.{j,max i (j+1)} (WHom.{j} B b c) (WHom.{max i (j+1)} C (d b) (d c))
+    (move.{i,j} A B b c)
+
+def evaluate.{i,j} (A : WeakCat i) (B : WeakCat j) (b c : WObj.{j} B) (x : WObj.{i} A) :=
+  let C := WCoherent.{i,j} A B
+  let d := WeakMap.constant.{i,j} A B
+  let e := fun^w (F : C) => WeakMap.apply.{i,j} A B F x
+  WeakMap.local.{max i (j+1),j} C B e (d b) (d c)
+
+theorem component.{i,j} (A : WeakCat i) (B : WeakCat j) (b c : WObj.{j} B)
+    (u : WObj.{j} (WHom.{j} B b c)) (x : WObj.{i} A) :
+    let C := WCoherent.{i,j} A B
+    let d := WeakMap.constant.{i,j} A B
+    WeakMap.apply.{max i (j+1),j} (WHom.{max i (j+1)} C (d b) (d c)) (WHom.{j} B b c)
+      (evaluate.{i,j} A B b c x) (changes.{i,j} A B b c u) = u := rfl
+
+theorem modification.{i,j} (A : WeakCat i) (B : WeakCat j) (b c : WObj.{j} B)
+    (u v : WObj.{j} (WHom.{j} B b c)) (r : WObj.{j} (WHom.{j} (WHom.{j} B b c) u v)) (x : WObj.{i} A) :
+    let C := WCoherent.{i,j} A B
+    let d := WeakMap.constant.{i,j} A B
+    let X := WHom.{j} B b c
+    let Y := WHom.{max i (j+1)} C (d b) (d c)
+    let p := changes.{i,j} A B b c
+    let s := WHom.{j} X u v
+    let t := WHom.{max i (j+1)} Y (p u) (p v)
+    let a := WeakMap.local.{j,max i (j+1)} X Y (move.{i,j} A B b c) u v
+    let l := WeakMap.local.{max i (j+1),j} Y X (evaluate.{i,j} A B b c x) (p u) (p v)
+    WeakMap.apply.{max i (j+1),j} t s l (WeakMap.apply.{j,max i (j+1)} s t a r) = r := rfl
+
+end Weakening

@@ -1,0 +1,73 @@
+/- The canonical image of a filling uses the unit of the local map.
+   Keep the comparison from the compositor even for a non-normal input. -/
+import HigherCategory.NativeAction
+import HigherCategory.SignedSite
+open NativeAction
+open SignedSite
+namespace FillingAction
+
+def site.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z))
+    (h : WObj.{i} (WHom.{i} A x z)) :=
+  WHom.{i} (WHom.{i} A x z) (WComp.{i} A x y z g f) h
+
+def whole.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x y z : WObj.{i} A)
+    (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z))
+    (h : WObj.{i} (WHom.{i} A x z)) :
+  let T := site.{j} B (value.{i,j} A B F x) (value.{i,j} A B F y) (value.{i,j} A B F z)
+    (map1.{i,j} A B F x y f) (map1.{i,j} A B F y z g) (map1.{i,j} A B F x z h)
+  WObj.{max i j} (LaxMap.{i,j} (site.{i} A x y z f g h) T) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let H := WHom.{i} A x z
+  let K := WHom.{j} B X Z
+  let gf := WComp.{i} A x y z g f
+  let a := WComp.{j} B X Y Z (map1.{i,j} A B F y z g) (map1.{i,j} A B F x y f)
+  let b := map1.{i,j} A B F x z gf
+  let c := map1.{i,j} A B F x z h
+  let J := LaxMap.local.{i,j} H K (LaxMap.local.{i,j} A B F x z) gf h
+  let R := WPre.{j} K a b c (LaxMap.pair.{i,j} A B F x y z f g)
+  LaxMap.thenWeak.{i,j,j} (WHom.{i} H gf h) (WHom.{j} K b c) (WHom.{j} K a c) J R
+
+def canonical.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x y z : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z)) :=
+  let gf := WComp.{i} A x y z g f
+  let T := site.{j} B (value.{i,j} A B F x) (value.{i,j} A B F y) (value.{i,j} A B F z)
+    (map1.{i,j} A B F x y f) (map1.{i,j} A B F y z g) (map1.{i,j} A B F x z gf)
+  let H := whole.{i,j} A B F x y z f g gf
+  LaxMap.apply.{i,j} (site.{i} A x y z f g gf) T H (WId.{i} (WHom.{i} A x z) gf)
+
+def fromPair.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x y z : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z)) :
+  let gf := WComp.{i} A x y z g f
+  let T := site.{j} B (value.{i,j} A B F x) (value.{i,j} A B F y) (value.{i,j} A B F z)
+    (map1.{i,j} A B F x y f) (map1.{i,j} A B F y z g) (map1.{i,j} A B F x z gf)
+  WObj.{j} (WHom.{j} T (LaxMap.pair.{i,j} A B F x y z f g) (canonical.{i,j} A B F x y z f g)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let H := WHom.{i} A x z
+  let K := WHom.{j} B X Z
+  let gf := WComp.{i} A x y z g f
+  let a := WComp.{j} B X Y Z (map1.{i,j} A B F y z g) (map1.{i,j} A B F x y f)
+  let b := map1.{i,j} A B F x z gf
+  let mu := LaxMap.pair.{i,j} A B F x y z f g
+  let L := LaxMap.local.{i,j} A B F x z
+  let v := map1.{i,j} H K L gf gf (WId.{i} H gf)
+  let eta := LaxMap.unit.{i,j} H K L gf
+  let i0 := WId.{j} K b
+  let m := WComp.{j} K a b b i0 mu
+  let n := WComp.{j} K a b b v mu
+  WComp.{j} (WHom.{j} K a b) mu m n
+    (liftPre.{j} K a b b mu i0 v eta) (WLeft.{j} K a b mu)
+
+theorem strict (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+  let V := WView A
+  let Y := WView B
+  let R := LaxMap.promote A B F
+  canonical V Y R x y z f g = LaxMap.pair V Y R x y z f g := rfl
+
+end FillingAction

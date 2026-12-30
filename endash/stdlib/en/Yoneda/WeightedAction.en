@@ -1,0 +1,54 @@
+/- A comparison before evaluating the section, for arbitrary t.
+   Keep the unit of the weight when comparing the two evaluations. -/
+import Yoneda.DirectRestriction
+import Yoneda.LiftMarks
+open LocalFibre
+open Marked
+open DirectedYoneda
+open DirectRestriction
+namespace WeightedAction
+
+def unit.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.raw.{i,j} A (WView.{j} B) P Q) :=
+  let C := WView.{j} B
+  let v := WeakMap.apply.{i,j} A C
+  let W := H.{i,j} A a B P U
+  let Y := H.{i,j} A a B Q U
+  let t := WeakCone.component.{i,j} A C P Q s a
+  let i0 := WId.{j} C (v P a)
+  let f := WeakCone.send.{i,j} A C P a a (WId.{i} A a)
+  let r := WPre.{j} C U (v P a) (v P a) u
+  let h := WeakCone.send.{j,j} (WHom.{j} C (v P a) (v P a)) W r i0 f (WeakMap.unit.{i,j} A C P a)
+  WeakCone.send.{j,j} W Y (WPost.{j} C U (v P a) (v Q a) t) u (compCat B f u) h
+
+def whole.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.raw.{i,j} A (WView.{j} B) P Q) :
+    let w := direct.{i,j} A a B P Q U u s
+    Arrow.{max i j} (S.{i,j} A a B Q U) (give.{i,j} A a B Q U w) (image.{i,j} A a B P Q U u s) :=
+  let T := S.{i,j} A a B Q U
+  let Y := H.{i,j} A a B Q U
+  let t := image.{i,j} A a B P Q U u s
+  let d := direct.{i,j} A a B P Q U u s
+  let v := get.{i,j} A a B Q U t
+  let k := give.{i,j} A a B Q U
+  let h := WeakCone.send.{j,max i j} Y T (extension.{i,j} A a B Q U) d v (unit.{i,j} A a B P Q U u s)
+  WComp.{max i j} T (k d) (k v) t (counit.{i,j} A a B Q U t) h
+
+def reversible.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (P Q : Map.{i,j} A (WView.{j} B)) (U : Obj B) (u : WObj.{j} (H.{i,j} A a B P U))
+    (s : ActualNat.arrows.{i,j} A (WView.{j} B) P Q) (x : WObj.{i} A) (f : Arrow.{i} A a x) :
+    let w := direct.{i,j} A a B P Q U u s.fst
+    let t := image.{i,j} A a B P Q U u s.fst
+    let r := ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B Q)
+    LiftMarks.Mark.{j} (H.{i,j} A x B Q U) (r (give.{i,j} A a B Q U w) (x,f)) (r t (x,f))
+      (compare.{i,j} A a B P Q U u s.fst x f) :=
+  let C := WView.{j} B
+  let v := WeakMap.apply.{i,j} A C
+  let h := WPre.{j} C U (v P a) (v Q x) u
+  let r := NaturalTests.mixed.{i,j} 0 A C (P,(Q,s.fst)) 0 (a,(x,f))
+  LiftMarks.map.{j} r.fst (WHom.{j} C U (v Q x)) h r.snd.fst r.snd.snd.fst r.snd.snd.snd
+    ((ActualNat.tests.{i,j} A C P Q s).fst 0 (a,(x,f)))
+
+end WeightedAction

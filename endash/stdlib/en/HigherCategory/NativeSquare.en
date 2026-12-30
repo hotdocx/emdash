@@ -1,0 +1,51 @@
+/- Project the native operations to the existing observation signatures.
+   The extra paths in WeakLaxTransfLaws remain explicit hypotheses. -/
+import HigherCategory.ObserveNative
+import HigherCategory.SignedSite
+import HigherCategory.SquareCoherence
+open NativeAction
+open CellContext
+open HigherCategory
+namespace NativeSquare
+
+def base.{j} (C : WeakCat j) : Base.{j} := (ObserveNative.world.{j},C)
+def ops.{j} (C : WeakCat j) : Pasting.{j} (base.{j} C) :=
+  let a : Assoc.{j} (base.{j} C) := fun w x y z h g f => WAssoc.{j} C w x y z f g h
+  let b : Turn.{j} (base.{j} C) := fun w x y z h g f => WBackAssoc.{j} C w x y z f g h
+  (SignedSite.liftPre.{j} C,(SignedSite.liftPost.{j} C,(a,(b,
+    (WLeft.{j} C,(WRight.{j} C,WBackRight.{j} C))))))
+
+def data.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B)) :
+    Data.{i,j} (base.{i} A) (base.{j} B) :=
+  let X := value.{i,j} A B F
+  let t : Map.{i,j} (base.{i} A) (base.{j} B) := (X,map1.{i,j} A B F)
+  let r : Action.{i,j} (base.{i} A) (base.{j} B) t :=
+    fun x y => map1.{i,j} (WHom.{i} A x y) (WHom.{j} B (X x) (X y)) (LaxMap.local.{i,j} A B F x y)
+  (t,(r,(LaxMap.unit.{i,j} A B F,fun x y z g f => LaxMap.pair.{i,j} A B F x y z f g)))
+
+def read.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G)) :
+    WeakLaxTransfData.{i,j} (base.{i} A) (base.{j} B) (data.{i,j} A B F) (data.{i,j} A B G) :=
+  (component.{i,j} A B F G t,square.{i,j} A B F G t)
+
+theorem identity.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B)) :
+  let M := LaxMap.{i,j} A B
+  read.{i,j} A B F F (WId.{max i j} M F) =
+    WeakSquare.identity.{i,j} (base.{i} A) (base.{j} B) (ops.{j} B) (data.{i,j} A B F).fst := rfl
+
+theorem vertical.{i,j} (A : WeakCat i) (B : WeakCat j) (F G H : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (u : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) G H)) :
+  let M := LaxMap.{i,j} A B
+  read.{i,j} A B F H (WComp.{max i j} M F G H u t) =
+    WeakSquare.vertical.{i,j} (base.{i} A) (base.{j} B) (ops.{j} B)
+      (data.{i,j} A B F).fst (data.{i,j} A B G).fst (data.{i,j} A B H).fst
+      (read.{i,j} A B G H u) (read.{i,j} A B F G t) := rfl
+
+def withLaws.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : WObj.{max i j} (LaxMap.{i,j} A B))
+    (t : WObj.{max i j} (WHom.{max i j} (LaxMap.{i,j} A B) F G))
+    (p : WeakLaxTransfLaws.{i,j} (base.{i} A) (base.{j} B) (ops.{j} B)
+      (data.{i,j} A B F) (data.{i,j} A B G) (read.{i,j} A B F G t)) :
+    WeakLaxTransf.{i,j} (base.{i} A) (base.{j} B) (ops.{j} B) (data.{i,j} A B F) (data.{i,j} A B G) :=
+  (read.{i,j} A B F G t,p)
+end NativeSquare

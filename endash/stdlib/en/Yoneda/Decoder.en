@@ -1,0 +1,55 @@
+/- For the equivalence of types alone it suffices to decode a
+   modification. This interface does not prescribe either equation
+   between encoding and decoding, or the image of the decoded path. -/
+import Yoneda.SpaceYoneda
+open LocalFibre
+open SplitAction
+open SpaceYoneda
+namespace Decoder
+
+def Read.{i} (D : WeakCat i) :=
+  forall (s t : WObj.{i} D), Arrow.{i} D s t -> s = t
+def Law (K : WeakCat 0) := forall (P Q : Diag K), Read.{1} (SpaceSquare.T K P Q)
+
+def ofClosure (K : WeakCat 0) (l : ModificationPaths.Closure K) : Law K :=
+  ModificationPaths.extend K l
+
+def onSections (A : WeakCat 0) (a : WObj A) (d : Law (Total.coslice A a)) (U : Type)
+    (Q : Diag (Total.coslice A a)) (s : Native (Total.coslice A a) U Q) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    give K U Q x (Total.cone A a) (ev K U Q x s) = s :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  d (delta K U) Q (give K U Q x h (ev K U Q x s)) s (modification K U Q x h s)
+
+def over (A : WeakCat 0) (a : WObj A) (d : Law (Total.coslice A a)) (U : Type)
+    (Q : Diag (Total.coslice A a)) :
+    Native (Total.coslice A a) U Q ≃ (U -> D (Total.coslice A a) Q (Total.source A a)) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  Equiv.ofInverseData (Native K U Q) (U -> D K Q x)
+    (ev K U Q x,(give K U Q x h,(onSections A a d U Q,fun u => Eq.symm (atCentre A a U Q u))))
+
+def represented (A : WeakCat 0) (a : WObj A) (d : Law (Total.coslice A a)) (U : Type) (F : Diag A) :
+    Native (Total.coslice A a) U (pull A a F) ≃ (U -> D A F a) :=
+  over A a d U (pull A a F)
+
+theorem existing (A : WeakCat 0) (a : WObj A) (l : ModificationPaths.Closure (Total.coslice A a))
+    (U : Type) (Q : Diag (Total.coslice A a)) :
+    over A a (ofClosure (Total.coslice A a) l) U Q = SpaceYoneda.dependent A a l U Q := rfl
+
+-- Remove the value at the identity to get one inverse law. The other
+-- law has to recover a modification with all of its higher action.
+def normalize.{i} (D : WeakCat i) (d : Read.{i} D) : Read.{i} D :=
+  fun s t m => Eq.trans (Eq.symm (d s s (WId.{i} D s))) (d s t m)
+
+theorem onPaths.{i} (D : WeakCat i) (d : Read.{i} D) (s t : WObj.{i} D) (p : s = t) :
+    normalize.{i} D d s t (fromPath.{i} D s t p) = p :=
+  let T := WObj.{i} D
+  let loop := d s s (WId.{i} D s)
+  let start := Eq.rec.{i,i} T s (fun y q => Eq.trans (Eq.symm q) q = rfl) rfl s loop
+  Eq.rec.{i,i} T s (fun z q => normalize.{i} D d s z (fromPath.{i} D s z q) = q) start t p
+end Decoder

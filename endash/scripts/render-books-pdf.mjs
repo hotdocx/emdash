@@ -97,6 +97,17 @@ if (!fs.existsSync(researchPaperMdPath)) {
 // the receipt. A later PDF render reads those files without rewriting
 // the verified site. An exported standalone checkout can rebuild its site.
 const prepare = standalone || htmlOnly;
+
+// The articles have separate edition metadata from the prover and books.
+const paperSource = fs.readFileSync(researchPaperMdPath, 'utf8');
+const overviewSource = fs.readFileSync(overviewMdPath, 'utf8');
+const paperEdition = parseYamlFrontmatter(paperSource).frontmatter?.editionVersion;
+const overviewEdition = /^- \*\*Manuscript Type\*\*: .+?\(\x60([^\x60]+)\x60, Public Edition\)/m.exec(overviewSource)?.[1];
+for (const version of [paperEdition, overviewEdition]) {
+  if (!version || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Missing or invalid article edition');
+}
+const paperHeader = `Functorial Type Theory Without the Profunctor Ladder — endash Research Paper (${paperEdition})`;
+const overviewHeader = `endash — Executive Overview Outline (${overviewEdition})`;
 if (!htmlOnly) fs.mkdirSync(pdfOutDir, { recursive: true });
 
 // ----------------------------------------------------------------------------
@@ -350,6 +361,12 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Print has no horizontal scrollbar. KaTeX separates a display into
+     indivisible bases at mathematical breakpoints. Leave those bases
+     intact, allow a line break between them and reserve room for tags. */
+  .math-display, .math-display .katex-display { overflow: visible !important; }
+  .katex-display > .katex, .katex-display > .katex > .katex-html { white-space: normal !important; }
+  .katex-display > .katex > .katex-html:has(> .tag) { padding-inline: 3.75em; }
   .en-literate-card, blockquote { break-inside: avoid-page; }
   h1, h2, h3, h4 { break-after: avoid-page; }
   .book-cover-page {
@@ -898,9 +915,9 @@ if (prepare) {
   fs.mkdirSync(overviewHtmlDir, { recursive: true });
   fs.writeFileSync(
     path.join(overviewHtmlDir, 'index.html'),
-    renderMarkdownArticleToHtml(fs.readFileSync(overviewMdPath, 'utf8'), {
+    renderMarkdownArticleToHtml(overviewSource, {
       label: 'overview/index.html',
-      fallbackTitle: 'endash — Executive Overview Outline (1.0.0)',
+      fallbackTitle: overviewHeader,
     }),
     'utf8',
   );
@@ -909,9 +926,9 @@ if (prepare) {
   fs.mkdirSync(paperHtmlDir, { recursive: true });
   fs.writeFileSync(
     path.join(paperHtmlDir, 'index.html'),
-    renderMarkdownArticleToHtml(fs.readFileSync(researchPaperMdPath, 'utf8'), {
+    renderMarkdownArticleToHtml(paperSource, {
       label: 'paper/index.html',
-      fallbackTitle: 'Functorial Type Theory Without the Profunctor Ladder — endash Research Paper (1.0.0)',
+      fallbackTitle: paperHeader,
     }),
     'utf8',
   );
@@ -1123,9 +1140,8 @@ const PDF_TARGETS = [
     hasCoverPage: false,
     title:
       'Functorial Type Theory Without the Profunctor Ladder: Direct Glued Normalization-by-Evaluation, Certified Algebra, and Machine-Checked Geometry in endash',
-    runningHeader:
-      'Functorial Type Theory Without the Profunctor Ladder — endash Research Paper (1.0.0)',
-    subject: 'Standalone Research Paper for endash 1.0.0',
+    runningHeader: paperHeader,
+    subject: `Standalone Research Paper for endash ${paperEdition}`,
     keywords: [
       'functorial type theory',
       'endash',
@@ -1141,9 +1157,9 @@ const PDF_TARGETS = [
     filename: 'endash-overview-article.pdf',
     hasCoverPage: false,
     title:
-      'endash: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry',
-    runningHeader: 'endash — Executive Overview Outline (1.0.0)',
-    subject: 'Executive Overview Outline for endash 1.0.0',
+      'endash: A Direct Glued-NbE Kernel for Functorial Type Theory, Univalent Foundations, Certified Higher Algebra, and Arithmetic Geometry',
+    runningHeader: overviewHeader,
+    subject: `Executive Overview Outline for endash ${overviewEdition}`,
     keywords: [
       'functorial type theory',
       'endash',

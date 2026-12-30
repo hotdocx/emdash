@@ -2,12 +2,21 @@
 
 # 33. Constructive Finite Combinatorics, Univalent Symmetry, and Finite Group Counting
 
-In classical formalization libraries such as Lean's `mathlib4` (@mathlib[Data.Fintype.Basic]), finite sets and finite group counting lean heavily on non-constructive axioms: `Fintype α` wraps a quotient `Finset α` built from `Quot.sound` and `Classical.propDecidable`, and bijections with `Fin n` are extracted only *a posteriori* via `Classical.choice`. Meanwhile, Bezem, Buchholtz, Cagne, Dundas, and Grayson's univalent monograph *Symmetry* ([Bezem et al. 2025](#ref-symmetry-book), @symmetry[4.2]) develops symmetry natively inside Homotopy Type Theory by identifying a concrete group $G$ with a pointed connected 1-groupoid $(BG, \mathrm{sh}_G)$ whose loop space $UG := (\mathrm{sh}_G =_{BG} \mathrm{sh}_G)$ carries path composition—at the cost of raising universe levels whenever $BG$ is constructed as an external higher inductive type.
+To compute with a finite type, which data do we need in addition
+to a proof of finiteness? We will keep an enumeration and its two
+inverse laws. This lets us evaluate a fold and then ask whether
+the answer was independent of the enumeration. For comparison
+see @mathlib[Data.Fintype.Basic].
 
-Functorial Type Theory (@[Prologue](#prologue), @[Chapter 4](#chapter-4), @[Chapter 27](#chapter-27)) unifies the computational and univalent viewpoints without classical choice and without universe inflation:
+A different way to study symmetry starts with a pointed connected
+1-type $(BG,\mathrm{sh}_G)$ and composes paths in its loop type.
+See [Bezem et al. 2025](#ref-symmetry-book) and @symmetry[4.2].
+The following constructions relate the two views using
+the [Prologue](#prologue), [Chapter 4](#chapter-4) and
+[Chapter 27](#chapter-27).
 
-1. **Constructive Finite Enumerations (`Fintype1`) and `BigOperators`.** Finite types carry explicit equivalences `Fintype1 A := Σ (n : Nat), A ≃ Fin n` (paired with canonical iterated coproducts `FinSum n`), computing cardinalities, binomial sums, and commutative monoid folds `finFold` directly inside the `Q`-free NbE evaluator;
-2. **Permutations, Intrinsic Inversion Parity, and Alternating Groups.** Auto-equivalences `Perm A := (A ≃ A)` form a 0-truncated group whenever `A` is a set (proved constructively via Hedberg's theorem), admitting transposition decomposition and an intrinsic homomorphic sign $\mathrm{sgn} : \mathrm{Perm}(\mathrm{FinSum}\,n) \to \mathrm{Bool}$ (@symmetry[4.5], @mathlib[GroupTheory.Perm.Sign]) whose kernel $A_n$ satisfies $|A_n| \cdot 2 = n!$ for $n \ge 2$;
+1. **Constructive Finite Enumerations (`Fintype1`) and `BigOperators`.** Finite types carry explicit equivalences `Fintype1 A := Σ (n : Nat), A ≃ᵢ Fin n` (paired with canonical iterated coproducts `FinSum n`), computing cardinalities, binomial sums, and commutative monoid folds `finFold` directly inside the `Q`-free NbE evaluator;
+2. **Permutations, Intrinsic Inversion Parity, and Alternating Groups.** Auto-equivalences `Perm A := (A ≃ᵢ A)` form a 0-truncated group whenever `A` is a set (proved constructively via Hedberg's theorem), admitting transposition decomposition and an intrinsic homomorphic sign $\mathrm{sgn} : \mathrm{Perm}(\mathrm{FinSum}\,n) \to \mathrm{Bool}$ (@symmetry[4.5], @mathlib[GroupTheory.Perm.Sign]) whose kernel $A_n$ satisfies $|A_n| \cdot 2 = n!$ for $n \ge 2$;
 3. **Univalent Concrete Groups $(BG, \mathrm{sh}_G)$ Paired with Small Directed Deloopings $BM$.** Every pointed 1-groupoid loop space `loopGrp1 BG shG` forms a group while every small monoid $M$ or group $G$ deloops at universe level `0` to a 1-object category `deloopMonoidCat1 M` / `deloopGrpCat1 G`, bridging copresheaf actions $BG \to \mathsf{Set}$, stacky action groupoids $X // G$, set quotients $X / G = \|X // G\|_0$, principal $G$-torsors, the First Isomorphism Theorem, Orbit–Stabilizer, Lagrange's Theorem, and Burnside's Orbit-Counting Lemma.
 
 ---
@@ -44,12 +53,12 @@ together with Pascal's recurrence $\binom{n+1}{k+1} = \binom{n}{k} + \binom{n}{k
 
 <!-- evidence:PERMUTATIONS-SIGN-AND-ALTERNATING -->
 
-To work with symmetries of finite types without postulating Axiom K or UIP, `Combinatorics.PermutationsSign` first proves **Hedberg's Theorem** (`hedberg_isSet`): any type $A$ equipped with a boolean equality reflector `(beq : A -> A -> Bool)` satisfying reflexivity and soundness is a 0-truncated set (`IsSetGrpd A`). Consequently `FinSum n`, `Nat`, and `Fin n` are sets, and functional extensionality (`pi-funext`) shows that two equivalences $e_1, e_2 : A \simeq B$ into a set $B$ are equal if and only if their underlying forward functions agree pointwise (`equiv_ext_ptwise`, `equiv_isSet`).
+To work with symmetries of finite types without postulating Axiom K or UIP, `Combinatorics.PermutationsSign` first proves **Hedberg's Theorem** (`hedberg_isSet`): any type $A$ equipped with a boolean equality reflector `(beq : A -> A -> Bool)` satisfying reflexivity and soundness is a 0-truncated set (`IsSetGrpd A`). Consequently `FinSum n`, `Nat`, and `Fin n` are sets, and functional extensionality (`pi-funext`) shows that two packages of inverse data $e_1, e_2 : A \simeq_{\mathrm i} B$ between sets $A,B$ are equal if and only if their underlying forward functions agree pointwise (`equiv_ext_ptwise`, `equiv_isSet`).
 
 For any type $A$, the symmetric group carrier is the type of auto-equivalences (@symmetry[3.7], @mathlib[GroupTheory.Perm.Basic]):
 
 $$
-\mathrm{Perm}(A) \;:=\; (A \simeq A).
+\mathrm{Perm}(A) \;:=\; (A \simeq_{\mathrm i} A).
 $$
 
 On $A = \mathrm{FinSum}\,n$, `Perm (FinSum n)` supports:
@@ -97,7 +106,7 @@ In *Symmetry* (@symmetry[4.2], @symmetry[4.7]), a concrete group is presented by
 
 Specifically:
 
-- **Transport Actions & Delooped Copresheaves** (`familyToLoopGAction1`, `gSetHom_equiv_deloopNatTrans`): any set-valued family $P : BG \to \mathsf{Type}$ induces a lawful `GAction1` of `loopGrp1 BG shG` on $P(\mathrm{sh}_G)$ via `coe`, and equivariant maps `GSetHom1 G gG X Y` are constructively equivalent (`TypeEquiv`) to natural transformations between the corresponding functors $\mathbf{B}G \to \mathsf{Set}$;
+- **Transport Actions & Delooped Copresheaves** (`familyToLoopGAction1`, `gSetHom_equiv_deloopNatTrans`): any set-valued family $P : BG \to \mathsf{Type}$ induces a lawful `GAction1` of `loopGrp1 BG shG` on $P(\mathrm{sh}_G)$ via `coe`, and equivariant maps `GSetHom1 G gG X Y` correspond by inverse data (`≃ᵢ`) to `CategoryTheory.CopshHom` between the associated covariant diagrams on the one-object category $\mathbf{B}G$.
 - **Stacky Quotient $X // G$ vs. Set Quotient $X / G$** (`actionGroupoidCat1`, `OrbitSet1`, `orbitSet_universal_equiv`): while the action groupoid $X // G$ retains stabilizer automorphisms $\mathrm{Hom}_{X // G}(x, x) \cong \mathrm{Stab}_G(x)$, the set-level orbit quotient $X / G$ (built synthetically via @[Chapter 30](#chapter-30)'s `Pushout` + `Trunc0` coequalizer `CoequalizerSet`) satisfies the exact universal property that maps $X / G \to Z$ into any set $Z$ correspond equivalence-wise to $G$-invariant functions $f : X \to Z$ ($\forall g\,x,\, f(g \cdot x) = f(x)$);
 - **Principal $G$-Torsor Equivalence** (`IsPrincipalTorsor1`, `principal_torsor_equiv`, `gSetHom_from_regular_equiv`, @symmetry[7.4]): by Yoneda on $\mathbf{B}G$, equivariant maps out of the left regular $G$-torsor $G_{\mathrm{reg}}$ satisfy $\mathrm{Hom}_G(G_{\mathrm{reg}}, X) \simeq X$, and choosing a basepoint $x_0 \in X$ of any inhabited, free, transitive $G$-torsor produces an explicit $G$-equivariant isomorphism $G_{\mathrm{reg}} \simeq_G X$.
 

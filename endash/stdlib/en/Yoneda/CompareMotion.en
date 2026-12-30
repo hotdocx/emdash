@@ -1,0 +1,75 @@
+import Yoneda.EveryInput
+open LocalFibre
+open SpaceWeight
+open SpaceComparison
+open Marked
+namespace CompareMotion
+
+theorem direct (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A)
+    (p : Arrow A a x) (s : Direct A F J a) :
+    let R := T A F J a
+    let Z := H A F J x
+    let v := CoherentYoneda.EV.{1} (base A) (atTest A F J) a
+    let g := EveryInput.directAt A F J a x p
+    let h := WeakMap.thenWeak.{3,3,3} R R Z
+    WeakCone.component.{3,3} R Z (h v g) (h (WeakMap.identity.{3} R) g)
+      (EveryInput.onDirect A F J a x p) s = EveryInput.first A F J a s x p := rfl
+
+theorem projectedSection (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A)
+    (p : Arrow A a x) (s : Sections A F J a) :
+    let B := SpaceYoneda.B
+    let R := S A F J a
+    let Z := DirectedYoneda.H.{0,1} A x B F J
+    let v := AtSection.EV.{0,1} A a B F J
+    let g := EveryInput.sectionAt A F J a x p
+    let h := WeakMap.thenWeak.{1,1,1} R R Z
+    MapFrames.component.{1,1} R Z (h v g) (h (WeakMap.identity.{1} R) g)
+      (EveryInput.onSection A F J a x p) s = EveryInput.second A F J a s x p := rfl
+
+def directSquare (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A)
+    (p : Arrow A a x) (s t : Direct A F J a) (m : Arrow.{3} (T A F J a) s t) :=
+  let R := T A F J a
+  let Z := H A F J x
+  let v := CoherentYoneda.EV.{1} (base A) (atTest A F J) a
+  let g := EveryInput.directAt A F J a x p
+  let h := WeakMap.thenWeak.{3,3,3} R R Z
+  WeakMap.observe.{3,3} R Z [h v g,h (WeakMap.identity.{3} R) g,EveryInput.onDirect A F J a x p] [s,t,m]
+
+def sectionSquare (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A)
+    (p : Arrow A a x) (s t : Sections A F J a) (m : Arrow.{1} (S A F J a) s t) :=
+  let B := SpaceYoneda.B
+  let R := S A F J a
+  let Z := DirectedYoneda.H.{0,1} A x B F J
+  let v := AtSection.EV.{0,1} A a B F J
+  let g := EveryInput.sectionAt A F J a x p
+  let h := WeakMap.thenWeak.{1,1,1} R R Z
+  WeakMapGrayOplax.observe.{1,1} R Z [h v g,h (WeakMap.identity.{1} R) g,EveryInput.onSection A F J a x p] [s,t,m]
+
+def move (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a b : WObj A) (p : Arrow A a b) :=
+  VaryingInput.pull.{1} (base A) (atTest A F J) a b p
+
+def value (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a b : WObj A) (p : Arrow A a b)
+    (s : Direct A F J a) :
+    (fun j => SplitAction.send A F a b p (get A F J a s j)) = get A F J b (move A F J a b p s) :=
+  let K := base A
+  let Q := atTest A F J
+  let X := WHom.{1} K a b
+  let Y := WeakDiagrams.X.{1} K Q b
+  let R := Coherent.M.{1,1} X Y
+  let h := WActAt.{1,1} K Q a b (get A F J a s)
+  let k := VaryingInput.other.{1} K Q a b s
+  let u := VaryingInput.natural.{1} K Q a b s
+  WeakCone.send.{2,1} R Y (WeakDiagrams.ev.{1,1} X Y p) h k u.fst
+
+def natural (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a b : WObj A) (p : Arrow A a b)
+    (s : Direct A F J a) (d : ModificationPaths.Closure (Total.coslice A b)) :
+    uncurry A F J b (move A F J a b p s) = SpacePoint.restrict A a b p F J (uncurry A F J a s) :=
+  let K := Total.coslice A b
+  let u := move A F J a b p s
+  let t := uncurry A F J a s
+  let r := fun (v : J -> SplitAction.D A F a) (j : J) => SplitAction.send A F a b p (v j)
+  let h := Eq.trans (SpaceComparison.first A F J b u) (Eq.symm (value A F J a b p s))
+  let k := Eq.trans (congrArg r (Eq.symm (SpaceComparison.first A F J a s))) (SpacePoint.evaluation A a b p F J t)
+  SpaceYoneda.determined K d J (SpaceYoneda.pull A b F) (Total.source A b) (Total.cone A b)
+    (uncurry A F J b u) (SpacePoint.restrict A a b p F J t) (Eq.trans h k)
+end CompareMotion

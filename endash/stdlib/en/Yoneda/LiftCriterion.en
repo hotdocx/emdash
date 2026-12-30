@@ -1,0 +1,84 @@
+/- Detection in a weak category. Postcomposing the comparison by
+   any marked residual label must give a marked label. At the identity
+   label one must still remove the weak unitor. -/
+import Yoneda.LiftMarks
+open LocalFibre
+open Marked
+open AxisCells
+open LiftMarks
+namespace LiftCriterion
+
+def right.{j} (C : WeakCat j) (x y : WObj.{j} C) (e : Arrow.{j} C x y) :=
+  forall (z : WObj.{j} C) (r : Arrow.{j} C y z),
+    Mark.{j} C y z r -> Mark.{j} C x z (WComp.{j} C x y z r e)
+def left.{j} (C : WeakCat j) (x y : WObj.{j} C) (e : Arrow.{j} C x y) :=
+  forall (z : WObj.{j} C) (r : Arrow.{j} C z x),
+    Mark.{j} C z x r -> Mark.{j} C z y (WComp.{j} C z x y e r)
+
+def readRight.{j} (C : WeakCat j) (x y : WObj.{j} C) (e : Arrow.{j} C x y)
+    (t : right.{j} C x y e) : Mark.{j} C x y e :=
+  let i := WId.{j} C y
+  let u := WComp.{j} C x y y i e
+  let H := WHom.{j} C x y
+  let p := WLeft.{j} C x y e
+  let a := WLeftChoice.{j} C x y e
+  let q := WReverse.{j} H e u p a
+  adjust.{j} C x y u e q (t y i (LiftMarks.id.{j} C y))
+    (choose.{j} H u e q (WReverseChoice.{j} H e u p a))
+def readLeft.{j} (C : WeakCat j) (x y : WObj.{j} C) (e : Arrow.{j} C x y)
+    (t : left.{j} C x y e) : Mark.{j} C x y e :=
+  let i := WId.{j} C x
+  let u := WComp.{j} C x x y e i
+  let p := WRight.{j} C x y e
+  adjust.{j} C x y u e p (t x i (LiftMarks.id.{j} C x))
+    (choose.{j} (WHom.{j} C x y) u e p (WRightChoice.{j} C x y e))
+
+def test.{j} (g : InverseTree.Goal.{j}) :=
+  let C := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  Sigma (_ : right.{j} C x y f), left.{j} C x y f
+
+def give.{j} (g : InverseTree.Goal.{j}) (a : reversible.{j} g) : test.{j} g :=
+  let C := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd.fst
+  let f := g.snd.snd.snd
+  ((fun z r => paste.{j} C x y z f r a),
+    fun z r p => paste.{j} C z x y r f p a)
+
+def detect.{j} (g : InverseTree.Goal.{j}) (h : test.{j} g) : reversible.{j} g :=
+  readRight.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd h.fst
+
+-- Vary the entire target of the first Hom by a weak map, including
+-- the empty change. In particular this covers either whiskering.
+def Stable.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B) :=
+  let D := WHom.{j} B p.fst p.snd.fst
+  forall (L : WeakCat j) (R : Map.{j,j} D L),
+    test.{j} (top.{j} n L (send.{j,j} (Nat.succ n) D L R p.snd.snd))
+
+def stable.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : reversible.{j} (top.{j} (Nat.succ n) B p)) : Stable.{j} n B p :=
+  let D := WHom.{j} B p.fst p.snd.fst
+  fun L R => give.{j} (top.{j} n L (send.{j,j} (Nat.succ n) D L R p.snd.snd))
+    (preserve.{j} n D L R p.snd.snd h)
+
+def reflectId.{j} (n : Nat) :
+    forall (D : WeakCat j) (t : Cell.{j} (Nat.succ n) D),
+      reversible.{j} (top.{j} n D (send.{j,j} (Nat.succ n) D D (WeakMap.identity.{j} D) t)) ->
+      reversible.{j} (top.{j} n D t) :=
+  Iteration.natural.{j+1} (fun k => forall (D : WeakCat j) (t : Cell.{j} (Nat.succ k) D),
+    reversible.{j} (top.{j} k D (send.{j,j} (Nat.succ k) D D (WeakMap.identity.{j} D) t)) ->
+    reversible.{j} (top.{j} k D t))
+    (fun _ _ h => h)
+    (fun _ rec D t => rec (WHom.{j} D t.fst t.snd.fst) t.snd.snd) n
+
+def recover.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : Stable.{j} n B p) : reversible.{j} (top.{j} (Nat.succ n) B p) :=
+  let D := WHom.{j} B p.fst p.snd.fst
+  let I := WeakMap.identity.{j} D
+  reflectId.{j} n D p.snd.snd
+    (detect.{j} (top.{j} n D (send.{j,j} (Nat.succ n) D D I p.snd.snd)) (h D I))
+
+end LiftCriterion

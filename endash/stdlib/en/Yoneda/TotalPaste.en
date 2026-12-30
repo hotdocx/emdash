@@ -1,0 +1,38 @@
+import Yoneda.Total
+import HigherCategory.SignedComposition
+open Presented
+open LocalFibre
+open Total
+open SignedComposition
+namespace TotalPaste
+
+def root.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x : WObj.{max i j} (category.{i,j} A D)) :=
+  incomingId.{i,j} A D.fst (displayed.{i,j} A D) D.snd.snd x.fst x.snd
+    (weakUnit.{i,j} A D.fst D.snd.fst x.fst)
+
+def composite.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y z : WObj.{max i j} (category.{i,j} A D))
+    (f : Arrow.{max i j} (category.{i,j} A D) x y) (g : Arrow.{max i j} (category.{i,j} A D) y z) :=
+  incomingPaste.{i,j} A D.fst (displayed.{i,j} A D) D.snd.snd x.fst y.fst z.fst
+    f.fst g.fst x.snd y.snd z.snd f.snd g.snd
+    (weakPair.{i,j} A D.fst D.snd.fst x.fst y.fst z.fst f.fst g.fst)
+
+theorem atIdentity.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x : WObj.{max i j} (category.{i,j} A D)) :
+    WId.{max i j} (category.{i,j} A D) x = (WId.{i} A x.fst,root.{i,j} A D x) := rfl
+
+theorem atProduct.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y z : WObj.{max i j} (category.{i,j} A D))
+    (f : Arrow.{max i j} (category.{i,j} A D) x y) (g : Arrow.{max i j} (category.{i,j} A D) y z) :
+    WComp.{max i j} (category.{i,j} A D) x y z g f =
+      (WComp.{i} A x.fst y.fst z.fst g.fst f.fst,composite.{i,j} A D x y z f g) := rfl
+
+def restriction.{i,j} (A : WeakCat i) (D : Class.{i,j} A)
+    (x y : WObj.{max i j} (category.{i,j} A D))
+    (f g : Arrow.{max i j} (category.{i,j} A D) x y) :=
+  let K := WHom.{max i j} (category.{i,j} A D) x y
+  let P := WHom.{i} A x.fst y.fst
+  let u := WeakMap.local.{max i j,i} (category.{i,j} A D) A (projection.{i,j} A D) x y
+  WeakMap.local.{max i j,i} K P u f g
+end TotalPaste

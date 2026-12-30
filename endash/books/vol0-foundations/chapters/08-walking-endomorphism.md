@@ -31,8 +31,8 @@ The proof uses six interfaces:
   `E[k]`;
 - a displayed functor between two such families;
 - natural-number induction;
-- a carrier equivalence `TypeEquiv(A,B)`, consisting of maps and
-  inverse laws.
+- inverse data `A ≃ᵢ B`, from which `Equiv.ofInverseData` produces
+  an equivalence `A ≃ B` with contractible fibres.
 
 Chapters 1–7 develop these notions. This chapter uses them as a compact
 working language and returns to implementation names only in formal-status

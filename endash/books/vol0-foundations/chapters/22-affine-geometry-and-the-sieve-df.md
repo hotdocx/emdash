@@ -225,14 +225,13 @@ $$
 
 <!-- evidence:AFFINE-BASIC-OPEN-POINT-REPRESENTATION -->
 
-> **Formal status — checked, pointwise.** Evidence
-> `AFFINE-BASIC-OPEN-POINT-REPRESENTATION`. Both maps and both inverse laws in
-> (22.5) are constructed from the localization universal property, whole
-> ring-map extensionality, and proposition-valued unit evidence. The
-> equivalence is available for each test ring. Both sides retain their
-> functorial action through existing owners, but the active result does not
-> package these components as a whole natural equivalence or equality of
-> presheaves.
+> **Formal status — checked.** `AFFINE-BASIC-OPEN-POINT-REPRESENTATION`
+> uses the principal sieve. For the representation in (22.5) see
+> `AlgebraicGeometry.zariskiOpen_representable_by_localization`
+> in Volume II. For the given $S$, supply the unit, lift and its
+> two laws. The conclusion is inverse data at this $S$. A choice
+> for all $S$ would still have to respect change of test ring to
+> yield a natural comparison.
 
 That last qualification is not a defect in the mathematical idea. Formula
 (22.5) is exactly the component expected from representability, and its maps
@@ -316,12 +315,11 @@ multiplication is the algebra of intersection.
 
 <!-- evidence:AFFINE-BASIC-OPEN-INTERSECTION -->
 
-> **Formal status — checked, pointwise.** Evidence
-> `AFFINE-BASIC-OPEN-INTERSECTION`. The active maps give the equivalence
-> (22.6), and a supplied localization at $fg$ gives an executable two-step
-> representation of its right side with both component inverse laws. This is
-> not yet a whole-presheaf intersection theorem, an external naturality
-> family, a topology, or an appeal to univalence.
+> **Formal status — checked.** `AFFINE-BASIC-OPEN-INTERSECTION`
+> uses the invertibility sieve. The inverse data of (22.6) are
+> `AlgebraicGeometry.zariskiOpen_mul_inter_equiv` in Volume II.
+> The codomain retains a single point with two unit witnesses.
+> No choice of a localization is needed for this calculation.
 
 The formula is already the meet law of the Zariski lattice. Zeuner writes the
 standard compact-open support as $D(fg)=D(f)\wedge D(g)$. Here the same law is
@@ -405,13 +403,11 @@ at the computational boundary.
 
 <!-- evidence:AFFINE-BIG-SLICE-COORDINATES -->
 
-> **Formal status — checked.** Evidence `AFFINE-BIG-SLICE-COORDINATES`. The
-> conventional big affine slice, the whole coordinate presheaf, literal
-> charts, localization charts, commuting chart arrows, and the two
-> product/iterated-localization overlap directions are active. Coordinate
-> restriction along a chart arrow computes to its supplied whole ring map.
-> The big slice is not identified with a small site of opens and does not by
-> itself provide a topology, sheaf, locally ringed space, or complete scheme.
+> **Formal status — mathematical development.** The big slice
+> gives a proposed domain for the coordinate presheaf. The checked
+> principal sieve in `AFFINE-BIG-SLICE-COORDINATES` works on a
+> supplied site with restriction maps. One must still exhibit
+> that site and those maps for this interpretation.
 
 ## 22.6 Finite Families Generate The Big Zariski Topology
 
@@ -441,7 +437,8 @@ arrow in one selected family (22.8). The generators remember the family,
 coefficients, localization packages, and literal containments. They are
 witness-rich data, not merely truth values.
 
-Now intersect all Grothendieck topologies on the big affine slice that accept
+Assume the intersection hypothesis of Theorem 19.1 in a universe
+containing the chosen slice. Intersect all Grothendieck topologies on the big affine slice that accept
 those generators. The result is a lawful topology, denoted
 $J_{\mathrm{Zar}}^{\mathrm{big}}(R)$. Every selected finite family covers in
 it by construction, and it is least in the precise sense that
@@ -456,20 +453,19 @@ the statement that a sieve covers is proposition-valued. This is the same
 useful separation encountered in Chapter 19: rich evidence enters the
 generator; invariant coverhood leaves it.
 
-**Theorem 22.2 (the generated big Zariski topology).** The selected finite
+**Theorem 22.2 (the generated big Zariski topology).** Under the
+preceding size assumption, the selected finite
 unimodular localization families on all charts of the big affine slice
-generate a Grothendieck topology with computing generator inclusion and the
+generate a Grothendieck topology with generator inclusion and the
 leastness property above.
 
 <!-- evidence:AFFINE-BIG-ZARISKI-TOPOLOGY -->
 
-> **Formal status — checked.** Evidence `AFFINE-BIG-ZARISKI-TOPOLOGY`. Each
-> chosen localization is a whole internal chart arrow whose coordinate
-> restriction is the localization map. The generator retains finite
-> containment, and the generic generated-topology construction supplies a
-> lawful least topology. No global choice of localization packages,
-> cover-derivation syntax, coverhood decision procedure, subcanonicity theorem,
-> sheafification, or comparison with the small Zariski site is asserted.
+> **Formal status — mathematical development.** Apply Theorem 19.1
+> to the proposed generators. The sieve calculation in
+> `AFFINE-BIG-ZARISKI-TOPOLOGY` is one input. A formalization on
+> the big site still needs the size hypothesis, a package of the
+> generators and the topology laws.
 
 This construction parallels the finite Zariski coverage in Zeuner's
 functorial account, but the bookkeeping is arranged around sieves. A finite
@@ -543,13 +539,11 @@ selected sheaf without adding a new naturality square at every use.
 
 <!-- evidence:AFFINE-STRUCTURE-SHEAF-PRESENTATION -->
 
-> **Formal status — checked, assumption-explicit.** Evidence
-> `AFFINE-STRUCTURE-SHEAF-PRESENTATION`. Given a reflective
-> commutative-ring-valued sheafification capability, a sheaf object, and a
-> whole computational isomorphism to the coordinate presheaf, the active
-> presentation constructs the corresponding reflective ringed big site and
-> exposes the comparison at every chart. Neither the capability nor the
-> comparison is constructed by this affine layer.
+> **Formal status — mathematical development.** Here the ring-valued
+> reflector and the indicated comparison are hypotheses. The checked
+> calculation of `AFFINE-STRUCTURE-SHEAF-PRESENTATION` on an
+> already supplied system of rings does not construct them. In
+> particular, Theorem 20.2 concerns maps to a set-valued sheaf.
 
 There is a second locality condition that should not be confused with sheaf
 descent. Let $U$ be a chart, let $s\in\mathcal O_{\mathrm{coord}}(U)$, and
@@ -559,7 +553,7 @@ family. Cartier locality says that this restriction functor is an
 equivalence: every coherent family on the invertibility sieve glues uniquely
 to an element of the localized ring.
 
-The active affine locality capability supplies this whole equivalence for
+The assumed affine locality comparison supplies this whole equivalence for
 every chart, section, and supplied localization package. Its inverse is a
 whole glue functor, and both composite-functor laws are retained. Yet
 $D_U(s)$ need not cover $U$. Cartier locality describes the coordinate ring
@@ -602,15 +596,11 @@ already inherited from the functors and universal properties that own them.
 
 <!-- evidence:AFFINE-THIN-SCHEME-PRESENTATION -->
 
-> **Formal status — checked, assumption-explicit.** Evidence
-> `AFFINE-THIN-SCHEME-PRESENTATION`. The active affine presentation pairs the
-> supplied whole structure-sheaf presentation with supplied whole coordinate
-> localization locality. It projects the exact generated big-Zariski ringed
-> site, the whole coordinate comparison, and locality at each selected chart
-> and localization. The product ring
-> $\mathbb F_2\times\mathbb F_2$ supplies a closed reviewer in which the two
-> capabilities remain explicit inputs while the complementary-idempotent
-> cover, chart rings, restriction maps, and zero overlap compute.
+> **Formal status — mathematical development.** Formula (22.9)
+> retains the two supplied capabilities. The registered examples
+> of `AFFINE-THIN-SCHEME-PRESENTATION` concern the underlying
+> sieve and coordinates. Proving that the coordinate presheaf
+> is local remains a separate obligation here.
 
 The smallness of (22.9) is evidence of internal organization, not of missing
 coherence being ignored. The topology owns pullback stability and local
@@ -628,7 +618,7 @@ establish a stalk-local-ring theorem, or build a representation-independent
 category of affine schemes. Nor does it prove Zeuner's comparison between
 locally ringed lattices and functorial qcqs schemes.
 
-What it does construct is already a coherent geometric chain:
+The conditional construction has the following dependencies.
 
 $$
 \text{ring map}

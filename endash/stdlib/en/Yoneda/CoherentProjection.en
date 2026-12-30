@@ -1,0 +1,34 @@
+import Yoneda.Coherent
+open Coherent
+open LocalFibre
+open Marked
+namespace CoherentProjection
+
+def raw.{i,j} (A : WeakCat i) (B : WeakCat j) := WCoherentForget.{i,j} A B
+def project.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WeakCone.send.{max i (j+1),max i j} (M.{i,j} A B) (WeakMap.{i,j} A B)
+    (raw.{i,j} A B) F G
+
+theorem unit.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) :
+    project.{i,j} A B F F (WId.{max i (j+1)} (M.{i,j} A B) F) =
+      WId.{max i j} (WeakMap.{i,j} A B) F := rfl
+theorem pair.{i,j} (A : WeakCat i) (B : WeakCat j) (F G H : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (T.{i,j} A B F G)) (t : WObj.{max i (j+1)} (T.{i,j} A B G H)) :
+    project.{i,j} A B F H (WComp.{max i (j+1)} (M.{i,j} A B) F G H t s) =
+      WComp.{max i j} (WeakMap.{i,j} A B) F G H (project.{i,j} A B G H t) (project.{i,j} A B F G s) := rfl
+
+theorem pre.{j} (A B D : WeakCat j) (F : Map.{j,j} A B) (G H : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} B D G H)) :
+    let r := WeakCone.send.{j+1,j+1} (M.{j,j} B D) (M.{j,j} A D) (WPre.{j+1} C.{j} A B D F) G H s
+    let a := WeakMap.thenWeak.{j,j,j} A B D F
+    project.{j,j} A D (a G) (a H) r =
+      WeakCone.send.{j,j} (WeakMap.{j,j} B D) (WeakMap.{j,j} A D)
+        (WeakMap.precomposeWeak.{j,j,j} A B D F) G H (project.{j,j} B D G H s) := rfl
+theorem post.{j} (A B D : WeakCat j) (F G : Map.{j,j} A B) (H : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B F G)) :
+    let r := WeakCone.send.{j+1,j+1} (M.{j,j} A B) (M.{j,j} A D) (WPost.{j+1} C.{j} A B D H) F G s
+    let a := WeakMap.thenWeak.{j,j,j} A B D
+    project.{j,j} A D (a F H) (a G H) r =
+      WeakCone.send.{j,j} (WeakMap.{j,j} A B) (WeakMap.{j,j} A D)
+        (WeakMap.postcomposeWeak.{j,j,j} A B D H) F G (project.{j,j} A B F G s) := rfl
+end CoherentProjection

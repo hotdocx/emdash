@@ -1,0 +1,91 @@
+/- Project a change of whole sections, including its transported
+   endpoint equation. At a fixed vertex this gives the other inverse law. -/
+import Yoneda.Power
+open Power
+namespace Restrict
+
+def arrow (X D : StrictCat 0) (c : Obj X) (q r : Functor X D)
+    (f : Hom (Cat X D) q r) := f.atObj c
+
+def natural (X D : StrictCat 0) (c : Obj X) (q r u v : Functor X D)
+    (s : q = u) (t : r = v) (f : Hom (Cat X D) q r) :
+    let A := Cat X D
+    let e := fun (k : Functor X D) => k.map0 c
+    arrow X D c u v (Parameters.xy (Functor X D) (fun x y => Obj (Hom A x y)) q r u v s t f) =
+    Parameters.xy (Obj D) (fun x y => Obj (Hom D x y)) (q.map0 c) (r.map0 c) (u.map0 c) (v.map0 c)
+      (congrArg e s) (congrArg e t) (f.atObj c) :=
+  let A := Cat X D
+  let e := fun (k : Functor X D) => k.map0 c
+  let P := fun (x : Functor X D) (a : q = x) (y : Functor X D) (b : r = y) =>
+    arrow X D c x y (Parameters.xy (Functor X D) (fun m n => Obj (Hom A m n)) q r x y a b f) =
+    Parameters.xy (Obj D) (fun m n => Obj (Hom D m n)) (q.map0 c) (r.map0 c) (x.map0 c) (y.map0 c)
+      (congrArg e a) (congrArg e b) (f.atObj c)
+  Eq.rec (Functor X D) q (fun x a => P x a v t)
+    (Eq.rec (Functor X D) r (P q rfl) rfl v t) u s
+
+def project (X E D : StrictCat 0) (p : Functor E D) (c : Obj X) (q r : Functor X D)
+    (f : Hom (Cat X D) q r) (a : Sections X E D p q) (b : Sections X E D p r)
+    (h : Lift (Cat X E) (Cat X D) (post X E D p) q r f a b) :
+    Lift E D p (q.map0 c) (r.map0 c) (f.atObj c)
+      (value X E D p q c a) (value X E D p r c b) :=
+  let H := post X E D p
+  let d := H.map1 a.fst b.fst h.fst
+  let j := natural X D c (H.map0 a.fst) (H.map0 b.fst) q r a.snd b.snd d
+  (h.fst.atObj c, Eq.trans (Eq.symm j) (congrArg (arrow X D c q r) h.snd))
+
+theorem vertex (X E D : StrictCat 0) (p : Functor E D) (c : Obj X)
+    (x : Obj D) (a : Fibre E D p x) :
+    value X E D p (Based.constant X D x) c (constant X E D p x a) = a :=
+  Eq.rec (Obj D) (p.map0 a.fst)
+    (fun y r => value X E D p (Based.constant X D y) c (constant X E D p y (a.fst,r)) = (a.fst,r))
+    rfl x a.snd
+
+def same (E D : StrictCat 0) (p : Functor E D) (l : Left E D p)
+    (x : Obj D) (a b : Fibre E D p x) (h : Lift E D p x x (idCat D x) a b) : a = b :=
+  let P := fun (y : Obj D) (u : Fibre E D p y) => Lift E D p y y (idCat D y) u u
+  let i := Eq.rec (Obj D) (p.map0 a.fst) (fun y r => P y (a.fst,r))
+    (idCat E a.fst,rfl) x a.snd
+  let K := l x x (idCat D x) a
+  let T := Sigma (u : Fibre E D p x), Lift E D p x x (idCat D x) a u
+  congrArg (fun (z : T) => z.fst) (Eq.trans (Eq.symm (K.snd (a,i))) (K.snd (b,h)))
+
+theorem beta (X E D : StrictCat 0) (p : Functor E D) (b : Left E D p) (l : Lifting X E D p)
+    (c : Obj X) (t : Cone X c)
+    (k : arrow X X c (Based.constant X X c) (Based.id X) t = idCat X c)
+    (q : Functor X D) (a : Fibre E D p (q.map0 c)) :
+    value X E D p q c (extend X E D p l c t q a) = a :=
+  let x := q.map0 c
+  let u := Based.constant X D x
+  let h := constant X E D p x a
+  let s := extend X E D p l c t q a
+  let w := (uniqueLift X E D p l c t q a).fst.snd
+  let m := project X E D p c u q (apex X D c t q) h s w
+  let r := value X E D p u c h
+  let v := value X E D p q c s
+  let f := arrow X X c (Based.constant X X c) (Based.id X) t
+  let d := Eq.ndrec (Obj (Hom X c c)) f (fun g => Lift E D p x x (q.map1 c c g) r v) m (idCat X c) k
+  Eq.trans (Eq.symm (same E D p b x r v d)) (vertex X E D p c x a)
+
+def sections (X E D : StrictCat 0) (p : Functor E D) (b : Left E D p) (l : Lifting X E D p)
+    (c : Obj X) (t : Cone X c)
+    (k : arrow X X c (Based.constant X X c) (Based.id X) t = idCat X c)
+    (q : Functor X D) : Sections X E D p q ≃ Fibre E D p (q.map0 c) :=
+  Equiv.ofInverseData (Sections X E D p q) (Fibre E D p (q.map0 c))
+    (value X E D p q c,(extend X E D p l c t q,(eta X E D p l c t q,beta X E D p b l c t k q)))
+
+def represented (A : StrictCat 0) (a : Obj A) :=
+  sigmaFst A (Based.rays A a)
+
+def yoneda (A E : StrictCat 0) (p : Functor E A) (a : Obj A)
+    (b : Left E A p) (l : Lifting (BasedPositive.over A a) E A p) :
+    Sections (BasedPositive.over A a) E A p (represented A a) ≃ Fibre E A p a :=
+  sections (BasedPositive.over A a) E A p b l (BasedPositive.start A a)
+    (BasedPositive.initial A a) rfl (represented A a)
+
+def dependent (A : StrictCat 0) (a : Obj A) (E : StrictCat 0)
+    (p : Functor E (BasedPositive.over A a))
+    (b : Left E (BasedPositive.over A a) p)
+    (l : Lifting (BasedPositive.over A a) E (BasedPositive.over A a) p) :=
+  let X := BasedPositive.over A a
+  sections X E X p b l (BasedPositive.start A a) (BasedPositive.initial A a) rfl (Based.id X)
+end Restrict

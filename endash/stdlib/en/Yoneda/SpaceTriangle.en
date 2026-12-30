@@ -1,0 +1,55 @@
+import Yoneda.TriangleTransfer
+import Yoneda.SpaceYoneda
+open SpaceYoneda
+open ModificationPaths
+open SplitAction
+namespace SpaceTriangle
+
+def image (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a)) (U : Type)
+    (Q : Diag (Total.coslice A a)) (s : Native (Total.coslice A a) U Q) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  let t := give K U Q x h (ev K U Q x s)
+  Eq.ndrec.{1,0} (Native K U Q) t (fun w => ev K U Q x t = ev K U Q x w) rfl s (eta K l U Q x h s)
+
+def structural (A : WeakCat 0) (a : WObj A) (U : Type)
+    (Q : Diag (Total.coslice A a)) (s : Native (Total.coslice A a) U Q) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    let h := Total.cone A a
+    let q := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,Total.towards A a x]
+    rfl = Eq.trans (atCentre A a U Q (ev K U Q x s)) q :=
+  EvaluationTriangle.atCone.{0,1} (Total.coslice A a) B U Q (Total.source A a) (Total.cone A a)
+    (UnitAgreement.centre A a) s
+
+theorem first (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a)) (U : Type)
+    (Q : Diag (Total.coslice A a)) (s : Native (Total.coslice A a) U Q) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    rfl = Eq.trans (atCentre A a U Q (ev K U Q x s)) (image A a l U Q s) :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  let e := atCentre A a U Q (ev K U Q x s)
+  let u := ev K U Q x s
+  let v := ev K U Q x (give K U Q x h u)
+  let w := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,Total.towards A a x]
+  Eq.ndrec (v = u) w (fun p => (rfl : u = u) = Eq.trans e p)
+    (structural A a U Q s) (image A a l U Q s) (Eq.symm (projects K l U Q x h s x))
+
+theorem second (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a)) (U : Type)
+    (Q : Diag (Total.coslice A a)) (u : U -> D (Total.coslice A a) Q (Total.source A a)) :
+    let K := Total.coslice A a
+    let x := Total.source A a
+    let h := Total.cone A a
+    let v := ev K U Q x
+    let e := give K U Q x h
+    let p := TriangleTransfer.ap.{0,1} (U -> D K Q x) (Native K U Q) e u (v (e u)) (atCentre A a U Q u)
+    Eq.trans p (eta K l U Q x h (e u)) = rfl :=
+  let K := Total.coslice A a
+  let x := Total.source A a
+  let h := Total.cone A a
+  TriangleTransfer.second.{1,0} (Native K U Q) (U -> D K Q x) (ev K U Q x) (give K U Q x h)
+    (eta K l U Q x h) (atCentre A a U Q) (first A a l U Q) u
+end SpaceTriangle

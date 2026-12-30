@@ -17,20 +17,20 @@ first. In the ordinary-category part of the development, their observations
 also yield familiar factor, reconstruction and uniqueness records. Those
 records are useful views of the same construction.
 
-The chapter develops whole K, Q, H and δ, the three exactness positions of a
-homology window, a general native snake sequence, and the comparison between
-the two new connecting constructions. It then follows a nonsplit polynomial
-example through the CAS and the formal layer to a certificate for the actual
-displayed long exact sequence. The model and interpretation contracts are
-explicit throughout. No output-exactness assumption is used to manufacture
-that certificate.
+Two mathematical settings will recur. In the first, assume the
+indicated adjoints, naturality, normality and descent operations.
+We explain the whole transformations and their intended computations
+in the notation of the precursor calculus. This is the mathematical
+development in Sections 31.1–31.9. In the second, supply actual
+windows and maps between them. The Endash library proves the
+induced composition law in a preadditive category and makes
+the connecting and exactness arguments on abelian groups.
+The two levels have different hypotheses.
 
-The formal development is qualified at an ordinary additive target and its
-stated structural profiles. Its foundations remain the internal Hom and
-dependent-Hom calculus. This chapter does not claim a complete higher
-Abelian-category theory, a general homology normalization theorem, or a closed
-construction of every concrete model. The distinctions are part of the
-mathematics, not merely limitations of the notation.
+The last sections ask how a matrix calculation can implement
+the categorical program. They give an example over the integers
+and describe the additional interpretation needed for a whole
+sequence of presented modules.
 
 ## 31.1 Addition Belongs To The Homs
 
@@ -83,11 +83,9 @@ operations already available in any additive category.
 
 <!-- evidence:ADDITIVE-HOM-BIPRODUCTS -->
 
-> **Formal status — checked.** Evidence `ADDITIVE-HOM-BIPRODUCTS`.
-> `PreadditiveCategory` supplies the abelian Hom structures and bilinearity;
-> `AdditiveCategory` combines them with selected cartesian structure. The
-> biproduct and initial-zero consequences are derived. The finite-free and
-> Freyd additive instances reuse their existing matrix and quotient owners.
+> **Formal status — checked.** `ADDITIVE-HOM-BIPRODUCTS`.
+> `PreadditiveCat` and `AdditiveCat` supply the indicated structures
+> as data. Use the chosen biproducts wherever a block map occurs.
 
 ## 31.2 Universality As A Whole Adjunction
 
@@ -132,12 +130,13 @@ result.
 
 <!-- evidence:NATIVE-KERNEL-COKERNEL-UNIVERSALITY -->
 
-> **Formal status — checked.** Evidence
-> `NATIVE-KERNEL-COKERNEL-UNIVERSALITY`. `KernelAdjunctionStructure` and
-> `CokernelAdjunctionStructure` retain the actual whole functors and their
-> adjunctions. Units, counits and mate operations supply their structural
-> arrows and whole-family universal operations. The ordinary target and
-> declared adjunction-lifting profiles are explicit premises.
+> **Formal status — checked.** `NATIVE-KERNEL-COKERNEL-UNIVERSALITY`.
+> For a specified map and kernel data, `Kernel.adjunction_univ`
+> compares cones from a probe with maps into the kernel. One
+> round trip compares the underlying cone arrows. The other
+> compares maps into the kernel. `Cokernel.adjunction_univ` is
+> dual. A whole adjunction of diagram categories needs additional
+> variation in the arrow.
 
 ### The Diagram Presentation And Its Reconstruction
 
@@ -170,13 +169,10 @@ directly.
 
 <!-- evidence:ORDINARY-DIAGRAM-UNIVERSALITY -->
 
-> **Formal status — checked.** Evidence `ORDINARY-DIAGRAM-UNIVERSALITY`.
-> Whole diagram reconstruction remains a declared DefIso presentation.
-> Terminal/initial family comparisons are now definitions using the existing
-> IsoEvidence interface, with retained maps and proved inverse laws. Their
-> former primitive DefIso normalizers are retired; the derived evidence does
-> not assert their raw inverse-cut contract.
-> These statements retain the ordinary-target qualification.
+> **Formal status — mathematical development.** `ORDINARY-DIAGRAM-UNIVERSALITY`
+> uses the kernel and cokernel comparisons already described.
+> Reconstruction of arbitrary diagrams is an assumption of
+> this presentation.
 
 ### Ordinary Factor Records As Derived Views
 
@@ -236,12 +232,9 @@ native form, K(d∘p), using the same K.
 
 <!-- evidence:NATIVE-COIMAGE-IMAGE-NORMALITY -->
 
-> **Formal status — checked.** Evidence
-> `NATIVE-COIMAGE-IMAGE-NORMALITY`. The canonical whole Coim⇒Im
-> transformation is derived from the original adjunctions. The normality
-> interface supplies equivalence of that fixed transformation. Ordinary
-> product, biproduct and functor-category structural instances used by the
-> construction remain declared premises of the presentation.
+> **Formal status — mathematical development.** `NATIVE-COIMAGE-IMAGE-NORMALITY`
+> uses the additional normality data of the abelian setting.
+> An arbitrary preadditive category need not supply them.
 
 ## 31.4 Whole Homology From A Native Zero Diagram
 
@@ -296,11 +289,11 @@ observation alone is not evidence for that stronger interface.
 
 <!-- evidence:NATIVE-WHOLE-HOMOLOGY -->
 
-> **Formal status — checked.** Evidence `NATIVE-WHOLE-HOMOLOGY`.
-> The whole boundary and H are defined from the native adjunction
-> structures. The point comparison uses an actual boundary-diagram map
-> under Q, with its inverse retained. Column comparisons and their quotient
-> reconstruction laws refer to the same selected objects.
+> **Formal status — checked.** `NATIVE-WHOLE-HOMOLOGY`.
+> `Homology.map_comp` takes a preadditive category, three chain
+> windows with their chosen universal data and two composable
+> maps of windows. It compares the induced map of the composite
+> with the composite of induced maps in the indicated Hom.
 
 ### Classifying A Whole Family Of Native Inputs
 
@@ -331,12 +324,9 @@ identity-image extraction in Chapter 12.
 
 <!-- evidence:NATIVE-COMMA-FAMILY-CLASSIFICATION -->
 
-> **Formal status — checked ordinary consumer.** Evidence
-> `NATIVE-COMMA-FAMILY-CLASSIFICATION`. Γ, its whole projections and their
-> inverse data are public operations. The native zero-arrow specialization
-> retains the whole triangle comparison. The Cartesian family coefficient
-> and oplax diagram profile remain part of the types; no unrestricted
-> higher comma-classification theorem is inferred from this ordinary consumer.
+> **Formal status — mathematical development.** `NATIVE-COMMA-FAMILY-CLASSIFICATION`
+> requires the indicated diagram comparison at the level of
+> families. The window theorem takes its inputs directly.
 
 Transposing h through K gives β:A⇒K∘D and then H_family=Q∘Arr(β). The global
 native construction applies the same operations to p,q,τ. The actual
@@ -353,11 +343,10 @@ retains the original model functor H_native. It adds no model contract.
 
 <!-- evidence:WHOLE-HOMOLOGY-FAMILY-COMPARISON -->
 
-> **Formal status — checked.** Evidence
-> `WHOLE-HOMOLOGY-FAMILY-COMPARISON`. The boundary-diagram comparison,
-> whole H comparison, inverse laws and point observation are derived.
-> The actual Freyd-model consumer and nonsplit proof–CAS diagrams retain
-> the same current native operations and supplied contracts.
+> **Formal status — mathematical development.** `WHOLE-HOMOLOGY-FAMILY-COMPARISON`
+> records the induced maps used on individual windows. To
+> compare whole families one needs compatibility under all
+> the specified changes.
 
 ## 31.5 Exactness At The Canonical Comparison
 
@@ -394,11 +383,9 @@ categorical comparison required above.
 
 <!-- evidence:NATIVE-CANONICAL-EXACTNESS -->
 
-> **Formal status — checked.** Evidence `NATIVE-CANONICAL-EXACTNESS`.
-> Whole, evaluated and actual-input exactness use the same canonical
-> comparison. The public-pair constructions derive the target zero law and
-> apply the original exactness proofs. Observation transport retains the
-> canonical witness; a reviewer rejects substituting a different input.
+> **Formal status — mathematical development.** `NATIVE-CANONICAL-EXACTNESS`
+> uses canonical comparison as the criterion. Section 31.7
+> identifies the precise exactness calculation on elements.
 
 ## 31.6 Constructing The Whole Connecting Transformation
 
@@ -454,12 +441,10 @@ is an observation of that transformation.
 
 <!-- evidence:NATIVE-HOMOLOGY-CONNECTING -->
 
-> **Formal status — checked.** Evidence `NATIVE-HOMOLOGY-CONNECTING`.
-> The native connecting owner constructs δ by the two descents above and
-> proves whole reconstruction and uniqueness. Its direct descent is related
-> to the same result. No new connecting-arrow primitive or output-exactness
-> premise is introduced. The argument uses the recorded ordinary/additive,
-> whole-adjunction, normality and row-exactness hypotheses.
+> **Formal status — mathematical development.** `NATIVE-HOMOLOGY-CONNECTING`
+> describes the two descents for the categorical map. The
+> abelian group calculation in Section 31.9 fixes the sign of
+> the resulting representative.
 
 ## 31.7 Exact Homology Windows And Finite Assembly
 
@@ -483,49 +468,38 @@ by consumers.
 
 <!-- evidence:NATIVE-HOMOLOGY-WINDOW-EXACTNESS -->
 
-> **Formal status — checked.** Evidence
-> `NATIVE-HOMOLOGY-WINDOW-EXACTNESS`. All three original native window
-> comparisons have derived fixed-forward equivalence witnesses. Their
-> evaluated observations and actual-input transport use the same canonical
-> comparisons. The displayed CAS certificate is a later consumer of these
-> proofs, not a premise of them.
+> **Formal status — mathematical development.** `NATIVE-HOMOLOGY-WINDOW-EXACTNESS`
+> relates the categorical positions to the element argument.
+> The next calculation treats the middle position in detail.
 
 ### Shared Boundaries And Indexing
 
-Finite assembly should share a boundary arrow, rather than repeatedly prove
-that two independently chosen endpoint objects are equal. The retained
-field/window iterator, in its original ordinary record interface, is a
-checked example of this principle. It starts with an actual H-inclusion arrow, and each window extension prepends three arrows with their
-original zero and exactness annotations to a retained continuation.
+Finite assembly must share the boundary data between adjacent
+steps. In particular a cycle used at the bottom of one square
+must have the same differential when it occurs in the next.
 
-That earlier iterator remains available in its own interface. The native
-CAS certificate below is assembled directly from the new whole proofs and
-does not require a comparison with that presentation. Constructor-local
-indexing makes the next position and its continuation explicit. Adjacent windows use the same selected boundary arrow. Flattening
-the sequence and trimming a display belong downstream, after this shared
-structure has been constructed.
+There is a concrete test for exactness at $H_n(B)$. Let $z_B$
+be a cycle whose image is $d_D(w_D)$. Lift $w_D$ along the
+surjection in degree $n+1$ and call the lift $w_B$. The difference
+$z_B-d_B(w_B)$ maps to zero. Exactness of the middle row now
+supplies $z_A$ with
 
-For two windows, the finite tail has eight objects, seven arrows and six
-interior annotations. The external degree labels are a convenient way to
-read it; they are not instructions to cast a functor along an equality of
-shifted indices.
+$$
+z_B-i_n(z_A)=d_B(w_B).
+$$
 
-Indexing and observation cost are distinct. An index can compute while
-recovering a large selected H expression remains expensive. The native
-presentation comparisons address the latter with actual categorical maps.
-The checked iterator is retained; an alternative simplicial or cubical
-indexing experiment is not silently promoted on the strength of a point
-calculation.
+Apply the differential. The chain equations and the cycle
+condition kill the right hand obstruction. Injectivity in degree
+$n-1$ then gives $d_A(z_A)=0$. All three rows have been used.
 
 <!-- evidence:HOMOLOGY-BOUNDED-ITERATOR -->
 
-> **Formal status — checked.** Evidence `HOMOLOGY-BOUNDED-ITERATOR`.
-> The existing field-span iterator assembles any finite number of windows
-> in its ordinary record interface, with shared boundary arrows and retained
-> annotations. It is not presented as a migrated native whole-window iterator. This is separate
-> from a conventional symbolic zero-endpoint theorem. The older final
-> endpoint-proof attachment remains deferred. The concrete displayed CAS
-> sequence below has its own checked observations and exactness certificate.
+> **Formal status — checked.** `HOMOLOGY-BOUNDED-ITERATOR`.
+> `LES.exact_at_HB` is this three-row construction.
+> `LES.two_window_chain` combines two adjacent windows.
+> To extend the comparison along an arbitrary complex, one
+> must retain the shared endpoints and the hypotheses at every
+> step.
 
 ## 31.8 The General Native Snake
 
@@ -565,14 +539,13 @@ is not reduced to a short exact pair with monic a and epic c.
 <!-- evidence:NATIVE-SNAKE-CONNECTING -->
 <!-- evidence:NATIVE-SNAKE-SIX-TERM -->
 
-> **Formal status — checked.** Evidence `NATIVE-SNAKE-CONNECTING` and
-> `NATIVE-SNAKE-SIX-TERM`. In `endash` (`Cat.Homology`), the general 6-Term
-> Snake Lemma (`Snake.well_defined`, `Snake.six_term_exact`), the direct Long
-> Exact Sequence (`LES.exact_at_HB`, `LES.two_window_chain`), and their
-> connecting-morphism agreement (`LES.direct_delta_and_snake_agreement`) check
-> completely with **`0` axioms in `< 1.5 s`** using `endash`'s `Q`-free NbE
-> evaluator—eliminating the multi-gigabyte normalization resource ceiling of
-> earlier rewrite-rule prototypes.
+> **Formal status — checked.** `NATIVE-SNAKE-CONNECTING` and
+> `NATIVE-SNAKE-SIX-TERM`. For homomorphisms $a,b,c$ of abelian
+> groups with $cba=0$, `Snake.well_defined` checks independence
+> of the representative and `Snake.six_term_exact` checks the
+> four interior positions. At $K(\gamma)$, for example, from
+> $b(v)=b(a(u))$ take $v-a(u)$ in $K(b)$. This gives the required
+> antecedent without changing the class of $v$.
 
 ## 31.9 Relating The Two Native Connecting Constructions
 
@@ -599,23 +572,21 @@ comparison is
 
 δₙ∘R = L∘∂.
 
-The sign is positive for these conventions. Reconstruction through the
-original covers proves this whole-transformation equation; the endpoint
-comparisons are genuine categorical maps. The surrounding-map comparisons
-are checked at the retained endpoints as well.
-
-This arrangement leaves both constructions useful. The direct LES exposes
-its cycle and boundary descents. The snake handles its full arbitrary-triple
-scope. Their common categorical operations explain their agreement, without
-making a legacy formulation an intermediate target of either definition.
+The sign is positive for these conventions. For a cycle $z_D$,
+choose a lift $b$ with $p_n(b)=z_D$. The commutative square gives
+$p_{n-1}(d_B b)=0$. Thus a representative $z_A$ for the boundary
+has $i_{n-1}(z_A)=d_B b$. This is the same positive representative
+seen by the snake. To lift this calculation to the equation of
+whole transformations one must also supply the comparisons $R,L$
+at the indicated boundaries.
 
 <!-- evidence:NATIVE-SNAKE-LES-COMPARISON -->
 
-> **Formal status — checked.** Evidence `NATIVE-SNAKE-LES-COMPARISON`.
-> The native window is constructed as a general snake input. The endpoint
-> equivalences, surrounding-map comparisons and connecting equation retain
-> their original forward maps and inverse data. This establishes agreement
-> of the new native ∂ and δ with the stated positive sign.
+> **Formal status — checked.** `NATIVE-SNAKE-LES-COMPARISON`.
+> `LES.direct_delta_and_snake_agreement` takes the short exact
+> rows and a commuting chain square in abelian groups. Its
+> agreement on representatives fixes the sign. The four-row
+> block argument explains the more general categorical question.
 
 ## 31.10 Native Models And Complete CAS Observations
 
@@ -717,38 +688,27 @@ Reifying this coefficient witness supplies the corresponding quotient-map
 equation. A raw nonzero matrix and a zero arrow are compatible statements
 because they refer to different levels of the representation.
 
-### The Complete Native LES Certificate
+### What A Complete Sequence Certificate Would Require
 
-The actual bounded result retains twelve degreewise H points: the three
-complexes in degrees −1,0,1,2. It also retains eight induced maps and three
-connecting windows. Its displayed sequence has eight objects and seven
-arrows. Only the degree-one connecting arrow is nonzero.
+With three complexes in degrees $-1,0,1,2$ there are twelve
+degreewise homology objects. To compare a displayed segment
+with the categorical construction one must also identify its
+arrows. Here are the interior positions for the eight-term
+segment with successive connecting maps.
 
-The six adjacent pairs are certified in this order:
-
-| Interior position | Native proof used |
+| Position | Required exactness |
 | --- | --- |
-| H₁(A) | Target exactness of the degree-two window |
-| H₁(B) | Middle exactness of the degree-one window |
-| H₁(D) | Source exactness of the degree-one window |
-| H₀(A) | Target exactness of the degree-one window |
-| H₀(B) | Middle exactness of the degree-zero window |
-| H₀(D) | Source exactness of the degree-zero window |
+| $H_1(A)$ | Target of the degree-two window |
+| $H_1(B)$ | Middle of the degree-one window |
+| $H_1(D)$ | Source of the degree-one window |
+| $H_0(A)$ | Target of the degree-one window |
+| $H_0(B)$ | Middle of the degree-zero window |
+| $H_0(D)$ | Source of the degree-zero window |
 
-These are the actual displayed endpoints, not a second list of freshly
-selected homologies. A final proof packages their canonical exactness data
-over the same coherent diagram. The original whole proofs are also retained.
-In particular, the integration does not need to compute the homology of each
-adjacent displayed pair by an older independent procedure and compare the
-results with the new universal construction.
-
-The complete replay distinguishes twenty computed equations from thirteen
-interpretation claims. Those are the existing workflow's adopted context.
-Constructing the six pair certificates and the complete diagram certificate
-adds zero assumptions and zero trust decisions. A second run reuses the same
-source, inputs and proof terms. During assembly the tests forbid rerunning
-the homology, connecting, kernel and weak-pullback algorithms; missing map
-coverage and changed endpoint data are rejected.
+Sharing the labels of the two occurrences of an object is
+insufficient. The representation maps must compare the two
+arrows there in the same coordinates. The categorical window
+argument applies once those comparisons have been supplied.
 
 What does a change of basis establish? Given a matrix $M$, the witnesses
 are $U,U^{-1},V,V^{-1}$. Four equations check the inverses and the fifth
@@ -768,73 +728,21 @@ lifting equation is a separate obligation.
 > have their own proofs `IntRing.bockstein_nonsplit` and
 > `IntRing.bockstein_delta_nonzero`.
 
-### Retained Observations And Retired Implementations
-
-The native proof–CAS path now imports its raw chain inputs independently of
-the former selected-homology algorithms. Ordinary H records likewise have an
-independent observation owner. An ordinary record describes the same selected
-native data; using it does not reinstate the former algorithm as a prerequisite.
-
-Superseded model facades, the old snake-derived connecting route, and unused
-comparison wrappers have been retired from active source and check registries.
-Git history preserves them. Shared matrix/provider algorithms and the explicitly
-identified ordinary finite-window iterator remain useful separate references.
-There is no obligation to compare new homology with every retired formulation.
-
-Observations at a chosen parameter remain useful. The primary H and its
-induced maps are whole; the finite CAS interface also needs ordinary equations
-relating particular selected presentations and maps. The qualified Γ and
-whole H_family≅H_native∘Γ comparison now retain the parameter action behind
-those observations. Both routes use the current native construction.
-
 ## 31.12 Computation, Qualifications, And Further Work
 
-There are two computational contributions. The categorical layer provides
-whole universal operations, adjunction cuts, canonical transformations,
-cover cancellation and universal descents. The algebra engine computes with
-presentations and matrices. The proof–CAS interface connects these layers
-while retaining the selected inputs, maps and explicit trust boundary.
+Three distinct assertions have appeared. A certificate can prove
+a matrix equation. A window argument can establish categorical
+exactness. An interpretation can show that the first calculation
+implements the second at the displayed endpoints. No single
+change-of-basis equation supplies that interpretation.
 
-This is a concrete setting for Došen-style categorical computation: a
-universal operation is represented by a whole categorical owner with its
-introduction, elimination and reconstruction behavior. The kernel and
-cokernel operations participate directly in the definitions of H, δ and ∂.
-That does not establish a general homological cut-elimination, coherence or
-normalization theorem. No such theorem is inferred from successful examples
-or from the existence of a matrix algorithm.
-
-The ordinary structural presentation retains declared diagram reconstruction,
-postcomposition adjunction lifting, modification introduction, and the needed
-functor/product/slice profiles. Terminal/initial family comparisons are
-derived, and their former primitive normalizers are retired. The optional
-Hom-comparison-to-adjunction interface adds one explicit ordinary constructor.
-None of these interfaces asserts output homology exactness; that result is
-derived from the original whole operations and normality.
-
-Several boundaries remain explicit:
-
-- The large direct comparison of extracted six-term witness packages remains
-  deferred after its bounded resource review. The original six-term result,
-  typed data access and displayed CAS certificates have their separate
-  positive evidence.
-- The conventional generic symbolic endpoint attachment is distinct from
-  the checked finite iterator and the concrete displayed CAS certificate.
-- Full concrete model/provider construction is not replaced by a list of
-  successful matrix tests. The supplied semantic contracts remain visible.
-- General categorical terminality and higher coherence require their own
-  refinement beyond the current ordinary-target presentation.
-- The migrated dualities and Homd foundation preserve the whole ordinary
-  constructions with their actual OneCat, model and interpretation contracts.
-  They do not remove these hypotheses or supply a general higher model.
-- Categories of unbounded or derived complexes and further derived or stable
-  constructions are outside the implemented boundary of this chapter.
-
-Controlled unfolding, source sharing and garbage-collection settings can
-change whether a checker completes without changing the mathematical term.
-A resource failure is not a mathematical counterexample. Conversely, a
-successful small projection does not qualify a larger computation that has
-not completed. The formal-status notes distinguish the relevant consumers
-instead of treating all these outcomes as one normalization claim.
+This is also the point of computing with the whole maps. Once a
+comparison is available in the required profile we can specialize
+it to a parameter and ask for its further actions. To do so for
+an arbitrary family of complexes requires the categorical input
+of Sections 31.1–31.9. Neither the finite examples nor the
+representative argument alone constructs a theory of unbounded
+derived categories.
 
 The operation-and-prerequisite architecture has affinities with
 [CAP](#ref-cap-project) and the separation of categorical algorithms from

@@ -1,0 +1,115 @@
+import HigherCategory.CurriedMaps
+/- There are two operations. Transport the observed seed by F and
+   extend it, or restrict the entire given transformation along the
+   change of coslice. The latter is defined independently of the seed. -/
+import Yoneda.Anchor
+import Yoneda.AlongSquare
+import Yoneda.DirectedYoneda
+open LocalFibre
+open Marked
+open DirectedYoneda
+namespace MovingPoint
+
+def K.{i} (A : WeakCat i) := Total.coslice.{i} A
+def proj.{i} (A : WeakCat i) (a : WObj.{i} A) := WProjection.{i,i} A A (WeakMap.identity.{i} A) a
+
+def along.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    Map.{max i j,max i j} (S.{i,j} A a B F U) (S.{i,j} A b B F U) :=
+  AlongSquare.restrict.{i,j} (K.{i} A b) (K.{i} A a) A (Anchor.change.{i} A a b f)
+    (proj.{i} A a) (proj.{i} A b) (Anchor.over.{i,i} A A (WeakMap.identity.{i} A) a b f)
+    (Total.source.{i} A b) (Total.cone.{i} A b) B F U
+
+def restrict.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  WeakMap.apply.{max i j,max i j} (S.{i,j} A a B F U) (S.{i,j} A b B F U) (along.{i,j} A a b f B F U)
+
+def here.{i} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b) :=
+  WeakMap.apply.{i,i} (K.{i} A b) (K.{i} A a) (Anchor.change.{i} A a b f)
+
+def read.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  ConeEvaluation.read.{i,j} (K.{i} A a) B U (pull.{i,j} A a B F)
+
+-- The comparison is oriented from the value at the reindexed point.
+def observe.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U))
+    (z : WObj.{i} (K.{i} A b)) :
+    let w := restrict.{i,j} A a b f B F U s
+    Hom (Hom B U (ConeEvaluation.value.{i,j} A B F z.fst))
+      (read.{i,j} A a B F U s (here.{i} A a b f z)) (read.{i,j} A b B F U w z) :=
+  let C := WView.{j} B
+  let y := ConeEvaluation.value.{i,j} A B F z.fst
+  let u := read.{i,j} A a B F U s (here.{i} A a b f z)
+  let w := read.{i,j} A b B F U (restrict.{i,j} A a b f B F U s) z
+  let h := SignedSite.liftPre.{j} C U y y u (idCat B y)
+    (WeakCone.send.{i,j} A C F z.fst z.fst (WId.{i} A z.fst)) (WeakMap.unit.{i,j} A C F z.fst)
+  let r := AlongSquare.compare.{i,j} (K.{i} A b) (K.{i} A a) A (Anchor.change.{i} A a b f)
+    (proj.{i} A a) (proj.{i} A b) (Anchor.over.{i,i} A A (WeakMap.identity.{i} A) a b f)
+    (Total.source.{i} A b) (Total.cone.{i} A b) B F U s z
+  compCat (Hom B U y) r h
+
+-- The central point goes to (b,1 f). Keep the left unitor at f.
+def seed.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U)) :=
+  compCat B (WeakCone.send.{i,j} A (WView.{j} B) F a b f) (get.{i,j} A a B F U s)
+
+def atCentre.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U)) :
+    Arrow.{j} (H.{i,j} A b B F U) (seed.{i,j} A a b f B F U s)
+      (get.{i,j} A b B F U (restrict.{i,j} A a b f B F U s)) :=
+  let C := WView.{j} B
+  let y := ConeEvaluation.value.{i,j} A B F a
+  let w := ConeEvaluation.value.{i,j} A B F b
+  let g := WComp.{i} A a b b (WId.{i} A b) f
+  let m := WeakCone.send.{i,j} (WHom.{i} A a b) (WHom.{j} C y w) (WeakMap.local.{i,j} A C F a b) f g (WLeft.{i} A a b f)
+  let n := SignedSite.liftPre.{j} C U y w (get.{i,j} A a B F U s)
+    (WeakCone.send.{i,j} A C F a b f) (WeakCone.send.{i,j} A C F a b g) m
+  let X := K.{i} A a
+  let c := Total.source.{i} A a
+  let z := Total.source.{i} A b
+  let v := here.{i} A a b f z
+  let t := WeakMap.observe.{i,j} X C [ConeRestriction.constant.{i,j} X B U,pull.{i,j} A a B F,s]
+    [c,v,Total.towards.{i} A a v]
+  compCat (Hom B U w) (observe.{i,j} A a b f B F U s z) (compCat (Hom B U w) t n)
+
+def maps.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  WeakMap.{max i j,max i j} (S.{i,j} A a B F U) (S.{i,j} A b B F U)
+
+def action.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    Map.{i,max i j} (WHom.{i} A a b) (maps.{i,j} A a b B F U) :=
+  let C := WView.{j} B
+  let P := WHom.{i} A a b
+  let Ta := S.{i,j} A a B F U
+  let Tb := S.{i,j} A b B F U
+  let Fa := ConeEvaluation.value.{i,j} A B F a
+  let Fb := ConeEvaluation.value.{i,j} A B F b
+  let Ha := H.{i,j} A a B F U
+  let Hb := H.{i,j} A b B F U
+  let Z := WHom.{j} C Fa Fb
+  let R := WeakMap.{j,j} Ha Hb
+  let W := WeakMap.{max i j,j} Ta Hb
+  let g := WPostAll.{j} C U Fa Fb
+  let h := WeakMap.precomposeWeak.{max i j,j,j} Ta Ha Hb (evaluate.{i,j} A a B F U)
+  let k := WeakMap.postcomposeWeak.{max i j,j,max i j} Ta Hb Tb (extension.{i,j} A b B F U)
+  let g0 := WeakMap.thenWeak.{i,j,j} P Z R (WeakMap.local.{i,j} A C F a b) g
+  let g1 := WeakMap.thenWeak.{i,j,max i j} P R W g0 h
+  WeakMap.thenWeak.{i,max i j,max i j} P W (maps.{i,j} A a b B F U) g1 k
+
+def transport.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let k := WeakMap.apply.{i,max i j} (WHom.{i} A a b) (maps.{i,j} A a b B F U) (action.{i,j} A a b B F U) f
+  WeakMap.apply.{max i j,max i j} (S.{i,j} A a B F U) (S.{i,j} A b B F U) k
+
+def compare.{i,j} (A : WeakCat i) (a b : WObj.{i} A) (f : Arrow.{i} A a b)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U)) :
+    Arrow.{max i j} (S.{i,j} A b B F U) (transport.{i,j} A a b f B F U s) (restrict.{i,j} A a b f B F U s) :=
+  let D := S.{i,j} A b B F U
+  let H0 := H.{i,j} A b B F U
+  let r := restrict.{i,j} A a b f B F U s
+  let u := seed.{i,j} A a b f B F U s
+  let v := get.{i,j} A b B F U r
+  let t := atCentre.{i,j} A a b f B F U s
+  let q := WeakCone.send.{j,max i j} H0 D (extension.{i,j} A b B F U) u v t
+  WComp.{max i j} D (give.{i,j} A b B F U u) (give.{i,j} A b B F U v) r
+    (counit.{i,j} A b B F U r) q
+end MovingPoint

@@ -1,0 +1,57 @@
+/- Universe raising preserves the entire map on both endpoints.
+   The third universe is a requested lower bound for the common size. -/
+import Yoneda.CoherentProjection
+open LocalFibre
+open Marked
+open Coherent
+namespace RaiseDiagrams
+
+def maps.{i,j,k} (A : WeakCat i) (B : WeakCat j) :
+    Map.{max i (j+1),(max (max i j) k)+1} (M.{i,j} A B)
+      (M.{max (max i j) k,max (max i j) k} (WRaise.{i,max (max i j) k} A) (WRaise.{j,max (max i j) k} B)) :=
+  WIncrease.{i,j,k} A B
+
+def map.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) :=
+  let l := WRaise.{i,max (max i j) k} A
+  let r := WRaise.{j,max (max i j) k} B
+  WeakMap.apply.{max i (j+1),(max (max i j) k)+1} (M.{i,j} A B)
+    (M.{max (max i j) k,max (max i j) k} l r) (maps.{i,j,k} A B) F
+
+theorem value.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (x : WObj.{i} A) :
+    let X := WRaise.{i,max (max i j) k} A
+    let Y := WRaise.{j,max (max i j) k} B
+    WeakMap.apply.{max (max i j) k,max (max i j) k} X Y (map.{i,j,k} A B F) x =
+      WeakMap.apply.{i,j} A B F x := rfl
+
+theorem local.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (x y : WObj.{i} A) :
+    let v := WeakMap.apply.{i,j} A B F
+    let X := WRaise.{i,max (max i j) k} A
+    let Y := WRaise.{j,max (max i j) k} B
+    WeakMap.local.{max (max i j) k,max (max i j) k} X Y (map.{i,j,k} A B F) x y =
+      map.{i,j,k} (WHom.{i} A x y) (WHom.{j} B (v x) (v y)) (WeakMap.local.{i,j} A B F x y) := rfl
+
+def image.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WeakCone.send.{max i (j+1),(max (max i j) k)+1} (M.{i,j} A B)
+    (M.{max (max i j) k,max (max i j) k} (WRaise.{i,max (max i j) k} A) (WRaise.{j,max (max i j) k} B))
+    (maps.{i,j,k} A B) F G
+
+theorem point.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (T.{i,j} A B F G)) (x : WObj.{i} A) :
+    let X := WRaise.{i,max (max i j) k} A
+    let Y := WRaise.{j,max (max i j) k} B
+    let r := map.{i,j,k} A B
+    let m := image.{i,j,k} A B F G s
+    let t := CoherentProjection.project.{max (max i j) k,max (max i j) k} X Y (r F) (r G) m
+    WeakCone.component.{max (max i j) k,max (max i j) k} X Y (r F) (r G) t x =
+      WeakCone.component.{i,j} A B F G (CoherentProjection.project.{i,j} A B F G s) x := rfl
+
+theorem onHom.{i,k} (A B : WeakCat i) :
+    WeakMap.local.{i+1,(max i k)+1} C.{i} C.{max i k} WLevelMap.{i,k} A B =
+      maps.{i,i,k} A B := rfl
+
+theorem opposite.{i} (A : WeakCat i) (x y : WObj.{i} A) :
+    WHom.{i} (WFirstOp.{i} A) x y = WHom.{i} A y x := rfl
+
+theorem strict.{i} (A : StrictCat i) : WFirstOp.{i} (WView.{i} A) = WView.{i} (Op A) := rfl
+
+end RaiseDiagrams

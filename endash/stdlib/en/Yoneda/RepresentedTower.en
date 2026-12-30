@@ -1,0 +1,60 @@
+/- Each input pair belongs to the Hom selected by the previous pair.
+   Retain a classifier for the resulting category at arbitrary finite
+   depth. False selects incoming legs, true selects outgoing legs. -/
+import Yoneda.SignedTotal
+import HigherCategory.Iteration
+open SignedTotal
+open Presented
+namespace RepresentedTower
+
+def inputs.{k} (n : Nat) : WeakCat k -> Type k :=
+  Iteration.natural.{k+1} (fun _ => WeakCat k -> Type k)
+    (fun _ => Unit)
+    (fun _ rest C => Sigma (x : WObj.{k} C), Sigma (y : WObj.{k} C), rest (WHom.{k} C x y)) n
+
+def endAt.{k} (n : Nat) : forall (C : WeakCat k), inputs.{k} n C -> WeakCat k :=
+  Iteration.natural.{k+1} (fun j => forall (C : WeakCat k), inputs.{k} j C -> WeakCat k)
+    (fun C _ => C)
+    (fun _ recur C p => recur (WHom.{k} C p.fst p.snd.fst) p.snd.snd) n
+
+def flip := Iteration.sign (fun _ => Bool) true false
+def side (n : Nat) : Bool -> Bool :=
+  Iteration.natural (fun _ => Bool -> Bool) (fun s => s) (fun _ f s => f (flip s)) n
+
+def total.{i,j} (A : WeakCat i) (D : Class.{i,j} A) :=
+  Iteration.sign.{(max i j)+1} (fun _ => WeakCat.{max i j})
+    (Total.category.{i,j} A D) (outgoing.{i,j} A D)
+
+def Represents.{i,j} (s : Bool) (C : WeakCat.{max i j}) :=
+  Sigma (A : WeakCat i), Sigma (D : Class.{i,j} A), total.{i,j} A D s = C
+
+def Step.{i,j} (s : Bool) (C : WeakCat.{max i j}) :=
+  forall (x y : WObj.{max i j} C), Represents.{i,j} (flip s) (WHom.{max i j} C x y)
+
+def restrict.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) :
+    Step.{i,j} s (total.{i,j} A D s) :=
+  Iteration.sign.{(max i j)+1} (fun t => Step.{i,j} t (total.{i,j} A D t))
+    (fun x y => (WHom.{i} A x.fst y.fst,(afterIn.{i,j} A D x y,rfl)))
+    (fun x y => (WHom.{i} A x.fst y.fst,(afterOut.{i,j} A D x y,rfl))) s
+
+def next.{i,j} (s : Bool) (C : WeakCat.{max i j}) (r : Represents.{i,j} s C) : Step.{i,j} s C :=
+  let A := r.fst
+  let D := r.snd.fst
+  Eq.ndrec.{(max i j)+1,(max i j)+1} (WeakCat.{max i j}) (total.{i,j} A D s)
+    (Step.{i,j} s) (restrict.{i,j} A D s) C r.snd.snd
+
+def stays.{i,j} (n : Nat) :
+    forall (s : Bool) (C : WeakCat.{max i j}) (_ : Represents.{i,j} s C) (p : inputs.{max i j} n C),
+      Represents.{i,j} (side n s) (endAt.{max i j} n C p) :=
+  Iteration.natural.{(max i j)+1}
+    (fun k => forall (s : Bool) (C : WeakCat.{max i j}) (_ : Represents.{i,j} s C)
+      (p : inputs.{max i j} k C), Represents.{i,j} (side k s) (endAt.{max i j} k C p))
+    (fun _ _ r _ => r)
+    (fun _ ih s C r p => ih (flip s) (WHom.{max i j} C p.fst p.snd.fst)
+      (next.{i,j} s C r p.fst p.snd.fst) p.snd.snd) n
+
+def classify.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) :=
+  stays.{i,j} n s (total.{i,j} A D s) (A,(D,rfl)) p
+
+end RepresentedTower

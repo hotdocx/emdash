@@ -1,0 +1,68 @@
+/- The actual composite at both ends. No conversion or inverse of
+   a general section is assumed. -/
+import Yoneda.WholeReturn
+import Yoneda.MapBeta
+import Yoneda.EvaluationTriangle
+open LocalFibre
+open Marked
+open DirectedYoneda
+namespace AtSection
+
+def EV.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let T := S.{i,j} A a B F U
+  let Y := H.{i,j} A a B F U
+  WeakMap.thenWeak.{max i j,j,max i j} T Y T (evaluate.{i,j} A a B F U) (extension.{i,j} A a B F U)
+def VE.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let T := S.{i,j} A a B F U
+  let Y := H.{i,j} A a B F U
+  WeakMap.thenWeak.{j,max i j,j} Y T Y (extension.{i,j} A a B F U) (evaluate.{i,j} A a B F U)
+
+def eta.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let Y := H.{i,j} A a B F U
+    Arrow.{j} (WeakMap.{j,j} Y Y) (WeakMap.identity.{j} Y) (VE.{i,j} A a B F U) :=
+  let Y := H.{i,j} A a B F U
+  let l := WeakMap.identity.{j} Y
+  let n := roundTrip.{i,j} A a B F U
+  let r := MapBeta.expand.{i,j} (Total.coslice.{i} A a) B (Total.source.{i} A a) (Total.cone.{i} A a)
+    U (pull.{i,j} A a B F)
+  WComp.{j} (WeakMap.{j,j} Y Y) l n (VE.{i,j} A a B F U) r (EvaluationTriangle.unitAt.{i,j} A a B F U)
+
+def eps.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let T := S.{i,j} A a B F U
+    Arrow.{max i j} (WeakMapGrayOplax.{max i j,max i j} T T) (EV.{i,j} A a B F U) (WeakMap.identity.{max i j} T) :=
+  WholeReturn.counit.{i,j} (Total.coslice.{i} A a) B (Total.source.{i} A a) (Total.cone.{i} A a)
+    U (pull.{i,j} A a B F)
+
+def enter.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let Y := H.{i,j} A a B F U
+  WeakCone.component.{j,j} Y Y (WeakMap.identity.{j} Y) (VE.{i,j} A a B F U) (eta.{i,j} A a B F U)
+
+def leave.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let T := S.{i,j} A a B F U
+  MapFrames.component.{max i j,max i j} T T (EV.{i,j} A a B F U) (WeakMap.identity.{max i j} T)
+    (eps.{i,j} A a B F U)
+
+def first.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (s : WObj.{max i j} (S.{i,j} A a B F U)) :
+    let T := S.{i,j} A a B F U
+    let Y := H.{i,j} A a B F U
+    let u := get.{i,j} A a B F U s
+    let r := give.{i,j} A a B F U u
+    let v := evaluate.{i,j} A a B F U
+    let e := WeakCone.send.{max i j,j} T Y v r s (leave.{i,j} A a B F U s)
+    let d := get.{i,j} A a B F U r
+    let p := WComp.{j} Y u d u e (enter.{i,j} A a B F U u)
+    Arrow.{j} (WHom.{j} Y u u) (WId.{j} Y u) p :=
+  EvaluationTriangle.first.{i,j} A a B F U s
+
+def secondBoundary.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : WObj.{j} (H.{i,j} A a B F U)) :=
+  let T := S.{i,j} A a B F U
+  let Y := H.{i,j} A a B F U
+  let e := extension.{i,j} A a B F U
+  let s := give.{i,j} A a B F U u
+  let d := get.{i,j} A a B F U s
+  let v := give.{i,j} A a B F U d
+  let w := WeakCone.send.{j,max i j} Y T e u d (enter.{i,j} A a B F U u)
+  WComp.{max i j} T s v s (leave.{i,j} A a B F U s) w
+end AtSection

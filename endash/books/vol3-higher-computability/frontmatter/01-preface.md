@@ -18,12 +18,19 @@ and directed categories:
 2. **Homotopy & Directed Structure Beyond Sets**: When carriers are 1-groupoids
    or $\infty$-groupoids (`Circle`, deloopings $BG$, directed `WalkingEnd`
    transducers), realizer tracking interacts nontrivially with path spaces and
-   univalence. On the positive side, untruncated higher PCAs, higher assemblies,
-   and directed Turing categories retain coherent path and 2-cell transport. On
-   the negative side, untracked excluded middle collides with internal Church's
-   Thesis, and nontrivial $G$-torsors over connected groupoids obstruct any
-   single small partial-map classifier across untruncated groupoids.
+   univalence. For example, transporting along two different Boolean
+   universe loops can give different outputs from the same
+   input. A single deterministic realizer that cannot distinguish
+   the loops would have to give the same output. Chapter 15
+   tests this incompatibility.
 
-Every definition, theorem, and LCF trace certificate in this volume is checked
-from scratch by `endash`'s `19,346 LOC` zero-dependency Glued-NbE kernel with
-zero postulated axioms.
+The program syntax uses well-founded trees. A bounded run can be
+computed by recursion even if no run returns a value. The tower
+of inverse witnesses in @vol0[chapter-29] has a different purpose.
+It supplies further observations at each higher Hom. Neither
+construction identifies agreement at a finite list of observations
+with equality of complete infinite computations.
+
+The checker verifies the listed declarations and the proof terms
+for the trace certificates. Their actual hypotheses determine the
+scope of each conclusion.

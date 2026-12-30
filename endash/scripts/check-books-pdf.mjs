@@ -152,7 +152,7 @@ const PDF_SPECS = [
     minPages: 3,
     hasCoverPage: false,
     expectedTitle:
-      'endash: A Direct Glued-NbE Kernel for Functorial Type Theory, Certified Higher Algebra, and Arithmetic Geometry',
+      'endash: A Direct Glued-NbE Kernel for Functorial Type Theory, Univalent Foundations, Certified Higher Algebra, and Arithmetic Geometry',
     requiredPhrases: [
       'Direct Glued-NbE Kernel',
       'Abstract',
@@ -169,8 +169,10 @@ const PDF_SPECS = [
     requiredPhrases: [
       'Functorial Type Theory: Univalent Foundations for Mathematics',
       'The emdash and endash contributors',
-      '24.7 Global Sections, Non-Affineness, And Twisting',
-      'Constructive Non-Affineness',
+      '24.7 Global Sections, The Affine Line And Twisting',
+      'Geometry.p1_not_affine_line_f2',
+      'exclude every affine candidate',
+      'A Whole Transformation Out Of A Representable',
       'WalkingEnd',
     ],
     probeNeedles: [
@@ -188,6 +190,7 @@ const PDF_SPECS = [
       'Functorial Type Theory, Volume I: Synthetic & Computational Higher Algebra',
       'The emdash and endash contributors',
       'heartToAbelianCat',
+      'HeartBBDData',
       'exists_spherical_behrend_three_term_free',
     ],
     probeNeedles: [
@@ -225,6 +228,8 @@ const PDF_SPECS = [
       'Effective Topos',
       'internal_church_thesis',
       'classifier_obstruction_unconditional',
+      'Truncated Spheres, Loop Probes',
+      'sphereTurn_square_ne_refl',
     ],
     probeNeedles: [
       { label: 'ch-6-univ', needle: 'evalUniv' },
@@ -416,6 +421,16 @@ try {
         }
       }
 
+      // The two distinct conclusions of §24.7 must still be separate list items.
+      if (location.pathname === '/vol0/index.html') {
+        const first = [...document.querySelectorAll('[data-section-id="chapter-24"] ol > li')].find(
+          item => item.textContent.trimStart().startsWith('Compatible sections.'),
+        );
+        if (!first?.nextElementSibling?.textContent.trimStart().startsWith('Separation from the affine line.')) {
+          issues.push('Missing ordered separation of sections and the affine-line calculation in §24.7');
+        }
+      }
+
       // Check for accidental year-triggered ordered lists (e.g. `<ol start="2026">`)
       for (const ol of document.querySelectorAll('ol[start]')) {
         const st = Number(ol.getAttribute('start'));
@@ -432,6 +447,25 @@ try {
         if (target && !ids.has(target)) {
           brokenAnchors++;
           if (brokenAnchors <= 3) issues.push(`Broken in-page anchor #${target}`);
+        }
+      }
+
+      // A scrollable KaTeX display can clip its contents even when the
+      // containing paragraph fits. Inspect the actual fragments at print width.
+      for (const display of document.querySelectorAll('.katex-display')) {
+        const frame = display.getBoundingClientRect();
+        const tag = display.querySelector('.katex-html > .tag')?.getBoundingClientRect();
+        if (!frame.width) continue;
+        for (const part of display.querySelectorAll('.katex-html > .base, .katex-html > .tag')) {
+          const box = part.getBoundingClientRect();
+          const outside = box.left < frame.left - 1 || box.right > frame.right + 1;
+          const overlaps = tag && !part.classList.contains('tag') &&
+            box.left < tag.right && box.right > tag.left && box.top < tag.bottom && box.bottom > tag.top;
+          if (outside || overlaps) {
+            const formula = display.querySelector('annotation')?.textContent ?? display.textContent;
+            issues.push(`Display math ${outside ? 'outside print box' : 'overlaps tag'}: ${formula.trim().slice(0, 90)}`);
+            break;
+          }
         }
       }
 
@@ -547,6 +581,18 @@ for (const spec of PDF_SPECS) {
   for (const reqPhrase of spec.requiredPhrases) {
     if (!normAll.includes(reqPhrase)) {
       fail(`${spec.filename} missing required text phrase: '${reqPhrase}'`);
+    }
+  }
+
+  if (!spec.hasCoverPage) {
+    const article = spec.id === 'research-paper' ? 'RESEARCH_PAPER.md' : 'OVERVIEW_ARTICLE.md';
+    const dir = fs.existsSync(path.join(endashRoot, 'public-docs', article)) ? 'public-docs' : '';
+    const body = fs.readFileSync(path.join(endashRoot, dir, article), 'utf8');
+    const edition = /^editionVersion:\s*"([^"]+)"/m.exec(body)?.[1] ??
+      /Executive Overview Outline \(\x60([^\x60]+)\x60, Public Edition\)/.exec(body)?.[1];
+    const header = normalizeText(rawText.split('\n', 1)[0]);
+    if (!edition || !header.includes(`(${edition})`) || !doc.getSubject()?.endsWith(` ${edition}`)) {
+      fail(`Article edition mismatch in ${spec.filename}: expected ${edition}, got ${header}`);
     }
   }
 

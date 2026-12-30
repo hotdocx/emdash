@@ -1,11 +1,25 @@
 <a id="appendix-c"></a>
 <a id="appendix-rh-spine"></a>
 
-# Appendix C. Four-Status Audit Ledger, Split Pre-1993 / Pre-2026 Classical vs. 2026 Bridge Boundaries, Sign-Only Deligne Bound, De-Seamed Dirichlet GRH Spine, and Anti-Goodhart Extraction & Ablation Gates
+# Appendix C. The Scope Of The Arithmetic And Geometric Comparisons
 
-Across Volume I (@vol1[chapter-19]–@vol1[chapter-28]) and Volume II Chapters [14](#chapter-14)–[26](#chapter-26), `endash` develops a machine-checked, choice-free (`0` kernel axioms, `0` `Classical.choice`, `0` `LEM`, `17,430` LOC Glued-NbE TCB) constructive library covering **Hasse–Weil–Stepanov–Deligne finite-field arithmetic geometry** ([Hasse 1936](#ref-hasse-1936); [Weil 1949](#ref-weil-1949); [Stepanov 1969](#ref-stepanov-1969); [Deligne 1974/1980](#ref-deligne-weil); [Katz 1993](#ref-katz-1993); [Sign-Only Deligne Preprint 2026](#ref-deligne-sign-only-2026); @stacks[03W2]; @stacks[03W4]; @stacks[03W5]), the **five-engine arithmetic-geometric architecture** of `leanprover-community/riemann-hypothesis` ([Bost 1996](#ref-bost-slopes); [Rallis 1984](#ref-rallis-seesaw); [Landau 1905](#ref-landau-1905); [Alpöge 2026](#ref-alpoge-rh)), and the **de-seamed constructive Behrend sparsity, `ColengthDvd`, `RootLemma`, `Heights`, `PrimeSums`, dispersion/Wolsey, `LongForms`, and `OneSidedBound` spine** of **Dirichlet GRH** ([Sernau 2026](#ref-sernau-grh), `New.grh` / `DirichletLNonvanishingRightOfHalf` in `Statements.lean`—explicitly scoped to Dirichlet characters and abelian extensions of $\mathbb{Q}$, never unrestricted non-abelian Dedekind zeta functions).
+The two main reductions are conditional. In
+`conditional_cauchy_strip_zeta_rh_from_literature_and_bridge`
+a witness of the classical assumptions and a witness of their
+instantiation precede the strip zero. With those arguments
+the conclusion identifies its real part with one half.
+In `sernau_dirichlet_grh_spine_from_literature_and_star_bridge`
+the comparison data and the polar witness enter before the
+contradiction. Neither application constructs these witnesses
+for the intended analytic objects.
 
-To uphold strict mathematical truth-in-advertising—eliminating any conflation between **certified finite instances**, **universally quantified algebra/analytic theorems**, **pre-2026 published classical literature**, and **post-classical 2026 intermediate bridge hypotheses**—this appendix records the complete **Four-Status Scientific Ledger** (`books/catalogs/rh-spine-map.json`, format `endash-rh-spine-map-v2`), the **mechanical transitive `global-ref` dependency-closure, constant-motive `DISCARDED_PROOF_ARGUMENT`, `THEOREM_DATA_PROJECTION`, semantic ablation, & exact `snap.env.globals` symbol-hygiene gates** (`comparator.ts`, `proof_graph.ts`, `book_compiler.ts`), and the **inhabited positive-gain ($D \ge 1$) & de-seamed `SernauDirichletGRHBridge1` consistency witnesses** (`AlgebraicGeometry.ConstructiveZetaSpine`, `NC-23c`–`NC-25c`).
+Across Volume I (@vol1[chapter-19]–@vol1[chapter-28]) and Volume II Chapters [14](#chapter-14)–[26](#chapter-26), `endash` develops a machine-checked, choice-free (with the hypotheses below) constructive library covering **Hasse–Weil–Stepanov–Deligne finite-field arithmetic geometry** ([Hasse 1936](#ref-hasse-1936); [Weil 1949](#ref-weil-1949); [Stepanov 1969](#ref-stepanov-1969); [Deligne 1974/1980](#ref-deligne-weil); [Katz 1993](#ref-katz-1993); [Sign-Only Deligne Preprint 2026](#ref-deligne-sign-only-2026); @stacks[03W2]; @stacks[03W4]; @stacks[03W5]), the **five-engine arithmetic-geometric architecture** of `leanprover-community/riemann-hypothesis` ([Bost 1996](#ref-bost-slopes); [Rallis 1984](#ref-rallis-seesaw); [Landau 1905](#ref-landau-1905); [Alpöge 2026](#ref-alpoge-rh)), and the **de-seamed constructive Behrend sparsity, `ColengthDvd`, `RootLemma`, `Heights`, `PrimeSums`, dispersion/Wolsey, `LongForms`, and `OneSidedBound` spine** of **Dirichlet GRH** ([Sernau 2026](#ref-sernau-grh), `New.grh` / `DirichletLNonvanishingRightOfHalf` in `Statements.lean`—explicitly scoped to Dirichlet characters and abelian extensions of $\mathbb{Q}$, never unrestricted non-abelian Dedekind zeta functions).
+
+Use the following four classifications to distinguish results
+quantified over their inputs, certified examples, mathematical
+assumptions from the literature and the work of instantiating
+those assumptions. The distinction persists when an instantiation
+has been supplied for a simpler example.
 
 ---
 
@@ -26,10 +40,20 @@ While **Volume II as a whole** comprises `35` source sections and `90` `checked`
 | **`classical-literature-boundary`** (`3` items) | Genuinely **pre-2026 published classical theorems only**, represented as typed record fields (requires pre-2026 `literatureCitation`, `interfaceRecordOwner`, & `recordFields`; `\b2026\b` rejected!) | **`Pre1993EtaleAndWeakLefschetzAssumptions`** ([#chapter-25](#chapter-25)): pre-1993 Noether normalization (`Stacks 00OY`), Artin vanishing, Künneth, Gysin with $(-1)$ Tate twist, Grothendieck–Lefschetz, & Poincaré duality (`SGA 4`, `SGA 4½`), and Deligne–Katz generic bilinear weak Lefschetz ([Katz 1993](#ref-katz-1993) App. A.3–A.5); plus `Pre2026ClassicalLiteratureAssumptions` ([#chapter-20](#chapter-20)) and `ClassicalAutomorphicAndAnalyticLiterature` (`RH-LIT-01`) |
 | **`bridge-hypothesis-boundary`** (`3` items) | **Post-classical 2026 intermediate instantiation/bridge glue** not yet constructed inside `endash` (requires `bridgeJustification`, `upstreamLeanRef`, `interfaceRecordOwner`, & `recordFields`) | De-seamed **`SernauDirichletGRHBridge1`** ([#chapter-26](#chapter-26): `orbitMem`, `starDataAt`, `scaleCalibAt`, `mainScaleCalib`, `pntUpperCutoffQ0`, `pntUpperCutoffOne`, `combineScaleCoeffs`, `rpowExpMono`—with **zero** `oneSidedDataFromStarAndFiltration` and **zero** `transportPrimeClassBound`!) for **Dirichlet GRH**; `Alpoge2026BridgeInstantiateAssumptions` ([#chapter-20](#chapter-20)); & `ClassicalAutomorphicAndAnalyticLiterature` bridge slots |
 
-> **Comparison with Upstream Repositories & Exact Scope Summary**:
-> 1. **Upstream Classical Lean 4 Status (`riemann-hypothesis` & `lsernau/grh-lean`)**: Upstream `leanprover-community/riemann-hypothesis/src/Main.lean` and `lsernau/grh-lean` (`New.grh` / `DirichletLNonvanishingRightOfHalf` in `Statements.lean`, pinned at commit `72fead102f663d5c7a407964a13dc0cf9d977207`) prove Mathlib's `RiemannHypothesis` and **Dirichlet GRH** (hence abelian extensions of $\mathbb{Q}$ via Kronecker–Weber, never unrestricted non-abelian Dedekind zeta functions) in classical Lean 4 using `propext`, `Classical.choice`, and `Quot.sound`. Because classical RH and Dirichlet GRH were open prior to November 2026, packaging unported 2026 Shimura/CM/Hecke instantiation inputs in `Alpoge2026BridgeInstantiateAssumptions` or `SernauDirichletGRHBridge1` does **not** establish unconditional RH or Dirichlet GRH inside `endash`; all unported 2026 bridge hypotheses remain strictly classified under `bridge-hypothesis-boundary`, disjoint from `classical-literature-boundary`.
-> 2. **Finite-Field Curve & Arbitrary-Dimension Weil Bounds (`Chapters 21, 24, & 25`)**: Chapter 24 ([#chapter-24](#chapter-24)) proves universal `CommRing1` Weierstrass–Kummer coprimality and derives by $\mathbb{Z}$-induction from the `Nat` parallelogram law on `NonsingularOddFqEllipticKummer1` the **sharp genus-1 Hasse bound `sharp_genus1_hasse_trace_sq_le_four_q`** ($t^2 \le 4q$). Chapter 25 ([#chapter-25](#chapter-25)) proves from scratch (`0` axioms) the sign-only endomorphism pole bound `endomorphism_power_sum_eigenvalue_bound`, all-characteristic tridiagonal Parseval bound `tridiagonal_path_character_sum_sq_bound` (including $\operatorname{char} E = 2$), Gysin $(-1)$-twist cancellation `gysin_weak_lefschetz_remainder_trace_positivity`, and **`deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz`** ($\lvert\alpha\rvert \le q^{(w+i)/2}$ and smooth-proper $\lvert\alpha\rvert = q^{(w+i)/2}$) modulo **only** pre-1993 `Pre1993EtaleAndWeakLefschetzAssumptions` (`classical-literature-boundary`).
-> 3. **De-Seamed Sernau Dirichlet GRH Spine & OCaml Extraction Hygiene (`Vol. I Ch. 25–28` & `Vol. II Ch. 22–23, 26`)**: Wave 18 eliminates `transportPrimeClassBound` (Seam #1), `oneSidedDataFromStarAndFiltration` (Seam #2), and constant-motive `Eq.rec` shims / computational `Pkg` theorem locks (Seam #3), proves `exists_spherical_behrend_three_term_free`, `dvr_colength_le_val_of_smith`, `totalRemainder_eq_primeRemainder_diff`, `oneSidedPrimeData_of_star_and_gaussFiltration`, `enough_forms_of_hs_dispersion`, and `long_forms_height_closure`, and inhabits `SernauDirichletGRHBridge1` constructively in `sernau_bridge_toy_model_inhabited` (`0` `DISCARDED_PROOF_ARGUMENT`, `0` `THEOREM_DATA_PROJECTION`).
+The entries for `leanprover-community/riemann-hypothesis` and
+`lsernau/grh-lean` are reading references. The latter uses the
+recorded revision `72fead102f663d5c7a407964a13dc0cf9d977207`,
+including `Statements.lean`. Book compilation does not check
+another proof assistant's environment. The conclusions and their
+parameters here are those of the Endash declarations.
+
+[Chapter 24](#chapter-24) uses the parallelogram law of
+`NonsingularOddFqEllipticKummer1`. [Chapter 25](#chapter-25)
+takes cohomological and trace hypotheses. Chapter 26 exhibits
+a model of the eight-field comparison under its stated primality
+condition. The example uses the indicated toy terms and zero
+remainders. It does not demonstrate the corresponding
+instantiation in the general arithmetic setting.
 
 ---
 

@@ -1,0 +1,86 @@
+/- Naturality conditions on one positive-dimensional cell. In addition
+   to mixed action at every depth, observe the actual empty and binary
+   contractions. The components themselves are unrestricted. -/
+import Yoneda.MixedCell
+open Marked
+open LocalFibre
+open AxisCells
+open MixedCell
+namespace NaturalTests
+
+def E.{i,j} (A : WeakCat i) (B : WeakCat j) := WeakMapGrayOplax.{max i j,j} (WeakMap.{i,j} A B) B
+
+def along.{i,j} (A : WeakCat i) (B : WeakCat j) (x y : WObj.{i} A) :=
+  let C := E.{i,j} A B
+  let d := WeakMap.evaluation.{i,j} A B
+  LaxMap.apply.{i,max i j} (WHom.{i} A x y) (WHom.{max i j} C (d x) (d y))
+    (LaxMap.local.{i,max i j} A C (WeakMap.transpose.{i,j} A B) x y)
+
+def empty.{i,j} (A : WeakCat i) (B : WeakCat j) (x : WObj.{i} A) :
+    Other.{max i j,j} 1 (WeakMap.{i,j} A B) B :=
+  let C := E.{i,j} A B
+  let X := WeakMap.evaluation.{i,j} A B x
+  let c := LaxMap.unit.{i,max i j} A C (WeakMap.transpose.{i,j} A B) x
+  (X,(X,(WId.{max i j} C X,(along.{i,j} A B x x (WId.{i} A x),c))))
+
+def pair.{i,j} (A : WeakCat i) (B : WeakCat j) (x y z : WObj.{i} A)
+    (f : Arrow.{i} A x y) (g : Arrow.{i} A y z) :
+    Other.{max i j,j} 1 (WeakMap.{i,j} A B) B :=
+  let C := E.{i,j} A B
+  let d := WeakMap.evaluation.{i,j} A B
+  let p := along.{i,j} A B
+  let r := WComp.{max i j} C (d x) (d y) (d z) (p y z g) (p x y f)
+  let s := p x z (WComp.{i} A x y z g f)
+  let c := LaxMap.pair.{i,max i j} A C (WeakMap.transpose.{i,j} A B) x y z f g
+  (d x,(d z,(r,(s,c))))
+
+def mixed.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B)
+    (m : Nat) (p : Cell.{i} (Nat.succ m) A) :=
+  top.{j} (height n m) B (observe.{i,j} n (Nat.succ m) A B t p)
+
+def constraint.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B)
+    (h : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) :=
+  top.{j} (height 1 n) B (opposite.{max i j,j} 1 (Nat.succ n) (WeakMap.{i,j} A B) B h t)
+
+def mixedLaw.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B) :=
+  forall (m : Nat) (p : Cell.{i} (Nat.succ m) A), reversible.{j} (mixed.{i,j} n A B t m p)
+def emptyLaw.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B) :=
+  forall (x : WObj.{i} A), reversible.{j} (constraint.{i,j} n A B t (empty.{i,j} A B x))
+def pairLaw.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B) :=
+  forall (x y z : WObj.{i} A) (f : Arrow.{i} A x y) (g : Arrow.{i} A y z),
+    reversible.{j} (constraint.{i,j} n A B t (pair.{i,j} A B x y z f g))
+
+def Three.{l} (U V W : Type l) := Sigma (_ : U), Sigma (_ : V), W
+theorem assemble.{l} (U V W : Type l) (p q : Three.{l} U V W)
+    (a : p.fst = q.fst) (b : p.snd.fst = q.snd.fst) (c : p.snd.snd = q.snd.snd) : p = q :=
+  let T := Three.{l} U V W
+  let s := Eq.ndrec.{l,l} U p.fst (fun x => p = ((x,p.snd) : T)) rfl q.fst a
+  let t := Eq.ndrec.{l,l} V p.snd.fst (fun x => p = ((q.fst,(x,p.snd.snd)) : T)) s q.snd.fst b
+  Eq.ndrec.{l,l} W p.snd.snd (fun x => p = ((q.fst,(q.snd.fst,x)) : T)) t q.snd.snd c
+
+def condition.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B) :=
+  Three.{max i (j+1)} (mixedLaw.{i,j} n A B t) (emptyLaw.{i,j} n A B t) (pairLaw.{i,j} n A B t)
+
+def automatic.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (t : Changes.{i,j} n A B) :
+    condition.{i,j} n A B t :=
+  let k := fun (h : Other.{max i j,j} 1 (WeakMap.{i,j} A B) B) =>
+    AxisCells.local.{j} (offset 1 n) B l
+      (opposite.{max i j,j} 1 (Nat.succ n) (WeakMap.{i,j} A B) B h t)
+  ((fun m p => AxisCells.local.{j} (offset n m) B l (observe.{i,j} n (Nat.succ m) A B t p)),
+    ((fun x => k (empty.{i,j} A B x)),fun x y z f g => k (pair.{i,j} A B x y z f g)))
+
+theorem unique.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} n A B)
+    (p q : condition.{i,j} n A B t) : p = q := by
+  have a : p.fst = q.fst := by
+    funext m s
+    exact AxisCells.same.{j} (mixed.{i,j} n A B t m s) (p.fst m s) (q.fst m s)
+  have b : p.snd.fst = q.snd.fst := by
+    funext x
+    exact AxisCells.same.{j} (constraint.{i,j} n A B t (empty.{i,j} A B x)) (p.snd.fst x) (q.snd.fst x)
+  have c : p.snd.snd = q.snd.snd := by
+    funext x y z f g
+    exact AxisCells.same.{j} (constraint.{i,j} n A B t (pair.{i,j} A B x y z f g))
+      (p.snd.snd x y z f g) (q.snd.snd x y z f g)
+  exact assemble.{max i (j+1)} (mixedLaw.{i,j} n A B t) (emptyLaw.{i,j} n A B t)
+    (pairLaw.{i,j} n A B t) p q a b c
+end NaturalTests

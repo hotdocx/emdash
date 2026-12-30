@@ -36,7 +36,8 @@ rings and Zariski localizations (@vol0[chapter-21], @vol0[chapter-22]).
 >      Constructs the commutative ring $B \oplus M$ with multiplication
 >      $(b_1, m_1)(b_2, m_2) = (b_1 b_2,\; b_1 \cdot m_2 + b_2 \cdot m_1)$,
 >      proves square-zero ideal annihilation $(0, m_1)(0, m_2) = (0, 0)$
->      (`sqZero_ideal_mul_zero`), and establishes constructive `TypeEquiv`s
+>      (`sqZero_ideal_mul_zero`), and gives inverse data under the set
+>      hypotheses of Section 11.1
 >      $$
 >      \mathrm{Der}_A(B, M) \;\simeq\; \mathrm{Hom}_{\mathrm{CAlg}_{A//B}}(B, B \oplus M) \;\simeq\; \mathrm{Hom}_B(\Omega^1_{B/A}, M);
 >      $$
@@ -78,6 +79,8 @@ d(b_1 b_2) \;=\; b_1 \cdot d(b_2) + b_2 \cdot d(b_1),
 d(\sigma(a)) = 0.
 $$
 
+Assume the carriers of $B$ and $M$ are sets. This matters
+when identifying two sections after comparing their values.
 Equipping $B \times M$ with the infinitesimal multiplication
 $(b_1, m_1)(b_2, m_2) := (b_1 b_2,\; b_1 \cdot m_2 + b_2 \cdot m_1)$ defines the
 commutative ring `TrivSqZeroExt1 B M` ($B \oplus M$). Sending $d \mapsto (b \mapsto (b, d(b)))$
@@ -128,7 +131,8 @@ two benchmark rank-2 $\mathbb{F}_2$-algebras:
    to have zero $t$- and $t^2$-components (`f2Trunc3_idempotent_nilpotent_zero`).
    Consequently, `etale_f2_sqZero_lifting_equiv` proves that post-composition
    with $\mathbb{F}_2[t]/(t^3) \twoheadrightarrow \mathbb{F}_2[t]/(t^2)$ is a
-   `0`-axiom `TypeEquiv`—every homomorphism lifts **uniquely**!
+   map with inverse `henselLiftEtaleHom`. The two inverse laws
+   in `≃ᵢ` identify the lift of each algebra map uniquely.
 2. **Singular Dual Numbers $B_{\mathrm{dual}} = \mathbb{F}_2[x]/(x^2)$ (`NC-16b` Part 2):**
    Consider the identity map $\varphi_0 : \mathbb{F}_2[x]/(x^2) \to \mathbb{F}_2[t]/(t^2)$
    sending $x \mapsto t$. Any lift $\tilde{\varphi} : \mathbb{F}_2[x]/(x^2) \to \mathbb{F}_2[t]/(t^3)$

@@ -63,7 +63,11 @@ export interface SerializedModuleManifest {
     readonly crossRefTags?: readonly CrossRefTagEntry[];
     readonly operators: readonly OperatorSpec[];
 }
-export interface SerializedStdlibBundle {
+interface NativeBundleInputs {
+    readonly kernelPinSha256: string;
+    readonly authoringPinSha256: string;
+}
+export interface SerializedStdlibBundle extends Partial<NativeBundleInputs> {
     readonly format: 'endash-stdlib-bundle-v2';
     readonly poolDecls: readonly SerializedGlobalDecl[];
     readonly modules: Readonly<Record<string, SerializedModuleManifest>>;
@@ -157,18 +161,20 @@ export declare function serializeStdlibBundleObject(modulesInTopologicalOrder: r
     readonly moduleId: string;
     readonly env: ElabEnv;
     readonly operators?: OperatorTable;
-}[]): SerializedStdlibBundle;
+}[], inputs?: NativeBundleInputs): SerializedStdlibBundle;
 export declare function serializeStdlibBundle(modulesInTopologicalOrder: readonly {
     readonly moduleId: string;
     readonly env: ElabEnv;
     readonly operators?: OperatorTable;
-}[], pretty?: boolean): string;
+}[], pretty?: boolean, inputs?: NativeBundleInputs): string;
 /**
  * Zero-Trust Verified Stdlib Bundle Cache:
  * Verifies every declaration in `poolDecls` **through `declareDef`/`declareTheorem`**
  * at most once, and materializes per-module `ElabEnv` clones in `< 1 ms`!
  */
 export declare class VerifiedStdlibBundleCache {
+    private readonly kernelPinSha256;
+    private readonly authoringPinSha256;
     private _poolGlobals;
     private readonly _rawPoolByName;
     private readonly _rawPoolOrder;
@@ -178,6 +184,7 @@ export declare class VerifiedStdlibBundleCache {
     private readonly _moduleEnvCache;
     private readonly _lazyDecodeDecl?;
     private constructor();
+    matchesInputs(active: NativeBundleInputs): boolean;
     private _ensureDeclVerified;
     /** Force kernel verification of every declaration in `poolDecls`. */
     verifyAll(): this;
@@ -284,3 +291,4 @@ export declare class VerifiedEnEnsnapBundleCache {
     }): VerifiedEnEnsnapBundleCache;
     static fromJson(rawJson: string, opts?: LoadSnapshotOptions): VerifiedEnEnsnapBundleCache;
 }
+export {};

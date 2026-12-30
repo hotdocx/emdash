@@ -1,0 +1,39 @@
+/- Restrict the presented square to the coslice. Verify that the
+   generator component of the directed counit is the supplied path
+   seen as a directed cell. -/
+import Yoneda.NaturalInterval
+import Yoneda.ConeAction
+open TestedSquare
+open TestedYoneda
+open BasedPositive
+namespace MarkedCone
+
+def a := WalkingArrow.zero
+def b := WalkingArrow.one
+def p := WalkingArrow.seg
+def S (Z X Y : StrictCat 0) (g : Functor X Y) := ConeAction.NatAt.{0,1} I C (family X Y g) Z a
+def cast (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :=
+  (coreIncl (Hom C Z Y)).map1 (g ∘ s.fst.fst) s.fst.snd s.snd
+def along (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    Obj (S Z X Y g) :=
+  let K := family X Y g
+  let V := over I a
+  let R := Based.constant.{1} I C Z
+  let t := walkingArrowIndLax C R K s.fst.fst s.fst.snd (cast Z X Y g s)
+  let j := (precompGray V I C).map0 (sigmaFst I (Based.rays I a))
+  j.map1 R K t
+
+theorem agree (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    (ConeAction.ev.{0,1} I C (family X Y g) Z a).map0 (along Z X Y g s) =
+    ev Z X Y g s := rfl
+
+theorem componentAt (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    let E := ConeAction.compare.{0,1} I C (family X Y g) Z a
+    ((E.atObj (along Z X Y g s)).atObj (b,p)) = cast Z X Y g s := rfl
+
+def reversal (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    let E := ConeAction.compare.{0,1} I C (family X Y g) Z a
+    WRev.{1} (WView.{1} (Hom C Z Y)) (g ∘ s.fst.fst) s.fst.snd
+      ((E.atObj (along Z X Y g s)).atObj (b,p)) :=
+  NaturalInterval.reversible (Hom C Z Y) (g ∘ s.fst.fst) s.fst.snd s.snd
+end MarkedCone

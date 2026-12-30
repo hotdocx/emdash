@@ -1,0 +1,52 @@
+/- Proof irrelevance of contractible fibres at the universe of the
+   diagram. Contractibility does not mean uniqueness of all loops
+   at an arbitrary point of the domain or the codomain. -/
+import HigherCategory.IdentityComposition
+open OpenPath
+namespace FibreLaws
+
+def Contr.{i} (T : Type i) := Sigma (c : T), forall (t : T), c = t
+def Fibres.{i} (S T : Type i) (f : S -> T) :=
+  forall (t : T), Contr.{i} (Sigma (s : S), f s = t)
+
+def toRoute.{i} (X : Type i) (c : Contr.{i} X) (x : X) (p : c.fst = x) :
+    p = paste.{i} X c.fst c.fst x (reverse.{i} X c.fst c.fst (c.snd c.fst)) (c.snd x) :=
+  Eq.rec.{i,i} X c.fst (fun x p =>
+    p = paste.{i} X c.fst c.fst x (reverse.{i} X c.fst c.fst (c.snd c.fst)) (c.snd x))
+    (reverse.{i} (c.fst = c.fst) (paste.{i} X c.fst c.fst c.fst
+      (reverse.{i} X c.fst c.fst (c.snd c.fst)) (c.snd c.fst)) rfl
+      (cancelOther.{i} X c.fst c.fst (c.snd c.fst))) x p
+
+theorem agree.{i} (X : Type i) (c : Contr.{i} X) (k : forall (x : X), c.fst = x) :
+    c.snd = k := by
+  funext x
+  exact let r := paste.{i} X c.fst c.fst x (reverse.{i} X c.fst c.fst (c.snd c.fst)) (c.snd x)
+    paste.{i} (c.fst = x) (c.snd x) r (k x) (toRoute.{i} X c x (c.snd x))
+      (reverse.{i} (c.fst = x) (k x) r (toRoute.{i} X c x (k x)))
+
+theorem unique.{i} (X : Type i) (c d : Contr.{i} X) : c = d :=
+  let P := fun (y : X) => forall (x : X), y = x
+  Eq.rec.{i,i} X c.fst (fun y _ => forall (k : P y), c = (y,k))
+    (fun k => Eq.ndrec.{i,i} (P c.fst) c.snd (fun h => c = (c.fst,h))
+      rfl k (agree.{i} X c k)) d.fst (c.snd d.fst) d.snd
+
+theorem property.{i} (X Y : Type i) (f : X -> Y) (p q : Fibres.{i} X Y f) : p = q := by
+  funext y
+  exact unique.{i} (Sigma (x : X), f x = y) (p y) (q y)
+
+def identity.{i} (X : Type i) : Fibres.{i} X X (fun x => x) :=
+  fun y => ((y,rfl),fun t =>
+    Eq.rec.{i,i} X t.fst (fun z r => ((z,rfl) : Sigma (x : X), x = z) = (t.fst,r))
+      rfl y t.snd)
+
+theorem homotopic.{i} (X : Type i) (f : X -> X) (h : forall (x : X), f x = x) :
+    (fun (x : X) => x) = f := by
+  funext x
+  exact reverse.{i} X (f x) x (h x)
+
+def atIdentity.{i} (X : Type i) (f : X -> X) (h : forall (x : X), f x = x) :
+    Fibres.{i} X X f :=
+  Eq.ndrec.{i,i} (X -> X) (fun x => x) (Fibres.{i} X X) (identity.{i} X)
+    f (homotopic.{i} X f h)
+
+end FibreLaws

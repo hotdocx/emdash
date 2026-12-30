@@ -1,0 +1,99 @@
+/- The action on an arbitrary transformation and its specialization to
+   a transformation out of a weakened test. No local space hypothesis. -/
+import Yoneda.ConeRestriction
+import Yoneda.RowComparison
+open Marked
+open LocalFibre
+open ConeRestriction
+namespace ConeEvaluation
+
+def value.{i,j} (X : WeakCat i) (B : StrictCat j) (P : Map.{i,j} X (WView.{j} B)) :=
+  WeakMap.apply.{i,j} X (WView.{j} B) P
+
+def Tr.{i,j} (X : WeakCat i) (B : StrictCat j) (P Q : Map.{i,j} X (WView.{j} B)) :=
+  WHom.{max i j} (M.{i,j} X B) P Q
+
+def fromPoint.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X)
+    (P : Map.{i,j} X (WView.{j} B)) :=
+  constant.{i,j} X B (value.{i,j} X B P x)
+
+-- Both endpoints act on the whole category Tr(P,Q).
+def upper.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (P Q : Map.{i,j} X (WView.{j} B)) :=
+  let L := M.{i,j} X B
+  RowComparison.first.{max i j,max i j} L L (fixed.{i,i,j} X X B x) (stay.{i,j} X B) P Q
+    (onCone.{i,j} X B x h)
+
+def lower.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (P Q : Map.{i,j} X (WView.{j} B)) :=
+  let L := M.{i,j} X B
+  RowComparison.last.{max i j,max i j} L L (fixed.{i,i,j} X X B x) (stay.{i,j} X B) P Q
+    (onCone.{i,j} X B x h)
+
+def whole.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (P Q : Map.{i,j} X (WView.{j} B)) :
+    let H := Tr.{i,j} X B P Q
+    let N := Tr.{i,j} X B (fromPoint.{i,j} X B x P) Q
+    Arrow.{max i j} (WeakMapGrayOplax.{max i j,max i j} H N)
+      (upper.{i,j} X B x h P Q) (lower.{i,j} X B x h P Q) :=
+  let L := M.{i,j} X B
+  RowComparison.comparison.{max i j,max i j} L L (fixed.{i,i,j} X X B x) (stay.{i,j} X B) P Q
+    (onCone.{i,j} X B x h)
+
+def test.{i,j} (X : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) :=
+  Tr.{i,j} X B (constant.{i,j} X B U) Q
+
+def read.{i,j} (X : WeakCat i) (B : StrictCat j) (U : Obj B) (Q : Map.{i,j} X (WView.{j} B))
+    (t : WObj.{max i j} (test.{i,j} X B U Q)) :=
+  WeakCone.component.{i,j} X (WView.{j} B) (constant.{i,j} X B U) Q t
+
+def V.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) :
+    Map.{max i j,j} (test.{i,j} X B U Q) (WView.{j} (Hom B U (value.{i,j} X B Q x))) :=
+  WeakCone.value.{i,j} X (WView.{j} B) (constant.{i,j} X B U) Q x
+
+def E.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) :
+    Map.{j,max i j} (WView.{j} (Hom B U (value.{i,j} X B Q x))) (test.{i,j} X B U Q) :=
+  let q := value.{i,j} X B Q x
+  let P := constant.{i,j} X B U
+  let R := constant.{i,j} X B q
+  let r := WPost.{max i j} (M.{i,j} X B) P R Q (atDiagram.{i,j} X B x h Q)
+  WeakMap.thenWeak.{j,max i j,max i j} (WView.{j} (Hom B U q)) (Tr.{i,j} X B P R) (Tr.{i,j} X B P Q)
+    (flat.{i,j} X B U q) r
+
+def extend.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) :=
+  WeakMap.apply.{j,max i j} (WView.{j} (Hom B U (value.{i,j} X B Q x))) (test.{i,j} X B U Q)
+    (E.{i,j} X B x h U Q)
+
+theorem atVertex.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (u : Hom B U (value.{i,j} X B Q x)) (y : WObj.{i} X) :
+    let p := WeakCone.send.{i,j} X (WView.{j} B) Q x y (leg.{i} X x h y)
+    read.{i,j} X B U Q (extend.{i,j} X B x h U Q u) y = compCat B p u := rfl
+
+theorem starts.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} X B U Q)) :
+    let P := constant.{i,j} X B U
+    let T := test.{i,j} X B U Q
+    WeakMap.apply.{max i j,max i j} T T (upper.{i,j} X B x h P Q) s =
+      extend.{i,j} X B x h U Q (read.{i,j} X B U Q s x) := rfl
+
+theorem ends.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} X B U Q)) :
+    let P := constant.{i,j} X B U
+    let T := test.{i,j} X B U Q
+    let L := M.{i,j} X B
+    WeakMap.apply.{max i j,max i j} T T (lower.{i,j} X B x h P Q) s =
+      WComp.{max i j} L P P Q s (WId.{max i j} L P) := rfl
+
+def returns.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} X B U Q)) :
+    Arrow.{max i j} (test.{i,j} X B U Q) (extend.{i,j} X B x h U Q (read.{i,j} X B U Q s x)) s :=
+  let P := constant.{i,j} X B U
+  let L := M.{i,j} X B
+  let T := test.{i,j} X B U Q
+  let w := WComp.{max i j} L P P Q s (WId.{max i j} L P)
+  WComp.{max i j} T (extend.{i,j} X B x h U Q (read.{i,j} X B U Q s x)) w s
+    (WRight.{max i j} L P Q s) (compare.{i,j} X B x h P Q s)
+end ConeEvaluation

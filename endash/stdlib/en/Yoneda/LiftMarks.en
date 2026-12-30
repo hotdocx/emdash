@@ -1,0 +1,82 @@
+/- A marked cell has the proposition of a complete inverse tree.
+   Images and composites use the actual operations on the trees
+   inside the elimination into a proposition. -/
+import Yoneda.AxisCells
+import HigherCategory.InverseClosure
+import HigherCategory.ChosenReverse
+open LocalFibre
+open Marked
+open InverseTree
+namespace LiftMarks
+
+def Mark.{j} (C : WeakCat j) (x y : WObj.{j} C) (f : Arrow.{j} C x y) :=
+  Holds.{j} (Proof.{j} C x y f)
+
+def choose.{j} (C : WeakCat j) (x y : WObj.{j} C) (f : Arrow.{j} C x y) (r : WRev.{j} C x y f) :
+    Mark.{j} C x y f :=
+  witness.{j} (Proof.{j} C x y f) (chosen.{j} C x y f r)
+def id.{j} (C : WeakCat j) (x : WObj.{j} C) :
+    Mark.{j} C x x (WId.{j} C x) :=
+  choose.{j} C x x (WId.{j} C x) (WIdChoice.{j} C x)
+
+def map.{j} (C D : WeakCat j) (F : Map.{j,j} C D) (x y : WObj.{j} C) (f : Arrow.{j} C x y)
+    (r : Mark.{j} C x y f) :
+    let v := WeakMap.apply.{j,j} C D F
+    Mark.{j} D (v x) (v y) (WeakCone.send.{j,j} C D F x y f) :=
+  fun P l k => r P l (fun w => k (InverseClosure.apply.{j,j} C D F x y f w))
+
+def paste.{j} (C : WeakCat j) (x y z : WObj.{j} C)
+    (f : Arrow.{j} C x y) (g : Arrow.{j} C y z) (r : Mark.{j} C x y f) (s : Mark.{j} C y z g) :
+    Mark.{j} C x z (WComp.{j} C x y z g f) :=
+  fun P l k => r P l (fun a => s P l (fun b => k (InverseClosure.compose.{j} C x y z f g a b)))
+
+-- Change an arrow by an equivalence in the next Hom. Use the old
+-- inverse and change the two children on opposite sides.
+def turn.{j} (C : WeakCat j) (x y : WObj.{j} C) (f g : Arrow.{j} C x y)
+    (p : Arrow.{j} (WHom.{j} C x y) f g) (a : Proof.{j} C x y f)
+    (b : Proof.{j} (WHom.{j} C x y) f g p) : Proof.{j} C x y g :=
+  let H := WHom.{j} C x y
+  let L := WHom.{j} C x x
+  let R := WHom.{j} C y y
+  let u := aim.{j} C x y f
+  let w := BinaryWitness.view.{j} S.{j} u a
+  let i := w.fst.fst
+  let h := w.fst.snd.fst
+  let k := w.fst.snd.snd
+  let d := inverse.{j} H f g p b
+  let e := ChosenReverse.reverse.{j} ObserveNative.world.{j} (aim.{j} H f g p) b
+  let l := WPost.{j} C x y x i
+  let r := WPre.{j} C y x y i
+  let m := WeakCone.send.{j,j} H L l f g p
+  let n := WeakCone.send.{j,j} H R r g f d
+  let z := WComp.{j} C x y x i f
+  let v := WComp.{j} C x y x i g
+  let s := WComp.{j} C y x y f i
+  let t := WComp.{j} C y x y g i
+  let lo := WComp.{j} L (WId.{j} C x) z v m h
+  let hi := WComp.{j} R t s (WId.{j} C y) k n
+  let loProof := InverseClosure.compose.{j} L (WId.{j} C x) z v h m w.snd.fst
+    (InverseClosure.apply.{j,j} H L l f g p b)
+  let hiProof := InverseClosure.compose.{j} R t s (WId.{j} C y) n k
+    (InverseClosure.apply.{j,j} H R r g f d e) w.snd.snd
+  BinaryWitness.pack.{j} S.{j} (aim.{j} C x y g) (i,(lo,hi)) loProof hiProof
+
+def adjust.{j} (C : WeakCat j) (x y : WObj.{j} C) (f g : Arrow.{j} C x y)
+    (p : Arrow.{j} (WHom.{j} C x y) f g) (a : Mark.{j} C x y f)
+    (b : Mark.{j} (WHom.{j} C x y) f g p) : Mark.{j} C x y g :=
+  fun P l k => a P l (fun m => b P l (fun n => k (turn.{j} C x y f g p m n)))
+
+def preserve.{j} (n : Nat) :
+    forall (A B : WeakCat j) (F : Map.{j,j} A B) (t : AxisCells.Cell.{j} (Nat.succ n) A),
+      AxisCells.reversible.{j} (AxisCells.top.{j} n A t) ->
+      AxisCells.reversible.{j} (AxisCells.top.{j} n B (AxisCells.send.{j,j} (Nat.succ n) A B F t)) :=
+  Iteration.natural.{j+1} (fun k => forall (A B : WeakCat j) (F : Map.{j,j} A B)
+    (t : AxisCells.Cell.{j} (Nat.succ k) A), AxisCells.reversible.{j} (AxisCells.top.{j} k A t) ->
+      AxisCells.reversible.{j} (AxisCells.top.{j} k B (AxisCells.send.{j,j} (Nat.succ k) A B F t)))
+    (fun A B F t => map.{j} A B F t.fst t.snd.fst t.snd.snd)
+    (fun _ ih A B F t =>
+      let x := t.fst
+      let y := t.snd.fst
+      let v := WeakMap.apply.{j,j} A B F
+      ih (WHom.{j} A x y) (WHom.{j} B (v x) (v y)) (WeakMap.local.{j,j} A B F x y) t.snd.snd) n
+end LiftMarks

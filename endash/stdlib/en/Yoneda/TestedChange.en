@@ -1,0 +1,49 @@
+/- Natural on whole functor probes. The comparison in a change
+   of the target diagram is retained in the output square. -/
+import Yoneda.TestedYoneda
+open TestedSquare
+open TestedYoneda
+namespace TestedChange
+
+def push (Z A B X Y : StrictCat 0) (f : Functor A B) (g : Functor X Y)
+    (t : Square A B X Y f g) (s : Tests Z A B f) : Tests Z X Y g :=
+  let a := t.fst.fst
+  let b := t.fst.snd
+  let u := s.fst.fst
+  let v := s.fst.snd
+  let h := Eq.ndrec.{1,1} (Functor A Y) (g ∘ a)
+    (fun k => (g ∘ (a ∘ u)) = (k ∘ u)) rfl (b ∘ f) t.snd
+  let k := Eq.ndrec.{1,1} (Functor Z B) (f ∘ u) (fun q => (g ∘ (a ∘ u)) = (b ∘ q)) h v s.snd
+  ((a ∘ u,b ∘ v),k)
+
+def both (W Z A B X Y : StrictCat 0) (k : Functor W Z) (f : Functor A B) (g : Functor X Y)
+    (t : Square A B X Y f g) (s : Tests Z A B f) :=
+  push W A B X Y f g t (restrict W Z A B f k s)
+theorem outside (W Z A B X Y : StrictCat 0) (k : Functor W Z) (f : Functor A B) (g : Functor X Y)
+    (t : Square A B X Y f g) (s : Tests Z A B f) :
+    ev W X Y g (both W Z A B X Y k f g t s) =
+    (t.fst.fst ∘ (ev Z A B f s ∘ k)) := rfl
+
+theorem inside (W Z A B X Y : StrictCat 0) (k : Functor W Z) (f : Functor A B) (g : Functor X Y)
+    (t : Square A B X Y f g) (u : Functor Z A) :
+    build W X Y g (t.fst.fst ∘ (u ∘ k)) =
+    both W Z A B X Y k f g t (build Z A B f u) :=
+  eta W X Y g (both W Z A B X Y k f g t (build Z A B f u))
+
+theorem crosses (W Z A B X Y : StrictCat 0) (k : Functor W Z) (f : Functor A B) (g : Functor X Y)
+    (t : Square A B X Y f g) (s : Tests Z A B f) :
+    both W Z A B X Y k f g t s =
+    restrict W Z X Y g k (push Z A B X Y f g t s) :=
+  Eq.trans (Eq.symm (eta W X Y g (both W Z A B X Y k f g t s)))
+    (eta W X Y g (restrict W Z X Y g k (push Z A B X Y f g t s)))
+
+theorem identity (Z X Y : StrictCat 0) (g : Functor X Y) (s : Tests Z X Y g) :
+    restrict Z Z X Y g (id Z) s = s :=
+  Eq.trans (Eq.symm (eta Z X Y g (restrict Z Z X Y g (id Z) s))) (eta Z X Y g s)
+
+theorem comp (U W Z X Y : StrictCat 0) (m : Functor U W) (k : Functor W Z) (g : Functor X Y)
+    (s : Tests Z X Y g) :
+    restrict U W X Y g m (restrict W Z X Y g k s) = restrict U Z X Y g (k ∘ m) s :=
+  Eq.trans (Eq.symm (eta U X Y g (restrict U W X Y g m (restrict W Z X Y g k s))))
+    (eta U X Y g (restrict U Z X Y g (k ∘ m) s))
+end TestedChange

@@ -1,0 +1,48 @@
+/- Transport both children of an inverse by a weak map. The input
+   and output categories need not be at the same level. -/
+import HigherCategory.InverseTree
+open InverseTree
+namespace InverseImage
+
+def step.{i,j,v,l} (P : Goal.{i} -> Type l) (Q : Property.{j,v})
+    (leaf : WitnessTerms.Leaf.{j,v} S.{j} Q)
+    (act : forall (a : Apply.{i,j}), P a.fst -> Q (image.{i,j} a))
+    (op : Join.{j,v} Q) (s : Apply.{i,j}) (a : BinaryWitness.More.{i,l} S.{i} P s.fst) :
+    Stage.{j,v} Q (image.{i,j} s) :=
+  let A := s.fst.fst
+  let x := s.fst.snd.fst
+  let y := s.fst.snd.snd.fst
+  let f := s.fst.snd.snd.snd
+  let g := a.fst.fst
+  let B := s.snd.fst
+  let F := s.snd.snd
+  let X := WeakMap.apply.{i,j} A B F x
+  let Y := WeakMap.apply.{i,j} A B F y
+  let q := actOn.{i,j} A B F
+  let r := q y x g
+  let H := WHom.{j} B X X
+  let D := WHom.{j} B Y Y
+  let u := WComp.{i} A x y x g f
+  let v0 := WComp.{i} A y x y f g
+  let ix := WId.{i} A x
+  let iy := WId.{i} A y
+  let m := a.fst.snd.fst
+  let n := a.fst.snd.snd
+  let atX := WHom.{i} A x x
+  let atY := WHom.{i} A y y
+  let fx := WeakMap.local.{i,j} A B F x x
+  let fy := WeakMap.local.{i,j} A B F y y
+  let l1 := given.{j,v} Q leaf H (WeakMap.unit.{i,j} A B F x) (WeakMap.unitChoice.{i,j} A B F x)
+  let l2 : Entry.{j,v} Q H (q x x ix) (q x x u) :=
+    (actOn.{i,j} atX H fx ix u m,act (aim.{i} atX ix u m,(H,fx)) a.snd.fst)
+  let l3 := backward.{j,v} Q leaf H (WeakMap.pair.{i,j} A B F x y x f g)
+    (WeakMap.pairChoice.{i,j} A B F x y x f g)
+  let u0 := join.{j,v} Q op H (join.{j,v} Q op H l1 l2) l3
+  let b1 := given.{j,v} Q leaf D (WeakMap.pair.{i,j} A B F y x y g f)
+    (WeakMap.pairChoice.{i,j} A B F y x y g f)
+  let b2 : Entry.{j,v} Q D (q y y v0) (q y y iy) :=
+    (actOn.{i,j} atY D fy v0 iy n,act (aim.{i} atY v0 iy n,(D,fy)) a.snd.snd)
+  let b3 := backward.{j,v} Q leaf D (WeakMap.unit.{i,j} A B F y) (WeakMap.unitChoice.{i,j} A B F y)
+  let t0 := join.{j,v} Q op D (join.{j,v} Q op D b1 b2) b3
+  ((r,(u0.fst,t0.fst)),(u0.snd,t0.snd))
+end InverseImage

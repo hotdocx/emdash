@@ -2,7 +2,7 @@
   "id": "L1-poster-col1-universes-duality-grpd",
   "level": "L1",
   "title": "Poster Column I (Cards 1–3): Universes, Bitstream Duality, WType, & Nat-Indexed Trunc",
-  "summary": "Universe stratification across Grpd, StrictCat, and GrayCat; the involutive bitstream duality group D = Z2* x Z2 and bunched contexts; and Kernel v2.1.0 WType trees and uniform HoTT (d-1)-truncations.",
+  "summary": "Universes, profiles of interchange, the two periodic tails of duality, well-founded trees and truncation.",
   "volumeSlug": "vol0",
   "sectionAnchor": "chapter-7",
   "evidenceIds": [
@@ -10,7 +10,8 @@
     "TT-EQUALITY-INDUCTION",
     "TT-WTYPE-TREES",
     "TT-NAT-TRUNC-LADDER",
-    "CAT-FUNCTOR-CALCULUS"
+    "CAT-FUNCTOR-CALCULUS",
+    "WEAK-MAPPING-PROFILES"
   ],
   "epistemicStatus": "checked",
   "audienceTags": ["broad", "specialist", "formal-audit"],
@@ -19,11 +20,11 @@
   "bridgeIn": {
     "id": "poster-col1-bridge",
     "kind": "title",
-    "heading": "Context: Column I of the Specification Poster",
+    "heading": "Reading the universes",
     "bullets": [
-      "Column I establishes the three foundational layers of Kernel `v2.8.0`: universe classifiers, bitstream variance locks, and univalent `Grpd(u)` with `WType` and `Trunc`."
+      "Choose a universe level and the appropriate profile for composition."
     ],
-    "narration": "Column one of the specification poster establishes the foundational substrate of endash: stratified category and groupoid universes, bit-packed variance dualities over bunched contexts, and the univalent groupoid layer."
+    "narration": "Separate the size of a category from the strength of its operations. A comparison between paths can have a reverse even when another directed comparison has none."
   },
   "slides": [
     {
@@ -34,53 +35,53 @@
       "posterCardRef": "card-1",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Two-Axis Cumulativity**: Level cumulativity $u \\le u+1$ composes cleanly with strictness subsumption $\\mathsf{StrictCat}(u) \\le \\mathsf{GrayCat}(u)$ (`CAT-SUB`).",
-        "**Three Universe Classifiers at $u+1$**: $\\mathsf{Grpd\\_cat}(u)$ and $\\mathsf{Cat\\_cart}(u)$ inhabit $\\mathsf{StrictCat}(u+1)$, whereas $\\mathsf{Cat\\_lax}(u)$ inhabits $\\mathsf{GrayCat}(u+1)$.",
-        "**Why `GrayCat` Matters**: Lax transformations fail strict 2-cell middle-four interchange on the walking square, so `Cat_lax` must live in a Gray 2-category."
+        "`Grpd` contains types. `Path` exposes their paths as directed arrows.",
+        "`CatCart` and `CatLax` classify strict categories with different transformation profiles. `CatNatural` retains a naturality path and its laws.",
+        "`WView` presents a strict category in `WeakCat`. A transformation between two promoted maps can remain a variable."
       ],
       "formulas": [
         {
-          "label": "Classifier Stratification & Functor Category Formation (C-FUNCTOR)",
-          "latex": "\\mathsf{Cat\\_cart}(u) : \\mathsf{StrictCat}(u+1), \\quad \\mathsf{Cat\\_lax}(u) : \\mathsf{GrayCat}(u+1), \\quad [A, B]_{\\mathsf{lax}} : \\kappa(A) \\sqcup \\kappa(B)"
+          "label": "Interchange strength and category size",
+          "latex": "\\mathsf{CatCart}(u):\\mathsf{StrictCat}(u+1),\\quad \\mathsf{CatLax}(u):\\mathsf{GrayCat}(u+1)"
         }
       ],
-      "narration": "Card one stratifies universes along two orthogonal axes: universe level u and strictness kind. StrictCat u embeds cumulatively into GrayCat u. While the groupoid classifier Grpd cat and the Cartesian family classifier CatCart inhabit StrictCat at level u plus one, the lax classifier CatLax genuinely requires GrayCat because lax natural transformations do not satisfy strict middle-four interchange.",
-      "bookProse": "Separating `Cat_cart(u)` (`StrictCat`) from `Cat_lax(u)` (`GrayCat`) lets Cartesian comma bunches evaluate with strict interchange while protecting lax transformations from unsound strictness collapse.",
+      "narration": "Universe level measures size. Independently, a strict composition can have strict, path valued, or directed interchange. The weak category judgment also carries reversible unit and association data. An explicit view lets a strict category participate in that calculus.",
+      "bookProse": "For a small type X, `Path X` has points of X as objects. At x and y its Hom is the path category of their identity type. A general category can have directed arrows beyond those paths.",
       "crossRefs": ["endash:StrictCat.toCat1"]
     },
     {
       "id": "poster-card-2",
       "kind": "derivation",
       "kicker": "Poster Scene 04 · Card 2 · Variance & Contexts",
-      "heading": "Eventually-Constant Bitstream Duality & Bunched Telescopes",
+      "heading": "Duality has an odd and an even tail",
       "posterCardRef": "card-2",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Compact Abelian 2-Group $\\mathcal{D} \\cong \\mathbb{Z}_2^* \\times \\mathbb{Z}_2$**: Every variance $\\tau = (s_H, s_F) \\in \\mathcal{D}$ is involutive ($\\tau^2 = \\mathsf{id}$) and stored in `O(1)` bit-packed `BigInt` words.",
-        "**Canonical Generators**: Dimension-one opposite $T = \\mathsf{op}$ (`bit 1`), total opposite $O = \\mathsf{totalOp}$ (`all >= 1`), higher flip $R = OT$ (`bits >= 2`), and $k$-cell flip $C_k$.",
-        "**Bunched Contexts (`,` vs. `;`)**: Comma `,` forms Cartesian product stages; semicolon `;` separates ordered Gray stages; $\\mathsf{lock}_\\tau(\\Gamma)$ shifts every functorial entry in `O(1)`."
+        "A bit records which dimension reverses. Compose masks by exclusive-or.",
+        "An opposite that reverses every odd dimension becomes the even opposite inside a Hom.",
+        "Within a Cartesian stage inputs can exchange. Ordered inputs retain their prescribed order."
       ],
       "formulas": [
         {
-          "label": "Hom-Shift Recurrence & Contravariant Lookup Rule",
-          "latex": "\\delta(\\tau) = \\bigl((k \\mapsto s_H(k+1)),\\; s_H(1) \\oplus s_F\\bigr), \\qquad (x :^{\\mathsf{fun}} A^\\sigma) \\in \\mathsf{lock}_\\tau(\\Gamma) \\implies x : A^{\\sigma \\cdot \\tau}"
+          "label": "The Hom shift undoes the family shift",
+          "latex": "\\sigma_H(d)=\\sigma(d+1),\\quad \\sigma_F(1)=0,\\quad \\sigma_F(d+1)=\\sigma(d)"
         }
       ],
-      "narration": "Card two replaces towered opposite-category wrappers with an exact Boolean algebra of eventually-constant bitstreams. Every duality element tau pairs a hom-dimension flip mask with a family-polarity bit, so tau squared is definitionally the identity. Inside bunched contexts, commas group Cartesian product variables, semicolons enforce ordered Gray stages, and locking a context by tau flips every functorial binder in constant time.",
-      "bookProse": "Because $(\\mathbb{Z}_2^* \\times \\mathbb{Z}_2)$ has exponent 2 and exact `BigInt` normal forms, opposite-of-opposite dualities cancel on the nose during normalization without coherence transports.",
+      "narration": "Moving into a Hom drops the first dimension. Reversing the first dimension swaps the endpoints. The next bit now controls the first remaining dimension. On a family we insert a zero at the front of the sequence. Keeping both tails handles a variance that alternates indefinitely.",
+      "bookProse": "Finite exceptions to an eventually two-periodic mask are stored separately. The two shifts are asymmetric. Dropping the first bit after inserting a zero restores the entire mask.",
       "crossRefs": ["endash:Init.Prelude.congrArg"]
     },
     {
       "id": "poster-card-3",
       "kind": "code-comparison",
-      "kicker": "Poster Scene 05 · Card 3 · Kernel v2.1.0 Upgrade",
+      "kicker": "Poster scene 05 · Card 3 · Induction and truncation",
       "heading": "Seven Judgments, Space-Branching `WType`, & `Nat`-Indexed `Trunc`",
       "posterCardRef": "card-3",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Univalent `Grpd(u)`**: Associative involutive path spines ($p^{-1}, p \\cdot q$), Paulin–Mohring `J`, and computational Voevodsky univalence $\\mathsf{coe}(\\mathsf{ua}(e), x) \\equiv e.\\mathsf{fwd}(x)$.",
-        "**Polynomial `WType` (`v2.1.0`)**: $\\mathsf{W}_{a:A} B(a) : \\mathsf{Grpd}(\\max(u,v))$ supports $\\infty$-groupoid branching arities $B(a)$ (such as $\\mathbb{S}^1$) with lazy `O(1)` head $\\beta$ on `WType.rec`.",
-        "**Uniform `Trunc(d, X)` (`v2.1.0`)**: Single $\\mathbb{N}$-indexed HIT $\\lVert X\\rVert_{d-1}$ ($0 \\mapsto \\mathsf{PropTrunc}$, $1 \\mapsto \\mathsf{Set}$, $3 \\mapsto K(\\mathbb{Z},2)$) guarded by $\\mathsf{IsTrunc}_{d-1}(P\\,z)$ (`NC-27a` blocks Kraus escape!)."
+        "Seven checking judgments coordinate ordinary, directed and displayed data.",
+        "`WType` supports branches indexed by a space.",
+        "`Trunc d` counts from propositions. Elimination needs a suitable bound on the motive."
       ],
       "codeBlocks": [
         {
@@ -94,8 +95,8 @@
           "code": "import Init.Prelude\n\ndef krausEscapeRejected (u : PropTrunc Bool) : Bool :=\n  Trunc.rec 0 Bool Bool (fun x _ => rfl) (fun b => b) u"
         }
       ],
-      "narration": "Card three presents the seven bidirectional judgments and the version two point one upgrades to the univalent groupoid layer. Alongside associative identity spines and computational univalence, Grpd now includes Martin-Lof WType trees with arbitrary space-valued branching such as the Circle, plus uniform natural-number-indexed truncation Trunc d X. As shown in the live kernel check, WType recursion reduces in constant time, while unguarded elimination from PropTrunc Bool into Bool is deterministically rejected to block Kraus's paradox.",
-      "bookProse": "A single `Nat`-indexed `Trunc(d, X)` constructor replaces separate per-dimension truncation HITs while enforcing `IsTruncFromProp d (P z)` at the kernel typing boundary.",
+      "narration": "The W type describes well founded trees. The type of possible answers to one query can itself be the Circle. Truncation solves a different problem. It controls what can be observed of a witness. At index zero the result is a proposition, and at index one it is a set.",
+      "bookProse": "An induction rule on a well-founded tree is distinct from observing a generator of an indexed inverse tree. Truncation induction checks the bound on its target.",
       "crossRefs": ["endash:WType.rec", "endash:PropTrunc.empty_elim", "endash:SetQuot.sound"]
     }
   ]

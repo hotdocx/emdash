@@ -1,0 +1,113 @@
+/- Whole weakening and a directed input change with one constant end.
+   The test category B is strict. The source and parameter are weak.
+   Keep raw composition at an arbitrary v separate from weakening. -/
+import HigherCategory.Weakening
+import Yoneda.WeakCone
+open LocalFibre
+open Marked
+namespace ConeRestriction
+
+def one := WView TerminalCat
+def bang.{i} (K : WeakCat i) := WeakMap.constant.{i,0} K one tt
+def M.{i,k} (K : WeakCat i) (B : StrictCat k) := WeakMap.{i,k} K (WView.{k} B)
+def insert.{k} (B : StrictCat k) : Functor B (FunCatLax TerminalCat B) :=
+  fun^f (b : B; _ : TerminalCat) : B => b
+def atOne.{k} (B : StrictCat k) :=
+  let L := WView.{k} (FunCatLax TerminalCat B)
+  let J := WeakMap.include.{0,k} TerminalCat B
+  WeakMap.thenWeak.{k,k,k} (WView.{k} B) L (M.{0,k} one B)
+    (WeakMap.promote.{k,k} B (FunCatLax TerminalCat B) (insert.{k} B)) J
+def delta.{i,k} (K : WeakCat i) (B : StrictCat k) :=
+  let r := WeakMap.precomposeWeak.{i,0,k} K one (WView.{k} B) (bang.{i} K)
+  WeakMap.thenWeak.{k,k,max i k} (WView.{k} B) (M.{0,k} one B) (M.{i,k} K B) (atOne.{k} B) r
+def constant.{i,k} (K : WeakCat i) (B : StrictCat k) :=
+  WeakMap.apply.{k,max i k} (WView.{k} B) (M.{i,k} K B) (delta.{i,k} K B)
+def flat.{i,k} (K : WeakCat i) (B : StrictCat k) (a b : Obj B) :=
+  WeakMap.local.{k,max i k} (WView.{k} B) (M.{i,k} K B) (delta.{i,k} K B) a b
+
+def codomain.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) :=
+  WeakMapGrayOplax.{max j k,max i k} (M.{j,k} X B) (M.{i,k} K B)
+
+def fixed.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X) :=
+  WeakMap.thenWeak.{max j k,k,max i k} (M.{j,k} X B) (WView.{k} B) (M.{i,k} K B)
+    (WeakMap.evaluation.{j,k} X (WView.{k} B) x) (delta.{i,k} K B)
+
+def pre.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (v : Map.{i,j} K X) :=
+  WeakMap.precomposeWeak.{i,j,k} K X (WView.{k} B) v
+
+def source.{i,j} (K : WeakCat i) (X : WeakCat j) (x : WObj.{j} X) (v : Map.{i,j} K X) :=
+  WHom.{max i j} (WeakMap.{i,j} K X) (WeakMap.constant.{i,j} K X x) v
+
+def target.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (v : Map.{i,j} K X) :=
+  WHom.{max (max i j) k} (codomain.{i,j,k} K X B) (fixed.{i,j,k} K X B x) (pre.{i,j,k} K X B v)
+
+def along.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (v : Map.{i,j} K X) :=
+  LaxMap.apply.{max i j,max (max i j) k} (source.{i,j} K X x v) (target.{i,j,k} K X B x v)
+    (WeakMap.coneAlong.{i,j,k} K X B x v)
+
+def image.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (v : Map.{i,j} K X) (h : WObj.{max i j} (source.{i,j} K X x v))
+    (F : WObj.{max j k} (M.{j,k} X B)) :=
+  let L := codomain.{i,j,k} K X B
+  let D := M.{i,k} K B
+  let ev := WeakMapGrayOplax.evaluation.{max j k,max i k} (M.{j,k} X B) D F
+  WeakCone.send.{max (max i j) k,max i k} L D ev (fixed.{i,j,k} K X B x) (pre.{i,j,k} K X B v)
+    (along.{i,j,k} K X B x v h)
+
+theorem computes.{i,j,k} (K : WeakCat i) (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (v : Map.{i,j} K X) (h : WObj.{max i j} (source.{i,j} K X x v))
+    (F : WObj.{max j k} (M.{j,k} X B)) (z : WObj.{i} K) :
+    let C := WView.{k} B
+    let u := WeakMap.constant.{i,j} K X x
+    let d := constant.{i,k} K B (WeakMap.apply.{j,k} X C F x)
+    let G := WeakMap.thenWeak.{i,j,k} K X C v F
+    let y := WeakMap.apply.{i,j} K X v z
+    let p := Component.{i,j} (K,(X,(u,(v,h)))) z
+    Component.{i,k} (K,(C,(d,(G,image.{i,j,k} K X B x v h F)))) z =
+      WeakCone.send.{j,k} X C F x y p := rfl
+
+-- Keep the formal identity cut separate. At a weak diagram the raw
+-- right leg is F after a supplied map and need not compute to F.
+def Cone.{j} (X : WeakCat j) (x : WObj.{j} X) :=
+  WObj.{j} (source.{j,j} X X x (WeakMap.identity.{j} X))
+
+def leg.{j} (X : WeakCat j) (x : WObj.{j} X) (h : Cone.{j} X x) (y : WObj.{j} X) :=
+  Component.{j,j} (X,(X,(WeakMap.constant.{j,j} X X x,(WeakMap.identity.{j} X,h)))) y
+
+def stay.{j,k} (X : WeakCat j) (B : StrictCat k) :=
+  WeakMap.identity.{max j k} (M.{j,k} X B)
+
+def onCone.{j,k} (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X) :=
+  let L := source.{j,j} X X x (WeakMap.identity.{j} X)
+  let H := WHom.{max j k} (codomain.{j,j,k} X X B) (fixed.{j,j,k} X X B x) (stay.{j,k} X B)
+  LaxMap.apply.{j,max j k} L H (WeakMap.coneSelf.{j,k} X B x)
+
+def atDiagram.{j,k} (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (h : Cone.{j} X x) (F : WObj.{max j k} (M.{j,k} X B)) :=
+  let L := M.{j,k} X B
+  let ev := WeakMapGrayOplax.evaluation.{max j k,max j k} L L F
+  WeakCone.send.{max j k,max j k} (codomain.{j,j,k} X X B) L ev
+    (fixed.{j,j,k} X X B x) (stay.{j,k} X B) (onCone.{j,k} X B x h)
+
+theorem atObject.{j,k} (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (h : Cone.{j} X x) (F : WObj.{max j k} (M.{j,k} X B)) (y : WObj.{j} X) :
+    let C := WView.{k} B
+    let E := constant.{j,k} X B (WeakMap.apply.{j,k} X C F x)
+    Component.{j,k} (X,(C,(E,(F,atDiagram.{j,k} X B x h F)))) y =
+      WeakCone.send.{j,k} X C F x y (leg.{j} X x h y) := rfl
+
+theorem atConstant.{j,k} (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X)
+    (h : Cone.{j} X x) (b : Obj B) :
+    let P := constant.{j,k} X B b
+    atDiagram.{j,k} X B x h P = WId.{max j k} (M.{j,k} X B) P := rfl
+
+-- The third input varies through the entire Hom of transformations.
+def compare.{j,k} (X : WeakCat j) (B : StrictCat k) (x : WObj.{j} X) (h : Cone.{j} X x)
+    (P Q : WObj.{max j k} (M.{j,k} X B)) (t : Arrow.{max j k} (M.{j,k} X B) P Q) :=
+  let L := M.{j,k} X B
+  WeakMapGrayOplax.observe.{max j k,max j k} L L
+    [fixed.{j,j,k} X X B x,stay.{j,k} X B,onCone.{j,k} X B x h] [P,Q,t]
+
+end ConeRestriction

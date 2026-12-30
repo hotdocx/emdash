@@ -1,0 +1,69 @@
+/- Compare actual precomposition and diagram transport while
+   the whole Hom of base arrows is still available. -/
+import Yoneda.FullFaith
+open Coherent
+open WeakDiagrams
+open DiagramAction
+open LocalFibre
+open Marked
+open ReversibleEdge
+namespace VaryingInput
+
+def V.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  WeakMap.apply.{i+2,i+2} (S.{i} A G a) (U.{i} (X.{i} A G a)) (evaluation.{i} A G a)
+
+def change.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A) :=
+  let H := U.{i} (WHom.{i} A a b)
+  let K := D.{i} A
+  let Y := Rep.{i} A
+  let F := WHom.{i+2} K (Y b) (Y a)
+  let R := WCoherent.{i+2,i+2} (S.{i} A G a) (S.{i} A G b)
+  WeakMap.thenWeak.{i+2,i+2,i+3} H F R (FullFaith.pre.{i} A b a)
+    (WPreFamily.{i+2} K (Y b) (Y a) G)
+
+def move.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A) (f : Arrow.{i} A a b) :=
+  WeakMap.apply.{i+2,i+3} (U.{i} (WHom.{i} A a b)) (WCoherent.{i+2,i+2} (S.{i} A G a) (S.{i} A G b))
+    (change.{i} A G a b) f
+
+def pull.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A) (f : Arrow.{i} A a b) :=
+  WeakMap.apply.{i+2,i+2} (S.{i} A G a) (S.{i} A G b) (move.{i} A G a b f)
+
+def other.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A)
+    (s : WObj.{i+2} (S.{i} A G a)) :=
+  let H := WHom.{i} A a b
+  let T := X.{i} A G b
+  WeakMap.thenWeak.{i,i,i} H H T (WPost.{i} A a b b (WId.{i} A b))
+    (component.{i} A (Rep.{i} A a) G s b)
+
+theorem evaluation.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A)
+    (s : WObj.{i+2} (S.{i} A G a)) (f : Arrow.{i} A a b) :
+    V.{i} A G b (pull.{i} A G a b f s) =
+    WeakMap.apply.{i,i} (WHom.{i} A a b) (X.{i} A G b) (other.{i} A G a b s) f := rfl
+
+def natural.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a b : WObj.{i} A)
+    (s : WObj.{i+2} (S.{i} A G a)) :
+    let r := WActAt.{i,i} A G a b (V.{i} A G a s)
+    Edge.{i+1} (M.{i,i} (WHom.{i} A a b) (X.{i} A G b)) r (other.{i} A G a b s) :=
+  let R := Rep.{i} A a
+  let H := WHom.{i} A a b
+  let T := X.{i} A G b
+  let e := WId.{i} A a
+  let m := component.{i} A R G s b
+  let Z := M.{i,i} H T
+  let D := M.{i,i} H H
+  let j := WPost.{i+1} C.{i} H H T m
+  let g := WeakMap.apply.{i+1,i+1} D Z j
+  let r := WActAt.{i,i} A G a b (V.{i} A G a s)
+  let p := WPre.{i} A a a b e
+  let q := WPost.{i} A a b b (WId.{i} A b)
+  let h := WeakMap.identity.{i} H
+  let u := @from.{i+1} D p h (WPreIdentity.{i} A a b) (WPreIdentityChoice.{i} A a b)
+  let v := @from.{i+1} D h q (WPostIdentity.{i} A a b) (WPostIdentityChoice.{i} A a b)
+  let x := @from.{i+1} Z r (g p) (WAtComparison.{i,i} A R G s a b e) (WAtComparisonChoice.{i,i} A R G s a b e)
+  @follow.{i+1} Z r (g p) (g q) x (@send.{i+1,i+1} D Z j p q (@follow.{i+1} D p h q u v))
+
+theorem diagram.{i} (A : WeakCat i) (a : WObj.{i} A) (G H : WObj.{i+2} (D.{i} A))
+    (s : WObj.{i+2} (S.{i} A G a)) (t : Arrow.{i+2} (D.{i} A) G H) :
+    V.{i} A H a (WComp.{i+2} (D.{i} A) (Rep.{i} A a) G H t s) =
+      WeakMap.apply.{i,i} (X.{i} A G a) (X.{i} A H a) (component.{i} A G H t a) (V.{i} A G a s) := rfl
+end VaryingInput

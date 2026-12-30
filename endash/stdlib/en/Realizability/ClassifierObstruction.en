@@ -2,33 +2,22 @@
   Functorial Type Theory, Volume III — Chapter 17
   Module: `Realizability.ClassifierObstruction`
 
-  Formalizes (`0` axioms, clean-room Functorial Type Theory synthesis):
-    1. Iterated Suspensions & Postnikov `K(C₂, r) := Trunc (r + 1) (Σ^r S⁰)` Deloopings
-       (`KC2Space`, `kc2Space_isTrunc`, `@[hct "15.10"]`) via kernel `v2.1.0` `Trunc`
-       and `HoTT.Spectra`;
-    2. `NC-30` Part (iv.a) — Discrete Partitioned-Probe Invisibility vs. `Circle` Loop-Probe
-       Separation (`discrete_probe_loop_trivial`, `circle_probe_separates_loop`, `@[hct "A.1"]`);
-    3. `NC-30` Part (iv.b) — Sheridan Appendix A Full-Witness Subobject/Witness Classifier
-       Obstruction (`@[hct "thm:full-no-classifier"]`) in BOTH constructive forms:
-         (i) Localized `Grpd 0` form under `NoBoolPowersetInjection` (`@[hct "A.2"]`,
-             `classifier_obstruction_localized : ... -> Empty`), isolating Bauer's (2015)
-             intuitionistic consistency of `(Nat -> Bool) ↪ Nat`; and
-        (ii) Unconditional `0`-axiom Cantor–Russell obstruction across `Grpd 0 < Grpd 1`
-             (`@[hct "A.3"]`, `classifier_obstruction_unconditional` and
-             `prop_classifier_obstruction_unconditional`, `0` axioms, `0` `LEM`!).
--/
+  The indexed type is the truncation of an iterated suspension.
+  At one its loops need not square to the identity. The two
+  classifier obstructions below have separate hypotheses. -/
 
 import Init.Data.List
 import HoTT.Circle
 import HoTT.Spectra
 import Realizability.ChurchThesisExtraction
+import HigherCategory.TruncatedTypes
 
 namespace Realizability
 
 open Computability
 
 -- ============================================================================
--- 1. Iterated Postnikov `K(C₂, r)` Deloopings (`@[hct "15.10"]`)
+-- 1. Truncated spheres (`@[hct "15.10"]`)
 -- ============================================================================
 
 /-- Pointed `0`-sphere `(Bool, false) : PointedGrpd 0`. -/
@@ -40,22 +29,85 @@ def pointedBool : Sigma (X : Type), X :=
 def iterSuspBool (r : Nat) : Type :=
   (Spectra.iterSuspPointed r pointedBool).fst
 
-/-- `Nat`-indexed Eilenberg–MacLane tower `K(C₂, r) := ‖Σ^r S⁰‖_r` (`Trunc (r + 1)` in `v2.1.0`)! -/
-@[hct "15.10" "Iterated Eilenberg-MacLane Delooping K(C2, r)", vol3 "chapter-17"]
-def KC2Space (r : Nat) : Type :=
+/-- The truncation index counts from propositions. -/
+@[hct "15.10" "Truncating the iterated suspension of S0", vol3 "chapter-17"]
+def TruncatedSphere (r : Nat) : Type :=
   Trunc (Nat.succ r) (iterSuspBool r)
 
-def KC2Base (r : Nat) : KC2Space r :=
+def sphereBase (r : Nat) : TruncatedSphere r :=
   Trunc.in (Nat.succ r) (iterSuspBool r) (Spectra.iterSuspPointed r pointedBool).snd
 
-/-- Uniform truncation height certificate for all `r : Nat`: `KC2Space r` is `r`-truncated! -/
-@[hct "15.10" "Truncation Certificate for K(C2, r)", vol3 "chapter-17"]
-theorem kc2Space_isTrunc (r : Nat) : IsTruncFromProp (Nat.succ r) (KC2Space r) :=
+@[hct "15.10" "Truncation bound for the sphere tower", vol3 "chapter-17"]
+theorem truncatedSphere_isTrunc (r : Nat) : IsTruncFromProp (Nat.succ r) (TruncatedSphere r) :=
   Trunc.isTrunc (Nat.succ r) (iterSuspBool r)
 
 /-- Equivalence `Circle ≃ Σ Bool` witnessing the `r = 1` comparison with `S¹` (`HoTT.Spectra`). -/
 def circleEquivSuspS0 : Circle ≃ᵢ Spectra.Susp Bool :=
   Spectra.circle_equiv_susp_bool
+
+/-- The circle sits inside the first stage. Its retraction is
+    permitted precisely because the circle is a 1-type. -/
+def circleInSphere : Circle -> TruncatedSphere 1 :=
+  fun x => Trunc.in 2 (iterSuspBool 1) (circleEquivSuspS0.fst x)
+
+def readCircle : TruncatedSphere 1 -> Circle :=
+  Trunc.rec 2 (iterSuspBool 1) Circle Circle.isGroupoid circleEquivSuspS0.snd.fst
+
+theorem readCircle_in (x : Circle) : readCircle (circleInSphere x) = x :=
+  circleEquivSuspS0.snd.snd.fst x
+
+theorem circleIn_read (z : TruncatedSphere 1) : circleInSphere (readCircle z) = z :=
+  Trunc.ind 2 (iterSuspBool 1) (fun w => circleInSphere (readCircle w) = w)
+    (fun w => IsTruncFromProp.succ 2 (TruncatedSphere 1)
+      (Trunc.isTrunc 2 (iterSuspBool 1)) (circleInSphere (readCircle w)) w)
+    (fun y => congrArg (Trunc.in 2 (iterSuspBool 1)) (circleEquivSuspS0.snd.snd.snd y)) z
+
+def circle_equiv_first_sphere : Circle ≃ᵢ TruncatedSphere 1 :=
+  (circleInSphere, (readCircle, (readCircle_in, circleIn_read)))
+
+/-- A loop in the first truncated sphere with a nontrivial square. -/
+def sphereTurn : circleInSphere Circle.base = circleInSphere Circle.base :=
+  congrArg circleInSphere Circle.loop
+
+def readTurn :=
+  TruncatedTypes.between Circle (TruncatedSphere 1) circleInSphere readCircle readCircle_in
+    Circle.base Circle.base
+
+theorem readTurn_in (p : Circle.base = Circle.base) :
+    readTurn (congrArg circleInSphere p) = p :=
+  TruncatedTypes.returns Circle (TruncatedSphere 1) circleInSphere readCircle readCircle_in
+    Circle.base Circle.base p
+
+theorem mapLoopProduct {A B : Type} (f : A -> B) (x y z : A) (p : x = y) (q : y = z) :
+    congrArg f (p ∙ q) = (congrArg f p ∙ congrArg f q) :=
+  Eq.rec A y (fun w t => congrArg f (p ∙ t) = (congrArg f p ∙ congrArg f t)) rfl z q
+
+theorem readDoubleTurn :
+    Circle.encodeBase (readTurn (sphereTurn ∙ sphereTurn)) = Int.ofNat 2 :=
+  let x := Circle.base
+  let p := Circle.loop
+  let e := mapLoopProduct circleInSphere x x x p p
+  Eq.trans (congrArg (fun a => Circle.encodeBase (readTurn a)) (Eq.symm e))
+    (Eq.trans (congrArg Circle.encodeBase (readTurn_in (p ∙ p))) (Circle.encodeBase_loopPowNat 2))
+
+def zeroWinding (z : Int) : Bool :=
+  match z with
+  | inl n => Nat.rec (fun _ => Bool) true (fun _ _ => false) n
+  | inr _ => false
+
+theorem sphereTurn_square_ne_refl (e : (sphereTurn ∙ sphereTurn) = rfl) : Empty :=
+  let atId := readTurn_in (rfl : Circle.base = Circle.base)
+  let bad : Int.ofNat 2 = Int.ofNat 0 :=
+    Eq.trans (Eq.symm readDoubleTurn)
+      (Eq.trans (congrArg (fun p => Circle.encodeBase (readTurn p)) e)
+        (congrArg Circle.encodeBase atId))
+  Bool.false_ne_true (congrArg zeroWinding bad)
+
+/-- Even allowing the basepoint to vary, it is false that
+    every loop is killed by squaring. -/
+theorem first_sphere_not_exponent_two
+    (law : forall (x : TruncatedSphere 1) (p : x = x), (p ∙ p) = rfl) : Empty :=
+  sphereTurn_square_ne_refl (law (circleInSphere Circle.base) sphereTurn)
 
 -- ============================================================================
 -- 2. `NC-30` (iv.a): Discrete Probe Invisibility vs. `Circle` Loop Probe (`@[hct "A.1"]`)
@@ -89,12 +141,11 @@ theorem circle_probe_separates_loop :
 -- 3. `NC-30` (iv.b): Sheridan Appendix A No-Classifier Obstructions (`@[hct "A.2"]`, `@[hct "A.3"]`)
 -- ============================================================================
 
-/-- Total `1`-truncated loop space `L(Q) := Σ (q0 : Q), Trunc 1 (q0 = q0)` of a candidate classifier `Q`. -/
+/-- Pairs of a point of the candidate and a set-truncated loop there. -/
 def LoopCarrier (Q : Type) : Type :=
   Sigma (q0 : Q), Trunc 1 (q0 = q0)
 
-/-- Explicit local anti-injection boundary isolating Bauer's (2015) intuitionistic consistency
-    of `(Nat -> Bool) ↪ Nat`: `L` admits no injective coding `(L -> Bool) ↪ L`. -/
+/-- The localized theorem assumes the absence of this injection. -/
 def NoBoolPowersetInjection (L : Type) : Type :=
   forall (inj : (L -> Bool) -> L),
     (forall (f g : L -> Bool), inj f = inj g -> f = g) -> Empty
@@ -104,9 +155,7 @@ theorem boolPred_funext {A : Type} (f g : A -> Bool) (h : forall (x : A), f x = 
   funext x
   exact h x
 
-/-- **Localized `Grpd 0` Classifier Obstruction (`@[hct "A.2"]`, `0` axioms)**:
-    under `NoBoolPowersetInjection (LoopCarrier Q)`, no small candidate classifier `Q : Type`
-    can embed `(LoopCarrier Q -> Bool)` injectively into its loop carrier `LoopCarrier Q`! -/
+/-- A pointwise left inverse makes the code injective. -/
 @[hct "A.2" "Localized Grpd 0 Classifier Obstruction", hct "thm:full-no-classifier" "Localized Classifier Obstruction", vol3 "chapter-17"]
 theorem classifier_obstruction_localized
     (Q : Type)
@@ -132,10 +181,8 @@ theorem no_biImp_neg (P : Type) (h : BiImp P (P -> Empty)) : Empty :=
   let np : P -> Empty := fun (p : P) => h.fst p p
   np (h.snd np)
 
-/-- **`NC-30` (Part iv — Unconditional `0`-Axiom Full-Witness Classifier Obstruction, `@[hct "A.3"]`)**:
-    across stratified universes `Grpd 0 < Grpd 1`, NO small classifier `(Q : Type, El : Q -> Type)`
-    can classify all `Q`-indexed witness families `F : Q -> Type` up to equivalence `El q ≃ F q`
-    (`0` axioms, `0` `LEM` — constructive Lawvere–Cantor–Russell diagonal)! -/
+/-- No decoding family has a matching code at its own index
+    for every small family on the code type. -/
 @[hct "A.3" "Unconditional Full-Witness Classifier Obstruction", hct "thm:full-no-classifier" "Unconditional No-Classifier Theorem", vol3 "chapter-17"]
 theorem classifier_obstruction_unconditional
     (Q : Type)
@@ -148,10 +195,8 @@ theorem classifier_obstruction_unconditional
   let eqv := hit.snd
   no_biImp_neg (El qStar) (eqv.fst, eqv.snd.fst)
 
-/-- **Unconditional `0`-Axiom Propositional Subobject Classifier Obstruction (`@[hct "A.3"]`)**:
-    even restricting strictly to `(-1)`-truncated (`IsProp`) predicates `F : Q -> Subtype IsProp`,
-    NO small `Grpd 0` object `(Q : Type, El : Q -> Type)` can classify all `IsProp` predicates on `Q`
-    up to `BiImp` (`0` axioms, `0` `LEM` — because `El q -> Empty` is automatically `IsProp`!)! -/
+/-- No small decoding family meets even the following
+    diagonal requirement restricted to proposition-valued families. -/
 @[hct "A.3" "Unconditional Propositional Subobject Classifier Obstruction", vol3 "chapter-17"]
 theorem prop_classifier_obstruction_unconditional
     (Q : Type)

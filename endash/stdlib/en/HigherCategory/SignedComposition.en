@@ -1,0 +1,111 @@
+/- Incoming paste uses a specified turn. Outgoing paste uses the
+   original forward comparison. The fibre at one arrow needs neither. -/
+import HigherCategory.SignedSite
+open NativeAction
+open SignedSite
+namespace SignedComposition
+
+def UnitTurn.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B)) (x : WObj.{i} A) :=
+  let X := value.{i,j} A B F x
+  WObj.{j} (WHom.{j} (WHom.{j} B X X) (map1.{i,j} A B F x x (WId.{i} A x)) (WId.{j} B X))
+
+def PairTurn.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (x y z : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let gf := map1.{i,j} A B F x z (WComp.{i} A x y z g f)
+  let prod := WComp.{j} B X Y Z (map1.{i,j} A B F y z g) (map1.{i,j} A B F x y f)
+  WObj.{j} (WHom.{j} (WHom.{j} B X Z) gf prod)
+
+def weakUnit.{i,j} (A : WeakCat i) (B : WeakCat j) (H : WObj.{max i j} (WeakMap.{i,j} A B))
+    (x : WObj.{i} A) : UnitTurn.{i,j} A B (forget.{i,j} A B H) x :=
+  let F := forget.{i,j} A B H
+  let X := value.{i,j} A B F x
+  let p := map1.{i,j} A B F x x (WId.{i} A x)
+  WReverse.{j} (WHom.{j} B X X) (WId.{j} B X) p
+    (WeakMap.unit.{i,j} A B H x) (WeakMap.unitChoice.{i,j} A B H x)
+
+def weakPair.{i,j} (A : WeakCat i) (B : WeakCat j) (H : WObj.{max i j} (WeakMap.{i,j} A B))
+    (x y z : WObj.{i} A) (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z)) :
+    PairTurn.{i,j} A B (forget.{i,j} A B H) x y z f g :=
+  let F := forget.{i,j} A B H
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let gf := map1.{i,j} A B F x z (WComp.{i} A x y z g f)
+  let prod := WComp.{j} B X Y Z (map1.{i,j} A B F y z g) (map1.{i,j} A B F x y f)
+  WReverse.{j} (WHom.{j} B X Z) prod gf
+    (WeakMap.pair.{i,j} A B H x y z f g) (WeakMap.pairChoice.{i,j} A B H x y z f g)
+
+def incomingId.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (WHom.{j} B b (value.{i,j} A B F x)))
+    (e : UnitTurn.{i,j} A B F x) : WObj.{j} (incoming.{i,j} A B F b x u x u (WId.{i} A x)) :=
+  let X := value.{i,j} A B F x
+  let id := WId.{j} B X
+  let i0 := map1.{i,j} A B F x x (WId.{i} A x)
+  WComp.{j} (WHom.{j} B b X) (WComp.{j} B b X X i0 u) (WComp.{j} B b X X id u) u
+    (WBackLeft.{j} B b X u) (liftPre.{j} B b X X u i0 id e)
+
+def outgoingId.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (WHom.{j} B (value.{i,j} A B F x) b)) :
+    WObj.{j} (outgoing.{i,j} A B F b x u x u (WId.{i} A x)) :=
+  let X := value.{i,j} A B F x
+  let id := WId.{j} B X
+  let i0 := map1.{i,j} A B F x x (WId.{i} A x)
+  WComp.{j} (WHom.{j} B X b) u (WComp.{j} B X X b u id) (WComp.{j} B X X b u i0)
+    (liftPost.{j} B X X b u id i0 (LaxMap.unit.{i,j} A B F x)) (WBackRight.{j} B X b u)
+
+def incomingPaste.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x y z : WObj.{i} A)
+    (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z))
+    (u : WObj.{j} (WHom.{j} B b (value.{i,j} A B F x)))
+    (v : WObj.{j} (WHom.{j} B b (value.{i,j} A B F y)))
+    (w : WObj.{j} (WHom.{j} B b (value.{i,j} A B F z)))
+    (r : WObj.{j} (incoming.{i,j} A B F b x u y v f))
+    (s : WObj.{j} (incoming.{i,j} A B F b y v z w g))
+    (e : PairTurn.{i,j} A B F x y z f g) :
+    WObj.{j} (incoming.{i,j} A B F b x u z w (WComp.{i} A x y z g f)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let p := map1.{i,j} A B F x y f
+  let q := map1.{i,j} A B F y z g
+  let qp := WComp.{j} B X Y Z q p
+  let gf := map1.{i,j} A B F x z (WComp.{i} A x y z g f)
+  let pu := WComp.{j} B b X Y p u
+  let K := WHom.{j} B b Z
+  let a := WComp.{j} B b X Z gf u
+  let c := WComp.{j} B b X Z qp u
+  let d := WComp.{j} B b Y Z q pu
+  let h := WComp.{j} B b Y Z q v
+  let first := liftPre.{j} B b X Z u gf qp e
+  let next := WComp.{j} K a c d (WBackAssoc.{j} B b X Y Z u p q) first
+  WComp.{j} K a h w s (WComp.{j} K a d h (liftPost.{j} B b Y Z q pu v r) next)
+
+def outgoingPaste.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x y z : WObj.{i} A)
+    (f : WObj.{i} (WHom.{i} A x y)) (g : WObj.{i} (WHom.{i} A y z))
+    (u : WObj.{j} (WHom.{j} B (value.{i,j} A B F x) b))
+    (v : WObj.{j} (WHom.{j} B (value.{i,j} A B F y) b))
+    (w : WObj.{j} (WHom.{j} B (value.{i,j} A B F z) b))
+    (r : WObj.{j} (outgoing.{i,j} A B F b x u y v f))
+    (s : WObj.{j} (outgoing.{i,j} A B F b y v z w g)) :
+    WObj.{j} (outgoing.{i,j} A B F b x u z w (WComp.{i} A x y z g f)) :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  let Z := value.{i,j} A B F z
+  let p := map1.{i,j} A B F x y f
+  let q := map1.{i,j} A B F y z g
+  let qp := WComp.{j} B X Y Z q p
+  let gf := map1.{i,j} A B F x z (WComp.{i} A x y z g f)
+  let wq := WComp.{j} B Y Z b w q
+  let K := WHom.{j} B X b
+  let a := WComp.{j} B X Y b v p
+  let c := WComp.{j} B X Y b wq p
+  let d := WComp.{j} B X Z b w qp
+  let h := WComp.{j} B X Z b w gf
+  let first := WComp.{j} K u a c (liftPre.{j} B X Y b p v wq s) r
+  let next := WComp.{j} K u c d (WBackAssoc.{j} B X Y Z b p q w) first
+  WComp.{j} K u d h (liftPost.{j} B X Z b w qp gf (LaxMap.pair.{i,j} A B F x y z f g)) next
+end SignedComposition

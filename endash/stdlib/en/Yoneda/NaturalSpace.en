@@ -1,0 +1,69 @@
+/- Adding and forgetting the tests when the target is locally a space.
+   The marks can raise the universe. Use contractible fibres here. -/
+import Yoneda.ActualNat
+import Yoneda.NaturalFaces
+open ActualNat
+open Marked
+open LocalFibre
+open SplitAction
+namespace NaturalSpace
+
+def add.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (F G : Map.{i,j} A B) (s : raw.{i,j} A B F G) :=
+  ActualNat.lift.{i,j} A B F G s (NaturalTests.automatic.{i,j} 0 A B l (F,(G,s)))
+
+theorem ordinary.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (F G : Map.{i,j} A B)
+    (s : raw.{i,j} A B F G) :
+    project.{i,j} A B F G (add.{i,j} A B l F G s) = s := rfl
+
+def uniqueness.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : MixedCell.Changes.{i,j} n A B)
+    (u v : ResidualChecks.Law.{i,j} n A B t) : u = v :=
+  let W := ResidualChecks.Law.{i,j} n A B t
+  let P := NaturalTests.condition.{i,j} n A B t
+  let r := ResidualChecks.unpack.{i,j} n A B t
+  let s := ResidualChecks.pack.{i,j} n A B t
+  let p := ResidualChecks.back.{i,j} n A B t u
+  let q := ResidualChecks.back.{i,j} n A B t v
+  let m := NaturalTests.unique.{i,j} n A B t (r u) (r v)
+  let h := Eq.ndrec.{max i (j+1),max i (j+1)} P (r u) (fun z => u = s z)
+    (OpenPath.reverse.{max i (j+1)} W (s (r u)) u p) (r v) m
+  OpenPath.paste.{max i (j+1)} W u (s (r v)) v h q
+
+theorem sameRaw.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s t : arrows.{i,j} A B F G) (p : s.fst = t.fst) : s = t :=
+  let R := raw.{i,j} A B F G
+  let P := fun (u : R) => ResidualChecks.Law.{i,j} 0 A B (F,(G,u))
+  Eq.rec.{max i j,max i (j+1)} R s.fst (fun b _ => forall (q : P b), s = (b,q))
+    (fun q => Eq.ndrec.{max i (j+1),max i (j+1)} (P s.fst) s.snd
+      (fun w => s = (s.fst,w)) rfl q (uniqueness.{i,j} 0 A B (F,(G,s.fst)) s.snd q)) t.fst p t.snd
+
+theorem same.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (F G : Map.{i,j} A B)
+    (s : arrows.{i,j} A B F G) :
+    add.{i,j} A B l F G (project.{i,j} A B F G s) = s :=
+  sameRaw.{i,j} A B F G (add.{i,j} A B l F G s.fst) s rfl
+
+def sections.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (F G : Map.{i,j} A B) :
+    FibreLaws.Fibres.{max i (j+1)} (arrows.{i,j} A B F G) (raw.{i,j} A B F G)
+      (project.{i,j} A B F G) :=
+  let R := raw.{i,j} A B F G
+  let S := arrows.{i,j} A B F G
+  let k := add.{i,j} A B l F G
+  let T := fun (x : R) => Sigma (w : S), w.fst = x
+  fun t => ((k t,rfl),fun w =>
+    let s := w.fst
+    let a := s.fst
+    let P := ResidualChecks.Law.{i,j} 0 A B (F,(G,a))
+    let p := (k a).snd
+    let b := Eq.ndrec.{max i (j+1),max i (j+1)} P p
+      (fun q => ((k a,rfl) : T a) = (((a,q),rfl) : T a)) rfl s.snd
+      (uniqueness.{i,j} 0 A B (F,(G,a)) p s.snd)
+    Eq.rec.{max i j,max i (j+1)} R a
+      (fun u q => ((k u,rfl) : T u) = ((s,q) : T u)) b t w.snd)
+
+def spacesAt (A : WeakCat 0) (F G : Diag A) :=
+  sections.{0,1} A Sp spaces F G
+
+def aboveSpace (A : WeakCat 0) (F G : Diag A) (s t : arrows.{0,1} A Sp F G)
+    (m : Arrow.{1} (T.{0,1} A Sp F G) s.fst t.fst) : above.{0,1} A Sp F G s t :=
+  change.{0,1} A Sp F G s t m (NaturalTests.automatic.{0,1} 1 A Sp spaces (F,(G,(s.fst,(t.fst,m)))))
+
+end NaturalSpace

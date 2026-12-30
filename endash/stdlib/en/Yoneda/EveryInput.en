@@ -1,0 +1,68 @@
+/- The two readings agree over every (x,p), including the
+   underlying modification. Neither type-level path law is needed
+   for these comparisons at points. -/
+import Yoneda.SpaceComparison
+import Yoneda.AtSection
+open SpaceWeight
+open SpaceComparison
+open Marked
+open LocalFibre
+namespace EveryInput
+
+def directAt (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A) (p : Arrow A a x) :
+    Map.{3,3} (T A F J a) (H A F J x) :=
+  WActAt.{3,3} (WeakDiagrams.D.{1} (base A)) (DiagramAction.P.{1} (base A) x)
+    (WRays.{1} (base A) a) (atTest A F J) p
+
+def sectionAt (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A) (p : Arrow A a x) :=
+  let K := Total.coslice A a
+  WeakCone.value.{0,1} K SplitAction.Sp (SpaceYoneda.delta K J) (SpaceYoneda.pull A a F) (x,p)
+
+def value (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Sections A F J a)
+    (x : WObj A) (p : Arrow A a x) :=
+  SpaceYoneda.ev (Total.coslice A a) J (SpaceYoneda.pull A a F) (x,p) s
+
+def first (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Direct A F J a)
+    (x : WObj A) (p : Arrow A a x) :
+    value A F J a (uncurry A F J a s) x p = read A F J a s x p :=
+  let v := give A F J a (get A F J a s)
+  WeakCone.send.{3,3} (T A F J a) (H A F J x) (directAt A F J a x p) v s (returnAt A F J a s).fst
+
+def second (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Sections A F J a)
+    (x : WObj A) (p : Arrow A a x) :
+    read A F J a (curry A F J a s) x p = value A F J a s x p :=
+  let B := SpaceYoneda.B
+  let v := extend A F J a (centre A F J a s)
+  let h := DirectedYoneda.H.{0,1} A x B F J
+  WeakCone.send.{1,1} (S A F J a) h (sectionAt A F J a x p) v s (AtSection.leave.{0,1} A a B F J s)
+
+theorem actual (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Sections A F J a)
+    (x : WObj A) (p : Arrow A a x) :
+    let K := Total.coslice A a
+    let P := SpaceYoneda.delta K J
+    let Q := SpaceYoneda.pull A a F
+    second A F J a s x p =
+      WeakMap.observe.{0,1} K SplitAction.Sp [P,Q,s] [Total.source A a,(x,p),Total.towards A a (x,p)] := rfl
+
+def onDirect (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A) (p : Arrow A a x) :=
+  let L := T A F J a
+  let R := H A F J x
+  let K := WeakMap.{3,3} L L
+  let m := CoherentYoneda.second.{1} (base A) (atTest A F J) a
+  let v := CoherentYoneda.EV.{1} (base A) (atTest A F J) a
+  let f := WeakMap.identity.{3} L
+  let t := CoherentProjection.project.{3,3} L L v f m.fst
+  WeakCone.send.{3,3} K (WeakMap.{3,3} L R)
+    (WeakMap.postcomposeWeak.{3,3,3} L L R (directAt A F J a x p)) v f t
+
+def onSection (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a x : WObj A) (p : Arrow A a x) :=
+  let B := SpaceYoneda.B
+  let L := S A F J a
+  let R := DirectedYoneda.H.{0,1} A x B F J
+  let K := WeakMapGrayOplax.{1,1} L L
+  let t := AtSection.eps.{0,1} A a B F J
+  let v := AtSection.EV.{0,1} A a B F J
+  let f := WeakMap.identity.{1} L
+  WeakCone.send.{1,1} K (WeakMapGrayOplax.{1,1} L R)
+    (WeakMapGrayOplax.postcomposeWeak.{1,1,1} L L R (sectionAt A F J a x p)) v f t
+end EveryInput

@@ -1,0 +1,53 @@
+/- Both weights and the transformation between the two families
+   are arbitrary. The two readings have opposite argument order. -/
+import Yoneda.WeakDiagrams
+open Coherent
+open LocalFibre
+open Marked
+open WeakDiagrams
+namespace ExchangeArguments
+
+def left.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) :=
+  WeakMap.thenWeak.{i,i+1,i+3} A C.{i} C.{i+2} P WLevelMap.{i,i+2}
+def right.{i} (A : WeakCat i) (R : WObj.{i+2} (Z.{i} A)) :=
+  WeakMap.thenWeak.{i,i+2,i+3} A (Z.{i} A) C.{i+2} (WeakDiagrams.pair.{i} A)
+    (WRays.{i+2} (Z.{i} A) R)
+def source.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A)) :=
+  Arrow.{i+4} (M.{i,i+3} A C.{i+2}) (left.{i} A P) (right.{i} A R)
+
+def first.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A)) :=
+  WHom.{i+4} (M.{i,i+3} A C.{i+2}) (left.{i} A P) (right.{i} A R)
+def second.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A)) :=
+  let N := WeakMap.thenWeak.{i+2,i+1,i+3} (D.{i} A) C.{i} C.{i+2} R WLevelMap.{i,i+2}
+  WHom.{i+4} (M.{i+2,i+3} (D.{i} A) C.{i+2}) N (WRays.{i+2} (D.{i} A) P)
+
+def swap.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A)) :=
+  WeakMap.apply.{i+4,i+4} (first.{i} A P R) (second.{i} A P R) (WSwap.{i} A P R)
+
+def Y.{i} (A : WeakCat i) (R : WObj.{i+2} (Z.{i} A)) (G : WObj.{i+2} (D.{i} A)) :=
+  WeakMap.apply.{i+2,i+1} (D.{i} A) C.{i} R G
+
+def before.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A))
+    (h : source.{i} A P R) (x : WObj.{i} A) (p : WObj.{i} (X.{i} A P x)) (G : WObj.{i+2} (D.{i} A)) :=
+  let m := WeakCone.send.{i+4,i+3} (M.{i,i+3} A C.{i+2}) C.{i+2}
+    (ev.{i,i+3} A C.{i+2} x) (left.{i} A P) (right.{i} A R) h
+  let r := WeakMap.apply.{i+2,i+2} (U.{i} (X.{i} A P x)) (WHom.{i+2} (Z.{i} A) R (col.{i} A x)) m p
+  WeakCone.send.{i+2,i+1} (Z.{i} A) C.{i} (ev.{i+2,i+1} (D.{i} A) C.{i} G) R (col.{i} A x) r
+
+def after.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A))
+    (h : source.{i} A P R) (G : WObj.{i+2} (D.{i} A)) (u : WObj.{i} (Y.{i} A R G)) (x : WObj.{i} A) :=
+  let N := WeakMap.thenWeak.{i+2,i+1,i+3} (D.{i} A) C.{i} C.{i+2} R WLevelMap.{i,i+2}
+  let L := WRays.{i+2} (D.{i} A) P
+  let v := swap.{i} A P R h
+  let m := WeakCone.send.{i+4,i+3} (M.{i+2,i+3} (D.{i} A) C.{i+2}) C.{i+2}
+    (ev.{i+2,i+3} (D.{i} A) C.{i+2} G) N L v
+  let r := WeakMap.apply.{i+2,i+2} (U.{i} (Y.{i} A R G)) (WHom.{i+2} (D.{i} A) P G) m u
+  component.{i} A P G r x
+
+theorem shared.{i} (A : WeakCat i) (P : WObj.{i+2} (D.{i} A)) (R : WObj.{i+2} (Z.{i} A))
+    (h : source.{i} A P R) (G : WObj.{i+2} (D.{i} A)) (u : WObj.{i} (Y.{i} A R G))
+    (x : WObj.{i} A) (p : WObj.{i} (X.{i} A P x)) :
+    WeakMap.apply.{i,i} (X.{i} A P x) (X.{i} A G x) (after.{i} A P R h G u x) p =
+    WeakMap.apply.{i,i} (Y.{i} A R G) (X.{i} A G x) (before.{i} A P R h x p G) u := rfl
+
+end ExchangeArguments

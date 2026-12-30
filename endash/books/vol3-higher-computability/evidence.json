@@ -300,7 +300,7 @@
     },
     "VOL3-CH5-CIRCLE-C4-KZ2-OBSTRUCTIONS": {
       "status": "checked",
-      "statement": "Coherent search exhibits genuine higher-groupoid obstructions: Circle is 0-connected at Trunc 1 yet refutes any global basepoint section (-> Empty), C4 -> C2 parity refutes homomorphic sections (-> Empty), and K(Z, 2) = Trunc 3 (Susp Circle) witnesses simply-connected 2-truncated search targets.",
+      "statement": "The point inclusion into the Circle has no coherent section, even though the set truncation is connected. Parity has a set section and no homomorphic section. The truncation of the suspension of the Circle has the stated 2-type bound.",
       "owners": [
         {
           "module": "Computability.CoherentSearch",
@@ -692,7 +692,7 @@
     },
     "VOL3-CH13-EFF-OBJECTS-AND-NOT-LEM": {
       "status": "checked",
-      "statement": "Hyland's Effective Topos EffObject constructs SetQuot global quotient carriers (effQuotCarrier_isSet), NNO effNatObject, and refutes uniform internal Excluded Middle (eff_internal_lem_refuted : EffUniformLemRealizer -> Empty, NC-29b).",
+      "statement": "The quotient of the given partial equivalence relation has a set carrier. The natural number example supplies an object. A single uniform excluded-middle realizer of the displayed type would decide halting.",
       "owners": [
         {
           "module": "Realizability.EffectiveTopos",
@@ -788,7 +788,7 @@
     },
     "VOL3-CH15-TRACKED-XOR-AND-NO-LEX": {
       "status": "checked",
-      "statement": "Quotient C2-tracked Boolean univalence uaXor restores 6-tick internal transport tracking via codeXorPair (trackedBoolTransport_correct), whereas lex collapse onto an untracked native basepoint is refuted (no_lex_univalent_functor_to_native_asm, NC-30 Part ii).",
+      "statement": "An explicit bit distinguishes two transports. codeXorPair computes the tracked action in six ticks. LexCollapseToNativeBool asks for a single common name and program for both transports and leads to a contradiction.",
       "owners": [
         {
           "module": "Realizability.BooleanUnivalence",
@@ -855,11 +855,11 @@
     },
     "VOL3-CH17-KC2-TOWER-AND-PROBES": {
       "status": "checked",
-      "statement": "Iterated Eilenberg–MacLane deloopings KC2Space r := Trunc (r + 1) (iterSuspBool r) satisfy uniform truncation (kc2Space_isTrunc), while discrete hSet probes collapse loops (discrete_probe_loop_trivial) and 1-groupoid Circle probes separate Circle.loop (circle_probe_separates_loop).",
+      "statement": "For all r the truncation of the r-fold suspension of Bool has the stated r-type bound. The first stage has inverse data with the Circle. A loop there has square of winding number two. Set probes send every loop to reflexivity.",
       "owners": [
         {
           "module": "Realizability.ClassifierObstruction",
-          "symbol": "Realizability.kc2Space_isTrunc"
+          "symbol": "Realizability.truncatedSphere_isTrunc"
         },
         {
           "module": "Realizability.ClassifierObstruction",
@@ -868,19 +868,55 @@
         {
           "module": "Realizability.ClassifierObstruction",
           "symbol": "Realizability.circle_probe_separates_loop"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.circle_equiv_first_sphere"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.readDoubleTurn"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.sphereTurn_square_ne_refl"
+        },
+        {
+          "module": "Realizability.ClassifierObstruction",
+          "symbol": "Realizability.first_sphere_not_exponent_two"
         }
       ],
       "reviewers": [
         {
           "caseId": "boolean-univalence-church-thesis-and-no-classifier",
           "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
-          "symbol": "Realizability.kc2Space_isTrunc"
+          "symbol": "Realizability.truncatedSphere_isTrunc"
+        },
+        {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.circle_equiv_first_sphere"
+        },
+        {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.readDoubleTurn"
+        },
+        {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.sphereTurn_square_ne_refl"
+        },
+        {
+          "caseId": "boolean-univalence-church-thesis-and-no-classifier",
+          "file": "tests/phase_k7_boolean_univalence_church_thesis_and_no_classifier.test.ts",
+          "symbol": "Realizability.first_sphere_not_exponent_two"
         }
       ]
     },
     "VOL3-CH17-NO-CLASSIFIER-THEOREMS": {
       "status": "checked",
-      "statement": "Sheridan's Appendix A no-classifier obstruction holds constructively both localized at Grpd 0 under NoBoolPowersetInjection (classifier_obstruction_localized) and unconditionally with 0 axioms across Grpd 0 < Grpd 1 for full and IsProp witness families (classifier_obstruction_unconditional, prop_classifier_obstruction_unconditional, NC-30 Part iv).",
+      "statement": "An anti-injection hypothesis on the total loop carrier rules out the stated code with a decoder. Independently, no small decoding family can agree at some code with every family on its own codes, even when the tests are propositions and only both implications are required.",
       "owners": [
         {
           "module": "Realizability.ClassifierObstruction",

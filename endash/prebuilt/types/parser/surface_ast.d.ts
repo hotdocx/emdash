@@ -289,6 +289,7 @@ export type SurfaceExpr = {
      * (`,` = Cartesian `Cart` bunch; `;` = ordered Gray/dependent stage).
      */
     readonly tag: 's-fun-lam';
+    readonly weak?: true;
     readonly movement?: true;
     readonly stages: readonly (readonly SurfaceBinder[])[];
     readonly codCat?: SurfaceExpr;

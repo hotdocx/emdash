@@ -92,7 +92,13 @@ $$
 $$
 <!-- evidence:VOL1-CH8-MODULES-RELATIVE-TENSOR-SCALARS -->
 
-## 8.3 Barr–Beck Monadicity and the Beck–Chevalley Transformation
+## 8.3 Split Coequalizers And The Beck–Chevalley Transformation
+
+The question here is which parts of a monadicity argument already
+work for a split fork. The following calculations take the monad,
+the adjunctions and the indicated invertibility hypotheses as
+inputs. Deducing an equivalence of higher categories of algebras
+for arbitrary weak endpoints would require more than these results.
 
 Let $T = (T, \eta, \mu)$ be a monad on $\mathcal{C}$ (`Monad1`, @vol0[chapter-12])
 with Eilenberg–Moore category $\mathrm{Alg}_T(\mathcal{C})$ (`EilenbergMooreCat1`).

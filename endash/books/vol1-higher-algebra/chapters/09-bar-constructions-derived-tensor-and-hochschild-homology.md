@@ -29,8 +29,8 @@ certificates (@vol0[chapter-31]).
 > - **Classical Simplicial & Factorization-Homology Approach (*Higher Algebra* §4.4.2 & §5.3.3, [Stacks](#ref-stacks) `09PF`, [Loday 1998](#ref-loday)):**
 >   $B_n(M, A, N) = M \otimes \bar{A}^{\otimes n} \otimes N$ and
 >   $\bar{C}_n(A) = A \otimes \bar{A}^{\otimes n}$ ($\bar{A} := A / R \cdot 1_A$)
->   carry alternating face differentials whose square vanishes *if and only if*
->   $A$ is associative and $M, N$ satisfy module associativity. By
+>   carry alternating face differentials. Associativity of the algebra
+>   and its module actions gives the cancellations in the square. By
 >   Hochschild–Kostant–Rosenberg (HKR), étale algebras have $HH_n = 0$ for all
 >   $n \ge 1$, whereas singular nilpotent extensions exhibit infinite periodic
 >   homology.
@@ -84,6 +84,13 @@ actions by right multiplication $d_0(a_0 [a_1, \dots, a_n]) = (a_0 a_1)[a_2, \do
 and the cyclic wrap-around $d_n(a_0 [a_1, \dots, a_n]) = (a_n a_0)[a_1, \dots, a_{n-1}]$
 yields the Hochschild boundary $b_n = \sum_{i=0}^n (-1)^i d_i$ (@ha[5.3.3.1],
 @kerodon[01CE], @stacks[09PF], @mathlib[RingTheory.HochschildHomology.Basic]).
+
+The following formulas describe the periodic pattern of the
+differentials. The cited matrix certificates check particular
+degrees and coefficient rings. To infer vanishing in every positive
+degree one needs the general formula in the indicated bases and
+the alternating zero and invertible differentials. An independent
+calculation in three degrees alone cannot imply periodicity.
 
 Compare two rank-2 commutative $R$-algebras with **identical** underlying chain
 ranks $\mathrm{rank}_R(\bar{C}_n) = 2 \cdot 1^n = 2$:

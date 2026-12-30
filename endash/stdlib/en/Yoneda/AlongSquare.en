@@ -1,0 +1,94 @@
+/- Pull a transformation along a weak square. The right side is
+   allowed to be directed. The left side uses the given cone on K.
+   The entire operation is a map of Homs. -/
+import Yoneda.UndoRestriction
+import Yoneda.ConeEvaluation
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+namespace AlongSquare
+
+def composite.{i} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) :=
+  WeakMap.thenWeak.{i,i,i} K L A r p
+def Square.{i} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) (q : Map.{i,i} K A) :=
+  Arrow.{i} (WeakMap.{i,i} K A) (composite.{i} K L A r p) q
+def after.{i,j} (K A : WeakCat i) (B : StrictCat j) (q : Map.{i,i} K A) (F : Map.{i,j} A (WView.{j} B)) :=
+  WeakMap.thenWeak.{i,i,j} K A (WView.{j} B) q F
+
+def restrict.{i,j} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) (q : Map.{i,i} K A)
+    (d : Square.{i} K L A r p q) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    Map.{max i j,max i j} (test.{i,j} L B U (after.{i,j} L A B p F)) (test.{i,j} K B U (after.{i,j} K A B q F)) :=
+  let C := WView.{j} B
+  let N := M.{i,j} K B
+  let t := composite.{i} K L A r p
+  let D := constant.{i,j} L B U
+  let G := after.{i,j} L A B p F
+  let P := constant.{i,j} K B U
+  let Q := after.{i,j} K A B q F
+  let V := after.{i,j} K L B r D
+  let W := after.{i,j} K L B r G
+  let Z := after.{i,j} K A B t F
+  let pull := WeakMap.local.{max i j,max i j} (M.{i,j} L B) N (pre.{i,i,j} K L B r) D G
+  let left := atDiagram.{i,j} K B x h V
+  let up := UndoRestriction.revert.{i,i,i,j} K L A C r p F
+  let endMap := WeakMap.postcomposeWeak.{i,i,j} K A C F
+  let right := WeakCone.send.{i,max i j} (WeakMap.{i,i} K A) N endMap t q d
+  let past := WComp.{max i j} N W Z Q right up
+  let S := Tr.{i,j} L B D G
+  let T := Tr.{i,j} K B V W
+  let H := Tr.{i,j} K B P W
+  let R := Tr.{i,j} K B P Q
+  let a := WPre.{max i j} N P V W left
+  let b := WPost.{max i j} N P W Q past
+  let w := WeakMap.thenWeak.{max i j,max i j,max i j} S T H pull a
+  WeakMap.thenWeak.{max i j,max i j,max i j} S H R w b
+
+def act.{i,j} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) (q : Map.{i,i} K A)
+    (d : Square.{i} K L A r p q) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let S := test.{i,j} L B U (after.{i,j} L A B p F)
+  let T := test.{i,j} K B U (after.{i,j} K A B q F)
+  WeakMap.apply.{max i j,max i j} S T (restrict.{i,j} K L A r p q d x h B F U)
+
+theorem computes.{i,j} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) (q : Map.{i,i} K A)
+    (d : Square.{i} K L A r p q) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B)
+    (s : WObj.{max i j} (test.{i,j} L B U (after.{i,j} L A B p F))) (z : WObj.{i} K) :
+    let C := WView.{j} B
+    let t := composite.{i} K L A r p
+    let f := WeakCone.component.{i,i} K A t q d z
+    let v := WeakCone.send.{i,j} A C F (WeakMap.apply.{i,i} K A t z) (WeakMap.apply.{i,i} K A q z) f
+    let u := read.{i,j} L B U (after.{i,j} L A B p F) s (WeakMap.apply.{i,i} K L r z)
+    let k := UndoRestriction.component.{i,i,i,j} K L A C r p F z
+    let a := act.{i,j} K L A r p q d x h B F U s
+    read.{i,j} K B U (after.{i,j} K A B q F) a z = compCat B v (compCat B k u) := rfl
+
+-- Insert the projected inverse unit. No inverse for d is used.
+def compare.{i,j} (K L A : WeakCat i) (r : Map.{i,i} K L) (p : Map.{i,i} L A) (q : Map.{i,i} K A)
+    (d : Square.{i} K L A r p q) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B)
+    (s : WObj.{max i j} (test.{i,j} L B U (after.{i,j} L A B p F))) (z : WObj.{i} K) :
+    let C := WView.{j} B
+    let t := composite.{i} K L A r p
+    let f := WeakCone.component.{i,i} K A t q d z
+    let v := WeakCone.send.{i,j} A C F (WeakMap.apply.{i,i} K A t z) (WeakMap.apply.{i,i} K A q z) f
+    let u := read.{i,j} L B U (after.{i,j} L A B p F) s (WeakMap.apply.{i,i} K L r z)
+    let a := act.{i,j} K L A r p q d x h B F U s
+    Hom (Hom B U (value.{i,j} K B (after.{i,j} K A B q F) z)) (compCat B v u)
+      (read.{i,j} K B U (after.{i,j} K A B q F) a z) :=
+  let C := WView.{j} B
+  let t := composite.{i} K L A r p
+  let b := WeakMap.apply.{i,i} K A t z
+  let c := WeakMap.apply.{i,i} K A q z
+  let y := value.{i,j} A B F b
+  let w := value.{i,j} A B F c
+  let f := WeakCone.component.{i,i} K A t q d z
+  let v := WeakCone.send.{i,j} A C F b c f
+  let u := read.{i,j} L B U (after.{i,j} L A B p F) s (WeakMap.apply.{i,i} K L r z)
+  let k := UndoRestriction.component.{i,i,i,j} K L A C r p F z
+  let m := (UndoRestriction.atPoint.{i,i,i,j} K L A B r p F z).fst
+  let g := SignedSite.liftPre.{j} C U y y u (idCat B y) k m
+  SignedSite.liftPost.{j} C U y w v u (compCat B k u) g
+end AlongSquare

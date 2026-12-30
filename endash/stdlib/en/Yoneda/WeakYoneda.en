@@ -1,0 +1,70 @@
+/- Evaluation of sections over the represented family. The hypothesis
+   is the action on all reparametrizations, before picking the cone. -/
+import Yoneda.Coslice
+open Marked
+open LocalFibre
+open SplitAction
+open SectionAction
+open Total
+namespace WeakYoneda
+
+def base (A : WeakCat 0) (a : WObj A) :=
+  let X := coslice A a
+  WeakMap.thenWeak X X A (WeakMap.identity X) (projection A (Presented.represent A a))
+def Data (A : WeakCat 0) (a : WObj A) (F : Diag A) :=
+  Action A (coslice A a) (base A a) F
+def Natural (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F) :=
+  Sec (coslice A a) d.fst
+def read (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (t : Natural A a F d) (x : WObj A) (p : Arrow A a x) : D A F x :=
+  value A (coslice A a) (base A a) F d t (x,p)
+def ev (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F) (t : Natural A a F d) :=
+  read A a F d t a (WId A a)
+def extend (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (u : D A F a) : Natural A a F d :=
+  build A (coslice A a) (base A a) F d (source A a) (cone A a) u
+
+def represented (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F) :
+    Natural A a F d ≃ D A F a :=
+  sections A (coslice A a) (base A a) F d (source A a) (cone A a) (Total.stationary A a)
+
+theorem beta (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F) (u : D A F a) :
+    ev A a F d (extend A a F d u) = u :=
+  Equiv.counit (Natural A a F d) (D A F a) (represented A a F d) u
+
+theorem eta (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F) (t : Natural A a F d) :
+    extend A a F d (ev A a F d t) = t :=
+  Equiv.unit (Natural A a F d) (D A F a) (represented A a F d) t
+
+theorem atArrow (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (u : D A F a) (x : WObj A) (p : Arrow A a x) :
+    read A a F d (extend A a F d u) x p = send A F a x p u :=
+  computed A (coslice A a) (base A a) F d (source A a) (cone A a) u (x,p)
+
+theorem determines (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : Data A a F)
+    (t : Natural A a F d) (x : WObj A) (p : Arrow A a x) :
+    send A F a x p (ev A a F d t) = read A a F d t x p :=
+  Eq.trans (Eq.symm (atArrow A a F d (ev A a F d t) x p))
+    (congrArg (fun (s : Natural A a F d) => read A a F d s x p) (eta A a F d t))
+
+def Over (A : WeakCat 0) (a : WObj A) (F : Diag (coslice A a)) :=
+  let X := coslice A a
+  Action X X (Coslice.id A a) F
+
+def dependent (A : WeakCat 0) (l : Local A) (a : WObj A)
+    (F : Diag (coslice A a)) (d : Over A a F) :
+    Sec (coslice A a) d.fst ≃ D (coslice A a) F (source A a) :=
+  let X := coslice A a
+  sections X X (Coslice.id A a) F d (source A a) (cone A a) (Coslice.fixedAt A l a)
+
+theorem above (A : WeakCat 0) (l : Local A) (a : WObj A)
+    (F : Diag (coslice A a)) (d : Over A a F) (u : D (coslice A a) F (source A a))
+    (x : WObj A) (p : Arrow A a x) :
+    let X := coslice A a
+    let i := source A a
+    let t := Equiv.inverse (Sec X d.fst) (D X F i) (dependent A l a F d) u
+    value X X (Coslice.id A a) F d t (x,p) =
+      send X F i (x,p) (p,WRight A a x p) u :=
+  let X := coslice A a
+  computed X X (Coslice.id A a) F d (source A a) (cone A a) u (x,p)
+end WeakYoneda

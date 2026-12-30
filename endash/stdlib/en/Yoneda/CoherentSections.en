@@ -1,0 +1,91 @@
+/- Coherent transformations as an input and an output.
+   This is a test of the domain of a section theorem.
+   No naturality predicate or category of tested cells is used. -/
+import Yoneda.DirectedYoneda
+import Cat.WalkingArrow
+namespace CoherentSections
+
+def edge.{j} (A : WeakCat j) (x y : WObj.{j} A) := WObj.{j} (WHom.{j} A x y)
+def arrows.{i,j} (A : WeakCat i) (B : WeakCat j)
+    (F G : WObj.{max i j} (WeakMap.{i,j} A B)) :=
+  edge.{max i (j+1)} (WCoherent.{i,j} A B) F G
+
+def project.{i,j} (A : WeakCat i) (B : WeakCat j)
+    (F G : WObj.{max i j} (WeakMap.{i,j} A B)) :=
+  WeakCone.send.{max i (j+1),max i j} (WCoherent.{i,j} A B) (WeakMap.{i,j} A B)
+    (WCoherentForget.{i,j} A B) F G
+
+def include.{i,j} (A : StrictCat i) (B : StrictCat j)
+    (F G : Functor A B) (s : Hom (FunCatCart A B) F G) :
+    arrows.{i,j} (WView.{i} A) (WView.{j} B) (WeakMap.promote.{i,j} A B F) (WeakMap.promote.{i,j} A B G) :=
+  WeakCone.send.{max i j,max i (j+1)} (WView.{max i j} (FunCatCart A B))
+    (WCoherent.{i,j} (WView.{i} A) (WView.{j} B)) (WFromCartesian.{i,j} A B) F G s
+
+theorem includeAt.{i,j} (A : StrictCat i) (B : StrictCat j)
+    (F G : Functor A B) (s : Hom (FunCatCart A B) F G) (x : Obj A) :
+  let P := WeakMap.promote.{i,j} A B F
+  let Q := WeakMap.promote.{i,j} A B G
+  let a := project.{i,j} (WView.{i} A) (WView.{j} B) P Q (include.{i,j} A B F G s)
+  WeakCone.component.{i,j} (WView.{i} A) (WView.{j} B) P Q a x = s.atObj x := rfl
+
+/- A genuine directed movement in a fibre of the coslice. -/
+def C := CatCart 0
+def A := WView.{1} C
+def U := TerminalCat
+def K := Total.coslice.{1} A U
+def c := Total.source.{1} A U
+def I := WalkingArrow
+def f (x : Obj I) : Functor U I := fun^f (_ : U) : I => x
+def vertex (x : Obj I) : WObj.{1} K := (I,f x)
+def l := WalkingArrow.zero
+def r := WalkingArrow.one
+def movement : edge.{1} K (vertex l) (vertex r) :=
+  (idCat C I,constTransfStrict U I l r WalkingArrow.seg)
+def step (x : Obj I) := Total.towards.{1} A U (vertex x)
+
+/- The direct coherent Hom is inhabited. -/
+def D := CatCart 1
+def B := WView.{2} D
+def R : Functor C D := fun^f (x : C) : D => Hom C U x
+def Y := WeakMap.promote.{1,2} C D R
+def direct : arrows.{1,2} A B Y Y := WId.{3} (WCoherent.{1,2} A B) Y
+def Z : StrictCat 1 := TerminalCat
+def i : Obj Z := tt
+def unit : Functor Z (R.map0 U) := fun^f (_ : Z) : R.map0 U => idCat C U
+def start := ConeRestriction.constant.{1,2} K D Z
+def stop := DirectedYoneda.pull.{1,2} A U D Y
+def Section := edge.{2} (WeakMap.{1,2} K B) start stop
+def extension : Section := DirectedYoneda.give.{1,2} A U D Y Z unit
+
+def v (s : Section) (x : Obj I) := ((WeakCone.component.{1,2} K B start stop s (vertex x)).map0 i).map0 tt
+theorem agrees (x : Obj I) :
+  let t := project.{1,2} A B Y Y direct
+  ((WeakCone.component.{1,2} A B Y Y t I).map0 (f x)).map0 tt = v extension x := rfl
+theorem vertical (x : Obj I) : v extension x = x := rfl
+
+def initial (s : Section) (x : Obj I) : Hom I x (v s x) :=
+  ((WeakMap.observe.{1,2} K B [start,stop,s] [c,vertex x,step x]).atObj i).atObj tt
+
+/- The assertion that every coslice movement is treated coherently
+   forces a reverse arrow from one to zero in the walking arrow. -/
+def backwards (t : arrows.{1,2} K B start stop) (x y : WObj.{1} K) (p : edge.{1} K x y) :=
+  let s := project.{1,2} K B start stop t
+  let h := WHom.{2} B (WeakMap.apply.{1,2} K B start x) (WeakMap.apply.{1,2} K B stop y)
+  let a := WeakMap.observe.{1,2} K B [start,stop,s] [x,y,p]
+  let g := WeakCone.component.{1,2} K B start stop s
+  let L := WComp.{2} B (WeakMap.apply.{1,2} K B start x) (WeakMap.apply.{1,2} K B stop x)
+    (WeakMap.apply.{1,2} K B stop y) (WeakCone.send.{1,2} K B stop x y p) (g x)
+  let T := WComp.{2} B (WeakMap.apply.{1,2} K B start x) (WeakMap.apply.{1,2} K B start y)
+    (WeakMap.apply.{1,2} K B stop y) (g y) (WeakCone.send.{1,2} K B start x y p)
+  WReverse.{2} h L T a (WTurn.{1,2} K B [start,stop,t] [x,y,p])
+
+theorem empty (t : arrows.{1,2} K B start stop) : Empty :=
+  let s := project.{1,2} K B start stop t
+  let u := ((backwards t c (vertex l) (step l)).atObj i).atObj tt
+  let w := ((backwards t (vertex l) (vertex r) movement).atObj i).atObj tt
+  WalkingArrow.hom10_empty (compCat I u (compCat I w (initial s r)))
+
+theorem noTransfer (k : arrows.{1,2} A B Y Y -> arrows.{1,2} K B start stop) : Empty :=
+  empty (k direct)
+
+end CoherentSections

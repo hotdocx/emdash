@@ -1,0 +1,45 @@
+/- Compare the evaluated action on triangles to the marked-site
+   eliminator. Extends is extra data for a general lax map. -/
+import HigherCategory.FillingAction
+import HigherCategory.MarkedSite
+import HigherCategory.LocalOperations
+open NativeAction
+namespace NativeMarked
+
+def Map (A B : StrictCat 0) := WObj (LaxMap (WView A) (WView B))
+
+def first (A B : StrictCat 0) (F : Map A B) (x y : Obj A) :=
+  map1 (WView A) (WView B) F x y
+
+def second (A B : StrictCat 0) (F : Map A B) (x y : Obj A) :
+    MarkedSite.Move (Hom A x y)
+      (Hom B (value (WView A) (WView B) F x) (value (WView A) (WView B) F y))
+      (first A B F x y) :=
+  let l := value (WView A) (WView B) F x
+  let r := value (WView A) (WView B) F y
+  map1 (WView (Hom A x y)) (WView (Hom B l r)) (LaxMap.local (WView A) (WView B) F x y)
+
+theorem triangle (A B : StrictCat 0) (F : Map A B)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) (h : Hom A x z)
+    (p : Hom (Hom A x z) (compCat A g f) h) :
+  let X := WView A
+  let Y := WView B
+  let H := FillingAction.whole X Y F x y z f g h
+  let i := compCat A g f
+  let q := compCat B (first A B F y z g) (first A B F x y f)
+  let K : StrictCat 0 := Hom A x z
+  let L : StrictCat 0 := Hom B (value X Y F x) (value X Y F z)
+  let m := LaxMap.pair X Y F x y z f g
+  LaxMap.apply (WView (Hom K i h)) (WView (Hom L q (first A B F x z h))) H p =
+    MarkedSite.act K L (first A B F x z) (second A B F x z) i q m h p := rfl
+
+-- The old consumer requires strict local functors. Read its comparison
+-- on that common domain, before closing the outer pair of arguments.
+theorem localUnit (A B : StrictCat 0) (F : Functor A B) :
+  LaxMap.unit (WView A) (WView B) (LaxMap.promote A B F) = (LocalOperations.include A B F).snd.fst := rfl
+
+theorem localPair (A B : StrictCat 0) (F : Functor A B) (x y z : Obj A)
+    (f : Hom A x y) (g : Hom A y z) :
+  LaxMap.pair (WView A) (WView B) (LaxMap.promote A B F) x y z f g =
+    ((LocalOperations.include A B F).snd.snd x y z).atObj (f,g) := rfl
+end NativeMarked

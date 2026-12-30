@@ -1,0 +1,98 @@
+/- The comparison is the laxity of reindexing on the based cone.
+   Retain the entire transformation and both whole triangles. -/
+import HigherCategory.BasedMovement
+namespace ConeAction
+
+def Cat.{i,j} (X : StrictCat i) (B : StrictCat j) : StrictCat (max i j) := FunCatLax X B
+def Cone.{i} (X : StrictCat i) (x : Obj X) :=
+  Obj (Hom (FunCatLax X X) (Based.constant.{i} X X x) (Based.id.{i} X))
+
+def delta.{i,j} (X : StrictCat i) (B : StrictCat j) : Functor B (Cat.{i,j} X B) :=
+  fun^f (b : B; _ : X) : B => b
+
+def Sections.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) : StrictCat (max i j) :=
+  Hom (Cat.{i,j} X B) (Based.constant.{max i j} X B b) F
+
+def evaluation.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) :
+    Functor (Sections.{i,j} X B F b) (Hom B b (F.map0 x)) :=
+  let ev := fun^f (G : Cat.{i,j} X B) : B => G.map0 x
+  homFun ev (Based.constant.{max i j} X B b) F
+
+def image.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (x : Obj X) (t : Cone.{i} X x) :=
+  ((compGray X X B).map0 F).map1 (Based.constant.{i} X X x) (Based.id.{i} X) t
+
+def extend.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) (t : Cone.{i} X x) :
+    Functor (Hom B b (F.map0 x)) (Sections.{i,j} X B F b) :=
+  let q := homFun (delta.{i,j} X B) b (F.map0 x)
+  let D := Cat.{i,j} X B
+  let k := Based.constant.{max i j} X B b
+  let l := Based.constant.{max i j} X B (F.map0 x)
+  fun^f (u : Hom B b (F.map0 x)) : Sections.{i,j} X B F b =>
+    compCat D k l F (image.{i,j} X B F x t) (q.map0 u)
+
+def change.{i,j} (X : StrictCat i) (B : StrictCat j) (x : Obj X) (t : Cone.{i} X x) :=
+  (precompGray X X B).map1 (Based.constant.{i} X X x) (Based.id.{i} X) t
+
+def counit.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) (t : Cone.{i} X x) :=
+  tlaxity (change.{i,j} X B x t) (Based.constant.{max i j} X B b) F
+
+def whole.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) (t : Cone.{i} X x) :
+    let P := Sections.{i,j} X B F b
+    Obj (Hom (FunCatGrayOplax P P) (extend.{i,j} X B F b x t ∘ evaluation.{i,j} X B F b x) (Based.id.{max i j} P)) :=
+  counit.{i,j} X B F b x t
+
+theorem atMap.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) (t : Cone.{i} X x)
+    (a : Hom B b (F.map0 x)) (y : Obj X) :
+    ((extend.{i,j} X B F b x t).map0 a).atObj y =
+      compCat B b (F.map0 x) (F.map0 y) (F.map1 x y (t.atObj y)) a := rfl
+
+theorem observed.{i,j} (X : StrictCat i) (B : StrictCat j) (F : Functor X B) (b : Obj B) (x : Obj X) (t : Cone.{i} X x)
+    (s : Obj (Sections.{i,j} X B F b)) (y : Obj X) :
+    ((whole.{i,j} X B F b x t).atObj s).atObj y = (tlaxity s x y).atObj (t.atObj y) := rfl
+
+open BasedPositive
+def family.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (a : Obj A) :=
+  F ∘ sigmaFst A (Based.rays.{i} A a)
+
+def NatAt.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :=
+  Sections.{i,j} (over.{i} A a) B (family.{i,j} A B F a) b
+def build.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :=
+  extend.{i,j} (over.{i} A a) B (family.{i,j} A B F a) b (start.{i} A a) (initial.{i} A a)
+def ev.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :=
+  evaluation.{i,j} (over.{i} A a) B (family.{i,j} A B F a) b (start.{i} A a)
+
+theorem retraction.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :
+    (ev.{i,j} A B F b a ∘ build.{i,j} A B F b a) = Based.id.{j} (Hom B b (F.map0 a)) := rfl
+def compare.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :
+    let P := NatAt.{i,j} A B F b a
+    Obj (Hom (FunCatGrayOplax P P) (build.{i,j} A B F b a ∘ ev.{i,j} A B F b a) (Based.id.{max i j} P)) :=
+  whole.{i,j} (over.{i} A a) B (family.{i,j} A B F a) b (start.{i} A a) (initial.{i} A a)
+
+theorem firstTriangle.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A)
+    (s : Obj (NatAt.{i,j} A B F b a)) :
+    let e := ev.{i,j} A B F b a
+    e.map1 ((build.{i,j} A B F b a).map0 (e.map0 s)) s ((compare.{i,j} A B F b a).atObj s) =
+      idCat (Hom B b (F.map0 a)) (e.map0 s) := rfl
+
+theorem secondTriangle.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A)
+    (u : Hom B b (F.map0 a)) :
+    let s := (build.{i,j} A B F b a).map0 u
+    (compare.{i,j} A B F b a).atObj s = idCat (NatAt.{i,j} A B F b a) s := rfl
+
+theorem first.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :
+    let P := NatAt.{i,j} A B F b a
+    let Q : StrictCat j := Hom B b (F.map0 a)
+    let r := build.{i,j} A B F b a
+    let e := ev.{i,j} A B F b a
+    ((compGrayRight P P Q).map0 e).map1 (r ∘ e) (Based.id.{max i j} P) (compare.{i,j} A B F b a)
+      = idCat (FunCatGrayOplax P Q) e := rfl
+
+theorem second.{i,j} (A : StrictCat i) (B : StrictCat j) (F : Functor A B) (b : Obj B) (a : Obj A) :
+    let P := NatAt.{i,j} A B F b a
+    let Q : StrictCat j := Hom B b (F.map0 a)
+    let r := build.{i,j} A B F b a
+    let e := ev.{i,j} A B F b a
+    ((compGrayRight Q P P).map1 (r ∘ e) (Based.id.{max i j} P) (compare.{i,j} A B F b a)).atObj r
+      = idCat (FunCatGrayOplax Q P) r := rfl
+
+end ConeAction

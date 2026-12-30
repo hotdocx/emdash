@@ -1,0 +1,79 @@
+/- Compare the old raw extension and the one obtained directly from
+   the change of input. Reindex both endpoints before comparing values. -/
+import HigherCategory.Weakening
+import Yoneda.RestrictionLaws
+import Yoneda.WeakExtension
+import Yoneda.SpaceYoneda
+open ConeRestriction
+open LocalFibre
+open Marked
+open DirectedYoneda
+namespace RestrictionBridge
+
+def change.{i,j} (K : WeakCat i) (x : WObj.{i} K) (h : Cone.{i} K x) (B : StrictCat j)
+    (U : Obj B) (G : Map.{i,j} K (WView.{j} B)) :
+    let C := WView.{j} B
+    let P := WeakMap.constant.{i,j} K C U
+    let Q := WeakMap.thenWeak.{i,i,j} K K C (WeakMap.identity.{i} K) G
+    Map.{max i j,max i j} (WHom.{max i j} (M.{i,j} K B) P Q) (ConeEvaluation.test.{i,j} K B U G) :=
+  let C := WView.{j} B
+  let P := WeakMap.constant.{i,j} K C U
+  let L := constant.{i,j} K B U
+  let Q := WeakMap.thenWeak.{i,i,j} K K C (WeakMap.identity.{i} K) G
+  let N := M.{i,j} K B
+  let E := WPre.{max i j} N L P Q (atDiagram.{i,j} K B x h P)
+  let R := WPost.{max i j} N L Q G (RestrictionLaws.atInput.{i,j} K B G)
+  WeakMap.thenWeak.{max i j,max i j,max i j} (WHom.{max i j} N P Q) (WHom.{max i j} N L Q)
+    (WHom.{max i j} N L G) E R
+
+def align.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :=
+  let C := WView.{j} B
+  let K := Total.coslice.{i} A a
+  let G := pull.{i,j} A a B F
+  WeakMap.apply.{max i j,max i j} (WeakExtension.NatAt.{i,j} A C F U a) (S.{i,j} A a B F U)
+    (change.{i,j} K (Total.source.{i} A a) (Total.cone.{i} A a) B U G)
+
+theorem preserves.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (s : WObj.{max i j} (WeakExtension.NatAt.{i,j} A (WView.{j} B) F U a))
+    (z : WObj.{i} (Total.coslice.{i} A a)) :
+    ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B F) (align.{i,j} A a B F U s) z =
+      WeakExtension.look.{i,j} A (WView.{j} B) F U a s z := rfl
+
+theorem agrees.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : Hom B U (ConeEvaluation.value.{i,j} A B F a)) (z : WObj.{i} (Total.coslice.{i} A a)) :
+    let s := WeakExtension.extendAt.{i,j} A (WView.{j} B) F U a u
+    let r := ConeEvaluation.read.{i,j} (Total.coslice.{i} A a) B U (pull.{i,j} A a B F)
+    r (align.{i,j} A a B F U s) z = r (give.{i,j} A a B F U u) z := rfl
+
+theorem whole (A : WeakCat 0) (a : WObj A) (c : ModificationPaths.Closure (Total.coslice A a))
+    (F : SplitAction.Diag A) (U : Type) (u : U -> SplitAction.D A F a) :
+    let s := WeakExtension.extendAt.{0,1} A SplitAction.Sp F U a u
+    align.{0,1} A a SpaceYoneda.B F U s = give.{0,1} A a SpaceYoneda.B F U u :=
+  let K := Total.coslice A a
+  let B := SpaceYoneda.B
+  let s := WeakExtension.extendAt.{0,1} A SplitAction.Sp F U a u
+  SpaceYoneda.determined K c U (pull.{0,1} A a B F) (Total.source A a) (Total.cone A a)
+    (align.{0,1} A a B F U s) (give.{0,1} A a B F U u) rfl
+
+theorem onChange.{i,j} (K : WeakCat i) (x : WObj.{i} K) (h : Cone.{i} K x) (B : StrictCat j)
+    (U : Obj B) (G : Map.{i,j} K (WView.{j} B))
+    (s t : Arrow.{max i j} (M.{i,j} K B) (WeakMap.constant.{i,j} K (WView.{j} B) U)
+      (WeakMap.thenWeak.{i,i,j} K K (WView.{j} B) (WeakMap.identity.{i} K) G))
+    (m : Arrow.{max i j} (WHom.{max i j} (M.{i,j} K B) (WeakMap.constant.{i,j} K (WView.{j} B) U)
+      (WeakMap.thenWeak.{i,i,j} K K (WView.{j} B) (WeakMap.identity.{i} K) G)) s t)
+    (z : WObj.{i} K) :
+    let C := WView.{j} B
+    let P := WeakMap.constant.{i,j} K C U
+    let Q := WeakMap.thenWeak.{i,i,j} K K C (WeakMap.identity.{i} K) G
+    let R := constant.{i,j} K B U
+    let L := WHom.{max i j} (M.{i,j} K B) P Q
+    let T := WHom.{max i j} (M.{i,j} K B) R G
+    let D := WHom.{j} C U (WeakMap.apply.{i,j} K C G z)
+    let e := WeakCone.value.{i,j} K C P Q z
+    let k := WeakCone.value.{i,j} K C R G z
+    let v := change.{i,j} K x h B U G
+    let w := WeakMap.apply.{max i j,max i j} L T v
+    WeakCone.send.{max i j,j} T D k (w s) (w t) (WeakCone.send.{max i j,max i j} L T v s t m) =
+      WeakCone.send.{max i j,j} L D e s t m := rfl
+
+end RestrictionBridge

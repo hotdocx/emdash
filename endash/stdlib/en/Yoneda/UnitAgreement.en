@@ -1,0 +1,89 @@
+/- The two unitors on the identity agree by a higher cell. Use the
+   triangle for composition and the first triangle of the chosen
+   canonical inverse. No identification of the two choices is required. -/
+import Yoneda.WeakCone
+open LocalFibre
+open SignedSite
+namespace UnitAgreement
+
+-- Use the reverse contraction for b c d to insert the string
+-- after a. Keep each intermediate bracketing.
+def insert.{i} (D : WeakCat i) (x y z w : WObj.{i} D)
+    (a : Arrow.{i} D x y) (b : Arrow.{i} D y z) (c : Arrow.{i} D z w) (d : Arrow.{i} D w y)
+    (t : Arrow.{i} (WHom.{i} D y y)
+      (WComp.{i} D y w y d (WComp.{i} D y z w c b)) (WId.{i} D y))
+    (r : WRev.{i} (WHom.{i} D y y) (WComp.{i} D y w y d (WComp.{i} D y z w c b)) (WId.{i} D y) t) :
+    Arrow.{i} (WHom.{i} D x y) a (WComp.{i} D x w y d (WComp.{i} D x z w c (WComp.{i} D x y z b a))) :=
+  let L := WHom.{i} D x y
+  let j := WId.{i} D y
+  let cb := WComp.{i} D y z w c b
+  let q := WComp.{i} D y w y d cb
+  let u := WComp.{i} D x y y j a
+  let v := WComp.{i} D x y y q a
+  let p := WComp.{i} D x y w cb a
+  let s := WComp.{i} D x z w c (WComp.{i} D x y z b a)
+  let h := WComp.{i} D x w y d p
+  let k := WComp.{i} D x w y d s
+  let m := WReverse.{i} (WHom.{i} D y y) q j t r
+  let f := WComp.{i} L a u v (liftPre.{i} D x y y a j q m) (WLeft.{i} D x y a)
+  let g := WComp.{i} L a v h (WBackAssoc.{i} D x y w y a cb d) f
+  WComp.{i} L a h k (liftPost.{i} D x w y d p s (WBackAssoc.{i} D x y z w a b c)) g
+
+-- The right inverse and its chosen unit allow cancellation of a
+-- common whisker. The input comparison itself can be directed.
+def cancel.{i} (D : WeakCat i) (x y : WObj.{i} D) (a b : Arrow.{i} D y x)
+    (r : WRev.{i} D y x b)
+    (p : Arrow.{i} (WHom.{i} D x x)
+      (WComp.{i} D x y x a (WReverse.{i} D y x b r)) (WId.{i} D x)) :
+    Arrow.{i} (WHom.{i} D y x) a b :=
+  let d := WReverse.{i} D y x b r
+  let L := WHom.{i} D y x
+  let e := WId.{i} D y
+  let t := WComp.{i} D y x y d b
+  let q := WComp.{i} D x y x a d
+  let r0 := WComp.{i} D y y x a e
+  let r1 := WComp.{i} D y y x a t
+  let r2 := WComp.{i} D y x x q b
+  let r3 := WComp.{i} D y x x (WId.{i} D x) b
+  let j := liftPost.{i} D y y x a e t (WInvUnit.{i} D y x b r)
+  let h := WComp.{i} L a r0 r1 j (WBackRight.{i} D y x a)
+  let k := WComp.{i} L a r1 r2 (WAssoc.{i} D y x y x b d a) h
+  let g := WComp.{i} L a r2 r3 (liftPre.{i} D y x x b q (WId.{i} D x) p) k
+  WComp.{i} L a r3 b (WBackLeft.{i} D y x b) g
+
+def agree.{i} (A : WeakCat i) (x : WObj.{i} A) :
+    let e := WId.{i} A x
+    let j := WComp.{i} A x x x e e
+    let D := WHom.{i} A x x
+    Arrow.{i} (WHom.{i} D j e) (WBackLeft.{i} A x x e) (WRight.{i} A x x e) :=
+  let e := WId.{i} A x
+  let j := WComp.{i} A x x x e e
+  let D := WHom.{i} A x x
+  let a := WBackLeft.{i} A x x e
+  let b := WRight.{i} A x x e
+  let d := WBackRight.{i} A x x e
+  let u := WComp.{i} A x x x e j
+  let v := WComp.{i} A x x x j e
+  let f := liftPost.{i} A x x x e e j (WLeft.{i} A x x e)
+  let g := WAssoc.{i} A x x x x e e e
+  let h := liftPre.{i} A x x x e j e b
+  let k := insert.{i} D e j u v d f g h (WTriangle.{i} A x x x e e) (WTriangleChoice.{i} A x x x e e)
+  let p := WComp.{i} D e v j h (WComp.{i} D e u v g (WComp.{i} D e j u f d))
+  let n := liftPost.{i} D e j e a d p k
+  let s := WComp.{i} D e j e a d
+  let t := WComp.{i} D e j e a p
+  let j0 := WFirstTriangle.{i} A x x e (WIdChoice.{i} A x)
+  cancel.{i} D e j a b (WRightChoice.{i} A x x e)
+    (WComp.{i} (WHom.{i} D e e) s t (WId.{i} D e) j0 n)
+
+def centre.{i} (A : WeakCat i) (x : WObj.{i} A) :
+    let X := Total.coslice.{i} A x
+    let c := Total.source.{i} A x
+    Arrow.{i} (WHom.{i} X c c) (WId.{i} X c) (Total.towards.{i} A x c) :=
+  let e := WId.{i} A x
+  let j := WComp.{i} A x x x e e
+  let D := WHom.{i} A x x
+  let k := WId.{i} D e
+  let m := liftPre.{i} A x x x e e e k
+  (k,liftPre.{i} D j j e m (WBackLeft.{i} A x x e) (WRight.{i} A x x e) (agree.{i} A x))
+end UnitAgreement

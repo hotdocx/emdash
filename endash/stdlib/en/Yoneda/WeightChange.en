@@ -1,0 +1,66 @@
+/- Change test space and diagram by the original actions on the
+   coslice. Both projections and the law on every input are checked
+   before using an assumption about paths of transformations. -/
+import Yoneda.EveryInput
+open LocalFibre
+open SpaceWeight
+open SpaceComparison
+open Marked
+namespace WeightChange
+
+def onSections (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) : Map.{1,1} (S A F L a) (S A G J a) :=
+  let K := Total.coslice A a
+  let P := SpaceYoneda.pull A a F
+  let Q := SpaceYoneda.pull A a G
+  let m := SpaceVariation.onBase A a F G t
+  WeakMap.thenWeak.{1,1,1} (S A F L a) (S A F J a) (S A G J a)
+    (SpaceVariation.pre K J L P f) (SpaceVariation.post K J P Q m)
+
+def old (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) :=
+  WeakMap.apply.{1,1} (S A F L a) (S A G J a) (onSections A F G J L a f t)
+
+def both (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) : Map.{3,3} (T A F L a) (T A G J a) :=
+  let P := S A F L a
+  let Q := S A G J a
+  let X := WRaise.{1,3} P
+  let Y := WRaise.{1,3} Q
+  let r := RaiseDiagrams.map.{1,1,3} P Q (onSections A F G J L a f t)
+  WeakMap.thenWeak.{3,3,3} (T A F L a) Y (T A G J a)
+    (WeakMap.thenWeak.{3,3,3} (T A F L a) X Y (inwards A F L a) r) (outwards A G J a)
+
+def vary (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) :=
+  WeakMap.apply.{3,3} (T A F L a) (T A G J a) (both A F G J L a f t)
+
+def change (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (f : J -> L)
+    (t : SplitAction.HomAt A F G) (x : WObj A) (u : L -> SplitAction.D A F x) :=
+  fun (j : J) => SplitAction.point A F G t x (u (f j))
+
+theorem projection (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) (s : Direct A F L a) (x : WObj A) (p : Arrow A a x) :
+    read A G J a (vary A F G J L a f t s) x p =
+      change A F G J L f t x (read A F L a s x p) :=
+  let r := old A F G J L a f t (uncurry A F L a s)
+  let h := EveryInput.second A G J a r x p
+  let k := EveryInput.first A F L a s x p
+  Eq.trans h (congrArg (change A F G J L f t x) k)
+
+theorem extending (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type)
+    (a : WObj A) (f : J -> L) (t : SplitAction.HomAt A F G) (u : L -> SplitAction.D A F a) :
+    vary A F G J L a f t (give A F L a u) = give A G J a (change A F G J L f t a u) :=
+  let r := give A F L a u
+  let w := old A F G J L a f t (uncurry A F L a r)
+  let v := change A F G J L f t a
+  let h := Eq.trans (first A F L a r) (beta A F L a u)
+  TriangleTransfer.ap.{0,3} (J -> SplitAction.D A G a) (Direct A G J a)
+    (give A G J a) (centre A G J a w) (v u) (congrArg v h)
+
+def natural (A : WeakCat 0) (F G : SplitAction.Diag A) (J L : Type) (a : WObj A)
+    (f : J -> L) (t : SplitAction.HomAt A F G) (s : Direct A F L a)
+    (d : Decoder.Law (Total.coslice A a)) :
+    uncurry A G J a (vary A F G J L a f t s) = old A F G J L a f t (uncurry A F L a s) :=
+  recoverSection A G J a d (old A F G J L a f t (uncurry A F L a s))
+end WeightChange

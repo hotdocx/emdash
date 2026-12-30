@@ -1,0 +1,88 @@
+/- The two variances of evaluation at an identity. Use the set
+   hypothesis to recover a whole transformation. Given actual inverse
+   presentations the comparison isomorphism uses just naturality and
+   their component laws. Only identification of objects uses univalence. -/
+import CategoryTheory.YonedaFundamental
+open CategoryTheory
+namespace OrdinaryYoneda
+
+def covariant (C : Cat1) (a : cObj C) (F : Copresheaf C)
+    (sets : forall (x : cObj C), IsSetGrpd (F.fst x)) :
+    CopshHom C (HomOut C a) F ≃ F.fst a :=
+  Equiv.ofInverseData (CopshHom C (HomOut C a) F) (F.fst a)
+    (yoneda_lemma_equiv C a F sets)
+
+def presheaf (C : Cat1) (a : cObj C) (P : Copresheaf (OpCat1 C))
+    (sets : forall (x : cObj C), IsSetGrpd (P.fst x)) :
+    CopshHom (OpCat1 C) (YonedaPresheaf C a) P ≃ P.fst a :=
+  covariant (OpCat1 C) a P sets
+
+theorem evaluates (C : Cat1) (a : cObj C) (P : Copresheaf (OpCat1 C))
+    (sets : forall (x : cObj C), IsSetGrpd (P.fst x))
+    (s : CopshHom (OpCat1 C) (YonedaPresheaf C a) P) :
+    (presheaf C a P sets).fst s = s.fst a (cId C a) := rfl
+
+def fullyFaithful (C : Cat1) (homSets : forall (x y : cObj C), IsSetGrpd (cHom C x y))
+    (a b : cObj C) :
+    CopshHom (OpCat1 C) (YonedaPresheaf C a) (YonedaPresheaf C b) ≃ cHom C a b :=
+  presheaf C a (YonedaPresheaf C b) (fun x => homSets x b)
+
+/- A presentation has two natural maps with pointwise inverse laws.
+   The laws refer to these maps. No equality of natural transformations
+   or of the presentations is an input. -/
+def Presents (C : Cat1) (P : Copresheaf (OpCat1 C)) (a : cObj C) : Type :=
+  Sigma (s : CopshHom (OpCat1 C) (YonedaPresheaf C a) P),
+    Sigma (t : CopshHom (OpCat1 C) P (YonedaPresheaf C a)),
+      Prod
+        (forall (x : cObj C) (f : cHom C x a), t.fst x (s.fst x f) = f)
+        (forall (x : cObj C) (u : P.fst x), s.fst x (t.fst x u) = u)
+
+def canonical (C : Cat1) (a : cObj C) : Presents C (YonedaPresheaf C a) a :=
+  let Y := YonedaPresheaf C a
+  let e : CopshHom (OpCat1 C) Y Y := (fun x f => f,fun x y p u => rfl)
+  (e,(e,(fun x f => rfl,fun x u => rfl)))
+
+def map (C : Cat1) (P : Copresheaf (OpCat1 C)) (a b : cObj C)
+    (s : Presents C P a) (t : Presents C P b) : cHom C a b :=
+  t.snd.fst.fst a (s.fst.fst a (cId C a))
+
+theorem cancel (C : Cat1) (P : Copresheaf (OpCat1 C)) (a b : cObj C)
+    (s : Presents C P a) (t : Presents C P b) :
+    cComp C a b a (map C P b a t s) (map C P a b s t) = cId C a :=
+  let f := map C P a b s t
+  let i := cId C a
+  let j := cId C b
+  let action := P.snd.fst b a f
+  let read := s.snd.fst.fst a
+  let k := t.fst.fst b j
+  let p := Eq.symm (s.snd.fst.snd b a f k)
+  let q : action k = t.fst.fst a f :=
+    Eq.trans (Eq.symm (t.fst.snd b a f j)) (congrArg (t.fst.fst a) (cIdLeft C a b f))
+  let r := Eq.trans q (t.snd.snd.snd a (s.fst.fst a i))
+  Eq.trans p (Eq.trans (congrArg read r) (s.snd.snd.fst a i))
+
+def uniqueIso (C : Cat1) (P : Copresheaf (OpCat1 C)) (a b : cObj C)
+    (s : Presents C P a) (t : Presents C P b) : Iso1 C a b :=
+  (map C P a b s t,(map C P b a t s,(cancel C P a b s t,cancel C P b a t s)))
+
+def identify (C : Cat1) (l : IsUnivalent1 C) (P : Copresheaf (OpCat1 C))
+    (a b : cObj C) (s : Presents C P a) (t : Presents C P b) : a = b :=
+  (l a b).fst (uniqueIso C P a b s t)
+
+theorem determined (C : Cat1) (P : Copresheaf (OpCat1 C)) (a b : cObj C)
+    (s : Presents C P a) (t : Presents C P b) (f : cHom C a b)
+    (acts : t.fst.fst a f = s.fst.fst a (cId C a)) :
+    map C P a b s t = f :=
+  Eq.trans (congrArg (t.snd.fst.fst a) (Eq.symm acts)) (t.snd.snd.fst a f)
+
+theorem recoverIso (C : Cat1) (l : IsUnivalent1 C) (P : Copresheaf (OpCat1 C))
+    (a b : cObj C) (s : Presents C P a) (t : Presents C P b) :
+    idToIso1 C a b (identify C l P a b s t) = uniqueIso C P a b s t :=
+  (l a b).snd.snd (uniqueIso C P a b s t)
+
+theorem self (C : Cat1) (a : cObj C) :
+    let Y := YonedaPresheaf C a
+    let s := canonical C a
+    map C Y a a s s = cId C a := rfl
+
+end OrdinaryYoneda

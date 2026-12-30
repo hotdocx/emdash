@@ -87,7 +87,7 @@ route with the current owners.
 > not import the theorem that affine charts glue to a qcqs scheme, the compact
 > open classifier, or the equivalence between functorial and locally
 > ringed-lattice schemes. The site-relative global-first presentation below
-> is the active emdash result.
+> is a proposed presentation with the indicated inputs.
 
 ## 23.2 One Covering Sieve, Two Generators
 
@@ -151,13 +151,11 @@ not automatically descend to every arbitrary arrow without another theorem.
 
 <!-- evidence:GLOBAL-RINGED-COVER-BINARY-GENERATION -->
 
-> **Formal status — checked.** Evidence
-> `GLOBAL-RINGED-COVER-BINARY-GENERATION`. The global package retains the
-> reflective ringed site, object, ordinary covering sieve, structure
-> presheaf, and Grothendieck-stable pullbacks. Binary generation computes a
-> selected chart, factor map, and triangle for every sieve member. The active
-> result does not infer affineness from sieve membership, construct an
-> atlas-first object, or turn arbitrary refinements into affine charts.
+> **Formal status — mathematical development.** Both generators
+> and the factorization of members through them are part of the
+> hypotheses. `GLOBAL-RINGED-COVER-BINARY-GENERATION` records
+> the underlying sieve examples. A proof of binary generation
+> for a particular site must still give the factorizations.
 
 The choice to retain a sieve rather than just a two-element family has a
 further advantage. Pulling the cover back along a region does not require a
@@ -225,22 +223,18 @@ the choice erased into a mere proposition. This is exactly the kind of local
 information a later calculation can consume: restrict to a cover member,
 inspect the side, and use the selected inverse.
 
-The formulation is categorical semantics, not an auxiliary modal object
-language. Objects, arrows, sieves, restrictions, unit witnesses, covers, and
-branches all live inside the functorial theory and execute directly in
-`endash`'s `Q`-free NbE evaluator and `.en` elaborator. Computation therefore
-does not require replacing the site by a primitive modality. It comes from
-making the categorical data sufficiently internal and functorial.
+For example, a certificate on a member of the chosen cover
+can specify the left summand and an inverse for its restriction.
+On a different member it may specify the right summand. There
+need be no globally invertible summand. This is why the cover
+must occur before the branch choice in the condition.
 
 <!-- evidence:TOPOLOGY-LOCAL-RING-CERTIFICATE -->
 
-> **Formal status — checked, topology-local.** Evidence
-> `TOPOLOGY-LOCAL-RING-CERTIFICATE`. The presentation executes empty-cover
-> nontriviality and coverwise Boolean splitting of an invertible sum. It is a
-> site-level local-ring certificate for a whole commutative-ring presheaf. It
-> does not construct stalks, prove equivalence with stalk-local rings, form a
-> raw sieve join, decide unit evidence, or identify the chosen topology with
-> the classical Zariski topology.
+> **Formal status — mathematical development.** These are
+> requirements on a ring presheaf. `TOPOLOGY-LOCAL-RING-CERTIFICATE`
+> uses the principal sieve as an example of membership. A local
+> splitting for sums or a comparison with stalks needs more data.
 
 This condition must be attached to the correct object. Our global structure
 presheaf lives on $\mathcal K$, whereas the local geometry of $X$ lives on the
@@ -277,7 +271,7 @@ from ordinary functor composition. Thus the whole presheaf needed on a chart
 slice is constructed, not copied object by object.
 
 What (23.8) does **not** construct is a topology and sheaf theory on
-$\mathcal K/U$. The active interface asks for a reflective commutative-ringed
+$\mathcal K/U$. The proposed interface asks for a reflective commutative-ringed
 site on that actual slice and a whole isomorphism
 
 $$
@@ -358,15 +352,11 @@ selected basis.
 
 <!-- evidence:WHOLE-SLICE-AFFINE-REALIZATION -->
 
-> **Formal status — checked, assumption-explicit.** Evidence
-> `WHOLE-SLICE-AFFINE-REALIZATION`. Whole ambient restriction is constructed
-> by precomposition with the slice-domain functor. The reflective slice,
-> sheaf-basis equivalence, affine scheme presentation, basis functor, and
-> direct ambient-to-affine-underlying comparison are supplied; composition
-> with the affine presentation's retained bridge derives a whole coordinate
-> isomorphism. No induced slice topology, raw
-> base-category equivalence, arbitrary basis theorem, or general transport of
-> local exactness is claimed.
+> **Formal status — mathematical development.** Under the
+> slice and affine hypotheses the restriction is obtained by
+> precomposition. The ring and sieve examples registered with
+> `WHOLE-SLICE-AFFINE-REALIZATION` do not by themselves give
+> an affine identification of that restriction.
 
 Applying this package to both $u_0$ and $u_1$, and adjoining the generation
 witness (23.3), gives a binary affine-cover presentation. It retains two
@@ -407,13 +397,11 @@ two whole affine realizations through their existing owners.
 
 <!-- evidence:BINARY-SITE-RELATIVE-SCHEME -->
 
-> **Formal status — checked, site-relative.** Evidence
-> `BINARY-SITE-RELATIVE-SCHEME`. The constructor and all named observations
-> compute through the dependent total. The global structure presheaf is
-> inherited rather than stored again; the local and atlas halves remain their
-> exact existing packages. No overlap, transition, cocycle, gluing field,
-> scheme morphism, effectivity theorem, or representation-independent
-> category of schemes is added.
+> **Formal status — mathematical development.** Theorem 23.1
+> specifies the projections from the total of the supplied data.
+> `BINARY-SITE-RELATIVE-SCHEME` locates the checked coordinate
+> examples. A construction from an abstract atlas would have to
+> produce a global ringed object and compare its restrictions.
 
 The absence of overlap and cocycle fields is deliberate. Suppose a section is
 restricted from $X$ to $U_0$, from $U_0$ to an overlap region, and perhaps
@@ -427,9 +415,8 @@ The theorem is nevertheless conditional in meaningful ways. It does not
 construct the global object, the reflective slice sites, or the affine-basis
 equivalences. It packages them at endpoints where every downstream action can
 compute. Nor does it say that all finite atlases reduce to two charts. The
-binary case is the active vertical slice: rich enough to expose genuine
-covering, local forcing, affineness, refinement, and intersection, but narrow
-enough that the supplied boundary remains visible.
+binary case suffices to ask how a cover determines the restrictions
+and their common intersection.
 
 The qualifier **site-relative** prevents a more subtle overstatement. The
 chosen topology decides which sieves cover and the supplied basis semantics
@@ -477,13 +464,11 @@ selected categorical intersection.
 
 <!-- evidence:ACTUAL-BINARY-CHART-OVERLAP -->
 
-> **Formal status — checked after a supplied product.** Evidence
-> `ACTUAL-BINARY-CHART-OVERLAP`. A selected binary product in the conventional
-> slice retains its whole universal property. Its two slice projections,
-> underlying arrows, overlap ring, and both restriction homomorphisms are
-> derived. The active owner does not construct arbitrary pullbacks, prove
-> every pair of charts has an intersection, identify the overlap as affine or
-> as a localization, or add an atlas-gluing theorem.
+> **Formal status — mathematical development.** With the product
+> in the slice, the two restriction maps are forced by functoriality.
+> `ACTUAL-BINARY-CHART-OVERLAP` points to the checked Laurent
+> examples. To apply one to this intersection we must identify
+> the actual restriction maps with its coordinates.
 
 This is the exact sense in which coherence is inherited. If another selected
 restriction $W\to U_{01}$ is introduced, the maps from the chart rings to
@@ -503,13 +488,13 @@ for the selected overlap used in the projective-line presentation.
 
 ## 23.8 What Has Been Built, And What Has Not
 
-The global-first construction has now crossed a genuine threshold. It starts
-with one ringed object and proves that a selected binary covering sieve is
-generated by two regions whose whole restrictions have affine coordinate
-realizations. It attaches an executable local-ring condition to the actual
-slice over the object. It packages those data in one dependent total. And,
-when a product is supplied in that slice, it computes the chart intersection,
-its ring, and both restriction maps from the global presheaf.
+Begin with a ringed object in the chosen site. Supply a binary
+cover with specified generators, whole affine realizations of
+their restrictions and a local-ring certificate. The presentation
+records these choices once. Given the additional product in the
+slice, the ring on the intersection and both restriction maps
+are determined by the presheaf. The global object and the cover
+remain inputs throughout.
 
 The resulting chain is worth reading from left to right:
 

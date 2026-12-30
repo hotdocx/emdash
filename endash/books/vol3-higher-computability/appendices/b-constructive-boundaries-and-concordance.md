@@ -3,7 +3,7 @@
 # Appendix B. Three-Level Architecture, Constructive Boundaries, and Source Concordance
 
 Volume III maintains a strict **three-level type-theoretic discipline** across all
-eighteen chapters and all nine `Computability.*` and `Realizability.*` `.en` modules:
+eighteen chapters and the `Computability.*` and `Realizability.*` `.en` modules:
 
 1. **Level M — Constructive, Choice-Free Metatheory (`0` Axioms):**
    Every theorem in `endash` is verified by `check.ts` with `printAxioms === []`
@@ -19,15 +19,16 @@ eighteen chapters and all nine `Computability.*` and `Realizability.*` `.en` mod
    temporal presheaves (`Computability.TempStage`, `Computability.Later`),
    Martin-Löf well-founded instruction trees (`Computability.CodeVal` via `WType`),
    and `Nat`-indexed HoTT truncations (`Trunc d`, `PropTrunc`, `SetQuot`,
-   `Computability.KZ2Space`, `Realizability.KC2Space`) replace external set-theoretic
+   `Computability.KZ2Space`, `Realizability.TruncatedSphere`) replace external set-theoretic
    Gödel numberings and simplicial encodings.
-3. **Level I — Internal Realizability vs. Ambient Univalence (`NC` Separation):**
-   Rather than asserting Church's Thesis as an inconsistent global axiom on `Grpd 0`
-   (refuted for single-realizer Boolean families by
-   `Realizability.native_boolean_univalence_obstruction`), `endash` proves
-   `Realizability.internal_church_thesis`, `Realizability.eff_internal_lem_refuted`,
-   `Realizability.synthetic_post_theorem`, and `Realizability.trackedBoolTransport_correct`
-   as `0`-axiom theorems *inside* the constructed realizability categories and toposes,
-   and isolates Bauer's (2015) intuitionistic consistency boundary in Chapter 17 via
-   both `Realizability.classifier_obstruction_localized` and
-   `Realizability.classifier_obstruction_unconditional`.
+3. **Internal realizability.** For a morphism of the natural
+   numbers assembly, `Realizability.internal_church_thesis`
+   gives mere existence of a program computing its underlying
+   function. Compare `Realizability.eff_internal_lem_refuted`
+   and `Realizability.synthetic_post_theorem` with their own
+   hypotheses. `Realizability.trackedBoolTransport_correct`
+   keeps the loop code. `Realizability.native_boolean_univalence_obstruction`
+   uses a common name that loses the distinction. Chapter 17
+   separates `Realizability.classifier_obstruction_localized`,
+   which assumes an anti-injection principle, from the diagonal
+   requirement refuted by `Realizability.classifier_obstruction_unconditional`.

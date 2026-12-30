@@ -1,0 +1,35 @@
+import Yoneda.DirectSquare
+open DirectWeight
+open DirectEvaluation
+open DirectSquare
+open LocalFibre
+namespace DirectMove
+
+def read.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (p : Hom A a x) :=
+  DirectEvaluation.observe.{j,j} (WView.{j} A) (source.{j} A a) (target.{j} A B F b) x p
+
+def look.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (p : Hom A a x) :
+    Marked.Map.{j+1,j} (S.{j} A B F a b) (WView.{j} (Hom B b (F.map0 x))) :=
+  let K := Total.coslice.{j} (WView.{j} A) a
+  let R := ConeRestriction.constant.{j,j+1} K (CatCart j) one.{j}
+  let G := DirectedYoneda.pull.{j,j+1} (WView.{j} A) a (CatCart j) (target.{j} A B F b)
+  let H : StrictCat j := Hom B b (F.map0 x)
+  let M : StrictCat (j+1) := FunCatCart one.{j} H
+  let k := fun^f (h : M) : H => h.map0 tt
+  WeakMap.thenWeak.{j+1,j+1,j} (S.{j} A B F a b) (WView.{j+1} M) (WView.{j} H)
+    (WeakCone.value.{j,j+1} K C.{j} R G (x,p)) (WeakMap.promote.{j+1,j} M H k)
+
+theorem observe.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (x : Obj A) (p : Hom A a x) (s t : WObj.{j+2} (direct.{j} A B F a b))
+    (m : Arrow.{j+2} (direct.{j} A B F a b) s t) :
+    let D := direct.{j} A B F a b
+    let K := S.{j} A B F a b
+    let Y := WView.{j} (Hom B b (F.map0 x))
+    let u := take.{j} A B F a b
+    let w := WeakCone.send.{j+2,j+1} D K (restrict.{j} A B F a b) s t m
+    WeakCone.send.{j+1,j} K Y (look.{j} A B F a b x p) (u s) (u t) w =
+    WeakCone.send.{j+2,j} D Y (read.{j} A B F a b x p) s t m := rfl
+
+end DirectMove

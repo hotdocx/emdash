@@ -1,0 +1,68 @@
+import Yoneda.SpaceClassifier
+import HigherCategory.NativeHomd
+open SpaceClassifier
+namespace SpaceHom
+
+def F0 (A : WeakCat 0) (F : WObj.{1} (functors A)) (x : WObj A) : Type :=
+  NativeAction.value.{0,1} A spaces F x
+
+def send (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (f : LocalFibre.Arrow A x y) : F0 A F x -> F0 A F y :=
+  NativeAction.map1.{0,1} A spaces F x y f
+
+def fibre (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) : StrictCat 1 :=
+  NativeHomd.dependent.{0,1} A (move A F) x (embed (F0 A F x) u) y (embed (F0 A F y) v) f
+
+theorem computed (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+    fibre A F x y u v f = Path ((fun (_ : Unit) => send A F x y f u) = (fun (_ : Unit) => v)) := rfl
+
+def out (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y)
+    (p : Obj (fibre A F x y u v f)) : send A F x y f u = v :=
+  congrArg (fun (g : Unit -> F0 A F y) => g tt) p
+
+def back (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y)
+    (p : send A F x y f u = v) : Obj (fibre A F x y u v f) :=
+  congrArg (fun (a : F0 A F y) (_ : Unit) => a) p
+
+theorem recovery (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y)
+    (p : send A F x y f u = v) :
+    out A F x y u v f (back A F x y u v f p) = p := rfl
+
+theorem other (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y)
+    (p : Obj (fibre A F x y u v f)) :
+    back A F x y u v f (out A F x y u v f p) = p := rfl
+
+def same (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+    (send A F x y f u = v) ≃ᵢ Obj (fibre A F x y u v f) :=
+  (back A F x y u v f,(out A F x y u v f,(recovery A F x y u v f, other A F x y u v f)))
+
+def toPath (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+    Functor (fibre A F x y u v f) (Path (send A F x y f u = v)) :=
+  fun^f (p : fibre A F x y u v f) : Path (send A F x y f u = v) =>
+    out A F x y u v f p
+def fromPath (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+    Functor (Path (send A F x y f u = v)) (fibre A F x y u v f) :=
+  fun^f (p : Path (send A F x y f u = v)) : fibre A F x y u v f =>
+    back A F x y u v f p
+theorem wholeOne (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+  let P : StrictCat 0 := Path (send A F x y f u = v)
+  compCat (CatCart 1) P (fibre A F x y u v f) P (toPath A F x y u v f)
+    (fromPath A F x y u v f) = idCat (CatCart 1) P := rfl
+theorem wholeTwo (A : WeakCat 0) (F : WObj.{1} (functors A)) (x y : WObj A)
+    (u : F0 A F x) (v : F0 A F y) (f : LocalFibre.Arrow A x y) :
+  let P : StrictCat 0 := Path (send A F x y f u = v)
+  let Q := fibre A F x y u v f
+  compCat (CatCart 1) Q P Q (fromPath A F x y u v f)
+    (toPath A F x y u v f) = idCat (CatCart 1) Q := rfl
+
+end SpaceHom

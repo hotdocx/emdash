@@ -1,0 +1,55 @@
+/- With a strict target the empty test is realized by an actual
+   identity leg. Each orientation suffices separately. -/
+import Yoneda.LiftCriterion
+open AxisCells
+open LocalFibre
+open LiftCriterion
+namespace SignedLift
+
+def atIn.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (Z : WObj.{j} B) (u : Arrow.{j} B Z p.fst) :=
+  let D := WHom.{j} B p.fst p.snd.fst
+  let L := WHom.{j} B Z p.snd.fst
+  top.{j} n L (send.{j,j} (Nat.succ n) D L (WPre.{j} B Z p.fst p.snd.fst u) p.snd.snd)
+
+def InTest.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B) :=
+  forall (Z : WObj.{j} B) (u : Arrow.{j} B Z p.fst),
+    let g := atIn.{j} n B p Z u
+    right.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd
+
+def fromIn.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : reversible.{j} (top.{j} (Nat.succ n) B p)) : InTest.{j} n B p :=
+  fun Z u => (stable.{j} n B p h (WHom.{j} B Z p.snd.fst) (WPre.{j} B Z p.fst p.snd.fst u)).fst
+
+def detectIn.{j} (n : Nat) (C : StrictCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) (WView.{j} C))
+    (h : InTest.{j} n (WView.{j} C) p) : reversible.{j} (top.{j} (Nat.succ n) (WView.{j} C) p) :=
+  let B := WView.{j} C
+  let i := WId.{j} B p.fst
+  let g := atIn.{j} n B p p.fst i
+  reflectId.{j} n (WHom.{j} B p.fst p.snd.fst) p.snd.snd
+    (readRight.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h p.fst i))
+
+def atOut.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (Z : WObj.{j} B) (u : Arrow.{j} B p.snd.fst Z) :=
+  let D := WHom.{j} B p.fst p.snd.fst
+  let L := WHom.{j} B p.fst Z
+  top.{j} n L (send.{j,j} (Nat.succ n) D L (WPost.{j} B p.fst p.snd.fst Z u) p.snd.snd)
+
+def OutTest.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B) :=
+  forall (Z : WObj.{j} B) (u : Arrow.{j} B p.snd.fst Z),
+    let g := atOut.{j} n B p Z u
+    left.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd
+
+def fromOut.{j} (n : Nat) (B : WeakCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) B)
+    (h : reversible.{j} (top.{j} (Nat.succ n) B p)) : OutTest.{j} n B p :=
+  fun Z u => (stable.{j} n B p h (WHom.{j} B p.fst Z) (WPost.{j} B p.fst p.snd.fst Z u)).snd
+
+def detectOut.{j} (n : Nat) (C : StrictCat j) (p : Cell.{j} (Nat.succ (Nat.succ n)) (WView.{j} C))
+    (h : OutTest.{j} n (WView.{j} C) p) : reversible.{j} (top.{j} (Nat.succ n) (WView.{j} C) p) :=
+  let B := WView.{j} C
+  let i := WId.{j} B p.snd.fst
+  let g := atOut.{j} n B p p.snd.fst i
+  reflectId.{j} n (WHom.{j} B p.fst p.snd.fst) p.snd.snd
+    (readLeft.{j} g.fst g.snd.fst g.snd.snd.fst g.snd.snd.snd (h p.snd.fst i))
+
+end SignedLift

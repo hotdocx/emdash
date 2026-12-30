@@ -1,0 +1,38 @@
+import HigherCategory.NativeAction
+open NativeAction
+namespace SignedSite
+
+def incoming.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (WHom.{j} B b (value.{i,j} A B F x)))
+    (y : WObj.{i} A) (v : WObj.{j} (WHom.{j} B b (value.{i,j} A B F y)))
+    (f : WObj.{i} (WHom.{i} A x y)) : WeakCat j :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  WHom.{j} (WHom.{j} B b Y) (WComp.{j} B b X Y (map1.{i,j} A B F x y f) u) v
+
+def outgoing.{i,j} (A : WeakCat i) (B : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} A B))
+    (b : WObj.{j} B) (x : WObj.{i} A) (u : WObj.{j} (WHom.{j} B (value.{i,j} A B F x) b))
+    (y : WObj.{i} A) (v : WObj.{j} (WHom.{j} B (value.{i,j} A B F y) b))
+    (f : WObj.{i} (WHom.{i} A x y)) : WeakCat j :=
+  let X := value.{i,j} A B F x
+  let Y := value.{i,j} A B F y
+  WHom.{j} (WHom.{j} B X b) u (WComp.{j} B X Y b v (map1.{i,j} A B F x y f))
+
+def liftPre.{j} (B : WeakCat j) (x y z : WObj.{j} B) (u : WObj.{j} (WHom.{j} B x y))
+    (a b : WObj.{j} (WHom.{j} B y z))
+    (p : WObj.{j} (WHom.{j} (WHom.{j} B y z) a b)) :=
+  let S := WHom.{j} B y z
+  let T := WHom.{j} B x z
+  let J := WeakMap.local.{j,j} S T (WPre.{j} B x y z u) a b
+  WeakMap.apply.{j,j} (WHom.{j} S a b)
+    (WHom.{j} T (WComp.{j} B x y z a u) (WComp.{j} B x y z b u)) J p
+
+def liftPost.{j} (B : WeakCat j) (x y z : WObj.{j} B) (u : WObj.{j} (WHom.{j} B y z))
+    (a b : WObj.{j} (WHom.{j} B x y))
+    (p : WObj.{j} (WHom.{j} (WHom.{j} B x y) a b)) :=
+  let S := WHom.{j} B x y
+  let T := WHom.{j} B x z
+  let J := WeakMap.local.{j,j} S T (WPost.{j} B x y z u) a b
+  WeakMap.apply.{j,j} (WHom.{j} S a b)
+    (WHom.{j} T (WComp.{j} B x y z u a) (WComp.{j} B x y z u b)) J p
+end SignedSite

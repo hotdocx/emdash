@@ -1,0 +1,100 @@
+/- The closure hypothesis is stated for an independently specified
+   transformation Hom. Its only constructor here uses the contraction
+   of the space of modifications with variable target. -/
+import Yoneda.PathCriterion
+import Yoneda.SpaceSquare
+import Yoneda.WeakCone
+open Marked
+open LocalFibre
+open OpenPath
+open SplitAction
+open SpaceSquare
+namespace ModificationPaths
+
+def Closure (K : WeakCat 0) := forall (P Q : Diag K), Space.{1} (T K P Q)
+
+def fromLocal (K : WeakCat 0) (l : Local.{1} (M K)) : Closure K :=
+  fun P Q => l P Q 0
+
+def fromBased (K : WeakCat 0) (l : forall (P Q : Diag K), PathCriterion.Based.{1} (T K P Q)) :
+    Closure K :=
+  fun P Q => PathCriterion.recover.{1} (T K P Q) (l P Q)
+
+def toBased (K : WeakCat 0) (l : Closure K) (P Q : Diag K) :=
+  PathCriterion.contract.{1} (T K P Q) (l P Q)
+
+theorem unique (K : WeakCat 0) (u v : Closure K) : u = v := by
+  funext P Q
+  exact LocalFibre.unique.{1} (T K P Q) (u P Q) (v P Q)
+
+def extend (K : WeakCat 0) (l : Closure K) (P Q : Diag K) (s t : HomAt K P Q) :=
+  decode.{1} (T K P Q) (l P Q) s t
+
+theorem onPath (K : WeakCat 0) (l : Closure K) (P Q : Diag K) (s t : HomAt K P Q) (p : s = t) :
+    extend K l P Q s t (fromPath.{1} (T K P Q) s t p) = p :=
+  forth.{1} (T K P Q) (l P Q) s t p
+
+theorem onChange (K : WeakCat 0) (l : Closure K) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) :
+    fromPath.{1} (T K P Q) s t (extend K l P Q s t m) = m :=
+  back.{1} (T K P Q) (l P Q) s t m
+
+-- The path produced by the principle projects to the original component.
+-- The normal action of evaluation on identities discharges the reflexive case.
+theorem evaluates (K : WeakCat 0) (l : Closure K) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) (x : WObj K) :
+    let atX := fun (w : HomAt K P Q) => point K P Q w x
+    Eq.ndrec.{1,0} (HomAt K P Q) s (fun w => atX s = atX w) rfl t (extend K l P Q s t m) =
+      component K P Q s t m x :=
+  let R := HomAt K P Q
+  let D0 := T K P Q
+  let atX := fun (w : R) => point K P Q w x
+  let p := extend K l P Q s t m
+  let ap := fun (w : R) (e : s = w) => Eq.ndrec.{1,0} R s (fun z => atX s = atX z) rfl w e
+  let base := Eq.rec.{1,0} R s
+    (fun w e => ap w e = component K P Q s w (fromPath.{1} D0 s w e) x) rfl t p
+  Eq.ndrec.{1,0} (Arrow.{1} D0 s t) (fromPath.{1} D0 s t p)
+    (fun v => ap t p = component K P Q s t v x) base m (onChange K l P Q s t m)
+
+-- For arbitrary restriction or whiskering the action on an identity
+-- is controlled by the unit of the map, even on non-normal inputs.
+theorem maps.{i,j} (A : WeakCat i) (B : WeakCat j) (a : Space.{i} A) (b : Local.{j} B)
+    (F : Map.{i,j} A B) (s t : WObj.{i} A) (m : Arrow.{i} A s t) :
+    let f := WeakMap.apply.{i,j} A B F
+    let ap := Eq.ndrec.{i,j} (WObj.{i} A) s (fun w => f s = f w) rfl t (decode.{i} A a s t m)
+    fromPath.{j} B (f s) (f t) ap = WeakCone.send.{i,j} A B F s t m :=
+  let f := WeakMap.apply.{i,j} A B F
+  let g := WeakCone.send.{i,j} A B F s
+  let x := f s
+  let ap := fun (w : WObj.{i} A) (e : s = w) =>
+    Eq.ndrec.{i,j} (WObj.{i} A) s (fun v => x = f v) rfl w e
+  let q := decode.{j} (WHom.{j} B x x) (b x x 0)
+    (WId.{j} B x) (g s (WId.{i} A s)) (WeakMap.unit.{i,j} A B F s)
+  let p := decode.{i} A a s t m
+  let base := Eq.rec.{i,j} (WObj.{i} A) s
+    (fun v r => fromPath.{j} B x (f v) (ap v r) = g v (fromPath.{i} A s v r)) q t p
+  Eq.ndrec.{i,j} (Arrow.{i} A s t) (fromPath.{i} A s t p)
+    (fun z => fromPath.{j} B x (f t) (ap t p) = g t z) base m (back.{i} A a s t m)
+
+-- Whisker on the input by an arbitrary weak map. The conclusion
+-- compares the whole modification with the image of the decoded path.
+def restrict (X Y : WeakCat 0) (u : Map X Y) (P Q : Diag Y) :=
+  let R := WeakMap.precomposeWeak.{0,0,1} X Y Sp u
+  WeakMap.local.{1,1} (M Y) (M X) R P Q
+
+def along (X Y : WeakCat 0) (u : Map X Y) (P Q : Diag Y)
+    (lx : Local.{1} (M X)) (ly : Closure Y) (s t : HomAt Y P Q)
+    (m : Arrow.{1} (T Y P Q) s t) :=
+  let G := fun (D : Diag Y) => WeakMap.thenWeak.{0,0,1} X Y Sp u D
+  maps.{1,1} (T Y P Q) (T X (G P) (G Q)) (ly P Q)
+    (underHom.{1} (M X) lx (G P) (G Q)) (restrict X Y u P Q) s t m
+
+-- Compare with the complete family, including the filler at every edge.
+def observed (K : WeakCat 0) (l : Closure K) (P Q : Diag K) (s t : HomAt K P Q)
+    (m : Arrow.{1} (T K P Q) s t) :=
+  let R := forall (x y : WObj K) (f : Arrow K x y),
+    Square (D K P x) (D K P y) (D K Q x) (D K Q y) (send K P x y f) (send K Q x y f)
+  PathCriterion.observation.{1,0} (T K P Q) (l P Q) R
+    (squareAt K P Q) s (family K P Q s) t m
+
+end ModificationPaths

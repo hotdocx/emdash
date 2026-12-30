@@ -1,0 +1,103 @@
+import Yoneda.Coslice
+import HigherCategory.FillingAction
+open LocalFibre
+open FibreLaws
+namespace BaseHorn
+
+def elim (D : WeakCat 0) (s : Space D) (x : WObj D)
+    (P : forall (y : WObj D), Arrow D x y -> Type) (base : P x (WId D x))
+    (y : WObj D) (p : Arrow D x y) : P y p :=
+  let q := decode D s x y p
+  let t := Eq.rec (WObj D) x (fun z r => P z (fromPath D x z r)) base y q
+  Eq.ndrec (Arrow D x y) (fromPath D x y q) (P y) t p (back D s x y p)
+
+def left (D : WeakCat 0) (s : Local D) (x y : WObj D) (f : Arrow D x y) :
+    WComp D x y y (WId D y) f = f :=
+  decode (WHom D x y) (s x y 0) (WComp D x y y (WId D y) f) f (WBackLeft D x y f)
+def right (D : WeakCat 0) (s : Local D) (x y : WObj D) (f : Arrow D x y) :
+    WComp D x x y f (WId D x) = f :=
+  decode (WHom D x y) (s x y 0) (WComp D x x y f (WId D x)) f (WRight D x y f)
+
+def missingFirst (D : WeakCat 0) (s : Space D) (l : Local D)
+    (x y z : WObj D) (p : Arrow D x y) (w : Arrow D x z) :
+    Contr (Sigma (b : Arrow D y z), Arrow (WHom D x z) (WComp D x y z b p) w) :=
+  elim D s x (fun y p => Contr (Sigma (b : Arrow D y z),
+      Arrow (WHom D x z) (WComp D x y z b p) w))
+    (Coslice.single (WHom D x z) (l x z 0) (fun f => WComp D x x z f (WId D x))
+      (right D l x z) w) y p
+
+def targets (D : WeakCat 0) (s : Space D) (x : WObj D) :
+    Contr (Sigma (y : WObj D), Arrow D x y) :=
+  let P := Sigma (y : WObj D), Arrow D x y
+  let c : P := (x,WId D x)
+  (c,fun t => elim D s x (fun y f => c = ((y,f) : P)) rfl t.fst t.snd)
+
+def missingSecond (D : WeakCat 0) (s : Space D) (l : Local D)
+    (x y z : WObj D) (p : Arrow D x y) (w : Arrow D x z) :
+    Contr (Sigma (b : Arrow D y z), Arrow (WHom D x z) w (WComp D x y z b p)) :=
+  let P := WHom D x z
+  let g := fun (f : WObj P) => WComp D x x z f (WId D x)
+  let u := FibreLaws.homotopic (WObj P) g (right D l x z)
+  let i := Eq.ndrec (WObj P -> WObj P) (fun f => f)
+    (fun k => Contr (Sigma (f : WObj P), Arrow P w (k f))) (targets P (l x z 0) w) g u
+  elim D s x (fun y p => Contr (Sigma (b : Arrow D y z),
+      Arrow P w (WComp D x y z b p))) i y p
+
+def Tri (A : WeakCat 0) (x y z : WObj A) (f : Arrow A x y)
+    (g : Arrow A y z) (m : Arrow A x z) :=
+  Arrow (WHom A x z) (WComp A x y z g f) m
+
+def Volume (A : WeakCat 0) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k) (d : Tri A x z w u h k) :=
+  let D := WHom A x w
+  let gf := WComp A x y z g f
+  let hg := WComp A y z w h g
+  let i := WComp A x z w h gf
+  let j := WComp A x y w hg f
+  let m := WComp A x z w h u
+  let n := WComp A x y w v f
+  let p := SignedSite.liftPost A x z w h gf u a
+  let r := SignedSite.liftPre A x y w f hg v b
+  let q := WComp D i j n r (WAssoc A x y z w f g h)
+  Arrow (WHom D i k) (WComp D i m k d p) (WComp D i n k c q)
+
+def omitY (A : WeakCat 0) (s : Local A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (c : Tri A x y w f v k) :
+    Contr (Sigma (d : Tri A x z w u h k), Volume A x y z w f g h u v k a b c d) :=
+  let D := WHom A x w
+  let gf := WComp A x y z g f
+  let hg := WComp A y z w h g
+  let i := WComp A x z w h gf
+  let j := WComp A x y w hg f
+  let m := WComp A x z w h u
+  let n := WComp A x y w v f
+  let p := SignedSite.liftPost A x z w h gf u a
+  let r := SignedSite.liftPre A x y w f hg v b
+  let q := WComp D i j n r (WAssoc A x y z w f g h)
+  missingFirst D (s x w 0) (underHom A s x w) i m k p (WComp D i n k c q)
+
+def omitZ (A : WeakCat 0) (s : Local A) (x y z w : WObj A)
+    (f : Arrow A x y) (g : Arrow A y z) (h : Arrow A z w)
+    (u : Arrow A x z) (v : Arrow A y w) (k : Arrow A x w)
+    (a : Tri A x y z f g u) (b : Tri A y z w g h v)
+    (d : Tri A x z w u h k) :
+    Contr (Sigma (c : Tri A x y w f v k), Volume A x y z w f g h u v k a b c d) :=
+  let D := WHom A x w
+  let gf := WComp A x y z g f
+  let hg := WComp A y z w h g
+  let i := WComp A x z w h gf
+  let j := WComp A x y w hg f
+  let m := WComp A x z w h u
+  let n := WComp A x y w v f
+  let p := SignedSite.liftPost A x z w h gf u a
+  let r := SignedSite.liftPre A x y w f hg v b
+  let q := WComp D i j n r (WAssoc A x y z w f g h)
+  missingSecond D (s x w 0) (underHom A s x w) i n k q (WComp D i m k d p)
+
+end BaseHorn

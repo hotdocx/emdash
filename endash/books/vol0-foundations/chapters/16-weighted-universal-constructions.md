@@ -23,12 +23,13 @@ the universal beta and eta laws. Adjunction mates transport the comparison,
 and therefore every right adjoint preserves every selected weighted limit for
 which the comparison has been supplied.
 
-Our mathematical conventions follow the Cat-enriched viewpoint of
-[Kelly](#ref-kelly). The active artifact deliberately implements a narrower
-computational interface: tensor and its two residuals are symbolic objects
-with checked vertical beta/eta operations, not constructions from general
-ends and coends. This distinction lets the theorem compute without claiming
-semantic infrastructure that has not yet been built.
+We use two readings. The enriched argument, in the language of
+[Kelly](#ref-kelly), assumes a tensor of profunctors, its residuals
+and natural representation data. It tells us what needs to commute
+with substitution. The checked preservation theorem uses ordinary
+weights and diagrams in categories with sets of arrows, together
+with a specified adjunction of strict functors. A calculation about
+this instance does not install conversions for arbitrary tensors.
 
 ## 16.1 Weights Are Parameterized Shapes
 
@@ -89,8 +90,8 @@ $$
 \operatorname{Cone}_{W}(F):B\rightsquigarrow J'.
 $$
 
-The active definition does not unfold the functor-category expression above.
-It uses the covariant profunctor implication:
+With the indicated residual we can describe the cone profunctor
+by the following formula.
 
 $$
 \operatorname{Cone}_{W}(F)
@@ -99,10 +100,9 @@ $$
 \bigl(\operatorname{Hom}_{B}(-,F-),W\bigr).
 $$
 
-The literal owner is `WeightedCone_prof`, defined through
-`Prof_imply_cov`. This is a useful separation. The mathematical formula says
-what weighted cones mean in a semantic model with the necessary ends; the
-implication is the stable computational owner used by the present theory.
+In this reading the residual is specified by a mapping property.
+The ordinary formulation builds the family of cone maps and asks
+for their naturality equations explicitly.
 
 ## 16.3 Tensor And The Two Residuals
 
@@ -124,8 +124,8 @@ $$
 
 There are two ways to solve a mapping problem against this composite. Holding
 $Q$ fixed gives a right residual with type $A\rightsquigarrow B$; holding
-$P$ fixed gives a left residual with type $B\rightsquigarrow X$. The active
-interfaces are characterized by inverse operations
+$P$ fixed gives a left residual with type $B\rightsquigarrow X$. The two
+mapping properties ask for inverse operations
 
 $$
 \begin{aligned}
@@ -150,18 +150,16 @@ $$
 \end{aligned}
 $$
 
-These are universal-property beta and eta laws in the same sense as the
-upper-star and `tapp1` reductions of Chapter 9. They choose a stable owner for
-associativity rather than globally reassociating arbitrary composites.
+These equations describe the two composites of the maps in
+the proposed universal property. Whether each is a path, an
+invertible comparison or a conversion depends on its presentation.
 
 <!-- evidence:PROF-CLOSED-CALCULUS -->
 
-> **Formal status — checked.** Evidence `PROF-CLOSED-CALCULUS`.
-> `Prof_imply_cov` and `Prof_imply_con` are the two opaque residual
-> objects. `Prof_eval_cov_map`, `Prof_lambda_cov_map`,
-> `Prof_eval_con_map`, and `Prof_lambda_con_map` expose the checked
-> fixed-endpoint beta/eta calculus. This status does not assert an end formula
-> for either residual.
+> **Formal status — mathematical development.** `PROF-CLOSED-CALCULUS`.
+> The symbols for the two residuals express assumptions about a
+> tensor. The checked cone instances use the explicitly stated
+> ordinary data.
 
 The weighted cone is now forced rather than guessed. For every
 $P:B\rightsquigarrow J'$,
@@ -179,19 +177,18 @@ data. The residual packages all such maps into one profunctor. In this form,
 a weight is not an annotation on a limit symbol: it is the profunctor cut
 that the cone classifier abstracts.
 
-The tensor itself remains an opaque fixed-middle composite. Its current
-functorial action and shaped-element constructor are checked, but a semantic
-coend, associator, unitors as equivalences, and the coherence of a full
-profunctor bicategory are not consequences of those interfaces.
+An ordinary coend gives a useful realization where the target is
+a set and the dinaturality laws are propositions. It supplies no
+general higher associator or unit comparisons for the tensor.
 
 <!-- evidence:PROF-TENSOR -->
 <!-- evidence:PROF-GENERAL-COEND -->
 
-> **Formal status — checked (`Cat.WeightedLimits`, `CategoryTheory.CoendsKan`).**
-> Evidence `PROF-TENSOR` covers the native `Cat`-valued tensor interface, while
-> `PROF-GENERAL-COEND` (`CategoryTheory.CoendSet`, `coend_universal_equiv`)
-> constructs general synthetic `Set`-valued coends $\int^{c:\mathcal{C}} P(c, c)$
-> via `Pushout` + `Trunc0` with `0` axioms.
+> **Formal status — checked.** The set-valued instance
+> `PROF-GENERAL-COEND` uses `CategoryTheory.CoendSet` and
+> `CategoryTheory.coend_universal_equiv`. The wider tensor
+> problem associated with `PROF-TENSOR` has the additional
+> hypotheses just described.
 
 ## 16.4 A Weighted Limit Is A Representation
 
@@ -222,28 +219,19 @@ The direction of the hom is worth checking. A limit receives a cone *from*
 the probe $b$, so maps from $b$ to the limit classify cones from $b$. A
 colimit will reverse this direction in Chapter 17.
 
-There are two active representation classifiers. The ordinary classifier
-`IsWeightedLimit_cov_iso` asks for isomorphism evidence in the profunctor
-category. The computational classifier `IsWeightedLimit_cov_comp` asks for a
-`ProfComparison`. The latter retains selected forward and inverse maps whose
-beta and eta laws compute on every incoming profunctor map.
+For a fixed candidate one can ask for an isomorphism with
+the cone family, or supply maps with inverse laws at all probes.
+In either case the representation is input to the theorem.
+A choice of a representing object for every diagram would
+be a much stronger hypothesis.
 
 <!-- evidence:WEIGHTED-LIMIT-REPRESENTABILITY -->
 
-> **Formal status — checked.** Evidence
-> `WEIGHTED-LIMIT-REPRESENTABILITY`. `WeightedCone_prof` constructs the
-> cone profunctor, while `IsWeightedLimit_cov_iso` and
-> `IsWeightedLimit_cov_comp` give the ordinary and computational
-> representation interfaces. The checked claim is the interface and its
-> reductions, not existence of a weighted limit for every diagram.
-
-This is the universal-property row of the rule schema in
-[Appendix G.4](#appendix-formal-presentation-g4). Formation fixes
-$F$, $W$, and the proposed representing functor $L$; introduction supplies a
-comparison certificate; push and pull are eliminations; their inverse
-reductions are beta and eta; and reindexing in the probe is the action clause.
-Existence and univalent uniqueness are additional principles, not hidden
-fields of the checked classifier.
+> **Formal status — checked.** `WEIGHTED-LIMIT-REPRESENTABILITY`.
+> The ordinary representation uses `WeightedLimits.WeightedCone1`
+> and `WeightedLimits.WeightedLimit1`. The latter includes the
+> data of the proposed limit. The extension to the higher residual
+> formulation above is mathematical development.
 
 This formulation also separates *being* a limit from *choosing* one. A
 theorem may accept a comparison for a particular $F$, $W$, and $L$ without
@@ -309,12 +297,10 @@ $$
 
 <!-- evidence:PROF-COMPARISON-BETA-ETA -->
 
-> **Formal status — checked.** Evidence
-> `PROF-COMPARISON-BETA-ETA`. The weighted operations
-> `weighted_limit_cov_push` and `weighted_limit_cov_pull` are typed
-> specializations of the generic `prof_comparison_push` and
-> `prof_comparison_pull` owners. The beta/eta rules belong to the generic
-> comparison, so no new cancellation rule is attached to each kind of limit.
+> **Formal status — mathematical development.** `PROF-COMPARISON-BETA-ETA`.
+> Here the push and pull equations are the two hypotheses on
+> the inverse maps. The ordinary statements use paths. They do
+> not imply judgmental reduction at arbitrary weights.
 
 The role of $R$ is easy to underestimate. Taking a single element would test
 only one cone. Allowing an arbitrary incoming profunctor map says that the
@@ -358,42 +344,19 @@ Products, terminal objects, pullbacks, and equalizers arise by choosing their
 usual indexing categories $J$. The weighted formulation does not require a
 new universal-property mechanism for each of them.
 
-There are now also direct computational interfaces for selected binary
-products, a terminal object, and pullback base change. They are not defined by
-the opaque weighted comparison. The direct interfaces choose the runtime
-pairing, terminal-arrow, or slice-adjunction calculus. For binary products, an
-assumption-explicit adapter accepts a strict weighted comparison and records
-paths relating its projections to the triangular ones. It does not construct
-that stronger comparison automatically from product beta and eta.
-
-Chapter 30 follows the direct route through
-$\Sigma_u\dashv u^*\dashv\Pi_u$. The second adjunction and its dependent
-product are additional selected structure; they do not follow merely by
-substituting a terminal weight here.
-
-At the active-interface level, the substitution is exact:
-
-$$
-\operatorname{IsWeightedLimit}
- \bigl(F,\operatorname{TerminalProf}(\mathbf 1,J),\ell\bigr)
-$$
-
-is a well-formed instance of `IsWeightedLimit_cov_comp`. This variance fact
-is permanent regression evidence. What is not checked is the semantic
-identification of the opaque profunctor implication with the displayed
-functor category of ordinary cones.
+For comparison, Chapter 30 develops dependent sums, pullback
+and dependent products along a map. Substituting a terminal
+weight cannot supply the second adjunction automatically.
 
 <!-- evidence:WEIGHTED-LIMIT-SPECIALIZATIONS -->
 
-> **Formal status — checked (`Cat.WeightedLimits`, `CategoryTheory.IdempotentsWeightedEnds`).**
-> Evidence `WEIGHTED-LIMIT-SPECIALIZATIONS` (@stacks[002D], @cisinski[9.3],
-> @mathlib[CategoryTheory.Limits.Weighted]). `CategoryTheory.WeightedLimitSet`
-> proves both the semantic end identification
-> $\lim^W F \simeq \int_{c:\mathcal{C}} [W(c), F(c)]$ (`weighted_limit_as_end_equiv`)
-> and the terminal-weight conical specialization
-> $\lim^{\mathbf{1}} F \simeq \mathrm{Cone}(\mathbf{1}, F)$
-> (`terminal_weight_limit_equiv_conical`) with `0` axioms, complementing the
-> native `Terminal_prof` / `IsWeightedLimit_cov_comp` preservation interface.
+> **Formal status — checked.** `WEIGHTED-LIMIT-SPECIALIZATIONS`
+> (@stacks[002D], @cisinski[9.3], @mathlib[CategoryTheory.Limits.Weighted]).
+> For a set-valued covariant diagram $F$,
+> `CategoryTheory.weighted_limit_as_end_equiv` gives inverse data
+> between the end and the natural maps from $W$ to $F$.
+> `CategoryTheory.terminal_weight_limit_equiv_conical`
+> specializes to the terminal weight.
 
 ## 16.7 Right Kan Extensions As Conjoint-Weighted Limits
 
@@ -445,18 +408,12 @@ $$
  \bigl(F,\operatorname{Conjoint}(K),R\bigr)
 $$
 
-is a well-formed active classifier for every $R:J'\to B$. The focused
-variance audit checks precisely this substitution.
-
-The following two claims must nevertheless remain separate:
-
-1. **Interface specialization:** conjoint weight yields an instance of the
-   selected weighted comparison. This is a formal consequence of the active
-   types.
-2. **Semantic identification:** that instance agrees with the ordinary
-   natural-transformation or end definition of pointwise right Kan extension.
-   This requires a semantic end owner and coherence for the relevant
-   Cat-valued transformation category.
+has the desired variance. To identify the resulting cone with a
+conventional pointwise right Kan extension, compare the diagrams
+on the actual arrows of $J'$. In the ordinary case a cone on those
+arrows is evaluated at an identity. The inverse uses the action
+on a supplied arrow, as in Section 13.2. In a category-valued
+model those two operations also need their higher comparisons.
 
 <!-- evidence:WEIGHTED-END-KAN-SEMANTICS -->
 
@@ -501,24 +458,17 @@ $$
 \operatorname{Hom}_{A}(M,RD).
 $$
 
-It is natural in both endpoints and therefore lives as a
-`ProfComparison`, not merely as a family of unrelated pointwise
-equivalences. Passing this comparison through the fixed-weight implication
-transports whole cone profunctors.
+The enriched proof needs naturality of this comparison at both
+endpoints. This lets us vary the probe and transport the cone.
+At an individual pair the two transpositions use the unit and
+counit, and their round trips use the triangles of Chapter 12.
 
 <!-- evidence:ADJ-HOM-PROF-COMPARISON -->
 
-> **Formal status — checked.** Evidence
-> `ADJ-HOM-PROF-COMPARISON`.
-> `Adjunction_hom_prof_comparison_along` is the reindexed mate
-> comparison. Its inverse directions and their cancellation are inherited
-> from the generic profunctor-comparison calculus.
-
-In classical category theory, a mate is often introduced by a formula using
-the unit and counit. Computationally, the mate is better understood as a
-change of representable coordinates. The triangle reductions of Chapter 12
-are exactly the beta/eta laws ensuring that moving across the adjunction and
-back removes the cut.
+> **Formal status — checked.** `ADJ-HOM-PROF-COMPARISON`
+> supplies inverse data on the object types of the Homs. The
+> proof of preservation below uses the actual naturality and
+> set hypotheses of its ordinary cone calculation.
 
 ## 16.9 The Preservation Theorem
 
@@ -567,61 +517,40 @@ $$
 
 which is the required weighted-limit comparison.
 
-The implementation mirrors this proof without inserting a special rewrite
-that says “right adjoints preserve limits.” Its three factors are:
-
-1. `right_adjoint_weighted_limit_comp_step1`, the inverse mate mapped
-   through the fixed-weight implication;
-2. `right_adjoint_weighted_limit_comp_step2`, the supplied comparison
-   reindexed along the left adjoint;
-3. `right_adjoint_weighted_limit_comp_step3`, the mate at $\ell$.
-
-`right_adjoint_preserves_weighted_limit_cov_comp` composes these
-certificates. Since the result is again a `ProfComparison`, all universal
-push/pull beta and eta behavior survives.
+In the checked calculation the two strict categories have
+set-valued Homs. Choose strict functors $S:A\to B$ and $R:B\to A$,
+an adjunction between them, an ordinary indexing category $J$,
+a weight $W$ and a diagram in the ordinary category underlying
+$B$. Apply the mate formula at each vertex of a cone. The
+naturality of the mates gives the required cone equations.
+Sethood of the Homs matters when comparing the proofs of these
+equations after moving around the inverse laws.
 
 <!-- evidence:WEIGHTED-LIMIT-PRESERVATION -->
 
-> **Theorem 16.1 — Right adjoints preserve selected weighted limits.**
-> Given a computational $W$-weighted-limit comparison for $D$ and an
-> adjunction $S\dashv R$, the active construction returns a computational
-> $W$-weighted-limit comparison for $RD$ represented by $R\ell$.
+> **Theorem 16.1 — Right adjoints preserve the supplied weighted limits.**
+> In the setting just specified, a $W$-weighted limit of $D$
+> gives a $W$-weighted limit of $RD$. Its vertex is the image of
+> the original vertex under $R$.
 >
-> **Formal status — checked.** Evidence
-> `WEIGHTED-LIMIT-PRESERVATION`. The theorem is conditional on a supplied
-> comparison. It neither asserts that every weighted limit exists nor that a
-> right adjoint creates one.
+> **Formal status — checked.** `WEIGHTED-LIMIT-PRESERVATION`.
+> `WeightedLimits.right_adjoint_preserves_weighted_limits`
+> takes the adjunction, the two set hypotheses, the weight,
+> diagram and weighted limit. It does not construct missing limits.
 
-This proof is the promised continuation of cut elimination. The first mate
-changes coordinates, the given universal comparison eliminates the central
-cone cut, and the final mate changes coordinates back. Associativity is
-controlled by composition of comparison certificates; it is not delegated to
-a global reassociation rule.
+## 16.10 Ordinary Limits And Kan Extensions
 
-## 16.10 Ordinary-Limit And Kan-Extension Corollaries
+For a terminal weight the preceding argument carries the ordinary
+cone to the cone at the image vertex. For the conjoint weight the
+same reasoning applies wherever the pointwise Kan extension is
+represented by the indicated weighted limits. In either case
+one must first establish the relevant specialization for the
+chosen kind of diagram.
 
-The theorem is uniform in $W$, so the two audited specializations immediately
-give interface-level corollaries.
-
-For the terminal weight:
-
-> If $\ell$ carries the selected conical-limit comparison for $D$, then
-> $R\ell$ carries the corresponding comparison for $RD$.
-
-For the conjoint of $K:J\to J'$:
-
-> If $\operatorname{Ran}_{K}D$ carries the selected right-Kan comparison,
-> then $R\operatorname{Ran}_{K}D$ carries the corresponding comparison for
-> $\operatorname{Ran}_{K}(RD)$.
-
-These are not new preservation algorithms. They are the same
-`right_adjoint_preserves_weighted_limit_cov_comp` term with
-$W=\operatorname{TerminalProf}(\mathbf 1,J)$ or
-$W=\operatorname{Conjoint}(K)$. The formal consequence is therefore stronger
-than a slogan and weaker than the unimplemented semantic end theorem: the
-classifier, transported comparison, and beta/eta interface are active; the
-identification with every conventional presentation of limits or Kan
-extensions is not.
+> **Formal status — mathematical development.** The conditional
+> Kan argument above and the set-valued comparison in Section 16.7
+> have different inputs. The latter assumes set-valuedness and
+> compares cone data with a map out of the restricted diagram.
 
 ## 16.11 Ends, Coends, And Dependent Universal Constructions
 

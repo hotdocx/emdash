@@ -1,0 +1,142 @@
+/- Detection at a represented lift in a weak target.
+   The unitor and both associations are part of the calculation.
+   No natural transformation category occurs in the statements. -/
+import Yoneda.ReflectArrows
+import Yoneda.TotalImage
+open LocalFibre
+open Marked
+open InverseTree
+open ReversibleEdge
+namespace LiftCancellation
+
+/- If g and gf have inverse trees, use a reverse r of g.
+   The comparison r(gf) -> (rg)f -> 1f -> f uses the reverse
+   unit child of g and the reverse left unitor. All higher inverse witnesses are retained. -/
+def last.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (f : Arrow.{i} A x y) (g : Arrow.{i} A y z) (p : Proof.{i} A y z g)
+    (q : Proof.{i} A x z (WComp.{i} A x y z g f)) : Proof.{i} A x y f :=
+  let X := WHom.{i} A y y
+  let H := WHom.{i} A x y
+  let goal := aim.{i} A y z g
+  let w := BinaryWitness.view.{i} S.{i} goal p
+  let r := w.fst.fst
+  let e := WId.{i} A y
+  let u := WComp.{i} A y z y r g
+  let t := WComp.{i} A x y z g f
+  let c := WComp.{i} A x z y r t
+  let b := WComp.{i} A x y y u f
+  let a := WComp.{i} A x y y e f
+  let d0 := @from.{i} H c b (WAssoc.{i} A x y z y f g r) (WAssocChoice.{i} A x y z y f g r)
+  let k := aim.{i} X e u w.fst.snd.fst
+  let v := inverse.{i} X e u w.fst.snd.fst w.snd.fst
+  let l := ChosenReverse.reverse.{i} ObserveNative.world.{i} k w.snd.fst
+  let d1 := @send.{i,i} X H (WPre.{i} A x y y f) u e (v,l)
+  let d2 := @reverse.{i} H f a (WLeft.{i} A x y f) (WLeftChoice.{i} A x y f)
+  let d := @follow.{i} H c a f (@follow.{i} H c b a d0 d1) d2
+  let m := ChosenReverse.reverse.{i} ObserveNative.world.{i} goal p
+  let n := InverseClosure.compose.{i} A x z y t r q m
+  LiftMarks.turn.{i} A x y c f d.fst n d.snd
+
+/- Eliminate propositional evidence only into another proposition. -/
+def dropLast.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (f : Arrow.{i} A x y) (g : Arrow.{i} A y z) (p : LiftMarks.Mark.{i} A y z g)
+    (q : LiftMarks.Mark.{i} A x z (WComp.{i} A x y z g f)) : LiftMarks.Mark.{i} A x y f :=
+  fun P l k => p P l (fun m => q P l (fun n => k (last.{i} A x y z f g m n)))
+
+def dropFirst.{i} (A : WeakCat i) (x y z : WObj.{i} A)
+    (f : Arrow.{i} A x y) (g : Arrow.{i} A y z) (p : LiftMarks.Mark.{i} A x y f)
+    (q : LiftMarks.Mark.{i} A x z (WComp.{i} A x y z g f)) : LiftMarks.Mark.{i} A y z g :=
+  fun P l k => p P l (fun m => q P l (fun n => k (ReflectArrows.cancel.{i} A x y z f m g n)))
+
+/- Undo the changes of bracket and then precomposition by an identity.
+   Use the coherent comparison of the entire precomposition map. -/
+def atIdentity.{j} (B : WeakCat j) (X Y V W : WObj.{j} B)
+    (p : Arrow.{j} B X Y) (q : Arrow.{j} B V W) (a : Arrow.{j} B X V) (b : Arrow.{j} B Y W)
+    (e : LiftSquare.square.{j} B X Y V W p q a b)
+    (t : let u := WId.{j} B X
+         let r := WComp.{j} B X V W q (WComp.{j} B X X V a u)
+         let s := WComp.{j} B X Y W b (WComp.{j} B X X Y p u)
+         LiftMarks.Mark.{j} (WHom.{j} B X W) r s (LiftSquare.along.{j} B X Y V W p q a b e X u)) :
+    LiftMarks.Mark.{j} (WHom.{j} B X W) (WComp.{j} B X V W q a) (WComp.{j} B X Y W b p) e :=
+  let H := WHom.{j} B X W
+  let u := WId.{j} B X
+  let r := WComp.{j} B X V W q (WComp.{j} B X X V a u)
+  let s := WComp.{j} B X Y W b (WComp.{j} B X X Y p u)
+  let d := WComp.{j} B X V W q a
+  let c := WComp.{j} B X Y W b p
+  let m := WComp.{j} B X X W d u
+  let n := WComp.{j} B X X W c u
+  let f := WAssoc.{j} B X X V W u a q
+  let g := SignedSite.liftPre.{j} B X X W u d c e
+  let h := WBackAssoc.{j} B X X Y W u p b
+  let i1 := LiftMarks.choose.{j} H r m f (WAssocChoice.{j} B X X V W u a q)
+  let i2 := LiftMarks.choose.{j} H n s h (WReverseChoice.{j} H s n
+    (WAssoc.{j} B X X Y W u p b) (WAssocChoice.{j} B X X Y W u p b))
+  let j1 := dropLast.{j} H r n s (WComp.{j} H r m n g f) h i2 t
+  let j2 := dropFirst.{j} H r m n f g i1 j1
+  let L := WPre.{j} B X X W u
+  let k := @from.{j+1} (Coherent.M.{j,j} H H) L (WeakMap.identity.{j} H)
+    (WPreIdentity.{j} B X W) (WPreIdentityChoice.{j} B X W)
+  fun P l z => j2 P l (fun w => z (ReflectArrows.reflect.{j} H L k d c e w))
+
+end LiftCancellation
+
+namespace LiftDetection
+
+def squares.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} A B) F G) :=
+  forall (x y : WObj.{i} A) (f : Arrow.{i} A x y), TotalImage.condition.{i,j} A B F G s x y f
+
+def preserve.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} A B) F G) (t : squares.{i,j} A B F G s) :
+    TotalImage.Preserves.{i,j} A B F G s :=
+  fun Z u v p => TotalImage.carry.{i,j} A B F G s Z u v p (t u.fst v.fst p.fst)
+
+/- Test only the lift at the identity leg. Its target leg is the
+   actual composite p 1. Keep that product through cancellation. -/
+def detect.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : Arrow.{max i j} (WeakMap.{i,j} A B) F G) (t : TotalImage.Preserves.{i,j} A B F G s) :
+    squares.{i,j} A B F G s :=
+  fun x y f =>
+  let k := WeakMap.apply.{i,j} A B
+  let X := k F x
+  let Y := k F y
+  let V := k G x
+  let W := k G y
+  let D := WHom.{j} B X Y
+  let H := WHom.{j} B X W
+  let p := WeakCone.send.{i,j} A B F x y f
+  let q := WeakCone.send.{i,j} A B G x y f
+  let a := WeakCone.component.{i,j} A B F G s x
+  let b := WeakCone.component.{i,j} A B F G s y
+  let u := WId.{j} B X
+  let d := WComp.{j} B X X Y p u
+  let z := WComp.{j} B X V W q (WComp.{j} B X X V a u)
+  let w := WComp.{j} B X Y W b d
+  let v := WId.{j} D d
+  let R := WPost.{j} B X Y W b
+  let e := TotalImage.atEdge.{i,j} A B F G s x y f
+  let c := LiftSquare.along.{j} B X Y V W p q a b e X u
+  let m := LiftMarks.id.{j} D d
+  let r := t X (x,u) (y,d) (f,v) m
+  let l := LiftMarks.map.{j} D H R d d v m
+  let h := LiftCancellation.dropLast.{j} H z w w c (WeakCone.send.{j,j} D H R d d v) l r
+  LiftCancellation.atIdentity.{j} B X Y V W p q a b e h
+
+/- An intrinsic coherent input supplies the relevant square.
+   A mere condition on a lax cell also suffices for preservation. -/
+def chosenSquares.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) :
+    squares.{i,j} A B F G (CoherentProjection.project.{i,j} A B F G s) :=
+  fun x y f =>
+  let t := CoherentProjection.project.{i,j} A B F G s
+  let c := NaturalTests.mixed.{i,j} 0 A B (F,(G,t)) 0 (x,(y,f))
+  LiftMarks.choose.{j} c.fst c.snd.fst c.snd.snd.fst c.snd.snd.snd
+    (WTurn.{i,j} A B [F,G,s] [x,y,f])
+
+def coherent.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (s : WObj.{max i (j+1)} (Coherent.T.{i,j} A B F G)) :=
+  preserve.{i,j} A B F G (CoherentProjection.project.{i,j} A B F G s)
+    (chosenSquares.{i,j} A B F G s)
+
+end LiftDetection

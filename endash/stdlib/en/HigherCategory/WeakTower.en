@@ -1,0 +1,45 @@
+/- Iteration depends on the previous pair of objects, including its
+   fibre coordinates, with no total category assumed. -/
+import HigherCategory.Iteration
+import HigherCategory.WeakFibreStep
+open WeakFibre
+open WeakFibreStep
+namespace WeakTower
+
+def Label.{i,j} (A : WeakCat i) (D : WObj.{i} A -> WeakCat j) (d : Bool) : Type (max i j) :=
+  Iteration.sign.{(max i j)+1} (fun _ => Type (max i j)) (Positive.{i,j} A D) (Negative.{i,j} A D) d
+
+def State.{i,j} : Type ((max i j)+1) :=
+  Sigma (A : WeakCat i), Sigma (D : WObj.{i} A -> WeakCat j), Sigma (d : Bool), Label.{i,j} A D d
+
+def Point.{i,j} (s : State.{i,j}) := Sigma (x : WObj.{i} s.fst), WObj.{j} (s.snd.fst x)
+def Pair.{i,j} (s : State.{i,j}) := Sigma (_ : Point.{i,j} s), Point.{i,j} s
+
+def next.{i,j} (s : State.{i,j}) (p : Pair.{i,j} s) : State.{i,j} :=
+  let A := s.fst
+  let D := s.snd.fst
+  let x := p.fst.fst
+  let u := p.fst.snd
+  let y := p.snd.fst
+  let v := p.snd.snd
+  let P := WHom.{i} A x y
+  Iteration.sign.{(max i j)+1} (fun d => Label.{i,j} A D d -> State.{i,j})
+    (fun E => (P,(plus.{i,j} A D E x u y v,(true,afterPlus.{i,j} A D E x u y v))))
+    (fun E => (P,(minus.{i,j} A D E x u y v,(false,afterMinus.{i,j} A D E x u y v))))
+    s.snd.snd.fst s.snd.snd.snd
+
+def Input.{i,j} (n : Nat) : State.{i,j} -> Type (max i j) :=
+  Iteration.natural.{(max i j)+1} (fun _ => State.{i,j} -> Type (max i j)) (fun _ => Unit)
+    (fun _ prev s => Sigma (p : Pair.{i,j} s), prev (next.{i,j} s p)) n
+
+def restrict.{i,j} (n : Nat) : forall (s : State.{i,j}), Input.{i,j} n s -> State.{i,j} :=
+  Iteration.natural.{(max i j)+1} (fun k => forall (s : State.{i,j}), Input.{i,j} k s -> State.{i,j})
+    (fun s _ => s) (fun _ prev s t => prev (next.{i,j} s t.fst) t.snd) n
+
+theorem under.{i,j} (n : Nat) (s : State.{i,j}) (p : Pair.{i,j} s) (t : Input.{i,j} n (next.{i,j} s p)) :
+    restrict.{i,j} (Nat.succ n) s (p,t) = restrict.{i,j} n (next.{i,j} s p) t := rfl
+
+def extend.{i,j} (n : Nat) (s : State.{i,j}) (t : Input.{i,j} n s) :=
+  Point.{i,j} (restrict.{i,j} n s t)
+
+end WeakTower

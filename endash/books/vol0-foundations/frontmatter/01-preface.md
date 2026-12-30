@@ -10,22 +10,20 @@ both the frozen archival v3.2 specification and the active standalone `endash`
 direct-kernel proof assistant (`endash/`). A full citation appears in the
 [bibliography](#ref-emdash-book).
 
-Type theory is often introduced through terms and substitution. Category
-theory is often introduced through objects and arrows. Functorial type theory
-starts from the conviction that these are not two unrelated beginnings.
-Substitution has action; action has coherence; and a useful formal language
-should retain that structure rather than recover it after the fact.
+Suppose a term depends on $x$. A substitution replaces $x$ by
+another term. What if the next input is an arrow out of $x$? A
+functorial derivation can act on the arrow. When the term also
+has a dependent input, the next argument is itself an arrow over
+the first one. A bare assignment of objects supplies none of this
+action.
 
-The resulting theory has two kinds of motion. Equality supplies groupoidal
-paths in `Grpd(u)`: they can be reversed, transported along, and compared
-through equivalence and univalence. Categories in `StrictCat(u)` and
-`GrayCat(u)` supply directed arrows: an arrow may have no inverse, and that
-failure is mathematical information. Functors act on both objects and higher
-arrows, preserving identities and composition strictly. Admitted
-category-valued families $E : K \to \mathsf{Cat}_{\mathrm{cart}}$ turn
-dependent substitution into covariant directed reindexing. Coinductive
-transformations `Transf(±)` and their higher components retain coherent,
-potentially noninvertible comparisons.
+Paths in a type are invertible. An arrow between objects of a
+category can have no inverse at all. Strict composition of directed
+arrows can coexist with a rich space of paths between such arrows.
+We first calculate with strict functors. Later we keep the
+comparisons of weak and lax functors as directed cells, with their
+own higher action. The examples will specify exactly which of
+these comparisons are reversible.
 
 This foundational volume (**Volume 0**) is organized around a single central
 calculation because a foundation is best learned while it is doing something.
@@ -77,27 +75,23 @@ The exposition follows nine concentric spirals:
    weighted limits (RAPL), computational directed join $A \star B$ ($\beta+\eta$
    by NbE `refl`, whole mapping equivalence, opposite swap), and the
    Cone–Coslice adjunction $(\mathbf{1} \star -, \mathrm{north}) \dashv (\mathrm{north} \downarrow -)$.
-3. **Third spiral ([Chapters 18](#chapter-18)–[24](#chapter-24)):**
-   Presheaves, sieves, Grothendieck topologies, and `0`-axiom `Sheafify` cover
-   completion (`Sheaf.sheafify_is_sheaf`, reflector $a_J \dashv \iota$,
-   idempotence, and binary-product / exponential sheaf preservation), followed
-   by universal-property commutative algebra, Zariski principal sieves $D_R(f)$,
-   binary site-relative schemes, Laurent overlaps, global sections
-   $\Gamma(\mathbb{P}^1_R, \mathcal{O}) \simeq R$, constructive non-affineness
-   $\Gamma(\mathbb{P}^1_{\mathbb{F}_2}, \mathcal{O}) \not\simeq \Gamma(\mathbb{A}^1_{\mathbb{F}_2}, \mathcal{O})$,
-   and LCF-certified twisting-sheaf Čech cohomology $H^0, H^1(\mathbb{P}^1_k, \mathcal{O}(n))$
-   for $n = -2..2$ over $\mathbb{F}_2$ and $\mathbb{Q}$.
-4. **Fourth spiral ([Chapters 25](#chapter-25)–[28](#chapter-28)):**
-   Groupoidal product paths and transport, the higher inductive Circle and
-   $\pi_1(S^1) \simeq \mathbb{Z}$, category-indexed `Groupoidify(C)` with
-   checked source functoriality (`Groupoidify.map`) and the full reflection
-   adjunction `Groupoidify ⊣ Path`, and `GrayCat` lax interchangers
-   (`GrayInterchanger.whiskering_ne`).
-5. **Fifth spiral ([Chapter 29](#chapter-29)):**
-   Variable-dimensional dependent simplices via iterated `PathOut`, simplicial
-   and cubical face/codegeneracy categories, mixed-variance `homdc`, and
-   groupoidal Kan box fillers (`hcomp2`) contrasted with directed horn
-   non-filling.
+3. **Third spiral ([Chapters 18](#chapter-18)–[24](#chapter-24))**
+   develops sieves, pullback and cover completion. The universal
+   property concerns maps to set-valued sheaves. We use principal
+   sieves to study the geometry of supplied charts and compute
+   compatible sections in the two-chart presentation. The first
+   Čech calculation for twisting sheaves links to the all-integer
+   result of Volume II.
+
+4. **Fourth spiral ([Chapters 25](#chapter-25)–[28](#chapter-28))**
+   returns to groupoidal products, the circle and the integers, then
+   compares freely inverting a generator with retaining a directed
+   transformation. Interchange relates two possible orders of action.
+5. **Fifth spiral ([Chapter 29](#chapter-29))** constructs dependent
+   simplices by iterating the outgoing-arrow construction. The two
+   ways of varying an input lead back to [evaluation at an identity](#higher-yoneda).
+   This time we can compare arbitrary higher transformations.
+
 6. **Sixth spiral ([Chapter 30](#chapter-30)):**
    Triangular binary products, terminal contraction, slice base change
    $\Sigma_u \dashv u^* \dashv \Pi_u$, Frobenius reciprocity
@@ -105,12 +99,13 @@ The exposition follows nine concentric spirals:
    `Trunc0(X)` higher inductive types.
 7. **Seventh spiral ([Chapter 31](#chapter-31)):**
    Preadditive, additive, and `AbelianCat` categories, functorial homology, the
-   general `0`-axiom 6-Term Snake Lemma (`Snake.six_term_exact`), the direct
-   Long Exact Sequence (`LES.exact_at_HB`, `LES.direct_delta_and_snake_agreement`),
+   six-term snake on abelian groups (`Snake.six_term_exact`), the
+   three-row window and comparison of connecting representatives
+   (`LES.exact_at_HB`, `LES.direct_delta_and_snake_agreement`),
    and LCF-certified `BigInt` Smith Normal Form, Gröbner basis, and syzygy
    homological certificates (`Algebra.CAS`).
 8. **Eighth spiral ([Chapter 32](#chapter-32)):**
-   Two-act classical Lean 4 subsumption (`Init.Data.List` + `Cat.ListBridge`)
+   Induction on lists and a bridge to the walking endomorphism (`Init.Data.List` + `Cat.ListBridge`)
    and exploratory directed cone spectra (`Cat.DirectedSpectra`:
    $L_1 : \mathsf{Cat}_+ \to \mathsf{Cat}^{\langle\to\rangle} \dashv R_1$, bare-cone
    groupoidification collapse vs. relative cone-pair cohomology
@@ -124,10 +119,12 @@ The exposition follows nine concentric spirals:
    Lagrange's Theorem, and Burnside's Orbit-Counting Lemma, completing the bridge
    into **Volume I: Synthetic & Computational Higher Algebra**.
 
-[Appendix G](#appendix-formal-presentation) states how the `.en` mathematical
-surface, bidirectional elaborator and tactic engine, incremental `.ensnap`
-packages, LCF CAS bridge, and `~2,690 LOC` trusted `Q`-free NbE kernel fit
-together.
+The [formal presentation](#appendix-formal-presentation) explains
+how the mathematical syntax is elaborated and checked. A path,
+a directed comparison and a judgmental computation are different
+conclusions. The last two spirals and the later volumes also use
+explicit computational certificates, whose witnesses are checked
+in the same type theory.
 
 > **Formal status — mathematical development.** This preface states the
 > multi-volume programme. Every theorem-like claim in Chapters 0–33 carries its

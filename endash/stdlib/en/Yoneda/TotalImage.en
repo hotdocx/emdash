@@ -1,0 +1,134 @@
+/- Apply a transformation to a labelled movement in a represented
+   total. The action on the label is a weak map on its whole Hom,
+   with no requirement that object components be equivalences. -/
+import Yoneda.LiftSquare
+import Yoneda.LiftFaces
+open LocalFibre
+open Marked
+open LiftMarks
+namespace TotalImage
+
+def total.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B) (Z : WObj.{j} B) :=
+  WElements.{i,j} A B F Z
+
+def point.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : ActualNat.raw.{i,j} A B F G)
+    (Z : WObj.{j} B) (u : WObj.{max i j} (total.{i,j} A B F Z)) :
+    WObj.{max i j} (total.{i,j} A B G Z) :=
+  let v := WeakMap.apply.{i,j} A B
+  (u.fst,WComp.{j} B Z (v F u.fst) (v G u.fst) (WeakCone.component.{i,j} A B F G t u.fst) u.snd)
+
+def atEdge.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : ActualNat.raw.{i,j} A B F G)
+    (x y : WObj.{i} A) (f : Arrow.{i} A x y) :
+    let v := WeakMap.apply.{i,j} A B
+    let a := WeakCone.component.{i,j} A B F G t
+    LiftSquare.square.{j} B (v F x) (v F y) (v G x) (v G y)
+      (WeakCone.send.{i,j} A B F x y f) (WeakCone.send.{i,j} A B G x y f) (a x) (a y) :=
+  Component.{i,j} (down.{i,j} (A,(B,(F,(G,t)))) x y) f
+
+def condition.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : ActualNat.raw.{i,j} A B F G)
+    (x y : WObj.{i} A) (f : Arrow.{i} A x y) :=
+  AxisCells.reversible.{j}
+    (NaturalTests.mixed.{i,j} 0 A B (F,(G,t)) 0 (x,(y,f)))
+
+def above.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z)) (f : Arrow.{i} A u.fst v.fst) :=
+  Presented.over.{i,j} A (Presented.row.{i,j} A B F Z) u.fst v.fst f u.snd v.snd
+
+def distinguished.{i,j} (A : WeakCat i) (B : WeakCat j) (F : Map.{i,j} A B)
+    (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z))
+    (p : Arrow.{max i j} (total.{i,j} A B F Z) u v) :=
+  let X := WeakMap.apply.{i,j} A B F u.fst
+  let Y := WeakMap.apply.{i,j} A B F v.fst
+  let q := WeakCone.send.{i,j} A B F u.fst v.fst p.fst
+  Mark.{j} (WHom.{j} B Z Y) (WComp.{j} B Z X Y q u.snd) v.snd p.snd
+
+def labels.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (t : ActualNat.raw.{i,j} A B F G) (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z))
+    (f : Arrow.{i} A u.fst v.fst) :
+    let k := point.{i,j} A B F G t Z
+    Map.{j,j} (above.{i,j} A B F Z u v f) (above.{i,j} A B G Z (k u) (k v) f) :=
+  let x := u.fst
+  let y := v.fst
+  let X := WeakMap.apply.{i,j} A B F x
+  let Y := WeakMap.apply.{i,j} A B F y
+  let V := WeakMap.apply.{i,j} A B G x
+  let W := WeakMap.apply.{i,j} A B G y
+  let a := WeakCone.component.{i,j} A B F G t x
+  let b := WeakCone.component.{i,j} A B F G t y
+  let p := WeakCone.send.{i,j} A B F x y f
+  let q := WeakCone.send.{i,j} A B G x y f
+  let e := atEdge.{i,j} A B F G t x y f
+  let d := WComp.{j} B Z X Y p u.snd
+  let z := WComp.{j} B Z V W q (WComp.{j} B Z X V a u.snd)
+  let c := LiftSquare.along.{j} B X Y V W p q a b e Z u.snd
+  LiftSquare.labels.{j} (WHom.{j} B Z Y) (WHom.{j} B Z W) (WPost.{j} B Z Y W b) d v.snd z c
+
+def movement.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (t : ActualNat.raw.{i,j} A B F G) (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z))
+    (p : Arrow.{max i j} (total.{i,j} A B F Z) u v) :
+    let k := point.{i,j} A B F G t Z
+    Arrow.{max i j} (total.{i,j} A B G Z) (k u) (k v) :=
+  let k := point.{i,j} A B F G t Z
+  let D := above.{i,j} A B F Z u v p.fst
+  let L := above.{i,j} A B G Z (k u) (k v) p.fst
+  (p.fst,WeakMap.apply.{j,j} D L (labels.{i,j} A B F G t Z u v p.fst) p.snd)
+
+def carry.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (t : ActualNat.raw.{i,j} A B F G) (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z))
+    (r : Arrow.{max i j} (total.{i,j} A B F Z) u v)
+    (m : condition.{i,j} A B F G t u.fst v.fst r.fst) (s : distinguished.{i,j} A B F Z u v r) :
+    let k := point.{i,j} A B F G t Z
+    distinguished.{i,j} A B G Z (k u) (k v) (movement.{i,j} A B F G t Z u v r) :=
+  let x := u.fst
+  let y := v.fst
+  let X := WeakMap.apply.{i,j} A B F x
+  let Y := WeakMap.apply.{i,j} A B F y
+  let V := WeakMap.apply.{i,j} A B G x
+  let W := WeakMap.apply.{i,j} A B G y
+  let a := WeakCone.component.{i,j} A B F G t x
+  let b := WeakCone.component.{i,j} A B F G t y
+  let p := WeakCone.send.{i,j} A B F x y r.fst
+  let q := WeakCone.send.{i,j} A B G x y r.fst
+  let e := atEdge.{i,j} A B F G t x y r.fst
+  let d := WComp.{j} B Z X Y p u.snd
+  let z := WComp.{j} B Z V W q (WComp.{j} B Z X V a u.snd)
+  let c := LiftSquare.along.{j} B X Y V W p q a b e Z u.snd
+  let h := LiftSquare.carries.{j} B X Y V W p q a b e m Z u.snd
+  LiftSquare.preserves.{j} (WHom.{j} B Z Y) (WHom.{j} B Z W) (WPost.{j} B Z Y W b) d v.snd z c r.snd h s
+
+def Preserves.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (t : ActualNat.raw.{i,j} A B F G) :=
+  forall (Z : WObj.{j} B) (u v : WObj.{max i j} (total.{i,j} A B F Z))
+    (p : Arrow.{max i j} (total.{i,j} A B F Z) u v),
+    let k := point.{i,j} A B F G t Z
+    distinguished.{i,j} A B F Z u v p ->
+    distinguished.{i,j} A B G Z (k u) (k v) (movement.{i,j} A B F G t Z u v p)
+
+def preserve.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (s : ActualNat.arrows.{i,j} A B F G) :
+    Preserves.{i,j} A B F G s.fst :=
+  fun Z u v p => carry.{i,j} A B F G s.fst Z u v p
+    ((ActualNat.tests.{i,j} A B F G s).fst 0 (u.fst,(v.fst,p.fst)))
+
+-- This lift has a strict leg and an identity label. In a weak target
+-- the same leg would leave the unitor and associativity comparisons.
+theorem image.{i,j} (A : WeakCat i) (C : StrictCat j) (F G : Map.{i,j} A (WView.{j} C))
+    (t : ActualNat.raw.{i,j} A (WView.{j} C) F G)
+    (x y : WObj.{i} A) (f : Arrow.{i} A x y) :
+    let B := WView.{j} C
+    let X := WeakMap.apply.{i,j} A B F x
+    let Y := WeakMap.apply.{i,j} A B F y
+    let p := WeakCone.send.{i,j} A B F x y f
+    let v := WId.{j} (WHom.{j} B X Y) p
+    (movement.{i,j} A B F G t X (x,WId.{j} B X) (y,p) (f,v)).snd = atEdge.{i,j} A B F G t x y f := rfl
+
+def detect.{i,j} (A : WeakCat i) (C : StrictCat j) (F G : Map.{i,j} A (WView.{j} C))
+    (t : ActualNat.raw.{i,j} A (WView.{j} C) F G) (h : Preserves.{i,j} A (WView.{j} C) F G t)
+    (x y : WObj.{i} A) (f : Arrow.{i} A x y) :
+    condition.{i,j} A (WView.{j} C) F G t x y f :=
+  let B := WView.{j} C
+  let X := WeakMap.apply.{i,j} A B F x
+  let Y := WeakMap.apply.{i,j} A B F y
+  let p := WeakCone.send.{i,j} A B F x y f
+  let v := WId.{j} (WHom.{j} B X Y) p
+  h X (x,WId.{j} B X) (y,p) (f,v) (LiftMarks.id.{j} (WHom.{j} B X Y) p)
+
+end TotalImage

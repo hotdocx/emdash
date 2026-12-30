@@ -1,0 +1,67 @@
+/- Apply naturality of the action to a variable transformation.
+   Complete the second composite with the representable unit and
+   the precomposition unitor. Keep both inverse trees in WCat. -/
+import Yoneda.EvaluationUnit
+import HigherCategory.ChosenReverse
+open Coherent
+open WeakDiagrams
+open LocalFibre
+open Marked
+open DiagramAction
+open ReversibleEdge
+namespace CoherentYoneda
+
+def EV.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  let T := U.{i} (X.{i} A G a)
+  let H := S.{i} A G a
+  WeakMap.thenWeak.{i+2,i+2,i+2} H T H (evaluation.{i} A G a) (extension.{i} A G a)
+
+def second.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :
+    let H := S.{i} A G a
+    Edge.{i+3} (M.{i+2,i+2} H H) (EV.{i} A G a) (WeakMap.identity.{i+2} H) :=
+  let K := D.{i} A
+  let Y := Rep.{i} A a
+  let H := S.{i} A G a
+  let L := WHom.{i+2} K Y Y
+  let R := M.{i+2,i+2} H H
+  let e := WId.{i} A a
+  let p := WId.{i+2} K Y
+  let q := extend.{i} A Y a e
+  let i0 := WeakMap.identity.{i+2} H
+  let v := EV.{i} A G a
+  let f := WPre.{i+2} K Y Y G p
+  let g := WPre.{i+2} K Y Y G q
+  let j := @from.{i+3} R f i0 (WPreIdentity.{i+2} K Y G) (WPreIdentityChoice.{i+2} K Y G)
+  let X := U.{i} (WFirstOp.{i} A)
+  let wgt := WRepresentables.{i} A
+  let u := @reverse.{i+2} L p q (WeakMap.unit.{i+2,i+2} X K wgt a) (WeakMap.unitChoice.{i+2,i+2} X K wgt a)
+  let r := @send.{i+2,i+3} L R (WPreFamily.{i+2} K Y Y G) q p u
+  let b := P.{i} A a
+  let c := Q.{i} A a
+  let t := w.{i} A a
+  let z := @reverse.{i+3} R g v (WAtComparison.{i+2,i+2} K b c t Y G e)
+    (WAtComparisonChoice.{i+2,i+2} K b c t Y G e)
+  @follow.{i+3} R v f i0 (@follow.{i+3} R v g f z r) j
+
+def equiv.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :
+    let H := S.{i} A G a
+    let V := U.{i} (X.{i} A G a)
+    let univ := C.{i+2}
+    Edge.{i+3} univ H V :=
+  let H := S.{i} A G a
+  let V := U.{i} (X.{i} A G a)
+  let f := evaluation.{i} A G a
+  let g := extension.{i} A G a
+  let s := EvaluationUnit.first.{i} A G a
+  let t := second.{i} A G a
+  let l := EV.{i} A G a
+  let r := EvaluationUnit.maps.{i} A G a
+  let c := InverseTree.aim.{i+3} C.{i+2} H V f
+  let h := InverseTree.aim.{i+3} (M.{i+2,i+2} H H) l (WeakMap.identity.{i+2} H) t.fst
+  let k := InverseTree.aim.{i+3} (M.{i+2,i+2} V V) (WeakMap.identity.{i+2} V) r s.fst
+  let a1 := InverseTree.inverse.{i+3} (M.{i+2,i+2} H H) l (WeakMap.identity.{i+2} H) t.fst t.snd
+  let a2 := InverseTree.inverse.{i+3} (M.{i+2,i+2} V V) (WeakMap.identity.{i+2} V) r s.fst s.snd
+  (f,BinaryWitness.pack.{i+3} InverseTree.S.{i+3} c (g,(a1,a2))
+    (ChosenReverse.reverse.{i+3} ObserveNative.world.{i+3} h t.snd)
+    (ChosenReverse.reverse.{i+3} ObserveNative.world.{i+3} k s.snd))
+end CoherentYoneda

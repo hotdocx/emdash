@@ -1,0 +1,26 @@
+/- Compose complete inverse trees and push them through a weak map. -/
+import HigherCategory.InverseClosure
+open InverseTree
+namespace ReversibleEdge
+
+def Edge.{i} (C : WeakCat i) (x y : WObj.{i} C) :=
+  Sigma (f : ArrowOf.{i} C x y), Proof.{i} C x y f
+
+def from.{i} (C : WeakCat i) {x y : WObj.{i} C} (f : ArrowOf.{i} C x y) (p : WRev.{i} C x y f) :
+    Edge.{i} C x y :=
+  (f,chosen.{i} C x y f p)
+
+def reverse.{i} (C : WeakCat i) {x y : WObj.{i} C} (f : ArrowOf.{i} C x y) (p : WRev.{i} C x y f) :
+    Edge.{i} C y x :=
+  @from.{i} C y x (WReverse.{i} C x y f p) (WReverseChoice.{i} C x y f p)
+
+def follow.{i} (C : WeakCat i) {x y z : WObj.{i} C} (p : Edge.{i} C x y) (q : Edge.{i} C y z) :
+    Edge.{i} C x z :=
+  (WComp.{i} C x y z q.fst p.fst,InverseClosure.compose.{i} C x y z p.fst q.fst p.snd q.snd)
+
+def send.{i,j} (A : WeakCat i) (B : WeakCat j) (F : MapOf.{i,j} A B)
+    {x y : WObj.{i} A} (f : Edge.{i} A x y) :
+    Edge.{j} B (WeakMap.apply.{i,j} A B F x) (WeakMap.apply.{i,j} A B F y) :=
+  (actOn.{i,j} A B F x y f.fst,InverseClosure.apply.{i,j} A B F x y f.fst f.snd)
+
+end ReversibleEdge

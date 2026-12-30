@@ -1,0 +1,191 @@
+/- The direction of the comparison and which composite we name as
+   the action are separate choices. Both rows use the same lax t. -/
+namespace OffDiagonal
+
+def L (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G) (x y : Obj A) :
+    Functor (Hom A x y) (Hom B (F.map0 x) (G.map0 y)) :=
+  fun^f (f : Hom A x y) : Hom B (F.map0 x) (G.map0 y) =>
+    compCat B (G.map1 x y f) (t.atObj x)
+
+def R (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G) (x y : Obj A) :
+    Functor (Hom A x y) (Hom B (F.map0 x) (G.map0 y)) :=
+  fun^f (f : Hom A x y) : Hom B (F.map0 x) (G.map0 y) =>
+    compCat B (t.atObj y) (F.map1 x y f)
+
+def bridge (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G) (x y : Obj A) :
+    Hom (FunCatLax (Hom A x y) (Hom B (F.map0 x) (G.map0 y))) (L A B F G t x y) (R A B F G t x y) :=
+  tlaxity t x y
+
+theorem native (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y : Obj A) (f : Hom A x y) :
+    t.onCell f = (R A B F G t x y).map0 f := rfl
+
+theorem nativeFusion (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    t.onCell (compCat A g f) = compCat B (t.onCell g) (F.map1 x y f) := rfl
+
+theorem otherFusion (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    (L A B F G t x z).map0 (compCat A g f) =
+      compCat B (G.map1 y z g) ((L A B F G t x y).map0 f) := rfl
+
+/- With L as the chosen row, the free comparison leaves L(gf). -/
+def otherLeg (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    Hom (Hom B (F.map0 x) (G.map0 z)) ((L A B F G t x z).map0 (compCat A g f))
+      (compCat B ((L A B F G t y z).map0 g) (F.map1 x y f)) :=
+  cwhiskerPost B (F.map0 x) (G.map0 y) (G.map0 z) (G.map1 y z g)
+    ((L A B F G t x y).map0 f) ((R A B F G t x y).map0 f) ((bridge A B F G t x y).atObj f)
+
+theorem recover (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y : Obj A) (f : Hom A x y) :
+    otherLeg A B F G t x y y f (idCat A y) = (tlaxity t x y).atObj f := rfl
+
+def onSurface (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLax A B) F G)
+    (x y : Obj A) (f g : Hom A x y) (a : Hom (Hom A x y) f g) :=
+  (L A B F G t x y).map1 f g a
+
+theorem headOplax (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G)
+    (x y : Obj A) (f : Hom A x y) :
+    t.onCell f = compCat B (G.map1 x y f) (t.atObj x) := rfl
+
+theorem headLaxOplax (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatLaxOplax A B) F G)
+    (x y : Obj A) (f : Hom A x y) :
+    t.onCell f = compCat B (t.atObj y) (F.map1 x y f) := rfl
+
+theorem headGrayOplax (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatGrayOplax A B) F G)
+    (x y : Obj A) (f : Hom A x y) :
+    t.onCell f = compCat B (G.map1 x y f) (t.atObj x) := rfl
+
+end OffDiagonal
+
+/- Keep the oplax comparison, with R as the named action. -/
+namespace OtherOplax
+
+def L (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G) (x y : Obj A) :
+    Functor (Hom A x y) (Hom B (F.map0 x) (G.map0 y)) :=
+  fun^f (f : Hom A x y) : Hom B (F.map0 x) (G.map0 y) =>
+    compCat B (G.map1 x y f) (t.atObj x)
+
+def R (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G) (x y : Obj A) :
+    Functor (Hom A x y) (Hom B (F.map0 x) (G.map0 y)) :=
+  fun^f (f : Hom A x y) : Hom B (F.map0 x) (G.map0 y) =>
+    compCat B (t.atObj y) (F.map1 x y f)
+
+def bridge (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G) (x y : Obj A) :
+    Hom (FunCatLax (Hom A x y) (Hom B (F.map0 x) (G.map0 y))) (R A B F G t x y) (L A B F G t x y) :=
+  tlaxity t x y
+
+theorem otherFusion (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    (R A B F G t x z).map0 (compCat A g f) =
+      compCat B ((R A B F G t y z).map0 g) (F.map1 x y f) := rfl
+
+def otherLeg (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G)
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
+    Hom (Hom B (F.map0 x) (G.map0 z)) ((R A B F G t x z).map0 (compCat A g f))
+      (compCat B (G.map1 y z g) ((R A B F G t x y).map0 f)) :=
+  cwhiskerPre B (F.map0 x) (F.map0 y) (G.map0 z) (F.map1 x y f)
+    ((R A B F G t y z).map0 g) ((L A B F G t y z).map0 g) ((bridge A B F G t y z).atObj g)
+
+theorem recover (A B : StrictCat 0) (F G : Functor A B) (t : Hom (FunCatOplax A B) F G)
+    (y z : Obj A) (g : Hom A y z) :
+    otherLeg A B F G t y y z (idCat A y) g = (tlaxity t y z).atObj g := rfl
+
+end OtherOplax
+
+/- At weak and lax endpoints both rows are retained before f is
+   given. Their output comparison is an arrow of the actual Hom. -/
+namespace ChangingRows
+
+def edge (X : WeakCat 0) (x y : WObj X) := WObj (WHom X x y)
+namespace WeakEnds
+
+def point (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x : WObj A) :=
+  let K := WeakMap A B
+  let v := WeakMap.apply A B
+  WeakMapGrayOplax.apply (WHom K F G) (WHom B (v F x) (v G x))
+    (WeakMapGrayOplax.local K B (WeakMap.evaluation A B x) F G) t
+
+def send (A B : WeakCat 0) (F : WObj (WeakMap A B)) (x y : WObj A) :=
+  let v := WeakMap.apply A B F
+  WeakMap.apply (WHom A x y) (WHom B (v x) (v y)) (WeakMap.local A B F x y)
+
+def L (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x y : WObj A) :=
+  let v := WeakMap.apply A B
+  let T := WHom (WeakMap A B) F G
+  let P := WHom A x y
+  let Y := WHom B (v F x) (v G y)
+  WeakMap.apply T (WeakMap P Y) (WeakMap.left A B F G x y) t
+
+def R (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x y : WObj A) :=
+  let v := WeakMap.apply A B
+  let T := WHom (WeakMap A B) F G
+  let P := WHom A x y
+  let Y := WHom B (v F x) (v G y)
+  WeakMap.apply T (WeakMap P Y) (WeakMap.right A B F G x y) t
+
+theorem first (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := WeakMap.apply A B
+  WeakMap.apply (WHom A x y) (WHom B (v F x) (v G y)) (L A B F G t x y) f =
+    WComp B (v F x) (v G x) (v G y) (send A B G x y f) (point A B F G t x) := rfl
+
+theorem second (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := WeakMap.apply A B
+  WeakMap.apply (WHom A x y) (WHom B (v F x) (v G y)) (R A B F G t x y) f =
+    WComp B (v F x) (v F y) (v G y) (point A B F G t y) (send A B F x y f) := rfl
+
+def square (A B : WeakCat 0) (F G : WObj (WeakMap A B)) (t : edge (WeakMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := WeakMap.apply A B
+  let H := WHom B (v F x) (v G y)
+  let read := WeakMap.apply (WHom A x y) H
+  edge H (read (L A B F G t x y) f) (read (R A B F G t x y) f) :=
+  WeakMap.observe A B [F,G,t] [x,y,f]
+
+end WeakEnds
+
+namespace LaxEnds
+
+def point (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x : WObj A) :=
+  let K := LaxMap A B
+  let v := LaxMap.apply A B
+  WeakMapGrayOplax.apply (WHom K F G) (WHom B (v F x) (v G x))
+    (WeakMapGrayOplax.local K B (LaxMap.evaluation A B x) F G) t
+
+def send (A B : WeakCat 0) (F : WObj (LaxMap A B)) (x y : WObj A) :=
+  let v := LaxMap.apply A B F
+  LaxMap.apply (WHom A x y) (WHom B (v x) (v y)) (LaxMap.local A B F x y)
+
+def L (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x y : WObj A) :=
+  let v := LaxMap.apply A B
+  let T := WHom (LaxMap A B) F G
+  let P := WHom A x y
+  let Y := WHom B (v F x) (v G y)
+  WeakMap.apply T (LaxMap P Y) (LaxMap.left A B F G x y) t
+
+def R (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x y : WObj A) :=
+  let v := LaxMap.apply A B
+  let T := WHom (LaxMap A B) F G
+  let P := WHom A x y
+  let Y := WHom B (v F x) (v G y)
+  WeakMap.apply T (LaxMap P Y) (LaxMap.right A B F G x y) t
+
+theorem first (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := LaxMap.apply A B
+  LaxMap.apply (WHom A x y) (WHom B (v F x) (v G y)) (L A B F G t x y) f =
+    WComp B (v F x) (v G x) (v G y) (send A B G x y f) (point A B F G t x) := rfl
+
+theorem second (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := LaxMap.apply A B
+  LaxMap.apply (WHom A x y) (WHom B (v F x) (v G y)) (R A B F G t x y) f =
+    WComp B (v F x) (v F y) (v G y) (point A B F G t y) (send A B F x y f) := rfl
+
+def square (A B : WeakCat 0) (F G : WObj (LaxMap A B)) (t : edge (LaxMap A B) F G) (x y : WObj A) (f : edge A x y) :
+  let v := LaxMap.apply A B
+  let H := WHom B (v F x) (v G y)
+  let read := LaxMap.apply (WHom A x y) H
+  edge H (read (L A B F G t x y) f) (read (R A B F G t x y) f) :=
+  LaxMap.observe A B [F,G,t] [x,y,f]
+
+end LaxEnds
+end ChangingRows

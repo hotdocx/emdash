@@ -19,14 +19,14 @@ changes the starting point:
    @vol0[chapter-30]), while `StrictCat(u)` and `GrayCat(u)` provide native
    directed morphisms, functorial variables $\mathbf{x} :^f A$, and Došen
    composition spines without encoding simplices first.
-2. **Direct Instantiation of Volume 0 Foundations.** Rather than rebuilding
-   homological algebra from scratch for stable $\infty$-categories, Chapter 3
-   proves that the heart $\mathcal{C}^\heartsuit = \mathcal{C}_{\ge 0} \cap \mathcal{C}_{\le 0}$
-   of a t-structure (@ha[1.2.1.11]) directly inhabits Volume 0's `AbelianCat`
-   (@vol0[chapter-31]). Every theorem proved once in Volume 0—monic kernels,
-   epic cokernels, biproduct $\eta$-decomposition, $\mathrm{Coim}(f) \simeq \mathrm{Im}(f)$,
-   the 6-Term Snake Lemma, and the Long Exact Sequence—transfers immediately to
-   $\mathcal{C}^\heartsuit$ with zero axioms.
+2. **The heart of a t-structure.** Chapter 3 assembles an abelian
+   category from a t-structure and specified heart data
+   (@ha[1.2.1.11]). It applies the universal properties of
+   kernels and cokernels from @vol0[chapter-31] and studies
+   homomorphisms between groups represented by heart objects.
+   Applying the window theorem also needs short exact rows
+   and the corresponding commutative squares.
+
 3. **LCF-Certified Computer Algebra Across the Kernel Boundary.** Synthetic
    universal properties tell us *what* $\mathrm{Ext}^n_R(M, N)$ and an
    Atiyah–Hirzebruch spectral sequence page $E_r^{p,q}$ mean; `endash`'s untrusted
@@ -34,9 +34,11 @@ changes the starting point:
    `by cas_ext_mul`, `by cas_bar_tor`, `by cas_hochschild`, `by cas_cotangent`)
    computes explicit Smith Normal Form invariants, Schreyer syzygies, cocycle
    chain-map lifts, Kronecker Bar/Hochschild cycles, and symbolic polynomial
-   Jacobians and hands concrete witness matrices across the ~17.1k-LOC trusted
-   kernel boundary (`declareTheorem`). A bug in the CAS can never produce a
-   false theorem (`NC-10b`, `NC-13b`, `NC-14b`, `NC-15b`, `NC-16b`).
+   Jacobians and hands witness matrices to the proof checker.
+   The conclusion is the checked proposition. For example a
+   basis change can be proved without establishing a Smith
+   normal form. The tests include invalid witnesses (`NC-10b`,
+   `NC-13b`, `NC-14b`, `NC-15b`, `NC-16b`).
 
 Together, **Artefact 1** (`books/catalogs/lurie-ha-map.json`), **Artefact 2**
 (`stdlib/en/HigherAlgebra/*.en` and `src/{stdlib,cas}/*`), and **Artefact 3**

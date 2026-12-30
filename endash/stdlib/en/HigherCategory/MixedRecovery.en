@@ -1,0 +1,51 @@
+/- The original root supplies the sections varying the earlier base
+   object. At the local family the two presentations have the same
+   action on the input, including arbitrary parallel higher changes. -/
+import HigherCategory.DirectedRecovery
+import HigherCategory.FibreInteraction
+import HigherCategory.SignedAction
+import HigherCategory.NativePasting
+open NativeRecovery
+open FibreInteraction
+namespace MixedRecovery
+
+def include.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) D E) :
+    Change.{j,j} (WView.{j} K) (lift.{j} K D) (lift.{j} K E) :=
+  let P := WView.{j+1} (FunCatLax K (CatCart j))
+  let T := LaxMap.{j,j+1} (WView.{j} K) (WView.{j+1} (CatCart j))
+  let i := LaxMap.include.{j,j+1} K (CatCart j)
+  let v := WeakMap.local.{j+1,j+1} P T i D E
+  WeakMap.apply.{j+1,j+1} (WHom.{j+1} P D E) (WHom.{j+1} T (lift.{j} K D) (lift.{j} K E)) v t
+
+theorem whole.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (E.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) :
+  NativeHomd.atV.{j,j} (WView.{j} K) (lift.{j} K E) x y u ((t.atObj y).map0 v) =
+    LaxMap.promote.{j,j+1} (Hom K x y) (Op (CatCart j)) (opFun (@Homd.atV.{j} K D E t x u y v)) := rfl
+
+theorem action.{j} (K : StrictCat j) (D E : Functor K (CatCart j))
+    (t : Hom (FunCatLax K (CatCart j)) D E)
+    (x : Obj K) (u : Obj (D.map0 x)) (y : Obj K) (v : Obj (D.map0 y)) (f : Hom K x y) :
+  send.{j,j} (WView.{j} K) (lift.{j} K D) (lift.{j} K E) (include.{j} K D E t) x u y v f =
+    SignedPlus.local.{j} K K (idCat (CatCart j) K) D E t x y f u v := rfl
+-- The two composites recover exactly the second projection of the
+-- existing signed totals when all transport comes from a strict map.
+theorem positive.{j} (A : StrictCat j) (E : Functor A (CatCart j))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (w : Obj (E.map0 z))
+    (a : Hom (E.map0 y) ((E.map1 f).map0 u) v)
+    (b : Hom (E.map0 z) ((E.map1 g).map0 v) w) :
+  NativePasting.weakPaste.{j} (WView.{j} A) (WeakMap.promote.{j,j+1} A (CatCart j) E)
+    x y z f g u v w a b =
+    (compCat (Sigma+ A E) (x,u) (y,v) (z,w) (g,b) (f,a)).snd := rfl
+
+theorem negative.{j} (A : StrictCat j) (E : Functor (Op A) (CatCart j))
+    (x y z : Obj A) (f : Hom A x y) (g : Hom A y z)
+    (u : Obj (E.map0 x)) (v : Obj (E.map0 y)) (w : Obj (E.map0 z))
+    (a : Hom (E.map0 x) u ((E.map1 y x f).map0 v))
+    (b : Hom (E.map0 y) v ((E.map1 z y g).map0 w)) :
+  ContraPasting.paste.{j} (WView.{j} A) (ContraRecovery.lift.{j} A E)
+    x y z f g u v w a b =
+    (compCat (Sigma- A E) (x,u) (y,v) (z,w) (g,b) (f,a)).snd := rfl
+end MixedRecovery

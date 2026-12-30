@@ -10,23 +10,55 @@
 
 ## 1. Motivation & Design Architecture
 
-Classical dependent type theories (Martin-Löf Type Theory, the Calculus of Inductive Constructions) treat every type as a set or—under Homotopy Type Theory (HoTT)—as an **∞-groupoid** in which every morphism (path) is invertible. Category theory inside such systems is ordinarily developed *analytically*: one encodes a category as a dependent record of objects, hom-types, composition, identity, and towers of associativity/unit coherence witnesses. Beyond 1-categories and (∞, 1)-categories, explicit coherence encodings become prohibitively heavy.
+Endash implements a functorial dependent type theory for weak
+ω-categories, weak or lax ω-functors and iterated lax transformations,
+with a computational strict fragment. Its coherent mapping category
+also supports transformations whose mixed comparisons have chosen
+reversals. The word “weak” here refers to the specified unit,
+composition and higher comparison data. A general model theorem
+for weak higher categories remains open.
 
-**Functorial Type Theory** as implemented in **`endash`** takes a **synthetic, computational** route: both **univalent ∞-groupoids** (`Grpd(u)`) and **directed ω-categories** (`StrictCat(u) ≤ GrayCat(u)`) are primitive classifier universes of a single dependently typed calculus, linked by an internal **adjoint triple**
+Two questions motivate the rules. How does a term depend on a
+directed variable when the variable moves? When can a comparison
+between the results be reversed? The first question calls for
+an action, including on higher Homs. The second depends on
+the chosen mapping category. Even when the maps themselves have
+reversible structure, a transformation between them can be lax.
+
+The familiar diagram
 
 ```text
-Groupoidify  ⊣  Path  ⊣  Obj  :  StrictCat(u)  ⇄  Grpd(u)
+Groupoidify  ⊣  Path  ⊣  Obj
 ```
 
-where:
-- `Obj(C) : Grpd(u)` extracts the underlying ∞-groupoid of objects of an ω-category `C`;
-- `Path(X) : StrictCat(u)` views any ∞-groupoid `X : Grpd(u)` as a locally groupoidal ω-category with `Obj(Path(X)) ≡ X` and `Hom_{Path(X)}(x, y) ≡ Path(Id_X(x, y))` (eliminating any external syntactic decoding operator between types and categories);
-- `Groupoidify(C) : Grpd(u)` freely inverts the directed cells of `C` into groupoidal paths via a universal functor `η_C : Functor(C, Path(Groupoidify(C)))`; and
-- `Core_incl(C) : Functor(Path(Obj(C)), C)` embeds identity paths into directed morphisms **strictly one-way** (a directed morphism `f : x →_C y` never collapses to an equality `x =_{Obj(C)} y` without explicit discreteness evidence).
+suggests three operations. Here are the exact judgments used below.
 
-### 1.1 Why Strict ω-Functors + Coinductive Lax ω-Transfors + `StrictCat ≤ GrayCat`?
+* `Obj C` is the type of objects. Its paths need not exhaust the
+  directed arrows of C.
+* `Path X` is a strict category with object type X and Hom from x to y
+  the path category of x = y. The comparison from `Path (Obj C)`
+  to C sends paths to directed arrows. Postcomposing with it turns
+  a function on objects into a map from a path category.
+* For a small strict C, restriction along its unit and extension
+  give inverse data between functions `Groupoidify C → X` and
+  strict functors `C → Path X`. Section 7.3 specifies the trusted
+  inverse laws. These statements do not assert both adjunctions
+  for arbitrary higher mapping categories.
 
-Full weak `(∞, ω)`-categories have undecidable coherence word problems in general, whereas purely strict ω-categories with strict natural transformations collapse braided/sylleptic homotopy types via the Eckmann–Hilton argument whenever horizontal and vertical composition strictly interchange. `endash` resolves this tension through four architectural choices:
+Use `≡` for conversion, `=` for the identity type, `≃ᵢ` for maps
+with two chosen inverse laws and `≃` for the equivalence type
+with contractible fibres. Directed arrows and their selected
+reversals have separate judgments.
+
+### 1.1 Strict Computation And The Choice Of Interchange
+
+Composition and interchange play different roles in conversion.
+For example, strict interchange for two unital products with a
+common unit forces the products to coincide and commute by the
+Eckmann–Hilton argument. Ordered transformations keep a comparison
+where the two routes can differ. The [weak endpoint rules](#ordered-maps-with-weak-endpoints)
+also retain structural comparisons for composition. The original
+strict calculus uses the following four choices.
 
 1. **Univalent ∞-Groupoid Base (`Grpd(u)`) + Directed Strict/Gray ω-Categories (`StrictCat(u) ≤ GrayCat(u)`)**:
    Non-trivial homotopy (`π₁(𝕊¹) ≃ ℤ`, non-trivial higher homotopy groups, `Ω`-spectra) lives natively in `Grpd(u)` and embeds into `StrictCat(u)` via `Path(X)`. Simultaneously, `GrayCat(u)` retains unilateral composition functors `(g ∘ -)` and `(- ∘ f)` **without** simultaneous Cartesian product composition `Hom(x, y) × Hom(y, z) → Hom(x, z)`. The universe of strict ω-categories and **lax** transformations `Cat_lax(u)` inhabits `GrayCat(u + 1)` (never `StrictCat(u + 1)`), so lax squares do not suffer Eckmann–Hilton middle-four collapse.
@@ -37,7 +69,7 @@ Full weak `(∞, ω)`-categories have undecidable coherence word problems in gen
    `Catd_u(K) := Functor(K, Cat_cart(u))`,
    displayed functors are lax 1-transfors `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, dependent products `Π_K E` are lax sections out of `Const_K(𝟙_cat)` (satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and covariant/contravariant Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` alternate base variance **2-periodically** across iterated `Hom` categories.
 4. **Explicit Trusted Core vs. Untrusted Elaboration & LCF Computer Algebra**:
-   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`215` AST constructors, `183` semantic `Value` tags, `7` judgment forms) verified by a `29,715 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
+   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`218` AST constructors, `185` semantic `Value` tags, `7` judgment forms) verified by a `33,972 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
 
 ### 1.2 Presentation Methodology
 
@@ -286,7 +318,7 @@ ordinary sequential construction using `ap`.
 
 | HIT in `Grpd` | Constructors | Eliminator & Truncation Guard | Point `β` (Judgmental `≡`) | Path `β` (Propositional `=`) |
 | --- | --- | --- | --- | --- |
-| `𝕊¹ : Grpd(0)` | `base : 𝕊¹`, `loop : base = base`, `circle_is_1grpd` | `circle_ind(x.P, b, ℓ, s)` (`P(x)` 1-groupoid) | `circle_ind(P, b, ℓ, base) ≡ b` | `circle_ind_loop_beta : apd(circle_ind(…), loop) = ℓ` |
+| `𝕊¹ : Grpd(0)` | `base : 𝕊¹`, `loop : base = base`, `circle_is_1grpd` | `circle_ind(x.P, b, ℓ, s)` (`P(x)` at its declared level) | `circle_ind(P, b, ℓ, base) ≡ b` | `circle_ind_loop_beta : apd(circle_ind(…), loop) = ℓ` |
 | `Pushout(f, g)` (`C → A`, `C → B`) | `inl(a)`, `inr(b)`, `glue(c) : inl(f c) = inr(g c)` | `pushout_ind(z.P, i_L, i_R, g_P, s)` | `ind(inl a) ≡ i_L(a)`, `ind(inr b) ≡ i_R(b)` | `pushout_ind_glue_beta(c) : apd(ind, glue c) = g_P(c)` |
 | `‖X‖₀ : Grpd(u)` | `∣x∣₀ : ‖X‖₀`, `trunc0_is_set : IsSet(‖X‖₀)` | `trunc0_ind(z.P, hSet_P, i, s)` (`IsSet(P z)` required!) | `trunc0_ind(…, ∣x∣₀) ≡ i(x)` | Automatic by `IsSet(P z)` |
 | `Trunc(d, X) = ‖X‖_{d−1} : Grpd(u)` (`d : ℕ`) | `∣x∣_{d−1} : Trunc(d, X)`, `trunc_is_trunc : IsTrunc_{d−1}(Trunc(d, X))` | `trunc_ind(d, z.P, hTrunc_P, i, s)` (`IsTrunc_{d−1}(P z)` required!) | `trunc_ind(…, ∣x∣_{d−1}) ≡ i(x)` | Automatic by `IsTrunc_{d−1}(P z)` |
@@ -631,6 +663,45 @@ two children. `HigherCategory.EquivalenceAction` projects a
 displayed choice over the given witness. `HigherCategory.WeakSquares`
 makes the return comparison for postcomposition explicit.
 
+#### Ordered maps with weak endpoints
+
+Write M for the category of directed lax maps from A to B, with the
+ordinary lax direction for transformations. Its object type is
+`WObj (LaxMap A B)`. For maps F,G choose T = M(F,G), P = A(x,y) and
+D = B(Fx,Gy). At α in T and f in P the comparison goes from
+Gf αₓ to αᵧ Ff. Before choosing α or f the two rows are maps from
+T into the category of maps P → D. The comparison between these
+rows uses the complementary direction in T. Its action on m from
+α to β goes from β_f (Gf ▷ mₓ) to (mᵧ ◁ Ff) α_f.
+
+For a map F with directed structure use the unit 1 → F1 and the
+compositor Fg Ff → F(gf). Its action on a filling gf → h first uses
+the compositor, then the local image of the filling. At the identity
+filling the unit of that local action supplies a comparison from the
+compositor. It need not compute to an equality. See
+`HigherCategory.FillingAction`. The weak profile additionally
+provides indexed coherent choices of reversals.
+
+For two raw observations of different types, the compatibility
+judgment changes the category of fillings before comparing the
+observations. Its two maps, unit, counit and agreement use the two
+original sequences of Hom arguments. No rule fills an arbitrary
+boundary or makes a directed comparison into a path.
+
+In `HigherCategory.WeakFibre`, the positive family supplies a whole
+operation A(x,y) → WeakMap(Dx,Dy) for each x,y. For p in A(x,y)
+the new fibre is Dy(E(p)u,v). Evaluating first at u and then
+precomposing into v constructs the negative family over A(x,y).
+The dual input gives Dx(u,E(p)v) and uses postcomposition for the
+next positive family. This repeats at every supplied Hom. The
+assumptions for composing movements in a total are separate. In
+particular a positive paste must leave F(gf)u by a reverse turn.
+The negative paste uses the forward comparison at its last step.
+See `HigherCategory.SignedComposition` and `HigherCategory.NativePasting`.
+
+These formation and calculation rules do not give a general
+strictification or normalization theorem for weak categories.
+
 ### 6.6 Directed contexts and the scope of higher action
 
 In `HigherCategory.DirectedContexts`, zero decodes to K. A successor
@@ -838,6 +909,181 @@ normalization, consistency or general coherence at every dimension.
 
 ---
 
+### 6.9 Weak directed abstraction and coherent restriction
+
+There are two independent choices in a mapping judgment. First
+choose the strength of the objects of the mapping category. Then
+choose which transformations will be its arrows. Iterating the Hom
+retains those decisions at the actual endpoints.
+
+| Category | Objects | Arrows | Level for A ∶ i and B ∶ j |
+| --- | --- | --- | --- |
+| `WeakMap A B` | Weak maps | Lax transformations | max(i,j) |
+| `LaxMap A B` | Maps with directed unit and composition comparisons | Lax transformations | max(i,j) |
+| `WCoherent A B` | Weak maps | Coherent transformations | max(i,j+1) |
+
+Here the first two rows use the ordinary lax orientation. Their
+other ordered profiles share the same map objects. Choose the
+orientation at formation. No change of profile converts one
+arbitrary transformation to another.
+
+For each i, `WCat.{i}` has level i+1 and objects `WeakCat i`.
+Its Hom at A and B is `WCoherent.{i,i} A B`. A weak category has
+identities, composition and reversible structure. Its Hom P at
+x,y is another weak category and the same formation rule applies
+to any two objects of P. No integer parameter bounds this recursion.
+
+#### Introduction and substitution
+
+Write Γ, x ∶ʷ A ⊢ t ⇝ H ∶ B for a body with derived action H.
+The following notation displays the information needed to check
+the introduction. The action is determined by the derivation.
+
+```text
+ Γ ⊢ A : WeakCat i     Γ, x ∶ʷ A ⊢ t ⇝ H : B     Γ ⊢ B : WeakCat j
+ ───────────────────────────────────────────────────────────────────
+ Γ ⊢ (fun^w (x : A) => t) : WObj (WeakMap A B)
+
+ body                         action
+ x                            identity of A
+ G(x), G fixed and weak       G
+ G(t), t ⇝ H, G fixed         G after H
+ F(x)(u), u fixed             evaluation at u after F
+```
+
+The judgment is restricted. Each fixed term is checked outside
+the new directed scope. In the last case the checker inspects the
+actual mapping category of F, including its orientation. An arbitrary
+function `WObj A → WObj B` supplies no action. The variable case
+is a map identity, whereas the composite case retains its binary
+grouping. Neutral weak composition cannot be flattened by the
+strict reduction of Section 8.2.
+
+Substitution acts on the binder, its domain, the data of the
+application and the target. If the argument is itself a transformation,
+use the local action at the two substituted endpoints. In particular
+the identity of a promoted strict functor and a fresh transformation
+between two promoted functors have different elimination behavior.
+Substitution of the endpoints alone gives no reduction of that fresh
+transformation to a strict one.
+
+With independent variables and a coherent intermediate family,
+abstraction over one argument followed by the other can transpose
+evaluation. The same syntax cannot exchange arbitrary ordered inputs
+or duplicate a directed variable. Exchanging dependent arguments of
+a transformation between raised diagrams is a further rule with a
+comparison on the whole remaining argument. It needs more structure
+than exchange of independent parameters.
+
+#### The two rows of a coherent transformation
+
+Let s be a cell F ⇒ G in `WCoherent A B`. Fix x,y in A, put
+P = A(x,y) and D = B(Fx,Gy). The following judgment is before
+application to any arrow of P.
+
+```text
+ L, R : weak maps P → D         L(f) = G(f) sₓ      R(f) = sᵧ F(f)
+ ─────────────────────────────────────────────────────────────────
+ WLocalComparison A B F G s x y : cell L ⇒ R in WCoherent P D
+```
+
+Read the row equations as evaluation formulas with the indicated
+order of composition. The premise includes s and its endpoints.
+Forgetting this restriction gives the ordinary joint comparison
+at the image of s under `WCoherentForget`. Applying it at a change
+of f retains the whiskerings by both original components.
+
+At a nonempty sequence of input pairs q in P, observing the chosen
+reverse by `WTurn` reads the choice of s at the longer sequence
+beginning with x,y and continuing with q. This reduces the number
+of restrictions by one. Both cancellation witnesses remain indexed
+by their own endpoints. Induction on that sequence explains the
+finite-height result in `Yoneda.CoherentRestriction`. A modification
+changing s uses another sequence of pairs. Equalities about one
+axis do not identify the other.
+
+In particular sₓ need not be an equivalence. The chosen reversal
+is at a mixed comparison. The library can also ask whether an
+ordinary cell satisfies a proposition about its comparisons.
+`Yoneda.ActualNat` and `Yoneda.TransformationFamilies` retain
+the tested cell or the specified varying family. No rule infers
+coherence, chooses a reverse or supplies a mapping category from
+that predicate.
+
+### 6.10 Represented totals and column introduction
+
+Let F ∶ A → B be weak and b an object of B. For an edge over
+p ∶ x → y, the label depends on p and on the two displayed ends.
+
+| Total | Object at x | Label for an edge from (x,u) to (y,v) |
+| --- | --- | --- |
+| `WElements A B F b` | u ∶ b → Fx | F(p)u → v |
+| `WCoElements A B F b` | u ∶ Fx → b | u → vF(p) |
+
+The projection to A is weak. For the incoming total, its local
+action is the projection from the outgoing total over A(x,y)
+classified by p ↦ F(p)u, at v. In the outgoing case use the
+incoming total classified by p ↦ vF(p), at u. In particular a
+surface over a fixed p can be formed by taking a Hom between two
+parallel labels. If p moves as well, the next signed total is
+required. Erasing its first coordinate loses the action responsible
+for the change of boundary.
+
+For introduction take strict A, B and H ∶ A → B in their weak
+views. Let K be weak. Write M = LaxMap K A, N = LaxMap K B,
+H∗ ∶ M → N for postcomposition, Δb for the constant diagram and
+T⁺,T⁻ for the two totals. Then the introductions have types
+
+```text
+ J⁺ : weak map T⁺(H∗,Δb) → LaxMap K T⁺(H,b)
+ J⁻ : weak map T⁻(H∗,Δb) → LaxMap K T⁻(H,b).
+```
+
+The applications `WPairIn` and `WPairOut` take a lax diagram
+D together with a leg Δb ⇒ HD or HD ⇒ Δb. The image sends x to
+(Dx,sₓ) and f to (Df,s_f). The local comparison at a change of
+f comes from the same leg. Unit and binary comparisons use the
+corresponding contractions. The weak action of J on its arguments
+and the lax structure of its value are distinct grades.
+
+`HigherCategory.SignedColumn` and `Yoneda.RepresentedTower`
+use the original ends at each restriction. For weak H, the total
+still exists. The analogous introduction would have to insert the
+compositor and unit comparisons of H with the correct orientations.
+The strict-classifier rule does not establish that extension.
+
+### 6.11 Evaluation at the identity
+
+Fix a in A and a weak diagram F of weak categories. Form the
+covariant representable A(a,−). The proof varies the transformation
+and the input arrow before it evaluates at an identity. This is
+why equality of component functions would give too little.
+
+* First take a weak diagram in a strict target B and a parameter
+  U in B. On the coslice with distinguished point c = (a,1), a lax transformation from the constant at U to the pulled-back
+  diagram has a directed comparison from the extension of its value at c
+  to the given section. For a constant diagram at the walking arrow a section that
+  traverses its generator has a return with no reverse. A different
+  obstruction in `Yoneda.CoherentSections` shows why demanding
+  coherence on every vertical movement changes the problem.
+* Now take F into `WCat`. In the coherent Hom out of the
+  representable, evaluation gives a categorical equivalence with
+  the appropriately raised value of F(a). `Yoneda.CoherentYoneda`
+  constructs the inverse and the indexed higher witnesses.
+  It does not assume a function turning modifications into paths.
+* For space coefficients and a parameter J, take coherent
+  transformations to the diagram x ↦ Path(J → F(x)). The type comparison
+  with J → F(a) uses local univalence at the appropriate
+  transformation category. The separate statement for a diagram
+  on the coslice uses a decoder taking compatible modifications
+  to paths. Function extensionality on ordinary component
+  functions alone supplies neither assumption.
+
+The fixed-leg reflection theorem uses the same reversible outer
+leg through every finite input height. Changing that leg can
+change the comparison one must reflect. The result supplies no
+cancellation for a general lax arrow. See Volume 0, Section 29.11.
+
 ## 7. Directed & Topos Higher Inductive Types
 
 ### 7.1 `WalkingEnd` (The Free Directed Monoid / Loop ω-Category)
@@ -957,9 +1203,9 @@ question of termination for the full calculus.
 
 | Property | Status in `endash` |
 | --- | --- |
-| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `29,715 LOC` TCB) |
+| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `33,972 LOC` TCB) |
 | Concrete internal consistency witnesses (`WalkingEnd` modeled by `(ℕ, +, 0)` and `List(Unit)`; `¬IsSet(𝕊¹)`; `¬IsIso(WalkingEnd.loop)`; `¬IsIso(WalkingArrow.seg)`) | **Machine-checked** (`0` axioms) |
-| Regression coverage (`NC-1` through `NC-52b`, 253 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
+| Regression coverage (`NC-1` through `NC-52b`, 335 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
 | User-extensible general schema for arbitrary higher-dimensional directed HIT cell complexes | **Open research boundary** (each active directed/topos HIT is individually specified in the kernel) |
 | Global strong normalization, canonicity, & decidability of conversion across the full combined calculus | **Open metatheoretic research questions** |
 | Denotational soundness & completeness in a full weak `(∞, ω)`-category / `(∞, 2)`-sheaf model | **Open metatheoretic research question** |
@@ -994,9 +1240,11 @@ question of termination for the full calculus.
    - `Φ(pt(⋆)) ≡ base` (judgmentally by `refl`), and
    - `groupoidify_rec_beta(L, loop) : ap_Φ(η[loop]) = circle_loop`.
 2. **Backward Map `Ψ : 𝕊¹ → Groupoidify(WalkingEnd)`**:
-   Since `groupoidify_is_groupoid` witnesses that `Groupoidify(WalkingEnd)` is a 1-groupoid, `circle_ind` (§4.3) applies to `(pt(⋆), η[loop] : pt(⋆) = pt(⋆))`, yielding `Ψ : 𝕊¹ → Groupoidify(WalkingEnd)` with:
+   The level-checked eliminator `circle_ind` (§4.3) applies to `(pt(⋆), η[loop] : pt(⋆) = pt(⋆))`, yielding `Ψ : 𝕊¹ → Groupoidify(WalkingEnd)` with:
    - `Ψ(base) ≡ pt(⋆)` (judgmentally by `refl`), and
    - `circle_ind_loop_beta : ap_Ψ(circle_loop) = η[loop]`.
 3. **Roundtrip Homotopies**:
    - On `𝕊¹`: `Φ(Ψ(base)) ≡ base` holds by `refl`, and on `circle_loop`, functoriality `ap_{Φ ∘ Ψ}(circle_loop) = ap_Φ(ap_Ψ(circle_loop)) = ap_Φ(η[loop]) = circle_loop` closes `Π (z : 𝕊¹), Φ(Ψ(z)) = z` by `circle_ind`.
-   - On `Groupoidify(WalkingEnd)`: `Ψ(Φ(pt(⋆))) ≡ pt(⋆)` holds by `refl`, and `ap_{Ψ ∘ Φ}(η[loop]) = η[loop]` closes `Π (w : Groupoidify(WalkingEnd)), Ψ(Φ(w)) = w` via `groupoidify_homotopy` + `(WE-IND)`. Applying `ua` yields `Groupoidify(WalkingEnd) =_{Grpd(0)} 𝕊¹` with `0` axioms.
+   - The separate 1-type witness for `Groupoidify(WalkingEnd)` allows
+     the following comparison by homotopy on points and edges.
+     `Ψ(Φ(pt(⋆))) ≡ pt(⋆)` holds by `refl`, and `ap_{Ψ ∘ Φ}(η[loop]) = η[loop]` closes `Π (w : Groupoidify(WalkingEnd)), Ψ(Φ(w)) = w` via `groupoidify_homotopy` + `(WE-IND)`. Applying `ua` yields `Groupoidify(WalkingEnd) =_{Grpd(0)} 𝕊¹` with `0` axioms.

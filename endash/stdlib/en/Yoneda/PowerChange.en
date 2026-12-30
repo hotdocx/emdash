@@ -1,0 +1,61 @@
+/- Change the probe and the total projection together. No lifting
+   hypothesis is needed for evaluation to be natural. -/
+import Yoneda.Restrict
+open Power
+namespace PowerChange
+
+def push (E H D : StrictCat 0) (p : Functor H D) (k : Functor E H)
+    (x : Obj D) (a : Fibre E D (power E H D p k) x) : Fibre H D p x :=
+  (k.map0 a.fst,a.snd)
+
+def both (X Y E H D : StrictCat 0) (i : Functor Y X) (p : Functor H D) (k : Functor E H)
+    (q : Functor X D) (s : Sections X E D (power E H D p k) q) :
+    Sections Y H D p (power Y X D q i) :=
+  let w := power X E H k s.fst
+  (power Y X H w i,congrArg (fun (r : Functor X D) => power Y X D r i) s.snd)
+
+theorem atBoth (X Y E H D : StrictCat 0) (i : Functor Y X) (p : Functor H D) (k : Functor E H)
+    (q : Functor X D) (y : Obj Y) (s : Sections X E D (power E H D p k) q) :
+    value Y H D p (power Y X D q i) y (both X Y E H D i p k q s) =
+    push E H D p k (q.map0 (i.map0 y)) (value X E D (power E H D p k) q (i.map0 y) s) :=
+  let t := power E H D p k
+  let v := power X E D t s.fst
+  Eq.rec (Functor X D) v
+    (fun u e =>
+      value Y H D p (power Y X D u i) y (both X Y E H D i p k u (s.fst,e)) =
+      push E H D p k (u.map0 (i.map0 y)) (value X E D t u (i.map0 y) (s.fst,e)))
+    rfl q s.snd
+
+theorem law (X Y E H D : StrictCat 0) (i : Functor Y X) (p : Functor H D) (k : Functor E H)
+    (q : Functor X D) (y : Obj Y) :
+    (fun (s : Sections X E D (power E H D p k) q) =>
+      value Y H D p (power Y X D q i) y (both X Y E H D i p k q s)) =
+    (fun (s : Sections X E D (power E H D p k) q) =>
+      push E H D p k (q.map0 (i.map0 y)) (value X E D (power E H D p k) q (i.map0 y) s)) := by
+  funext s
+  exact atBoth X Y E H D i p k q y s
+
+-- A path of squares induces the corresponding path for the inverses.
+theorem inverse (A B C D : Type) (e : A ≃ B) (f : C ≃ D)
+    (s : A -> C) (t : B -> D) (h : forall (a : A), f.fst (s a) = t (e.fst a)) (b : B) :
+    s (Equiv.inverse A B e b) = Equiv.inverse C D f (t b) :=
+  let a := Equiv.inverse A B e b
+  let p := Eq.trans (h a) (congrArg t (Equiv.counit A B e b))
+  Eq.trans (Eq.symm (Equiv.unit C D f (s a))) (congrArg (Equiv.inverse C D f) p)
+
+theorem extendBoth (X Y E H D : StrictCat 0) (i : Functor Y X) (p : Functor H D) (k : Functor E H)
+    (q : Functor X D) (y : Obj Y) (t : Cone X (i.map0 y)) (u : Cone Y y)
+    (a : Left E D (power E H D p k)) (b : Lifting X E D (power E H D p k))
+    (c : Left H D p) (d : Lifting Y H D p)
+    (m : t.atObj (i.map0 y) = idCat X (i.map0 y)) (n : u.atObj y = idCat Y y)
+    (z : Fibre E D (power E H D p k) (q.map0 (i.map0 y))) :
+    both X Y E H D i p k q (extend X E D (power E H D p k) b (i.map0 y) t q z) =
+    extend Y H D p d y u (power Y X D q i) (push E H D p k (q.map0 (i.map0 y)) z) :=
+  let w := power E H D p k
+  let r := power Y X D q i
+  let x := i.map0 y
+  let l := q.map0 x
+  inverse (Sections X E D w q) (Fibre E D w l) (Sections Y H D p r) (Fibre H D p l)
+    (Restrict.sections X E D w a b x t m q) (Restrict.sections Y H D p c d y u n r)
+    (both X Y E H D i p k q) (push E H D p k l) (atBoth X Y E H D i p k q y) z
+end PowerChange

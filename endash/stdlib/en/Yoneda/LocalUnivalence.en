@@ -1,0 +1,97 @@
+/- Univalence here is the statement about one directed category.
+   Equivalences carry a propositional mark. Paths need not specify
+   a choice of inverse, unit, counit and their infinite continuations. -/
+import Yoneda.AxisCells
+import Yoneda.PathCriterion
+open LocalFibre
+open FibreLaws
+open InverseTree
+namespace LocalUnivalence
+
+def IsEquiv.{i} (D : WeakCat i) (x y : WObj.{i} D) (f : Arrow.{i} D x y) :=
+  Marked.Holds.{i} (Proof.{i} D x y f)
+def Equivalence.{i} (D : WeakCat i) (x y : WObj.{i} D) :=
+  Sigma (f : Arrow.{i} D x y), IsEquiv.{i} D x y f
+def Groupoidal.{i} (D : WeakCat i) :=
+  forall (x y : WObj.{i} D) (f : Arrow.{i} D x y), IsEquiv.{i} D x y f
+
+def identity.{i} (D : WeakCat i) (x : WObj.{i} D) : Equivalence.{i} D x x :=
+  let e := WId.{i} D x
+  (e,Marked.witness.{i} (Proof.{i} D x x e) (chosen.{i} D x x e (WIdChoice.{i} D x)))
+
+def canonical.{i} (D : WeakCat i) (x y : WObj.{i} D) (p : x = y) : Equivalence.{i} D x y :=
+  OverPaths.move.{i+1} (WObj.{i} D) (Equivalence.{i} D x) x y p (identity.{i} D x)
+def Univalent.{i} (D : WeakCat i) :=
+  forall (x y : WObj.{i} D), Fibres.{i+1} (x = y) (Equivalence.{i} D x y) (canonical.{i} D x y)
+def Out.{i} (D : WeakCat i) (x : WObj.{i} D) :=
+  Sigma (y : WObj.{i} D), Equivalence.{i} D x y
+
+theorem underlying.{i} (D : WeakCat i) (x y : WObj.{i} D) (p : x = y) :
+    (canonical.{i} D x y p).fst = fromPath.{i} D x y p :=
+  Eq.rec.{i,i} (WObj.{i} D) x
+    (fun y p => (canonical.{i} D x y p).fst = fromPath.{i} D x y p) rfl y p
+
+def based.{i} (D : WeakCat i) (u : Univalent.{i} D) (x : WObj.{i} D) : Contr.{i+1} (Out.{i} D x) :=
+  let T := Out.{i} D x
+  let c : T := (x,identity.{i} D x)
+  (c,fun w =>
+    let p := (u x w.fst w.snd).fst
+    let h := Eq.rec.{i,i+1} (WObj.{i} D) x
+      (fun y q => c = ((y,canonical.{i} D x y q) : T)) rfl w.fst p.fst
+    Eq.ndrec.{i+1,i+1} (Equivalence.{i} D x w.fst) (canonical.{i} D x w.fst p.fst)
+      (fun f => c = ((w.fst,f) : T)) h w.snd p.snd)
+
+def classify.{i} (D : WeakCat i) (h : forall (x : WObj.{i} D), Contr.{i+1} (Out.{i} D x)) :
+    Univalent.{i} D :=
+  fun x y m =>
+    let X := WObj.{i} D
+    let T := Out.{i} D x
+    let P := Equivalence.{i} D x
+    let a : T := (x,identity.{i} D x)
+    let b : T := (y,m)
+    let c := PathCriterion.routes.{i+1} T (h x) a b
+    let W := OverPaths.Code.{i+1} X P a b
+    let f := OverPaths.encode.{i+1} X P a b
+    let g := OverPaths.decode.{i+1} X P a b
+    (f c.fst,fun w => OpenPath.paste.{i+1} W (f c.fst) (f (g w)) w
+      (WeakExchange.ap.{i+1} (a = b) W f c.fst (g w) (c.snd (g w))) (OverPaths.toPath.{i+1} X P a b w))
+
+def recover.{i} (D : WeakCat i) (u : Univalent.{i} D) (g : Groupoidal.{i} D) : Space.{i} D :=
+  PathCriterion.recover.{i} D (fun x =>
+    let C := based.{i} D u x
+    let T := Out.{i} D x
+    let W := PathCriterion.Out.{i} D x
+    let drop := fun (w : T) => ((w.fst,w.snd.fst) : W)
+    (drop C.fst,fun w =>
+      let z : T := (w.fst,(w.snd,g x w.fst w.snd))
+      Eq.ndrec.{i+1,i} T C.fst (fun h => drop C.fst = drop h) rfl z (C.snd z)))
+
+def groupoidal.{i} (D : WeakCat i) (l : Space.{i} D) : Groupoidal.{i} D :=
+  fun x y f => Marked.witness.{i} (Proof.{i} D x y f)
+    (chosen.{i} D x y f (Marked.Reversible.{i} D l x y f))
+
+def univalent.{i} (D : WeakCat i) (l : Space.{i} D) : Univalent.{i} D :=
+  let g := groupoidal.{i} D l
+  classify.{i} D (fun x =>
+    let R := PathCriterion.Out.{i} D x
+    let T := Out.{i} D x
+    let add := fun (w : R) => ((w.fst,(w.snd,g x w.fst w.snd)) : T)
+    let c := PathCriterion.contract.{i} D l x
+    (add c.fst,fun w =>
+      let z : R := (w.fst,w.snd.fst)
+      let p := Eq.ndrec.{i,i+1} R c.fst (fun v => add c.fst = add v) rfl z (c.snd z)
+      let e := Marked.property.{i} (Proof.{i} D x z.fst z.snd) (g x z.fst z.snd) w.snd.snd
+      Eq.ndrec.{i+1,i+1} (IsEquiv.{i} D x z.fst z.snd) (g x z.fst z.snd)
+        (fun k => add c.fst = ((z.fst,(z.snd,k)) : T)) p w.snd.snd e))
+
+theorem same.{i} (D : WeakCat i) (l : Space.{i} D) :
+    recover.{i} D (univalent.{i} D l) (groupoidal.{i} D l) = l :=
+  LocalFibre.unique.{i} D (recover.{i} D (univalent.{i} D l) (groupoidal.{i} D l)) l
+
+theorem unique.{i} (D : WeakCat i) (p q : Univalent.{i} D) : p = q := by
+  funext x y
+  exact FibreLaws.property.{i+1} (x = y) (Equivalence.{i} D x y) (canonical.{i} D x y) (p x y) (q x y)
+theorem property.{i} (D : WeakCat i) (p q : Groupoidal.{i} D) : p = q := by
+  funext x y f
+  exact Marked.property.{i} (Proof.{i} D x y f) (p x y f) (q x y f)
+end LocalUnivalence

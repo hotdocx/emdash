@@ -5,7 +5,7 @@
  * inner canonical `VCatCore` paired with an exact `Duality` bitstream `{ diff, tail }`;
  * paths and directed cells use flat diagrammatic spines `x_0 --a_1--> ... --a_k--> x_k`.
  */
-import { CommaMode, SigmaPolarity } from './ast';
+import { CommaMode, DirectedHead, SigmaPolarity } from './ast';
 import { CatProfile, Duality, NonCartTransfMode, TransfMode } from './duality';
 export type VGluedStep = {
     readonly kind: 'app';
@@ -745,6 +745,20 @@ export interface VStructHomSpine {
     readonly atoms: readonly VStructHomAtom[];
 }
 export type VNeutral = {
+    readonly tag: 'n-weak-body';
+    readonly i: number;
+    readonly s: number;
+    readonly j: number;
+    readonly A: Value;
+    readonly X: Value;
+    readonly Y: Value;
+    readonly F: Value;
+    readonly u?: Value;
+    readonly ty: VGrpd;
+} | {
+    readonly tag: 'n-directed';
+    readonly head: DirectedHead;
+} | {
     readonly tag: 'n-obj-var';
     readonly level: number;
     readonly probe?: symbol;

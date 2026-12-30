@@ -1,0 +1,93 @@
+import Cat.WalkingArrow
+import Yoneda.SpaceSquare
+namespace ArrowMap
+
+def I := WalkingArrow
+def l := WalkingArrow.zero
+def r := WalkingArrow.one
+def e := WalkingArrow.seg
+def S := GrpdCat 0
+def A := WView I
+def B := WView.{1} S
+def N := WeakMap.{0,1} A B
+def M : StrictCat 1 := FunCatLax I S
+def K (X Y : Type) (g : X -> Y) : Functor I S := walkingArrowRec S X Y g
+def k (X Y : Type) (g : X -> Y) := WeakMap.promote.{0,1} I S (K X Y g)
+
+-- Use the same observations as a square in any weak domain.
+def Ends := SpaceSquare.Ends
+def Fill := SpaceSquare.Fill
+def Square := SpaceSquare.Square
+def paths (U V X Y : Type) (d : U -> V) (g : X -> Y) (a b : Square U V X Y d g) :=
+  OverPaths.equiv (Ends U V X Y) (Fill U V X Y d g) a b
+
+def T (U V X Y : Type) (d : U -> V) (g : X -> Y) :=
+  WHom.{1} N (k U V d) (k X Y g)
+def Native (U V X Y : Type) (d : U -> V) (g : X -> Y) :=
+  WObj.{1} (T U V X Y d g)
+
+def build (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Square U V X Y d g) :
+    Native U V X Y d g :=
+  let R := K U V d
+  let F := K X Y g
+  let t := walkingArrowIndLax S R F s.fst.fst s.fst.snd s.snd
+  let H := WView.{1} M
+  let j := WeakMap.include.{0,1} I S
+  WeakMap.apply.{1,1} (WHom.{1} H R F) (T U V X Y d g)
+    (WeakMap.local.{1,1} H N j R F) t
+def atPoint (U V X Y : Type) (d : U -> V) (g : X -> Y) (t : Native U V X Y d g) (x : Obj I) :=
+  let H := WView.{1} (Hom S ((K U V d).map0 x) ((K X Y g).map0 x))
+  let h := WeakMap.evaluation.{0,1} A B x
+  WeakMap.apply.{1,1} (T U V X Y d g) H (WeakMap.local.{1,1} N B h (k U V d) (k X Y g)) t
+
+def read (U V X Y : Type) (d : U -> V) (g : X -> Y) (t : Native U V X Y d g) :
+    Square U V X Y d g :=
+  ((atPoint U V X Y d g t l,atPoint U V X Y d g t r),
+    WeakMap.observe.{0,1} A B [k U V d,k X Y g,t] [l,r,e])
+
+theorem beta (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Square U V X Y d g) :
+    read U V X Y d g (build U V X Y d g s) = s := rfl
+
+-- An arbitrary native modification identifies what is read. For two
+-- supplied realizations the two beta equations give an actual path.
+def modification (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Native U V X Y d g) := WObj.{1} (WHom.{1} (T U V X Y d g) s t)
+
+theorem compareRead (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Native U V X Y d g) (m : modification U V X Y d g s t) :
+    read U V X Y d g s = read U V X Y d g t :=
+  SpaceSquare.overEdge A (k U V d) (k X Y g) s t m l r e
+
+theorem compareBuilt (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Square U V X Y d g)
+    (m : modification U V X Y d g (build U V X Y d g s) (build U V X Y d g t)) :
+    build U V X Y d g s = build U V X Y d g t :=
+  let a := build U V X Y d g s
+  let b := build U V X Y d g t
+  Eq.ndrec.{0,1} (Square U V X Y d g) s (fun q => a = build U V X Y d g q)
+    rfl t (compareRead U V X Y d g a b m)
+
+-- Retain an actual native value and a path exhibiting this presentation.
+-- Forgetting both leaves the original square with its genuine path type.
+def Graph (U V X Y : Type) (d : U -> V) (g : X -> Y) :=
+  Sigma (s : Square U V X Y d g),
+    Sigma (t : Native U V X Y d g), build U V X Y d g s = t
+
+def realize (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Square U V X Y d g) :
+    Graph U V X Y d g :=
+  (s,(build U V X Y d g s,rfl))
+def project (U V X Y : Type) (d : U -> V) (g : X -> Y) (t : Graph U V X Y d g) :=
+  read U V X Y d g t.snd.fst
+
+theorem eta (U V X Y : Type) (d : U -> V) (g : X -> Y) (c : Graph U V X Y d g) :
+    realize U V X Y d g (project U V X Y d g c) = c :=
+  Eq.rec (Native U V X Y d g) (build U V X Y d g c.fst)
+    (fun t p => realize U V X Y d g (read U V X Y d g t) = (c.fst,(t,p)))
+    rfl c.snd.fst c.snd.snd
+
+def agreement (U V X Y : Type) (d : U -> V) (g : X -> Y) :
+    Graph U V X Y d g ≃ Square U V X Y d g :=
+  Equiv.ofInverseData (Graph U V X Y d g) (Square U V X Y d g)
+    (project U V X Y d g,(realize U V X Y d g,(eta U V X Y d g,beta U V X Y d g)))
+
+end ArrowMap

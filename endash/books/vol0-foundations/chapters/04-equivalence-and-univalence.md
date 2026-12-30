@@ -72,7 +72,7 @@ are contractible. This uses function extensionality and path induction.
 <!-- evidence:EQUIV-TYPE -->
 
 > **Formal status — checked.** Evidence `EQUIV-TYPE` covers homotopy
-> fibres, the equivalence-map predicate, `TypeEquiv`, its selected
+> fibres, the equivalence-map predicate, `Equiv`, its selected
 > inverse, and both inverse paths.
 
 <a id="chapter-4-2"></a>
@@ -148,23 +148,20 @@ why it cannot be demanded of every raw inverse record.
 
 ## 4.4 Universes With Retained Truncation Evidence
 
-For each truncation level `n`, the theory also packages a classifier
-together with evidence that it is `n`-truncated:
+For a natural-number code $d$ the small carriers with mathematical
+bound $d-1$ form the type
 
 $$
-\mathsf{TruncU}_n
-:=\sum_{A:\mathsf{Grpd}}\mathsf{isTrunc}_n(A).
+ \mathcal U_d=\sum_{A:\mathcal U}\mathsf{IsTruncFromProp}(d,A).
 $$
 
-The evidence is retained, not erased. Nevertheless, because truncation
-evidence is proposition-valued, equality of packages is controlled by
-equality of their carriers. Combining that fact with groupoid univalence gives
-the restricted comparison
+A path of packages gives a path of carriers. Conversely a path of
+carriers leaves a comparison between two witnesses of the same bound.
+Either choice of witness is as good as the other by propositionality.
+Combining the carrier comparison with univalence gives
 
 $$
-(A,h_A)=(B,h_B)
-\simeq
-A\simeq B.
+ \bigl((A,h_A)=(B,h_B)\bigr)\simeq (A\simeq B).
 $$
 
 The familiar universes of propositions, sets, and groupoids are the `-1`,
@@ -174,10 +171,10 @@ carrier supplies the dependent identification of that field.
 
 <!-- evidence:UNIV-TRUNCATED -->
 
-> **Formal status — checked.** Evidence `UNIV-TRUNCATED` covers the
-> carrier-equivalence view of paths between packaged truncated classifiers and
-> its named encode/decode laws. It is a restricted univalence theorem, not a
-> truncation reflector.
+> **Formal status — checked.** `UNIV-TRUNCATED`.
+> `TruncatedTypes.univalence` and `TruncatedTypes.recover`
+> give the comparison and recover the specified equivalence.
+> Section 7.4 explains the two path-induction arguments.
 
 <a id="chapter-4-5"></a>
 

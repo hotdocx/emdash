@@ -1,0 +1,74 @@
+/- The mate over a square with a variable leg. Keep the full
+   functor on fibre labels after the base arrow has been fixed. -/
+import Yoneda.LiftCriterion
+open LocalFibre
+open Marked
+open LiftMarks
+namespace LiftSquare
+
+def square.{j} (B : WeakCat j) (X Y V W : WObj.{j} B)
+    (p : Arrow.{j} B X Y) (q : Arrow.{j} B V W) (a : Arrow.{j} B X V) (b : Arrow.{j} B Y W) :=
+  Arrow.{j} (WHom.{j} B X W) (WComp.{j} B X V W q a) (WComp.{j} B X Y W b p)
+
+def along.{j} (B : WeakCat j) (X Y V W : WObj.{j} B)
+    (p : Arrow.{j} B X Y) (q : Arrow.{j} B V W) (a : Arrow.{j} B X V) (b : Arrow.{j} B Y W)
+    (e : square.{j} B X Y V W p q a b) (Z : WObj.{j} B) (u : Arrow.{j} B Z X) :
+    let H := WHom.{j} B Z W
+    let r := WComp.{j} B Z V W q (WComp.{j} B Z X V a u)
+    let s := WComp.{j} B Z Y W b (WComp.{j} B Z X Y p u)
+    Arrow.{j} H r s :=
+  let H := WHom.{j} B Z W
+  let r := WComp.{j} B Z V W q (WComp.{j} B Z X V a u)
+  let s := WComp.{j} B Z Y W b (WComp.{j} B Z X Y p u)
+  let d := WComp.{j} B X V W q a
+  let c := WComp.{j} B X Y W b p
+  let m := WComp.{j} B Z X W d u
+  let n := WComp.{j} B Z X W c u
+  let f := WAssoc.{j} B Z X V W u a q
+  let g := SignedSite.liftPre.{j} B Z X W u d c e
+  let h := WBackAssoc.{j} B Z X Y W u p b
+  WComp.{j} H r n s h (WComp.{j} H r m n g f)
+
+def carries.{j} (B : WeakCat j) (X Y V W : WObj.{j} B)
+    (p : Arrow.{j} B X Y) (q : Arrow.{j} B V W) (a : Arrow.{j} B X V) (b : Arrow.{j} B Y W)
+    (e : square.{j} B X Y V W p q a b)
+    (l : Mark.{j} (WHom.{j} B X W) (WComp.{j} B X V W q a) (WComp.{j} B X Y W b p) e)
+    (Z : WObj.{j} B) (u : Arrow.{j} B Z X) :
+    let H := WHom.{j} B Z W
+    let r := WComp.{j} B Z V W q (WComp.{j} B Z X V a u)
+    let s := WComp.{j} B Z Y W b (WComp.{j} B Z X Y p u)
+    Mark.{j} H r s (along.{j} B X Y V W p q a b e Z u) :=
+  let H := WHom.{j} B Z W
+  let r := WComp.{j} B Z V W q (WComp.{j} B Z X V a u)
+  let s := WComp.{j} B Z Y W b (WComp.{j} B Z X Y p u)
+  let d := WComp.{j} B X V W q a
+  let c := WComp.{j} B X Y W b p
+  let m := WComp.{j} B Z X W d u
+  let n := WComp.{j} B Z X W c u
+  let f := WAssoc.{j} B Z X V W u a q
+  let g := SignedSite.liftPre.{j} B Z X W u d c e
+  let h := WBackAssoc.{j} B Z X Y W u p b
+  let i := choose.{j} H r m f (WAssocChoice.{j} B Z X V W u a q)
+  let k := map.{j} (WHom.{j} B X W) H (WPre.{j} B Z X W u) d c e l
+  let j1 := choose.{j} H n s h (WReverseChoice.{j} H s n
+    (WAssoc.{j} B Z X Y W u p b) (WAssocChoice.{j} B Z X Y W u p b))
+  paste.{j} H r n s (WComp.{j} H r m n g f) h (paste.{j} H r m n f g i k) j1
+
+-- Attach a label v after applying the change to its source.
+def labels.{j} (D H : WeakCat j) (R : Map.{j,j} D H) (x y : WObj.{j} D) (z : WObj.{j} H)
+    (c : Arrow.{j} H z (WeakMap.apply.{j,j} D H R x)) :
+    Map.{j,j} (WHom.{j} D x y) (WHom.{j} H z (WeakMap.apply.{j,j} D H R y)) :=
+  let r := WeakMap.apply.{j,j} D H R
+  WeakMap.thenWeak.{j,j,j} (WHom.{j} D x y) (WHom.{j} H (r x) (r y)) (WHom.{j} H z (r y))
+    (WeakMap.local.{j,j} D H R x y) (WPre.{j} H z (r x) (r y) c)
+
+def preserves.{j} (D H : WeakCat j) (R : Map.{j,j} D H) (x y : WObj.{j} D) (z : WObj.{j} H)
+    (c : Arrow.{j} H z (WeakMap.apply.{j,j} D H R x)) (v : Arrow.{j} D x y)
+    (k : Mark.{j} H z (WeakMap.apply.{j,j} D H R x) c) (a : Mark.{j} D x y v) :
+    let r := WeakMap.apply.{j,j} D H R
+    Mark.{j} H z (r y) (WeakMap.apply.{j,j} (WHom.{j} D x y) (WHom.{j} H z (r y))
+      (labels.{j} D H R x y z c) v) :=
+  let r := WeakMap.apply.{j,j} D H R
+  paste.{j} H z (r x) (r y) c (WeakCone.send.{j,j} D H R x y v) k (map.{j} D H R x y v a)
+
+end LiftSquare

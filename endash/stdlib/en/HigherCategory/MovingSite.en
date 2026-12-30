@@ -1,0 +1,70 @@
+/- The sign of the coefficient determines the direction of reindexing.
+   A further restriction keeps the surface over its old base change. -/
+import HigherCategory.NativeHomd
+open NativeHomd
+namespace MovingSite
+
+def change.{i,j} (A : WeakCat i) (F : Family.{i,j} A) (x y : WObj.{i} A)
+    (p q : WObj.{i} (WHom.{i} A x y))
+    (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q)) :
+  Obj (Hom (FunCatCart (fibre.{i,j} A F x) (fibre.{i,j} A F y)) (edge.{i,j} A F x y p) (edge.{i,j} A F x y q)) :=
+  let P := WHom.{i} A x y
+  let C := WView.{j+1} (FunCatCart (fibre.{i,j} A F x) (fibre.{i,j} A F y))
+  let G := LaxMap.local.{i,j+1} P C (local.{i,j} A F x y) p q
+  LaxMap.apply.{i,j+1} (WHom.{i} P p q) (WHom.{j+1} C (edge.{i,j} A F x y p) (edge.{i,j} A F x y q)) G a
+
+def restriction.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) :=
+  LaxMap.local.{i,j+1} (WHom.{i} A x y) (WView.{j+1} (Op (CatCart j))) (atV.{i,j} A F x y u v) p q
+
+def pull.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q)) :
+    Functor (dependent.{i,j} A F x u y v q) (dependent.{i,j} A F x u y v p) :=
+  let X : StrictCat j := dependent.{i,j} A F x u y v p
+  let Y : StrictCat j := dependent.{i,j} A F x u y v q
+  LaxMap.apply.{i,j+1} (WHom.{i} (WHom.{i} A x y) p q) (WView.{j+1} (FunCatCart Y X))
+    (restriction.{i,j} A F x u y v p q) a
+
+theorem pullOnObjects.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (s : Obj (dependent.{i,j} A F x u y v q)) :
+  (pull.{i,j} A F x u y v p q a).map0 s =
+    compCat (fibre.{i,j} A F y) ((edge.{i,j} A F x y p).map0 u) ((edge.{i,j} A F x y q).map0 u)
+      v s ((change.{i,j} A F x y p q a).atObj u) := rfl
+
+def face.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) (a : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (r : Obj (dependent.{i,j} A F x u y v p)) (s : Obj (dependent.{i,j} A F x u y v q)) : StrictCat j :=
+  Hom (dependent.{i,j} A F x u y v p) r ((pull.{i,j} A F x u y v p q a).map0 s)
+
+def side.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) (a b : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (c : WObj.{i} (WHom.{i} (WHom.{i} (WHom.{i} A x y) p q) a b)) :
+  let X : StrictCat j := dependent.{i,j} A F x u y v p
+  let Y : StrictCat j := dependent.{i,j} A F x u y v q
+  Obj (Hom (FunCatCart Y X) (pull.{i,j} A F x u y v p q a) (pull.{i,j} A F x u y v p q b)) :=
+  let X : StrictCat j := dependent.{i,j} A F x u y v p
+  let Y : StrictCat j := dependent.{i,j} A F x u y v q
+  let J := WHom.{i} (WHom.{i} A x y) p q
+  let K := WView.{j+1} (FunCatCart Y X)
+  let h := LaxMap.local.{i,j+1} J K (restriction.{i,j} A F x u y v p q) a b
+  LaxMap.apply.{i,j+1} (WHom.{i} J a b)
+    (WHom.{j+1} K (pull.{i,j} A F x u y v p q a) (pull.{i,j} A F x u y v p q b)) h c
+
+def volume.{i,j} (A : WeakCat i) (F : Family.{i,j} A)
+    (x : WObj.{i} A) (u : Obj (fibre.{i,j} A F x)) (y : WObj.{i} A) (v : Obj (fibre.{i,j} A F y))
+    (p q : WObj.{i} (WHom.{i} A x y)) (a b : WObj.{i} (WHom.{i} (WHom.{i} A x y) p q))
+    (c : WObj.{i} (WHom.{i} (WHom.{i} (WHom.{i} A x y) p q) a b))
+    (r : Obj (dependent.{i,j} A F x u y v p)) (s : Obj (dependent.{i,j} A F x u y v q))
+    (d : Obj (face.{i,j} A F x u y v p q a r s)) (e : Obj (face.{i,j} A F x u y v p q b r s)) : StrictCat j :=
+  let X : StrictCat j := dependent.{i,j} A F x u y v p
+  let l := (pull.{i,j} A F x u y v p q a).map0 s
+  let h := (pull.{i,j} A F x u y v p q b).map0 s
+  let k := (side.{i,j} A F x u y v p q a b c).atObj s
+  Hom (Hom X r h) (compCat X r l h k d) e
+end MovingSite

@@ -12,6 +12,12 @@ In `AlgebraicGeometry.SharpGenus1HasseCurveRH` (`0` axioms, `0` `Classical.choic
 
 ---
 
+**Scope of the bound.** Section 24.2 assumes the specified
+degree law and the rest of the structure on endomorphisms.
+It derives the inequality from those inputs. To use the result
+for a particular elliptic curve one must realize the structure
+for that curve. The separate concrete witnesses test instances.
+
 ## 24.1 Weierstrass Discriminant Bézout Identity and Kummer Biquadratic Coprimality over `CommRing1`
 
 <!-- evidence:VOL2-CH24-WEIERSTRASS-BEZOUT-AND-KUMMER-BIQUADRATICS -->

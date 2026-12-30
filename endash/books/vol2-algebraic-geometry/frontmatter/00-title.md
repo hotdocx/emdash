@@ -2,6 +2,13 @@
 
 ## Volume II — `endash` Synthetic & Computational Algebraic Geometry (`0.8.0-endash`)
 
+**Foundations review, 29 December 2026.** The edition number
+identifies the original volume. The formal claims in this text
+are relative to their displayed inputs. In particular, a
+certificate for a matrix or a prime-field curve covers that
+instance. A theorem with literature or bridge arguments remains
+conditional on witnesses for those arguments.
+
 This monograph is **Volume II** of the machine-checked `endash` series, building
 directly on **Volume 0** (*Functorial Type Theory: Univalent Foundations for
 Mathematics*, `1.3.0-endash`, @vol0[edition-notice]) and **Volume I** (*Synthetic
@@ -209,12 +216,13 @@ across all **ten** validated literature coordinates (`@rh`, `@weil`, `@sga`,
    - **Title**: *Synthetic & Computational Algebraic Geometry*
    - **Volume**: Volume II of *Functorial Type Theory, Synthetic Higher Algebra, & Algebraic Geometry*
    - **Version**: `0.8.0-endash`
-   - **Kernel**: `endash-direct-nbe-v1` (`0` axioms, `17,430` LOC Glued-NbE TCB)
+   - **Kernel**: `endash-direct-nbe-v1`. See @vol0[appendix-formal-presentation] for the current rules.
 
 Copyright © 2026 the emdash and endash contributors. Licensed under
-[CC BY-SA 3.0](#book-license). Every `checked` claim (`90 / 90` across all `35`
-Volume II sections) in [Appendix A](#appendix-evidence), every `55 / 55` item in
-`books/catalogs/stacks-ega-map.json`, every `39 / 39` four-status concordance entry in
-`books/catalogs/rh-spine-map.json` (`endash-rh-spine-map-v2`), and every positive fenced ```` ```en ````
-block in Chapters 1–26 and Appendices B–C is verified with **zero postulated axioms**
-(`printAxioms === []`) by `endash book check`.
+[CC BY-SA 3.0](#book-license). [Appendix A](#appendix-evidence) gives the statement associated
+with each checked entry. The 55 items in
+`books/catalogs/stacks-ega-map.json` specify their own formal scope.
+The 39 items in `books/catalogs/rh-spine-map.json` include six
+literature or bridge boundaries. Their appearance in the catalog
+does not establish the corresponding hypotheses. Book compilation
+checks the register, the references and the live examples.

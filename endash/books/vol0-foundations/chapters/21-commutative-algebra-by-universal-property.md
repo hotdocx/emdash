@@ -92,13 +92,15 @@ the extensionality required to calculate with them.
 
 <!-- evidence:COMM-RING-STRUCTURED-CATEGORY -->
 
-> **Formal status — checked.** Evidence
-> `COMM-RING-STRUCTURED-CATEGORY`. The active algebra packages a set-valued
-> carrier, operations, and ring laws; admits the zero ring; packages
-> operation-preserving carrier functions as structured maps; proves their
-> extensionality; and assembles them into the one-category
-> $\mathbf{CRing}$. No inequality $0\ne1$, global equality of ring packages,
-> or general structure identity theorem is assumed.
+> **Formal status — checked.** `COMM-RING-STRUCTURED-CATEGORY`.
+> `Geometry.CommRing1` retains the set carrier and the operations
+> and laws used for the principal sieve. `Geometry.RingHom1`
+> stores preservation of one, multiplication and addition. For full
+> rings the other two equations above follow by additive cancellation.
+> The maps `AlgebraicGeometry.setCommRingToGeo` and
+> `AlgebraicGeometry.commRingHomToGeo` pass from the algebra of
+> Volume II to this presentation. The unit predicate agrees by
+> reflexivity (`AlgebraicGeometry.crIsUnit_defeq_geo`).
 
 Several small models keep this abstraction honest. The zero ring computes on
 the one-point carrier. The two-element ring $\mathbb F_2$ computes on the
@@ -170,14 +172,11 @@ pattern used for generated topologies in Chapter 19.
 
 <!-- evidence:FINITE-UNIMODULAR-COVER-DATA -->
 
-> **Formal status — checked algebraic boundary.** Evidence
-> `FINITE-UNIMODULAR-COVER-DATA`. Finite sums and dot products compute on
-> visible families, structured ring maps preserve them, and a finite Zariski
-> presentation retains generators, coefficients, and their unit-ideal law.
-> Such presentations are stable under structured base change and include the
-> singleton $[1]$ and binary $af+bg=1$ cases. At this layer they are not yet
-> basic opens, covering sieves, localization families, or a Grothendieck
-> topology.
+> **Formal status — mathematical development.** The equation
+> is a certificate for a proposed covering family. The pointwise
+> invertibility criterion used here belongs to the checked sieve
+> calculation of `FINITE-UNIMODULAR-COVER-DATA`. Generating a
+> topology from such certificates is a further step (Section 22.6).
 
 ## 21.3 Free Variables Without A Syntax Of Polynomials
 
@@ -250,13 +249,11 @@ the identity extension on $R$ supplies a checked model.
 
 <!-- evidence:COMM-RING-POLYNOMIAL-UNIVERSALITY -->
 
-> **Formal status — checked interface and closed model.** Evidence
-> `COMM-RING-POLYNOMIAL-UNIVERSALITY`. The active universal property retains
-> base and variable agreements and proves the complete extension space
-> contractible. The empty-variable identity model is checked. No construction
-> of a polynomial algebra for every $R$ and $X$, concrete monomial syntax,
-> quotient presentation, normalization theorem, runtime rule, or package
-> uniqueness theorem is claimed.
+> **Formal status — mathematical development.** Theorem 21.1
+> unpacks the assumed freeness, including the agreement equations.
+> The coordinate examples in `COMM-RING-POLYNOMIAL-UNIVERSALITY`
+> do not construct a polynomial extension for an arbitrary family
+> of variables.
 
 ## 21.4 Making One Element Invertible
 
@@ -333,14 +330,12 @@ certified algebra library, without changing the consumers of localization.
 
 <!-- evidence:COMM-RING-LOCALIZATION-UNIVERSALITY -->
 
-> **Formal status — checked interface.** Evidence
-> `COMM-RING-LOCALIZATION-UNIVERSALITY`. Unit evidence is proposition-valued,
-> and a supplied localization package inverts the chosen element and gives a
-> contractible space of structured factors through every admissible target
-> map. The factor retains a whole ring map and its pointwise triangle. No
-> general existence theorem for arbitrary $(R,f)$, fraction or power
-> representation, quotient syntax, or equality of arbitrary localization
-> packages is asserted.
+> **Formal status — mathematical development.** The mapping
+> property specifies what a supplied localization must do. Unit
+> evidence is propositional by the calculation used in
+> `COMM-RING-LOCALIZATION-UNIVERSALITY`. For the specialization
+> at a fixed target, `AlgebraicGeometry.UniversalLocalization1`
+> takes a unit, an extension and two laws (Section 22.3).
 
 ## 21.5 Three Localizations One Can See
 
@@ -404,14 +399,11 @@ being disguised by notation.
 
 <!-- evidence:COMM-RING-LOCALIZATION-MODELS -->
 
-> **Formal status — checked models.** Evidence
-> `COMM-RING-LOCALIZATION-MODELS`. The identity ring localizes at any supplied
-> unit and canonically at $1$; the zero ring localizes every ring at $0$; and
-> the fixed image $eR$ localizes at an idempotent $e$. The product ring
-> $\mathbb F_2\times\mathbb F_2$ supplies a checked idempotent $(1,0)$ distinct
-> from both endpoints, so the fixed-image construction has a concrete
-> nondegenerate instance. These models do not amount to arbitrary
-> localization existence.
+> **Formal status — mathematical development.** The concrete
+> models above illustrate the universal property. The registered
+> examples for `COMM-RING-LOCALIZATION-MODELS` use units and
+> principal sieves. A construction of a localization at arbitrary
+> $f$ would have to supply its universal property.
 
 ## 21.6 Localizing Once Or Twice
 
@@ -477,14 +469,11 @@ $$
 
 <!-- evidence:COMM-RING-ITERATED-LOCALIZATION-EQUIV -->
 
-> **Formal status — checked.** Evidence
-> `COMM-RING-ITERATED-LOCALIZATION-EQUIV`. The active comparison constructs
-> canonical forward and reverse structured maps from the supplied universal
-> properties. Contractibility proves their left and right whole-map laws and
-> packages the selected forward map as an omega-equivalence in
-> $\mathbf{CRing}$. Equation (21.5) does not identify the carrier packages by
-> raw equality, provide fraction computation, or choose either localization
-> globally.
+> **Formal status — mathematical development.** Theorem 21.2
+> uses both supplied universal properties. The corresponding
+> calculation on points in `COMM-RING-ITERATED-LOCALIZATION-EQUIV`
+> uses invertibility of a product. See Section 22.4 for the precise
+> statement on points.
 
 This proof displays the intended style of computation. A representation-first
 development might multiply fractions and cancel powers until both composites

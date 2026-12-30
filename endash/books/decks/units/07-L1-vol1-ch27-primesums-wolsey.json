@@ -43,7 +43,7 @@
           "latex": "|z|^2 < 1 \\implies 1 - z \\neq 0, \\qquad \\mathrm{codim}(S_t) \\le \\left(1 - \\tfrac{1}{k}\\right)^t \\mathrm{codim}(\\varnothing)"
         }
       ],
-      "narration": "Chapter twenty-seven closes three arithmetic seams with zero axioms: first, imprimitive Euler factors one minus z are strictly nonzero whenever norm-squared z is below one; second, the Chowla-Selberg constant sign relation holds identically over exact rationals; and third, submodular greedy selection contracts residual codimension geometrically.",
+      "narration": "There are two different tests here. In the Euler calculation we need the strict inequality on the squared norm. In the rank estimate we need submodularity. Each conclusion is relative to its own hypotheses. Removing the hypothesis can change the answer even in a small example.",
       "bookProse": "See Volume I Chapter 27 (`#chapter-27`) and RH Spine item `RH-ENG3-05-PRIMESUMS-DISPERSION-WOLSEY-LONGFORMS`.",
       "crossRefs": [
         "endash:HigherAlgebra.PrimeSumsDispersionWolsey",

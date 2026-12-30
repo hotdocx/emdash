@@ -1,0 +1,93 @@
+/- A consistency example for the reindexing operations.
+   Given a contracting diagram choose the fibre at the contraction
+   point as one possible presentation. This does not establish the
+   universal theorem about independently supplied sections. -/
+import Yoneda.WeakYoneda
+open SectionAction
+open LocalFibre
+open PointAction
+open Marked
+open SplitAction
+namespace BasedModel
+
+def endAt (A X : WeakCat 0) (q : Map X A) (u : Map X X) :=
+  WeakMap.thenWeak X X A u q
+def unitMap (A X : WeakCat 0) (q : Map X A) := endAt A X q (PointAction.id X)
+def family (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) (u : Map X X) :=
+  V A X (endAt A X q u) F x
+
+-- Change an endomap. First postcompose inside X, then restrict
+-- along evaluation, and finally apply the space diagram.
+def post (A X : WeakCat 0) (q : Map X A) :=
+  WeakMap.postcomposeWeak X X A q
+def along (A X : WeakCat 0) (x : WObj X) :=
+  WeakMap.precomposeWeak (K X) X A (ev X x)
+def moving (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) :=
+  let M := K X
+  let L := WeakMap X A
+  let N := WeakMap M A
+  let R := WeakMap.{0,1} M Sp
+  let g := WeakMap.thenWeak M L N (post A X q) (along A X x)
+  WeakMap.thenWeak.{0,0,1} M N R g (WeakMap.postcomposeWeak.{0,0,1} M A Sp F)
+
+def restrictAlong (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) (h : Cone X x) :
+    HomAt (K X) (family A X q F x (const X x)) (family A X q F x (PointAction.id X)) :=
+  WeakCone.send.{0,1} (K X) (WeakMap.{0,1} (K X) Sp)
+    (moving A X q F x) (const X x) (PointAction.id X) h
+
+-- Change a vertex and keep the endomap parameter. This is the
+-- complementary orientation of the same evaluation.
+def change (A X : WeakCat 0) (q : Map X A) (F : Diag A) :=
+  let T := WeakMap.transpose X X
+  let M := K X
+  let L := WeakMapGrayOplax M X
+  let N := WeakMapGrayOplax M A
+  let R := WeakMapGrayOplax.{0,1} M Sp
+  let i := WeakMapGrayOplax.postcomposeWeak M X A (unitMap A X q)
+  let j := WeakMapGrayOplax.postcomposeWeak.{0,0,1} M A Sp F
+  LaxMap.thenWeak.{0,0,1} X N R (LaxMap.thenWeak X L N T i) j
+
+def evaluation (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) (h : Cone X x) :
+    SectionAction.At A X (unitMap A X q) F (family A X q F x (PointAction.id X)) :=
+  fun z =>
+    let M := K X
+    let L := WeakMapGrayOplax.{0,1} M Sp
+    let t := Marked.Component (X,(X,(const X x,(PointAction.id X,h)))) z
+    NativeAction.map1.{0,1} X L (change A X q F) x z t
+
+def induced (A X : WeakCat 0) (q : Map X A) (F : Diag A) :=
+  WeakMap.thenWeak.{0,0,1} X A Sp q F
+
+def restrictions (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) (h : Cone X x) :
+    Restrict X (family A X q F x (PointAction.id X)) :=
+  (family A X q F x (const X x),(restrictAlong A X q F x h,(
+    (fun _ => Equiv.id (fibre A X q F x)),
+    fun _ _ _ u => PointAction.unit X (induced A X q F) x u)))
+
+def action (A X : WeakCat 0) (q : Map X A) (F : Diag A) (x : WObj X) (h : Cone X x)
+    (k : Fixed A X q x h) : Action A X (unitMap A X q) F :=
+  let I := PointAction.id X
+  let a := object X A q x
+  let e := fun (s : D A F a) =>
+    Eq.trans (congrArg (fun (f : Arrow A a a) => send A F a a f s) k) (PointAction.unit A F a s)
+  (family A X q F x I,(restrictions A X q F x h,(evaluation A X q F x h,
+    ((fun _ s => s),((fun v _ s => PointAction.unit X (induced A X q F) v s),
+      ((fun _ _ => rfl),e))))))
+
+def over (A : WeakCat 0) (a : WObj A) (F : Diag A) : WeakYoneda.Data A a F :=
+  action A (Total.coslice A a) (Total.projection A (Presented.represent A a)) F (Total.source A a)
+    (Total.cone A a) (Total.stationary A a)
+
+def above (A : WeakCat 0) (l : Local A) (a : WObj A) (F : Diag (Total.coslice A a)) :
+    WeakYoneda.Over A a F :=
+  let X := Total.coslice A a
+  action X X (WeakMap.identity X) F (Total.source A a)
+    (Total.cone A a) (Coslice.fixedAt A l a)
+
+theorem looks (A : WeakCat 0) (a : WObj A) (F : Diag A) (u : D A F a)
+    (x : WObj A) (f : Arrow A a x) :
+    WeakYoneda.read A a F (over A a F) u x f = send A F a x f u := rfl
+
+theorem atUnit (A : WeakCat 0) (a : WObj A) (F : Diag A) (u : D A F a) :
+    WeakYoneda.ev A a F (over A a F) u = send A F a a (WId A a) u := rfl
+end BasedModel

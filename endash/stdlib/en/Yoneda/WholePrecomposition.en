@@ -1,0 +1,126 @@
+/- The coherent Yoneda action sends a reversed and raised input
+   to a change of representables. Evaluate it to recover the
+   equivalence of the two original Homs under precomposition. -/
+import HigherCategory.ChosenReverse
+import Yoneda.LiftMarks
+import Yoneda.VaryingInput
+open BinaryWitness
+open LocalFibre
+open Marked
+open InverseTree
+namespace LiftInverseTree
+
+/- First opposition switches the two unit and counit problems.
+   Reverse each child in its own Hom before attaching it. -/
+def opposite.{j} (B : WeakCat j) (x y : WObj.{j} B) (r : Arrow.{j} B x y)
+    (t : InverseTree.Proof.{j} B x y r) :
+    InverseTree.Proof.{j} (WFirstOp.{j} B) y x r :=
+  let s := InverseTree.S.{j}
+  let q := InverseTree.aim.{j} B x y r
+  let a := BinaryWitness.view.{j} s q t
+  let v := a.fst.fst
+  let d := WHom.{j} B x x
+  let c := WHom.{j} B y y
+  let u := WComp.{j} B x y x v r
+  let w := WComp.{j} B y x y r v
+  let e := WId.{j} B x
+  let i := WId.{j} B y
+  let l := InverseTree.aim.{j} d e u a.fst.snd.fst
+  let h := InverseTree.aim.{j} c w i a.fst.snd.snd
+  let m := InverseTree.inverse.{j} c w i a.fst.snd.snd a.snd.snd
+  let n := InverseTree.inverse.{j} d e u a.fst.snd.fst a.snd.fst
+  BinaryWitness.pack.{j} s (InverseTree.aim.{j} (WFirstOp.{j} B) y x r) (v,(m,n))
+    (ChosenReverse.reverse.{j} ObserveNative.world.{j} h a.snd.snd)
+    (ChosenReverse.reverse.{j} ObserveNative.world.{j} l a.snd.fst)
+
+/- Raising the entire certificate is coiteration over a smaller
+   indexed state. Only the objects of the new higher Homs are read. -/
+def raise.{j} (g : Goal.{j}) : Goal.{j+2} :=
+  (WeakDiagrams.U.{j} g.fst,(g.snd.fst,(g.snd.snd.fst,g.snd.snd.snd)))
+
+def Seed.{j} (h : Goal.{j+2}) : Type (j+3) :=
+  Sigma (v : State.{j} InverseTree.S.{j}), raise.{j} v.fst = h
+
+def step.{j} (v : State.{j} InverseTree.S.{j}) :
+    More.{j+2,j+3} InverseTree.S.{j+2} Seed.{j} (raise.{j} v.fst) :=
+  let a := root.{j} InverseTree.S.{j} v.fst v.snd
+  let l := follow.{j} InverseTree.S.{j} v false
+  let r := follow.{j} InverseTree.S.{j} v true
+  ((a.fst,(a.snd.fst,a.snd.snd)),((l,rfl),(r,rfl)))
+
+def rule.{j} : Rule.{j+2,j+3} InverseTree.S.{j+2} Seed.{j} :=
+  fun h p => Eq.ndrec.{j+3,j+3} Goal.{j+2} (raise.{j} p.fst.fst)
+    (More.{j+2,j+3} InverseTree.S.{j+2} Seed.{j}) (step.{j} p.fst) h p.snd
+
+def up.{j} (v : State.{j} InverseTree.S.{j}) :
+    Witness.{j+2} InverseTree.S.{j+2} (raise.{j} v.fst) :=
+  produce.{j+2,j+3} InverseTree.S.{j+2} Seed.{j} rule.{j} (raise.{j} v.fst) (v,rfl)
+
+theorem headAt.{j} (v : State.{j} InverseTree.S.{j}) :
+    (root.{j+2} InverseTree.S.{j+2} (raise.{j} v.fst) (up.{j} v)).fst =
+      (root.{j} InverseTree.S.{j} v.fst v.snd).fst := rfl
+
+theorem leftAt.{j} (v : State.{j} InverseTree.S.{j}) :
+    child.{j+2} InverseTree.S.{j+2} (raise.{j} v.fst) (up.{j} v) false =
+      up.{j} (follow.{j} InverseTree.S.{j} v false) := rfl
+
+theorem rightAt.{j} (v : State.{j} InverseTree.S.{j}) :
+    child.{j+2} InverseTree.S.{j+2} (raise.{j} v.fst) (up.{j} v) true =
+      up.{j} (follow.{j} InverseTree.S.{j} v true) := rfl
+
+theorem nextAt.{j} (v : State.{j} InverseTree.S.{j}) :
+    let l := follow.{j+2} InverseTree.S.{j+2} (raise.{j} v.fst,up.{j} v) false
+    child.{j+2} InverseTree.S.{j+2} l.fst l.snd true =
+      up.{j} (follow.{j} InverseTree.S.{j} (follow.{j} InverseTree.S.{j} v false) true) := rfl
+
+end LiftInverseTree
+
+open WeakDiagrams
+open DiagramAction
+open Coherent
+
+namespace YonedaPre
+
+/- Apply the full representable embedding to p. The value is the
+   same transformation as the image of p by Yoneda extension. -/
+def represented.{i} (A : WeakCat i) (x y : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : InverseTree.Proof.{i} A x y p) :
+    let t := extend.{i} A (Rep.{i} A x) y p
+    InverseTree.Proof.{i+2} (D.{i} A) (Rep.{i} A y) (Rep.{i} A x) t :=
+  let O := WFirstOp.{i} A
+  let w := LiftInverseTree.opposite.{i} A x y p h
+  let u := LiftInverseTree.up.{i} (InverseTree.aim.{i} O y x p,w)
+  InverseClosure.apply.{i+2,i+2} (U.{i} O) (D.{i} A) (WRepresentables.{i} A) y x p u
+
+/- Compare precomposition by p with the actual component of this
+   transformation, retaining the two non-strict unitors. -/
+def pre.{i} (A : WeakCat i) (x y z : WObj.{i} A) (p : Arrow.{i} A x y)
+    (h : InverseTree.Proof.{i} A x y p) :
+    InverseTree.Proof.{i+1} C.{i} (WHom.{i} A y z) (WHom.{i} A x z) (WPre.{i} A x y z p) :=
+  let G := Rep.{i} A x
+  let F := Rep.{i} A y
+  let R := WHom.{i} A y z
+  let T := WHom.{i} A x z
+  let K := M.{i,i} R T
+  let t := extend.{i} A G y p
+  let m := component.{i} A F G t z
+  let h1 := InverseClosure.apply.{i+2,i+1} (D.{i} A) C.{i} (col.{i} A z)
+    F G t (represented.{i} A x y p h)
+  let e := WId.{i} A z
+  let v := WPost.{i} A y z z e
+  let h2 := InverseClosure.apply.{i,i+1} A C.{i} (WRays.{i} A y) z z e
+    (InverseTree.chosen.{i} A z z e (WIdChoice.{i} A z))
+  let f := VaryingInput.other.{i} A G y z t
+  let r := InverseClosure.compose.{i+1} C.{i} R R T v m h2 h1
+  let a := WPre.{i} A x y z p
+  let q := WComp.{i} A x y y (WId.{i} A y) p
+  let b := WPre.{i} A x y z q
+  let w := @ReversibleEdge.from.{i} (WHom.{i} A x y) p q (WLeft.{i} A x y p) (WLeftChoice.{i} A x y p)
+  let l := @ReversibleEdge.send.{i,i+1} (WHom.{i} A x y) K (WPreFamily.{i} A x y z) p q w
+  let n := VaryingInput.natural.{i} A G y z t
+  let c := @ReversibleEdge.follow.{i+1} K a b f l n
+  let u := InverseTree.inverse.{i+1} K a f c.fst c.snd
+  let k := ChosenReverse.reverse.{i+1} ObserveNative.world.{i+1} (InverseTree.aim.{i+1} K a f c.fst) c.snd
+  LiftMarks.turn.{i+1} C.{i} R T f a u r k
+
+end YonedaPre

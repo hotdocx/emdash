@@ -1,0 +1,111 @@
+/- Constant change of parameter commutes with the return at an
+   arbitrary section. The two returns need not be invertible. -/
+import Yoneda.AtSection
+import Yoneda.ReflectArrows
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+open ReversibleEdge
+open SignedSite
+namespace ParameterFrame
+
+def constantMap.{i,j} (K : WeakCat i) (B : StrictCat j) (U V : Obj B) :=
+  WeakCone.send.{j,max i j} (WView.{j} B) (M.{i,j} K B) (delta.{i,j} K B) U V
+
+def act.{i,j} (K : WeakCat i) (B : StrictCat j) (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) :=
+  WPre.{max i j} (M.{i,j} K B) (constant.{i,j} K B U) (constant.{i,j} K B V) Q (constantMap.{i,j} K B U V u)
+
+def pre.{i,j} (K : WeakCat i) (B : StrictCat j) (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) :=
+  WeakMap.apply.{max i j,max i j} (test.{i,j} K B V Q) (test.{i,j} K B U Q) (act.{i,j} K B U V Q u)
+
+def block.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :=
+  let L := M.{i,j} K B
+  let d := constant.{i,j} K B
+  let y := value.{i,j} K B Q x
+  let p := constantMap.{i,j} K B U V u
+  let q := constantMap.{i,j} K B V y (read.{i,j} K B V Q s x)
+  let r := atDiagram.{i,j} K B x h Q
+  WComp.{max i j} L (d U) (d y) Q r (WComp.{max i j} L (d U) (d V) (d y) q p)
+
+def shortStart.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :
+    let t := pre.{i,j} K B U V Q u s
+    let e := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+    Edge.{max i j} (test.{i,j} K B U Q) (block.{i,j} K B x h U V Q u s) e :=
+  let C := WView.{j} B
+  let L := M.{i,j} K B
+  let D := delta.{i,j} K B
+  let d := constant.{i,j} K B
+  let y := value.{i,j} K B Q x
+  let v := read.{i,j} K B V Q s x
+  let p := constantMap.{i,j} K B U V u
+  let q := constantMap.{i,j} K B V y v
+  let r := atDiagram.{i,j} K B x h Q
+  let A := WHom.{max i j} L (d U) (d y)
+  let f := WComp.{max i j} L (d U) (d V) (d y) q p
+  let g := constantMap.{i,j} K B U y (compCat B v u)
+  let m := @from.{max i j} A f g (WeakMap.pair.{j,max i j} C L D U V y u v)
+    (WeakMap.pairChoice.{j,max i j} C L D U V y u v)
+  @send.{max i j,max i j} A (test.{i,j} K B U Q) (WPost.{max i j} L (d U) (d y) Q r) f g m
+
+def longStart.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :
+    let e := extend.{i,j} K B x h V Q (read.{i,j} K B V Q s x)
+    Edge.{max i j} (test.{i,j} K B U Q) (block.{i,j} K B x h U V Q u s) (pre.{i,j} K B U V Q u e) :=
+  let L := M.{i,j} K B
+  let d := constant.{i,j} K B
+  let y := value.{i,j} K B Q x
+  let e := extend.{i,j} K B x h V Q (read.{i,j} K B V Q s x)
+  let p := constantMap.{i,j} K B U V u
+  let q := constantMap.{i,j} K B V y (read.{i,j} K B V Q s x)
+  let r := atDiagram.{i,j} K B x h Q
+  @from.{max i j} (test.{i,j} K B U Q) (block.{i,j} K B x h U V Q u s) (pre.{i,j} K B U V Q u e)
+    (WAssoc.{max i j} L (d U) (d V) (d y) Q p q r)
+    (WAssocChoice.{max i j} L (d U) (d V) (d y) Q p q r)
+
+def short.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :=
+  let A := test.{i,j} K B U Q
+  let c := block.{i,j} K B x h U V Q u s
+  let t := pre.{i,j} K B U V Q u s
+  let e := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+  WComp.{max i j} A c e t (returns.{i,j} K B x h U Q t) (shortStart.{i,j} K B x h U V Q u s).fst
+
+def long.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q)) :=
+  let A := test.{i,j} K B U Q
+  let C := test.{i,j} K B V Q
+  let c := block.{i,j} K B x h U V Q u s
+  let e := extend.{i,j} K B x h V Q (read.{i,j} K B V Q s x)
+  let r := pre.{i,j} K B U V Q u
+  let f := WeakCone.send.{max i j,max i j} C A (act.{i,j} K B U V Q u) e s (returns.{i,j} K B x h V Q s)
+  WComp.{max i j} A c (r e) (r s) f (longStart.{i,j} K B x h U V Q u s).fst
+
+def Stable.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (t : WObj.{max i j} (test.{i,j} K B U Q)) :=
+  let e := extend.{i,j} K B x h U Q (read.{i,j} K B U Q t x)
+  InverseTree.Proof.{max i j} (test.{i,j} K B U Q) e t (returns.{i,j} K B x h U Q t)
+
+def through.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U V : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (u : Hom B U V) (s : WObj.{max i j} (test.{i,j} K B V Q))
+    (k : Stable.{i,j} K B x h V Q s) :
+    let A := test.{i,j} K B U Q
+    let c := block.{i,j} K B x h U V Q u s
+    let t := pre.{i,j} K B U V Q u s
+    Edge.{max i j} (WHom.{max i j} A c t) (long.{i,j} K B x h U V Q u s) (short.{i,j} K B x h U V Q u s) ->
+    Stable.{i,j} K B x h U Q t :=
+  let A := test.{i,j} K B U Q
+  let D := test.{i,j} K B V Q
+  let c := block.{i,j} K B x h U V Q u s
+  let a := shortStart.{i,j} K B x h U V Q u s
+  let b := longStart.{i,j} K B x h U V Q u s
+  let p := extend.{i,j} K B x h V Q (read.{i,j} K B V Q s x)
+  let r := pre.{i,j} K B U V Q u
+  let f := @send.{max i j,max i j} D A (act.{i,j} K B U V Q u) p s (returns.{i,j} K B x h V Q s,k)
+  let q := @follow.{max i j} A c (r p) (r s) b f
+  let e := extend.{i,j} K B x h U Q (read.{i,j} K B U Q (r s) x)
+  fun v => ReflectArrows.cancel.{max i j} A c e (r s) a.fst a.snd (returns.{i,j} K B x h U Q (r s))
+    (LiftMarks.turn.{max i j} A c (r s) q.fst (short.{i,j} K B x h U V Q u s) v.fst q.snd v.snd)
+end ParameterFrame

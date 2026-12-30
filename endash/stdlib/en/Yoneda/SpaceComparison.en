@@ -1,0 +1,69 @@
+/- The source and destination are independent transformation
+   categories. Both maps act before choosing a section. -/
+import Yoneda.DirectSpace
+import Yoneda.SpacePoint
+open LocalFibre
+open SpaceWeight
+open Marked
+namespace SpaceComparison
+
+def S (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  DirectedYoneda.S.{0,1} A a SpaceYoneda.B F J
+def Sections (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  WObj.{1} (S A F J a)
+def centre (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  DirectedYoneda.get.{0,1} A a SpaceYoneda.B F J
+def extend (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  DirectedYoneda.give.{0,1} A a SpaceYoneda.B F J
+
+def inwards (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    Map.{3,3} (T A F J a) (WRaise.{1,3} (S A F J a)) :=
+  let Y := DirectedYoneda.H.{0,1} A a SpaceYoneda.B F J
+  let k := DirectedYoneda.extension.{0,1} A a SpaceYoneda.B F J
+  WeakMap.thenWeak.{3,3,3} (T A F J a) (H A F J a) (WRaise.{1,3} (S A F J a))
+    (V A F J a) (RaiseDiagrams.map.{1,1,3} Y (S A F J a) k)
+def outwards (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    Map.{3,3} (WRaise.{1,3} (S A F J a)) (T A F J a) :=
+  let Y := DirectedYoneda.H.{0,1} A a SpaceYoneda.B F J
+  let k := DirectedYoneda.evaluate.{0,1} A a SpaceYoneda.B F J
+  WeakMap.thenWeak.{3,3,3} (WRaise.{1,3} (S A F J a)) (H A F J a) (T A F J a)
+    (RaiseDiagrams.map.{1,1,3} (S A F J a) Y k) (E A F J a)
+
+def uncurry (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    Direct A F J a -> Sections A F J a :=
+  WeakMap.apply.{3,3} (T A F J a) (WRaise.{1,3} (S A F J a)) (inwards A F J a)
+def curry (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    Sections A F J a -> Direct A F J a :=
+  WeakMap.apply.{3,3} (WRaise.{1,3} (S A F J a)) (T A F J a) (outwards A F J a)
+
+def first (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Direct A F J a) :
+    centre A F J a (uncurry A F J a s) = get A F J a s :=
+  SpaceYoneda.beta A a J F (get A F J a s)
+def second (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) (s : Sections A F J a) :
+    get A F J a (curry A F J a s) = centre A F J a s :=
+  beta A F J a (centre A F J a s)
+
+def recoverDirect (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : LocalUnivalence.Univalent.{3} (T A F J a)) (s : Direct A F J a) :
+    curry A F J a (uncurry A F J a s) = s :=
+  let Y := (J -> SplitAction.D A F a)
+  let X := Direct A F J a
+  let v := centre A F J a (uncurry A F J a s)
+  let m := TriangleTransfer.ap.{0,3} Y X (give A F J a) v (get A F J a s) (first A F J a s)
+  InverseFibres.trans.{3} m (DirectSpace.eta A F J a l s)
+
+def recoverSection (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : Decoder.Law (Total.coslice A a)) (s : Sections A F J a) :
+    uncurry A F J a (curry A F J a s) = s :=
+  let Y := (J -> SplitAction.D A F a)
+  let X := Sections A F J a
+  let v := get A F J a (curry A F J a s)
+  let m := TriangleTransfer.ap.{0,1} Y X (extend A F J a) v (centre A F J a s) (second A F J a s)
+  Eq.trans m (Decoder.onSections A a l J (SpaceYoneda.pull A a F) s)
+
+def compare (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (l : LocalUnivalence.Univalent.{3} (T A F J a)) (d : Decoder.Law (Total.coslice A a)) :
+    Direct A F J a ≃ Sections A F J a :=
+  InverseFibres.equivalence.{3,1} (Direct A F J a) (Sections A F J a)
+    (uncurry A F J a) (curry A F J a) (recoverDirect A F J a l) (recoverSection A F J a d)
+end SpaceComparison

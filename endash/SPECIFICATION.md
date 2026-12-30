@@ -19,8 +19,8 @@ For every cumulative universe level `u ∈ ℕ` (`0 ≤ u < u + 1`):
    `CatNatural u` has path-natural transformations between its functors.
 
 Subsumption forgets interchange strength in the order strict, path-valued,
-directed. Weak unit and associativity comparisons belong to library
-structures. `Ambient.Operations` supplies objects, Homs and composition.
+directed. The separate `WeakCat` judgment admits weak unit and
+association comparisons. The library also studies chosen presentations. `Ambient.Operations` supplies objects, Homs and composition.
 `Ambient.Comparisons` and `Chosen.Equivalence` describe additional data.
 
 **Universe Classifier ω-Categories**:
@@ -228,6 +228,66 @@ remains a metatheoretic question.
 
 ---
 
+### 4.2 Weak ambients and directed comparisons
+
+`WeakCat i` classifies categories with coherent reversible structural
+constraints. `WView` embeds a strict ambient explicitly. The mapping
+categories `WeakMap A B` and `LaxMap A B` have level max(i,j) when A
+and B have levels i and j. Their local categories support the same
+operations. At each strength the four ordered orientations share the
+map objects and keep distinct transformation Homs.
+
+Evaluation eₓ at x is a weak map. The map E taking x to eₓ has directed
+structure. Evaluating its pair comparison at F yields the compositor
+of F. Its action on a transformation is the comparison between the
+two pastes around that transformation. Reversibility of the components
+alone is insufficient to reverse this action.
+
+An explicit inclusion computes on the carried strict operation. A
+variable between included maps still carries its own comparisons.
+At a simultaneous change use the change of boundary when the two
+raw observations have different types. For a worked example see
+[weak and lax endpoints](LANGUAGE_AND_TOOLING_GUIDE.md#working-with-weak-and-lax-endpoints).
+
+### 4.3 Coherent transformations and weak abstraction
+
+The weak category `WCat.{i}` has object type `WeakCat i`. Its Hom
+is `WCoherent.{i,i} A B`. At possibly unequal levels the category
+`WCoherent.{i,j} A B` is at max(i,j+1). Its objects are weak maps.
+Its arrows are coherent transformations. Use `WHom` again to vary
+these arrows. The projection `WCoherentForget` preserves the maps
+and projects each subsequent cell at the projected endpoints.
+
+For s ∶ F ⇒ G the rule `WLocalComparison` forms a coherent
+transformation between maps A(x,y) → B(Fx,Gy). At f the underlying
+comparison goes from G(f) sₓ to sᵧ F(f). At a change of f it
+retains both whiskerings. A chosen reverse of this mixed comparison
+does not give a reverse to sₓ. Testing a given ordinary lax
+transformation for reversibility at selected observations is a
+library operation. It does not change the grade of the term.
+
+`fun^w (x : A) => t` introduces a weak map from a term with
+directed action. For instance, fixing u while F varies coherently
+gives evaluation at u and its action on changes of F. When the
+body only describes a function on object types, the rule has
+insufficient premises. See [coherent evaluation](./LANGUAGE_AND_TOOLING_GUIDE.md#coherent-evaluation).
+
+### 4.4 Signed extension
+
+For a weak classifier F and fixed b, the incoming total has
+objects (x,u ∶ b → Fx). Its edges over f ∶ x → y have labels
+F(f)u → v. The outgoing total uses u ∶ Fx → b and u → vF(f).
+In either case the Hom of the total is again represented over
+the previous Hom, with the other sign and the two endpoints fixed.
+This recursion permits any finite depth.
+
+Introduction has its own hypotheses. For a strict classifier H,
+`WPairIn` acts on a lax diagram D on a weak index and a leg
+Δb ⇒ HD. Its value is a lax diagram with objects (Dx,sₓ)
+and edges (Df,s_f). `WPairOut` uses HD ⇒ Δb. The operation
+on varying inputs is weak. Extending this introduction to an
+arbitrary weak classifier would require further comparisons.
+
 ## 5. Inductive, Univalent, & Higher Inductive Primitives
 
 | Primitive | Universe | Constructors & Reductions | Key Properties |
@@ -251,5 +311,5 @@ requires a 1-type target. For arbitrary C the free object has no
 
 ## 6. LCF Proof–CAS Verification & Extraction Hygiene
 
-- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `29,715 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
+- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `33,972 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
 - **Static Extraction & Anti-Vacuity Hygiene**: `GlobalEnv` and `comparator` enforce transitive `axiomsUsed` tracking (`#print axioms`), proof/data separation (`THEOREM_DATA_PROJECTION`), non-vacuous hypothesis checks (`VACUOUS_HYPOTHESIS`), and non-discarded proof argument audits (`DISCARDED_PROOF_ARGUMENT`).

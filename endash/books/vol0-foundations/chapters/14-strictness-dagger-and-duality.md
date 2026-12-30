@@ -102,25 +102,30 @@ $$
 \operatorname{IsNCat}(n,C)
 $$
 
-recurses through native hom-categories. At dimension one it says that every
-hom-category is discrete and entails that the object classifier is a
-1-type. HoTT strictness instead asks directly that the object classifier be a
-set. Neither condition supplies a native identity-to-isomorphism theorem.
+recurses through native Hom categories. In dimension one it
+says that every Hom category is discrete. To conclude that the
+objects form a 1-type we also need a way to recover paths from
+arrows, as in Chapter 7. HoTT strictness asks directly that the
+object type be a set.
 
-The second notion is strict naturality. For the stable view of a classified
-strict transfor $\eta:F\Rightarrow G$, the off-diagonal action has two reductions
+The second notion is strict naturality. Write $\eta:F\Rightarrow G$
+for a Cartesian transformation, $f:x\to y$ and $g:y\to z$.
+We have
 
 $$
 \begin{aligned}
-G[g]\circ\eta[f]&\rightsquigarrow\eta[g\circ f],\\
-\eta[f]\circ F[h]&\rightsquigarrow\eta[f\circ h].
+\eta[f]&\equiv\eta_y\circ F[f],\\
+G[g]\circ\eta_y&=\eta_z\circ F[g].
 \end{aligned}
 $$
 
-The phrase *strict transfor* in this book describes this selected two-sided
-cut behavior; it is not a new classifier of categories. Ambient ordinary and
-displayed transfors retain the post/left directed comparison. Pre/right
-computation is the conventional lax default, not an extra functor assumption.
+The first line fixes the off-diagonal convention even for an
+ordinary lax transformation. In the Cartesian case the second
+line is the naturality path. Whiskering it by $F[f]$ gives the
+comparison of $G[g]\circ\eta[f]$ with $\eta[g\circ f]$.
+The checker keeps this path for a variable $\eta$. It can compute
+to reflexivity after substitution of a concrete transformation.
+In the lax case the comparison is directed and may fail to reverse.
 
 The third notion is runtime strictness itself. The arrow
 $t\rightsquigarrow u$ records a chosen normal form in the `endash` NbE
@@ -134,9 +139,9 @@ do compute.
 <!-- evidence:TRANSF-STRICT-NATURALITY -->
 
 > **Formal status — checked.** Evidence `CAT-DIMENSION` and
-> `TRANSF-STRICT-NATURALITY`. The active theory separately checks recursive
-> dimension/object truncation and the two profiled `tapp1` naturality
-> reductions. No checked theorem identifies these interfaces.
+> `TRANSF-STRICT-NATURALITY`. The recursive bound tests Homs in
+> the successor case. The Cartesian naturality path is
+> `strictNatEq`. Chapter 28 treats the directed comparison.
 
 ## 14.4 Dualities At Different Dimensions
 
@@ -148,7 +153,7 @@ R(C)=\mathsf{CoAbove2}(C),\qquad
 O(C)=R(T(C)).
 $$
 
-| Operation | Reversed dimensions | Native owner |
+| Operation | Reversed dimensions | Precursor notation |
 | --- | --- | --- |
 | $T$ | dimension 1 only | `Op_cat` |
 | $R$ | dimensions 2, 3, … | `CoAbove2_cat` |
@@ -195,7 +200,7 @@ Their fibres are respectively $T(E[x])$ and $O(E[x])$. The shifted bases
 record the action on transformations between transports, not a change of
 fibre objects. Chapter 2 uses total fibre duality in the Sigma–Hom formula.
 
-The native adjunction operation uses total opposite. It sends
+The adjunction construction of Chapter 12 uses total opposite for its dual. It sends
 
 $$
 F\dashv G:A\rightleftarrows B
@@ -208,9 +213,9 @@ Applying the operation twice computes back to the original package.
 
 <!-- evidence:OP-DUALITY -->
 
-> **Formal status — checked.** Evidence `OP-DUALITY`. `Op_transf` uses the
-> Cartesian transformation profile; `TotalOp_transf` acts on ordinary
-> transfors; and Kernel `v2.4.0` extends the bitstream duality group to
+> **Formal status — checked.** Evidence `OP-DUALITY`. The first opposite uses
+> the Cartesian transformation profile. Total opposite acts
+> on ordinary transformations too. The bitstream representation allows
 > eventually 2-periodic dualities $\mathcal{D}_{2\text{-per}} \cong \mathbb{Z}_2^* \times \mathbb{Z}_2^2$,
 > adding the all-odd opposite $\mathrm{op}_\omega = (1, 0, 1, 0, \dots)$ (`OddOpCat`) and
 > all-even opposite $\mathrm{co}_\omega = (0, 1, 0, 1, \dots)$ (`EvenOpCat`) with
@@ -225,9 +230,8 @@ Applying the operation twice computes back to the original package.
 > Reversing just one directed comparison needs data in that direction.
 > `CatLax 0 : GrayCat 1` has a directed interchange. The smaller
 > `FunCatLax WalkingArrow WalkingArrow` has type `StrictCat 0`.
-> Despite its
-> retained name, `Op_adjunction` uses `TotalOp_cat`, `TotalOp_func`, and `TotalOp_transf`.
-> These are distinct contracts, not alternative spellings of one unrestricted opposite.
+> The total dual of an indexed adjunction uses the same
+> reversal on categories, functors and transformations.
 
 ## 14.5 Dagger Structure Is Chosen Self-Duality
 

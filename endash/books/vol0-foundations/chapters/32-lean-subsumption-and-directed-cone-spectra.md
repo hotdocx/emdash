@@ -10,11 +10,11 @@ genuinely new directed invariants—constructions that collapse if one naively
 identifies directed arrows with invertible paths—to be formulated, tested
 against negative controls, and computed with `0` axioms.
 
-This closing chapter of **Volume 0** executes both tests in `endash` before
-handing off to **Volume I** (*Synthetic & Computational Higher Algebra*):
+This chapter uses two examples. Chapter 33 then studies finite
+enumeration and symmetry.
 
 1. **Two-Act Classical Subsumption (`Init.Data.List` & `Cat.ListBridge`):**
-   Lean 4's core `Init.Data.List` algebra elaborates directly in `Grpd(0)` as
+   A selection of list operations familiar from Lean 4 is defined in Endash as
    ordinary set-level inductive mathematics, and then lifts seamlessly into the
    directed categorical world by identifying the free monoid `List Unit` with
    the endomorphism monoid $\operatorname{Hom}_{\mathsf{WalkingEnd}}(*, *)$ and
@@ -31,13 +31,13 @@ handing off to **Volume I** (*Synthetic & Computational Higher Algebra*):
 
 ## 32.1 Two-Act Classical Subsumption: Lean 4 `Init.Data.List` And `ListCat(C)`
 
-In **Act I**, `Init.Data.List` develops `166` `0`-axiom definitions and
-theorems over polymorphic lists `List α` in `Grpd(u)`—including `append`,
-`reverse` (`List.reverse_reverse`), tail-recursive `lengthTR` and `appendTR`,
-`map`, `filter`, `foldl` / `foldr`, `zipWith`, `Sublist`
-(`List.Sublist.trans`), and `Perm`. Because `Path(Grpd(u))` embeds sets as
-locally discrete categories whose higher cells are contractible, ordinary
-equational and inductive proofs in `.en` run with zero categorical overhead.
+In **Act I**, `Init.Data.List` develops operations and proofs
+for polymorphic lists. Examples include `List.reverse_reverse`,
+tail-recursive length and append, map, filter, folds and
+`List.Sublist.trans`. List induction works on type-valued
+motives. It requires no category structure on the type of
+entries. This is a development of list mathematics in Endash,
+with no assumption of an embedding of another proof assistant.
 
 In **Act II**, `Cat.ListBridge` connects classical lists directly to Volume 0's
 central directed HIT $W = \mathsf{WalkingEnd}$. The free monoid on one
@@ -62,12 +62,11 @@ without conflating free formal words with internal composition in $C$.
 
 <!-- evidence:LEAN-LIST-SUBSUMPTION-BRIDGE -->
 
-> **Formal status — checked.** Evidence `LEAN-LIST-SUBSUMPTION-BRIDGE`.
-> `Init.Data.List` (`List.Sublist.trans`, `166` `0`-axiom declarations) and
-> `Cat.ListBridge` (`WalkingEnd.power_add`, `WalkingEnd.encode_comp`,
-> `WalkingEnd.homEquivListUnit`, `WalkingEnd.toListUnit_comp`,
-> `List.sigmaTupleEquiv`) establish both Act I classical Lean 4 list
-> subsumption and Act II monoid-preserving functorial bridging.
+> **Formal status — checked.** `LEAN-LIST-SUBSUMPTION-BRIDGE`.
+> `List.Sublist.trans` is an induction example. `WalkingEnd.power_add`,
+> `WalkingEnd.encode_comp`, `WalkingEnd.homEquivListUnit` and
+> `WalkingEnd.toListUnit_comp` give the bridge with multiplication.
+> `List.sigmaTupleEquiv` gives the separate tuple presentation.
 
 <a id="chapter-32-2"></a>
 
@@ -78,6 +77,10 @@ Chapter 1**), reduced suspension $\Sigma_* X$ and loop spaces $\Omega_* Y$ form
 an adjunction $\Sigma_* \dashv \Omega_*$ on pointed spaces $\mathsf{Grpd}_*$.
 What happens when we replace spaces by **directed categories** and topological
 cones by the **directed join** $\mathbf{1} \star C$ of Chapter 17?
+
+Here a marking records a distinguished object for a cone
+construction. No closure condition on transformations is
+encoded by this word.
 
 A crucial obstruction appears immediately if one omits markings. On bare
 pointed categories $(C, c_0)$, the left cone $(\mathbf{1} \star C, \mathrm{north})$
@@ -195,8 +198,9 @@ data are essential when passing from directed cones to stable cohomology.
 
 ## 32.4 Handoff From Volume 0 To Volume I (*Higher Algebra*)
 
-With Chapters 1–32 complete, Volume 0 supplies every foundational pillar needed
-for **Volume I** (*Synthetic & Computational Higher Algebra*):
+The following constructions recur in Volume I. Its theorems have
+their own hypotheses, in particular on the supplied stable and
+abelian structures.
 
 - **Pointed Homotopy & HITs (Chapters 1, 26, 30):** `Grpd(u)`, `Circle`
   ($\pi_1(S^1) \simeq \mathbb{Z}$), `Pushout(f, g)`, and set truncation

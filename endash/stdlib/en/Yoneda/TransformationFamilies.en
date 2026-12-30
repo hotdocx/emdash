@@ -1,0 +1,60 @@
+/- A property of a single transformation and a family of such
+   transformations have different input types. The operations on
+   the family use the supplied map into the ordinary transformation Hom. -/
+import Yoneda.WeakLiftDetection
+import Yoneda.DirectRestriction
+open LocalFibre
+open Marked
+namespace Families
+
+def T.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  WHom.{max i j} (WeakMap.{i,j} A B) F G
+
+def Tested.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :=
+  Sigma (s : WObj.{max i j} (T.{i,j} A B F G)), LiftDetection.squares.{i,j} A B F G s
+
+def preserves.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B)
+    (u : Tested.{i,j} A B F G) : TotalImage.Preserves.{i,j} A B F G u.fst :=
+  LiftDetection.preserve.{i,j} A B F G u.fst u.snd
+
+def Family.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (P : WeakCat k) :=
+  Sigma (U : Map.{k,max i j} P (T.{i,j} A B F G)),
+    forall (p : WObj.{k} P), LiftDetection.squares.{i,j} A B F G
+      (WeakMap.apply.{k,max i j} P (T.{i,j} A B F G) U p)
+
+def atParameter.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (P : WeakCat k)
+    (v : Family.{i,j,k} A B F G P) (p : WObj.{k} P) : Tested.{i,j} A B F G :=
+  (WeakMap.apply.{k,max i j} P (T.{i,j} A B F G) v.fst p,v.snd p)
+
+def eval.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (P : WeakCat k)
+    (v : Family.{i,j,k} A B F G P) (x : WObj.{i} A) :
+    let f := WeakMap.apply.{i,j} A B
+    Map.{k,j} P (WHom.{j} B (f F x) (f G x)) :=
+  let f := WeakMap.apply.{i,j} A B
+  WeakMap.thenWeak.{k,max i j,j} P (T.{i,j} A B F G) (WHom.{j} B (f F x) (f G x))
+    v.fst (WeakCone.value.{i,j} A B F G x)
+
+theorem change.{i,j,k} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (P : WeakCat k)
+    (v : Family.{i,j,k} A B F G P) (x : WObj.{i} A) (p q : WObj.{k} P) (h : Arrow.{k} P p q) :
+    let f := WeakMap.apply.{i,j} A B
+    let X := T.{i,j} A B F G
+    let Y := WHom.{j} B (f F x) (f G x)
+    let a := WeakMap.apply.{k,max i j} P X v.fst
+    WeakCone.send.{k,j} P Y (eval.{i,j,k} A B F G P v x) p q h =
+      WeakCone.send.{max i j,j} X Y (WeakCone.value.{i,j} A B F G x) (a p) (a q)
+        (WeakCone.send.{k,max i j} P X v.fst p q h) := rfl
+
+def restrict.{i,j,k} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F G : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u : WObj.{j} (DirectedYoneda.H.{i,j} A a B F U)) (P : WeakCat k)
+    (v : Family.{i,j,k} A (WView.{j} B) F G P) :
+    Map.{k,max i j} P (DirectedYoneda.S.{i,j} A a B G U) :=
+  WeakMap.thenWeak.{k,max i j,max i j} P (T.{i,j} A (WView.{j} B) F G)
+    (DirectedYoneda.S.{i,j} A a B G U) v.fst (DirectRestriction.applyAt.{i,j} A a B F G U u)
+
+def coherent.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) :
+    Family.{i,j,max i (j+1)} A B F G (Coherent.T.{i,j} A B F G) :=
+  let m := WeakMap.local.{max i (j+1),max i j} (WCoherent.{i,j} A B) (WeakMap.{i,j} A B)
+    (WCoherentForget.{i,j} A B) F G
+  (m,LiftDetection.chosenSquares.{i,j} A B F G)
+
+end Families

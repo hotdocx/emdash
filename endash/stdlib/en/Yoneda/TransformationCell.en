@@ -1,0 +1,79 @@
+/- Action of one transformation on a cell of arbitrary height. The
+   two hereditary orientations use complementary signs when the roles
+   of transformation and argument are exchanged. -/
+import Yoneda.AxisCells
+open LocalFibre
+open Marked
+open AxisCells
+namespace TransformationCell
+
+def CoSite.{i,j} :=
+  Sigma (A : WeakCat i), Sigma (B : WeakCat j), Sigma (F : Map.{i,j} A B), Sigma (G : Map.{i,j} A B),
+    Arrow.{max i j} (WeakMapGrayOplax.{i,j} A B) F G
+
+def cross.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (x y : WObj.{i} A) :
+    CoSite.{max i j,max i j} :=
+  let T := WHom.{max i j} (WeakMap.{i,j} A B) F G
+  let P := WHom.{i} A x y
+  let H := WHom.{j} B (WeakMap.apply.{i,j} A B F x) (WeakMap.apply.{i,j} A B G y)
+  let U := WeakMap.{i,j} P H
+  let a := WeakMap.left.{i,j} A B F G x y
+  let b := WeakMap.right.{i,j} A B F G x y
+  (T,(U,(a,(b,WeakMap.joint.{i,j} A B F G x y))))
+
+def coCross.{i,j} (A : WeakCat i) (B : WeakCat j) (F G : Map.{i,j} A B) (x y : WObj.{i} A) :
+    Site.{max i j,max i j} :=
+  let T := WHom.{max i j} (WeakMapGrayOplax.{i,j} A B) F G
+  let P := WHom.{i} A x y
+  let H := WHom.{j} B (WeakMap.apply.{i,j} A B F x) (WeakMap.apply.{i,j} A B G y)
+  let U := WeakMapGrayOplax.{i,j} P H
+  let a := WeakMapGrayOplax.right.{i,j} A B F G x y
+  let b := WeakMapGrayOplax.left.{i,j} A B F G x y
+  (T,(U,(a,(b,WeakMapGrayOplax.joint.{i,j} A B F G x y))))
+
+def component.{i,j} (s : CoSite.{i,j}) (x : WObj.{i} s.fst) :=
+  let A := s.fst
+  let B := s.snd.fst
+  let F := s.snd.snd.fst
+  let G := s.snd.snd.snd.fst
+  let M := WeakMapGrayOplax.{i,j} A B
+  let e := WeakMapGrayOplax.evaluation.{i,j} A B x
+  WeakCone.send.{max i j,j} M B e F G s.snd.snd.snd.snd
+
+def coDown.{i,j} (s : CoSite.{i,j}) (x y : WObj.{i} s.fst) : CoSite.{i,j} :=
+  let A := s.fst
+  let B := s.snd.fst
+  let F := s.snd.snd.fst
+  let G := s.snd.snd.snd.fst
+  let t := s.snd.snd.snd.snd
+  let J := coCross.{i,j} A B F G x y
+  let p := WeakMap.apply.{max i j,max i j} J.fst J.snd.fst
+  let P := WHom.{i} A x y
+  let H := WHom.{j} B (WeakMap.apply.{i,j} A B F x) (WeakMap.apply.{i,j} A B G y)
+  (P,(H,(p J.snd.snd.fst t,(p J.snd.snd.snd.fst t,Component.{max i j,max i j} J t))))
+
+def act.{i,j} (n : Nat) :
+    forall (s : Site.{i,j}), Cell.{i} n s.fst -> Cell.{j} (Nat.succ n) s.snd.fst :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (s : Site.{i,j}), Cell.{i} k s.fst -> Cell.{j} (Nat.succ k) s.snd.fst)
+    (fun s x =>
+      let v := WeakMap.apply.{i,j} s.fst s.snd.fst
+      (v s.snd.snd.fst x,(v s.snd.snd.snd.fst x,Component.{i,j} s x)))
+    (fun _ ih s p =>
+      let v := WeakMap.apply.{i,j} s.fst s.snd.fst
+      (v s.snd.snd.fst p.fst,(v s.snd.snd.snd.fst p.snd.fst,
+        ih (Marked.down.{i,j} s p.fst p.snd.fst) p.snd.snd))) n
+
+def coAct.{i,j} (n : Nat) :
+    forall (s : CoSite.{i,j}), Cell.{i} n s.fst -> Cell.{j} (Nat.succ n) s.snd.fst :=
+  Iteration.natural.{max (i+1) (j+1)}
+    (fun k => forall (s : CoSite.{i,j}), Cell.{i} k s.fst -> Cell.{j} (Nat.succ k) s.snd.fst)
+    (fun s x =>
+      let v := WeakMap.apply.{i,j} s.fst s.snd.fst
+      (v s.snd.snd.fst x,(v s.snd.snd.snd.fst x,component.{i,j} s x)))
+    (fun _ ih s p =>
+      let v := WeakMap.apply.{i,j} s.fst s.snd.fst
+      (v s.snd.snd.fst p.fst,(v s.snd.snd.snd.fst p.snd.fst,
+        ih (coDown.{i,j} s p.fst p.snd.fst) p.snd.snd))) n
+
+end TransformationCell

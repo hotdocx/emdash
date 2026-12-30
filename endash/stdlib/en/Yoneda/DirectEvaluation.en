@@ -1,0 +1,55 @@
+/- Evaluation on the coherent transformation category, before specializing to
+   represented diagrams. Both input diagrams may be weak maps. -/
+import Yoneda.DirectWeight
+open DirectWeight
+open LocalFibre
+open Marked
+namespace DirectEvaluation
+
+def evaluation.{i,j} (K : WeakCat i) (D G : Map.{i,j+1} K C.{j}) (x : WObj.{i} K) :=
+  let u := WeakMap.apply.{i,j+1} K C.{j}
+  let L := Coherent.T.{i,j+1} K C.{j} D G
+  let P := Coherent.rawHom.{i,j+1} K C.{j} D G
+  let Q := WHom.{j+1} C.{j} (u D x) (u G x)
+  WeakMap.thenWeak.{max i (j+2),max i (j+1),j+1} L P Q
+    (Coherent.underlying.{i,j+1} K C.{j} D G) (WeakCone.value.{i,j+1} K C.{j} D G x)
+
+def observe.{i,j} (K : WeakCat i) (D G : Map.{i,j+1} K C.{j}) (x : WObj.{i} K)
+    (z : Obj (WeakMap.apply.{i,j+1} K C.{j} D x)) :
+    Map.{max i (j+2),j} (Coherent.T.{i,j+1} K C.{j} D G)
+      (WView.{j} (WeakMap.apply.{i,j+1} K C.{j} G x)) :=
+  let u := WeakMap.apply.{i,j+1} K C.{j}
+  let P := u D x
+  let Q := u G x
+  let H : StrictCat (j+1) := Hom (CatCart j) P Q
+  let k := fun^f (f : H) : Q => f.map0 z
+  WeakMap.thenWeak.{max i (j+2),j+1,j} (Coherent.T.{i,j+1} K C.{j} D G)
+    (WView.{j+1} H) (WView.{j} Q) (evaluation.{i,j} K D G x) (WeakMap.promote.{j+1,j} H Q k)
+
+def V.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :
+    Map.{j+2,j} (direct.{j} A B F a b) (WView.{j} (Hom B b (F.map0 a))) :=
+  observe.{j,j} (WView.{j} A) (w.{j} A (R.{j} A a)) (w.{j} A (weight.{j} A B F b)) a (idCat A a)
+
+def value.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  WeakMap.apply.{j+2,j} (direct.{j} A B F a b) (WView.{j} (Hom B b (F.map0 a))) (V.{j} A B F a b)
+
+def extendAt.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  WeakMap.apply.{j,j+2} (WView.{j} (Hom B b (F.map0 a))) (direct.{j} A B F a b) (E.{j} A B F a b)
+
+theorem vertex.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) :
+    value.{j} A B F a b s =
+      (get.{j} A (R.{j} A a) (weight.{j} A B F b) s a).map0 (idCat A a) := rfl
+
+theorem beta.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (u : Hom B b (F.map0 a)) : value.{j} A B F a b (extendAt.{j} A B F a b u) = u := rfl
+
+theorem change.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (u v : Hom B b (F.map0 a)) (p : Hom (Hom B b (F.map0 a)) u v) :
+    let H := WView.{j} (Hom B b (F.map0 a))
+    let T := direct.{j} A B F a b
+    let k := extendAt.{j} A B F a b
+    let h := WeakCone.send.{j,j+2} H T (E.{j} A B F a b) u v p
+    WeakCone.send.{j+2,j} T H (V.{j} A B F a b) (k u) (k v) h = p := rfl
+
+end DirectEvaluation

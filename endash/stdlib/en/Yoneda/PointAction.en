@@ -1,0 +1,100 @@
+/- Reparametrize a space of sections before choosing a contraction.
+   The source and target reindexing laws are uniform in the vertex.
+   None of the data uses a change from the constant to the identity. -/
+import Yoneda.SplitAction
+open LocalFibre
+open Marked
+open SplitAction
+namespace PointAction
+
+def constant (K : WeakCat 0) (S : Diag K) (Y : Type) : Diag K :=
+  let H := fun^f (_ : GrpdCat 0) : GrpdCat 0 => Y
+  WeakMap.thenWeak.{0,1,1} K Sp Sp S (WeakMap.promote.{1,1} (GrpdCat 0) (GrpdCat 0) H)
+
+theorem fixed (K : WeakCat 0) (S : Diag K) (Y : Type)
+    (x y : WObj K) (h : Arrow K x y) (b : Y) :
+    send K (constant K S Y) x y h b = b := rfl
+
+def values (K X : WeakCat 0) (P : Map K X) (F : Diag X) :=
+  WeakMap.thenWeak.{0,0,1} K X Sp P F
+def source (K : WeakCat 0) (S : Diag K) (i : WObj K) := constant K S (D K S i)
+
+def object (K X : WeakCat 0) (P : Map K X) := WeakMap.apply K X P
+def edge (K X : WeakCat 0) (P : Map K X) (a b : WObj K) :=
+  WeakMap.apply (WHom K a b) (WHom X (object K X P a) (object K X P b)) (WeakMap.local K X P a b)
+
+theorem unit (X : WeakCat 0) (F : Diag X) (x : WObj X) (a : D X F x) :
+    send X F x x (WId X x) a = a :=
+  let A := D X F x
+  let f := send X F x x (WId X x)
+  let h := WeakMap.unit.{0,1} X Sp F x
+  Eq.symm (Eq.ndrec (A -> A) (fun z => z) (fun k => a = k a) rfl f h)
+
+-- Evaluation at x has domain all endomaps. On any arrow at that
+-- parameter the evaluation at x and the action of F remain independent.
+def K (X : WeakCat 0) := WeakMap X X
+def ev (X : WeakCat 0) (x : WObj X) := WeakMap.evaluation X X x
+def id (X : WeakCat 0) : WObj (K X) := WeakMap.identity X
+
+theorem atId (X : WeakCat 0) (x : WObj X) : object (K X) X (ev X x) (id X) = x := rfl
+
+
+def back (X : WeakCat 0) (F : Diag X) (x y : WObj X) (p : x = y) (z : D X F y) : D X F x :=
+  Eq.rec (WObj X) x (fun y _ => D X F y -> D X F x) (fun v => v) y p z
+
+theorem backLaw (X : WeakCat 0) (F : Diag X) (x y : WObj X) (p : x = y) (z : D X F y) :
+    send X F x y (fromPath X x y p) (back X F x y p z) = z :=
+  Eq.rec (WObj X) x (fun y p => forall (w : D X F y),
+    send X F x y (fromPath X x y p) (back X F x y p w) = w) (unit X F x) y p z
+
+-- K0 can be the entire endomap category above or a diagram in it.
+-- Evaluating the parameter at the vertex gives P. A change from u to
+-- v is stationary at that vertex when it lies over the indicated path.
+def Stable (K0 X : WeakCat 0) (P : Map K0 X) (u v : WObj K0)
+    (p : object K0 X P u = object K0 X P v) (h : Arrow K0 u v) :=
+  edge K0 X P u v h = fromPath X (object K0 X P u) (object K0 X P v) p
+
+def First (K0 X : WeakCat 0) (P : Map K0 X) (F : Diag X) (S : Diag K0) (u v : WObj K0)
+    (p : object K0 X P u = object K0 X P v)
+    (e : HomAt K0 S (values K0 X P F))
+    (j : D X F (object K0 X P v) -> D K0 S u) :=
+  forall (a : D X F (object K0 X P v)),
+    point K0 S (values K0 X P F) e u (j a) =
+      back X F (object K0 X P u) (object K0 X P v) p a
+
+theorem baseChange (K0 X : WeakCat 0) (P : Map K0 X) (F : Diag X) (S : Diag K0)
+    (u v : WObj K0) (p : object K0 X P u = object K0 X P v)
+    (e : HomAt K0 S (values K0 X P F)) (j : D X F (object K0 X P v) -> D K0 S u)
+    (law : First K0 X P F S u v p e j) (h : Arrow K0 u v)
+    (fixedAt : Stable K0 X P u v p h) (a : D X F (object K0 X P v)) :
+    send K0 (values K0 X P F) u v h (point K0 S (values K0 X P F) e u (j a)) = a :=
+  let x := object K0 X P u
+  let y := object K0 X P v
+  let f := edge K0 X P u v h
+  let b := back X F x y p a
+  Eq.trans (congrArg (send X F x y f) (law a))
+    (Eq.trans (congrArg (fun (k : Arrow X x y) => send X F x y k b) fixedAt)
+      (backLaw X F x y p a))
+
+-- The three laws are restrictions at objects. The action on a
+-- change between the parameters is supplied by the native Hom.
+def Data (K0 X : WeakCat 0) (P : Map K0 X) (F : Diag X) (S : Diag K0)
+    (u v : WObj K0) (p : object K0 X P u = object K0 X P v) :=
+  let V := values K0 X P F
+  let T := source K0 S v
+  Sigma (e : HomAt K0 S V), Sigma (r : HomAt K0 T S),
+  Sigma (j : D X F (object K0 X P v) -> D K0 S u),
+  Sigma (_ : First K0 X P F S u v p e j),
+  Sigma (_ : forall (b : D K0 S v), j (point K0 S V e v b) = point K0 T S r u b),
+    forall (b : D K0 S v), point K0 T S r v b = b
+
+def equivalence (K0 X : WeakCat 0) (P : Map K0 X) (F : Diag X) (S : Diag K0)
+    (u v : WObj K0) (p : object K0 X P u = object K0 X P v)
+    (d : Data K0 X P F S u v p) (h : Arrow K0 u v) (k : Stable K0 X P u v p h) :
+    D K0 S v ≃ D X F (object K0 X P v) :=
+  let j := d.snd.snd.fst
+  let laws := d.snd.snd.snd
+  presentation K0 (source K0 S v) S (values K0 X P F) d.fst d.snd.fst u v h j (fun b => b)
+    (baseChange K0 X P F S u v p d.fst j laws.fst h k) laws.snd.fst laws.snd.snd
+
+end PointAction

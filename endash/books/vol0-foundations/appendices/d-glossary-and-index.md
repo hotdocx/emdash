@@ -51,10 +51,9 @@ are inherited rather than duplicated as atlas fields. See
 
 <a id="glossary-adjunction"></a>
 
-**Adjunction.** Functors $F:A\to B$ and $G:B\to A$ equipped either with a
-unit and counit satisfying the two triangle laws or with an equivalent
-natural hom comparison. In the active calculus, the triangles are universal
-cuts with selected computational owners. See [Chapter 12](#chapter-12).
+**Adjunction.** Functors $F:A\to B$, $G:B\to A$ with a unit, a counit
+and the two triangle laws. A triangle path need not be a computation.
+See [Chapter 12](#chapter-12).
 
 <a id="glossary-arrow-induction"></a>
 
@@ -124,10 +123,9 @@ the product category constructor. See [Chapter 30](#chapter-30).
 
 <a id="glossary-circle"></a>
 
-**Circle.** The selected groupoidal HIT with one point and one generating
-path. Its dependent eliminator computes at the point and on dependent action
-over the loop; its based loop carrier is equivalent to the successor-localized
-Integer classifier. See [Chapter 26](#chapter-26).
+**Circle.** A higher inductive type with a point and a generating loop.
+Induction computes at the point. Its dependent loop law is a path.
+Signed integers classify its based loops. See [Chapter 26](#chapter-26).
 
 <a id="glossary-compositor"></a>
 
@@ -272,8 +270,8 @@ the augmented semi-simplex category. See [Chapter 29](#chapter-29).
 **Explicit `endash` Core.** The compact de Bruijn / bunched-context AST
 (`src/ast.ts`) produced after `.en` elaboration has resolved implicit
 arguments, universe levels, typeclasses, tactics, and LCF CAS certificates.
-`endash`'s ~2,690-LOC `Q`-free NbE kernel (`src/eval.ts`, `src/check.ts`)
-evaluates and type-checks explicit Core directly with `0` axioms.
+Endash checks this explicit term again. An axiom report traces
+the dependencies of each declaration.
 See [Appendix G.5](#appendix-formal-presentation-g5).
 
 <a id="glossary-formal-presentation"></a>
@@ -293,10 +291,9 @@ See [Chapter 2](#chapter-2).
 
 <a id="glossary-generated-topology"></a>
 
-**Generated topology.** The least Grothendieck topology accepting a selected
-type-valued family of generating sieves. The active presentation is the
-intersection of all accepting topologies, not an inductive derivation syntax.
-See [Chapter 19](#chapter-19).
+**Generated topology.** The least Grothendieck topology containing the specified
+generators. The intersection argument assumes the necessary closure of
+the universe of cover propositions. See [Chapter 19](#chapter-19).
 
 <a id="glossary-global-first-scheme"></a>
 
@@ -320,18 +317,15 @@ an arbitrary source category at the target-side mapping boundary. See
 higher cells as groupoidal points, paths, and higher paths (`HoTT.Groupoidify`).
 It differs from the core, which retains arrows already invertible, and from
 truncation, which lowers the homotopy level of groupoidal data. Covariant
-source functoriality (`Groupoidify.map`) and the full reflection adjunction
+source functoriality (`Groupoidify.map`) and the mapping laws for
 `Groupoidify ⊣ Path` are checked with `0` axioms. See [Chapter 27](#chapter-27).
 
 <a id="glossary-gray-profile"></a>
 
-**Gray profile, selected.** The category
-$\mathsf{GrayHom}_{\mathrm{lax}}(A,B)$ whose objects are public functors
-and whose arrows are classified `LaxTransfor` objects. Higher Homs reuse the
-ambient tower. Its inclusion into the ordinary mapping category does not
-identify their distinct transformation classifiers. One checked
-right closure yields a walking-square interchanger; a full Crans–Gray
-biclosed monoidal structure is not claimed. See [Chapter 28](#chapter-28).
+**Gray profile, selected.** Strict composition with an oriented
+interchange cell. A walking square detects its direction. Exchanging
+two ordered stages requires a comparison with the appropriate
+boundary. See [Chapter 28](#chapter-28).
 
 <a id="glossary-hom-action"></a>
 
@@ -357,10 +351,10 @@ sieve, but representability is a further claim. See
 
 <a id="glossary-integer-line"></a>
 
-**Integer line.** The set-truncated telescope localization of natural-number
-successor. A stage pair $(n,x)$ represents $x-n$; executable successor and
-predecessor are inverse, and the resulting self-equivalence supplies Circle
-monodromy. See [Chapter 26](#chapter-26).
+**Integer line.** The signed sum of two copies of the naturals. A
+pair $(n,x)$ in the telescope description represents $x-n$. In
+the signed model successor and predecessor are inverse, yielding
+Circle monodromy. See [Chapter 26](#chapter-26).
 
 <a id="glossary-interchanger"></a>
 
@@ -371,10 +365,9 @@ an isolated square axiom. See [Chapter 28](#chapter-28).
 
 <a id="glossary-interval"></a>
 
-**Interval, groupoidal.** The selected HIT with endpoints $i_0,i_1$ and one
-generating path between them. It is equivalent to the groupoidification of
-the directed WalkingArrow, without the two carriers being definitionally
-identified. See [Chapter 27](#chapter-27).
+**Interval, groupoidal.** The free inversion of the walking arrow.
+It has two specified endpoints related by a path and is contractible.
+See [Chapter 27](#chapter-27).
 
 <a id="glossary-join"></a>
 
@@ -395,7 +388,7 @@ pointwise semantics remains mathematical development. See Chapters
 <a id="glossary-lower-star"></a>
 
 **Lower-star action.** Postcomposition: if $g:w\to x$ and $u:x\to y$, then
-$u_*(g)=u\circ g:w\to y$. Its active owners are `hom_postcomp_func` and
+$u_*(g)=u\circ g:w\to y$. Its precursor names are `hom_postcomp_func` and
 `hom_postcomp_fapp0`. See [§9.2](#chapter-9).
 
 <a id="glossary-localization"></a>
@@ -447,16 +440,16 @@ the two notions are related but not definitionally identical. See
 <a id="glossary-off-diagonal-action"></a>
 
 **Off-diagonal transfor action.** If $\eta:F\Rightarrow G$ and $f:x\to y$,
-then $\eta[f]:F(x)\to G(y)$. Adjacent functor actions accumulate into this
-term by strict naturality. See
-[Chapter 9](#chapter-9).
+then $\eta[f]:F(x)\to G(y)$. The usual lax convention computes
+$\eta_y\circ F[f]$. There is a directed comparison from
+$G[f]\circ\eta_x$. See [Chapter 9](#chapter-9).
 
 <a id="glossary-omega-equivalence"></a>
 
-**Omega-equivalence.** The native recursive equality-valued equivalence
-interface for categorical cells. It is distinct from a bare carrier
-`TypeEquiv` and from ordinary isomorphism evidence. See
-[Chapter 4](#chapter-4).
+**Omega-equivalence.** An inverse with two higher witnesses, each
+admitting the next observation in its own Hom. Reversibility as a
+property, a selected witness, a path and conversion have different
+uses. See [Chapter 4](#chapter-4) and [Section 29.11](#higher-yoneda).
 
 <a id="glossary-opposite"></a>
 
@@ -468,10 +461,8 @@ transformations and families have distinct types. See
 
 <a id="glossary-ordinary-sieve"></a>
 
-**Ordinary sieve.** A refinement-closed, proposition-valued family of probes
-into one object. In the active categorical presentation it is a higher sieve
-whose every coefficient category is subterminal. See
-[Chapter 18](#chapter-18).
+**Ordinary sieve.** A proposition of membership at each probe, stable
+under precomposition. See [Chapter 18](#chapter-18).
 
 <a id="glossary-outer-lf-declaration"></a>
 
@@ -531,15 +522,15 @@ edition; the active artifact has no graded `Proj` owner. See
 
 **Projective-line presentation, supplied.** One already-global binary
 site-relative scheme, its selected actual chart intersection, and a Laurent
-coordinate presentation on the literal inherited restriction maps. It is an
-end-to-end computational capability, not a construction of $\mathbf P^1$, a
-projectivity or non-affineness proof, or a substitute for `Proj`. See
+coordinate presentation on the literal inherited restriction maps. These assumptions
+allow a coordinate calculation. An atlas-effectivity theorem would
+have to supply the object. See
 [Chapter 24](#chapter-24).
 
 <a id="glossary-presheaf"></a>
 
 **Presheaf.** A contravariant functor
-$X:\mathcal K^{\mathrm{op}}\to\mathsf{Set}$ or, in the active higher
+$X:\mathcal K^{\mathrm{op}}\to\mathsf{Set}$ or, in the higher
 presentation, to $\mathsf{Cat}_{\mathrm{cart}}$ with domain $T(\mathcal K)$. It assigns observations to stages and
 functorial restriction to probes. See [Chapters 13](#chapter-13) and
 [18](#chapter-18).
@@ -569,8 +560,8 @@ universal properties and cut elimination. See
 
 **Reflector.** A left adjoint to the inclusion of a full subcategory whose
 counit on objects already in that subcategory is an equivalence. Direct cover
-completion is a reflector from Cat-valued presheaves to topology-local ones
-at the fixed site. See [Chapter 20](#chapter-20).
+completion on the local core has a mapping property into set-valued
+sheaves. See [Chapter 20](#chapter-20).
 
 <a id="glossary-rezk-completion"></a>
 
@@ -602,11 +593,10 @@ existing presheaf is distinct from a sheafification construction. See
 
 <a id="glossary-sheafification"></a>
 
-**Sheafification.** A reflective free-local completion of a presheaf. In the
-active Cat-valued construction, return preserves old data, whole glue adjoins
-amalgamations over eligible cover questions, silent removes redundant
-restrict-and-glue detours, and the recursor gives the whole Hom universal
-property. See [Chapter 20](#chapter-20).
+**Sheafification.** Cover completion inserts a section, glues a
+matching family and identifies the glue of a restricted section
+with the original. The checked output is set-valued, with a
+mapping property into set-valued sheaves. See [Chapter 20](#chapter-20).
 
 <a id="glossary-site"></a>
 
@@ -667,11 +657,10 @@ with strict transfor computation or strict higher associativity. See
 
 <a id="glossary-strict-transfor"></a>
 
-**Strict transfor.** A transfor admitted with two-sided strictness evidence.
-Its stable classified view owns both naturality cuts through the existing
-`tapp*` calculus; raw evidence alone supplies paths. This does not make every
-ambient transfor or every higher coherence judgmentally strict. See
-[Chapters 9](#chapter-9) and [14](#chapter-14).
+**Strict transfor.** A transformation in the Cartesian profile.
+For a variable transformation, the comparison on the second leg
+is a naturality path. See [Chapters 9](#chapter-9) and
+[14](#chapter-14).
 
 <a id="glossary-structure-identity"></a>
 
@@ -689,12 +678,11 @@ transformation through off-diagonal and higher hom action. See
 
 <a id="glossary-truncation"></a>
 
-**Truncation evidence.** A recursive property of an existing classifier: at
-the base level it is contractibility, and at successor levels it truncates
-all identity classifiers one step lower. The property is distinct from the
-active classified truncation reflector, which constructs a new truncated
-target with restricted elimination. See [Chapter 7](#chapter-7) and
-[Chapter 26](#chapter-26).
+**Truncation evidence.** A property of an existing type. The
+natural-number index starts at propositions. The next two
+indices classify sets and 1-types. The reflector instead
+produces a new type with a restricted elimination law.
+See [Chapter 7](#chapter-7) and [Chapter 26](#chapter-26).
 
 <a id="glossary-unimodular-presentation"></a>
 
@@ -720,7 +708,7 @@ awaits the selected dagger interface and coherent higher action. See
 <a id="glossary-upper-star"></a>
 
 **Upper-star action.** Precomposition: if $u:x\to y$ and $h:y\to z$, then
-$u^*(h)=h\circ u:x\to z$. Its active owners are
+$u^*(h)=h\circ u:x\to z$. Its precursor names are
 `hom_precomp_along_func` and `hom_precomp_along_fapp0`. The action is
 contravariant in $u$. See [§9.2](#chapter-9).
 
@@ -746,11 +734,10 @@ object and a directed generating endomorphism. See
 
 <a id="glossary-yoneda"></a>
 
-**Yoneda principle.** Natural maps out of a representable are determined by
-their value at the identity. The ordinary equivalence is developed by
-encode-decode, while the active native theorem is the shaped co-Yoneda cut;
-full Cat-valued Yoneda remains a named boundary. See
-[Chapter 13](#chapter-13).
+**Yoneda principle.** Evaluate a transformation out of a representable at
+the identity. The conclusion depends on its profile. Compare
+[ordinary set-valued diagrams](#chapter-13) with
+[directed returns, coherent equivalences and the path comparison](#higher-yoneda).
 
 ## D.2 Homological Glossary
 

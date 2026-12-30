@@ -1,0 +1,109 @@
+import HigherCategory.CurriedMaps
+/- The projection of the change at the centre is the identity.
+   Its image by the local map of F therefore has an inverse tree.
+   We need no general reflection of equivalences by a projection. -/
+import Yoneda.ReindexProof
+import Yoneda.AtSection
+open LocalFibre
+open Marked
+open InverseTree
+open ReversibleEdge
+open ConeRestriction
+open ConeEvaluation
+namespace UnitEquivalence
+
+def beta.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) :
+    let H := WView.{j} (Hom B U (value.{i,j} K B Q x))
+    Proof.{j} (WeakMap.{j,j} H H) (MapBeta.normal.{i,j} K B x h U Q) (MapBeta.VE.{i,j} K B x h U Q)
+      (MapBeta.expand.{i,j} K B x h U Q) :=
+  let C := WView.{j} B
+  let L := M.{i,j} K B
+  let y := value.{i,j} K B Q x
+  let P := constant.{i,j} K B U
+  let Y := constant.{i,j} K B y
+  let H := WView.{j} (Hom B U y)
+  let M0 := WeakMap.{j,j} H H
+  let D := WHom.{max i j} L P Y
+  let T := WHom.{max i j} L P Q
+  let N := WeakMap.{max i j,j} D H
+  let t := atDiagram.{i,j} K B x h Q
+  let d := flat.{i,j} K B U y
+  let g := WPost.{max i j} L P Y Q t
+  let v := V.{i,j} K B x U Q
+  let e := V.{i,j} K B x U Y
+  let s := MapBeta.normal.{i,j} K B x h U Q
+  let l := WeakMap.identity.{j} H
+  let r := WeakMap.thenWeak.{j,max i j,j} H D H d e
+  let a := WeakMap.thenWeak.{j,j,j} H H H l s
+  let b := WeakMap.thenWeak.{j,j,j} H H H r s
+  let k := WeakMap.thenWeak.{max i j,j,j} D H H e s
+  let m := WeakMap.thenWeak.{max i j,max i j,j} D T H g v
+  let c := WeakMap.thenWeak.{j,max i j,j} H D H d k
+  let w := WeakMap.thenWeak.{j,max i j,j} H D H d m
+  let z := MapBeta.VE.{i,j} K B x h U Q
+  let ep := WeakMap.evaluation.{i,j} K C x
+  let unit := @from.{j} M0 l r (WeakMap.weakenUnit.{i,j} K B x U y) (WeakMap.weakenUnitChoice.{i,j} K B x U y)
+  let pair := @from.{max i j} N k m (WeakMap.pairPost.{max i j,j} L C ep P Y Q t)
+    (WeakMap.pairPostChoice.{max i j,j} L C ep P Y Q t)
+  let r0 : Edge.{j} M0 s a := (MapBeta.insert.{j} H s,ReindexProof.insert.{j} H s)
+  let r1 := @send.{j,j} M0 M0 (WeakMap.postcomposeWeak.{j,j,j} H H H s) l r unit
+  let r2 := ReindexProof.directToStages.{j,max i j,j,j} H D H H d e s
+  let r3 := @send.{max i j,j} N M0 (WeakMap.precomposeWeak.{j,max i j,j} H D H d) k m pair
+  let r4 := ReindexProof.stagesToDirect.{j,max i j,max i j,j} H D T H d g v
+  let p1 := @follow.{j} M0 s a b r0 r1
+  let p2 := @follow.{j} M0 s b c p1 r2
+  let p3 := @follow.{j} M0 s c w p2 r3
+  (@follow.{j} M0 s w z p3 r4).snd
+
+def centre.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) :
+    let C := WView.{j} B
+    let y := value.{i,j} A B F a
+    Proof.{j} (WHom.{j} C y y) (WId.{j} C y) (WeakCone.send.{i,j} A C F a a (WId.{i} A a))
+      (EvaluationTriangle.atSource.{i,j} A a B F) :=
+  let K := Total.coslice.{i} A a
+  let c := Total.source.{i} A a
+  let C := WView.{j} B
+  let Q := DirectedYoneda.pull.{i,j} A a B F
+  let y := value.{i,j} A B F a
+  let D := WHom.{j} C y y
+  let T := WHom.{i} A a a
+  let k := WId.{i} A a
+  let v := WeakCone.send.{i,j} A C F a a k
+  let p := WId.{j} C y
+  let r := @from.{j} D p v (WeakMap.unit.{i,j} K C Q c) (WeakMap.unitChoice.{i,j} K C Q c)
+  let e := @from.{i} T k k (WId.{i} T k) (WIdChoice.{i} T k)
+  let t := @send.{i,j} T D (WeakMap.local.{i,j} A C F a a) k k e
+  (@follow.{j} D p v v r t).snd
+
+def unit.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let H := DirectedYoneda.H.{i,j} A a B F U
+    Proof.{j} (WeakMap.{j,j} H H) (WeakMap.identity.{j} H) (AtSection.VE.{i,j} A a B F U)
+      (AtSection.eta.{i,j} A a B F U) :=
+  let C := WView.{j} B
+  let y := value.{i,j} A B F a
+  let D := WHom.{j} C y y
+  let p := WId.{j} C y
+  let q := WeakCone.send.{i,j} A C F a a (WId.{i} A a)
+  let H := DirectedYoneda.H.{i,j} A a B F U
+  let N := WeakMap.{j,j} H H
+  let k := WPostAll.{j} C U y y
+  let w := EvaluationTriangle.atSource.{i,j} A a B F
+  let r := @send.{j,j} D N k p q (w,centre.{i,j} A a B F)
+  let s := DirectedYoneda.roundTrip.{i,j} A a B F U
+  let t := AtSection.VE.{i,j} A a B F U
+  let h := Total.cone.{i} A a
+  let c := Total.source.{i} A a
+  let K := Total.coslice.{i} A a
+  let Q := DirectedYoneda.pull.{i,j} A a B F
+  let b := beta.{i,j} K B c h U Q
+  (@follow.{j} N (WeakMap.identity.{j} H) s t r (MapBeta.expand.{i,j} K B c h U Q,b)).snd
+
+def reverseUnit.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j)
+    (F : Map.{i,j} A (WView.{j} B)) (U : Obj B) :
+    let H := DirectedYoneda.H.{i,j} A a B F U
+    Arrow.{j} (WeakMap.{j,j} H H) (AtSection.VE.{i,j} A a B F U) (WeakMap.identity.{j} H) :=
+  let H := DirectedYoneda.H.{i,j} A a B F U
+  inverse.{j} (WeakMap.{j,j} H H) (WeakMap.identity.{j} H) (AtSection.VE.{i,j} A a B F U)
+    (AtSection.eta.{i,j} A a B F U) (unit.{i,j} A a B F U)
+end UnitEquivalence

@@ -1,0 +1,47 @@
+/- Observe the unit of restriction and both directions of its product
+   comparison at an arbitrary diagram. Retain the entire inverse tree. -/
+import HigherCategory.ReversibleEdge
+import Yoneda.MapBeta
+open LocalFibre
+open Marked
+open InverseTree
+open ReversibleEdge
+open ReindexProduct
+namespace ReindexProof
+
+def insert.{i} (T : WeakCat i) (p : Map.{i,i} T T) :
+    let l := WeakMap.identity.{i} T
+    Proof.{i} (WeakMap.{i,i} T T) p (WeakMap.thenWeak.{i,i,i} T T T l p) (MapBeta.insert.{i} T p) :=
+  let L := WeakMap.{i,i} T T
+  let N := WeakMapGrayOplax.{i,i} L L
+  let a := WeakMap.precomposeWeak.{i,i,i} T T T (WeakMap.identity.{i} T)
+  let b := WeakMap.identity.{i} L
+  let r := WeakMap.restrictId.{i,i} T T
+  let s := WeakMap.restrictIdChoice.{i,i} T T
+  let v := @reverse.{i} N a b r s
+  (@send.{i,i} N L (WeakMapGrayOplax.evaluation.{i,i} L L p) b a v).snd
+
+def directToStages.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) :=
+  let M := WeakMap.{k,l} X B
+  let N := WeakMap.{i,l} K B
+  let R := arrows.{i,k,l} K X B
+  let f := direct.{i,j,k,l} K L X B u v
+  let g := staged.{i,j,k,l} K L X B u v
+  let e := WeakMapGrayOplax.evaluation.{max k l,max i l} M N F
+  let r := @from.{max (max i k) l} R f g (turn.{i,j,k,l} K L X B u v)
+    (WeakMap.restrictPairChoice.{i,j,k,l} K L X B u v)
+  @send.{max (max i k) l,max i l} R N e f g r
+
+def stagesToDirect.{i,j,k,l} (K : WeakCat i) (L : WeakCat j) (X : WeakCat k) (B : WeakCat l)
+    (u : Map.{i,j} K L) (v : Map.{j,k} L X) (F : Map.{k,l} X B) :=
+  let M := WeakMap.{k,l} X B
+  let N := WeakMap.{i,l} K B
+  let R := arrows.{i,k,l} K X B
+  let f := direct.{i,j,k,l} K L X B u v
+  let g := staged.{i,j,k,l} K L X B u v
+  let e := WeakMapGrayOplax.evaluation.{max k l,max i l} M N F
+  let r := @reverse.{max (max i k) l} R f g (turn.{i,j,k,l} K L X B u v)
+    (WeakMap.restrictPairChoice.{i,j,k,l} K L X B u v)
+  @send.{max (max i k) l,max i l} R N e g f r
+end ReindexProof

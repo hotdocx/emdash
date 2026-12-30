@@ -103,7 +103,7 @@ export type InlineByRunner = (session: ElabSession, locals: readonly LocalVarEnt
     readonly val: Value;
 };
 export declare function registerInlineByRunner(runner: InlineByRunner): void;
-export declare function checkElab(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm, rawExpectedTy: VGrpd, expectedTyTerm?: Term): {
+export declare function checkElab(session: ElabSession, locals: readonly LocalVarEntry[], surface: ElabTerm, rawExpectedTy: VGrpd, expectedTyTerm?: Term, compactPairs?: boolean): {
     readonly term: Term;
     readonly val: Value;
 };

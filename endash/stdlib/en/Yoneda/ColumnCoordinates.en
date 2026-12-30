@@ -1,0 +1,144 @@
+/- Read the two coordinates after any sequence of actual input
+   restrictions. The two inverse calculations are on a cell in
+   this Hom, without an extensionality assumption on diagrams. -/
+import Yoneda.RepresentedTower
+import HigherCategory.SignedColumn
+open RepresentedTower
+open Presented
+namespace ColumnCoordinates
+
+def leg.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (x : WObj.{i} A) :=
+  let y := atObject.{i,j} A D x
+  let z := D.snd.snd
+  Iteration.sign.{j+1} (fun _ => Type j)
+    (SignedColumn.edge.{j} D.fst z y) (SignedColumn.edge.{j} D.fst y z) s
+
+def column.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) :=
+  Sigma (x : WObj.{i} A), leg.{i,j} A D s x
+
+def points.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) :
+    WObj.{max i j} (total.{i,j} A D s) = column.{i,j} A D s :=
+  Iteration.sign.{(max i j)+1} (fun t => WObj.{max i j} (total.{i,j} A D t) = column.{i,j} A D t)
+    rfl rfl s
+
+/- This transports the existing presentation of the final category.
+   Its new base is the earlier base Hom, and the sign has shifted. -/
+def coordinates.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) :=
+  let r := RepresentedTower.classify.{i,j} A D s n p
+  column.{i,j} r.fst r.snd.fst (side n s)
+
+def display.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) :
+    WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p) = coordinates.{i,j} A D s n p :=
+  let r := RepresentedTower.classify.{i,j} A D s n p
+  let T := total.{i,j} r.fst r.snd.fst (side n s)
+  let U := endAt.{max i j} n (total.{i,j} A D s) p
+  Eq.ndrec.{(max i j)+1,(max i j)+1} (WeakCat.{max i j}) T
+    (fun X => WObj.{max i j} X = coordinates.{i,j} A D s n p)
+    (points.{i,j} r.fst r.snd.fst (side n s)) U r.snd.snd
+
+def read.{i} (A B : Type i) (e : A = B) (x : A) : B :=
+  Eq.ndrec.{i+1,i} (Type i) A (fun U => U) x B e
+
+def write.{i} (A B : Type i) (e : A = B) : B -> A :=
+  Eq.ndrec.{i+1,i} (Type i) A (fun U => U -> A) (fun x => x) B e
+
+theorem rebuild.{i} (A B : Type i) (e : A = B) (x : A) :
+    write.{i} A B e (read.{i} A B e x) = x :=
+  Eq.rec.{i+1,i} (Type i) A (fun U p => write.{i} A U p (read.{i} A U p x) = x) rfl B e
+
+theorem recover.{i} (A B : Type i) (e : A = B) :
+    forall (y : B), read.{i} A B e (write.{i} A B e y) = y :=
+  Eq.rec.{i+1,i} (Type i) A (fun U p => forall (y : U), read.{i} A U p (write.{i} A U p y) = y)
+    (fun _ => rfl) B e
+
+def split.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) :=
+  read.{max i j} (WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p))
+    (coordinates.{i,j} A D s n p) (display.{i,j} A D s n p)
+
+def assemble.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) :=
+  write.{max i j} (WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p))
+    (coordinates.{i,j} A D s n p) (display.{i,j} A D s n p)
+
+theorem cell.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) (z : WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p)) :
+    assemble.{i,j} A D s n p (split.{i,j} A D s n p z) = z :=
+  rebuild.{max i j} (WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p))
+    (coordinates.{i,j} A D s n p) (display.{i,j} A D s n p) z
+
+theorem pair.{i,j} (A : WeakCat i) (D : Class.{i,j} A) (s : Bool) (n : Nat)
+    (p : inputs.{max i j} n (total.{i,j} A D s)) (z : coordinates.{i,j} A D s n p) :
+    split.{i,j} A D s n p (assemble.{i,j} A D s n p z) = z :=
+  recover.{max i j} (WObj.{max i j} (endAt.{max i j} n (total.{i,j} A D s) p))
+    (coordinates.{i,j} A D s n p) (display.{i,j} A D s n p) z
+
+/- A whole restricted diagram over the image of a given input
+   telescope. This retains the action on any subsequent cell. -/
+def localMap.{i,j} (n : Nat) :
+    forall (K : WeakCat i) (A : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} K A)) (x : inputs.{i} n K),
+      Sigma (p : inputs.{j} n A), WObj.{max i j} (LaxMap.{i,j} (endAt.{i} n K x) (endAt.{j} n A p)) :=
+  Iteration.natural.{(max i j)+1} (fun m =>
+    forall (K : WeakCat i) (A : WeakCat j) (F : WObj.{max i j} (LaxMap.{i,j} K A)) (x : inputs.{i} m K),
+      Sigma (p : inputs.{j} m A), WObj.{max i j} (LaxMap.{i,j} (endAt.{i} m K x) (endAt.{j} m A p)))
+    (fun K A F _ => (tt,F))
+    (fun m step K A F x =>
+      let a := x.fst
+      let b := x.snd.fst
+      let v := LaxMap.apply.{i,j} K A F
+      let f := LaxMap.local.{i,j} K A F a b
+      let r := step (WHom.{i} K a b) (WHom.{j} A (v a) (v b)) f x.snd.snd
+      ((v a,(v b,r.fst)),r.snd)) n
+
+def observe.{i,j,k} (K : WeakCat k) (A : WeakCat i) (D : Class.{i,j} A) (s : Bool)
+    (F : WObj.{max k (max i j)} (LaxMap.{k,max i j} K (total.{i,j} A D s)))
+    (n : Nat) (x : inputs.{k} n K) (a : WObj.{k} (endAt.{k} n K x)) :
+    let r := localMap.{k,max i j} n K (total.{i,j} A D s) F x
+    coordinates.{i,j} A D s n r.fst :=
+  let T := total.{i,j} A D s
+  let r := localMap.{k,max i j} n K T F x
+  let u := endAt.{k} n K x
+  let v := endAt.{max i j} n T r.fst
+  split.{i,j} A D s n r.fst (LaxMap.apply.{k,max i j} u v r.snd a)
+
+theorem returns.{i,j,k} (K : WeakCat k) (A : WeakCat i) (D : Class.{i,j} A) (s : Bool)
+    (F : WObj.{max k (max i j)} (LaxMap.{k,max i j} K (total.{i,j} A D s)))
+    (n : Nat) (x : inputs.{k} n K) (a : WObj.{k} (endAt.{k} n K x)) :
+    let T := total.{i,j} A D s
+    let r := localMap.{k,max i j} n K T F x
+    let z := observe.{i,j,k} K A D s F n x a
+    assemble.{i,j} A D s n r.fst z =
+      LaxMap.apply.{k,max i j} (endAt.{k} n K x) (endAt.{max i j} n T r.fst) r.snd a :=
+  let T := total.{i,j} A D s
+  let r := localMap.{k,max i j} n K T F x
+  let z := LaxMap.apply.{k,max i j} (endAt.{k} n K x) (endAt.{max i j} n T r.fst) r.snd a
+  cell.{i,j} A D s n r.fst z
+
+def strictFamily.{i,j} (A : StrictCat i) (B : StrictCat j) (H : Functor A B) (b : Obj B) :=
+  row.{i,j} (WView.{i} A) (WView.{j} B) (WeakMap.promote.{i,j} A B H) b
+
+theorem incomingColumnArrow.{i,j,k} (K : WeakCat k) (A : StrictCat i) (B : StrictCat j)
+    (H : Functor A B) (b : Obj B) (u : WObj.{max k (max i j)} (IncomingColumn.cones.{k,i,j} K A B H b))
+    (x y : WObj.{k} K) (f : SignedColumn.edge.{k} K x y) :
+    let X := WView.{i} A
+    let D := strictFamily.{i,j} A B H b
+    let R := SignedColumn.constant.{k,j} K B b
+    let S := SignedColumn.image.{k,i,j} K A B H u.fst
+    let F := IncomingColumn.introduce.{k,i,j} K A B H b u
+    observe.{i,j,k} K X D false F 1 (x,(y,tt)) f =
+      (SignedColumn.step.{k,i} K X u.fst x y f, LaxMap.observe.{k,j} K (WView.{j} B) [R,S,u.snd] [x,y,f]) := rfl
+
+theorem outgoingColumnArrow.{i,j,k} (K : WeakCat k) (A : StrictCat i) (B : StrictCat j)
+    (H : Functor A B) (b : Obj B) (u : WObj.{max k (max i j)} (OutgoingColumn.cones.{k,i,j} K A B H b))
+    (x y : WObj.{k} K) (f : SignedColumn.edge.{k} K x y) :
+    let X := WView.{i} A
+    let D := strictFamily.{i,j} A B H b
+    let R := SignedColumn.constant.{k,j} K B b
+    let S := SignedColumn.image.{k,i,j} K A B H u.fst
+    let F := OutgoingColumn.introduce.{k,i,j} K A B H b u
+    observe.{i,j,k} K X D true F 1 (x,(y,tt)) f =
+      (SignedColumn.step.{k,i} K X u.fst x y f, LaxMap.observe.{k,j} K (WView.{j} B) [S,R,u.snd] [x,y,f]) := rfl
+
+end ColumnCoordinates

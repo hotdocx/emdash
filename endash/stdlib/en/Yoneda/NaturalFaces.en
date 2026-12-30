@@ -1,0 +1,66 @@
+/- Retain the marking at both ends of each preceding Hom. Marking
+   all faces of a cell is a proposition. For locally space-valued
+   targets the projection from these cells is an equivalence. -/
+import Yoneda.NaturalTests
+open LocalFibre
+open AxisCells
+open MixedCell
+open NaturalTests
+namespace NaturalFaces
+
+def endAt.{i} (n : Nat) :
+    forall (C : WeakCat i), Cell.{i} (Nat.succ n) C -> Bool -> Cell.{i} n C :=
+  Iteration.natural.{i+1} (fun k => forall (C : WeakCat i),
+    Cell.{i} (Nat.succ k) C -> Bool -> Cell.{i} k C)
+    (fun C p => Iteration.sign.{i} (fun _ => WObj.{i} C) p.fst p.snd.fst)
+    (fun _ step C p b =>
+      (p.fst,(p.snd.fst,step (WHom.{i} C p.fst p.snd.fst) p.snd.snd b))) n
+
+def ends.{i,j} (n : Nat) (A : WeakCat i) (B : WeakCat j) (t : Changes.{i,j} (Nat.succ n) A B) :=
+  endAt.{max i j} (Nat.succ n) (WeakMap.{i,j} A B) t
+
+def Mark.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) :
+    Changes.{i,j} n A B -> Type (max i (j+1)) :=
+  Iteration.natural.{max (i+1) (j+2)} (fun k => Changes.{i,j} k A B -> Type (max i (j+1)))
+    (condition.{i,j} 0 A B)
+    (fun k ih t => Three.{max i (j+1)} (condition.{i,j} (Nat.succ k) A B t)
+      (ih (ends.{i,j} k A B t false)) (ih (ends.{i,j} k A B t true))) n
+
+def Unique.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) :=
+  forall (t : Changes.{i,j} n A B) (p q : Mark.{i,j} A B n t), p = q
+
+def unique.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) : Unique.{i,j} A B n :=
+  Iteration.natural.{max i (j+1)} (Unique.{i,j} A B)
+    (NaturalTests.unique.{i,j} 0 A B)
+    (fun k ih t p q =>
+      let U := condition.{i,j} (Nat.succ k) A B t
+      let l := ends.{i,j} k A B t false
+      let r := ends.{i,j} k A B t true
+      assemble.{max i (j+1)} U (Mark.{i,j} A B k l) (Mark.{i,j} A B k r) p q
+        (NaturalTests.unique.{i,j} (Nat.succ k) A B t p.fst q.fst)
+        (ih l p.snd.fst q.snd.fst) (ih r p.snd.snd q.snd.snd)) n
+
+def fill.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (n : Nat) :
+    forall (t : Changes.{i,j} n A B), Mark.{i,j} A B n t :=
+  Iteration.natural.{max i (j+1)}
+    (fun k => forall (t : Changes.{i,j} k A B), Mark.{i,j} A B k t)
+    (automatic.{i,j} 0 A B l)
+    (fun k ih t => (automatic.{i,j} (Nat.succ k) A B l t,
+      (ih (ends.{i,j} k A B t false),ih (ends.{i,j} k A B t true)))) n
+
+def Admitted.{i,j} (A : WeakCat i) (B : WeakCat j) (n : Nat) :=
+  Sigma (t : Changes.{i,j} n A B), Mark.{i,j} A B n t
+
+def lift.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (n : Nat) (t : Changes.{i,j} n A B) :
+    Admitted.{i,j} A B n := (t,fill.{i,j} A B l n t)
+
+theorem forget.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (n : Nat) (t : Changes.{i,j} n A B) :
+    (lift.{i,j} A B l n t).fst = t := rfl
+
+theorem restore.{i,j} (A : WeakCat i) (B : WeakCat j) (l : Local.{j} B) (n : Nat)
+    (s : Admitted.{i,j} A B n) : lift.{i,j} A B l n s.fst = s :=
+  let v := fill.{i,j} A B l n s.fst
+  Eq.ndrec.{max i (j+1),max i (j+1)} (Mark.{i,j} A B n s.fst) v
+    (fun m => lift.{i,j} A B l n s.fst = (s.fst,m)) rfl s.snd (unique.{i,j} A B n s.fst v s.snd)
+
+end NaturalFaces

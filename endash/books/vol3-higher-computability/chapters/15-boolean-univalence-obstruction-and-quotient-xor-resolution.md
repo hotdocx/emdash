@@ -30,8 +30,9 @@ of $\mathsf{coe}$ across ambient loops provably impossible (`NC-30` Part i)!
 >   loop with realizer `boolToBitCode b`, allowing the closed `CodeVal` program
 >   `Realizability.codeXorPair` to track $\mathsf{coe}(\mathsf{uaXor}(b), x)$ in $6$ ticks
 >   (`Realizability.trackedBoolTransport_correct`), while
->   `Realizability.no_lex_univalent_functor_to_native_asm` (`NC-30` Part ii) refutes any
->   lex collapse back onto an untracked native basepoint.
+>   `Realizability.no_lex_univalent_functor_to_native_asm` (`NC-30` Part ii)
+>   refutes the proposed common-name transport in
+>   `Realizability.LexCollapseToNativeBool`.
 
 ## 15.1 Ambient Boolean Univalence and the Native Basepoint Obstruction
 
@@ -47,13 +48,17 @@ violating `Computability.evalUniv_unique` (`Realizability.native_boolean_univale
 
 ## 15.2 Quotient $C_2$-Tracked `uaXor` Resolution and No-Lex-Collapse
 
-Passing from a native point base to a quotient $BC_2$ delooping (@vol0[chapter-27], @hct[15.4])
-separates the identity and negation loops by explicit bit realizers $b \in \{\mathsf{false}, \mathsf{true}\}$
+Tracking the two loops separately (@vol0[chapter-27], @hct[15.4])
+distinguishes the identity and negation loops by explicit bit realizers $b \in \{\mathsf{false}, \mathsf{true}\}$
 via `Realizability.uaXor`. The internal universal program `Realizability.codeXorPair`
 branches on the loop realizer bit and computes exact univalent transport in $6$ steps
 (`Realizability.trackedBoolTransport_correct`), whereas collapsing those tracked loops
 back to a single native realizer (`Realizability.LexCollapseToNativeBool`) is refuted by
 `Realizability.no_lex_univalent_functor_to_native_asm` (@hct[15.5]).
+The contradiction takes one fixed input name and one program
+computing both transports. A statement about all left-exact
+functors would have to derive this condition from the proposed
+preservation laws.
 <!-- evidence:VOL3-CH15-TRACKED-XOR-AND-NO-LEX -->
 
 ```en

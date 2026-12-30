@@ -1,0 +1,43 @@
+/- Apply Hom to the evaluation functor. Exchanging its arguments
+   gives an action before the input diagram is fixed. -/
+import Yoneda.ExchangeArguments
+import HigherCategory.ReversibleEdge
+open Coherent
+open WeakDiagrams
+open LocalFibre
+open Marked
+namespace DiagramAction
+
+def row.{i} (A : WeakCat i) (a : WObj.{i} A) :=
+  WActionUp.{i,i+2} A (Z.{i} A) (pair.{i} A) a
+def P.{i} (A : WeakCat i) (a : WObj.{i} A) :=
+  WeakMap.thenWeak.{i+2,i+1,i+3} (D.{i} A) C.{i} C.{i+2}
+    (ev.{i,i+1} A C.{i} a) WLevelMap.{i,i+2}
+def Q.{i} (A : WeakCat i) (a : WObj.{i} A) :=
+  WRays.{i+2} (D.{i} A) (WRays.{i} A a)
+def w.{i} (A : WeakCat i) (a : WObj.{i} A) :
+    Arrow.{i+4} (M.{i+2,i+3} (D.{i} A) C.{i+2}) (P.{i} A a) (Q.{i} A a) :=
+  ExchangeArguments.swap.{i} A (Rep.{i} A a) (col.{i} A a) (row.{i} A a)
+def extension.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :
+    Map.{i+2,i+2} (U.{i} (X.{i} A G a)) (S.{i} A G a) :=
+  WeakCone.send.{i+4,i+3} (M.{i+2,i+3} (D.{i} A) C.{i+2}) C.{i+2}
+    (ev.{i+2,i+3} (D.{i} A) C.{i+2} G) (P.{i} A a) (Q.{i} A a) (w.{i} A a)
+
+def extend.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  WeakMap.apply.{i+2,i+2} (U.{i} (X.{i} A G a)) (S.{i} A G a) (extension.{i} A G a)
+def evaluation.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :
+    Map.{i+2,i+2} (S.{i} A G a) (U.{i} (X.{i} A G a)) :=
+  WActAt.{i+2,i+2} (D.{i} A) (P.{i} A a) (Rep.{i} A a) G (WId.{i} A a)
+
+theorem read.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A)
+    (s : WObj.{i+2} (S.{i} A G a)) :
+    WeakMap.apply.{i+2,i+2} (S.{i} A G a) (U.{i} (X.{i} A G a)) (evaluation.{i} A G a) s =
+      WeakMap.apply.{i,i} (WHom.{i} A a a) (X.{i} A G a) (component.{i} A (Rep.{i} A a) G s a)
+        (WId.{i} A a) := rfl
+
+theorem act.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A)
+    (u : WObj.{i} (X.{i} A G a)) (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    let t := component.{i} A (Rep.{i} A a) G (extend.{i} A G a u) x
+    WeakMap.apply.{i,i} (WHom.{i} A a x) (X.{i} A G x) t p =
+      WeakMap.apply.{i,i} (X.{i} A G a) (X.{i} A G x) (WeakCone.send.{i,i+1} A C.{i} G a x p) u := rfl
+end DiagramAction

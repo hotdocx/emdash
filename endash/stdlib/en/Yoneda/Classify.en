@@ -1,0 +1,66 @@
+/- The represented and category-valued classifiers have different
+   universe bounds. Compare their actual actions and both projections. -/
+import Yoneda.SpaceChange
+import Yoneda.Total
+import HigherCategory.CurriedInterchange
+open LocalFibre
+open Presented
+open Total
+open SplitAction
+namespace Classify
+
+def values (A : WeakCat 0) (F : Diag A) : Class.{0,1} A := row.{0,1} A Sp F Unit
+def SpaceMaps (A : WeakCat 0) := WeakMap.{0,1} A Sp
+def CatMaps (A : WeakCat 0) := WeakMap.{0,2} A SpaceClassifier.V
+def diagram (A : WeakCat 0) :=
+  WeakMap.postcomposeWeak.{0,1,2} A Sp SpaceClassifier.V SpaceClassifier.lift
+def whole (A : WeakCat 0) (F : Diag A) :=
+  WeakMap.apply.{1,2} (SpaceMaps A) (CatMaps A) (diagram A) F
+
+theorem object (A : WeakCat 0) (F : Diag A) (x : WObj A) :
+    WView.{1} (WeakMap.apply.{0,2} A SpaceClassifier.V (whole A F) x) =
+      fibre.{0,1} A (values A F) x := rfl
+
+theorem onMaps (A : WeakCat 0) (F : Diag A) (x y : WObj A) (p : Arrow A x y)
+    (u : D A F x) :
+    Presented.send.{0,1} A (values A F) x y p (fun (_ : Unit) => u) =
+      (fun (_ : Unit) => SplitAction.send A F x y p u) := rfl
+
+def Total (A : WeakCat 0) (F : Diag A) := category.{0,1} A (values A F)
+def loc (A : WeakCat 0) (F : Diag A) (x : WObj A) (u : D A F x) :
+    WObj.{1} (Total A F) := (x,fun (_ : Unit) => u)
+
+theorem overArrow (A : WeakCat 0) (F : Diag A) (x y : WObj A) (p : Arrow A x y)
+    (u : D A F x) (v : D A F y) :
+    over.{0,1} A (values A F) x y p (fun (_ : Unit) => u) (fun (_ : Unit) => v) =
+      WView.{1} (SpaceHom.fibre A (NativeAction.forget.{0,1} A Sp F) x y u v p) := rfl
+
+def Edge (A : WeakCat 0) (F : Diag A) (x y : WObj A)
+    (u : D A F x) (v : D A F y) :=
+  Sigma (p : Arrow A x y), SplitAction.send A F x y p u = v
+
+def from (A : WeakCat 0) (F : Diag A) (x y : WObj A) (u : D A F x) (v : D A F y)
+    (w : Edge A F x y u v) :
+    Arrow.{1} (Total A F) (loc A F x u) (loc A F y v) :=
+  (w.fst,SpaceHom.back A (NativeAction.forget.{0,1} A Sp F) x y u v w.fst w.snd)
+
+def read (A : WeakCat 0) (F : Diag A) (x y : WObj A) (u : D A F x) (v : D A F y)
+    (w : Arrow.{1} (Total A F) (loc A F x u) (loc A F y v)) :
+    Edge A F x y u v :=
+  (w.fst,SpaceHom.out A (NativeAction.forget.{0,1} A Sp F) x y u v w.fst w.snd)
+
+def edges (A : WeakCat 0) (F : Diag A) (x y : WObj A) (u : D A F x) (v : D A F y) :
+    Arrow.{1} (Total A F) (loc A F x u) (loc A F y v) ≃ Edge A F x y u v :=
+  Equiv.ofInverseData (Arrow.{1} (Total A F) (loc A F x u) (loc A F y v)) (Edge A F x y u v)
+    (read A F x y u v,(from A F x y u v,((fun _ => rfl),fun _ => rfl)))
+
+theorem joint (A : WeakCat 0) (a x y : WObj A)
+    (p q : Arrow A x y) (h : Arrow (WHom A x y) p q) :
+    let P := WHom A x y
+    let U := WeakMap (WHom A a x) (WHom A a y)
+    let f := WPost A a x y p
+    let g := WPost A a x y q
+    WeakMap.apply (WHom P p q) (WHom U f g) (change A (represent A a) x y p q) h =
+      CurriedInterchange.second A a x y p q h := rfl
+
+end Classify

@@ -1,0 +1,41 @@
+/- Apply the general exchange beta rule at the identity. Keep both
+   units, of the diagram itself and of the change of universe. -/
+import Yoneda.RaiseDiagrams
+import Yoneda.DiagramAction
+open Coherent
+open WeakDiagrams
+open LocalFibre
+open Marked
+open DiagramAction
+open ReversibleEdge
+namespace EvaluationUnit
+
+def maps.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :=
+  let T := U.{i} (X.{i} A G a)
+  WeakMap.thenWeak.{i+2,i+2,i+2} T (S.{i} A G a) T (extension.{i} A G a) (evaluation.{i} A G a)
+
+def first.{i} (A : WeakCat i) (G : WObj.{i+2} (D.{i} A)) (a : WObj.{i} A) :
+    let T := U.{i} (X.{i} A G a)
+    Edge.{i+3} (M.{i+2,i+2} T T) (WeakMap.identity.{i+2} T) (maps.{i} A G a) :=
+  let Y := X.{i} A G a
+  let T := U.{i} Y
+  let L := M.{i,i} Y Y
+  let H := M.{i+2,i+2} T T
+  let f := WeakMap.identity.{i} Y
+  let g := WeakCone.send.{i,i+1} A C.{i} G a a (WId.{i} A a)
+  let d := WLevelMap.{i,i+2}
+  let z := WeakMap.identity.{i+2} T
+  let f1 := RaiseDiagrams.map.{i,i,i+2} Y Y f
+  let g1 := RaiseDiagrams.map.{i,i,i+2} Y Y g
+  let final := maps.{i} A G a
+  let m := @from.{i+3} H z f1 (WeakMap.unit.{i+1,i+3} C.{i} C.{i+2} d Y)
+    (WeakMap.unitChoice.{i+1,i+3} C.{i} C.{i+2} d Y)
+  let k := @from.{i+1} L f g (WeakMap.unit.{i,i+1} A C.{i} G a)
+    (WeakMap.unitChoice.{i,i+1} A C.{i} G a)
+  let h := WeakMap.local.{i+1,i+3} C.{i} C.{i+2} d Y Y
+  let n := @send.{i+1,i+3} L H h f g k
+  let p := @reverse.{i+3} H final g1 (WSwapBeta.{i} A (Rep.{i} A a) (col.{i} A a) (row.{i} A a) G a (WId.{i} A a))
+    (WSwapBetaChoice.{i} A (Rep.{i} A a) (col.{i} A a) (row.{i} A a) G a (WId.{i} A a))
+  @follow.{i+3} H z g1 final (@follow.{i+3} H z f1 g1 m n) p
+
+end EvaluationUnit

@@ -1,0 +1,74 @@
+/- A variable diagram of contractible spaces is final at the
+   transformation level. Only the last step uses a path principle. -/
+import Yoneda.UniqueTarget
+import Yoneda.Decoder
+import Yoneda.NaturalSpace
+open UniqueTarget
+open SplitAction
+open FibreLaws
+namespace FinalSpaces
+
+def paths.{i} (n : Nat) : forall (X : Type i), Contr.{i} X -> below.{i} n (WView.{i} (Path X)) :=
+  Iteration.natural.{i+1}
+    (fun k => forall (X : Type i), Contr.{i} X -> below.{i} k (WView.{i} (Path X)))
+    (fun _ h => h)
+    (fun _ ih X c x y => ih (x = y) (PathCriterion.routes.{i} X c x y)) n
+
+def functions (X Y : Type) (c : Contr Y) : Contr.{1} (X -> Y) :=
+  let k := fun (_ : X) => c.fst
+  let p : forall (f : X -> Y), k = f := by
+    intro f
+    funext x
+    exact c.snd (f x)
+  (k,p)
+
+def through (K : WeakCat 0) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y)) :
+    local.{0,1} K Sp P Q :=
+  fun x y n => paths.{1} n (D K P x -> D K Q y) (functions (D K P x) (D K Q y) (c y))
+
+def directed (K : WeakCat 0) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y)) (n : Nat) :
+    fill.{1} n (SpaceSquare.T K P Q) :=
+  cells.{0,1} K Sp P Q (through K P Q c) n
+
+def natural (K : WeakCat 0) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y)) :
+    ActualNat.arrows.{0,1} K Sp P Q :=
+  NaturalSpace.add.{0,1} K Sp LocalFibre.spaces P Q (directed K P Q c 0)
+
+theorem object (K : WeakCat 0) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y))
+    (x : WObj K) (u : D K P x) :
+    point K P Q (natural K P Q c).fst x u = (c x).fst := rfl
+
+def unique (K : WeakCat 0) (d : Decoder.Law K) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y)) :
+    Contr.{1} (HomAt K P Q) :=
+  let h := directed K P Q c
+  (h 0,fun t => d P Q (h 0) t (h 1 (h 0) t))
+
+def uniqueNatural (K : WeakCat 0) (d : Decoder.Law K) (P Q : Diag K) (c : forall (y : WObj K), Contr (D K Q y)) :
+    Contr.{2} (ActualNat.arrows.{0,1} K Sp P Q) :=
+  let h := unique K d P Q c
+  let s := natural K P Q c
+  (s,fun t => NaturalSpace.sameRaw.{0,1} K Sp P Q s t (h.snd t.fst))
+
+def unit : Contr Unit := (tt,fun _ => rfl)
+def final (K : WeakCat 0) (d : Decoder.Law K) (P : Diag K) :
+    Contr.{1} (HomAt K P (SpaceYoneda.delta K Unit)) :=
+  unique K d P (SpaceYoneda.delta K Unit) (fun _ => unit)
+
+def zero (K : WeakCat 0) (Q : Diag K) : local.{0,1} K Sp (SpaceYoneda.delta K Empty) Q :=
+  fun _ y n =>
+    let X := D K Q y
+    let r : Empty -> X := by
+      intro x
+      cases x
+    let p : forall (f : Empty -> X), r = f := by
+      intro f
+      funext x
+      cases x
+    paths.{1} n (Empty -> X) (r,p)
+
+def initial (K : WeakCat 0) (d : Decoder.Law K) (Q : Diag K) :
+    Contr.{1} (HomAt K (SpaceYoneda.delta K Empty) Q) :=
+  let P := SpaceYoneda.delta K Empty
+  let h := cells.{0,1} K Sp P Q (zero K Q)
+  (h 0,fun t => d P Q (h 0) t (h 1 (h 0) t))
+end FinalSpaces

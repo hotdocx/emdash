@@ -1,0 +1,59 @@
+/- The first triangle gives a comparison after evaluation. Only
+   cancellation at the extended input remains as a parameter here. -/
+import Yoneda.LaxTriangle
+import Yoneda.UnitEquivalence
+open Marked
+open LocalFibre
+open SignedSite
+open DirectedYoneda
+open AtSection
+namespace ExtensionTriangle
+
+def evaluated.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B)
+    (u : WObj.{j} (H.{i,j} A a B F U)) :
+    let X := S.{i,j} A a B F U
+    let Y := H.{i,j} A a B F U
+    let s := give.{i,j} A a B F U u
+    let y := get.{i,j} A a B F U s
+    let g := secondBoundary.{i,j} A a B F U u
+    Arrow.{j} (WHom.{j} Y y y) (WId.{j} Y y)
+      (WeakCone.send.{max i j,j} X Y (evaluate.{i,j} A a B F U) s s g) :=
+  let X := S.{i,j} A a B F U
+  let W : StrictCat j := Hom B U (WeakMap.apply.{i,j} A (WView.{j} B) F a)
+  let Y := WView.{j} W
+  let s := give.{i,j} A a B F U u
+  let y := get.{i,j} A a B F U s
+  let k := give.{i,j} A a B F U y
+  let z := get.{i,j} A a B F U k
+  let v := evaluate.{i,j} A a B F U
+  let e := extension.{i,j} A a B F U
+  let c := leave.{i,j} A a B F U s
+  let d := WeakCone.send.{max i j,j} X Y v k s c
+  let h := enter.{i,j} A a B F U
+  let r := WeakCone.send.{j,max i j} Y X e u y (h u)
+  let t := WeakCone.send.{max i j,j} X Y v s k r
+  let m := UnitMotion.change.{j} W (VE.{i,j} A a B F U) (eta.{i,j} A a B F U)
+    (UnitEquivalence.unit.{i,j} A a B F U) u
+  let p := liftPost.{j} Y y z y d (h y) t m
+  let H0 := WHom.{j} Y y y
+  let g := WComp.{j} H0 (WId.{j} Y y) (WComp.{j} Y y z y d (h y)) (WComp.{j} Y y z y d t)
+    p (first.{i,j} A a B F U s)
+  WComp.{j} H0 (WId.{j} Y y) (WComp.{j} Y y z y d t)
+    (WeakCone.send.{max i j,j} X Y v s s (secondBoundary.{i,j} A a B F U u))
+    (WeakMap.pair.{max i j,j} X Y v s k s r c) g
+
+def second.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B)) (U : Obj B)
+    (u : WObj.{j} (H.{i,j} A a B F U)) :
+    let X := S.{i,j} A a B F U
+    let s := give.{i,j} A a B F U u
+    let y := get.{i,j} A a B F U s
+    let g := secondBoundary.{i,j} A a B F U u
+    InverseTree.Proof.{max i j} X (give.{i,j} A a B F U y) s (leave.{i,j} A a B F U s) ->
+    Arrow.{max i j} (WHom.{max i j} X s s) (WId.{max i j} X s) g :=
+  let X := S.{i,j} A a B F U
+  let Y := H.{i,j} A a B F U
+  let s := give.{i,j} A a B F U u
+  let g := secondBoundary.{i,j} A a B F U u
+  fun h => LaxTriangle.finish.{max i j,j} X Y (evaluate.{i,j} A a B F U) (extension.{i,j} A a B F U)
+    (eps.{i,j} A a B F U) s g h (evaluated.{i,j} A a B F U u)
+end ExtensionTriangle

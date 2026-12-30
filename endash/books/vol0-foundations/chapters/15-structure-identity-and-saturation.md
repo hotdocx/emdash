@@ -197,9 +197,10 @@ structure-identity theorem: package identity is equivalent to
 of univalence propagating through an evidence field.
 
 Fourth, ordinary isomorphism evidence supplies a recursive inverse
-witness, and finite `IsNCat` evidence yields the expected
-object-truncation bound. These maps organize nearby notions without asserting
-the missing reverse object-identity comparison.
+witness. In the other direction a path of objects gives an
+identity-induced arrow. Combining these facts into a comparison
+of paths and equivalences requires a univalence hypothesis. The
+homwise height test alone does not provide it.
 
 <!-- evidence:LOGIC-TRUNCATION-EVIDENCE-PROP -->
 <!-- evidence:EQUIV-EVIDENCE-PROP -->

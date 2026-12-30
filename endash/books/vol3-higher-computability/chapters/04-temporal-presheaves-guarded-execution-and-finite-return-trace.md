@@ -41,9 +41,14 @@ $$
 $$
 
 Every stagewise guarded step $\mathrm{step} : \prod_{n : \mathbb{N}} \bigl(\triangleright F(n) \to F(n)\bigr)$
-possesses a unique stage-indexed fixed point `Computability.guardedFix` unfolding
+defines a stage-indexed solution `Computability.guardedFix` unfolding
 judgmentally by `rfl` at stage $0$ (`Computability.guardedFix_zero`) and stage $m + 1$
-(`Computability.guardedFix_succ`).
+(`Computability.guardedFix_succ`). Uniqueness of the values
+for any other solution of those same equations follows by
+induction on the stage. At a successor apply the step to the
+induction path. This is ordinary recursion over finite stages.
+It imposes no productivity condition on an arbitrary program,
+and it gives no rule for solving unguarded equations.
 <!-- evidence:VOL3-CH4-GUARDED-LATER-FIXPOINT -->
 
 ## 4.2 Fuel Monotonicity, Untruncated Output Uniqueness, and Traced Feedback

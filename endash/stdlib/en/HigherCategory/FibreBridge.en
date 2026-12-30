@@ -1,0 +1,51 @@
+import HigherCategory.WeakFibreStep
+import HigherCategory.NativeContra
+import HigherCategory.NativeHomd
+open WeakFibre
+namespace FibreBridge
+
+def include.{j} (U V : StrictCat j) :
+    WObj.{j+1} (WeakMap.{j+1,j} (WView.{j+1} (FunCatCart U V)) (WeakMap.{j,j} (WView.{j} U) (WView.{j} V))) :=
+  let K : StrictCat j := FunCatCart U V
+  let L : StrictCat j := FunCatLax U V
+  let M := WeakMap.{j,j} (WView.{j} U) (WView.{j} V)
+  let change := (compGrayCart U V V).map0 (idCat (CatCart j) V)
+  WeakMap.thenWeak.{j+1,j,j} (WView.{j+1} K) (WView.{j} L) M
+    (WeakMap.promote.{j+1,j} K L change) (WeakMap.include.{j,j} U V)
+
+def up.{i,j} (A : WeakCat i) (F : NativeHomd.Family.{i,j} A) :=
+  fun (x : WObj.{i} A) => WView.{j} (NativeHomd.fibre.{i,j} A F x)
+
+def forward.{i,j} (A : WeakCat i) (F : NativeHomd.Family.{i,j} A) :
+  Positive.{i,j} A (up.{i,j} A F) :=
+  fun x y =>
+    let U : StrictCat j := NativeHomd.fibre.{i,j} A F x
+    let V : StrictCat j := NativeHomd.fibre.{i,j} A F y
+    let M := WeakMap.{j,j} (WView.{j} U) (WView.{j} V)
+    LaxMap.thenWeak.{i,j+1,j} (WHom.{i} A x y) (WView.{j+1} (FunCatCart U V)) M
+      (NativeHomd.local.{i,j} A F x y) (include.{j} U V)
+
+def down.{i,j} (A : WeakCat i) (F : NativeContra.Family.{i,j} A) :=
+  fun (x : WObj.{i} A) => WView.{j} (NativeContra.fibre.{i,j} A F x)
+
+def backward.{i,j} (A : WeakCat i) (F : NativeContra.Family.{i,j} A) :
+  Negative.{i,j} A (down.{i,j} A F) :=
+  fun x y =>
+    let U : StrictCat j := NativeContra.fibre.{i,j} A F x
+    let V : StrictCat j := NativeContra.fibre.{i,j} A F y
+    let M := WeakMap.{j,j} (WView.{j} V) (WView.{j} U)
+    LaxMap.thenWeak.{i,j+1,j} (WHom.{i} A x y) (WView.{j+1} (FunCatCart V U)) M
+      (NativeContra.local.{i,j} A F x y) (include.{j} V U)
+
+theorem positive.{i,j} (A : WeakCat i) (F : NativeHomd.Family.{i,j} A)
+    (x : WObj.{i} A) (u : WObj.{j} (up.{i,j} A F x)) (y : WObj.{i} A) (v : WObj.{j} (up.{i,j} A F y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  plus.{i,j} A (up.{i,j} A F) (forward.{i,j} A F) x u y v p =
+    WView.{j} (NativeHomd.dependent.{i,j} A F x u y v p) := rfl
+
+theorem negative.{i,j} (A : WeakCat i) (F : NativeContra.Family.{i,j} A)
+    (x : WObj.{i} A) (u : WObj.{j} (down.{i,j} A F x)) (y : WObj.{i} A) (v : WObj.{j} (down.{i,j} A F y))
+    (p : WObj.{i} (WHom.{i} A x y)) :
+  minus.{i,j} A (down.{i,j} A F) (backward.{i,j} A F) x u y v p =
+    WView.{j} (NativeContra.dependent.{i,j} A F x u y v p) := rfl
+end FibreBridge

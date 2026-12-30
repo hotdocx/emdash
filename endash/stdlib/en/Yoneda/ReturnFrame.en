@@ -1,0 +1,56 @@
+/- Project the actual comparison between the two forms of return. -/
+import Yoneda.StableInput
+open LocalFibre
+open Marked
+open ConeRestriction
+open ConeEvaluation
+open ReversibleEdge
+namespace ReturnFrame
+
+def image.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} K B U Q)) :
+    let T := test.{i,j} K B U Q
+    let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q s x)
+    Edge.{max i j} (WHom.{max i j} T v s) (WholeReturn.component.{i,j} K B x h U Q s)
+      (returns.{i,j} K B x h U Q s) :=
+  let n := test.{i,j} K B U Q
+  let L := M.{i,j} K B
+  let P := constant.{i,j} K B U
+  let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q s x)
+  let w := WComp.{max i j} L P P Q s (WId.{max i j} L P)
+  let m := compare.{i,j} K B x h P Q s
+  let r := WRight.{max i j} L P Q s
+  let a := WComp.{max i j} n v v w m (WId.{max i j} n v)
+  let b := WComp.{max i j} n w w s r (WId.{max i j} n w)
+  let R := WHom.{max i j} n w s
+  let N := WHom.{max i j} n v w
+  let H := WHom.{max i j} n v s
+  let t := WComp.{max i j} n v w s
+  let f := @from.{max i j} R b r (WRight.{max i j} n w s r) (WRightChoice.{max i j} n w s r)
+  let g := @from.{max i j} N a m (WRight.{max i j} n v w m) (WRightChoice.{max i j} n v w m)
+  let e := @send.{max i j,max i j} R H (WPre.{max i j} n v w s a) b r f
+  let d := @send.{max i j,max i j} N H (WPost.{max i j} n v w s r) a m g
+  @follow.{max i j} H (t b a) (t r a) (t r m) e d
+
+theorem actual.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} K B U Q)) :
+    (image.{i,j} K B x h U Q s).fst = WholeReturn.compareAt.{i,j} K B x h U Q s := rfl
+
+def transfer.{i,j} (K : WeakCat i) (B : StrictCat j) (x : WObj.{i} K) (h : Cone.{i} K x)
+    (U : Obj B) (Q : Map.{i,j} K (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} K B U Q))
+    (p : ParameterFrame.Stable.{i,j} K B x h U Q s) :
+    let T := test.{i,j} K B U Q
+    let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q s x)
+    InverseTree.Proof.{max i j} T v s (WholeReturn.component.{i,j} K B x h U Q s) :=
+  let T := test.{i,j} K B U Q
+  let v := extend.{i,j} K B x h U Q (read.{i,j} K B U Q s x)
+  let H := WHom.{max i j} T v s
+  let a := WholeReturn.component.{i,j} K B x h U Q s
+  let b := returns.{i,j} K B x h U Q s
+  let f := image.{i,j} K B x h U Q s
+  let g := InverseTree.inverse.{max i j} H a b f.fst f.snd
+  let k := InverseTree.aim.{max i j} H a b f.fst
+  let q := ChosenReverse.reverse.{max i j} ObserveNative.world.{max i j} k f.snd
+  LiftMarks.turn.{max i j} T v s b a g p q
+
+end ReturnFrame

@@ -1,0 +1,49 @@
+/- Read the comparison at the presenting identity in the direct
+   coherent Hom. No marking on all arrows of the coslice is used. -/
+import Yoneda.RawWeight
+import Yoneda.CoherentRestriction
+open LocalFibre
+open Marked
+open DirectWeight
+open DirectEvaluation
+namespace DirectComparison
+
+def action.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :=
+  let D := w.{j} A (R.{j} A a)
+  let G := w.{j} A (weight.{j} A B F b)
+  TotalImage.atEdge.{j,j+1} (WView.{j} A) C.{j} D G (CoherentProjection.project.{j,j+1} (WView.{j} A) C.{j} D G s) a x f
+
+def compare.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    let t := get.{j} A (R.{j} A a) (weight.{j} A B F b) s x
+    Hom (Hom B b (F.map0 x)) (compCat B (F.map1 a x f) (value.{j} A B F a b s)) (t.map0 f) :=
+  (action.{j} A B F a b s x f).atObj (idCat A a)
+
+def returns.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    let atX := fun (z : WObj.{j+2} (direct.{j} A B F a b)) =>
+      (get.{j} A (R.{j} A a) (weight.{j} A B F b) z x).map0 f
+    Hom (Hom B b (F.map0 x)) (atX (extendAt.{j} A B F a b (value.{j} A B F a b s))) (atX s) :=
+  compare.{j} A B F a b s x f
+
+def mark.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    let D := w.{j} A (R.{j} A a)
+    let G := w.{j} A (weight.{j} A B F b)
+    TotalImage.condition.{j,j+1} (WView.{j} A) C.{j} D G (CoherentProjection.project.{j,j+1} (WView.{j} A) C.{j} D G s) a x f :=
+  let D := w.{j} A (R.{j} A a)
+  let G := w.{j} A (weight.{j} A B F b)
+  AllMixed.first.{j,j+1} (WView.{j} A) C.{j} D G s (a,(x,f))
+
+def atInput.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (s : WObj.{j+2} (direct.{j} A B F a b)) (x : Obj A) (f : Hom A a x) :
+    let t := get.{j} A (R.{j} A a) (weight.{j} A B F b) s x
+    LiftMarks.Mark.{j+1} (WView.{j+1} (Hom B b (F.map0 x)))
+      (compCat B (F.map1 a x f) (value.{j} A B F a b s)) (t.map0 f) (returns.{j} A B F a b s x f) :=
+  let D := w.{j} A (R.{j} A a)
+  let G := w.{j} A (weight.{j} A B F b)
+  let t := CoherentProjection.project.{j,j+1} (WView.{j} A) C.{j} D G s
+  RawWeight.reversible.{j} A B F a b t x f (mark.{j} A B F a b s x f)
+
+end DirectComparison

@@ -1,0 +1,43 @@
+/- Reassociate the two dependent pairs. Both components of the
+   base completion remain parameters of the upper problem. -/
+import Yoneda.FinalPower
+open FibreLaws
+namespace HornFibre
+
+def Filled (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type) :=
+  Sigma (s : Sigma (b : B), P b), Sigma (v : Q s.fst), R s.fst s.snd v
+def Over (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type) :=
+  Sigma (t : Sigma (b : B), Q b), Sigma (m : P t.fst), R t.fst m t.snd
+
+def split (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type)
+    (t : Filled B P Q R) : Over B P Q R :=
+  ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd))
+def pack (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type)
+    (t : Over B P Q R) : Filled B P Q R :=
+  ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd))
+
+def decompose (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type) :
+    Filled B P Q R ≃ Over B P Q R :=
+  Equiv.ofInverseData (Filled B P Q R) (Over B P Q R)
+    (split B P Q R,(pack B P Q R,((fun _ => rfl),fun _ => rfl)))
+
+def complete (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type)
+    (base : Contr (Sigma (b : B), Q b))
+    (fibre : forall (b : B) (v : Q b), Contr (Sigma (m : P b), R b m v)) :
+    Contr (Filled B P Q R) :=
+  let T := Sigma (b : B), Q b
+  let U := fun (t : T) => Sigma (m : P t.fst), R t.fst m t.snd
+  let h := FinalPower.sum T U base (fun t => fibre t.fst t.snd)
+  (pack B P Q R h.fst,fun z => congrArg (pack B P Q R) (h.snd (split B P Q R z)))
+
+def Result (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type) :=
+  Sigma (_ : Filled B P Q R ≃ Over B P Q R),
+  Sigma (_ : forall (b : B) (v : Q b), Contr (Sigma (m : P b), R b m v)),
+    Contr (Filled B P Q R)
+
+def solve (B : Type) (P Q : B -> Type) (R : forall (b : B), P b -> Q b -> Type)
+    (base : Contr (Sigma (b : B), Q b))
+    (fibre : forall (b : B) (v : Q b), Contr (Sigma (m : P b), R b m v)) :
+    Result B P Q R :=
+  (decompose B P Q R,(fibre,complete B P Q R base fibre))
+end HornFibre

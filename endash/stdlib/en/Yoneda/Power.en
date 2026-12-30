@@ -1,0 +1,86 @@
+/- Maps of diagrams over a projection. Lift the whole change, with
+   both boundary paths, before choosing any terminal vertex. -/
+import HigherCategory.BasedMovement
+import Yoneda.FibreLaws
+import Yoneda.Parameters
+open FibreLaws
+namespace Power
+
+def Cat (X D : StrictCat 0) : StrictCat 0 := FunCatLax X D
+def post (X E D : StrictCat 0) (p : Functor E D) : Functor (Cat X E) (Cat X D) :=
+  (compGray X E D).map0 p
+def power (X E D : StrictCat 0) (p : Functor E D) (s : Functor X E) :
+    Functor X D := (post X E D p).map0 s
+
+theorem assoc (X E D : StrictCat 0) (p : Functor E D) (s : Functor X E)
+    (u v : Functor X X) (t : Hom (Cat X X) u v) :
+    (post X E D p).map1 ((post X X E s).map0 u) ((post X X E s).map0 v)
+      ((post X X E s).map1 u v t) =
+    (post X X D (power X E D p s)).map1 u v t := rfl
+theorem identity (X D : StrictCat 0) :
+    post X D D (Based.id D) = Based.id (Cat X D) := rfl
+
+def Fibre (E D : StrictCat 0) (p : Functor E D) (x : Obj D) :=
+  Sigma (u : Obj E), p.map0 u = x
+def Lift (E D : StrictCat 0) (p : Functor E D) (x y : Obj D)
+    (f : Hom D x y) (a : Fibre E D p x) (b : Fibre E D p y) :=
+  Sigma (h : Obj (Hom E a.fst b.fst)),
+    Parameters.xy (Obj D) (fun u v => Obj (Hom D u v)) (p.map0 a.fst) (p.map0 b.fst) x y
+      a.snd b.snd (p.map1 a.fst b.fst h) = f
+
+def Left (E D : StrictCat 0) (p : Functor E D) :=
+  forall (x y : Obj D) (f : Hom D x y) (a : Fibre E D p x),
+    Contr (Sigma (b : Fibre E D p y), Lift E D p x y f a b)
+
+def Sections (X E D : StrictCat 0) (p : Functor E D) (q : Functor X D) :=
+  Fibre (Cat X E) (Cat X D) (post X E D p) q
+
+def value (X E D : StrictCat 0) (p : Functor E D) (q : Functor X D) (c : Obj X)
+    (s : Sections X E D p q) : Fibre E D p (q.map0 c) :=
+  (s.fst.map0 c,congrArg (fun (k : Functor X D) => k.map0 c) s.snd)
+
+def constant (X E D : StrictCat 0) (p : Functor E D) (x : Obj D) (a : Fibre E D p x) :
+    Sections X E D p (Based.constant X D x) :=
+  (Based.constant X E a.fst,congrArg (Based.constant X D) a.snd)
+
+def Cone (X : StrictCat 0) (c : Obj X) :=
+  Obj (Hom (Cat X X) (Based.constant X X c) (Based.id X))
+def apex (X D : StrictCat 0) (c : Obj X) (t : Cone X c) (q : Functor X D) :
+    Obj (Hom (Cat X D) (Based.constant X D (q.map0 c)) q) :=
+  (post X X D q).map1 (Based.constant X X c) (Based.id X) t
+
+def Over (X E D : StrictCat 0) (p : Functor E D) (c : Obj X) (t : Cone X c)
+    (q : Functor X D) (a : Fibre E D p (q.map0 c)) (s : Sections X E D p q) :=
+  Lift (Cat X E) (Cat X D) (post X E D p) (Based.constant X D (q.map0 c)) q
+    (apex X D c t q) (constant X E D p (q.map0 c) a) s
+
+def applySection (X E D : StrictCat 0) (p : Functor E D) (c : Obj X) (t : Cone X c)
+    (q : Functor X D) (s : Sections X E D p q) :
+    Over X E D p c t q (value X E D p q c s) s :=
+  let k := power X E D p s.fst
+  Eq.rec (Functor X D) k
+    (fun u r => Over X E D p c t u (value X E D p u c (s.fst,r)) (s.fst,r))
+    (apex X E c t s.fst,rfl) q s.snd
+
+def Lifting (X E D : StrictCat 0) (p : Functor E D) :=
+  Left (Cat X E) (Cat X D) (post X E D p)
+
+def uniqueLift (X E D : StrictCat 0) (p : Functor E D) (l : Lifting X E D p)
+    (c : Obj X) (t : Cone X c) (q : Functor X D) (a : Fibre E D p (q.map0 c)) :
+    Contr (Sigma (s : Sections X E D p q), Over X E D p c t q a s) :=
+  l (Based.constant X D (q.map0 c)) q (apex X D c t q) (constant X E D p (q.map0 c) a)
+
+def extend (X E D : StrictCat 0) (p : Functor E D) (l : Lifting X E D p)
+    (c : Obj X) (t : Cone X c) (q : Functor X D) (a : Fibre E D p (q.map0 c)) :
+    Sections X E D p q :=
+  (uniqueLift X E D p l c t q a).fst.fst
+
+theorem eta (X E D : StrictCat 0) (p : Functor E D) (l : Lifting X E D p)
+    (c : Obj X) (t : Cone X c) (q : Functor X D) (s : Sections X E D p q) :
+    extend X E D p l c t q (value X E D p q c s) = s :=
+  let a := value X E D p q c s
+  let T := Sigma (v : Sections X E D p q), Over X E D p c t q a v
+  congrArg (fun (v : T) => v.fst)
+    ((uniqueLift X E D p l c t q a).snd (s,applySection X E D p c t q s))
+
+end Power

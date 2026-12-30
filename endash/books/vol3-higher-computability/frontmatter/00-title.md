@@ -1,6 +1,6 @@
 <a id="edition-notice"></a>
 
-## Volume III — `endash` Synthetic & Higher Computability Theory (`0.1.0-endash`)
+## Volume III — `endash` Synthetic & Higher Computability Theory (`1.0.0-endash`)
 
 This monograph is **Volume III** of the machine-checked `endash` series, building
 on **Volume 0** (*Functorial Type Theory: Univalent Foundations for Mathematics*,
@@ -8,11 +8,11 @@ on **Volume 0** (*Functorial Type Theory: Univalent Foundations for Mathematics*
 @vol1[edition-notice]), and **Volume II** (*Synthetic & Computational Algebraic
 Geometry*, @vol2[edition-notice]).
 
-Classical recursion theory is customarily presented externally over $\mathbb{N}$
-using unrestricted excluded middle to case-split on whether a machine halts. In
-contrast, Volume III develops **higher computability theory and realizability**
-inside `endash`'s constructive, univalent, functorial type theory (`0` postulated
-axioms across every kernel, standard-library, and `.en` theorem):
+**Foundations review, 29 December 2026.** Which data must a
+computation return? A clock can retain a directed transition,
+a completed run can return a witness and a truncation can
+record only the existence of such a witness. This distinction
+organizes the four parts of the book.
 
 - **Constructive Partiality & State Machines (Part I)**: Rosolini semidecidable
   dominances backed by `v2.1.0` propositional truncation `PropTrunc`
@@ -28,20 +28,19 @@ axioms across every kernel, standard-library, and `.en` theorem):
   partial combinatory algebras (@hct[10.3]).
 - **Higher Assemblies, Directed Turing Categories, & Hyland's Effective Topos
   (Part III)**: Higher assemblies and modest spaces (@hct[11.2]), Cockett–Hofstra
-  directed Turing categories in `StrictCat` and `GrayCat` (@hct[11.4]), the
-  realizability tripos and `SetQuot` construction of $\mathcal{E}\!\mathit{ff}$
+  factorization and directed clock iteration (@hct[11.4]), the
+  realizability predicates and `SetQuot` carriers of partial equivalence relations
   (@hct[12.3], @eff[EffectiveTopos.Realizability.Eff]), and Lawvere–Tierney
   modalities / Post's theorem (@hct[13.2]).
 - **Univalence Obstructions, Internal Church's Thesis, & Effective Analysis
   (Part IV)**: Tracked Boolean univalence vs. untracked excluded middle
   (@hct[14.2]), internal Church's Thesis with LCF `by cas_realizer` witness
-  extraction (@hct[15.2]), the non-existence of an unbounded partial-map
-  classifier on higher groupoids (@hct[thm:full-no-classifier]), and effective
+  extraction (@hct[15.2]), loop probes and two obstructions to coding families (@hct[thm:full-no-classifier]), and effective
   Cauchy reals, Specker sequences, and tracked chain homology (@hct[16.3]).
 
 <!-- evidence:HCT-SERIES-FOUNDATION -->
 
 > **Formal status — checked.** Evidence `HCT-SERIES-FOUNDATION` verifies the
-> `v2.1.0` kernel foundation in `Init.Prelude` (`PropTrunc.empty_elim`,
+> truncation and tree operations introduced in `v2.1.0` in `Init.Prelude` (`PropTrunc.empty_elim`,
 > `WType.rec`, `SetQuot.sound`) and LCF computability tactics (`cas_pca`,
 > `cas_trace`, `cas_realizer`) with `0` axioms.

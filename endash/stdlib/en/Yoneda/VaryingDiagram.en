@@ -1,0 +1,42 @@
+/- The extension is itself a component of the action of evaluation.
+   Its comparison varies on the whole input category, including
+   successive changes of a transformation of diagrams. -/
+import Yoneda.VaryingInput
+open WeakDiagrams
+open DiagramAction
+open Marked
+open Coherent
+open LocalFibre
+namespace VaryingDiagram
+
+def motion.{i} (A : WeakCat i) (a : WObj.{i} A)
+    (G H : WObj.{i+2} (D.{i} A)) (t : Arrow.{i+2} (D.{i} A) G H) :=
+  let K := D.{i} A
+  let R := Rep.{i} A a
+  let col := component.{i} A G H t a
+  let X0 := X.{i} A G a
+  let X1 := X.{i} A H a
+  let U0 := U.{i} X0
+  let U1 := U.{i} X1
+  let S0 := S.{i} A G a
+  let S1 := S.{i} A H a
+  let p := WPost.{i+2} K R G H t
+  let f := RaiseDiagrams.map.{i,i,i+2} X0 X1 col
+  let l := WeakMap.thenWeak.{i+2,i+2,i+2} U0 S0 S1 (extension.{i} A G a) p
+  let r := WeakMap.thenWeak.{i+2,i+2,i+2} U0 U1 S1 f (extension.{i} A H a)
+  let Y := M.{i+2,i+2} U0 S1
+  let s := CoherentProjection.project.{i+2,i+3} K C.{i+2} (P.{i} A a) (Q.{i} A a) (w.{i} A a)
+  let d := WeakMap.observe.{i+2,i+3} K C.{i+2} [P.{i} A a,Q.{i} A a,s] [G,H,t]
+  let eqv := WTurn.{i+2,i+3} K C.{i+2} [P.{i} A a,Q.{i} A a,w.{i} A a] [G,H,t]
+  @ReversibleEdge.from.{i+3} Y l r d eqv
+
+def further.{i} (A : WeakCat i) (a : WObj.{i} A) (G H : WObj.{i+2} (D.{i} A))
+    (s t : Arrow.{i+2} (D.{i} A) G H)
+    (m : Arrow.{i+2} (WHom.{i+2} (D.{i} A) G H) s t) :=
+  WTurn.{i+2,i+3} (D.{i} A) C.{i+2} [P.{i} A a,Q.{i} A a,w.{i} A a] [G,H,s,t,m]
+
+def family.{i} (A : WeakCat i) (a : WObj.{i} A) (G H : WObj.{i+2} (D.{i} A))
+    (u : WObj.{i} (X.{i} A G a)) :=
+  WAtComparisonChoice.{i+2,i+2} (D.{i} A) (P.{i} A a) (Q.{i} A a) (w.{i} A a) G H u
+
+end VaryingDiagram

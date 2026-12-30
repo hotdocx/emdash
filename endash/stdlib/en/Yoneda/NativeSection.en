@@ -1,0 +1,84 @@
+/- Compare the section action with native transformations. Only a
+   retraction is claimed for the unpresented native space. -/
+import Yoneda.WeakNaturality
+open WeakYoneda
+open LocalFibre
+open SplitAction
+namespace NativeSection
+
+def Maps (A : WeakCat 0) (a : WObj A) (F : Diag A) :=
+  WeakExtension.NatAt.{0,1} A Sp F Unit a
+def Native (A : WeakCat 0) (a : WObj A) (F : Diag A) := WObj.{1} (Maps A a F)
+
+def observe (A : WeakCat 0) (a : WObj A) (F : Diag A) (t : Native A a F)
+    (x : WObj A) (p : Arrow A a x) : D A F x :=
+  WeakExtension.look.{0,1} A Sp F Unit a t (x,p) tt
+def evaluate (A : WeakCat 0) (a : WObj A) (F : Diag A) (t : Native A a F) :=
+  observe A a F t a (WId A a)
+
+def include (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (t : Natural A a F d) : Native A a F :=
+  WeakExtension.extendAt.{0,1} A Sp F Unit a (fun _ => ev A a F d t)
+def recover (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (t : Native A a F) : Natural A a F d :=
+  WeakYoneda.extend A a F d (evaluate A a F t)
+
+theorem allPoints (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (s : Natural A a F d) (x : WObj A) (p : Arrow A a x) :
+    observe A a F (include A a F d s) x p = read A a F d s x p :=
+  determines A a F d s x p
+
+theorem back (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (s : Natural A a F d) :
+    recover A a F d (include A a F d s) = s :=
+  let u := allPoints A a F d s a (WId A a)
+  Eq.trans (congrArg (WeakYoneda.extend A a F d) u) (eta A a F d s)
+
+theorem projected (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (t : Native A a F) (x : WObj A) (p : Arrow A a x) :
+    observe A a F (include A a F d (recover A a F d t)) x p = observe A a F t x p :=
+  let e := congrArg (send A F a x p) (beta A a F d (evaluate A a F t))
+  let w := WeakExtension.compare.{0,1} A Sp F Unit a t (x,p)
+  Eq.trans e (congrArg (fun (k : Unit -> D A F x) => k tt) w)
+
+-- A realization need only preserve the displayed observations.
+-- It need not have been built from evaluation.
+def Realization (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F) :=
+  Sigma (i : Natural A a F d -> Native A a F),
+    forall (s : Natural A a F d) (x : WObj A) (p : Arrow A a x),
+      observe A a F (i s) x p = read A a F d s x p
+def standard (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F) :
+    Realization A a F d := (include A a F d,allPoints A a F d)
+
+def Graph (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) :=
+  Sigma (t : Native A a F), Sigma (s : Natural A a F d), r.fst s = t
+def pick (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) (s : Natural A a F d) : Graph A a F d r :=
+  (r.fst s,(s,rfl))
+def build (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) (u : D A F a) :=
+  pick A a F d r (WeakYoneda.extend A a F d u)
+
+theorem returns (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) (t : Graph A a F d r) :
+    build A a F d r (evaluate A a F t.fst) = t :=
+  let s := t.snd.fst
+  let c := r.snd s a (WId A a)
+  let h := Eq.trans (congrArg (WeakYoneda.extend A a F d) c) (eta A a F d s)
+  let k := WeakYoneda.extend A a F d (evaluate A a F (r.fst s))
+  let base := Eq.ndrec.{0,1} (Natural A a F d) k (fun v => pick A a F d r k = pick A a F d r v) rfl s h
+  Eq.rec.{1,1} (Native A a F) (r.fst s)
+    (fun u p => build A a F d r (evaluate A a F u) = (u,(s,p))) base t.fst t.snd.snd
+
+theorem applies (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) (u : D A F a) :
+    evaluate A a F (build A a F d r u).fst = u :=
+  Eq.trans (r.snd (WeakYoneda.extend A a F d u) a (WId A a)) (beta A a F d u)
+
+def all (A : WeakCat 0) (a : WObj A) (F : Diag A) (d : WeakYoneda.Data A a F)
+    (r : Realization A a F d) : Graph A a F d r ≃ D A F a :=
+  Equiv.ofInverseData (Graph A a F d r) (D A F a)
+    ((fun t => evaluate A a F t.fst),(build A a F d r,(returns A a F d r,applies A a F d r)))
+
+end NativeSection

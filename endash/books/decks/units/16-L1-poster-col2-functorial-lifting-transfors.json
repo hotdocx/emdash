@@ -1,8 +1,8 @@
 {
   "id": "L1-poster-col2-functorial-lifting-transfors",
   "level": "L1",
-  "title": "Poster Column II (Cards 4–6): Obj/Hom Unfolding, ω-Lifting, & Coinductive Transfors",
-  "summary": "Structural Obj/Hom unfolding and the FUN-HOM contravariant guard; functorial lambda abstraction and derivation-indexed ω-lifting; and coinductive ω-transfors, the 3-cell cylinder, and Q-free 2-periodic Σ±/Π.",
+  "title": "Poster column II · Directed abstraction and higher transformations",
+  "summary": "How variance controls the action of a binder, and how a transformation restricts before an input is chosen.",
   "volumeSlug": "vol0",
   "sectionAnchor": "chapter-2",
   "evidenceIds": [
@@ -11,7 +11,9 @@
     "CAT-DIRECTED-FAMILIES",
     "CAT-SIGMA-PI",
     "CAT-DEPENDENT-HOM",
-    "CAT-SIGMA-HOM"
+    "CAT-SIGMA-HOM",
+    "SIGNED-CONTEXT-AND-RESTRICTION",
+    "WEAK-MAPPING-PROFILES"
   ],
   "epistemicStatus": "checked",
   "audienceTags": ["specialist", "formal-audit"],
@@ -20,11 +22,11 @@
   "bridgeIn": {
     "id": "poster-col2-bridge",
     "kind": "title",
-    "heading": "Context: Column II — Direct Functorial & Transfor Calculus",
+    "heading": "From a variable to a map",
     "bullets": [
-      "Column II shows how `endash` synthesizes functorial action on morphisms, lax/oplax higher cylinders, and `Q`-free dependent `Hom` directly from well-moded terms."
+      "Which arguments can change, and in which order?"
     ],
-    "narration": "Column two of the poster explains the core engine of functorial type theory: structural Hom unfolding, automatic synthesis of functorial arrow actions, and coinductive higher transformations."
+    "narration": "A directed term has an action. The checker uses that action when it abstracts a variable, then reads it at successively higher arrows."
   },
   "slides": [
     {
@@ -59,13 +61,13 @@
       "id": "poster-card-5",
       "kind": "derivation",
       "kicker": "Poster Scene 07 · Card 5 · Functorial Calculus",
-      "heading": "Functor Abstraction $\\lambda^f x : A.\\, e$ & Recursive $\\omega$-Lifting",
+      "heading": "Abstraction keeps the whole action",
       "posterCardRef": "card-5",
       "epistemicBadge": "checked",
       "bullets": [
-        "**`FUN-INTRO` & `FUN-ETA`**: Writing $\\lambda^f x : A.\\, e$ over a semicolon binder $;\\, x :^{\\mathsf{fun}} A$ introduces a strict $\\omega$-functor satisfying judgmental $\\beta$ and $\\eta$.",
-        "**Automatic Arrow Action**: Applying $(\\lambda^f x.\\,e)_1[x_0, x_1]$ synthesizes $\\mathsf{lift}_x(e)_{x_0, x_1} : \\operatorname{Hom}_A(x_0, x_1) \\to \\operatorname{Hom}_B(e[x_0], e[x_1])$ by induction on the derivation of $e$.",
-        "**Strict Functoriality by Construction**: Constants lift to $\\mathsf{Const}(\\mathrm{id})$, variables to $\\mathrm{id}_{\\operatorname{Hom}}$, pairs componentwise, and `Hom(a,b)` to contravariant-covariant profunctor pre- and post-composition."
+        "`fun^f` introduces a strict functor from a functorial body.",
+        "`fun^w` introduces a weak map from an admissible action. A fixed argument gives evaluation on a varying map.",
+        "The following strict laws hold on the first judgment. A neutral weak action may retain a comparison."
       ],
       "formulas": [
         {
@@ -73,21 +75,21 @@
           "latex": "(\\lambda^f x.\\,e)_1[x_0, x_1](u) \\equiv \\mathsf{lift}_x(e)_{x_0,x_1}(u), \\qquad F_1(\\mathrm{id}_x) \\equiv \\mathrm{id}_{F_0(x)}, \\qquad F_1(g \\circ f) \\equiv F_1(g) \\circ F_1(f)"
         }
       ],
-      "narration": "Card five shows why users never have to write manual functoriality proofs for well-moded expressions. Introducing a functorial lambda over a semicolon stage binds a functorial variable x. Whenever that functor is applied to a morphism u from x zero to x one, the evaluator recursively lifts the body e along its typing derivation—mapping constants to identity arrows, pairs componentwise, and Hom terms to pre- and post-composition—guaranteeing strict identity and composition preservation judgmentally.",
-      "bookProse": "Derivation-indexed $\\omega$-lifting iterates arbitrarily deep into 2-cells and $n$-cells because $\\mathsf{lift}_x(e)_{x_0, x_1}$ is itself a strict functor between hom-categories.",
+      "narration": "For strict abstraction, the derivation determines the action on arrows and on their higher cells. With weak abstraction we can leave a whole diagram variable and evaluate it at a fixed point. Changing the diagram now returns the component of a transformation.",
+      "bookProse": "`fun^f` and `fun^w` check distinct judgments. A function on the underlying type of objects has too little information to give an arbitrary directed action.",
       "crossRefs": ["endash:StrictCat.toCat1"]
     },
     {
       "id": "poster-card-6",
       "kind": "diagram",
-      "kicker": "Poster Scene 08 · Card 6 · Higher Cylinders & Dependent Types",
-      "heading": "Coinductive $\\omega$-Transfors, 3-Cell Cylinders, & `Q`-Free $\\Sigma^\\pm / \\Pi$",
+      "kicker": "Poster scene 08 · Card 6 · A coherent comparison",
+      "heading": "Two rows on the whole input Hom",
       "posterCardRef": "card-6",
       "epistemicBadge": "checked",
       "bullets": [
-        "**Coinductive $\\mathsf{Transf}^\\pm(F, G)$**: Objects are transformations $\\alpha$ with point components $\\alpha_x$ and lax/oplax naturality squares $\\alpha_{\\mathsf{lax}}(x,y)_f : G_1(f) \\circ \\alpha_x \\Rightarrow \\alpha_y \\circ F_1(f)$.",
-        "**Higher Modification Cylinders**: A 2-cell $\\theta : \\alpha \\Rrightarrow \\beta$ carries a 3-cell cylinder $\\theta_{\\mathsf{lax}}(x,y)_f$ pasting $\\beta_{\\mathsf{lax}}(f) \\circ (G_1(f) \\triangleright \\theta_x) \\Rrightarrow (\\theta_y \\triangleleft F_1(f)) \\circ \\alpha_{\\mathsf{lax}}(f)$.",
-        "**2-Periodic `Q`-Free $\\Sigma^\\pm_C E$ & Ends $\\Pi_C E$**: Total homs alternate $\\Sigma^+ \\leftrightarrow \\Sigma^-$ under $O = \\mathsf{totalOp}$, evaluating `homd` directly without auxiliary presheaf ladders."
+        "For $s:F\\Rightarrow G$ the off-diagonal action at $f:x\\to y$ is $s_y F(f)$.",
+        "The square compares $G(f)s_x$ to $s_y F(f)$. It can vary with f.",
+        "`WLocalComparison` restricts a coherent transformation to this pair of maps. Further restriction keeps both endpoints."
       ],
       "diagram": {
         "version": 1,
@@ -98,15 +100,15 @@
           { "name": "gy", "label": "$G(y)$", "left": 450, "top": 165 }
         ],
         "arrows": [
-          { "from": "fx", "to": "gx", "label": "$\\eta_x \\Rrightarrow \\varepsilon_x$" },
-          { "from": "fx", "to": "fy", "label": "$F_1(f)$", "label_alignment": "under" },
-          { "from": "gx", "to": "gy", "label": "$G_1(f)$" },
-          { "from": "fy", "to": "gy", "label": "$\\eta_y \\Rrightarrow \\varepsilon_y$", "label_alignment": "under" },
-          { "from": "fx", "to": "gy", "label": "$\\theta_{\\mathsf{lax}}(x,y)_f$", "style": { "body": { "name": "dashed" } } }
+          {"from": "fx", "to": "gx", "label": "$s_x$"},
+          {"from": "fx", "to": "fy", "label": "$F(f)$", "label_alignment": "under"},
+          {"from": "gx", "to": "gy", "label": "$G(f)$"},
+          {"from": "fy", "to": "gy", "label": "$s_y$", "label_alignment": "under"},
+          {"from": "fx", "to": "gy", "label": "$s[f]$", "style": {"body": {"name": "dashed"}}}
         ]
       },
-      "narration": "Card six governs higher natural transformations and directed dependent types. The hom-category of Transf plus F G is defined coinductively: a modification theta between lax transformations alpha and beta consists of point two-cells theta x together with a coherent three-cell naturality cylinder across every arrow f. Paired with our Constant-Section Theorem, two-periodic Sigma plus-minus and dependent ends Pi evaluate directed dependent homs directly without any external profunctor Q-ladder.",
-      "bookProse": "Because `O = totalOp` flips `Sigma+` into `Sigma-` and back at period 2, `Hom_{Sigma+ C E}` unfolds in closed form at every cell dimension.",
+      "narration": "In the ordinary lax convention the named action takes the route down and then across. The other route has a comparison towards it. When the transformation is coherent, restrict it to the whole input Hom. Changing the input arrow still remembers both routes. Reversing the mixed comparison does not reverse the components.",
+      "bookProse": "In the signed total an arrow has a base component and a label. At the next Hom the sign changes. A weak operation can carry a diagram together with its leg into that total while the resulting diagram is lax.",
       "crossRefs": ["endash:Cubical.homdc_representable_beta", "endash:Simplicial.tetrahedron_all_four_faces"]
     }
   ]

@@ -1,0 +1,84 @@
+import HigherCategory.Weakening
+import Yoneda.CoherentProjection
+import Yoneda.NaturalTests
+import HigherCategory.InverseClosure
+open Coherent
+open LocalFibre
+open Marked
+open CoherentProjection
+namespace CrossFromExchange
+
+def earlier.{j} (A B D : WeakCat j) (P Q : Map.{j,j} A B) (F G : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B P Q)) (t : WObj.{j+1} (T.{j,j} B D F G)) :=
+  let J := M.{j,j} A D
+  let n := WeakMap.thenWeak.{j,j,j} A B D
+  let p := WeakCone.send.{j+1,j+1} (M.{j,j} A B) J (WPost.{j+1} C.{j} A B D F) P Q s
+  let q := WeakCone.send.{j+1,j+1} (M.{j,j} B D) J (WPre.{j+1} C.{j} A B D Q) F G t
+  WComp.{j+1} J (n P F) (n Q F) (n Q G) q p
+
+def later.{j} (A B D : WeakCat j) (P Q : Map.{j,j} A B) (F G : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B P Q)) (t : WObj.{j+1} (T.{j,j} B D F G)) :=
+  let J := M.{j,j} A D
+  let n := WeakMap.thenWeak.{j,j,j} A B D
+  let p := WeakCone.send.{j+1,j+1} (M.{j,j} B D) J (WPre.{j+1} C.{j} A B D P) F G t
+  let q := WeakCone.send.{j+1,j+1} (M.{j,j} A B) J (WPost.{j+1} C.{j} A B D G) P Q s
+  WComp.{j+1} J (n P F) (n P G) (n Q G) q p
+
+def atPoint.{j} (A D : WeakCat j) (L R : Map.{j,j} A D) (x : WObj.{j} A) :=
+  let M0 := M.{j,j} A D
+  let S := T.{j,j} A D L R
+  let V := Coherent.rawHom.{j,j} A D L R
+  let a := WeakMap.apply.{j,j} A D
+  let W := WHom.{j} D (a L x) (a R x)
+  let p := WeakMap.local.{j+1,j} M0 (WeakMap.{j,j} A D) (raw.{j,j} A D) L R
+  WeakMap.thenWeak.{j+1,j,j} S V W p (WeakCone.value.{j,j} A D L R x)
+
+def square.{j} (A B D : WeakCat j) (P Q : Map.{j,j} A B) (F G : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B P Q)) (t : WObj.{j+1} (T.{j,j} B D F G)) (x : WObj.{j} A) :=
+  let u := WeakMap.thenWeak.{j,j,j} A B D P F
+  let v := WeakMap.thenWeak.{j,j,j} A B D Q G
+  let a := WeakMap.apply.{j,j} A D
+  let K := WHom.{j} D (a u x) (a v x)
+  let X := T.{j,j} A D u v
+  let h := atPoint.{j} A D u v x
+  let l := later.{j} A B D P Q F G s t
+  let r := earlier.{j} A B D P Q F G s t
+  WeakCone.send.{j+1,j} X K h l r (WBackExchange.{j+1} C.{j} A B D P Q F G s t)
+
+theorem original.{j} (A B D : WeakCat j) (P Q : Map.{j,j} A B) (F G : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B P Q)) (t : WObj.{j+1} (T.{j,j} B D F G)) (x : WObj.{j} A) :
+    let a := WeakMap.apply.{j,j} A B
+    let f := WeakCone.component.{j,j} A B P Q (project.{j,j} A B P Q s) x
+    square.{j} A B D P Q F G s t x =
+      WeakMap.observe.{j,j} B D [F,G,project.{j,j} B D F G t] [a P x,a Q x,f] := rfl
+
+def proof.{j} (A B D : WeakCat j) (P Q : Map.{j,j} A B) (F G : Map.{j,j} B D)
+    (s : WObj.{j+1} (T.{j,j} A B P Q)) (t : WObj.{j+1} (T.{j,j} B D F G)) (x : WObj.{j} A) :
+    let a := WeakMap.apply.{j,j} A B
+    let f := WeakCone.component.{j,j} A B P Q (project.{j,j} A B P Q s) x
+    let p := NaturalTests.mixed.{j,j} 0 B D (F,(G,project.{j,j} B D F G t)) 0 (a P x,(a Q x,f))
+    InverseTree.Proof.{j} p.fst p.snd.fst p.snd.snd.fst p.snd.snd.snd :=
+  let u := WeakMap.thenWeak.{j,j,j} A B D P F
+  let v := WeakMap.thenWeak.{j,j,j} A B D Q G
+  let a := WeakMap.apply.{j,j} A D
+  let K := WHom.{j} D (a u x) (a v x)
+  let X := T.{j,j} A D u v
+  let h := atPoint.{j} A D u v x
+  let l := later.{j} A B D P Q F G s t
+  let r := earlier.{j} A B D P Q F G s t
+  let e := WExchange.{j+1} C.{j} A B D P Q F G s t
+  let q := WExchangeChoice.{j+1} C.{j} A B D P Q F G s t
+  let z := WBackExchange.{j+1} C.{j} A B D P Q F G s t
+  let o := WReverseChoice.{j+1} X r l e q
+  InverseClosure.apply.{j+1,j} X K h l r z (InverseTree.chosen.{j+1} X l r z o)
+
+def atArrow.{j} (B D : WeakCat j) (F G : Map.{j,j} B D)
+    (t : WObj.{j+1} (T.{j,j} B D F G)) (x y : WObj.{j} B) (f : Arrow.{j} B x y) :
+    let p := NaturalTests.mixed.{j,j} 0 B D (F,(G,project.{j,j} B D F G t)) 0 (x,(y,f))
+    InverseTree.Proof.{j} p.fst p.snd.fst p.snd.snd.fst p.snd.snd.snd :=
+  let A := WView.{j} TerminalCat
+  let k := WConstantDiagrams.{j,j} A B
+  let s := WeakCone.send.{j,j+1} B (M.{j,j} A B) k x y f
+  proof.{j} A B D (WeakMap.constant.{j,j} A B x) (WeakMap.constant.{j,j} A B y) F G s t tt
+
+end CrossFromExchange

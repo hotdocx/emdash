@@ -2,9 +2,8 @@
 
 # Appendix E. Computation And Normalization In `endash`
 
-The prose uses equations freely, while `endash` distinguishes three operational
-levels of agreement so that kernel conversion stays fast, decidable on checked
-inputs, and free of ad-hoc rewrite rules.
+A proof may use an equation in three ways. It matters which one
+is intended when the two sides occur inside a dependent type.
 
 ## E.1 Three Forms Of Agreement
 
@@ -20,19 +19,24 @@ inputs, and free of ad-hoc rewrite rules.
    (`[AbGroup G]`, `[DecidableEq α]`) during `.en` elaboration. Every solved
    metavariable is substituted into an explicit Core term that the trusted
    kernel re-checks from scratch without unification rules.
-3. **Internal Propositional Equality (`Eq(A, x, y)` & `TypeEquiv`):**
-   First-class mathematical witnesses manipulated by `J`, `coe`, `funext`,
-   groupoid univalence `ua`, `.en` `calc` chains, and LCF-certified CAS
-   identities.
+3. **Internal witnesses.** Paths can be eliminated with `J` or
+   used for transport. The notation `≃ᵢ` records a selected inverse
+   with two homotopies. The notation `≃` uses contractible fibres.
+   `Equiv.ofInverseData` passes from the first to the second.
+   Applying univalence then yields a path of types. A directed
+   comparison requires its own reversal or path hypothesis.
 
 ## E.2 Direct `Q`-Free Semantic Owners
 
-Eliminating external rewrite files gives every categorical former a single
-semantic owner in `src/eval.ts` and `src/kernel_ops.ts`:
+The evaluator and semantic operations share responsibility for
+computing constructor applications.
 
-- **Bitstream Dualities (`{ diff, tail }`):** `op`, `co`, `coAbove2`, and
-  `totalOp` compose by $O(1)$ bitwise XOR without traversing term bodies,
-  preventing post-`Op` normal-form drift.
+- **Bitstream dualities.** `{ diff, tail, evenTail? }` represents
+  finitely many exceptions to a pair of odd and even tails.
+  Composition uses exclusive-or on the finite bit masks and the
+  two tails. It does not traverse the body of the term. The cost
+  of operations on large masks depends on their length.
+
 - **Direct `homd` and `homdc`:** Dependent homs of $\mathsf{Cat}_{\mathrm{cart}}$
   families and 2-periodic `Sigma(±)` totals normalize directly under NbE
   without the six-rung `Homd_coeff_cat` (`Q`) wrapper ladder.
@@ -44,10 +48,10 @@ semantic owner in `src/eval.ts` and `src/kernel_ops.ts`:
 
 ## E.3 Whole Homological Proof And LCF-Certified `BigInt` CAS
 
-In [Chapter 31](#chapter-31) (and throughout **Volume I**), `endash` combines
-abstract `0`-axiom diagram chases in `AbelianCat` (`Snake.six_term_exact`,
-`LES.exact_at_HB`—checking in `< 1.5 s`) with an untrusted exact `BigInt`
-computer-algebra engine (`src/cas/*`).
+[Chapter 31](#chapter-31) distinguishes a proof of exactness in a
+specified abelian group window (`LES.exact_at_HB`) from an exact
+integer computation on matrices. A concrete interpretation must
+identify the maps before it can transfer exactness.
 
 A tactic constructs a proof of the requested matrix equations. For
 `cas_basis_change` these are the two inverse equations on each side
@@ -66,9 +70,8 @@ evidence about the image and the kernel.
 
 ## E.4 Metatheoretic Boundary
 
-Passing all executable checks, negative soundness controls (`NC-1`..`NC-14c`),
-and `0`-axiom snapshot verifications establishes every checked theorem in the
-library relative to `endash`'s ~2,690-LOC trusted kernel. It does **not**
-constitute a formalized metatheorem proving global confluence, strong
-normalization, canonicity, or semantic soundness of the full combined calculus
-in an external model; see [Appendix G.7](#appendix-formal-presentation-g7).
+The verified declarations are relative to the trusted rules and
+the particular checker. The negative controls exercise known
+failure modes. They leave global confluence, strong normalization,
+canonicity and semantic soundness for the full combined calculus
+open. See [Appendix G.7](#appendix-formal-presentation-g7).

@@ -1,0 +1,62 @@
+/- The comparison is a single transformation. Recover its action
+   before fixing the source, then evaluate return at any vertex. -/
+import Yoneda.DirectedYoneda
+open Marked
+open LocalFibre
+open ConeRestriction
+open ConeEvaluation
+open DirectedYoneda
+namespace ConeMovements
+
+theorem square.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (P Q : Map.{i,j} X (WView.{j} B)) (s : WObj.{max i j} (Tr.{i,j} X B P Q)) (z : WObj.{i} X) :
+    let T := Tr.{i,j} X B P Q
+    let N := Tr.{i,j} X B (fromPoint.{i,j} X B x P) Q
+    let L := upper.{i,j} X B x h P Q
+    let R := lower.{i,j} X B x h P Q
+    let J := WeakMapGrayOplax.{max i j,max i j} T N
+    let K := WeakMapGrayOplax.evaluation.{max i j,max i j} T N s
+    let m := WeakCone.send.{max i j,max i j} J N K L R (whole.{i,j} X B x h P Q)
+    let l := WeakMap.apply.{max i j,max i j} T N L s
+    let r := WeakMap.apply.{max i j,max i j} T N R s
+    let ev := WeakCone.value.{i,j} X (WView.{j} B) (fromPoint.{i,j} X B x P) Q z
+    let D := WView.{j} (Hom B (value.{i,j} X B P x) (value.{i,j} X B Q z))
+    WeakCone.send.{max i j,j} N D ev l r m =
+      WeakMap.observe.{i,j} X (WView.{j} B) [P,Q,s] [x,z,leg.{i} X x h z] := rfl
+
+theorem atVertex.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (s : WObj.{max i j} (test.{i,j} X B U Q)) (z : WObj.{i} X) :
+    let T := test.{i,j} X B U Q
+    let P := constant.{i,j} X B U
+    let ev := WeakCone.value.{i,j} X (WView.{j} B) P Q z
+    let D := WView.{j} (Hom B U (value.{i,j} X B Q z))
+    let r := extend.{i,j} X B x h U Q (read.{i,j} X B U Q s x)
+    WeakCone.send.{max i j,j} T D ev r s (returns.{i,j} X B x h U Q s) =
+      WeakMap.observe.{i,j} X (WView.{j} B) [P,Q,s] [x,z,leg.{i} X x h z] := rfl
+
+theorem changeSeed.{i,j} (A : WeakCat i) (a : WObj.{i} A) (B : StrictCat j) (F : Map.{i,j} A (WView.{j} B))
+    (U : Obj B) (u v : Hom B U (value.{i,j} A B F a))
+    (m : Hom (Hom B U (value.{i,j} A B F a)) u v) (x : WObj.{i} A) (p : Arrow.{i} A a x) :
+    let T := S.{i,j} A a B F U
+    let Z := H.{i,j} A a B F U
+    let Y := H.{i,j} A x B F U
+    let X := Total.coslice.{i} A a
+    let ev := WeakCone.value.{i,j} X (WView.{j} B) (constant.{i,j} X B U) (pull.{i,j} A a B F) (x,p)
+    let t := give.{i,j} A a B F U
+    let w := WeakCone.send.{j,max i j} Z T (extension.{i,j} A a B F U) u v m
+    let fp := WeakCone.send.{i,j} A (WView.{j} B) F a x p
+    let kp := WPost.{j} (WView.{j} B) U (value.{i,j} A B F a) (value.{i,j} A B F x) fp
+    WeakCone.send.{max i j,j} T Y ev (t u) (t v) w = WeakCone.send.{j,j} Z Y kp u v m := rfl
+
+theorem changeSection.{i,j} (X : WeakCat i) (B : StrictCat j) (x : WObj.{i} X) (h : Cone.{i} X x)
+    (U : Obj B) (Q : Map.{i,j} X (WView.{j} B)) (s t : WObj.{max i j} (test.{i,j} X B U Q))
+    (m : Arrow.{max i j} (test.{i,j} X B U Q) s t) :
+    let T := test.{i,j} X B U Q
+    let P := constant.{i,j} X B U
+    let D := WView.{j} (Hom B U (value.{i,j} X B Q x))
+    let v := V.{i,j} X B x U Q
+    let e := E.{i,j} X B x h U Q
+    let r := fun (q : WObj.{max i j} T) => read.{i,j} X B U Q q x
+    WeakCone.send.{max i j,max i j} T T (upper.{i,j} X B x h P Q) s t m =
+      WeakCone.send.{j,max i j} D T e (r s) (r t) (WeakCone.send.{max i j,j} T D v s t m) := rfl
+end ConeMovements

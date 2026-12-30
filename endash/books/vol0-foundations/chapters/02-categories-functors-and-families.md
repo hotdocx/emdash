@@ -2,14 +2,18 @@
 
 # 2. Categories, Functors, And Directed Families
 
-An ordinary type family varies with a term in `Grpd(u)` and transports along
-invertible equality paths. A directed family varies with an object of a
-category $K : \mathsf{StrictCat}(u)$ and acts along directed arrows $p : k \to_K l$
-that need not be invertible. In `endash`, this directed action is built directly
-into the normalization-by-evaluation (NbE) kernel via bunched modal contexts,
-compact bitstream dualities, generic functorial variables, coinductive
-transformations, and 2-periodic dependent sums—eliminating the auxiliary
-`Q`-coefficient ladder required by earlier Dedukti/rewrite-rule prototypes.
+Moving an input $x$ to $y$ along a path transports every dependent
+term. A directed arrow $p:x\to y$ asks for more information. To
+act on $p$ the family must have directed action. Fixing a family
+of strict categories gives one calculation we will use throughout
+this volume. A movement starting at $u$ over $x$ and ending at
+$v$ over $y$ consists of $p$ together with an arrow $E(p)u\to v$.
+The two parts can themselves change.
+
+We first take a strict base with computational composition. Section
+2.7.2 uses the analogous construction with a lax diagram over a
+weak base. There we specify the kind of classifier and keep its
+comparisons explicit.
 
 For classical category-theoretic background, see [Mac Lane](#ref-mac-lane) and
 [Došen](#ref-dosen-cut-elimination); for higher-categorical context, see
@@ -96,7 +100,7 @@ $\operatorname{Hom}(1, 0) \simeq \mathsf{Empty}$ while $\operatorname{Hom}(0, 1)
 
 ## 2.3 Bunched Contexts And Generic Functorial Variables
 
-In `endash`, functors are introduced directly by **functorial lambda abstraction**
+In the strict fragment, a functor can be introduced by **functorial lambda abstraction**
 $\lambda^f x : A.\, t$ inside **bunched modal contexts** (`src/context.ts`):
 
 - a **comma** ($\Gamma, x : A$) adds an independent Cartesian sibling in the
@@ -240,13 +244,15 @@ elaboration and NbE evaluation.
 
 <!-- evidence:CAT-REPRESENTABLE -->
 
-> **Formal status — checked.** Evidence `CAT-REPRESENTABLE` covers covariant
-> representables, contravariant source reindexing, and Yoneda object
-> equivalences (`SIP.idToIso1`, `Simplicial.simplex2_unpack_beta`).
+> **Formal status — checked.** `CAT-REPRESENTABLE`.
+> The fixed-source family has postcomposition as its action.
+> Precomposition changes the represented source. See
+> `Transfor.rays` and `BasedComparison.whole`. The hypotheses
+> for Yoneda equivalences are discussed in Chapter 13.
 
 <a id="chapter-2-7-1"></a>
 
-### 2.7.1 A Hom over a movement
+### 2.7.1 A Hom Over A Movement
 
 Let $E : K \to \mathsf{Cat}_{\mathrm{cart}}$, let $x,y$ be objects
 of $K$, and choose $u$ in $E[x]$ and $v$ in $E[y]$. A movement
@@ -321,6 +327,58 @@ coefficient $Q$. Computing the local Hom needs no such step.
 > `Homd.total` identifies the signed total, and `Homd.recovered`
 > extracts the comparison. `Homd.contraFamily` checks the other
 > sign. These results concern the represented construction.
+
+### 2.7.2 A Surface Over One Arrow
+
+There are two ways to raise the dimension. First keep $p$ fixed and
+take two arrows $r,s:E[p]u\to v$. A surface from $r$ to $s$ is an
+object of
+
+$$
+ \operatorname{Hom}_{\operatorname{Hom}_{E[y]}(E[p]u,v)}(r,s).
+$$
+
+There is a single base arrow here. In a strict total its base
+two-cell is $1_p$. Alternatively let the base change by
+$\theta:p\Rightarrow q$ and take $t:E[q]u\to v$. Now the triangle
+comparison has source $r$ and target $t\circ E[\theta]_u$. This
+change of target is the reason for the opposite in the arrow index.
+
+The same question can be asked over a weak base when $D$ is a lax
+diagram into the strict classifier of strict categories. Fix just
+$x,y$. Start with the local action of $D$ on $A(x,y)$. To a functor
+$h:D(x)\to D(y)$ assign the family
+$(u,v)\mapsto D(y)(hu,v)$. Varying $h$ changes the source of the Hom,
+so the last family has the opposite action in that variable. Together
+these operations give a single map, the root of the displayed
+calculation. One can supply $p$ first or fix $u,v$ first. Either
+order leaves an action before the last input is supplied.
+
+```en
+import HigherCategory.NativeHomd
+open NativeHomd
+
+def surfaceAt (A : WeakCat 0) (D : NativeHomd.Family A)
+    (x : WObj A) (u : Obj (fibre A D x))
+    (y : WObj A) (v : Obj (fibre A D y)) (p : WObj (WHom A x y))
+    (r s : Obj (dependent A D x u y v p)) : StrictCat 0 :=
+  Hom (dependent A D x u y v p) r s
+
+#check NativeHomd.root
+#check NativeHomd.atU
+#check NativeHomd.atV
+#print axioms NativeHomd.order
+```
+
+<!-- evidence:WEAK-BASE-DEPENDENT-HOM -->
+
+> **Formal status — checked.** `WEAK-BASE-DEPENDENT-HOM`.
+> `NativeHomd.order` and `NativeHomd.beta` compute both readings.
+> `WeakAt.second` and `WeakAt.third` compute the next two restrictions.
+> The strict formula for $t\circ E[\theta]_u$ above uses the strict
+> family. For a lax diagram the further columns use its actual
+> comparisons. The statement keeps the two endpoints and the
+> diagram fixed. A further point can be supplied by the next Hom.
 
 <a id="chapter-2-8"></a>
 

@@ -430,7 +430,7 @@
     },
     "CAT-TRANSFOR-CALCULUS": {
       "status": "checked",
-      "statement": "The named owners check the walking endomorphism category, extraction of an ordinary category, the family and pullback comparison and representable Homd evaluation.",
+      "statement": "Off-diagonal action on strict endpoints retains a map on modifications and its next Hom. This need not turn the left naturality comparison of a lax transformation into an identity.",
       "owners": [
         {
           "module": "Cat.WalkingEnd",
@@ -451,6 +451,14 @@
         {
           "module": "Cat.Cubical",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.onModification"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.nextHom"
         }
       ],
       "reviewers": [
@@ -458,13 +466,18 @@
           "caseId": "dependent-sigma-yoneda",
           "file": "tests/phase2_dependent_sigma_yoneda.test.ts",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.nextHom"
         }
       ],
       "mathematicalContext": "Default conventional lax transfors have point components and iterable off-diagonal action with a strict pre/right leg and retained directed post/left comparison."
     },
     "CAT-DIRECTED-FAMILIES": {
       "status": "checked",
-      "statement": "The named owners check the walking endomorphism category, extraction of an ordinary category, the family and pullback comparison and representable Homd evaluation.",
+      "statement": "Directed context extension takes an entire family over the prefix and retains its fibre arrow on a movement.",
       "owners": [
         {
           "module": "Cat.WalkingEnd",
@@ -485,6 +498,18 @@
         {
           "module": "Cat.Cubical",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.Movement"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.vertical"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.liftCell"
         }
       ],
       "reviewers": [
@@ -492,6 +517,11 @@
           "caseId": "dependent-sigma-yoneda",
           "file": "tests/phase2_dependent_sigma_yoneda.test.ts",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "caseId": "directed-contexts",
+          "file": "tests/phase_ch2_directed_contexts.test.ts",
+          "symbol": "Directed.liftCell"
         }
       ],
       "mathematicalContext": "An admitted family K→Cat_cart has strict transports and coefficient-level strict transformations; displayed maps between such families retain lax comparisons across K."
@@ -566,7 +596,7 @@
     },
     "CAT-BASE-CHANGE-TOTALIZATION": {
       "status": "checked",
-      "statement": "The named owners check the walking endomorphism category, extraction of an ordinary category, the family and pullback comparison and representable Homd evaluation.",
+      "statement": "Reindexing the displayed family gives the specified map on totals and computes on the transport arrow.",
       "owners": [
         {
           "module": "Cat.WalkingEnd",
@@ -587,6 +617,18 @@
         {
           "module": "Cat.Cubical",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.change"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.substitute"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.liftTransport"
         }
       ],
       "reviewers": [
@@ -594,6 +636,11 @@
           "caseId": "dependent-sigma-yoneda",
           "file": "tests/phase2_dependent_sigma_yoneda.test.ts",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "caseId": "directed-contexts",
+          "file": "tests/phase_ch2_directed_contexts.test.ts",
+          "symbol": "Directed.liftTransport"
         }
       ],
       "mathematicalContext": "Pullback totalization sends a base-changed dependent pair `(a,u)` to `(F[a],u)` and sends its total arrow by the functorial base action while retaining the fibre component."
@@ -634,7 +681,7 @@
     },
     "CAT-REPRESENTABLE": {
       "status": "checked",
-      "statement": "The named owners check the walking endomorphism category, extraction of an ordinary category, the family and pullback comparison and representable Homd evaluation.",
+      "statement": "The fixed-source representable acts by postcomposition. Extension for the represented motive at fixed final object gives the whole precomposition functor.",
       "owners": [
         {
           "module": "Cat.WalkingEnd",
@@ -655,6 +702,14 @@
         {
           "module": "Cat.Cubical",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.whole"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.rays"
         }
       ],
       "reviewers": [
@@ -662,13 +717,23 @@
           "caseId": "dependent-sigma-yoneda",
           "file": "tests/phase2_dependent_sigma_yoneda.test.ts",
           "symbol": "Cubical.homdc_representable_beta"
+        },
+        {
+          "caseId": "based-section-reading",
+          "file": "tests/phase_dr_based_reading.test.ts",
+          "symbol": "BasedComparison.whole"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.rays"
         }
       ],
       "mathematicalContext": "The fixed-source representable family has fibre Hom(x,y), and its source action is precomposition."
     },
     "LOGIC-TRUNCATION-PREDICATE": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "IsTruncFromProp d A starts with propositions at zero. A successor asks for the preceding bound on every identity type. In particular index one expresses sethood.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -689,6 +754,10 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp"
         }
       ],
       "reviewers": [
@@ -696,6 +765,11 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "trunc-wtype-kernel-and-vol0-sync",
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "IsTruncFromProp"
         }
       ],
       "mathematicalContext": "Contractibility and recursive truncation evidence define the proposition, set, and groupoid levels as properties of existing classifiers."
@@ -736,7 +810,7 @@
     },
     "LOGIC-TRUNCATION-EVIDENCE-PROP": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "For a small type and any natural number d, the type of witnesses of IsTruncFromProp d is a proposition.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -757,6 +831,14 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp.succ"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.property"
         }
       ],
       "reviewers": [
@@ -764,6 +846,16 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "truncated-type-universe",
+          "file": "tests/phase_dr_levels.test.ts",
+          "symbol": "TruncatedTypes.property"
+        },
+        {
+          "caseId": "trunc-wtype-kernel-and-vol0-sync",
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "IsTruncFromProp.succ"
         }
       ],
       "mathematicalContext": "For every truncation level and classifier, the classifier of truncation evidence is proposition-valued."
@@ -929,7 +1021,7 @@
     },
     "UNIV-TRUNCATED": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "For small types with a common truncation bound, package identity is equivalent to carrier identity and to equivalence of carriers. The recovered equivalence equals the one supplied.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -950,6 +1042,42 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.property"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.U"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.carriers"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.univalence"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.onPair"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.onCarrier"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.realize"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.recover"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "Equiv.univalence"
         }
       ],
       "reviewers": [
@@ -957,6 +1085,11 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "truncated-type-universe",
+          "file": "tests/phase_dr_levels.test.ts",
+          "symbol": "TruncatedTypes.recover"
         }
       ],
       "mathematicalContext": "For packaged n-truncated classifiers, package equality is equivalent to TypeEquiv of the retained carriers, with named encode/decode round trips."
@@ -1085,7 +1218,7 @@
     },
     "IND-PATHOUT": {
       "status": "checked",
-      "statement": "The checked simplicial cases unpack a 2-simplex, retain the four faces of the tetrahedron and identify the inner nerve face with composition.",
+      "statement": "The fixed-source coslice has a distinguished object at the identity and a based transformation whose square computes on each supplied arrow and filling.",
       "owners": [
         {
           "module": "Cat.Simplicial",
@@ -1106,6 +1239,22 @@
         {
           "module": "Cat.Simplicial",
           "symbol": "Simplicial.nerve_inner_face_composes"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedPositive.over"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedPositive.start"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedPositive.initial"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedPositive.cell"
         }
       ],
       "reviewers": [
@@ -1113,13 +1262,18 @@
           "caseId": "simplicial-types-and-nerve",
           "file": "tests/phase_g1_simplicial_types_and_nerve.test.ts",
           "symbol": "Simplicial.tetrahedron_all_four_faces"
+        },
+        {
+          "caseId": "based-section-reading",
+          "file": "tests/phase_dr_based_reading.test.ts",
+          "symbol": "BasedPositive.cell"
         }
       ],
       "mathematicalContext": "PathOut_Z(x) is the Sigma total of the fixed-source representable, with a reflexive object and a canonical rho arrow to every outgoing arrow."
     },
     "IND-ARROW": {
       "status": "checked",
-      "statement": "The checked simplicial cases unpack a 2-simplex, retain the four faces of the tetrahedron and identify the inner nerve face with composition.",
+      "statement": "Based induction for a strict category and admitted motive gives a section functor. Its first projection, value at the identity and image of an arbitrary movement compute at the specified arguments.",
       "owners": [
         {
           "module": "Cat.Simplicial",
@@ -1140,6 +1294,18 @@
         {
           "module": "Cat.Simplicial",
           "symbol": "Simplicial.nerve_inner_face_composes"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedInduction.first"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedInduction.atUnit"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedInduction.movement"
         }
       ],
       "reviewers": [
@@ -1147,13 +1313,18 @@
           "caseId": "simplicial-types-and-nerve",
           "file": "tests/phase_g1_simplicial_types_and_nerve.test.ts",
           "symbol": "Simplicial.tetrahedron_all_four_faces"
+        },
+        {
+          "caseId": "based-section-reading",
+          "file": "tests/phase_dr_based_reading.test.ts",
+          "symbol": "BasedInduction.movement"
         }
       ],
       "mathematicalContext": "Fixed-source arrow induction extends data at the reflexive outgoing arrow to a section, and the theorem is internalized functorially as fixed-source and varying-source interfaces."
     },
     "IND-COMPOSITION": {
       "status": "checked",
-      "statement": "The checked simplicial cases unpack a 2-simplex, retain the four faces of the tetrahedron and identify the inner nerve face with composition.",
+      "statement": "For the represented motive at a fixed final object, based induction gives the whole precomposition functor, including its action on changes in the second arrow.",
       "owners": [
         {
           "module": "Cat.Simplicial",
@@ -1174,6 +1345,26 @@
         {
           "module": "Cat.Simplicial",
           "symbol": "Simplicial.nerve_inner_face_composes"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.extend"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.act"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.whole"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.product"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.higher"
         }
       ],
       "reviewers": [
@@ -1181,13 +1372,18 @@
           "caseId": "simplicial-types-and-nerve",
           "file": "tests/phase_g1_simplicial_types_and_nerve.test.ts",
           "symbol": "Simplicial.tetrahedron_all_four_faces"
+        },
+        {
+          "caseId": "based-section-reading",
+          "file": "tests/phase_dr_based_reading.test.ts",
+          "symbol": "BasedComparison.higher"
         }
       ],
       "mathematicalContext": "Applying arrow induction to the represented composition motive yields a functor whose object action computes to categorical composition."
     },
     "IND-PATH-COMPARISON": {
       "status": "checked",
-      "statement": "The checked simplicial cases unpack a 2-simplex, retain the four faces of the tetrahedron and identify the inner nerve face with composition.",
+      "statement": "For a strict family on a path category, moving an object by the action of the family agrees by a path with transport by identity elimination.",
       "owners": [
         {
           "module": "Cat.Simplicial",
@@ -1208,6 +1404,10 @@
         {
           "module": "Cat.Simplicial",
           "symbol": "Simplicial.nerve_inner_face_composes"
+        },
+        {
+          "module": "HigherCategory.BasedComparison",
+          "symbol": "BasedComparison.path"
         }
       ],
       "reviewers": [
@@ -1215,6 +1415,11 @@
           "caseId": "simplicial-types-and-nerve",
           "file": "tests/phase_g1_simplicial_types_and_nerve.test.ts",
           "symbol": "Simplicial.tetrahedron_all_four_faces"
+        },
+        {
+          "caseId": "based-section-reading",
+          "file": "tests/phase_dr_based_reading.test.ts",
+          "symbol": "BasedComparison.path"
         }
       ],
       "mathematicalContext": "For a literal path-category base, structured directed transport agrees propositionally with primitive right-based equality induction."
@@ -1263,7 +1468,7 @@
     },
     "TRUNC-CLOSURE": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "Truncation from propositions is monotone and closed under dependent products and sums at the specified bounds.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -1284,6 +1489,18 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp.succ"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp.pi"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "IsTruncFromProp.sigma"
         }
       ],
       "reviewers": [
@@ -1291,13 +1508,18 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "trunc-wtype-kernel-and-vol0-sync",
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "IsTruncFromProp.succ"
         }
       ],
       "mathematicalContext": "Recursive truncation evidence is monotone and has checked dependent Pi and same-level dependent Sigma closure operations."
     },
     "TRUNC-RETRACT": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "Every natural-number bound from propositions transfers along a retraction with a specified pointwise return. At the successor stage both endpoint adjustments are retained.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -1318,6 +1540,18 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.between"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.returns"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.retract"
         }
       ],
       "reviewers": [
@@ -1325,6 +1559,11 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "truncated-type-universe",
+          "file": "tests/phase_dr_levels.test.ts",
+          "symbol": "TruncatedTypes.retract"
         }
       ],
       "mathematicalContext": "Every recursive truncation level is closed under explicit retractions."
@@ -1365,7 +1604,7 @@
     },
     "TRUNC-REFLECTOR": {
       "status": "checked",
-      "statement": "The owners define propositionality, sethood and the univalence condition, construct the identity-to-isomorphism map and give the mapping comparison for set truncation.",
+      "statement": "For each code d and small target with the specified bound, restriction from functions on Trunc d A to functions on A is an equivalence. The induced map satisfies identity and composition laws.",
       "owners": [
         {
           "module": "Init.Prelude",
@@ -1386,6 +1625,46 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_universal_equiv"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "Trunc.ind"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "Trunc.rec"
+        },
+        {
+          "module": "Init.Prelude",
+          "symbol": "Trunc.isTrunc"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.reflect"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.act"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.point"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.unique"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.identity"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.compose"
+        },
+        {
+          "module": "HigherCategory.TruncatedTypes",
+          "symbol": "TruncatedTypes.universal"
         }
       ],
       "reviewers": [
@@ -1393,6 +1672,16 @@
           "caseId": "univalent-sip-and-dagger",
           "file": "tests/phase_p2_univalent_sip_and_dagger.test.ts",
           "symbol": "SIP.idToIso1"
+        },
+        {
+          "caseId": "truncated-type-universe",
+          "file": "tests/phase_dr_levels.test.ts",
+          "symbol": "TruncatedTypes.universal"
+        },
+        {
+          "caseId": "trunc-wtype-kernel-and-vol0-sync",
+          "file": "tests/phase_k1_trunc_wtype_kernel_and_vol0_sync.test.ts",
+          "symbol": "Trunc.ind"
         }
       ],
       "mathematicalContext": "The active groupoidal truncation layer has a classified NType_cat(n) target, a primitive Trunc_ntype(n,A) code with decoded carrier Trunc_grpd(n,A), restricted point-computing induction into classified n-types, and a recursor-derived whole map action with identity, composition, and retained Path action."
@@ -1454,6 +1743,10 @@
         {
           "module": "Cat.WalkingEnd",
           "symbol": "WalkingEnd.homEquivNat"
+        },
+        {
+          "module": "Cat.ListBridge",
+          "symbol": "WalkingEnd.power_encode"
         }
       ],
       "reviewers": [
@@ -1461,6 +1754,11 @@
           "caseId": "walking-end-milestone",
           "file": "tests/phase3_4_walking_end_milestone.test.ts",
           "symbol": "WalkingEnd.homEquivNat"
+        },
+        {
+          "caseId": "functorial-list-bridge",
+          "file": "tests/phase_l6_functorial_list_bridge.test.ts",
+          "symbol": "WalkingEnd.power_encode"
         }
       ],
       "mathematicalContext": "Every WalkingEnd hom-category is discrete, without WalkingEnd itself becoming discrete."
@@ -2066,7 +2364,7 @@
     },
     "TRANSF-POINT-OFFDIAGONAL": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "For a lax transformation with strict endpoints, the residual map on the whole Hom agrees with the off-diagonal action and recovers its component at an identity.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2079,6 +2377,18 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.residual"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.offDiagonal"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.atIdentity"
         }
       ],
       "reviewers": [
@@ -2086,13 +2396,18 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.atIdentity"
         }
       ],
       "mathematicalContext": "An ordinary transfor has point components and an iterable off-diagonal hom action from F(x) to G(y) along every source arrow x to y."
     },
     "TRANSF-STRICT-NATURALITY": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "The two identity cuts have different outcomes. The named rows each have their own fusion law. For the ordinary lax direction, precomposition computes and the comparison on the other leg is directed.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2105,6 +2420,26 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.rightUnit"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.recover"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.recover"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.nativeFusion"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.otherFusion"
         }
       ],
       "reviewers": [
@@ -2112,13 +2447,23 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.recover"
+        },
+        {
+          "caseId": "fixed-leg-reflection",
+          "file": "tests/phase_dr_reflection.test.ts",
+          "symbol": "OffDiagonal.otherFusion"
         }
       ],
       "mathematicalContext": "The stable classified strict-transfor view owns both post/left and pre/right naturality cuts through the existing tapp1 calculus. Default conventional lax transfors have pre/right computation and retain the directed post/left cell; property evidence alone does not make that cell a runtime identity."
     },
     "TRANSF-HORIZONTAL-CALCULUS": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "Whiskering and composition act on the supplied transformations and the higher compatibility cylinder. The comparison of the two composites need not be an identity.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2131,6 +2476,14 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.reindexed"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.compositeCylinder"
         }
       ],
       "reviewers": [
@@ -2138,13 +2491,18 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.compositeCylinder"
         }
       ],
       "mathematicalContext": "The product-composition action retains an iterable horizontal composite and its point, full off-diagonal, and capped projections. The explicit Cartesian functor-composition interface uses Cartesian mapping categories; ordinary equality of the two whiskering routes is not asserted for arbitrary lax squares."
     },
     "TRANSFD-FIBRE-COMPONENTS": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "The action on a modification recovers its component at the supplied object.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2157,6 +2515,14 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.TransforAction",
+          "symbol": "Transfor.onModification"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.modificationAt"
         }
       ],
       "reviewers": [
@@ -2164,13 +2530,18 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.modificationAt"
         }
       ],
       "mathematicalContext": "A natural family transformation between displayed functors has a transformation in every fibre and a point component at every fibre object, with identity and vertical composition inherited from the generic transfor calculus."
     },
     "FUNCTORD-DISPLAYED-LAXITY": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "The second projection at a transport arrow gives the displayed comparison.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2183,6 +2554,10 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.transportComparison"
         }
       ],
       "reviewers": [
@@ -2190,13 +2565,18 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "directed-contexts",
+          "file": "tests/phase_ch2_directed_contexts.test.ts",
+          "symbol": "Directed.transportComparison"
         }
       ],
       "mathematicalContext": "For a natural family morphism and a base arrow, the internal displayed hom action supplies a directed component from target transport after the source fibre functor to the target fibre functor after source transport."
     },
     "FUNCTORD-SIGMA-ACTION": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "The map of totals preserves the projection to the base and computes the displayed composite at the supplied arrow.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2209,6 +2589,18 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.totalMap"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.projection"
+        },
+        {
+          "module": "HigherCategory.DirectedContexts",
+          "symbol": "Directed.action"
         }
       ],
       "reviewers": [
@@ -2216,13 +2608,18 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "directed-contexts",
+          "file": "tests/phase_ch2_directed_contexts.test.ts",
+          "symbol": "Directed.action"
         }
       ],
       "mathematicalContext": "The Sigma-total map induced by a natural family morphism sends a total arrow to the same base arrow paired with the capped internal displayed hom action in the fibre."
     },
     "FUNCTORD-WHOLE-LAXITY": {
       "status": "checked",
-      "statement": "The owners check the right cut, pointwise commutation in the Cartesian setting and the distinct whiskerings in the Gray example.",
+      "statement": "With strict endpoints the action on a transformation retains its full comparison and next cylinder. On the identity transformation the extracted compositor is the identity of the mapped composite.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2235,6 +2632,22 @@
         {
           "module": "Cat.WalkingArrow",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.compositor"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.promoted"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.cylinder"
+        },
+        {
+          "module": "HigherCategory.TransforLaws",
+          "symbol": "Transfor.nextCylinder"
         }
       ],
       "reviewers": [
@@ -2242,6 +2655,11 @@
           "caseId": "walking-arrow-and-eckmann-hilton",
           "file": "tests/phase_h1_walking_arrow_and_eckmann_hilton.test.ts",
           "symbol": "GrayInterchanger.whiskering_ne"
+        },
+        {
+          "caseId": "represented-transfor",
+          "file": "tests/phase_fr_represented_transfor.test.ts",
+          "symbol": "Transfor.nextCylinder"
         }
       ],
       "mathematicalContext": "The active internal displayed action supplies a whole laxity transformation, with ordinary post/left and pre/right whole surfaces obtained as transparent specializations; their capped cells return the existing fdapp1_int_cell witness, and the ordinary functor compositor is the identity-transfor specialization."
@@ -2488,7 +2906,7 @@
     },
     "PROF-COYONEDA": {
       "status": "checked",
-      "statement": "The declarations define the encoded weighted cones, limits and ends. A right adjoint preserves the stated weighted limits under the given hypotheses.",
+      "statement": "For a representable weight at x and a covariant diagram F, maps from the set-valued weighted colimit to a given set Z have inverse data with maps F(x) → Z. The calculation evaluates the cowedge at an identity.",
       "owners": [
         {
           "module": "Cat.WeightedLimits",
@@ -2505,6 +2923,10 @@
         {
           "module": "Cat.WeightedLimits",
           "symbol": "WeightedLimits.right_adjoint_preserves_weighted_limits"
+        },
+        {
+          "module": "CategoryTheory.IdempotentsWeightedEnds",
+          "symbol": "CategoryTheory.coYoneda_representable_colimit_equiv"
         }
       ],
       "reviewers": [
@@ -2512,6 +2934,11 @@
           "caseId": "weighted-limits-and-ends",
           "file": "tests/phase_g3_weighted_limits_and_ends.test.ts",
           "symbol": "WeightedLimits.right_adjoint_preserves_weighted_limits"
+        },
+        {
+          "caseId": "ensnap-pack-and-karoubi-weighted-ends",
+          "file": "tests/phase_d1_ensnap_pack_and_karoubi_weighted_ends.test.ts",
+          "symbol": "CategoryTheory.coYoneda_representable_colimit_equiv"
         }
       ],
       "mathematicalContext": "Tensoring on either side with the unit profunctor has a natural co-Yoneda map to the original profunctor, with fixed shaped-element beta and naturality-fusion computations."
@@ -2547,7 +2974,7 @@
     },
     "YONEDA-FULLY-FAITHFUL": {
       "status": "checked",
-      "statement": "The Twisted Arrow Category Tw(C), full Set-valued Yoneda equivalence Nat(C(-, A), F) ≃ F(A), and fully faithful Yoneda embedding Hom_C(A, B) ≃ Nat(y(A), y(B)) are proved with 0 axioms.",
+      "statement": "The twisted arrow category is defined. For a category C with set-valued Homs, evaluation at the identity identifies natural transformations C(−,a) → C(−,b) with C(a,b), first by inverse data and then by contractible fibres.",
       "owners": [
         {
           "module": "CategoryTheory.YonedaFundamental",
@@ -2560,6 +2987,10 @@
         {
           "module": "CategoryTheory.YonedaFundamental",
           "symbol": "CategoryTheory.yoneda_embedding_fully_faithful"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.fullyFaithful"
         }
       ],
       "reviewers": [
@@ -2567,6 +2998,11 @@
           "caseId": "multisource-tags-and-synthetic-cat",
           "file": "tests/phase_m1_multisource_tags_and_synthetic_cat.test.ts",
           "symbol": "CategoryTheory.yoneda_embedding_fully_faithful"
+        },
+        {
+          "caseId": "edition-yoneda-and-movement",
+          "file": "tests/phase_dr_edition.test.ts",
+          "symbol": "OrdinaryYoneda.fullyFaithful"
         }
       ]
     },
@@ -2714,7 +3150,7 @@
     },
     "UCAT-YONEDA": {
       "status": "checked",
-      "statement": "The ordinary set-valued Yoneda evaluation map Nat(C(-, A), F) ≃ F(A) is a 0-axiom TypeEquiv (yoneda_lemma_equiv), making the Yoneda embedding fully faithful and representing objects unique up to isomorphism and univalent equality.",
+      "statement": "For a covariant diagram F on C with set-valued fibres, evaluation at the identity gives inverse data between natural transformations C(a,−) → F and F(a). Applying this to the opposite category gives the presheaf version. Both yield equivalences with contractible fibres.",
       "owners": [
         {
           "module": "CategoryTheory.YonedaFundamental",
@@ -2723,6 +3159,18 @@
         {
           "module": "CategoryTheory.YonedaFundamental",
           "symbol": "CategoryTheory.yoneda_embedding_fully_faithful"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.covariant"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.presheaf"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.evaluates"
         }
       ],
       "reviewers": [
@@ -2730,6 +3178,11 @@
           "caseId": "multisource-tags-and-synthetic-cat",
           "file": "tests/phase_m1_multisource_tags_and_synthetic_cat.test.ts",
           "symbol": "CategoryTheory.yoneda_lemma_equiv"
+        },
+        {
+          "caseId": "edition-yoneda-and-movement",
+          "file": "tests/phase_dr_edition.test.ts",
+          "symbol": "OrdinaryYoneda.evaluates"
         }
       ]
     },
@@ -2936,7 +3389,7 @@
     },
     "ADJ-TRIANGLE-CUTS": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "The indexed small adjunction contains a unit, counit and two component triangle paths. Its two off-diagonal triangle cuts are proved by paths.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2961,6 +3414,22 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.zig"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.zag"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.dosen_cut_left"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.dosen_cut_right"
         }
       ],
       "reviewers": [
@@ -2968,13 +3437,18 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Adjunction.dosen_cut_right"
         }
       ],
       "mathematicalContext": "An indexed adjunction exposes stable unit and counit observations whose two component-level triangle cuts reduce to the corresponding functorial composites."
     },
     "ADJ-HOM-PROF-COMPARISON": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "Mates from a small indexed adjunction give inverse data on the types of objects of the two Homs.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -2999,6 +3473,14 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.mateRight"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.mateLeft"
         }
       ],
       "reviewers": [
@@ -3006,13 +3488,18 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Adjunction.homEquiv"
         }
       ],
       "mathematicalContext": "An indexed adjunction supplies a reindexable profunctor comparison between Hom_B(LM,F) and Hom_A(M,RF), whose push and pull inherit the generic comparison beta and eta laws."
     },
     "MONAD-TRIANGULAR-COMPUTATION": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "The multiplication from a supplied adjunction satisfies both unit laws and associativity at the indicated components.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -3037,6 +3524,14 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Monad.left_unit"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Monad.right_unit"
         }
       ],
       "reviewers": [
@@ -3044,6 +3539,11 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Monad.assoc"
         }
       ],
       "mathematicalContext": "A selected monad exposes whole unit and multiplication observations and one whole Kleisli-extension operation whose point action supports the ambient Došen beta and accumulation cuts; an adjunction supplies the canonical monad with runtime unit and transparent G-epsilon-F multiplication semantics."
@@ -3080,7 +3580,7 @@
     },
     "WEIGHTED-LIMIT-SPECIALIZATIONS": {
       "status": "checked",
-      "statement": "Weighted limits are identified with semantic ends lim^W F ≃ ∫_c [W(c), F(c)] (weighted_limit_as_end_equiv), and terminal-weight limits specialize by 0-axiom TypeEquiv to ordinary conical limits (terminal_weight_limit_equiv_conical), aligning with right-adjoint weighted-limit preservation.",
+      "statement": "Given sethood of each value of F, weighted_limit_as_end_equiv gives inverse data between the end and maps of covariant diagrams. The terminal weight specializes to conical limits (terminal_weight_limit_equiv_conical).",
       "owners": [
         {
           "module": "CategoryTheory.IdempotentsWeightedEnds",
@@ -3405,7 +3905,7 @@
     },
     "WEIGHTED-COLIMIT-SPECIALIZATIONS": {
       "status": "checked",
-      "statement": "Weighted colimits colim^W F := ∫^c W(c) × F(c) (WeightedColimitSet), terminal-weight specialization to conical cocones (terminal_weight_colimit_equiv_cocone), and the co-Yoneda representable colimit density formula ∫^c C(c, X) × F(c) ≃ F(X) (coYoneda_representable_colimit_equiv), together with Karoubi idempotent completion Idem(C) (KaroubiCat1, karoubi_idempotent_splits, NC-16a Part 1b), are proved with 0 axioms.",
+      "statement": "For a set Z the terminal and representable weights give inverse data for maps from the coend to Z, respectively with cocones and maps from the represented value to Z. The Karoubi construction splits idempotents with its own hypotheses.",
       "owners": [
         {
           "module": "CategoryTheory.IdempotentsWeightedEnds",
@@ -3866,7 +4366,7 @@
     },
     "COMM-RING-STRUCTURED-CATEGORY": {
       "status": "checked",
-      "statement": "The formal examples define the principal sieve, compare Laurent presentations and identify global sections of the specified projective line with the base.",
+      "statement": "On passing to the sieve presentation of a set-valued ring the two unit predicates agree by reflexivity.",
       "owners": [
         {
           "module": "Algebra.Geometry",
@@ -3887,6 +4387,10 @@
         {
           "module": "Algebra.Geometry",
           "symbol": "Geometry.p1_global_sections_equiv_base"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.crIsUnit_defeq_geo"
         }
       ],
       "reviewers": [
@@ -3894,6 +4398,11 @@
           "caseId": "projective-line-and-cech-cohomology",
           "file": "tests/phase_g5_projective_line_and_cech_cohomology.test.ts",
           "symbol": "Geometry.laurent_universal_swap_equiv"
+        },
+        {
+          "caseId": "qcoh-functor-of-points-and-descent",
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.crIsUnit_defeq_geo"
         }
       ],
       "mathematicalContext": "Commutative rings have set-valued carriers and retained operations and laws, including the zero ring; operation-preserving carrier maps are extensional structured homs and form the one-category CommRing_cat, while componentwise products and the Boolean-carrier F2 ring supply closed models without a claimed categorical-product universal property."
@@ -4070,7 +4579,7 @@
     },
     "AFFINE-BASIC-OPEN-POINT-REPRESENTATION": {
       "status": "checked",
-      "statement": "The formal examples define the principal sieve, compare Laurent presentations and identify global sections of the specified projective line with the base.",
+      "statement": "For set-valued commutative rings and a supplied localization law at the given test ring, restriction gives inverse data with points on the principal open.",
       "owners": [
         {
           "module": "Algebra.Geometry",
@@ -4091,6 +4600,10 @@
         {
           "module": "Algebra.Geometry",
           "symbol": "Geometry.p1_global_sections_equiv_base"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.zariskiOpen_representable_by_localization"
         }
       ],
       "reviewers": [
@@ -4098,13 +4611,18 @@
           "caseId": "projective-line-and-cech-cohomology",
           "file": "tests/phase_g5_projective_line_and_cech_cohomology.test.ts",
           "symbol": "Geometry.laurent_universal_swap_equiv"
+        },
+        {
+          "caseId": "qcoh-functor-of-points-and-descent",
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.zariskiOpen_representable_by_localization"
         }
       ],
       "mathematicalContext": "The affine Yoneda presheaf has S-points CommRingHom(R,S), its semantic basic open D(f) is the ordinary invertibility sieve, and every supplied localization R to R[1/f] gives, at each test ring S, an explicit TypeEquiv from whole structured maps R[1/f] to S to D(f)-points, with both inverse laws derived from localization contractibility and proposition-valued unit evidence."
     },
     "AFFINE-BASIC-OPEN-INTERSECTION": {
       "status": "checked",
-      "statement": "The formal examples define the principal sieve, compare Laurent presentations and identify global sections of the specified projective line with the base.",
+      "statement": "For each test ring the open of a product corresponds to a single point with both unit witnesses.",
       "owners": [
         {
           "module": "Algebra.Geometry",
@@ -4125,6 +4643,10 @@
         {
           "module": "Algebra.Geometry",
           "symbol": "Geometry.p1_global_sections_equiv_base"
+        },
+        {
+          "module": "AlgebraicGeometry.QCohDescent",
+          "symbol": "AlgebraicGeometry.zariskiOpen_mul_inter_equiv"
         }
       ],
       "reviewers": [
@@ -4132,6 +4654,11 @@
           "caseId": "projective-line-and-cech-cohomology",
           "file": "tests/phase_g5_projective_line_and_cech_cohomology.test.ts",
           "symbol": "Geometry.laurent_universal_swap_equiv"
+        },
+        {
+          "caseId": "qcoh-functor-of-points-and-descent",
+          "file": "tests/phase_a2_qcoh_functor_of_points_and_descent.test.ts",
+          "symbol": "AlgebraicGeometry.zariskiOpen_mul_inter_equiv"
         }
       ],
       "mathematicalContext": "At each test ring S, unit evidence for h(fg) is equivalent to paired unit evidence for h(f) and h(g), yielding an explicit pointwise TypeEquiv from D(fg)(S) to the same-map intersection of D(f)(S) and D(g)(S); a supplied localization at fg represents that intersection through executable maps with both component laws."
@@ -4688,7 +5215,7 @@
     },
     "CIRCLE-HIT-COMPUTATION": {
       "status": "checked",
-      "statement": "The owners give inverse data for integer successor, integer sethood, the circle loop calculation and the set truncation of the circle.",
+      "statement": "Circle induction computes at the point. The dependent loop law is a path. Circle.Code_loop compares the action of the universe-valued family with the path of successor.",
       "owners": [
         {
           "module": "HoTT.Circle",
@@ -4705,6 +5232,10 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_circle_equiv_unit"
+        },
+        {
+          "module": "HoTT.Circle",
+          "symbol": "Circle.Code_loop"
         }
       ],
       "reviewers": [
@@ -4712,6 +5243,11 @@
           "caseId": "circle-and-bridge",
           "file": "tests/phase_c2_circle_and_bridge.test.ts",
           "symbol": "Circle.loopSpaceEquivInt"
+        },
+        {
+          "caseId": "circle-and-bridge",
+          "file": "tests/phase_c2_circle_and_bridge.test.ts",
+          "symbol": "Circle.Code_loop"
         }
       ],
       "mathematicalContext": "The groupoidal Circle has base and loop constructors, unrestricted dependent elimination, judgmental point computation, and judgmental dependent PathOver computation on the generating loop; constant-family recursion inherits that dependent beta while its ordinary eq_ap loop equation remains propositional."
@@ -4778,7 +5314,7 @@
     },
     "CIRCLE-LOOP-INTEGER": {
       "status": "checked",
-      "statement": "The owners give inverse data for integer successor, integer sethood, the circle loop calculation and the set truncation of the circle.",
+      "statement": "The based loop type and the corresponding path-category Hom carrier have the same inverse data with the signed integers. Integer sethood transfers along these data.",
       "owners": [
         {
           "module": "HoTT.Circle",
@@ -4795,6 +5331,14 @@
         {
           "module": "HoTT.Spectra",
           "symbol": "Spectra.trunc0_circle_equiv_unit"
+        },
+        {
+          "module": "HoTT.Circle",
+          "symbol": "Circle.homPathEquivInt"
+        },
+        {
+          "module": "HoTT.Circle",
+          "symbol": "Circle.loopSpace_isSet_fromEquiv"
         }
       ],
       "reviewers": [
@@ -4802,6 +5346,16 @@
           "caseId": "circle-and-bridge",
           "file": "tests/phase_c2_circle_and_bridge.test.ts",
           "symbol": "Circle.loopSpaceEquivInt"
+        },
+        {
+          "caseId": "circle-and-bridge",
+          "file": "tests/phase_c2_circle_and_bridge.test.ts",
+          "symbol": "Circle.homPathEquivInt"
+        },
+        {
+          "caseId": "circle-and-bridge",
+          "file": "tests/phase_c2_circle_and_bridge.test.ts",
+          "symbol": "Circle.loopSpace_isSet_fromEquiv"
         }
       ],
       "mathematicalContext": "The opaque groupoidal Circle has a universal Integer cover whose endpoint-dependent encode and decode maps are inverse; the intrinsic based-loop carrier and the categorical based Hom carrier are TypeEquiv to the successor-localized Integer, with a whole equality-valued categorical equivalence retained separately."
@@ -4939,6 +5493,22 @@
         {
           "module": "HigherCategory.MovementGeometry",
           "symbol": "Moving.atGray"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.native"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.headOplax"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.headLaxOplax"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "OffDiagonal.headGrayOplax"
         }
       ],
       "reviewers": [
@@ -4956,6 +5526,11 @@
           "caseId": "movement-geometry",
           "file": "tests/phase_ca_geometry.test.ts",
           "symbol": "Moving.comparison"
+        },
+        {
+          "caseId": "fixed-leg-reflection",
+          "file": "tests/phase_dr_reflection.test.ts",
+          "symbol": "OffDiagonal.headGrayOplax"
         }
       ],
       "mathematicalContext": "The local action uses the two projections and joint composition in the strict target. A slice may require the reverse of a directed cylinder. The chosen equivalence supplies this reverse where given."
@@ -5116,7 +5691,7 @@
     },
     "ORDINAL-DEPENDENT-SIMPLEX-RECURSION": {
       "status": "checked",
-      "statement": "The checked simplicial cases unpack a 2-simplex, retain the four faces of the tetrahedron and identify the inner nerve face with composition.",
+      "statement": "For any small strict C, x in C and n : Nat, the recursive tower of outgoing categories admits a constant simplex based at x. The base projection of this simplex returns x.",
       "owners": [
         {
           "module": "Cat.Simplicial",
@@ -5137,6 +5712,18 @@
         {
           "module": "Cat.Simplicial",
           "symbol": "Simplicial.nerve_inner_face_composes"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.iteratedPathOutTotal"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.iteratedPathOutConstSimplex"
+        },
+        {
+          "module": "HigherCategory.AllNSegalAndComplicial",
+          "symbol": "HigherCategory.iteratedPathOutBaseVtx_const"
         }
       ],
       "reviewers": [
@@ -5144,6 +5731,21 @@
           "caseId": "simplicial-types-and-nerve",
           "file": "tests/phase_g1_simplicial_types_and_nerve.test.ts",
           "symbol": "Simplicial.tetrahedron_all_four_faces"
+        },
+        {
+          "caseId": "all-n-segal-and-thin-complicial",
+          "file": "tests/phase_gf4_all_n_segal_and_thin_complicial.test.ts",
+          "symbol": "HigherCategory.iteratedPathOutTotal"
+        },
+        {
+          "caseId": "all-n-segal-and-thin-complicial",
+          "file": "tests/phase_gf4_all_n_segal_and_thin_complicial.test.ts",
+          "symbol": "HigherCategory.iteratedPathOutConstSimplex"
+        },
+        {
+          "caseId": "all-n-segal-and-thin-complicial",
+          "file": "tests/phase_gf4_all_n_segal_and_thin_complicial.test.ts",
+          "symbol": "HigherCategory.iteratedPathOutBaseVtx_const"
         }
       ],
       "mathematicalContext": "Nat recursion constructs a canonical intrinsic ordinal dependent-simplex source at variable dimension; its structural successor steps the code at F[s] and stores the transformation component epsilon[s], while arbitrary-target observation, generic nonempty-face access, selected computations through dimensions zero to four, noncollapse, and a retained next action are checked."
@@ -5687,7 +6289,7 @@
     },
     "ORDINARY-ADJUNCTION-FAMILIES": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "Postcomposition carries the indicated triangle equation pointwise.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -5712,6 +6314,10 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.postcomp_zig_pointwise"
         }
       ],
       "reviewers": [
@@ -5719,6 +6325,11 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Adjunction.postcomp_zig_pointwise"
         }
       ],
       "mathematicalContext": "The explicitly declared ordinary postcomposition adjunction lift retains the original functors, projects the original whiskered unit/counit, and supplies derived whole-family mate operations."
@@ -5839,7 +6450,7 @@
     },
     "ORDINARY-HOM-COMPARISON-DATA": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "The mates of a given indexed adjunction satisfy both inverse laws on arrows.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -5864,6 +6475,14 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.mate_right_left"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.mate_left_right"
         }
       ],
       "reviewers": [
@@ -5871,13 +6490,18 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Adjunction.mate_left_right"
         }
       ],
       "mathematicalContext": "A supplied whole Hom ProfComparison between ordinary categories yields whole unit and counit transformations with retained component/action formulas and both whole triangle laws; all constructions are definitions."
     },
     "ORDINARY-ADJUNCTION-INTRODUCTION": {
       "status": "checked",
-      "statement": "The supplied adjunction yields the indicated mapping comparison and monad associativity. The product, dependent sum and dependent product comparisons use the listed adjunction data.",
+      "statement": "The Hom comparison with its required naturality implies the indicated component triangle.",
       "owners": [
         {
           "module": "Cat.Adjunction",
@@ -5902,6 +6526,10 @@
         {
           "module": "Cat.Adjunction",
           "symbol": "LCCC.pullback_pi_equiv"
+        },
+        {
+          "module": "Cat.Adjunction",
+          "symbol": "Adjunction.zag_of_homEquiv"
         }
       ],
       "reviewers": [
@@ -5909,6 +6537,11 @@
           "caseId": "adjunctions-monads-lccc",
           "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
           "symbol": "LCCC.sigma_pullback_equiv"
+        },
+        {
+          "caseId": "adjunctions-monads-lccc",
+          "file": "tests/phase_h2_adjunctions_monads_lccc.test.ts",
+          "symbol": "Adjunction.zag_of_homEquiv"
         }
       ],
       "mathematicalContext": "One explicit ordinary constructor introduces the existing Adjunction from a whole Hom comparison. Scoped proof-time views retain native computation heads; input and whole unit/counit agreement are derived and family mate/Došen cuts are checked."
@@ -6303,7 +6936,7 @@
     },
     "P1-GLOBAL-NONAFFINE-COHOMOLOGY": {
       "status": "checked",
-      "statement": "On the two-chart Laurent gluing of P^1, global sections satisfy Γ(P^1_R, O) ≃ R, P^1_{F_2} is constructively non-affine, and twisting-sheaf Čech cohomology H^i(P^1_k, O(n)) is LCF-certified for n = -2..2 over F_2 and Q.",
+      "statement": "The compatible coefficient pairs have inverse data with the pointed set of constants. Over two elements there is no such identification with the affine-line polynomial model. In addition to the finite matrix checks, the two-chart global sections and first Čech quotient have inverse data with the indicated free powers for all integer twists, and their Euler characteristic is n + 1.",
       "owners": [
         {
           "module": "Algebra.Geometry",
@@ -6328,6 +6961,18 @@
         {
           "module": "Algebra.Geometry",
           "symbol": "Geometry.P1_Om2_D_Q"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.h0_p1_all_int_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.h1_p1_all_int_equiv"
+        },
+        {
+          "module": "AlgebraicGeometry.EulerCanonicalSerre",
+          "symbol": "AlgebraicGeometry.riemann_roch_p1"
         }
       ],
       "reviewers": [
@@ -6335,6 +6980,21 @@
           "caseId": "projective-line-and-cech-cohomology",
           "file": "tests/phase_g5_projective_line_and_cech_cohomology.test.ts",
           "symbol": "Geometry.p1_not_affine_line_f2"
+        },
+        {
+          "caseId": "euler-sequence-canonical-and-serre",
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.h0_p1_all_int_equiv"
+        },
+        {
+          "caseId": "euler-sequence-canonical-and-serre",
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.h1_p1_all_int_equiv"
+        },
+        {
+          "caseId": "euler-sequence-canonical-and-serre",
+          "file": "tests/phase_a4_euler_sequence_canonical_and_serre.test.ts",
+          "symbol": "AlgebraicGeometry.riemann_roch_p1"
         }
       ]
     },
@@ -7119,6 +7779,551 @@
           "caseId": "weak-path-k5-and-span-pseudocat",
           "file": "tests/phase_nw3_weak_path_k5_and_span_pseudocat.test.ts",
           "symbol": "LaxPath.k5Stasheff4CellEquiv"
+        }
+      ]
+    },
+    "REPRESENTING-OBJECT-IDENTITY": {
+      "status": "checked",
+      "statement": "Two natural presentations of a presheaf with pointwise inverse laws give an isomorphism of representing objects. Their comparison arrow is determined by its value on the representing element. Under univalence of the category there is a path of the objects whose image is this isomorphism.",
+      "owners": [
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.Presents"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.canonical"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.cancel"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.uniqueIso"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.determined"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.identify"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.recoverIso"
+        },
+        {
+          "module": "CategoryTheory.RepresentingObject",
+          "symbol": "OrdinaryYoneda.self"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "edition-yoneda-and-movement",
+          "file": "tests/phase_dr_edition.test.ts",
+          "symbol": "OrdinaryYoneda.uniqueIso"
+        }
+      ]
+    },
+    "WEAK-BASE-DEPENDENT-HOM": {
+      "status": "checked",
+      "statement": "For a lax map from a weak base into the strict classifier of strict categories, the ordered partial applications of the Hom root recover the same fibre category. The next two restrictions expose the moving face and volume. A change of base cell and a surface over one fixed base arrow have distinct inputs.",
+      "owners": [
+        {
+          "module": "HigherCategory.NativeHomd",
+          "symbol": "NativeHomd.root"
+        },
+        {
+          "module": "HigherCategory.NativeHomd",
+          "symbol": "NativeHomd.atU"
+        },
+        {
+          "module": "HigherCategory.NativeHomd",
+          "symbol": "NativeHomd.atV"
+        },
+        {
+          "module": "HigherCategory.NativeHomd",
+          "symbol": "NativeHomd.order"
+        },
+        {
+          "module": "HigherCategory.NativeHomd",
+          "symbol": "NativeHomd.beta"
+        },
+        {
+          "module": "HigherCategory.WeakAt",
+          "symbol": "WeakAt.second"
+        },
+        {
+          "module": "HigherCategory.WeakAt",
+          "symbol": "WeakAt.third"
+        },
+        {
+          "module": "HigherCategory.WeakTower",
+          "symbol": "WeakTower.restrict"
+        },
+        {
+          "module": "HigherCategory.WeakTower",
+          "symbol": "WeakTower.under"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "directed-consumers",
+          "file": "tests/phase_da_consumers.test.ts",
+          "symbol": "NativeHomd.order"
+        },
+        {
+          "caseId": "edition-yoneda-and-movement",
+          "file": "tests/phase_dr_edition.test.ts",
+          "symbol": "WeakAt.third"
+        }
+      ]
+    },
+    "SIGNED-CONTEXT-AND-RESTRICTION": {
+      "status": "checked",
+      "statement": "The weak coslice has a based lax transformation with a computed component, a strict square computation and a reindexed leg. Successive represented Homs alternate the sign. At arbitrary finite height a cell splits into a dependent pair with both inverse laws. With strict classifier, the two pairing maps introduce lax diagrams and compute on changing inputs.",
+      "owners": [
+        {
+          "module": "Yoneda.Total",
+          "symbol": "Total.cone"
+        },
+        {
+          "module": "Yoneda.Total",
+          "symbol": "Total.atArrow"
+        },
+        {
+          "module": "HigherCategory.BasedMovement",
+          "symbol": "BasedPositive.cell"
+        },
+        {
+          "module": "Yoneda.PowerCone",
+          "symbol": "PowerCone.square"
+        },
+        {
+          "module": "Yoneda.PowerCone",
+          "symbol": "PowerCone.leg"
+        },
+        {
+          "module": "Yoneda.RepresentedTower",
+          "symbol": "RepresentedTower.classify"
+        },
+        {
+          "module": "HigherCategory.SignedColumn",
+          "symbol": "IncomingColumn.action"
+        },
+        {
+          "module": "HigherCategory.SignedColumn",
+          "symbol": "OutgoingColumn.action"
+        },
+        {
+          "module": "Yoneda.ColumnCoordinates",
+          "symbol": "ColumnCoordinates.cell"
+        },
+        {
+          "module": "Yoneda.ColumnCoordinates",
+          "symbol": "ColumnCoordinates.pair"
+        },
+        {
+          "module": "Yoneda.ColumnCoordinates",
+          "symbol": "ColumnCoordinates.returns"
+        },
+        {
+          "module": "Yoneda.ColumnCoordinates",
+          "symbol": "ColumnCoordinates.incomingColumnArrow"
+        },
+        {
+          "module": "Yoneda.ColumnCoordinates",
+          "symbol": "ColumnCoordinates.outgoingColumnArrow"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "represented-weak-total",
+          "file": "tests/phase_hy_total.test.ts",
+          "symbol": "Total.atArrow"
+        },
+        {
+          "caseId": "nested-strict-interchange",
+          "file": "tests/phase_dr_strict_interchange.test.ts",
+          "symbol": "BasedPositive.cell"
+        },
+        {
+          "caseId": "represented-anchor-change",
+          "file": "tests/phase_yt_anchor.test.ts",
+          "symbol": "PowerCone.square"
+        },
+        {
+          "caseId": "signed-represented-totals",
+          "file": "tests/phase_yt_totals.test.ts",
+          "symbol": "RepresentedTower.classify"
+        },
+        {
+          "caseId": "signed-column-clients",
+          "file": "tests/phase_dr_column_clients.test.ts",
+          "symbol": "ColumnCoordinates.returns"
+        },
+        {
+          "caseId": "signed-column-changes",
+          "file": "tests/phase_dr_pairing.test.ts",
+          "symbol": "IncomingColumn.action"
+        }
+      ]
+    },
+    "DIRECTED-YONEDA-RETURN": {
+      "status": "checked",
+      "statement": "For lax transformations from the weakened parameter into a weak diagram on the base pulled back to its coslice, with a strict target, evaluation and extension have a reversible unit, a directed return and two directed triangle cells. A section on the walking arrow obstructs a general reverse.",
+      "owners": [
+        {
+          "module": "Yoneda.DirectedYoneda",
+          "symbol": "DirectedYoneda.S"
+        },
+        {
+          "module": "Yoneda.DirectedYoneda",
+          "symbol": "DirectedYoneda.evaluate"
+        },
+        {
+          "module": "Yoneda.DirectedYoneda",
+          "symbol": "DirectedYoneda.extension"
+        },
+        {
+          "module": "Yoneda.DirectedYoneda",
+          "symbol": "DirectedYoneda.atEdge"
+        },
+        {
+          "module": "Yoneda.UnitEquivalence",
+          "symbol": "UnitEquivalence.unit"
+        },
+        {
+          "module": "Yoneda.AtSection",
+          "symbol": "AtSection.eps"
+        },
+        {
+          "module": "Yoneda.AtSection",
+          "symbol": "AtSection.first"
+        },
+        {
+          "module": "Yoneda.DirectedTriangles",
+          "symbol": "DirectedTriangles.second"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "yoneda-unit-inverse",
+          "file": "tests/phase_yt_unit_inverse.test.ts",
+          "symbol": "UnitEquivalence.unit"
+        },
+        {
+          "caseId": "directed-extension-triangle",
+          "file": "tests/phase_yt_triangle.test.ts",
+          "symbol": "DirectedTriangles.second"
+        },
+        {
+          "caseId": "yoneda-cone-return",
+          "file": "tests/phase_yt_return.test.ts",
+          "symbol": "AtSection.eps"
+        }
+      ]
+    },
+    "COHERENT-YONEDA-EVALUATION": {
+      "status": "checked",
+      "statement": "For weak diagrams in the weak classifier, evaluation of a coherent transformation out of a covariant representable gives a categorical equivalence to the raised value. The library gives the two comparisons, full faithfulness of the first-opposite embedding and variation in the diagram and the input.",
+      "owners": [
+        {
+          "module": "Yoneda.DiagramAction",
+          "symbol": "DiagramAction.read"
+        },
+        {
+          "module": "Yoneda.DiagramAction",
+          "symbol": "DiagramAction.act"
+        },
+        {
+          "module": "Yoneda.DiagramAction",
+          "symbol": "DiagramAction.extension"
+        },
+        {
+          "module": "Yoneda.DiagramAction",
+          "symbol": "DiagramAction.evaluation"
+        },
+        {
+          "module": "Yoneda.EvaluationUnit",
+          "symbol": "EvaluationUnit.first"
+        },
+        {
+          "module": "Yoneda.CoherentYoneda",
+          "symbol": "CoherentYoneda.equiv"
+        },
+        {
+          "module": "Yoneda.CoherentYoneda",
+          "symbol": "CoherentYoneda.second"
+        },
+        {
+          "module": "Yoneda.FullFaith",
+          "symbol": "FullFaith.whole"
+        },
+        {
+          "module": "Yoneda.FullFaith",
+          "symbol": "FullFaith.faithful"
+        },
+        {
+          "module": "Yoneda.FullFaith",
+          "symbol": "FullFaith.identityAt"
+        },
+        {
+          "module": "Yoneda.VaryingDiagram",
+          "symbol": "VaryingDiagram.motion"
+        },
+        {
+          "module": "Yoneda.VaryingDiagram",
+          "symbol": "VaryingDiagram.further"
+        },
+        {
+          "module": "Yoneda.VaryingInput",
+          "symbol": "VaryingInput.natural"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "coherent-yoneda",
+          "file": "tests/phase_yt_classifier.test.ts",
+          "symbol": "CoherentYoneda.equiv"
+        }
+      ]
+    },
+    "VERTICAL-YONEDA-OBSTRUCTION": {
+      "status": "checked",
+      "statement": "For the functor represented by the terminal category the coherent identity and the induced lax section exist. Coherence on every movement of that coslice would yield an arrow backwards in the walking arrow.",
+      "owners": [
+        {
+          "module": "Yoneda.CoherentSections",
+          "symbol": "CoherentSections.direct"
+        },
+        {
+          "module": "Yoneda.CoherentSections",
+          "symbol": "CoherentSections.extension"
+        },
+        {
+          "module": "Yoneda.CoherentSections",
+          "symbol": "CoherentSections.vertical"
+        },
+        {
+          "module": "Yoneda.CoherentSections",
+          "symbol": "CoherentSections.empty"
+        },
+        {
+          "module": "Yoneda.CoherentSections",
+          "symbol": "CoherentSections.noTransfer"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "fixed-leg-reflection",
+          "file": "tests/phase_dr_reflection.test.ts",
+          "symbol": "CoherentSections.noTransfer"
+        }
+      ]
+    },
+    "SPACE-YONEDA-IDENTITIES": {
+      "status": "checked",
+      "statement": "For small space diagrams, every modification in the direct parameterized Hom has constructed inverse data. Local univalence there gives a type equivalence by evaluation. Sections on the coslice admit the dependent evaluation equivalence under a modification decoder. Comparing the two domains uses both hypotheses.",
+      "owners": [
+        {
+          "module": "Yoneda.SpaceWeight",
+          "symbol": "SpaceWeight.fibre"
+        },
+        {
+          "module": "Yoneda.SpaceWeight",
+          "symbol": "SpaceWeight.T"
+        },
+        {
+          "module": "Yoneda.SpaceWeight",
+          "symbol": "SpaceWeight.read"
+        },
+        {
+          "module": "Yoneda.DirectSpace",
+          "symbol": "DirectSpace.all"
+        },
+        {
+          "module": "Yoneda.DirectSpace",
+          "symbol": "DirectSpace.yoneda"
+        },
+        {
+          "module": "Yoneda.DirectSpace",
+          "symbol": "DirectSpace.actual"
+        },
+        {
+          "module": "Yoneda.Decoder",
+          "symbol": "Decoder.Law"
+        },
+        {
+          "module": "Yoneda.Decoder",
+          "symbol": "Decoder.over"
+        },
+        {
+          "module": "Yoneda.Decoder",
+          "symbol": "Decoder.represented"
+        },
+        {
+          "module": "Yoneda.SpaceComparison",
+          "symbol": "SpaceComparison.compare"
+        },
+        {
+          "module": "Yoneda.WeightChange",
+          "symbol": "WeightChange.natural"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "space-represented-domain",
+          "file": "tests/phase_yt_space_domain.test.ts",
+          "symbol": "DirectSpace.all"
+        },
+        {
+          "caseId": "yoneda-cone-return",
+          "file": "tests/phase_yt_return.test.ts",
+          "symbol": "Decoder.over"
+        }
+      ]
+    },
+    "FIXED-LEG-REFLECTION": {
+      "status": "checked",
+      "statement": "An equivalence of weak categories reflects reversibility at every positive finite cell height. Both signed lift tests retain a fixed outer leg throughout the restrictions, with implications from and to the library predicate on all the tested faces.",
+      "owners": [
+        {
+          "module": "Yoneda.WholePrecomposition",
+          "symbol": "YonedaPre.pre"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.reflect"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.incoming"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.outgoing"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.giveIn"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.readIn"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.giveOut"
+        },
+        {
+          "module": "Yoneda.FixedLiftReflection",
+          "symbol": "FixedLift.readOut"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "fixed-leg-reflection",
+          "file": "tests/phase_dr_reflection.test.ts",
+          "symbol": "FixedLift.reflect"
+        }
+      ]
+    },
+    "WEAK-MAPPING-PROFILES": {
+      "status": "checked",
+      "statement": "The coherent Hom has weak maps as its objects. In the ordinary direction each row still has its own whole action at weak and lax endpoints. A coherent transformation restricts on the whole input Hom, with the projected action and reversibility on every positive finite input.",
+      "owners": [
+        {
+          "module": "Yoneda.Coherent",
+          "symbol": "Coherent.hom"
+        },
+        {
+          "module": "Yoneda.Coherent",
+          "symbol": "Coherent.maps"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "ChangingRows.WeakEnds.first"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "ChangingRows.LaxEnds.first"
+        },
+        {
+          "module": "HigherCategory.OffDiagonalConventions",
+          "symbol": "ChangingRows.LaxEnds.second"
+        },
+        {
+          "module": "Yoneda.CoherentRestriction",
+          "symbol": "AllMixed.cell"
+        },
+        {
+          "module": "Yoneda.CoherentRestriction",
+          "symbol": "AllMixed.down"
+        },
+        {
+          "module": "Yoneda.CoherentRestriction",
+          "symbol": "AllMixed.every"
+        },
+        {
+          "module": "HigherCategory.Weakening",
+          "symbol": "WeakMap.constant"
+        },
+        {
+          "module": "HigherCategory.Weakening",
+          "symbol": "Weakening.component"
+        },
+        {
+          "module": "HigherCategory.Weakening",
+          "symbol": "Weakening.modification"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "coherent-universe",
+          "file": "tests/phase_yt_coherent.test.ts",
+          "symbol": "Coherent.maps"
+        },
+        {
+          "caseId": "fixed-leg-reflection",
+          "file": "tests/phase_dr_reflection.test.ts",
+          "symbol": "AllMixed.every"
+        },
+        {
+          "caseId": "coherent-weakening",
+          "file": "tests/phase_dr_weakening.test.ts",
+          "symbol": "Weakening.modification"
+        }
+      ]
+    },
+    "LAX-TRIANGLE-ACTION": {
+      "status": "checked",
+      "statement": "For lax maps the action on triangle fillings gives a directed comparison from the compositor to the canonical image. Strict promotion makes the two observations agree by computation.",
+      "owners": [
+        {
+          "module": "HigherCategory.FillingAction",
+          "symbol": "FillingAction.whole"
+        },
+        {
+          "module": "HigherCategory.FillingAction",
+          "symbol": "FillingAction.canonical"
+        },
+        {
+          "module": "HigherCategory.FillingAction",
+          "symbol": "FillingAction.fromPair"
+        },
+        {
+          "module": "HigherCategory.FillingAction",
+          "symbol": "FillingAction.strict"
+        }
+      ],
+      "reviewers": [
+        {
+          "caseId": "directed-consumers",
+          "file": "tests/phase_da_consumers.test.ts",
+          "symbol": "FillingAction.strict"
         }
       ]
     }

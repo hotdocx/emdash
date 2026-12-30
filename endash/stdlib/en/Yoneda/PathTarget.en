@@ -1,0 +1,86 @@
+/- Category-valued diagram X -> Path T constant at y. An object
+   chooses x, a target z and the path of the square. Every change
+   retains the whole directed X-coordinate. -/
+import Yoneda.TestedYoneda
+import HoTT.Circle
+namespace PathTarget
+
+def L (T : Type) (y : T) := Sigma (z : T), y = z
+def base (T : Type) (y : T) : L T y := (y,rfl)
+theorem contract (T : Type) (y : T) (z : L T y) : base T y = z :=
+  Eq.rec T y (fun t p => base T y = (t,p)) rfl z.fst z.snd
+
+def Sections (X : StrictCat 0) (T : Type) (y : T) := ProdCat X (Path (L T y))
+def eval (X : StrictCat 0) (T : Type) (y : T) : Functor (Sections X T y) X :=
+  fun^f (s : Sections X T y) : X => s.fst
+def ext (X : StrictCat 0) (T : Type) (y : T) : Functor X (Sections X T y) :=
+  fun^f (x : X) : Sections X T y => (x,base T y)
+theorem beta (X : StrictCat 0) (T : Type) (y : T) :
+    (eval X T y ∘ ext X T y) = TestedYoneda.id X := rfl
+
+def change (X : StrictCat 0) (T : Type) (y : T) (f : L T y -> L T y) :
+    Functor (Sections X T y) (Sections X T y) :=
+  let k := fun^f (v : Path (L T y)) : Path (L T y) => f v
+  fun^f (s : Sections X T y) : Sections X T y => (s.fst,k.map0 s.snd)
+
+theorem collapse (T : Type) (y : T) :
+    (fun (_ : L T y) => base T y) = (fun (z : L T y) => z) := by
+  funext z
+  exact contract T y z
+
+theorem eta (X : StrictCat 0) (T : Type) (y : T) :
+    (ext X T y ∘ eval X T y) = TestedYoneda.id (Sections X T y) :=
+  Eq.ndrec.{0,1} (L T y -> L T y) (fun _ => base T y)
+    (fun g => (ext X T y ∘ eval X T y) = change X T y g) rfl
+    (fun z => z) (collapse T y)
+
+def original (X : StrictCat 0) (T : Type) (y : T) : Functor X (Path T) :=
+  fun^f (_ : X) : Path T => y
+
+theorem restrict (X : StrictCat 0) (T : Type) (y : T) (x z : Obj X) :
+    let H : StrictCat 0 := Hom X x z
+    let f := ext X T y
+    let e := eval X T y
+    (homFun e (f.map0 x) (f.map0 z) ∘ homFun f x z) = TestedYoneda.id H := rfl
+
+def target (X : StrictCat 0) (T : Type) (y : T) : Functor (Sections X T y) (Path T) :=
+  let p := fun^f (v : Path (L T y)) : Path T => v.fst
+  fun^f (s : Sections X T y) : Path T => p.map0 s.snd
+theorem actual (X : StrictCat 0) (T : Type) (y : T) (s : Obj (Sections X T y)) :
+    (target X T y).map0 s = s.snd.fst := rfl
+
+def witness (Z X : StrictCat 0) (T : Type) (y : T) (f : Functor Z (Sections X T y)) :
+    TestedYoneda.Tests Z X (Path T) (original X T y) :=
+  let S := Sections X T y
+  let e := eval X T y
+  let r := ext X T y
+  let a := target X T y
+  let t := original X T y
+  let h := Eq.ndrec.{1,1} (Functor S S) (r ∘ e)
+    (fun k => (t ∘ (e ∘ f)) = (a ∘ (k ∘ f))) rfl (TestedYoneda.id S) (eta X T y)
+  ((e ∘ f,a ∘ f),h)
+
+def importTest (Z X : StrictCat 0) (T : Type) (y : T)
+    (s : TestedYoneda.Tests Z X (Path T) (original X T y)) : Functor Z (Sections X T y) :=
+  ext X T y ∘ TestedYoneda.ev Z X (Path T) (original X T y) s
+
+theorem agreement (Z X : StrictCat 0) (T : Type) (y : T) (f : Functor Z (Sections X T y)) :
+    importTest Z X T y (witness Z X T y f) = f :=
+  let S := Sections X T y
+  let k := ext X T y ∘ eval X T y
+  Eq.ndrec.{1,1} (Functor S S) k (fun g => (k ∘ f) = (g ∘ f)) rfl (TestedYoneda.id S) (eta X T y)
+
+theorem returnTest (Z X : StrictCat 0) (T : Type) (y : T)
+    (s : TestedYoneda.Tests Z X (Path T) (original X T y)) :
+    witness Z X T y (importTest Z X T y s) = s :=
+  let Y := Path T
+  let g := original X T y
+  let r := witness Z X T y (importTest Z X T y s)
+  let P := TestedYoneda.Tests Z X Y g
+  Eq.trans (Eq.symm (TestedYoneda.eta Z X Y g r)) (TestedYoneda.eta Z X Y g s)
+
+def represents (Z X : StrictCat 0) (T : Type) (y : T) :
+    Functor Z (Sections X T y) ≃ TestedYoneda.Tests Z X (Path T) (original X T y) :=
+  Equiv.ofInverseData (Functor Z (Sections X T y)) (TestedYoneda.Tests Z X (Path T) (original X T y))
+    (witness Z X T y,(importTest Z X T y,(agreement Z X T y,returnTest Z X T y)))
+end PathTarget

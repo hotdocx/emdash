@@ -1,0 +1,57 @@
+/- Direct represented diagrams. Variation in the test object is the
+   ordinary contravariant action of Hom. -/
+import Yoneda.CoherentProjection
+import HigherCategory.BasedMovement
+open LocalFibre
+open Marked
+namespace DirectWeight
+
+def diagrams.{j} (A : StrictCat j) : StrictCat (j+1) := FunCatCart A (CatCart j)
+def power.{j} (A B : StrictCat j) (F : Functor A B) : Functor (Op B) (diagrams.{j} A) :=
+  fun^f (b : Op B, x : A) : CatCart j => Hom B b (F.map0 x)
+def weight.{j} (A B : StrictCat j) (F : Functor A B) (b : Obj B) :=
+  (power.{j} A B F).map0 b
+def R.{j} (A : StrictCat j) (a : Obj A) := Based.rays.{j} A a
+def strict.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) : StrictCat (j+1) :=
+  Hom (diagrams.{j} A) (R.{j} A a) (weight.{j} A B F b)
+def extend.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :
+    Functor (Hom B b (F.map0 a)) (strict.{j} A B F a b) :=
+  let s := power.{j} A B F
+  let D := diagrams.{j} A
+  fun^f (u : Hom B b (F.map0 a)) : strict.{j} A B F a b =>
+    compCat D (R.{j} A a) (s.map0 (F.map0 a)) (s.map0 b) (s.map1 (F.map0 a) b u) (homAction F a)
+
+theorem object.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (u : Hom B b (F.map0 a)) (x : Obj A) (f : Hom A a x) :
+    (((extend.{j} A B F a b).map0 u).atObj x).map0 f = compCat B (F.map1 a x f) u := rfl
+
+def C.{j} := WView.{j+1} (CatCart j)
+def w.{j} (A : StrictCat j) (D : Functor A (CatCart j)) := WeakMap.promote.{j,j+1} A (CatCart j) D
+def T.{j} (A : StrictCat j) (D G : Functor A (CatCart j)) :=
+  Coherent.T.{j,j+1} (WView.{j} A) C.{j} (w.{j} A D) (w.{j} A G)
+def insert.{j} (A : StrictCat j) (D G : Functor A (CatCart j)) :
+    Map.{j+1,j+2} (WView.{j+1} (Hom (diagrams.{j} A) D G)) (T.{j} A D G) :=
+  WeakMap.local.{j+1,j+2} (WView.{j+1} (diagrams.{j} A)) (WCoherent.{j,j+1} (WView.{j} A) C.{j})
+    (Coherent.embed.{j,j+1} A (CatCart j)) D G
+
+def direct.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :=
+  T.{j} A (R.{j} A a) (weight.{j} A B F b)
+def E.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B) :
+    Map.{j,j+2} (WView.{j} (Hom B b (F.map0 a))) (direct.{j} A B F a b) :=
+  let H : StrictCat j := Hom B b (F.map0 a)
+  let D := strict.{j} A B F a b
+  WeakMap.thenWeak.{j,j+1,j+2} (WView.{j} H) (WView.{j+1} D) (direct.{j} A B F a b)
+    (WeakMap.promote.{j,j+1} H D (extend.{j} A B F a b))
+    (insert.{j} A (R.{j} A a) (weight.{j} A B F b))
+
+def get.{j} (A : StrictCat j) (D G : Functor A (CatCart j))
+    (s : WObj.{j+2} (T.{j} A D G)) (x : Obj A) :=
+  WeakCone.component.{j,j+1} (WView.{j} A) C.{j} (w.{j} A D) (w.{j} A G)
+    (CoherentProjection.project.{j,j+1} (WView.{j} A) C.{j} (w.{j} A D) (w.{j} A G) s) x
+
+theorem computes.{j} (A B : StrictCat j) (F : Functor A B) (a : Obj A) (b : Obj B)
+    (u : Hom B b (F.map0 a)) (x : Obj A) (f : Hom A a x) :
+    let h := WView.{j} (Hom B b (F.map0 a))
+    let e := WeakMap.apply.{j,j+2} h (direct.{j} A B F a b) (E.{j} A B F a b) u
+    (get.{j} A (R.{j} A a) (weight.{j} A B F b) e x).map0 f = compCat B (F.map1 a x f) u := rfl
+end DirectWeight
