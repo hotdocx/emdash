@@ -1,0 +1,63 @@
+/- Constancy is extra boundary information for the marks.
+   Preservation here consists of comparisons. It should not be
+   used to identify independent choices by conversion. -/
+import Paths.FamilyMarks
+import Paths.TelescopeStep
+open FamilyMarks
+namespace PointedFamily
+
+def Constant (X : Type 1) (x y : X) (p : P X x y) :=
+  forall (T : Type), p.snd (fun _ => T) = (id Type T).snd (fun A => A)
+
+def trivial (X : Type 1) (x y : X) (p : x = y) :
+  Constant X x y (choose X x y p) := fun _ => rfl
+def send (X Y : Type 1) (f : X -> Y) (x y : X) (p : P X x y) (k : Constant X x y p) :
+    Constant Y (f x) (f y) (act X Y f x y p) := k
+def ignores (X Y : Type 1) (v : Y) (x y : X) (p : P X x y) (k : Constant X x y p) :
+    (act X Y (fun _ => v) x y p).snd = (id Y v).snd := by
+  funext F
+  exact k (F v)
+
+def read (A B : Type) (w : MarkedTransport.Change A B) :=
+  Sigma (p : P Type A B), FamilyMarks.read A B p = w
+def admits (A B : Type) (w : MarkedTransport.Change A B) : read A B w :=
+  (choose Type A B w.fst,MarkedTransport.join A B w)
+theorem preserves (A B : Type) (w : MarkedTransport.Change A B) (x : A) :
+    MarkComparison.acts A B (FamilyMarks.read A B (admits A B w).fst) w (admits A B w).snd x =
+        MarkComparison.atType A B w x := MarkComparison.identityBack A B w x
+end PointedFamily
+
+open PointedFamily
+namespace MarkBoundary
+
+def reverse (X : Type 1) (x y : X) (p : P X x y) (c : Constant X x y p) :
+    Constant X y x (inverse X x y p) :=
+  fun T =>
+    let L := MarkElimination.L T T rfl
+    congrArg (fun (w : L) => ((w.snd,w.fst) : L)) (c T)
+
+def paste (T : Type) (u v : MarkElimination.L T T rfl) :=
+  (MarkedTransport.comp T T T (rfl,u) (rfl,v)).snd
+def composite (X : Type 1) (x y z : X) (p : P X x y) (q : P X y z)
+    (b : Constant X x y p) (c : Constant X y z q) :
+    Constant X x z (comp X x y z p q) :=
+  fun T =>
+   let u := (id Type T).snd (fun Z => Z)
+   let v := q.snd (fun _ => T)
+   Eq.trans (congrArg (fun (w : MarkElimination.L T T rfl) => paste T w v) (b T))
+     (congrArg (paste T u) (c T))
+
+def plug (X : Type 1) (x y : X) (p : P X x y) (F : X -> Type) :=
+  act X Type F x y p
+theorem reads (X : Type 1) (x y : X) (p : P X x y) (F : X -> Type) :
+    FamilyMarks.read (F x) (F y) (plug X x y p F) = see X x y p F := rfl
+theorem substitute (W X : Type 1) (f : W -> X) (x y : W) (p : P W x y) (F : X -> Type) :
+    see X (f x) (f y) (act W X f x y p) F =
+    see W x y p (fun v => F (f v)) := rfl
+
+def Observe := forall (A B : Type), MarkedTransport.Change A B -> P Type A B
+def Law (k : Observe) := forall (A B : Type) (r : MarkedTransport.Change A B),
+    FamilyMarks.read A B (k A B r) = r
+def lift : Observe := fun A B r => (PointedFamily.admits A B r).fst
+def value : Law lift := fun A B r => (PointedFamily.admits A B r).snd
+end MarkBoundary

@@ -1,0 +1,93 @@
+/- At level i the maps live in Type i and their based total lives one
+   level higher. Embed it in a contractible fibre, keeping the path of
+   maps as the second coordinate of the retraction. -/
+import Paths.Based
+open BasedMap
+namespace UniverseLevels
+
+def fn.{i} (A B : Type i) (p : A = B) : A -> B := fun x => coe.{i} p x
+
+def fibre.{i} (A B : Type i) (p : A = B) (b : B) :=
+  Sigma (a : A), fn.{i} A B p a = b
+
+def centre.{i} (A B : Type i) (p : A = B) (b : B) : fibre.{i} A B p b :=
+  (coe.{i} (Eq.symm.{i+1} p) b,Eq.rec.{i+1,i} (Type i) A
+    (fun C q => forall (c : C), fn.{i} A C q (coe.{i} (Eq.symm.{i+1} q) c) = c)
+    (fun _ => rfl) B p b)
+
+def contract.{i} (A B : Type i) (p : A = B) (b : B) (v : fibre.{i} A B p b) :
+    centre.{i} A B p b = v :=
+  Eq.rec.{i+1,i} (Type i) A (fun C q => forall (c : C) (w : fibre.{i} A C q c),
+    centre.{i} A C q c = w) (fun a => (FibreLaws.identity.{i} A a).snd) B p b v
+
+def expose.{i} (A B : Type i) (p : A = B) : A ≃ B :=
+  (fn.{i} A B p,fun b => (centre.{i} A B p b,contract.{i} A B p b))
+
+theorem agree.{i} (A B : Type i) (p : A = B) : expose.{i} A B p = Equiv.fromPath.{i} A B p :=
+  Eq.rec.{i+1,i} (Type i) A (fun C q => expose.{i} A C q = Equiv.fromPath.{i} A C q) rfl B p
+
+theorem decode.{i} (A B : Type i) (p : A = B) :
+    Equiv.ua.{i} A B (expose.{i} A B p) = p :=
+  Eq.trans.{i+1} (ap.{i+1} (A ≃ B) (A = B) (Equiv.ua.{i} A B)
+    (expose.{i} A B p) (Equiv.fromPath.{i} A B p) (agree.{i} A B p)) (Equiv.pathRoundTrip.{i} A B p)
+
+theorem encode.{i} (A B : Type i) (e : A ≃ B) :
+    expose.{i} A B (Equiv.ua.{i} A B e) = e :=
+  Eq.trans.{i} (agree.{i} A B (Equiv.ua.{i} A B e)) (Equiv.equivalenceRoundTrip.{i} A B e)
+
+def view.{i} (A B : Type i) : (A = B) ≃ (A ≃ B) :=
+  Equiv.ofInverseData.{i} (A = B) (A ≃ B)
+    (expose.{i} A B,(Equiv.ua.{i} A B,(decode.{i} A B,encode.{i} A B)))
+
+def byMap.{i} (A B : Type i) (e d : A ≃ B) (h : e.fst = d.fst) : e = d :=
+  Eq.rec.{i,i} (A -> B) e.fst (fun f _ => forall (k : IsEquivMap A B f), e = (f,k))
+    (fun k => ap.{i} (IsEquivMap A B e.fst) (A ≃ B)
+      (fun z => (e.fst,z)) e.snd k (FibreLaws.property.{i} A B e.fst e.snd k)) d.fst h d.snd
+
+def maps.{i} (A B : Type i) (e d : A ≃ B) (p : e = d) : e.fst = d.fst :=
+  ap.{i} (A ≃ B) (A -> B) (fun t => t.fst) e d p
+
+theorem projectMap.{i} (A B : Type i) (e d : A ≃ B) (h : e.fst = d.fst) :
+    maps.{i} A B e d (byMap.{i} A B e d h) = h :=
+  Eq.rec.{i,i} (A -> B) e.fst (fun f p => forall (k : IsEquivMap A B f),
+    maps.{i} A B e (f,k) (byMap.{i} A B e (f,k) p) = p) (fun k => rfl) d.fst h d.snd
+
+def Space.{i} (A B : Type i) (p : A = B) := Total.{i+1} (A = B) (A -> B) (fn.{i} A B) p
+def Fib.{i} (A B : Type i) (p : A = B) := Sigma (q : A = B), expose.{i} A B q = expose.{i} A B p
+
+def put.{i} (A B : Type i) (p : A = B) (t : Space.{i} A B p) : Fib.{i} A B p :=
+  (t.fst,Eq.symm.{i} (byMap.{i} A B (expose.{i} A B p) (expose.{i} A B t.fst) t.snd))
+
+def get.{i} (A B : Type i) (p : A = B) (v : Fib.{i} A B p) : Space.{i} A B p :=
+  (v.fst,maps.{i} A B (expose.{i} A B p) (expose.{i} A B v.fst) (Eq.symm.{i} v.snd))
+
+theorem returns.{i} (A B : Type i) (p : A = B) (t : Space.{i} A B p) :
+    get.{i} A B p (put.{i} A B p t) = t :=
+  let H := fn.{i} A B p = fn.{i} A B t.fst
+  ap.{i+1} H (Space.{i} A B p) (fun w => (t.fst,w))
+    (get.{i} A B p (put.{i} A B p t)).snd t.snd
+    (projectMap.{i} A B (expose.{i} A B p) (expose.{i} A B t.fst) t.snd)
+
+theorem join.{i} (A B : Type i) (p : A = B) : Join.{i+1} (A = B) (A -> B) (fn.{i} A B) p :=
+  fun t =>
+    let x := root.{i+1} (A = B) (A -> B) (fn.{i} A B) p
+    let c := (view.{i} A B).snd (expose.{i} A B p)
+    let r := Eq.trans.{i+1} (Eq.symm.{i+1} (c.snd (put.{i} A B p x))) (c.snd (put.{i} A B p t))
+    Eq.trans.{i+1} (Eq.symm.{i+1} (returns.{i} A B p x))
+      (Eq.trans.{i+1} (ap.{i+1} (Fib.{i} A B p) (Space.{i} A B p)
+        (get.{i} A B p) (put.{i} A B p x) (put.{i} A B p t) r) (returns.{i} A B p t))
+
+def actions.{i} (A B : Type i) (p q : A = B) : (p = q) ≃ (fn.{i} A B p = fn.{i} A B q) :=
+  local.{i+1} (A = B) (A -> B) (fn.{i} A B) p (join.{i} A B p) q
+
+def raisePath.{i} (A B : Type i) (p q : A = B) (w : fn.{i} A B p = fn.{i} A B q) : p = q :=
+  raise.{i+1} (A = B) (A -> B) (fn.{i} A B) p (join.{i} A B p) q w
+
+theorem firstLaw.{i} (A B : Type i) (p q : A = B) (s : p = q) :
+    raisePath.{i} A B p q ((actions.{i} A B p q).fst s) = s :=
+  first.{i+1} (A = B) (A -> B) (fn.{i} A B) p (join.{i} A B p) q s
+
+theorem secondLaw.{i} (A B : Type i) (p q : A = B) (w : fn.{i} A B p = fn.{i} A B q) :
+    (actions.{i} A B p q).fst (raisePath.{i} A B p q w) = w :=
+  second.{i+1} (A = B) (A -> B) (fn.{i} A B) p (join.{i} A B p) q w
+end UniverseLevels

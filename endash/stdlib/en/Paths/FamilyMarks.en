@@ -1,0 +1,79 @@
+/- A path with a pair of lifts for each observing family.
+   The carrier is at level one and the observed types are small.
+   Function action reindexes the family before reading its lifts. -/
+import Paths.MarkedTransport
+open MarkedTransport
+namespace FamilyMarks
+
+def via (X : Type 1) (x y : X) (p : x = y) (F : X -> Type) :=
+  eqApU1 X Type F x y p
+def Marks (X : Type 1) (x y : X) (p : x = y) :=
+  forall (F : X -> Type), Sigma (_ : Lift (F x) (F y) (via X x y p F)),
+    Lift (F y) (F x) (Eq.symm (via X x y p F))
+def P (X : Type 1) (x y : X) := Sigma (p : x = y), Marks X x y p
+def choose (X : Type 1) (x y : X) (p : x = y) : P X x y :=
+  (p,fun F => (start (F x) (F y) (via X x y p F)).snd)
+def see (X : Type 1) (x y : X) (p : P X x y) (F : X -> Type) : Change (F x) (F y) :=
+  (via X x y p.fst F,p.snd F)
+
+def act (X Y : Type 1) (f : X -> Y) (x y : X) (p : P X x y) : P Y (f x) (f y) :=
+  (eqApU1 X Y f x y p.fst,fun G => p.snd (fun t => G (f t)))
+def inverse (X : Type 1) (x y : X) (p : P X x y) : P X y x :=
+  (Eq.symm p.fst,fun F => ((p.snd F).snd,(p.snd F).fst))
+def comp (X : Type 1) (x y z : X) (p : P X x y) (q : P X y z) : P X x z :=
+  (Eq.trans p.fst q.fst,fun F =>
+    (MarkedTransport.comp (F x) (F y) (F z) (see X x y p F) (see X y z q F)).snd)
+def id (X : Type 1) (x : X) := choose X x x rfl
+theorem identity (X : Type 1) (x y : X) (p : P X x y) : act X X (fun t => t) x y p = p := rfl
+theorem compose (X Y Z : Type 1) (f : X -> Y) (g : Y -> Z) (x y : X) (p : P X x y) :
+    act Y Z g (f x) (f y) (act X Y f x y p) = act X Z (fun t => g (f t)) x y p := rfl
+theorem base (X Y : Type 1) (f : X -> Y) (x : X) : act X Y f x x (id X x) = id Y (f x) := rfl
+theorem reverse (X Y : Type 1) (f : X -> Y) (x y : X) (p : P X x y) :
+    act X Y f y x (inverse X x y p) = inverse Y (f x) (f y) (act X Y f x y p) := rfl
+theorem pasting (X Y : Type 1) (f : X -> Y) (x y z : X) (p : P X x y) (q : P X y z) :
+    act X Y f x z (comp X x y z p q) =
+    comp Y (f x) (f y) (f z) (act X Y f x y p) (act X Y f y z q) := rfl
+theorem assoc (X : Type 1) (x y z w : X) (p : P X x y) (q : P X y z) (r : P X z w) :
+    comp X x z w (comp X x y z p q) r = comp X x y w p (comp X y z w q r) := rfl
+theorem unitL (X : Type 1) (x y : X) (p : P X x y) : comp X x x y (id X x) p = p := rfl
+theorem unitR (X : Type 1) (x y : X) (p : P X x y) : comp X x y y p (id X y) = p := rfl
+def read (A B : Type) (p : P Type A B) := see Type A B p (fun T => T)
+def coerce (A B : Type) (p : P Type A B) (a : A) := send A B (read A B p) a
+theorem law (A B C : Type) (p : P Type A B) (q : P Type B C) (a : A) :
+  coerce A C (comp Type A B C p q) a = coerce B C q (coerce A B p a) := rfl
+end FamilyMarks
+
+open FamilyMarks
+namespace MarkElimination
+
+def L (A B : Type) (p : A = B) :=
+  Sigma (_ : Lift A B p), Lift B A (Eq.symm p)
+def atMarks (A B : Type) (p : A = B) (u : L A B p) : (start A B p).snd = u :=
+  let left := fun (f : Lift A B p) => ((f,canonical B A (Eq.symm p)) : L A B p)
+  let right := fun (g : Lift B A (Eq.symm p)) => ((u.fst,g) : L A B p)
+  Eq.trans (congrArg left (contract A B p u.fst)) (congrArg right (contract B A (Eq.symm p) u.snd))
+
+def all (X : Type 1) (x y : X) (p : P X x y) :
+    (choose X x y p.fst).snd = p.snd := by
+  funext F
+  exact atMarks (F x) (F y) (via X x y p.fst F) (p.snd F)
+
+def attach (X : Type 1) (x y : X) (p : P X x y) : choose X x y p.fst = p :=
+  let M := Marks X x y p.fst
+  let t := fun (m : M) => ((p.fst,m) : P X x y)
+  eqApU1 M (P X x y) t (choose X x y p.fst).snd p.snd (all X x y p)
+def same (X : Type 1) (x y : X) : (x = y) ≃ P X x y :=
+  Equiv.ofInverseData (x = y) (P X x y)
+    (choose X x y,((fun p => p.fst),((fun _ => rfl),attach X x y)))
+def eliminate.{j} (X : Type 1) (x : X) (M : forall (y : X), P X x y -> Type j)
+    (d : M x (FamilyMarks.id X x)) (y : X) (p : P X x y) : M y p :=
+  let z := Eq.rec.{1,j} X x (fun w v => M w (choose X x w v)) d y p.fst
+  Eq.ndrec.{1,j} (P X x y) (choose X x y p.fst) (M y) z p (attach X x y p)
+theorem beta.{j} (X : Type 1) (x : X) (M : forall (y : X), P X x y -> Type j)
+    (d : M x (FamilyMarks.id X x)) :
+    eliminate.{j} X x M d x (FamilyMarks.id X x) = d := rfl
+
+def constant (X Y : Type 1) (v : Y) (x y : X) (p : P X x y) :
+    FamilyMarks.act X Y (fun _ => v) x y p = FamilyMarks.id Y v :=
+  Eq.symm (attach Y v v (FamilyMarks.act X Y (fun _ => v) x y p))
+end MarkElimination

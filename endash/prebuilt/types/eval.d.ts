@@ -5,7 +5,7 @@
 import { CatTerm, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
 import { NonCartTransfMode, TransfMode } from './duality';
 import { sigmaFstFunVal, prodPairFunVal } from './kernel_ops';
-import { Env, VCat, VFun, VTransf, Value } from './value';
+import { Env, VCat, VFun, VGrpd, VPathAtom, VPathSpine, VTransf, Value } from './value';
 export declare function extendEnv(env: Env, varId: number, val: Value): Env;
 /**
  * Collect all `global-ref` names referenced inside a kernel AST DAG in O(unique nodes) time.
@@ -40,3 +40,15 @@ export interface EvalGrayStage {
 export declare function detectGrayFunModeFromTerm(env: Env, stages: readonly EvalGrayStage[], funTerm: Term, fallbackMode: NonCartTransfMode): TransfMode;
 export declare function evalLamGrayFunVal(env: Env, mode: NonCartTransfMode, stages: readonly EvalGrayStage[], cod: VCat, body: Term): VFun;
 export declare function evalLamTransfVal(env: Env, mode: TransfMode, sym: VarSym, dom: VCat, cod: VCat, srcFun: VFun, dstFun: VFun, cellBody: NaturalCellTerm): VTransf;
+export declare function ordinaryImageAtom(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, a: VPathAtom): readonly VPathAtom[];
+export declare function ordinaryImage(dom: VGrpd, cod: VGrpd, fn: (z: Value) => Value, lhs: Value, rhs: Value, p: VPathSpine): VPathSpine;
+type DiskMotive = (b: Value, p: Value) => VGrpd;
+type DiskSection = (b: Value, p: VPathSpine) => Value;
+export declare function diskStep(A: VGrpd, a: Value, M: DiskMotive, d: Value, b: Value, p: VPathSpine): Value;
+export declare function diskAction(A: VGrpd, a: Value, M: DiskMotive, d: Value): DiskSection | undefined;
+export declare function diskTransport(level: number, _A: VGrpd, _B: VGrpd, p: VPathSpine, d: Value): Value;
+export declare const ordinaryPaths: {
+    act: typeof ordinaryImage;
+    transport: typeof diskTransport;
+    eliminate: typeof diskStep;
+};

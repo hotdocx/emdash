@@ -1,0 +1,98 @@
+/- Projection and exchange under a further dependent family.
+   In the projection case the actual correction at the old element
+   determines the residual transport. -/
+import Paths.Telescope
+open Telescope
+namespace TelescopeSuffix
+def fix (X : Type) (A : X -> Type) (c : Mark X A) (t : Total X A) :
+    centre X A c t.fst = t :=
+  congrArg (fun a => ((t.fst,a) : Total X A)) ((c t.fst).snd t.snd)
+
+theorem base (X : Type) (A : X -> Type) (c : Mark X A) (t : Total X A) :
+    congrArg (fun (z : Total X A) => z.fst) (fix X A c t) = rfl := rfl
+
+def atCentre (X : Type) (A : X -> Type) (c : Mark X A) (x : X) :
+    fix X A c (centre X A c x) = rfl :=
+  let T := A x
+  let v := (c x).fst
+  let f := fun a => ((x,a) : Total X A)
+  let h := (c x).snd v
+  let j := Eq.trans (Eq.symm (ContractedRows.determine T (c x) v v h))
+    (ContractedRows.determine T (c x) v v rfl)
+  congrArg (fun (p : v = v) => congrArg f p) j
+
+def All (X : Type) (A : X -> Type) (B : Total X A -> Type) :=
+  forall (z : Total X A), B z
+def On (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) :=
+  forall (x : X), B (centre X A c x)
+def restrict (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) (d : All X A B) :
+    On X A c B := fun x => d (centre X A c x)
+def extend (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) (d : On X A c B) :
+    All X A B := fun z =>
+  coe (eqApU1 (Total X A) Type B (centre X A c z.fst) z (fix X A c z)) (d z.fst)
+
+theorem sectionBack (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) (d : On X A c B) :
+    restrict X A c B (extend X A c B d) = d := by
+  funext x
+  exact let u := centre X A c x
+    congrArg (fun (p : u = u) => coe (eqApU1 (Total X A) Type B u u p) (d x)) (atCentre X A c x)
+
+def along (T : Type) (B : T -> Type) (d : forall (x : T), B x) (x y : T) (p : x = y) :
+    coe (eqApU1 T Type B x y p) (d x) = d y :=
+  Eq.rec T x (fun z q => coe (eqApU1 T Type B x z q) (d x) = d z) rfl y p
+
+theorem allBack (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) (d : All X A B) :
+    extend X A c B (restrict X A c B d) = d := by
+  funext z
+  exact along (Total X A) B d (centre X A c z.fst) z (fix X A c z)
+def sections (X : Type) (A : X -> Type) (c : Mark X A) (B : Total X A -> Type) :
+    All X A B ≃ On X A c B :=
+  Equiv.ofInverseData (All X A B) (On X A c B)
+    (restrict X A c B,(extend X A c B,(allBack X A c B,sectionBack X A c B)))
+
+def change (X : Type) (A : X -> Type) (c d : Mark X A) (u : c = d) (B : Total X A -> Type)
+    (v : On X A c B) :
+  extend X A c B v =
+    extend X A d B (coe (eqApU1 (Mark X A) Type (fun e => On X A e B) c d u) v) :=
+  Eq.rec (Mark X A) c (fun f p => extend X A c B v =
+    extend X A f B (coe (eqApU1 (Mark X A) Type (fun e => On X A e B) c f p) v)) rfl d u
+end TelescopeSuffix
+
+open TelescopeSuffix
+namespace TelescopeReindex
+def embed (W X : Type) (f : W -> X) (A : X -> Type) (z : Total W (fun w => A (f w))) :
+    Total X A := (f z.fst,z.snd)
+
+theorem correction (W X : Type) (f : W -> X) (A : X -> Type) (c : Mark X A)
+    (z : Total W (fun w => A (f w))) :
+    congrArg (embed W X f A) (fix W (fun w => A (f w)) (fun w => c (f w)) z) =
+      fix X A c (embed W X f A z) := rfl
+
+theorem reindex (W X : Type) (f : W -> X) (A : X -> Type) (c : Mark X A)
+    (B : Total X A -> Type) (d : On X A c B) (z : Total W (fun w => A (f w))) :
+    extend W (fun w => A (f w)) (fun w => c (f w))
+      (fun u => B (embed W X f A u)) (fun w => d (f w)) z =
+    extend X A c B d (embed W X f A z) := rfl
+
+def Row (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) :=
+  forall (t : RowTotal A B R), C t
+def Col (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) :=
+  forall (u : ColTotal A B R), C (unturn A B R u)
+def flip (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) (d : Row A B R C) :
+    Col A B R C := fun u => d (unturn A B R u)
+def back (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) (d : Col A B R C) :
+    Row A B R C := fun t => d (turn A B R t)
+theorem keep (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) (d : Row A B R C)
+    (a : A) (b : B) (w : R a b) :
+    flip A B R C d (b,(a,w)) = d (a,(b,w)) := rfl
+def exchange (A B : Type) (R : A -> B -> Type) (C : RowTotal A B R -> Type) :
+    Row A B R C ≃ Col A B R C :=
+  Equiv.ofInverseData (Row A B R C) (Col A B R C)
+    (flip A B R C,(back A B R C,((fun _ => rfl),fun _ => rfl)))
+
+def exchangeAt (W X Y : Type) (f : W -> X) (R : X -> Y -> Type)
+    (C : RowTotal X Y R -> Type) (d : Row X Y R C) (w : W) (y : Y) (z : R (f w) y) :
+    flip W Y (fun t => R (f t)) (fun v => C (f v.fst,v.snd))
+      (fun v => d (f v.fst,v.snd)) (y,(w,z)) =
+    flip X Y R C d (y,(f w,z)) := rfl
+end TelescopeReindex

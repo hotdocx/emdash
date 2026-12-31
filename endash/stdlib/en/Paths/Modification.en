@@ -1,0 +1,53 @@
+/- Once a directed decoder exists, one more condition is necessary
+   and sufficient for full closure. Test the actual endomorphism
+   above the reflexive path after normalizing the decoder at the unit. -/
+import Yoneda.Decoder
+import Yoneda.InverseFibres
+import Paths.Based
+open LocalFibre
+namespace Modification
+
+def read.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) (s t : WObj.{i} D) (m : Arrow.{i} D s t) :=
+  Eq.trans.{i} (Eq.symm.{i} (d s s (WId.{i} D s))) (d s t m)
+
+def Kernel.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) :=
+  forall (s : WObj.{i} D) (m : Arrow.{i} D s s), read.{i} D d s s m = rfl -> m = WId.{i} D s
+
+theorem onPath.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) (s t : WObj.{i} D) (p : s = t) :
+    read.{i} D d s t (fromPath.{i} D s t p) = p :=
+  Eq.rec.{i,i} (WObj.{i} D) s (fun z q => read.{i} D d s z (fromPath.{i} D s z q) = q)
+    (BasedMap.cancel.{i} (WObj.{i} D) s s (d s s (WId.{i} D s))) t p
+
+theorem correct.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) (k : Kernel.{i} D d)
+    (s t : WObj.{i} D) (p : s = t) (m : Arrow.{i} D s t) (h : read.{i} D d s t m = p) :
+    fromPath.{i} D s t p = m :=
+  Eq.rec.{i,i} (WObj.{i} D) s (fun z q => forall (w : Arrow.{i} D s z),
+    read.{i} D d s z w = q -> fromPath.{i} D s z q = w)
+    (fun w e => Eq.symm.{i} (k s w e)) t p m h
+
+def complete.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) (k : Kernel.{i} D d) : Space.{i} D :=
+  fun s t => InverseFibres.fibres.{i,i} (s = t) (Arrow.{i} D s t)
+    (fromPath.{i} D s t) (read.{i} D d s t) (onPath.{i} D d s t)
+    (fun m => correct.{i} D d k s t (read.{i} D d s t m) m rfl)
+
+-- Necessity works even for a decoder chosen independently of the
+-- given equivalence. Transport the result back to the actual arrow.
+def necessary.{i} (D : WeakCat i) (d : Decoder.Read.{i} D) (l : Space.{i} D) : Kernel.{i} D d :=
+  fun s m h =>
+    let p := decode.{i} D l s s m
+    let r := back.{i} D l s s m
+    let u := BasedMap.ap.{i} (Arrow.{i} D s s) (s = s) (read.{i} D d s s)
+      (fromPath.{i} D s s p) m r
+    let q := Eq.trans.{i} (Eq.symm.{i} (onPath.{i} D d s s p)) (Eq.trans.{i} u h)
+    Eq.trans.{i} (Eq.symm.{i} r)
+      (BasedMap.ap.{i} (s = s) (Arrow.{i} D s s) (fromPath.{i} D s s) p rfl q)
+
+def condition (K : WeakCat 0) (d : Decoder.Law K) :=
+  forall (P Q : SplitAction.Diag K), Kernel.{1} (SpaceSquare.T K P Q) (d P Q)
+
+def closure (K : WeakCat 0) (d : Decoder.Law K) (k : condition K d) : ModificationPaths.Closure K :=
+  fun P Q => complete.{1} (SpaceSquare.T K P Q) (d P Q) (k P Q)
+
+def required (K : WeakCat 0) (d : Decoder.Law K) (l : ModificationPaths.Closure K) : condition K d :=
+  fun P Q => necessary.{1} (SpaceSquare.T K P Q) (d P Q) (l P Q)
+end Modification

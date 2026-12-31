@@ -15,9 +15,12 @@
  *     `Sum`, `Subtype`, and `Fin`.
  */
 
+import { Term } from '../../prebuilt/types/ast';
 import {
   appG,
   arrG,
+  boolG,
+  boolTrue,
   coeG,
   emptyElim,
   emptyG,
@@ -81,7 +84,7 @@ import {
 import { declareClass, declareStructure } from '../../prebuilt/types/elab/structure';
 import { installComputabilityTacticsOnly } from '../../prebuilt/types/cas/computability_realizability';
 // Ensure default typeclass synthesizer is registered whenever `prelude` is loaded
-import '../elab/typeclass';
+import '../../prebuilt/types/elab/typeclass';
 
 export function installPrelude(env: ElabEnv): ElabEnv {
   installEquivalenceOperations(env);
@@ -152,10 +155,15 @@ export function installPrelude(env: ElabEnv): ElabEnv {
     ),
   });
 
+  // In the ordinary profile Unit is the outgoing total at true.
+  const unitPath = (x: Term) => eqJ(boolG, boolTrue, ['b', 'p'], (b, p) =>
+    eqG(unitG, tt, pairG('y', boolG, y => eqG(boolG, boolTrue, y), b, p)),
+    refl(unitG, tt), fstG(x), sndG(x));
   elabTheorem(env, {
     name: 'Unit.isProp',
     ty: E.app('IsProp', E.unit()),
-    proof: E.fn(['x', 'y'], E.rfl()),
+    proof: env.globals.ordinary ? E.core(lamG('x', unitG, x => lamG('y', unitG, y =>
+      eqTrans(unitG, x, tt, y, unitPath(y), eqSym(unitG, tt, x, unitPath(x)))))) : E.fn(['x', 'y'], E.rfl()),
   });
 
   // General congruence `congrArg : {α β : Type} -> (f : α -> β) -> {a1 a2 : α} -> a1 = a2 -> f a1 = f a2`
@@ -826,6 +834,10 @@ export function installPrelude(env: ElabEnv): ElabEnv {
       }),
     });
   });
+
+  // Init.Ordinary provides data through integers. In particular no
+  // truncation or legacy universe operation is installed in this profile.
+  if (env.globals.ordinary) return env;
 
   // ==========================================================================
   // 5. `Decidable P := Sum (Not P) P` & `ite` / `dite`

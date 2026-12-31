@@ -23,6 +23,9 @@ import { BUILTIN_SHOWCASES, ShowcaseEntry } from './showcase_sources';
  */
 export declare function loadBrowserStdlibSnapshot(rawJson: string): VerifiedStdlibBundleCache;
 export declare function loadBrowserEnEnsnapBundle(rawJson: string): VerifiedEnEnsnapBundleCache;
+export { loadVerifiedElabSnapshot, serializeElabSnapshot } from './cache/core_snapshot';
+export { basedFamily, basedElimination } from './stdlib/structured_induction';
+export type { BasedFamily, BasedElimination, BasedSection } from './stdlib/structured_induction';
 export { ALL_BUILTIN_STDLIB_MODULES, BUILTIN_SHOWCASES, CursorGoalQueryResult, F2FieldReifySpec, IntReifySpec, MemoryModuleProvider, ModuleInspectionReport, ModuleLoader, RatFieldReifySpec, ShowcaseEntry, TacticProbeOptions, TacticProbeResult, certifySnfInKernel, verifyBasisChange, verifySmithWitness, computeAndCertifyP1TwistingCohomologyF2, computeAndCertifyP1TwistingCohomologyQ, formatCursorGoalReport, inspectGoalsAt, inspectModuleSource, verifyModuleSource, mkMatrix, mkRat, runTacticProbe, };
 /**
  * Shared in-memory `ModuleLoader` pre-populated with the standalone `.en` showcases so repeated

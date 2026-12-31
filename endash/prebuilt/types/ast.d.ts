@@ -137,6 +137,13 @@ export interface DirectedHead {
     readonly outer?: DirectedGrade;
     readonly mode: NonCartTransfMode;
 }
+export type TelescopeHead = {
+    readonly tag: 'telescope-drop';
+    readonly level: number;
+} | {
+    readonly tag: 'telescope-swap';
+    readonly level: number;
+};
 export type SigmaPolarity = '+' | '-';
 export type CommaMode = 'lax' | 'oplax' | 'cart';
 export interface VarSym {
@@ -365,7 +372,7 @@ export type PairBranch = readonly [PairPart, PairPart];
 export type PairPart = Term | PairBranch;
 export declare function isPairBranch(part: PairPart): part is PairBranch;
 /** Unified term & `Grpd`-type syntax. */
-export type Term = DirectedHead | {
+export type Term = TelescopeHead | DirectedHead | {
     readonly tag: 'lam-weak';
     readonly sym: VarSym;
     readonly level: number;
@@ -1524,3 +1531,4 @@ export type Term = DirectedHead | {
     readonly natId: Term;
     readonly natComp: Term;
 };
+export declare function requireOrdinary(term: Term): void;

@@ -1,0 +1,70 @@
+/- A representation of paths supports elimination in a motive that
+   reads the actual observation. Keep the path itself for ordinary J. -/
+import Paths.Based
+import Yoneda.OverPaths
+namespace Observed
+
+def View.{i,j} (X : Type i) (x : X) (C : X -> Type j) :=
+  forall (y : X), (x = y) ≃ C y
+
+def read.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (y : X) (p : x = y) := (v y).fst p
+def intro.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (y : X) (c : C y) : x = y := ((v y).snd c).fst.fst
+def beta.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (y : X) (c : C y) : read.{i,j} X x C v y (intro.{i,j} X x C v y c) = c :=
+  ((v y).snd c).fst.snd
+def eta.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (y : X) (p : x = y) : intro.{i,j} X x C v y (read.{i,j} X x C v y p) = p :=
+  let a := read.{i,j} X x C v y p
+  let t := (v y).snd a
+  let T := Sigma (q : x = y), read.{i,j} X x C v y q = a
+  BasedMap.ap.{max i j} T (x = y) (fun w => w.fst) t.fst (p,rfl) (t.snd (p,rfl))
+
+def base.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C) :
+    Sigma (y : X), C y := (x,read.{i,j} X x C v x rfl)
+
+-- The first leg moves along the decoded path. The second corrects
+-- its image to the supplied code, including any nontrivial label.
+def join.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (t : Sigma (y : X), C y) : base.{i,j} X x C v = t :=
+  let b := base.{i,j} X x C v
+  let f := read.{i,j} X x C v
+  let p := intro.{i,j} X x C v t.fst t.snd
+  let first := Eq.rec.{i,max i j} X x (fun y q => b = (y,f y q)) rfl t.fst p
+  Eq.ndrec.{j,max i j} (C t.fst) (f t.fst p) (fun c => b = (t.fst,c)) first
+    t.snd (beta.{i,j} X x C v t.fst t.snd)
+
+def lift.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (t : Sigma (y : X), C y) : base.{i,j} X x C v = t :=
+  let jn := join.{i,j} X x C v
+  Eq.trans.{max i j} (Eq.symm.{max i j} (jn (base.{i,j} X x C v))) (jn t)
+
+def elim.{i,j,k} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (P : forall (y : X), C y -> Type k) (r : P x (read.{i,j} X x C v x rfl))
+    (y : X) (c : C y) : P y c :=
+  Eq.ndrec.{max i j,k} (Sigma (z : X), C z) (base.{i,j} X x C v)
+    (fun t => P t.fst t.snd) r (y,c) (lift.{i,j} X x C v (y,c))
+
+theorem atBase.{i,j,k} (X : Type i) (x : X) (C : X -> Type j) (v : View.{i,j} X x C)
+    (P : forall (y : X), C y -> Type k) (r : P x (read.{i,j} X x C v x rfl)) :
+    elim.{i,j,k} X x C v P r x (read.{i,j} X x C v x rfl) = r :=
+  let T := Sigma (y : X), C y
+  let b := base.{i,j} X x C v
+  let F := fun (p : b = b) => Eq.ndrec.{max i j,k} T b (fun t => P t.fst t.snd) r b p
+  BasedMap.ap.{max (max i j) k} (b = b) (P b.fst b.snd) F (lift.{i,j} X x C v b) rfl
+    (BasedMap.cancel.{max i j} T b b (join.{i,j} X x C v b))
+
+-- In small families the maps of the comparison themselves compute.
+def classify.{i} (X : Type i) (x : X) (C : X -> Type i) (v : View.{i,i} X x C)
+    (y : X) : (x = y) = C y := Equiv.ua.{i} (x = y) (C y) (v y)
+
+theorem forward.{i} (X : Type i) (x : X) (C : X -> Type i) (v : View.{i,i} X x C)
+    (y : X) (p : x = y) :
+    coe.{i} (classify.{i} X x C v y) p = read.{i,i} X x C v y p := rfl
+
+theorem backward.{i} (X : Type i) (x : X) (C : X -> Type i) (v : View.{i,i} X x C)
+    (y : X) (c : C y) :
+    coe.{i} (Eq.symm.{i+1} (classify.{i} X x C v y)) c = intro.{i,i} X x C v y c := rfl
+
+end Observed

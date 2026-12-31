@@ -1,0 +1,97 @@
+/- Mapping a neutral list at identity is propositional. Selecting a
+   path makes both maps compute without a new conversion for List. -/
+import Paths.Actions
+import Init.Data.List
+namespace ListAction
+
+def family (A : Type) := List A
+def step (A B : Type) (p : A = B) (xs : List A) : List B :=
+  List.map (fun (x : A) => coe p x) xs
+def spec : Actions.Spec Type family := (step,fun _ xs => List.map_id xs)
+def path := Actions.path Type family spec
+
+theorem direct (A B : Type) (e : A ≃ B) (xs : List A) :
+    coe (path A B (ua e)) xs = List.map e.fst xs := rfl
+theorem reverse (A B : Type) (e : A ≃ B) (xs : List B) :
+    coe (Eq.symm (path A B (ua e))) xs = List.map (Equiv.inverse A B e) xs := rfl
+theorem cons (A B : Type) (p : A = B) (x : A) (xs : List A) :
+    coe (path A B p) (x :: xs) = (coe p x :: coe (path A B p) xs) := rfl
+theorem nil (A B : Type) (p : A = B) :
+    coe (path A B p) ([] : List A) = ([] : List B) := rfl
+
+theorem identity (A : Type) (xs : List A) : coe (path A A rfl) xs = xs := List.map_id xs
+
+theorem compose (A B C : Type) (p : A = B) (q : B = C) (xs : List A) :
+    coe (path B C q) (coe (path A B p) xs) = coe (path A C (Eq.trans p q)) xs :=
+  List.map_map (fun (y : B) => coe q y) (fun (x : A) => coe p x) xs
+
+theorem agrees (A B : Type) (p : A = B) :
+    FamilyAction.ordinary Type family A B p = path A B p :=
+  Actions.agrees Type family spec A B p
+end ListAction
+
+-- Index by length. A change of index transports the certificate over
+-- the previous change. The contents still have their own path.
+namespace IndexedList
+def Vec (A : Type) (n : Nat) := Sigma (xs : List A), List.length xs = n
+
+def shift (A : Type) (m n : Nat) (p : m = n) (v : Vec A m) : Vec A n :=
+  (v.fst,Eq.trans v.snd p)
+
+def change (A : Type) : Actions.Spec Nat (Vec A) := (shift A,fun _ _ => rfl)
+def size (A : Type) := Actions.path Nat (Vec A) (change A)
+
+theorem along (A : Type) (m n : Nat) (p : m = n) (v : Vec A m) :
+    (coe (size A m n p) v).snd = Eq.trans v.snd p := rfl
+theorem back (A : Type) (m n : Nat) (p : m = n) (v : Vec A n) :
+    (coe (Eq.symm (size A m n p)) v).snd = Eq.trans v.snd (Eq.symm p) := rfl
+
+def map (n : Nat) (A B : Type) (p : A = B) (v : Vec A n) : Vec B n :=
+  (ListAction.step A B p v.fst,
+   Eq.trans (List.length_map (fun (x : A) => coe p x) v.fst) v.snd)
+
+theorem mixed (A B : Type) (p : A = B) (m n : Nat) (r : m = n) (v : Vec A m) :
+    shift B m n r (map m A B p v) = map n A B p (shift A m n r v) := rfl
+end IndexedList
+
+-- Path codes for a specified constructor, with the other list open.
+-- Keep the tail path as data rather than requiring discreteness of A.
+namespace ConsPath
+
+def Code (A : Type) (a : A) (xs ys : List A) : Type := by
+  induction ys with
+  | nil => exact Empty
+  | cons b zs ih => exact Sigma (_ : a = b), xs = zs
+
+def encode (A : Type) (a : A) (xs ys : List A) (p : (a :: xs) = ys) : Code A a xs ys :=
+  Eq.ndrec (List A) (a :: xs) (Code A a xs) (rfl,rfl) ys p
+
+def paste (A : Type) (a : A) (xs : List A) (b : A) (zs : List A) (p : a = b) (q : xs = zs) :
+    (a :: xs) = (b :: zs) :=
+  Eq.trans (congrArg (fun (x : A) => x :: xs) p) (congrArg (fun (l : List A) => b :: l) q)
+
+def decode (A : Type) (a : A) (xs ys : List A) : Code A a xs ys -> (a :: xs) = ys := by
+  induction ys with
+  | nil => exact fun e => Empty.rec (fun _ => (a :: xs) = ([] : List A)) e
+  | cons b zs ih => exact fun w => paste A a xs b zs w.fst w.snd
+
+theorem first (A : Type) (a : A) (xs ys : List A) (p : (a :: xs) = ys) :
+    decode A a xs ys (encode A a xs ys p) = p :=
+  Eq.rec (List A) (a :: xs) (fun l q => decode A a xs l (encode A a xs l q) = q) rfl ys p
+
+theorem parts (A : Type) (a : A) (xs : List A) (b : A) (zs : List A) (p : a = b) (q : xs = zs) :
+    encode A a xs (b :: zs) (paste A a xs b zs p q) = (p,q) :=
+  Eq.rec A a (fun c u => encode A a xs (c :: zs) (paste A a xs c zs u q) = (u,q))
+    (Eq.rec (List A) xs (fun l v => encode A a xs (a :: l) (paste A a xs a l rfl v) = (rfl,v))
+      rfl zs q) b p
+
+theorem second (A : Type) (a : A) (xs ys : List A) :
+    forall (w : Code A a xs ys), encode A a xs ys (decode A a xs ys w) = w := by
+  induction ys with
+  | nil => exact fun e => Empty.rec (fun z => encode A a xs [] (decode A a xs [] z) = z) e
+  | cons b zs ih => exact fun w => parts A a xs b zs w.fst w.snd
+
+def view (A : Type) (a : A) (xs ys : List A) : ((a :: xs) = ys) ≃ Code A a xs ys :=
+  Equiv.ofInverseData ((a :: xs) = ys) (Code A a xs ys)
+    (encode A a xs ys,(decode A a xs ys,(first A a xs ys,second A a xs ys)))
+end ConsPath

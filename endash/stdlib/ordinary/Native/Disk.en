@@ -1,0 +1,95 @@
+/- Action at (b,p) in the based total at a. The recursive formulas
+   below compare to literal J for every path by induction on p.
+   The comparison for action along an image holds for any family. -/
+import Native.Cancellation
+namespace DiskLaw
+
+def Out (A : Type 1) (a : A) := forall (b : A), a = b -> Type
+def run (A : Type 1) (a : A) (M : Out A a) (d : M a rfl) (b : A) (p : a = b) :=
+  Eq.rec.{1,0} A a M d b p
+theorem constant (A : Type 1) (a : A) (D : Type) (d : D) (b : A) (p : a = b) :
+    run A a (fun _ _ => D) d b p = d :=
+  Eq.rec.{1,0} A a (fun z q => run A a (fun _ _ => D) d z q = d) rfl b p
+
+theorem endpoint (X : Type) (x : X) (Y : Type) (p : X = Y) :
+    run Type X (fun T _ => T) x Y p = coe p x :=
+  Eq.rec.{1,0} Type X (fun T q => run Type X (fun U _ => U) x T q = coe q x) rfl Y p
+
+theorem action (A : Type 1) (F : A -> Type) (a : A) (d : F a) (b : A) (p : a = b) :
+    coe (Eq.ap.{1} A Type F a b p) d = run A a (fun t _ => F t) d b p :=
+  Eq.rec.{1,0} A a (fun z q =>
+    coe (Eq.ap.{1} A Type F a z q) d = run A a (fun t _ => F t) d z q) rfl b p
+
+def B (A : Type 1) (a : A) (D : Out A a) :=
+  forall (b : A) (p : a = b), D b p -> Type
+def Pair (A : Type 1) (a : A) (D : Out A a) (E : B A a D) (b : A) (p : a = b) :=
+  Sigma (d : D b p), E b p d
+def pair (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (w : Pair A a D E a rfl) (b : A) (p : a = b) : Pair A a D E b p :=
+  let l := run A a D w.fst
+  let r := run A a (fun z q => E z q (l z q)) w.snd
+  (l b p,r b p)
+theorem sigma (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (w : Pair A a D E a rfl) (b : A) (p : a = b) :
+    run A a (Pair A a D E) w b p = pair A a D E w b p :=
+  Eq.rec.{1,0} A a (fun z q => run A a (Pair A a D E) w z q = pair A a D E w z q) rfl b p
+
+def map (A : Type 1) (a : A) (D : Out A a) (b : A) (p : a = b) : D a rfl = D b p :=
+  Eq.rec.{1,1} A a (fun z q => D a rfl = D z q) rfl b p
+theorem projection (X Y : Type) (p : X = Y) : map Type X (fun T _ => T) Y p = p :=
+  Eq.rec.{1,1} Type X (fun T q => map Type X (fun U _ => U) T q = q) rfl Y p
+
+def Sec (A : Type 1) (a : A) (D : Out A a) (E : B A a D) (b : A) (p : a = b) :=
+  forall (v : D b p), E b p v
+
+-- A path of codes on the disk with a reflexive unit can be
+-- used here. This presentation computes the unit by ordinary J.
+def step (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (s : Sec A a D E a rfl) (b : A) (p : a = b) : Sec A a D E b p :=
+  fun y =>
+    let k := map A a D
+    let x := coe (Eq.symm (k b p)) y
+    let Q := fun (z : A) (q : a = z) => E z q (coe (k z q) x)
+    let f := run A a Q (s x) b p
+    let r := Return.cell (D a rfl) (D b p) (k b p) y
+    Eq.rec (D b p) (coe (k b p) x) (fun t _ => E b p t) f y r
+
+theorem pi (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (s : Sec A a D E a rfl) (b : A) (p : a = b) :
+    run A a (Sec A a D E) s b p = step A a D E s b p :=
+  Eq.rec.{1,0} A a (fun z q => run A a (Sec A a D E) s z q = step A a D E s z q) rfl b p
+
+def Fun (X : Type) (E : forall (T : Type), X = T -> T -> Type) (T : Type) (q : X = T) :=
+  forall (x : T), E T q x
+def moving (X : Type) (E : forall (T : Type), X = T -> T -> Type)
+    (s : Fun X E X rfl) (Y : Type) (p : X = Y) : Fun X E Y p :=
+  fun y =>
+    let x := coe (Eq.symm p) y
+    let Q := fun (T : Type) (q : X = T) => E T q (coe q x)
+    let v := run Type X Q (s x) Y p
+    Eq.rec Y (coe p x) (fun t _ => E Y p t) v y (Return.cell X Y p y)
+theorem variable (X : Type) (E : forall (T : Type), X = T -> T -> Type)
+    (s : Fun X E X rfl) (Y : Type) (p : X = Y) :
+    run Type X (Fun X E) s Y p = moving X E s Y p :=
+  Eq.rec.{1,0} Type X (fun T q => run Type X (Fun X E) s T q = moving X E s T q) rfl Y p
+
+theorem fixed (X : Type) (K : Type) (E : forall (T : Type), X = T -> K -> Type)
+    (s : forall (k : K), E X rfl k) (Y : Type) (p : X = Y) :
+    run Type X (fun T q => forall (k : K), E T q k) s Y p =
+      (fun k => run Type X (fun T q => E T q k) (s k) Y p) :=
+  Eq.rec.{1,0} Type X (fun Z r =>
+    run Type X (fun T q => forall (k : K), E T q k) s Z r =
+      (fun k => run Type X (fun T q => E T q k) (s k) Z r)) rfl Y p
+
+def ends (X : Type) (u v : X) (T : Type) (q : X = T) := coe q u = coe q v
+theorem identity (X : Type) (u v : X) (e : u = v) (Y : Type) (p : X = Y) :
+    run Type X (ends X u v) e Y p = congrArg (fun z => coe p z) e :=
+  Eq.rec.{1,0} Type X (fun T q =>
+    run Type X (ends X u v) e T q = congrArg (fun z => coe q z) e) rfl Y p
+
+theorem conjugate (A : Type) (a : A) (h : a = a) (b : A) (p : a = b) :
+    Eq.rec A a (fun t _ => t = t) h b p =
+      Eq.trans (Eq.symm p) (Eq.trans h p) :=
+  Eq.rec A a (fun t q => Eq.rec A a (fun z _ => z = z) h t q =
+    Eq.trans (Eq.symm q) (Eq.trans h q)) rfl b p
+end DiskLaw

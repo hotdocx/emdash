@@ -1,0 +1,89 @@
+/- The two induced comparisons satisfy both triangles. A shift of
+   the selected centre need not be visible in either element map. -/
+import Native.Labels
+import Paths.Correspondence
+open ContractedRows
+open Correspondence
+namespace Comparisons
+
+def counit (A B : Type) (R : A -> B -> Type) (c : Both A B R) (y : B) :
+    to A B R c (back A B R c y) = y :=
+  graph B (R (back A B R c y)) (c.fst (back A B R c y)) y (c.snd y).fst.snd
+
+def unit (A B : Type) (R : A -> B -> Type) (c : Both A B R) (x : A) :
+    back A B R c (to A B R c x) = x :=
+  graph A (fun z => R z (to A B R c x)) (c.snd (to A B R c x)) x (c.fst x).fst.snd
+
+def through (S B : Type) (f : S -> B) (b : B) (H : forall (s : S), f s = b)
+    (x y : S) (p : x = y) :
+    Eq.trans (congrArg f p) (H y) = H x :=
+  Eq.rec S x (fun y p => Eq.trans (congrArg f p) (H y) = H x) rfl y p
+
+theorem triangle (A B : Type) (R : A -> B -> Type) (c : Both A B R) (x : A) :
+    congrArg (to A B R c) (unit A B R c x) = counit A B R c (to A B R c x) :=
+  let f := to A B R c
+  let b := f x
+  let S := Sigma (a : A), R a b
+  let C := c.snd b
+  let t : S := (x,(c.fst x).fst.snd)
+  let K := fun (v : S) => f v.fst
+  let h := fun (v : S) => graph B (R v.fst) (c.fst v.fst) b v.snd
+  let p := C.snd t
+  let q := congrArg K p
+  let r := atRoot B (R x) (c.fst x)
+  Eq.trans (congrArg (fun (v : b = b) => Eq.trans q v) (Eq.symm r))
+    (through S B K b h C.fst t p)
+
+theorem other (A B : Type) (R : A -> B -> Type) (c : Both A B R) (y : B) :
+    congrArg (back A B R c) (counit A B R c y) = unit A B R c (back A B R c y) :=
+  triangle B A (fun y x => R x y) (c.snd,c.fst) y
+
+def rel (X : Type) (x y : X) := x = y
+def row (X : Type) : Row X X (rel X) :=
+  fun x => ((x,rfl), fun t =>
+    Eq.rec X x (fun y p => ((x,rfl) : Sigma (z : X), x = z) = (y,p)) rfl t.fst t.snd)
+def twist (X : Type) (h : forall (z : X), z = z) : Both X X (rel X) :=
+  (row X, fun y => shift (Sigma (x : X), x = y) ((Equiv.id X).snd y) (y,h y))
+def step (X : Type) (h : forall (z : X), z = z) (x : X) :=
+  counit X X (rel X) (twist X h) x
+def rev (X : Type) (h : forall (z : X), z = z) (x : X) :=
+  unit X X (rel X) (twist X h) x
+
+theorem read (X : Type) (x y : X) (p : x = y) : graph X (rel X x) (row X x) y p = p :=
+  Eq.rec X x (fun y p => graph X (rel X x) (row X x) y p = p) rfl y p
+theorem see (X : Type) (h : forall (z : X), z = z) (x : X) : step X h x = h x :=
+  read X x x (h x)
+theorem opposite (X : Type) (h : forall (z : X), z = z) (x : X) : rev X h x = h x :=
+  Eq.trans (triangle X X (rel X) (twist X h) x) (see X h x)
+theorem firstMap (X : Type) (h : forall (z : X), z = z) : to X X (rel X) (twist X h) = (fun (x : X) => x) := rfl
+theorem secondMap (X : Type) (h : forall (z : X), z = z) : back X X (rel X) (twist X h) = (fun (x : X) => x) := rfl
+
+def classify (A B : Type) (R : A -> B -> Type) (c : Both A B R) := Native.cross A B R c
+theorem across (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) :
+    coe (classify A B R c) a = to A B R c a := rfl
+theorem along (A B : Type) (R : A -> B -> Type) (c : Both A B R) (b : B) :
+    coe (Eq.symm (classify A B R c)) b = back A B R c b := rfl
+
+def rotated (X : Type) (h : forall (x : X), x = x) := classify X X (rel X) (twist X h)
+def forward (X : Type) (h : forall (x : X), x = x) (x : X) :
+    coe (rotated X h) x = x := rfl
+def reverse (X : Type) (h : forall (x : X), x = x) (x : X) :
+    coe (Eq.symm (rotated X h)) x = x := rfl
+
+-- The witness h remains observable after both the inverse
+-- projection and the inverse exchange.
+theorem retained (X : Type) (h : forall (x : X), x = x) (x : X) :
+    TransportedLabel.pull X X (rel X) (twist X h) x = (x,h x) := rfl
+theorem oppositeLabel (X : Type) (h : forall (x : X), x = x) (x : X) :
+    TransportedLabel.send X X (rel X) (twist X h) x = (x,rfl) := rfl
+
+-- The paths of types themselves agree by univalence. It would
+-- be incorrect to use that comparison to erase a label.
+theorem trivial (X : Type) (h : forall (x : X), x = x) : rotated X h = rfl :=
+  let p := rotated X h
+  let f := Native.expose X X p
+  let g := Native.expose X X rfl
+  let k := Native.byMap X X f g rfl
+  Eq.trans (Eq.symm (Native.readBack X X p))
+    (Eq.trans (Eq.ap.{1} (X ≃ X) (X = X) (Native.ua X X) f g k) (Native.readBack X X rfl))
+end Comparisons

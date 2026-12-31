@@ -1,0 +1,32 @@
+/- A comparison can change both endpoints of an equivalence.
+   Read the path between the classified maps at each argument.
+   Keep a change of the comparison as an input too. -/
+import Native.Poles
+namespace ChangingMaps
+open Poles
+
+def Family (X Y : Type) (e d : X ≃ Y) := forall (x : X), e.fst x = d.fst x
+def action (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (z : S) (x : X) :=
+  Pushout.recU1 Unit Unit Bool K K Y (fun _ => e.fst x) (fun _ => d.fst x) (fun _ => h x) z
+def carries (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (z : S) :=
+  IsEquivMap X Y (action X Y e d h z)
+def data (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (z : S) : X ≃ Y :=
+  let M := carries X Y e d h
+  let move := fun (u : Bool) => coe (Eq.ap.{1} S Type M N P (meridian u)) e.snd
+  (action X Y e d h z,
+   Suspension.eliminate M (fun _ => e.snd) (fun _ => d.snd)
+     (fun t => Equiv.isProp X Y d.fst (move t) d.snd) z)
+def word (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (t : Bool) :
+    Native.ua X Y e = Native.ua X Y d :=
+  Eq.ap.{1} S (X = Y) (fun z => Native.ua X Y (data X Y e d h z)) N P (meridian t)
+def read (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (t : Bool) (x : X) :=
+  Eq.ap.{1} (X = Y) Y (fun r => coe r x) (Native.ua X Y e) (Native.ua X Y d) (word X Y e d h t)
+theorem forward (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (t : Bool) (x : X) :
+    read X Y e d h t x = h x := rfl
+theorem reverse (X Y : Type) (e d : X ≃ Y) (h : Family X Y e d) (t : Bool) (x : X) :
+    Eq.ap.{1} (X = Y) Y (fun r => coe r x) (Native.ua X Y d) (Native.ua X Y e)
+      (Eq.symm (word X Y e d h t)) = Eq.symm (h x) := rfl
+theorem volume (X Y : Type) (e d : X ≃ Y) (h k : Family X Y e d) (m : h = k) (t : Bool) (x : X) :
+    congrArg (fun (u : Family X Y e d) => read X Y e d u t x) m =
+      congrArg (fun (u : Family X Y e d) => u x) m := rfl
+end ChangingMaps

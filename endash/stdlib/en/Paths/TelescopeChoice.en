@@ -1,0 +1,88 @@
+/- Recover the two choices from a proof about the canonical map.
+   The construction uses no native equivalence-to-path operation. -/
+import Paths.Telescope
+import Paths.Based
+open Telescope
+namespace TelescopeChoice
+
+def Principle := forall (A B : Type), IsEquivMap (A = B) (A ≃ B) (Equiv.fromPath A B)
+def select (u : Principle) (A B : Type) (e : A ≃ B) := (u A B e).fst.fst
+
+theorem run (u : Principle) (A B : Type) (e : A ≃ B) (x : A) : coe (select u A B e) x = e.fst x :=
+  congrArg (fun (t : A ≃ B) => t.fst x)
+    (Eq.trans (UniverseTransport.agree A B (select u A B e)) (u A B e).fst.snd)
+
+def projection (A : Type) (C : A -> Type) (c : Mark A C) : Total A C ≃ A :=
+  let proj := fun (z : Total A C) => z.fst
+  let law := fun (z : Total A C) =>
+    congrArg (fun w => ((z.fst,w) : Total A C)) ((c z.fst).snd z.snd)
+  Equiv.ofInverseData (Total A C) A (proj,(centre A C c,(law,fun _ => rfl)))
+
+def permutation (A B : Type) (R : A -> B -> Type) : RowTotal A B R ≃ ColTotal A B R :=
+  Equiv.ofInverseData (RowTotal A B R) (ColTotal A B R)
+    (turn A B R,(unturn A B R,((fun _ => rfl),fun _ => rfl)))
+
+def drop (u : Principle) : Drop :=
+  fun A C c => select u (Total A C) A (projection A C c)
+def projects (u : Principle) : Projects (drop u) :=
+  fun A C c => run u (Total A C) A (projection A C c)
+def swap (u : Principle) : Swap :=
+  fun A B R => select u (RowTotal A B R) (ColTotal A B R) (permutation A B R)
+def carries (u : Principle) : Carries (swap u) :=
+  fun A B R => run u (RowTotal A B R) (ColTotal A B R) (permutation A B R)
+
+def retract (u : Principle) : Principle :=
+  fun A B => (classify (drop u) (projects u) (swap u) (carries u) A B).snd
+
+theorem returns (u : Principle) : retract u = u := by
+  funext A
+  funext B
+  exact FibreLaws.property.{1} (A = B) (A ≃ B) (Equiv.fromPath A B) (retract u A B) (u A B)
+
+end TelescopeChoice
+
+/- Alternative factorization. Only the trailing Unit and exchange
+   paths need transport laws. The contraction path has none. -/
+open FibreLaws
+namespace TelescopePoint
+
+def Point := forall (T : Type), Contr T -> T = Unit
+def Weak := forall (X : Type), Total X (fun _ => Unit) = X
+def UnitLaw (e : Weak) := forall (X : Type) (x : X), coe (e X) (x,tt) = x
+
+def family (d : Point) (X : Type) (A : X -> Type) (c : Mark X A) :
+    A = (fun _ => Unit) := by
+  funext x
+  exact d (A x) (c x)
+
+def sum (X : Type) (A B : X -> Type) (p : A = B) :=
+  BasedMap.ap.{1} (X -> Type) Type (Total X) A B p
+
+def first (X : Type) (A B : X -> Type) (p : A = B) (w : Total X A) :
+    (coe (sum X A B p) w).fst = w.fst :=
+  Eq.rec.{1,0} (X -> Type) A (fun V q => (coe (sum X A V q) w).fst = w.fst) rfl B p
+
+def collapse (d : Point) (e : Weak) : Drop :=
+  fun X A c => Eq.trans (sum X A (fun _ => Unit) (family d X A c)) (e X)
+
+theorem projection (d : Point) (e : Weak) (b : UnitLaw e) : Projects (collapse d e) :=
+  fun X A c w =>
+    let v := family d X A c
+    let t := coe (sum X A (fun _ => Unit) v) w
+    Eq.trans (b X t.fst) (first X A (fun _ => Unit) v w)
+
+def sufficient (d : Point) (e : Weak) (b : UnitLaw e) (s : Swap) (t : Carries s) :
+    TelescopeChoice.Principle :=
+  fun X Y => (classify (collapse d e) (projection d e b) s t X Y).snd
+
+def point (u : TelescopeChoice.Principle) : Point :=
+  fun T h =>
+    let e : T ≃ Unit := Equiv.ofInverseData T Unit
+      ((fun _ => tt),((fun _ => h.fst),(h.snd,fun _ => rfl)))
+    TelescopeChoice.select u T Unit e
+
+def terminal (u : TelescopeChoice.Principle) : Weak :=
+  fun X => TelescopeChoice.drop u X (fun _ => Unit) (fun _ => (tt,fun _ => rfl))
+def base (u : TelescopeChoice.Principle) : UnitLaw (terminal u) :=
+  fun X x => TelescopeChoice.projects u X (fun _ => Unit) (fun _ => (tt,fun _ => rfl)) (x,tt)
+end TelescopePoint

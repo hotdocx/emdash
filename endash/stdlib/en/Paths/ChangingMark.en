@@ -1,0 +1,56 @@
+/- Change the centre, then the contraction at fixed centre.
+   The latter can affect the correction even though it leaves
+   the reinserted point unchanged by conversion. -/
+import Paths.TelescopeSuffix
+open Telescope
+open TelescopeSuffix
+namespace ChangingMark
+
+def choose (X : Type) (A : X -> Type) (c : Mark X A) (a : forall (x : X), A x) : Mark X A :=
+  fun x => ContractedRows.shift (A x) (c x) (a x)
+theorem compare (X : Type) (A : X -> Type) (c d : Mark X A) : c = d := by
+  funext x
+  exact FibreLaws.unique (A x) (c x) (d x)
+
+def vary (X : Type) (A : X -> Type) (c : Mark X A) (a : forall (x : X), A x)
+    (B : Total X A -> Type) (v : On X A c B) :=
+  change X A c (choose X A c a) (compare X A c (choose X A c a)) B v
+
+def Paths (X : Type) (A : X -> Type) (a : forall (x : X), A x) :=
+  forall (x : X) (v : A x), a x = v
+def mark (X : Type) (A : X -> Type) (a : forall (x : X), A x) (r : Paths X A a) : Mark X A :=
+  fun x => (a x,r x)
+def follow (X : Type) (A : X -> Type) (a : forall (x : X), A x)
+    (r : Paths X A a) (z : Total X A) : ((z.fst,a z.fst) : Total X A) = z :=
+  fix X A (mark X A a r) z
+
+theorem project (X : Type) (A : X -> Type) (a : forall (x : X), A x)
+    (r : Paths X A a) (z : Total X A) :
+    follow X A a r z = congrArg (fun v => ((z.fst,v) : Total X A)) (r z.fst z.snd) := rfl
+theorem adjust (X : Type) (A : X -> Type) (a : forall (x : X), A x)
+    (r s : Paths X A a) (z : Total X A) :
+    follow X A a r z = follow X A a s z :=
+  let x := z.fst
+  let g := fun v => ((x,v) : Total X A)
+  congrArg (fun (k : forall (u : A x), a x = u) => congrArg g (k z.snd))
+    (FibreLaws.agree (A x) (a x,r x) (s x))
+
+theorem fixed (X : Type) (A : X -> Type) (a : forall (x : X), A x) (r s : Paths X A a)
+    (B : Total X A -> Type) (v : forall (x : X), B (x,a x)) :
+    extend X A (mark X A a r) B v = extend X A (mark X A a s) B v := by
+  funext z
+  exact let u : Total X A := (z.fst,a z.fst)
+    congrArg (fun (p : u = z) => coe (eqApU1 (Total X A) Type B u z p) (v z.fst))
+      (adjust X A a r s z)
+
+-- Both choices below project to x. Only the second projection
+-- distinguishes the change h from the original reflexivity.
+def Disk (X : Type) (x : X) := Sigma (y : X), y = x
+def move (X : Type) (h : forall (x : X), x = x) :=
+  choose X (Disk X) (Equiv.id X).snd (fun x => (x,h x))
+theorem read (X : Type) (h : forall (x : X), x = x) (x : X) :
+    (centre X (Disk X) (move X h) x).snd.snd = h x := rfl
+theorem old (X : Type) (x : X) :
+    (centre X (Disk X) (Equiv.id X).snd x).snd.snd = rfl := rfl
+def path (X : Type) (h : forall (x : X), x = x) := compare X (Disk X) (Equiv.id X).snd (move X h)
+end ChangingMark

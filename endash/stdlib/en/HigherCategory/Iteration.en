@@ -1,4 +1,4 @@
-import Init.Prelude
+import Paths.Data
 
 namespace Iteration
 

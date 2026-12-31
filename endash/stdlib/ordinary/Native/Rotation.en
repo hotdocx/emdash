@@ -1,0 +1,62 @@
+/- A family of universe loops, the change of its base, and the
+   observation through transport at a point of the original type. -/
+import Native.Poles
+import Native.Cancellation
+namespace Rotation
+
+-- The rotation sends the distinguished base to the generator.
+def move (x : Circle) : x = x :=
+  let F := fun (t : Circle) => t
+  let b := Circle.base
+  let l := Circle.loop
+  let fix := congrArg (fun (r : b = b) => Eq.trans r l) (ContractedRows.cancel Circle b b l)
+  let cell := Eq.trans (Poles.moved Circle F b b l l) fix
+  Circle.eliminate (fun t => t = t) l cell x
+
+def Hom (X : Type) := forall (x : X), x = x
+def map (X : Type) (h : Hom X) (t : Circle) (x : X) : X := Circle.recU1 X x (h x) t
+def mark (X : Type) (h : Hom X) (t : Circle) := IsEquivMap X X (map X h t)
+def lift (X : Type) (h : Hom X) (t : Circle) : X ≃ X :=
+  let M := mark X h
+  let b := Circle.base
+  let w := (Equiv.id X).snd
+  let step := coe (Eq.ap.{1} Circle Type M b b Circle.loop) w
+  (map X h t, Circle.eliminate M w (Equiv.isProp X X (map X h b) step w) t)
+
+def code (X : Type) (h : Hom X) (t : Circle) := Native.ua X X (lift X h t)
+def a (X : Type) := Native.ua X X (Equiv.id X)
+def two (X : Type) (h : Hom X) : a X = a X :=
+  Eq.ap.{1} Circle (X = X) (code X h) Circle.base Circle.base Circle.loop
+def evaluate (X : Type) (x : X) (p : X = X) := coe p x
+theorem read (X : Type) (h : Hom X) (x : X) :
+    Eq.ap.{1} (X = X) X (evaluate X x) (a X) (a X) (two X h) = h x := rfl
+
+def old (X : Type) : a X = rfl := Return.cancel X X (Native.base X)
+def rebase (X : Type) (c : a X = rfl) (h : Hom X) : (rfl : X = X) = rfl :=
+  Eq.trans (Eq.symm c) (Eq.trans (two X h) c)
+def observe (X : Type) (x : X) (p : (rfl : X = X) = rfl) :=
+  Eq.ap.{1} (X = X) X (evaluate X x) rfl rfl p
+def change (X : Type) (c : a X = rfl) (x : X) :=
+  Eq.ap.{1} (X = X) X (evaluate X x) (a X) rfl c
+theorem expression (X : Type) (c : a X = rfl) (h : Hom X) (x : X) :
+    observe X x (rebase X c h) =
+    Eq.trans (Eq.symm (change X c x)) (Eq.trans (h x) (change X c x)) := rfl
+def natural (X : Type) (h : Hom X) (x y : X) (u : x = y) :
+    Eq.trans (Eq.symm u) (Eq.trans (h x) u) = h y :=
+  Eq.rec X x (fun z p => Eq.trans (Eq.symm p) (Eq.trans (h x) p) = h z) rfl y u
+theorem comparison (X : Type) (c : a X = rfl) (h : Hom X) (x : X) :
+    observe X x (rebase X c h) = h x :=
+  natural X h x x (change X c x)
+
+theorem rebased (X : Type) (h : Hom X) (x : X) :
+    observe X x (rebase X (old X) h) = h x := rfl
+
+def wind (c : a Circle = rfl) :=
+  Circle.encodeBase (observe Circle Circle.base (rebase Circle c Rotation.move))
+def shown := Eq.ap.{1} (Circle = Circle) Circle (evaluate Circle Circle.base)
+  (a Circle) (a Circle) (two Circle Rotation.move)
+theorem direct : Circle.encodeBase shown = Int.ofNat 1 := rfl
+theorem original : wind (old Circle) = Int.ofNat 1 :=
+  congrArg Circle.encodeBase (comparison Circle (old Circle) Rotation.move Circle.base)
+theorem computed : wind (old Circle) = Int.ofNat 1 := rfl
+end Rotation

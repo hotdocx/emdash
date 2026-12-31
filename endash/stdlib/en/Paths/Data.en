@@ -1,0 +1,3 @@
+/- Prelude for the path modules also checked in the ordinary
+   profile. Each signature elaborates the sources independently. -/
+import Init.Prelude

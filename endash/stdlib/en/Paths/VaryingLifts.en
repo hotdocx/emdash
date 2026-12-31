@@ -1,0 +1,66 @@
+import Paths.LiftPasting
+import Yoneda.OverPaths
+open DirectedProduct
+namespace VaryingLifts
+
+-- Parameterize the four vertices, all three edges, and the final
+-- argument. In particular a change may replace a path by a parallel one.
+def Data (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) :=
+  Sigma (i : I), Sigma (j : I), Sigma (k : I), Sigma (l : I),
+  Sigma (_ : i = j), Sigma (_ : j = k), Sigma (_ : k = l), A.map0 l
+
+def comparison (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) :=
+  let i := d.fst
+  let j := d.snd.fst
+  let k := d.snd.snd.fst
+  let l := d.snd.snd.snd.fst
+  let h := d.snd.snd.snd.snd
+  let z := pull I A k l h.snd.snd.fst h.snd.snd.snd
+  lift I A i k (Eq.trans h.fst h.snd.fst) z = LiftPasting.composite I A i j k h.fst h.snd.fst z
+
+def witness (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) : comparison I A d :=
+  let h := d.snd.snd.snd.snd
+  let z := pull I A d.snd.snd.fst d.snd.snd.snd.fst h.snd.snd.fst h.snd.snd.snd
+  LiftPasting.compare I A d.fst d.snd.fst d.snd.snd.fst h.fst h.snd.fst z
+
+def law (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) :=
+  let i := d.fst
+  let j := d.snd.fst
+  let k := d.snd.snd.fst
+  let l := d.snd.snd.snd.fst
+  let h := d.snd.snd.snd.snd
+  LiftTriple.first I A i j k l h.fst h.snd.fst h.snd.snd.fst h.snd.snd.snd =
+    LiftTriple.second I A i j k l h.fst h.snd.fst h.snd.snd.fst h.snd.snd.snd
+
+def proof (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) : law I A d :=
+  let h := d.snd.snd.snd.snd
+  LiftTriple.paste I A d.fst d.snd.fst d.snd.snd.fst d.snd.snd.snd.fst
+    h.fst h.snd.fst h.snd.snd.fst h.snd.snd.snd
+
+-- Move both the comparison of lifts and the comparison of pastes.
+-- Use the image of the parameter path so the result can itself be
+-- substituted without reconstructing any lifts.
+def result (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) :=
+  Sigma (_ : comparison I A d), law I A d
+
+def value (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (d : Data I A) : result I A d :=
+  (witness I A d,proof I A d)
+
+def change (W I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (f : W -> Data I A)
+    (x y : W) (p : x = y) :
+    OverPaths.move.{1} (Data I A) (result I A) (f x) (f y)
+      (UniverseCells.ap W (Data I A) f x y p) (value I A (f x)) = value I A (f y) :=
+  Eq.rec.{1,1} W x (fun z q => OverPaths.move.{1} (Data I A) (result I A) (f x) (f z)
+    (UniverseCells.ap W (Data I A) f x z q) (value I A (f x)) = value I A (f z)) rfl y p
+
+theorem reindex (V W I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (f : W -> Data I A) (g : V -> W) (x y : V) (p : x = y) :
+    change V I A (fun v => f (g v)) x y p =
+      change W I A f (g x) (g y) (UniverseCells.ap V W g x y p) :=
+  Eq.rec.{1,1} V x (fun z q => change V I A (fun v => f (g v)) x z q =
+    change W I A f (g x) (g z) (UniverseCells.ap V W g x z q)) rfl y p
+
+def replaceMiddle (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q t : j = k) (r : k = l) (z : A.map0 l) (e : q = t) :=
+  change (j = k) I A (fun u => (i,(j,(k,(l,(p,(u,(r,z)))))))) q t e
+end VaryingLifts

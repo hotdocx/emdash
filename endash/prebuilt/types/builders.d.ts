@@ -93,6 +93,8 @@ export declare const pairPath: (fstPath: Term, sndPath: Term) => Term;
 export declare const eqAp: (dom: Term, cod: Term, fn: Term, lhs: Term, rhs: Term, path: Term) => Term;
 export declare const eqJ: (ty: Term, base: Term, names: readonly [string, string], motive: (y: Term, p: Term) => Term, reflCase: Term, target: Term, path: Term) => Term;
 export declare const coeG: (level: number, srcTy: Term, dstTy: Term, tyPath: Term, val: Term) => Term;
+export declare const telescopeDrop: (level?: number) => Term;
+export declare const telescopeSwap: (level?: number) => Term;
 export declare const uaG: (level: number, lhsTy: Term, rhsTy: Term, toFn: Term, fromFn: Term, retr: Term, sect: Term) => Term;
 export declare const piFunext: (name: string, dom: Term, cod: (x: Term) => Term, lhsFn: Term, rhsFn: Term, homotopy: Term) => Term;
 export declare const piHapply: (name: string, dom: Term, cod: (x: Term) => Term, lhsFn: Term, rhsFn: Term, fnPath: Term, arg: Term) => Term;

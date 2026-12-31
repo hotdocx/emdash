@@ -1,0 +1,36 @@
+/- Two small automorphisms observed through the inverse extracted
+   from the classifier, including transport in the opposite direction. -/
+import Native.Universe
+
+namespace NativeValues
+
+theorem involution (b : Bool) : Bool.not (Bool.not b) = b := by
+  cases b with
+  | false => rfl
+  | true => rfl
+def exchange : Bool ≃ Bool :=
+  Equiv.ofInverseData Bool Bool (Bool.not,(Bool.not,(involution,involution)))
+def flip := Native.ua Bool Bool exchange
+theorem move : coe flip true = false := rfl
+theorem back : coe (Eq.symm flip) false = true := rfl
+
+def shift := Equiv.ofInverseData Int Int Int.succEquiv
+def step := Native.ua Int Int shift
+theorem next (n : Int) : coe step n = Int.succ n := rfl
+theorem prev (n : Int) : coe (Eq.symm step) n = Int.pred n := rfl
+theorem down : coe (Eq.symm step) (Int.ofNat 0) = Int.negSucc 0 := rfl
+theorem up : coe step (Int.negSucc 0) = Int.ofNat 0 := rfl
+
+-- Use univalence at the next level to turn the whole classification
+-- equivalence into a path of types. Transport one way exposes the
+-- equivalence of fibres, and the other way reconstructs a universe path.
+def lift.{i} (A B : Type i) :=
+  Native.ua.{i+1} (A = B) (A ≃ B) (Native.computational.{i} A B)
+theorem showMap.{i} (A B : Type i) (p : A = B) :
+  coe.{i+1} (lift.{i} A B) p = Native.expose.{i} A B p := rfl
+theorem showBack.{i} (A B : Type i) (e : A ≃ B) :
+  coe.{i+1} (Eq.symm.{i+2} (lift.{i} A B)) e = Native.ua.{i} A B e := rfl
+theorem again (n : Int) :
+  coe (coe.{1} (Eq.symm (lift Int Int)) shift) n = Int.succ n := rfl
+
+end NativeValues

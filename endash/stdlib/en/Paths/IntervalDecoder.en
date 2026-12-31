@@ -1,0 +1,29 @@
+import Paths.Interval
+import Paths.Modification
+open ArrowMap
+open IntervalPaths
+namespace IntervalDecoder
+
+-- A chosen reconstruction of transformations suffices to decode
+-- modifications. Reconstructing a modification is one more condition.
+def readPath (U V X Y : Type) (d : U -> V) (g : X -> Y) (h : Eta U V X Y d g) :
+    Decoder.Read.{1} (T U V X Y d g) :=
+  fun s t m =>
+    let p := normalize U V X Y d g s t m
+    let w := BasedMap.ap.{1} (Square U V X Y d g) (Native U V X Y d g)
+      (build U V X Y d g) (read U V X Y d g s) (read U V X Y d g t) p
+    Eq.trans (Eq.symm (h s)) (Eq.trans w (h t))
+
+def closure (U V X Y : Type) (d : U -> V) (g : X -> Y) (h : Eta U V X Y d g)
+    (l : Modification.Kernel.{1} (T U V X Y d g) (readPath U V X Y d g h)) :
+    LocalFibre.Space.{1} (T U V X Y d g) :=
+  Modification.complete.{1} (T U V X Y d g) (readPath U V X Y d g h) l
+
+def presented (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s : Square U V X Y d g) : again U V X Y d g (build U V X Y d g s) = build U V X Y d g s := rfl
+
+def given (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Graph U V X Y d g) :
+    again U V X Y d g s.snd.fst = s.snd.fst :=
+  BasedMap.ap.{1} (Graph U V X Y d g) (Native U V X Y d g) (fun x => x.snd.fst)
+    (realize U V X Y d g (project U V X Y d g s)) s (eta U V X Y d g s)
+end IntervalDecoder

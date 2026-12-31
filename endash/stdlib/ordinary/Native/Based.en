@@ -1,0 +1,82 @@
+/- Elimination along the arrow (p,refl) in the outgoing total.
+   Pulling back a family along projection and then extending it
+   again preserves both parts of the supplied argument. -/
+import Native.Action
+open Structured
+
+namespace Induce
+def Out (X : Type) := Sigma (Y : Type), X = Y
+def Arrow (X : Type) (i j : Out X) :=
+  Sigma (t : i.fst = j.fst), Eq.trans i.snd t = j.snd
+def disk (X : Type) : Base := Base.mk (Out X) (Arrow X) (fun i => (rfl,rfl))
+def start (X : Type) : Out X := (X,rfl)
+def leg (X Y : Type) (p : X = Y) : Arrow X (start X) (Y,p) := (p,rfl)
+
+def endpoint (X : Type) : Family (disk X) :=
+  (fun i => i.fst,((fun i j a => Native.expose i.fst j.fst a.fst),fun _ _ => rfl))
+def image (X : Type) (x : X) : Term (disk X) (endpoint X) :=
+  (fun i => coe i.snd x,((fun i j a =>
+    Eq.ap.{1} (X = j.fst) j.fst (fun q => coe q x) (Eq.trans i.snd a.fst) j.snd a.snd),
+    fun _ => rfl))
+
+def project (K : Base) (A B : Family K) (u : Term K B) : Term (add K A) (weaken K A B) :=
+  (fun z => u.fst z.fst,((fun a b t => u.snd.fst a.fst b.fst t.fst),
+    fun z => u.snd.snd z.fst))
+
+def run (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    A.fst (Y,p) :=
+  (A.snd.fst (start X) (Y,p) (leg X Y p)).fst d
+
+def plain (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    A.fst (Y,p) :=
+  Eq.rec.{1,0} Type X (fun Z q => A.fst (Z,q)) d Y p
+
+theorem comparison (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    run X A d Y p = plain X A d Y p :=
+  Eq.rec.{1,0} Type X (fun Z q => run X A d Z q = plain X A d Z q) (A.snd.snd (start X) d) Y p
+
+-- Type itself is a constant large motive. A moving small family
+-- determines a path in that constant universe by its checked action.
+def large.{i} (X : Type) (K : Type i) (d : K) (Y : Type) (p : X = Y) : K := d
+theorem constant.{i} (X : Type) (K : Type i) (d : K) (Y : Type) (p : X = Y) :
+    large.{i} X K d Y p = Eq.rec.{1,i} Type X (fun _ _ => K) d Y p :=
+  Eq.rec.{1,i} Type X (fun Z q =>
+    large.{i} X K d Z q = Eq.rec.{1,i} Type X (fun _ _ => K) d Z q) rfl Y p
+
+def change (X : Type) (A : Family (disk X)) (Y : Type) (p : X = Y) :=
+  path (disk X) A (start X) (Y,p) (leg X Y p)
+theorem agreement (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    coe (change X A Y p) d = plain X A d Y p := comparison X A d Y p
+
+-- A label with one endpoint calculated from the witness.
+def graph (X : Type) (x : X) : Family (disk X) :=
+  let K := disk X
+  let A := endpoint X
+  let y := variable K A
+  sigma K A (identity (add K A) (weaken K A A) (project K A A (image X x)) y)
+
+def endomorphism (X : Type) : Family (disk X) :=
+  let K := disk X
+  let A := endpoint X
+  pi K A (weaken K A A)
+
+def loops (X : Type) : Family (disk X) :=
+  let K := disk X
+  let A := endpoint X
+  let y := variable K A
+  pi K A (identity (add K A) (weaken K A A) y y)
+
+theorem data (X Y : Type) (e : X ≃ Y) (x : X) :
+    run X (endpoint X) x Y (Native.ua X Y e) = e.fst x := rfl
+theorem dependent (X Y : Type) (e : X ≃ Y) (x z : X) (h : x = z) :
+    run X (graph X x) (z,h) Y (Native.ua X Y e) = (e.fst z,congrArg e.fst h) := rfl
+theorem conjugate (X Y : Type) (e : X ≃ Y) (k : X -> X) (y : Y) :
+    run X (endomorphism X) k Y (Native.ua X Y e) y =
+      e.fst (k (Equiv.inverse X Y e y)) := rfl
+
+theorem evaluation (X Y : Type) (p : X = Y) (h : forall (x : X), x = x) (y : Y) :
+    let g := fun (v : X) => coe p v
+    let c := (Native.centre X Y p y).snd
+    run X (loops X) h Y p y =
+      Eq.trans (Eq.symm c) (Eq.trans (congrArg g (h (coe (Eq.symm p) y))) c) := rfl
+end Induce

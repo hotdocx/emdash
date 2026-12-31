@@ -1,0 +1,113 @@
+/- Coherence for a chosen family action. Keep its comparison with
+   ordinary ap as data. Pasting is functorial in those data. -/
+import Paths.FamilyAction
+import Paths.UniverseCells
+open UniverseCells
+namespace Comparison
+
+def Choice (X : Type 1) (x : X) := Sigma (y : X), x = y
+
+def original (X : Type 1) (x : X) : Choice X x := (x,rfl)
+
+def all (X : Type 1) (x : X) (P : Choice X x -> Type 1)
+    (b : P (original X x)) (t : Choice X x) : P t :=
+  Eq.rec.{1,1} X x (fun y p => P (y,p)) b t.fst t.snd
+
+def left (A B C : Type) (p : A = B) (q r : B = C) (s : q = r) :=
+  ap (B = C) (A = C) (fun t => Eq.trans p t) q r s
+def right (A B C : Type) (p q : A = B) (r : B = C) (s : p = q) :=
+  ap (A = B) (A = C) (fun t => Eq.trans t r) p q s
+
+def split (A B C : Type) (p : A = B) (q : B = C)
+    (u : Choice (A = B) p) (v : Choice (B = C) q) (w : Choice (A = C) (Eq.trans p q)) :
+    w.fst = Eq.trans u.fst v.fst :=
+  Eq.trans (Eq.symm w.snd) (Eq.trans (right A B C p u.fst q u.snd)
+    (left A B C u.fst q v.fst v.snd))
+
+def firstPaste (A B C D : Type) (p : A = B) (q : B = C) (r : C = D)
+    (u : Choice (A = B) p) (v : Choice (B = C) q) (w : Choice (C = D) r)
+    (s : Choice (A = C) (Eq.trans p q)) (t : Choice (B = D) (Eq.trans q r))
+    (h : Choice (A = D) (Eq.trans p (Eq.trans q r))) :=
+  Eq.trans (split A C D (Eq.trans p q) r s w h)
+    (right A C D s.fst (Eq.trans u.fst v.fst) w.fst (split A B C p q u v s))
+
+def secondPaste (A B C D : Type) (p : A = B) (q : B = C) (r : C = D)
+    (u : Choice (A = B) p) (v : Choice (B = C) q) (w : Choice (C = D) r)
+    (s : Choice (A = C) (Eq.trans p q)) (t : Choice (B = D) (Eq.trans q r))
+    (h : Choice (A = D) (Eq.trans p (Eq.trans q r))) :=
+  Eq.trans (split A B D p (Eq.trans q r) u t h)
+    (left A B D u.fst t.fst (Eq.trans v.fst w.fst) (split B C D q r v w t))
+
+def Pasting (A B C D : Type) (p : A = B) (q : B = C) (r : C = D)
+    (u : Choice (A = B) p) (v : Choice (B = C) q) (w : Choice (C = D) r)
+    (s : Choice (A = C) (Eq.trans p q)) (t : Choice (B = D) (Eq.trans q r))
+    (h : Choice (A = D) (Eq.trans p (Eq.trans q r))) :=
+  firstPaste A B C D p q r u v w s t h = secondPaste A B C D p q r u v w s t h
+
+-- Vary the six endpoints together with their comparisons. In
+-- particular, induction on the three base arrows alone would leave
+-- six loops, and cannot make the two pastes definitionally equal.
+theorem triple (A B C D : Type) (p : A = B) (q : B = C) (r : C = D)
+    (u : Choice (A = B) p) (v : Choice (B = C) q) (w : Choice (C = D) r)
+    (s : Choice (A = C) (Eq.trans p q)) (t : Choice (B = D) (Eq.trans q r))
+    (h : Choice (A = D) (Eq.trans p (Eq.trans q r))) :
+    Pasting A B C D p q r u v w s t h :=
+  let X := Choice (A = B) p
+  let Y := Choice (B = C) q
+  let Z := Choice (C = D) r
+  let S := Choice (A = C) (Eq.trans p q)
+  let T := Choice (B = D) (Eq.trans q r)
+  let H := Choice (A = D) (Eq.trans p (Eq.trans q r))
+  let E := fun (a : X) (b : Y) (c : Z) (d : S) (e : T) (f : H) =>
+    firstPaste A B C D p q r a b c d e f = secondPaste A B C D p q r a b c d e f
+  let a := original (A = B) p
+  let b := original (B = C) q
+  let c := original (C = D) r
+  let d := original (A = C) (Eq.trans p q)
+  let e := original (B = D) (Eq.trans q r)
+  let F := all (A = D) (Eq.trans p (Eq.trans q r)) (E a b c d e) rfl h
+  let G := all (B = D) (Eq.trans q r) (fun z => E a b c d z h) F t
+  let J := all (A = C) (Eq.trans p q) (fun z => E a b c z t h) G s
+  let K := all (C = D) r (fun z => E a b z s t h) J w
+  let L := all (B = C) q (fun z => E a z w s t h) K v
+  all (A = B) p (fun z => E z v w s t h) L u
+end Comparison
+
+open Comparison
+open FamilyAction
+namespace ActionLaws
+
+def choice (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) : Choice (F i = F j) (ordinary I F i j p) :=
+  (select I F a b i j p, compare I F a b i j p)
+
+def identity (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i : I) : select I F a b i i rfl = rfl :=
+  Eq.symm (compare I F a b i i rfl)
+
+def reverse (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) : select I F a b j i (Eq.symm p) = Eq.symm (select I F a b i j p) :=
+  Eq.trans (Eq.symm (compare I F a b j i (Eq.symm p)))
+    (ap (F i = F j) (F j = F i) (fun t => Eq.symm t)
+      (ordinary I F i j p) (select I F a b i j p) (compare I F a b i j p))
+
+def compose (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j k : I) (p : i = j) (q : j = k) :
+    select I F a b i k (Eq.trans p q) = Eq.trans (select I F a b i j p) (select I F a b j k q) :=
+  let c := choice I F a b
+  split (F i) (F j) (F k) (ordinary I F i j p) (ordinary I F j k q)
+    (c i j p) (c j k q) (c i k (Eq.trans p q))
+
+theorem paste (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) :
+  let c := choice I F a b
+  let f := ordinary I F
+  Pasting (F i) (F j) (F k) (F l) (f i j p) (f j k q) (f k l r)
+    (c i j p) (c j k q) (c k l r) (c i k (Eq.trans p q)) (c j l (Eq.trans q r))
+    (c i l (Eq.trans p (Eq.trans q r))) :=
+  let c := choice I F a b
+  let f := ordinary I F
+  triple (F i) (F j) (F k) (F l) (f i j p) (f j k q) (f k l r)
+    (c i j p) (c j k q) (c k l r) (c i k (Eq.trans p q)) (c j l (Eq.trans q r))
+    (c i l (Eq.trans p (Eq.trans q r)))
+end ActionLaws

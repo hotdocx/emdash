@@ -1,0 +1,100 @@
+/- An action on the whole outgoing arrow and its identity law
+   give comparison, composition and a tetrahedron by ordinary J. -/
+import Paths.BasedAction
+open FibreLaws
+open BasedUniverse
+open BasedAction
+namespace BasedCoherence
+
+def Arrow (X Y : Type) (p : X = Y) (Z : Type) (q : X = Z) :=
+  Obj (Hom (Out X) (Y,p) (Z,q))
+
+-- Eliminate the change of endpoint and then its comparison.
+def eliminate (X Y : Type) (p : X = Y)
+    (N : forall (Z : Type) (q : X = Z), Arrow X Y p Z q -> Type 1)
+    (d : N Y p (rfl,rfl)) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) : N Z q t :=
+  Eq.rec.{1,1} Type Y (fun V s =>
+    forall (r : X = V) (a : Eq.trans p s = r), N V r (s,a))
+    (fun r a => Eq.rec.{1,1} (X = Y) p (fun f w => N Y f (rfl,w)) d r a)
+    Z t.fst q t.snd
+
+theorem unique (X : Type) (A : Motive X) (F G : Move X A) (i : IdLaw X A F) (j : IdLaw X A G)
+    (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) :
+    forall (d : A Y p), F Y p Z q t d = G Y p Z q t d :=
+  eliminate X Y p (fun Z q t => forall (d : A Y p), F Y p Z q t d = G Y p Z q t d)
+    (fun d => Eq.trans (i Y p d) (Eq.symm (j Y p d))) Z q t
+
+def Composition (X : Type) (A : Motive X) (F : Move X A) (Y : Type) (p : X = Y) (Z : Type)
+    (q : X = Z) (t : Arrow X Y p Z q) :=
+  forall (W : Type) (r : X = W) (v : Arrow X Z q W r) (d : A Y p),
+    F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v t) d =
+      F Z q W r v (F Y p Z q t d)
+
+def compose (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
+    (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) :
+    Composition X A F Y p Z q t :=
+  eliminate X Y p (Composition X A F Y p)
+    (fun W r v d => congrArg (F Y p W r v) (Eq.symm (i Y p d))) Z q t
+
+def action (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
+    (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t t' : Arrow X Y p Z q)
+    (s : t = t') (W : Type) (r : X = W) (v : Arrow X Z q W r) (d : A Y p) :
+  let l := fun (a : Arrow X Y p Z q) => F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v a) d
+  let b := fun (a : Arrow X Y p Z q) => F Z q W r v (F Y p Z q a d)
+  Eq.trans (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) l t t' s)
+    (compose X A F i Y p Z q t' W r v d) =
+    Eq.trans (compose X A F i Y p Z q t W r v d)
+      (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) b t t' s) :=
+  let l := fun (a : Arrow X Y p Z q) => F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v a) d
+  let b := fun (a : Arrow X Y p Z q) => F Z q W r v (F Y p Z q a d)
+  Eq.rec.{1,0} (Arrow X Y p Z q) t (fun t' s =>
+    Eq.trans (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) l t t' s)
+      (compose X A F i Y p Z q t' W r v d) =
+    Eq.trans (compose X A F i Y p Z q t W r v d)
+      (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) b t t' s)) rfl t' s
+
+-- The two routes for three composable changes.
+def volume (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
+    (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) :=
+  forall (W : Type) (r : X = W) (v : Arrow X Z q W r)
+    (K : Type) (s : X = K) (w : Arrow X W r K s) (d : A Y p),
+  let m := compCat (Out X) (Y,p) (Z,q) (W,r) v t
+  let n := compCat (Out X) (Z,q) (W,r) (K,s) w v
+  Eq.trans (compose X A F i Y p W r m K s w d) (congrArg (F W r K s w) (compose X A F i Y p Z q t W r v d)) =
+    Eq.trans (compose X A F i Y p Z q t K s n d) (compose X A F i Z q W r v K s w (F Y p Z q t d))
+
+def naturality (A B C : Type) (r : A -> B) (s : B -> C) (u : A -> C)
+    (m : forall (x : A), u x = s (r x)) (x y : A) (p : x = y) :
+    Eq.trans (m x) (congrArg s (congrArg r p)) = Eq.trans (congrArg u p) (m y) :=
+  Eq.rec A x (fun y p => Eq.trans (m x) (congrArg s (congrArg r p)) =
+    Eq.trans (congrArg u p) (m y)) rfl y p
+
+theorem associate (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
+    (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) :
+    volume X A F i Y p Z q t :=
+  eliminate X Y p (volume X A F i Y p)
+    (fun W r v K s w d =>
+      let n := compCat (Out X) (Y,p) (W,r) (K,s) w v
+      naturality (A Y p) (A W r) (A K s) (F Y p W r v) (F W r K s w) (F Y p K s n)
+        (compose X A F i Y p W r v K s w) d (F Y p Y p (rfl,rfl) d) (Eq.symm (i Y p d))) Z q t
+
+-- The next outgoing slice has contractible object type. Retain the
+-- selected action at the base when evaluating a dependent section.
+def total (X Y : Type) (p : X = Y) : StrictCat 1 := PathOut (Out X) (Y,p)
+def start (X Y : Type) (p : X = Y) : Obj (total X Y p) := ((Y,p),(rfl,rfl))
+def pointed (X Y : Type) (p : X = Y) : Contr.{1} (Obj (total X Y p)) :=
+  let v := start X Y p
+  let T := Obj (total X Y p)
+  (v,fun w => eliminate X Y p (fun Z q t => v = (((Z,q),t) : T)) rfl
+      w.fst.fst w.fst.snd w.snd)
+def apply (X : Type) (A : Motive X) (F : Move X A) (Y : Type) (p : X = Y)
+    (d : A Y p) (t : Obj (total X Y p)) :
+    A t.fst.fst t.fst.snd := F Y p t.fst.fst t.fst.snd t.snd d
+def marked (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
+    (Y : Type) (p : X = Y) (d : A Y p) :
+    apply X A F Y p d (start X Y p) = d := i Y p d
+
+def generic (X : Type) (A : Motive X) : Move X A :=
+  fun Y p Z q t d => eliminate X Y p (fun T r _ => A T r) d Z q t
+theorem genericUnit (X : Type) (A : Motive X) : IdLaw X A (generic X A) := fun _ _ _ => rfl
+end BasedCoherence

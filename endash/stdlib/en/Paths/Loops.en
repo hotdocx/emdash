@@ -1,0 +1,35 @@
+/- The observation of a two-loop at an element. The evaluation is
+   propositional, and the retraction needs the chosen witness. -/
+import Paths.UniverseLevels
+open BasedMap
+namespace LevelLoop
+
+def Section.{i} (A : Type i) := forall (x : A), Sigma (y : A), x = y
+def zero.{i} (A : Type i) : Section.{i} A := fun x => (x,rfl)
+def atEnd.{i} (A : Type i) (h : forall (x : A), x = x) : Section.{i} A := fun x => (x,h x)
+def forget.{i} (A : Type i) (v : Section.{i} A) (x : A) := (v x).fst
+
+def path.{i} (A : Type i) (h : forall (x : A), x = x) : zero.{i} A = atEnd.{i} A h := by
+  funext x
+  exact Eq.rec.{i,i} A x (fun y p => zero.{i} A x = (y,p)) rfl x (h x)
+
+theorem readAt.{i} (A : Type i) (a : A) (v : Section.{i} A) (r : zero.{i} A = v) :
+    ap.{i} (Section.{i} A) A (fun w => forget.{i} A w a) (zero.{i} A) v r = (v a).snd :=
+  Eq.rec.{i,i} (Section.{i} A) (zero.{i} A) (fun s p =>
+    ap.{i} (Section.{i} A) A (fun w => forget.{i} A w a) (zero.{i} A) s p = (s a).snd) rfl v r
+
+def line.{i} (A : Type i) (h : forall (x : A), x = x) :=
+  ap.{i} (Section.{i} A) (A -> A) (forget.{i} A) (zero.{i} A) (atEnd.{i} A h) (path.{i} A h)
+
+def loop.{i} (A : Type i) (h : forall (x : A), x = x) : (rfl : A = A) = rfl :=
+  UniverseLevels.raisePath.{i} A A rfl rfl (line.{i} A h)
+
+theorem point.{i} (A : Type i) (h : forall (x : A), x = x) (a : A) :
+    ap.{i+1} (A = A) A (fun q => coe.{i} q a) rfl rfl (loop.{i} A h) = h a :=
+  let id := fun (x : A) => x
+  let E := fun (w : id = id) => ap.{i} (A -> A) A (fun f => f a) id id w
+  let r := UniverseLevels.secondLaw.{i} A A rfl rfl (line.{i} A h)
+  Eq.trans.{i} (ap.{i} (id = id) (a = a) E
+    ((UniverseLevels.actions.{i} A A rfl rfl).fst (loop.{i} A h)) (line.{i} A h) r)
+    (readAt.{i} A a (atEnd.{i} A h) (path.{i} A h))
+end LevelLoop

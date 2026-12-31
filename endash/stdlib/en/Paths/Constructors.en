@@ -1,0 +1,92 @@
+/- Structural observations for two ordinary inductive types. For
+   naturals the code follows the recursion in HigherCategory.natEq_isProp.
+   Here both directions and their laws are public operations. -/
+import Paths.Elimination
+import Init.Nat
+namespace BooleanPath
+
+def Code (a b : Bool) :=
+  Bool.rec (fun _ => Bool -> Type)
+    (Bool.rec (fun _ => Type) Unit Empty)
+    (Bool.rec (fun _ => Type) Empty Unit) a b
+
+def start : forall (a : Bool), Code a a := Bool.rec (fun a => Code a a) tt tt
+
+def encode (a b : Bool) (p : a = b) : Code a b :=
+  Eq.ndrec Bool a (Code a) (start a) b p
+
+def decode (a b : Bool) : Code a b -> a = b := by
+  cases a with
+  | false =>
+    cases b with
+    | false => exact fun _ => rfl
+    | true => exact fun z => Empty.rec (fun _ => false = true) z
+  | true =>
+    cases b with
+    | false => exact fun z => Empty.rec (fun _ => true = false) z
+    | true => exact fun _ => rfl
+
+theorem first (a b : Bool) (p : a = b) : decode a b (encode a b p) = p :=
+  Eq.rec Bool a (fun t q => decode a t (encode a t q) = q)
+    (Bool.rec (fun t => decode t t (start t) = rfl) rfl rfl a) b p
+
+theorem second (a b : Bool) : forall (r : Code a b), encode a b (decode a b r) = r := by
+  cases a with
+  | false =>
+    cases b with
+    | false => exact fun _ => rfl
+    | true => exact fun z => Empty.rec (fun t => encode false true (decode false true t) = t) z
+  | true =>
+    cases b with
+    | false => exact fun z => Empty.rec (fun t => encode true false (decode true false t) = t) z
+    | true => exact fun _ => rfl
+
+def view (a : Bool) : Observed.View Bool a (Code a) :=
+  fun b => Equiv.ofInverseData (a = b) (Code a b) (encode a b,(decode a b,(first a b,second a b)))
+end BooleanPath
+
+namespace NaturalPath
+
+def Code : Nat -> Nat -> Type :=
+  Nat.rec (fun _ => Nat -> Type)
+    (Nat.rec (fun _ => Type) Unit (fun _ _ => Empty))
+    (fun _ ih => Nat.rec (fun _ => Type) Empty (fun n _ => ih n))
+
+def start : forall (n : Nat), Code n n := Nat.rec (fun n => Code n n) tt (fun _ h => h)
+
+def encode (m n : Nat) (p : m = n) : Code m n :=
+  Eq.ndrec Nat m (Code m) (start m) n p
+
+def decode : forall (m n : Nat), Code m n -> m = n :=
+  Nat.rec (fun m => forall (n : Nat), Code m n -> m = n)
+    (Nat.rec (fun n => Code 0 n -> 0 = n) (fun _ => rfl)
+      (fun n _ z => Empty.rec (fun _ => 0 = Nat.succ n) z))
+    (fun m ih => Nat.rec (fun n => Code (Nat.succ m) n -> Nat.succ m = n)
+      (fun z => Empty.rec (fun _ => Nat.succ m = 0) z)
+      (fun n _ z => congrArg Nat.succ (ih n z)))
+
+theorem diagonal (m : Nat) : decode m m (start m) = rfl := by
+  induction m with
+  | zero => exact rfl
+  | succ k ih => exact congrArg (fun (p : k = k) => congrArg Nat.succ p) ih
+
+theorem first (m n : Nat) (p : m = n) : decode m n (encode m n p) = p :=
+  Eq.rec Nat m (fun k q => decode m k (encode m k q) = q) (diagonal m) n p
+
+def unique : forall (m n : Nat) (p q : Code m n), p = q :=
+  Nat.rec (fun m => forall (n : Nat) (p q : Code m n), p = q)
+    (Nat.rec (fun n => forall (p q : Code 0 n), p = q) (fun _ _ => rfl)
+      (fun _ _ z => Empty.rec (fun t => forall (q : Empty), t = q) z))
+    (fun m ih => Nat.rec (fun n => forall (p q : Code (Nat.succ m) n), p = q)
+      (fun z => Empty.rec (fun t => forall (q : Empty), t = q) z)
+      (fun n _ => ih n))
+
+theorem second (m n : Nat) (r : Code m n) : encode m n (decode m n r) = r :=
+  unique m n (encode m n (decode m n r)) r
+
+def view (m : Nat) : Observed.View Nat m (Code m) :=
+  fun n => Equiv.ofInverseData (m = n) (Code m n) (encode m n,(decode m n,(first m n,second m n)))
+
+theorem successor (m n : Nat) (r : Code m n) :
+    decode (Nat.succ m) (Nat.succ n) r = congrArg Nat.succ (decode m n r) := rfl
+end NaturalPath

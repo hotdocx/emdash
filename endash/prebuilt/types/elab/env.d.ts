@@ -118,6 +118,7 @@ export declare class ElabEnv {
         nextOrder?: number;
         synthesizer?: InstanceSynthesizerHook;
     });
+    static ordinaryPaths(): ElabEnv;
     static empty(): ElabEnv;
     /** O(1)-style shallow structural clone for isolated test/tactic branching. */
     clone(): ElabEnv;

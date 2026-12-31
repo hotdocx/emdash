@@ -1,0 +1,46 @@
+/- Checked targets for pathView. The first projection selects the path,
+   the second relates the ordinary path to the choice. -/
+import Paths.Actions
+import Paths.Identity
+open Actions
+namespace Transport
+
+def View (I : Type 1) (F : I -> Type) :=
+  forall (i j : I) (p : i = j), Comparison.Choice (F i = F j) (FamilyAction.ordinary I F i j p)
+
+def original (I : Type 1) (F : I -> Type) : View I F :=
+  fun i j p => (FamilyAction.ordinary I F i j p,rfl)
+
+def chosen (I : Type 1) (F : I -> Type) (d : Spec I F) : View I F :=
+  ActionLaws.choice I F d.fst d.snd
+
+def fixed (I : Type 1) (K : Type) (B : I -> K -> Type)
+    (d : forall (k : K), Spec I (fun i => B i k)) :
+    Spec I (fun i => forall (k : K), B i k) :=
+  (fun i j p f k => (d k).fst i j p (f k),
+   fun i f => by
+     funext k
+     exact (d k).snd i (f k))
+
+-- The original coercion can also be used under a dependent predicate.
+-- This cast is explicit, even when the two observations are pointwise equal.
+def recover (I : Type 1) (F : I -> Type) (d : View I F)
+    (i j : I) (p : i = j) (x : F i) (P : F j -> Type)
+    (u : P (coe (d i j p).fst x)) :
+    P (coe (FamilyAction.ordinary I F i j p) x) :=
+  Eq.ndrec.{1,0} (F i = F j) (d i j p).fst (fun q => P (coe q x)) u
+    (FamilyAction.ordinary I F i j p) (Eq.symm (d i j p).snd)
+
+-- A rectangle with arbitrary dependent fibres. Two orders of transport
+-- compare by J, including when the first change moves a function input.
+def across (X Y : Type 1) (F : X -> Y -> Type) (x z : X) (y w : Y)
+    (p : x = z) (q : y = w) (u : F x y) :=
+  coe (FamilyAction.ordinary Y (F z) y w q)
+    (coe (FamilyAction.ordinary X (fun a => F a y) x z p) u)
+
+theorem interchange (X Y : Type 1) (F : X -> Y -> Type) (x z : X) (y w : Y)
+    (p : x = z) (q : y = w) (u : F x y) :
+    across X Y F x z y w p q u = across Y X (fun j i => F i j) y w x z q p u :=
+  Eq.rec.{1,0} Y y (fun b s =>
+    across X Y F x z y b p s u = across Y X (fun j i => F i j) y b x z s p u) rfl w q
+end Transport

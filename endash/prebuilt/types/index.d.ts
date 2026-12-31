@@ -15,6 +15,7 @@ export * from './builders';
 export * from './stdlib/yoneda';
 export * from './stdlib/equiv';
 export * from './stdlib/equivalence_fibres';
+export * from './stdlib/structured_induction';
 export * from './stdlib/nat_set';
 export * from './stdlib/walking_end';
 export * from './stdlib/eckmann_hilton_gray';

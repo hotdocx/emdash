@@ -1,0 +1,93 @@
+/- Vary a whole boundary, including the three supplied edges.
+   Results keep both the fourth edge and the equation it satisfies. -/
+import Paths.Frame
+import Yoneda.OverPaths
+open Frames
+namespace Cube
+
+def Boundary := Sigma (b : Frame), Sigma (_ : b.top), Sigma (_ : b.bottom), b.left
+
+def Face (d : Boundary) :=
+  let b := d.fst
+  Sigma (q : b.right), b.fill d.snd.fst d.snd.snd.fst d.snd.snd.snd q
+
+def lifts (d : Boundary) : FibreLaws.Contr (Face d) :=
+  (d.fst.vertical d.snd.fst d.snd.snd.fst).fst d.snd.snd.snd
+
+def solve (d : Boundary) : Face d := (lifts d).fst
+
+def turn (d : Boundary) (v : Face d) : Boundary :=
+  (transpose d.fst,(d.snd.snd.snd,(v.fst,d.snd.fst)))
+
+def rotated (d : Boundary) (v : Face d) : Face (turn d v) := (d.snd.snd.fst,v.snd)
+
+-- With all four sides known the retained witness survives the transpose.
+theorem involution (d : Boundary) (v : Face d) :
+    ((turn (turn d v) (rotated d v),rotated (turn d v) (rotated d v)) :
+      Sigma (b : Boundary), Face b) = (d,v) := rfl
+
+def compare (d : Boundary) (v : Face d) :
+    solve (turn d v) = rotated d v :=
+  (lifts (turn d v)).snd (rotated d v)
+
+def carry (a b : Boundary) (p : a = b) (v : Face a) : Face b :=
+  Eq.ndrec.{1,0} Boundary a Face v b p
+
+def move (a b : Boundary) (p : a = b) : carry a b p (solve a) = solve b :=
+  Eq.rec.{1,0} Boundary a (fun d r => carry a d r (solve a) = solve d) rfl b p
+
+-- Projecting the motion as an ordinary equation of fillers would
+-- silently identify two paths on the missing edge.
+def witness (a b : Boundary) (p : a = b) :=
+  let E := fun (q : b.fst.right) => b.fst.fill b.snd.fst b.snd.snd.fst b.snd.snd.snd q
+  OverPaths.encode b.fst.right E (carry a b p (solve a)) (solve b) (move a b p)
+
+def rotatedBoundary (a b : Boundary) (p : a = b) :=
+  eqApU1 Boundary Boundary (fun d => turn d (solve d)) a b p
+
+def rotateMotion (a b : Boundary) (p : a = b) :
+    carry (turn a (solve a)) (turn b (solve b)) (rotatedBoundary a b p) (rotated a (solve a)) =
+      rotated b (solve b) :=
+  Eq.rec.{1,0} Boundary a (fun d r =>
+    carry (turn a (solve a)) (turn d (solve d)) (rotatedBoundary a d r) (rotated a (solve a)) =
+      rotated d (solve d)) rfl b p
+
+-- Two orders with the same ends. First compare the horizontal
+-- solution to the rotated vertical one and move it. Alternatively
+-- move the horizontal solution and compare on the far side.
+def Orders (a b : Boundary) (p : a = b) :=
+    let i := turn a (solve a)
+    let j := turn b (solve b)
+    let t := rotatedBoundary a b p
+    Eq.trans (congrArg (carry i j t) (compare a (solve a))) (rotateMotion a b p) =
+      Eq.trans (move i j t) (compare b (solve b))
+
+theorem orders (a b : Boundary) (p : a = b) : Orders a b p :=
+  Eq.rec.{1,0} Boundary a (Orders a) rfl b p
+
+-- Compare two paths of boundary changes over an actual square.
+-- Only the two complete paths are compared. No uniqueness of
+-- paths between fillers at a prescribed fourth side is used.
+def successive (a b d : Boundary) (p : a = b) (q : b = d) :
+    carry b d q (carry a b p (solve a)) = solve d :=
+  Eq.trans (congrArg (carry b d q) (move a b p)) (move b d q)
+
+def associate (a b d : Boundary) (p : a = b) (q : b = d) :
+    carry a d (Eq.trans p q) (solve a) = carry b d q (carry a b p (solve a)) :=
+  Eq.rec.{1,0} Boundary b (fun z r =>
+    carry a z (Eq.trans p r) (solve a) = carry b z r (carry a b p (solve a))) rfl d q
+
+def via (a b d : Boundary) (p : a = b) (q : b = d) :=
+  Eq.trans (associate a b d p q) (successive a b d p q)
+
+theorem square (a b c d : Boundary) (p : a = b) (q : b = d) (u : a = c) (v : c = d)
+    (h : Eq.trans p q = Eq.trans u v) :
+    Eq.trans (eqApU1 (a = d) (Face d) (fun t => carry a d t (solve a))
+      (Eq.trans p q) (Eq.trans u v) h) (via a c d u v) = via a b d p q :=
+  let x := carry a d (Eq.trans p q) (solve a)
+  let y := solve d
+  let k := ContractedRows.determine (Face d) (lifts d) x y
+  let t := eqApU1 (a = d) (Face d) (fun r => carry a d r (solve a))
+    (Eq.trans p q) (Eq.trans u v) h
+  Eq.trans (Eq.symm (k (Eq.trans t (via a c d u v)))) (k (via a b d p q))
+end Cube

@@ -1,0 +1,127 @@
+import Yoneda.OverPaths
+import Yoneda.FibreLaws
+
+/- In a contractible total space the path over the base is forced.
+   Keep the first projection of the chosen route visible. -/
+open OverPaths
+open FibreLaws
+namespace ContractedRows
+
+def route (T : Type) (c : Contr T) (x y : T) :=
+  Eq.trans (Eq.symm (c.snd x)) (c.snd y)
+
+theorem cancel (T : Type) (x y : T) (p : x = y) :
+    Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec T x (fun z r => Eq.trans (Eq.symm r) r = rfl) rfl y p
+
+theorem determine (T : Type) (c : Contr T) (x y : T) (p : x = y) :
+    route T c x y = p :=
+  Eq.rec T x (fun z r => route T c x z = r) (cancel T c.fst x (c.snd x)) y p
+
+def shift (T : Type) (c : Contr T) (x : T) : Contr T :=
+  (x,route T c x)
+
+def onBase (X : Type) (P : X -> Type) (u v : Total X P) (p : u = v) :=
+  congrArg (fun (z : Total X P) => z.fst) p
+
+theorem projection (X : Type) (P : X -> Type) (u v : Total X P) (p : u = v) :
+    (encode X P u v p).fst = onBase X P u v p :=
+  Eq.rec (Total X P) u (fun z r => (encode X P u z r).fst = onBase X P u z r) rfl v p
+
+def over (X : Type) (P : X -> Type) (u v : Total X P) (p : u = v) :
+    move X P u.fst v.fst (onBase X P u v p) u.snd = v.snd :=
+  Eq.rec (Total X P) u (fun z r => move X P u.fst z.fst (onBase X P u z r) u.snd = z.snd) rfl v p
+
+def contract (X : Type) (P : X -> Type) (c : Contr (Total X P)) (u v : Total X P) :
+    Contr (Code X P u v) :=
+  let T := Total X P
+  let f := encode X P u v
+  let r := route T c u v
+  (f r,fun w => Eq.trans (congrArg f (determine T c u v (decode X P u v w))) (toPath X P u v w))
+
+def centre (X : Type) (P : X -> Type) (c : Contr (Total X P)) (u v : Total X P) : Code X P u v :=
+  let r := route (Total X P) c u v
+  (onBase X P u v r,over X P u v r)
+
+def based (X : Type) (P : X -> Type) (c : Contr (Total X P)) (u v : Total X P) :
+    Contr (Code X P u v) :=
+  shift (Code X P u v) (contract X P c u v) (centre X P c u v)
+
+def graph (X : Type) (P : X -> Type) (c : Contr (Total X P)) (x : X) (w : P x) :
+    c.fst.fst = x :=
+  onBase X P c.fst (x,w) (c.snd (x,w))
+
+def ungraph (X : Type) (P : X -> Type) (c : Contr (Total X P)) (x : X) (p : c.fst.fst = x) :=
+  move X P c.fst.fst x p c.fst.snd
+
+theorem onWitness (X : Type) (P : X -> Type) (c : Contr (Total X P)) (x : X) (w : P x) :
+    ungraph X P c x (graph X P c x w) = w :=
+  over X P c.fst (x,w) (c.snd (x,w))
+
+theorem atRoot (X : Type) (P : X -> Type) (c : Contr (Total X P)) :
+    graph X P c c.fst.fst c.fst.snd = rfl :=
+  let T := Total X P
+  let a := c.fst
+  let u := Eq.trans (Eq.symm (determine T c a a (c.snd a))) (determine T c a a rfl)
+  congrArg (onBase X P a a) u
+
+theorem onEdge (X : Type) (P : X -> Type) (c : Contr (Total X P)) (x : X) (p : c.fst.fst = x) :
+    graph X P c x (ungraph X P c x p) = p :=
+  Eq.rec X c.fst.fst (fun y q => graph X P c y (ungraph X P c y q) = q) (atRoot X P c) x p
+
+def represents (X : Type) (P : X -> Type) (c : Contr (Total X P)) (x : X) :
+    P x ≃ (c.fst.fst = x) :=
+  Equiv.ofInverseData (P x) (c.fst.fst = x)
+    (graph X P c x,(ungraph X P c x,(onWitness X P c x,onEdge X P c x)))
+
+end ContractedRows
+
+/- A relation with contractible rows and columns. Every entry has
+   a further relation between paths on its two sides. -/
+open ContractedRows
+namespace Correspondence
+
+def Row (A B : Type) (R : A -> B -> Type) :=
+  forall (a : A), Contr (Total B (R a))
+def Col (A B : Type) (R : A -> B -> Type) :=
+  forall (b : B), Contr (Total A (fun x => R x b))
+
+def Both (A B : Type) (R : A -> B -> Type) :=
+  Sigma (_ : Row A B R), Col A B R
+
+def to (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) := (c.fst a).fst.fst
+def back (A B : Type) (R : A -> B -> Type) (c : Both A B R) (b : B) := (c.snd b).fst.fst
+
+def right (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) (b : B) :
+    R a b ≃ (to A B R c a = b) :=
+  represents B (R a) (c.fst a) b
+
+def left (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) (b : B) :
+    R a b ≃ (back A B R c b = a) :=
+  represents A (fun x => R x b) (c.snd b) a
+
+def equivalence (A B : Type) (R : A -> B -> Type) (c : Both A B R) : A ≃ B :=
+  let f := to A B R c
+  let g := back A B R c
+  Equiv.ofInverseData A B (f,(g,(
+    (fun a => (left A B R c a (f a)).fst (c.fst a).fst.snd),
+    (fun b => (right A B R c (g b) b).fst (c.snd b).fst.snd))))
+
+def cell (A B : Type) (R : A -> B -> Type) (a a' : A) (b b' : B)
+    (r : R a b) (s : R a' b') (p : a = a') (q : b = b') :=
+  move B (R a') b b' q (move A (fun x => R x b) a a' p r) = s
+
+def rows (A B : Type) (R : A -> B -> Type) (c : Row A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p : a = a') :
+    Contr (Total (b = b') (cell A B R a a' b b' r s p)) :=
+  Eq.rec A a (fun x e => forall (t : R x b'),
+    Contr (Total (b = b') (cell A B R a x b b' r t e)))
+    (fun t => based B (R a) (c a) (b,r) (b',t)) a' p s
+
+def cols (A B : Type) (R : A -> B -> Type) (c : Col A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (q : b = b') :
+    Contr (Total (a = a') (fun p => cell A B R a a' b b' r s p q)) :=
+  Eq.rec B b (fun y e => forall (t : R a' y),
+    Contr (Total (a = a') (fun p => cell A B R a a' b y r t p e)))
+    (fun t => based A (fun x => R x b) (c b) (a,r) (a',t)) b' q s
+end Correspondence

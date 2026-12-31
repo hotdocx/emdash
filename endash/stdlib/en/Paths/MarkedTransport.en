@@ -1,0 +1,65 @@
+/- An observation consists of a chosen output and a path comparing
+   it to transport. Each whole lift contracts by funext and J.
+   Retain both lifts even at a path with identical endpoints. -/
+import Init.Prelude
+namespace MarkedTransport
+
+def Lift (X Y : Type) (p : X = Y) := forall (x : X), Sigma (y : Y), coe p x = y
+def canonical (X Y : Type) (p : X = Y) : Lift X Y p := fun x => (coe p x,rfl)
+
+def contract (X Y : Type) (p : X = Y) (l : Lift X Y p) : canonical X Y p = l := by
+  funext x
+  exact Eq.rec Y (coe p x) (fun y h => canonical X Y p x = (y,h)) rfl (l x).fst (l x).snd
+
+def Change (X Y : Type) :=
+  Sigma (p : X = Y), Sigma (_ : Lift X Y p), Lift Y X (Eq.symm p)
+def start (X Y : Type) (p : X = Y) : Change X Y :=
+  (p,(canonical X Y p,canonical Y X (Eq.symm p)))
+def id (X : Type) : Change X X := start X X rfl
+def send (X Y : Type) (p : Change X Y) (x : X) := (p.snd.fst x).fst
+def pull (X Y : Type) (p : Change X Y) (y : Y) := (p.snd.snd y).fst
+
+-- Move one lift at a time, keeping the first in the second step.
+def join (X Y : Type) (p : Change X Y) : start X Y p.fst = p :=
+  let u := contract X Y p.fst p.snd.fst
+  let v := contract Y X (Eq.symm p.fst) p.snd.snd
+  let left := fun (a : Lift X Y p.fst) => ((p.fst,(a,canonical Y X (Eq.symm p.fst))) : Change X Y)
+  let right := fun (a : Lift Y X (Eq.symm p.fst)) => ((p.fst,(p.snd.fst,a)) : Change X Y)
+  Eq.trans (eqApU1 (Lift X Y p.fst) (Change X Y) left (canonical X Y p.fst) p.snd.fst u)
+    (eqApU1 (Lift Y X (Eq.symm p.fst)) (Change X Y) right (canonical Y X (Eq.symm p.fst)) p.snd.snd v)
+
+def equiv (X Y : Type) : (X = Y) ≃ Change X Y :=
+  Equiv.ofInverseData (X = Y) (Change X Y)
+    (start X Y,((fun c => c.fst),((fun _ => rfl),join X Y)))
+
+def eliminate.{j} (X : Type) (M : forall (T : Type), Change X T -> Type j)
+    (d : M X (id X)) (Y : Type) (p : Change X Y) : M Y p :=
+  let z := Eq.rec.{1,j} Type X (fun T q => M T (start X T q)) d Y p.fst
+  Eq.ndrec.{1,j} (Change X Y) (start X Y p.fst) (M Y) z p (join X Y p)
+
+theorem reflRule.{j} (X : Type) (M : forall (T : Type), Change X T -> Type j)
+    (d : M X (id X)) : eliminate.{j} X M d X (id X) = d := rfl
+
+-- The comparison first moves the old label, then appends the new one.
+def append (X Y Z : Type) (p : X = Y) (q : Y = Z) (f : Lift X Y p) (g : Lift Y Z q) :
+    Lift X Z (Eq.trans p q) :=
+  fun x =>
+    let u := f x
+    let v := g u.fst
+    (v.fst,Eq.trans (congrArg (fun z => coe q z) u.snd) v.snd)
+
+def comp (X Y Z : Type) (a : Change X Y) (b : Change Y Z) : Change X Z :=
+  (Eq.trans a.fst b.fst,
+   (append X Y Z a.fst b.fst a.snd.fst b.snd.fst,
+    append Z Y X (Eq.symm b.fst) (Eq.symm a.fst) b.snd.snd a.snd.snd))
+def inverse (X Y : Type) (a : Change X Y) : Change Y X :=
+  (Eq.symm a.fst,(a.snd.snd,a.snd.fst))
+
+theorem first (X Y : Type) (a : Change X Y) : comp X X Y (id X) a = a := rfl
+theorem second (X Y : Type) (a : Change X Y) : comp X Y Y a (id Y) = a := rfl
+theorem assoc (X Y Z W : Type) (a : Change X Y) (b : Change Y Z) (c : Change Z W) :
+    comp X Z W (comp X Y Z a b) c = comp X Y W a (comp Y Z W b c) := rfl
+theorem reversed (X Y Z : Type) (a : Change X Y) (b : Change Y Z) :
+    inverse X Z (comp X Y Z a b) = comp Z Y X (inverse Y Z b) (inverse X Y a) := rfl
+theorem twice (X Y : Type) (a : Change X Y) : inverse Y X (inverse X Y a) = a := rfl
+end MarkedTransport

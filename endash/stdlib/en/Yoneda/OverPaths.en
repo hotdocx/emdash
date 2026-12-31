@@ -1,5 +1,5 @@
 /- A path of lifts may move its boundary. -/
-import Init.Prelude
+import Paths.Data
 namespace OverPaths
 
 def Total.{i} (X : Type i) (P : X -> Type i) := Sigma (x : X), P x

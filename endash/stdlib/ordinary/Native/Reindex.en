@@ -1,0 +1,42 @@
+/- The input can move in the parameters as well as the argument.
+   A general change has a comparison of orders. A free point at
+   the parameter itself admits a stricter calculation. -/
+import Native.Degree
+namespace Reindex
+
+def b := Circle.base
+def l := Circle.loop
+def endo (h : Rotation.Hom Circle) (x : Circle) := Circle.recU1 Circle x (h x)
+def diagonal (h : Rotation.Hom Circle) (f : Circle -> Circle) (x : Circle) :=
+  endo h x (f x)
+def first (h : Rotation.Hom Circle) (f : Circle -> Circle) :=
+  congrArg (fun t => endo h t (f b)) l
+def second (h : Rotation.Hom Circle) (f : Circle -> Circle) :=
+  congrArg (endo h b) (congrArg f l)
+theorem variable (h : Rotation.Hom Circle) (f : Circle -> Circle) :
+    congrArg (diagonal h f) l = Eq.trans (first h f) (second h f) := rfl
+theorem direct (h : Rotation.Hom Circle) :
+    congrArg (diagonal h (fun x => x)) l = Eq.trans l (h b) := rfl
+theorem power (h : Rotation.Hom Circle) :
+    congrArg (diagonal h Measure.double) l = Eq.trans l (Eq.trans (h b) (h b)) := rfl
+theorem three : Circle.encodeBase (congrArg (diagonal Rotation.move Measure.double) l) = Int.ofNat 3 := rfl
+
+def whole (h : Rotation.Hom Circle) (g f : Circle -> Circle) (x y : Circle) :=
+  endo h (g x) (f y)
+theorem unrestricted (h : Rotation.Hom Circle) (g f : Circle -> Circle) :
+    let F := whole h g f
+    congrArg (fun t => F t t) l =
+      Eq.trans (congrArg (fun t => F t b) l) (congrArg (F b) l) :=
+  Measure.split Circle Circle (whole h g f) b b l
+
+-- Doubling the input first repeats the whole word. Splitting the
+-- two changes instead gives l l h h, which requires a comparison.
+def paste (r s : b = b) := Eq.trans r s
+def left (h : Rotation.Hom Circle) :=
+  congrArg (fun x => whole h Measure.double Measure.double x x) l
+def right (h : Rotation.Hom Circle) := paste Measure.twice (paste (h b) (h b))
+theorem leftWord (h : Rotation.Hom Circle) :
+    left h = paste (paste l (h b)) (paste l (h b)) := rfl
+theorem same (h : Rotation.Hom Circle) : left h = right h :=
+  unrestricted h Measure.double Measure.double
+end Reindex

@@ -1,6 +1,6 @@
 # `endash` — Direct Functorial Type Theory Prover, Standard Library, & Four-Volume Monograph Series
 
-> **Endash 0.3.0 · Recheck earlier proofs.** Earlier development builds
+> **Endash 0.4.0 · Recheck earlier proofs.** Earlier development builds
 > accepted a type at a level too low for its elements and could lose
 > the target of a higher presheaf action. Both failures allowed closed
 > contradictions. Rebuild from the original sources. The previously distributed
@@ -8,7 +8,7 @@
 > comparison in a comma construction. Its path-induction fix concerned
 > a different issue. Check prior proofs again from source with a
 > corrected kernel and matching library. Package version strings alone
-> do not establish which checker ran. This release also corrects the
+> do not establish which checker ran. Version 0.3.0 corrected the
 > v0.2.0 comparison of composites with identity transformations.
 > Use the version and two source
 > digests in `prebuilt/release-manifest.json` to identify the checker.
@@ -39,7 +39,7 @@
 
 ## Package interfaces
 
-Install both packages at the same version. Version 0.3.0 introduces
+Install both packages at the same version. Version 0.3.0 introduced
 weak categories, weak and lax maps and the coherent transformation
 Hom into the kernel. Recheck original sources and regenerate snapshots.
 The proof language and some library interfaces have changed.
@@ -51,9 +51,35 @@ the square of the generating loop has winding number two and cannot
 be reflexivity. Volume III, Chapter 17 gives the proof.
 
 - [`@hotdocx/endash-kernel`](https://www.npmjs.com/package/@hotdocx/endash-kernel) — Standalone Glued-NbE proof verifier, `.en` parser/elaborator, tactic goal inspector, LCF-certified `BigInt` CAS, CLI (`endash`), STDIO MCP server (`endash-mcp`), browser engine, and TypeScript `.d.ts` SDK interfaces (`0` runtime dependencies).
-- [`@hotdocx/endash-stdlib`](https://www.npmjs.com/package/@hotdocx/endash-stdlib) — Plain-source `.en` (`516` files) & `.ts` (`42` files) standard/mathematical libraries (`21,261` verified `0`-axiom declarations), zero-trust LCF snapshots (`arithmetic.json`, `walking-end.json`, `core-stdlib.json`, `stdlib-en-ensnaps.json`), and Proof-Graph & Tag Atlas (`endash-graph-data.json`).
+- [`@hotdocx/endash-stdlib`](https://www.npmjs.com/package/@hotdocx/endash-stdlib) — Directed `.en` (`566` files), ordinary `.en` sources and `.ts` (`44` files) standard/mathematical libraries (`22,217` verified `0`-axiom declarations), zero-trust LCF snapshots (`arithmetic.json`, `walking-end.json`, `core-stdlib.json`, `stdlib-en-ensnaps.json`), and Proof-Graph & Tag Atlas (`endash-graph-data.json`).
 
 ---
+
+## Computing with paths in 0.4.0
+
+For directed work, keep the default profile. It retains weak maps,
+coherent restriction and the [transport guide](./LANGUAGE_AND_TOOLING_GUIDE.md#transport-under-a-function-type).
+When two coordinates change in reverse order, a generic reflexivity
+proof for composite coercions can fail after substitution. Use the
+propositional comparison `Transport.interchange`.
+
+For ordinary path induction, run the following from the repository root.
+
+```sh
+node prebuilt/endash-cli.cjs check --ordinary-paths stdlib/ordinary/Native/Degree.en
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.direct
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.answer
+```
+
+The results are a checked module, `false` and `inl 4`. The
+[ordinary profile](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction)
+checks 35 ordinary modules using 11 shared sources and 24 additional
+files under `stdlib/ordinary`. The two roots each define `Paths.Data`
+with a different prelude. Keep their imports and snapshots separate.
+The ordinary theorem `Native.univalence` reports no declared axioms.
+Its trusted basis includes two telescope paths and transport laws of
+univalence strength. Computation depends on the motive. General
+substitution stability, normalization and a global model remain open.
 
 ## Overview
 
@@ -84,7 +110,7 @@ lift data. See the [whole incoming action](./stdlib/en/HigherCategory/IncomingDa
 and [outgoing action](./stdlib/en/HigherCategory/OutgoingData.en).
 Each continuation there needs a comparison of the required direction.
 
-The eight kernel files contain 33,972 lines. The checker compares
+The eight kernel files contain 34,978 lines. The checker compares
 naturality witnesses, preserves both components under slice lifting and
 uses `CatLax 0` for the Gray profile separation. Volume I follows a map
 of circle families through evaluation at a point, distinguishes binary
@@ -127,8 +153,9 @@ HIT paths and the separate explicit truncation.
    - Došen composition spines, coinductive ω-transfors (`k ≥ 1`), polarized `Σ±(K, E)` and a represented coefficient `Q` built in the library,
    - Topological-height **Glued NbE (`v-glued` / `v-glued-grpd`)** + `BigInt` `v-nat-lit` numerals + `@[simpl_nomatch]` / `#probe` controlled unfolding.
 2. **Full Plain-Source Mathematical Libraries (`0` Postulated Axioms)**:
-   - [`stdlib/en/`](./stdlib/en/) — **504 `.en` library modules** across `CategoryTheory/`, `HigherCategory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/`, `AlgebraicGeometry/`, `Computability/`, and `Realizability/`, plus **12 flagship `*Showcase.en` files** (`19,610` verified `0`-axiom declarations, including whole and relative Hom, skew unit laws, both Cayley actions, path comparisons up to the nine facets of the five-input associahedron, span transfer, and the ledger of weak transformation coherence. For strict targets `CoherentWeakFunCat` supplies composition on the coherent subtype. Other topics include Crans–Gray biclosed `compGray`/`flipGray`/`precompGray` interchangers, `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` comma ω-categories (`commaSquareTransf`, `commaUniversalEquiv`, pure Regime-1 `Cat.Adjunction` Street–Chevalley fibrations `IsNativeChevalleyFibration`), spine-normalized concrete `StructCat` `StrictCat 1` comprehension (`SetCat`, `PointedSetCat`, `MonoidCat`, `CommRingCat`, `AffSchemeCat`, `RModCat`, `freeForgetMonoidAdj`, & Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat`), & synthetic 3D Gray cubes, Ara–Guetta covariant/contravariant lax arrow/comma & `Nat`-iterated Gray cube ω-categories, full simplicial `DeltaCat1` with degeneracies, `PathOut` Street-oriental lax ω-functors, internalized slice-action lax functors, Bénabou's `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`, the 2x clock-divider `NormalLaxFunctor2` & native `ClockDiv2Native`, directed `SkewCat` & Bénabou `Bicat` `(a ∘ -)` Cayley–Yoneda self-representation, general `Bicat` morphisms, non-icon transformations, modifications, propositional `IsAdjEquivBicat`, global `YonedaStrict2Cat B` biequivalence, globally univalent bicategories `UnivCat1Bicat` & `DispBicat` modular total univalence, transport-free `NativeDispCat` & Street–Chevalley adjoint fibrations, the generic Emergent Adjoint-Mate `PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` & transport-free native `StrictCat` `nativePseudoFunctorOfLeftAdjoints`, cloven Grothendieck fibration straightening–unstraightening `ClovenDispFibration1 ↔ PseudoFunctor` & lax `∫_C F`, contravariant `QCoh` tensor-pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, directly on native `RModCat` / `AffSchemeCat` (`qcohNativeAdjunction`, `qcohNativePullbackPseudo`), and as first-class `QCohNativePseudoFun : LocallyFunctorialPseudoFun (Op AffSchemeCat) (CatNatural 1)`, native synthetic `(∞, 1)`-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`, `pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`), external `CaTT` `WType` globular pasting benchmark schemes (`by cas_pasting`, `cattTermEq_sound`, `piOmegaPasting_isContr`, & structural interpretation in `Ambient.paths` `evalCatt1InWeakPath_subst`), all-`n` Rezk Complete Segal `(∞, 1)`-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial `(∞, 2)` nerves, the Abelian Heart Theorem `HA 1.2.1.11`, Barr–Beck, Six Functors & Verdier Duality, `Pic(ℙ¹) ≅ ℤ`, Grothendieck–Riemann–Roch, sharp genus-1 Hasse curve RH `t² ≤ 4q`, the `2611.00789v1` short sign-only Deligne Frobenius Weil bound modulo pre-1993 geometry, choice-free spherical Behrend 3-AP-free sets, Hilbert–Schmidt dispersion + Wolsey greedy, the 4-status de-seamed Dirichlet GRH spine, Higher PCAs, Hyland's Effective Topos `Eff`, Internal Church's Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem);
-   - [`stdlib/ts/`](./stdlib/ts/) — **42 plain `.ts` files** implementing all **22 built-in native standard-library modules** (`1,651` verified `0`-axiom declarations, typed against `./prebuilt/types/sdk.d.ts`).
+   - [`stdlib/en/`](./stdlib/en/) — **554 `.en` library modules** across `CategoryTheory/`, `HigherCategory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/`, `AlgebraicGeometry/`, `Computability/`, `Paths/`, `Yoneda/` and `Realizability/`, plus **12 flagship `*Showcase.en` files** (`20,566` verified `0`-axiom declarations, including whole and relative Hom, skew unit laws, both Cayley actions, path comparisons up to the nine facets of the five-input associahedron, span transfer, and the ledger of weak transformation coherence. For strict targets `CoherentWeakFunCat` supplies composition on the coherent subtype. Other topics include Crans–Gray biclosed `compGray`/`flipGray`/`precompGray` interchangers, `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` comma ω-categories (`commaSquareTransf`, `commaUniversalEquiv`, pure Regime-1 `Cat.Adjunction` Street–Chevalley fibrations `IsNativeChevalleyFibration`), spine-normalized concrete `StructCat` `StrictCat 1` comprehension (`SetCat`, `PointedSetCat`, `MonoidCat`, `CommRingCat`, `AffSchemeCat`, `RModCat`, `freeForgetMonoidAdj`, & Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat`), & synthetic 3D Gray cubes, Ara–Guetta covariant/contravariant lax arrow/comma & `Nat`-iterated Gray cube ω-categories, full simplicial `DeltaCat1` with degeneracies, `PathOut` Street-oriental lax ω-functors, internalized slice-action lax functors, Bénabou's `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`, the 2x clock-divider `NormalLaxFunctor2` & native `ClockDiv2Native`, directed `SkewCat` & Bénabou `Bicat` `(a ∘ -)` Cayley–Yoneda self-representation, general `Bicat` morphisms, non-icon transformations, modifications, propositional `IsAdjEquivBicat`, global `YonedaStrict2Cat B` biequivalence, globally univalent bicategories `UnivCat1Bicat` & `DispBicat` modular total univalence, transport-free `NativeDispCat` & Street–Chevalley adjoint fibrations, the generic Emergent Adjoint-Mate `PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` & transport-free native `StrictCat` `nativePseudoFunctorOfLeftAdjoints`, cloven Grothendieck fibration straightening–unstraightening `ClovenDispFibration1 ↔ PseudoFunctor` & lax `∫_C F`, contravariant `QCoh` tensor-pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, directly on native `RModCat` / `AffSchemeCat` (`qcohNativeAdjunction`, `qcohNativePullbackPseudo`), and as first-class `QCohNativePseudoFun : LocallyFunctorialPseudoFun (Op AffSchemeCat) (CatNatural 1)`, native synthetic `(∞, 1)`-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`, `pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`), external `CaTT` `WType` globular pasting benchmark schemes (`by cas_pasting`, `cattTermEq_sound`, `piOmegaPasting_isContr`, & structural interpretation in `Ambient.paths` `evalCatt1InWeakPath_subst`), all-`n` Rezk Complete Segal `(∞, 1)`-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial `(∞, 2)` nerves, the Abelian Heart Theorem `HA 1.2.1.11`, Barr–Beck, Six Functors & Verdier Duality, `Pic(ℙ¹) ≅ ℤ`, Grothendieck–Riemann–Roch, sharp genus-1 Hasse curve RH `t² ≤ 4q`, the `2611.00789v1` short sign-only Deligne Frobenius Weil bound modulo pre-1993 geometry, choice-free spherical Behrend 3-AP-free sets, Hilbert–Schmidt dispersion + Wolsey greedy, the 4-status de-seamed Dirichlet GRH spine, Higher PCAs, Hyland's Effective Topos `Eff`, Internal Church's Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem);
+   - `stdlib/ordinary/` holds the additional ordinary path library. Use `--ordinary-paths` to check it.
+   - [`stdlib/ts/`](./stdlib/ts/) — **44 plain `.ts` files** implementing all **22 built-in native standard-library modules** (`1,651` verified `0`-axiom declarations, typed against `./prebuilt/types/`).
 3. **18+ LCF-Certified `BigInt` & Globular CAS Tactics**:
    - `cas_matrix_eq`, `cas_basis_change`, `cas_homology`, `cas_cech_p1`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_bar_tor`, `cas_hochschild`, `cas_cotangent`, `cas_group`, `cas_hilbert`, `cas_derham`, `cas_cyclic`, `cas_lefschetz`, `cas_theta`, `cas_stepanov`, `cas_smith`, `cas_resultant`, `cas_gauss`, `cas_pca`, `cas_trace`, `cas_realizer`, and `cas_pasting` — every witness reified to explicit Core terms and verified with `0` axioms.
 
@@ -190,7 +217,9 @@ for the command to use with an npm installation.
 ### 3. Via npm (`@hotdocx/endash-kernel` + `@hotdocx/endash-stdlib`)
 
 ```bash
-npm install --save-exact @hotdocx/endash-kernel@0.3.0 @hotdocx/endash-stdlib@0.3.0
+npm install --save-exact @hotdocx/endash-kernel@0.4.0 @hotdocx/endash-stdlib@0.4.0
+npx endash check --ordinary-paths node_modules/@hotdocx/endash-stdlib/ordinary/Native/Degree.en
+npx endash eval --ordinary-paths Native.Degree Measure.answer
 npx endash check node_modules/@hotdocx/endash-stdlib/en/FunctorialShowcase.en --strict-axioms
 ```
 

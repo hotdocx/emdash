@@ -579,6 +579,43 @@ Use `uaInverse` on chosen data and `ua` on fibre equivalences.
 A `calc` chain may combine equality with either relation.
 Convert explicitly before switching between the two relations.
 
+### Transport under a function type
+
+Import `Paths.Transport` and write `pathView I F` for an ordinary
+family `F : I -> Type`, with `I : Type 1`. At i, j and a path p
+the result is a pair. Its first field is a path from F i to F j.
+The second field compares the ordinary image of p to that path.
+
+```en
+import Paths.Transport
+def power (K : Type) := pathView Type (fun X => K -> X)
+
+def use (K A B : Type) (e : A ≃ B) (f : K -> A) (k : K)
+    (P : B -> Type) (u : P (e.fst (f k))) :
+    P ((coe (power K A B (ua e)).fst f) k) := u
+
+def ordinary (K A B : Type) (e : A ≃ B) (f : K -> A) (k : K)
+    (P : B -> Type) (u : P (e.fst (f k))) :
+    P ((coe (FamilyAction.ordinary Type (fun X => K -> X) A B (ua e)) f) k) :=
+  Transport.recover Type (fun X => K -> X) (power K) A B (ua e) f (fun g => P (g k)) u
+```
+
+In `use` the index computes directly. In `ordinary` the original
+index needs the comparison. A visible Π, Σ or equality selects
+a library action. An opaque outer family keeps ordinary transport.
+For a family with its own action use `Actions.path` and supply
+`Actions.Spec`. For an argument of a moving function, pull back
+along the reversed path. `Paths.DirectedProduct` uses a supplied
+action on the signed total and keeps the original base arrow.
+
+The universe operations accept explicit levels. For example
+`Equiv.univalence.{i} A B` takes A and B in `Type i`, and the
+forward coercion is `coe.{i} (ua.{i} e) a`. Use
+`Eq.symm.{i+1}` to reverse that universe path. The family of six
+declarations includes `Equiv.ofInverseData.{i}` at the next
+level to accommodate equivalences whose domain is a universe path
+type. `Paths.UniverseLevels` and `Paths.Loops` give checked examples.
+
 ## 2. Tactic Reference (`by ...`)
 
 ### 2.1 Core Logical, Equational, & Structural Tactics
@@ -624,7 +661,7 @@ Convert explicitly before switching between the two relations.
 
 ### 3.2 Mathematical library in `stdlib/en/`
 
-The 504 library modules are grouped below. The 12 showcases live at the root.
+The 554 library modules are grouped below. The 12 showcases live at the root.
 
 #### Showcases (12)
 
@@ -658,6 +695,10 @@ The 504 library modules are grouped below. The 12 showcases live at the root.
 
 `Across`, `AdditiveClocks`, `AllNSegalAndComplicial`, `Ambient`, `BasedComparison`, `BasedMovement`, `Bicategory`, `BicategoryCoherenceCore`, `BiclosedGrayAndComplicialBicat`, `BinaryWitness`, `BooleanClosure`, `Bracketing`, `CaTTGlobularWeakOmega`, `CaTTSemanticModelsAndPiOmega`, `CategoricalLayer`, `CategoryOne`, `CellContext`, `ChangeOfPoint`, `ChangeOfSource`, `ChangeOfTarget`, `ChangeProgram`, `Chosen`, `ChosenReverse`, `ComparisonInverse`, `ComparisonPaste`, `ComparisonPrism`, `ComparisonsAt`, `ContextualMovement`, `ContextualSimplexAction`, `CransGrayTensorCubes`, `CurriedInterchange`, `CurriedLayer`, `CurriedMaps`, `DependentHom`, `DependentHomLaws`, `DirectedAction`, `DirectedChoice`, `DirectedContexts`, `DirectedMonads`, `DirectedRecovery`, `DirectedSums`, `DirectedTriangle`, `DirectedWitness`, `DisplayedImage`, `DisplayedModels`, `DisplayedProgram`, `DisplayedWitness`, `Divider`, `Doubling`, `Enriched`, `EnrichedMaps`, `EquivalenceAction`, `EquivalenceOperations`, `FibreBridge`, `FibreInteraction`, `FibreTower`, `FibreTowerAt`, `Filling`, `FillingAction`, `FreeCompletion`, `GrayAction`, `GrayCommaAndSlices`, `GrayDiagonalAndDiamondUnification`, `GrayLocalAction`, `GraySlice`, `HomLadder`, `HomdCoefficient`, `HomdSliceLiftAndTetrahedralAction`, `HomdSlicesAndSkewSharpness`, `IdentityComposition`, `ImageComposition`, `IncomingData`, `IncomingEdges`, `IncomingExtension`, `IncomingImages`, `IncomingNormal`, `IncomingSimplices`, `IncomingTree`, `IndexedPrisms`, `Interchange`, `InternalHomd`, `InternalHomdAction`, `IntervalReconstruction`, `IntervalTranspose`, `IntrinsicCells`, `IntrinsicHom`, `InverseClosure`, `InverseImage`, `InverseProduct`, `InverseTree`, `IsoCell`, `IsomorphismWitness`, `Iteration`, `Joint`, `JointRepresentation`, `LabelAction`, `LabelMovement`, `LabelTransport`, `Later`, `LaxFunctor`, `LiftChoice`, `LocalAction`, `LocalEquivalence`, `LocalExamples`, `LocalHoms`, `LocalLayer`, `LocalMaps`, `LocalOperations`, `LocalSkew`, `LowerComparison`, `LowerExamples`, `LowerModels`, `MarkedFilling`, `MarkedSimplicialAction`, `MarkedSite`, `MixedAction`, `MixedComparison`, `MixedRecovery`, `MonadLaxBridge`, `MovementGeometry`, `MovementHom`, `MovingAction`, `MovingFlags`, `MovingHom`, `MovingLocalAction`, `MovingProjection`, `MovingSite`, `NativeAction`, `NativeCommaAndChevalleyAdjunctions`, `NativeConcreteCategoriesAndAlgebraicSIP`, `NativeContra`, `NativeHomd`, `NativeInfinityOneCategoriesAndSIP`, `NativeMarked`, `NativePasting`, `NativeSquare`, `NativeWeakPathAndSpanPseudoCat`, `NaturalAction`, `NaturalDiagram`, `NormalSkew`, `NormalTriangle`, `ObserveNative`, `OffDiagonalConventions`, `OrderedActions`, `OrderedAxes`, `OrderedColumns`, `OrderedCrossings`, `OrderedDiagonal`, `OrderedFibre`, `OrderedIntervals`, `OrderedModels`, `OrderedProjection`, `Oriented`, `OrientedColumn`, `OutgoingData`, `OutgoingExtension`, `OutgoingImages`, `OutgoingTree`, `ParameterAction`, `ParameterPaths`, `ParameterProjections`, `ParameterSections`, `PathActions`, `PathAssociahedron`, `PathColumns`, `PathExtension`, `PathIdentity`, `PathImage`, `PathInclusion`, `PathInstances`, `PathInterpreter`, `PathLift`, `PathPasting`, `PathPresentation`, `PathSliceChange`, `PathSliceImage`, `PathSliceWitness`, `PathSteps`, `PathUnivalence`, `PathWitness`, `PointIso`, `PointwisePaths`, `PostAction`, `Prescribed`, `PseudoAction`, `PseudoOperations`, `PseudoPaste`, `ReflectIso`, `RelativeAction`, `RepeatedMovement`, `RepresentableExtension`, `RepresentedAction`, `RetainImage`, `ReversibleEdge`, `RightFactor`, `SegalSpaces`, `SignedAction`, `SignedChange`, `SignedColumn`, `SignedComposition`, `SignedMaps`, `SignedRestriction`, `SignedSite`, `SignedTelescope`, `SimplicialAction`, `SimplicialLaxNerve`, `SimplicialPrisms`, `SimplicialRestriction`, `SkewCategory`, `SkewMap`, `SliceMaps`, `SpanBicategory`, `SquareCoherence`, `SquareModels`, `StableColumns`, `StrictImage`, `StrictPresentation`, `StrictSlice`, `StrictTransfer`, `SyntheticDisplayedAndChevalleyFibrations`, `TerminalAction`, `Transfer`, `TransferAction`, `TransferIso`, `TransforAction`, `TransforExamples`, `TransforHeight`, `TransforHomd`, `TransforLaws`, `TriangleAction`, `TriangleChange`, `TriangleInput`, `TruncatedTypes`, `TwoActions`, `UnitAction`, `UnivalentAndDisplayedBicategories`, `WeakActionCorrespondence`, `WeakAt`, `WeakExamples`, `WeakFibre`, `WeakFibreStep`, `WeakSimplices`, `WeakSquares`, `WeakTower`, `WeakTransformationsAndCaTTComparison`, `Weakening`, `WitnessAction`, `WitnessChoices`, `WitnessComposite`, `WitnessConstruction`, `WitnessDistinction`, `WitnessImage`, `WitnessMaps`, `WitnessPath`, `WitnessProjection`, `WitnessRestriction`, `WitnessReverse`, `WitnessTerms`
 
+#### `Paths` (50)
+
+`ActionLaws`, `Actions`, `Based`, `BasedAction`, `BasedCoherence`, `Bisimulation`, `Boundaries`, `ChangingMark`, `ChangingSquare`, `Constructors`, `Context`, `Correspondence`, `Cube`, `Data`, `Direct`, `DirectedProduct`, `Elimination`, `FamilyAction`, `FamilyMarks`, `Frame`, `HigherUniverse`, `Identity`, `Interval`, `IntervalDecoder`, `Iterated`, `LiftPasting`, `Lists`, `Loops`, `MarkBoundary`, `MarkedTransport`, `Modification`, `OutgoingDisk`, `Presentation`, `Reindex`, `RelatedInputs`, `RelationHeight`, `Telescope`, `TelescopeChoice`, `TelescopeStep`, `TelescopeSuffix`, `Transport`, `UniverseCells`, `UniverseDiagram`, `UniverseEdge`, `UniverseFace`, `UniverseLevels`, `UniversePrinciple`, `UniverseSquare`, `UniverseTransport`, `VaryingLifts`
+
 #### `Realizability` (8)
 
 `BooleanUnivalence`, `ChurchThesisExtraction`, `ClassifierObstruction`, `DirectedTuringCats`, `EffectiveAnalysisAlgebra`, `EffectiveTopos`, `HigherAssemblies`, `InternalDominances`
@@ -668,12 +709,42 @@ The 504 library modules are grouped below. The 12 showcases live at the root.
 
 ## 4. CLI (`endash`) & MCP Server (`endash-mcp`)
 
+### Ordinary path induction
+
+The default profile checks directed arguments, weak maps and coherent
+transformations. For ordinary paths, select the profile for the entire
+import graph. From the root of the exported repository run
+
+```sh
+node prebuilt/endash-cli.cjs check --ordinary-paths stdlib/ordinary/Native/Degree.en
+node prebuilt/endash-cli.cjs axioms --ordinary-paths Native.Universe Native.univalence
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.direct
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.constant
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.answer
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.again
+node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Observed 'Distinguish.n Distinguish.inverseTurn'
+```
+
+The axiom report is empty. The trusted signature includes contraction
+and exchange of telescopes with transport laws of univalence strength.
+The evaluations give `false`, `8`, `inl 4`, `inl 8` and `inr 0` in order.
+The last three encode winding numbers 4, 8 and −1. Only `check`,
+`axioms` and `eval` accept `--ordinary-paths`. Axioms, directed imports
+and `--allow-axioms` are forbidden in this profile.
+
+The ordinary graph shares source text with the directed library but
+checks it independently. Use `stdlib/ordinary/Paths/Data.en` in place
+of the directed root of the same module name. For an in-memory loader
+pass `{ ordinaryPaths: true }` to `ModuleLoader` and to
+`loadVerifiedElabSnapshot`. Ordinary full snapshots use
+`endash-ordinary-snapshot-v1`. Directed deltas cannot supply these proofs.
+
 ### 4.1 CLI Subcommands
 ```text
-endash check <file.en | Module.Id> [--include <dir>] [--strict-axioms | --allow-axioms] [--json]
+endash check <file.en | Module.Id> [--ordinary-paths] [--include <dir>] [--strict-axioms | --allow-axioms] [--json]
 endash goals <file.en> <line>:<col> [--include <dir>] [--json]
-endash axioms <file.en | Module.Id> [declName] [--include <dir>] [--json]
-endash eval <file.en | Module.Id> "<expr>" [--include <dir>] [--json]
+endash axioms <file.en | Module.Id> [declName] [--ordinary-paths] [--include <dir>] [--json]
+endash eval <file.en | Module.Id> "<expr>" [--ordinary-paths] [--include <dir>] [--json]
 endash cas p1 <twist> [--field Q|F2] [--json]
 endash cas snf "<json-2d-array>" [--ring Z|Q|F2] [--json]
 endash tags [filter] [--module <file.en|Module.Id>] [--namespace <ns>] [--json]
@@ -740,10 +811,12 @@ Exposed MCP tools:
 ## 5. Programmatic JS / TS SDK (`@hotdocx/endash-kernel` & `@hotdocx/endash-stdlib`)
 
 - **Browser / Web-Worker / Node Pure-Memory Entry (`@hotdocx/endash-kernel`)**:
-  - `createVerifier(stdlibSnapshotJson, options?)` — Zero-trust challenge/proof verifier (`{ enEnsnapBundle?: string }` enables importing all 504 `.en` library modules).
+  - `createVerifier(stdlibSnapshotJson, options?)` — Zero-trust challenge/proof verifier (`{ enEnsnapBundle?: string }` enables importing all 554 `.en` library modules).
   - `inspectModuleSource(source, moduleName?, loader?)`, `inspectGoalsAt(source, line, col, options?)`, `runTacticProbe(options)`.
   - `ModuleLoader`, `MemoryModuleProvider`, `VerifiedStdlibBundleCache`, `VerifiedEnEnsnapBundleCache`, `parseEnModule`.
+  - `serializeElabSnapshot` and `loadVerifiedElabSnapshot` for full snapshots. The ordinary profile requires explicit selection on replay.
+  - `basedFamily` and `basedElimination` build ordinary terms for structured motives. Import `Native.Based` before checking the result.
 - **Node Filesystem & Build Entry (`@hotdocx/endash-kernel/node`)**:
   - `NodeFsModuleProvider`, `buildEnPackage`, `buildEnLibraryEnsnapBundle`, `checkBookSeries`, `buildBookSeriesSite`, `queryBookSeries`, `runEndashCli`, `EndashMcpServer`, `startStdioMcpServer`.
-- **TypeScript Native Library Types (`@hotdocx/endash-kernel/sdk-types`)**:
+- **TypeScript Native Library Types (`@hotdocx/endash-kernel/sdk-types/*`)**:
   - Full AST, `Duality`, `GlobalEnv`, `ElabEnv`, builder, and CAS type definitions backing `stdlib/ts/*.ts`.

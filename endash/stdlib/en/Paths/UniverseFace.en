@@ -1,0 +1,137 @@
+/- For a change h of maps, use the component of the displayed action
+   to form the cross-fibre comparison. Its agreement with evaluation
+   is by path induction. -/
+import Paths.UniverseEdge
+open UniverseEdge
+namespace UniverseFace
+
+def component (A B : Type) (f g : A -> B) (h : f = g) (a : A) :=
+  ((homFun UniverseFamily.display A B).map1 f g h).atObj a
+
+def ambient (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') : StrictCat 0 :=
+  Hom (Hom Points (A,a) (B,b'))
+    (compCat Points (A,a) (B,b) (B,b') (UniverseEdge.vertical B b b' q) (edge A B f a b r))
+    (compCat Points (A,a) (A,a') (B,b') (edge A B g a' b' s) (UniverseEdge.vertical A a a' p))
+
+def fibre (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :=
+  Obj (ambient A B f g a a' b b' r s p q)
+
+def diagonal (A B : Type) (f g : A -> B) (h : f = g)
+    (a a' : A) (b' : B) (s : g a' = b') (p : a = a') :=
+  Eq.trans (component A B f g h a) (Eq.trans (congrArg g p) s)
+
+def Fill (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :=
+  Eq.trans r q = diagonal A B f g h a a' b' s p
+
+def square (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (u : Fill A B f g h a a' b b' r s p q) :
+    fibre A B f g a a' b b' r s p q := (h,u)
+
+def triangle (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (u : Fill A B f g h a a' b b' r s p q) :
+    Obj (PathOut (outgoing A B f a) (b,r)) :=
+  ((b',diagonal A B f g h a a' b' s p),(q,(square A B f g h a a' b b' r s p q u).snd))
+
+theorem carry (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (u : Fill A B f g h a a' b b' r s p q) :
+    (triangle A B f g h a a' b b' r s p q u).snd.snd = u := rfl
+
+-- If the lower map is an equivalence, both pairs of opposite sides
+-- give correspondences with contractible rows and columns.
+def verticalSides (A B : Type) (f : A -> B) (e : A ≃ B) (h : f = e.fst)
+    (a a' : A) (b b' : B) (r : f a = b) (s : e.fst a' = b') :
+    Correspondence.Both (a = a') (b = b') (Fill A B f e.fst h a a' b b' r s) :=
+  UniverseSquare.vertical A B A B f (fun x => x) (Equiv.id B) e
+    (component A B f e.fst h) a b a' b' r s
+
+def horizontalSides (A B : Type) (f : A -> B) (e : A ≃ B) (h : f = e.fst)
+    (a a' : A) (b b' : B) (p : a = a') (q : b = b') :
+    Correspondence.Both (f a = b) (e.fst a' = b')
+      (fun r s => Fill A B f e.fst h a a' b b' r s p q) :=
+  UniverseSquare.horizontal A B A B f (fun x => x) (Equiv.id B) e
+    (component A B f e.fst h) a b a' b' p q
+
+def agree (A B : Type) (f g : A -> B) (h : f = g) (x : A) :
+    component A B f g h x = congrArg (fun (k : A -> B) => k x) h :=
+  Eq.rec (A -> B) f (fun v w => component A B f v w x = congrArg (fun (k : A -> B) => k x) w) rfl g h
+
+def codes (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :=
+  Sigma (h : f = g), Fill A B f g h a a' b b' r s p q
+
+def unpack (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (t : fibre A B f g a a' b b' r s p q) :
+    codes A B f g a a' b b' r s p q := (t.fst,t.snd)
+
+def presentation (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :
+    fibre A B f g a a' b b' r s p q ≃ codes A B f g a a' b b' r s p q :=
+  let C := fibre A B f g a a' b b' r s p q
+  let T := codes A B f g a a' b b' r s p q
+  let put := fun (t : T) => square A B f g t.fst a a' b b' r s p q t.snd
+  Equiv.ofInverseData C T (unpack A B f g a a' b b' r s p q,(put,((fun _ => rfl),fun _ => rfl)))
+
+end UniverseFace
+
+open UniverseFace
+namespace UniverseVolume
+
+-- First change the entire pair of base witness and filling.
+def fibres (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :=
+    fun (h : f = g) => Fill A B f g h a a' b b' r s p q
+
+def higher (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (t w : fibre A B f g a a' b b' r s p q) :
+    (t = w) ≃ OverPaths.Code (f = g) (fibres A B f g a a' b b' r s p q)
+      (unpack A B f g a a' b b' r s p q t) (unpack A B f g a a' b b' r s p q w) :=
+  let T := fibre A B f g a a' b b' r s p q
+  let X := codes A B f g a a' b b' r s p q
+  let k := presentation A B f g a a' b b' r s p q
+  let u := k.fst t
+  let v := k.fst w
+  let C := fibres A B f g a a' b b' r s p q
+  let e : (u = v) ≃ OverPaths.Code (f = g) C u v :=
+    Equiv.ofInverseData (u = v) (OverPaths.Code (f = g) C u v)
+      (OverPaths.encode (f = g) C u v,(OverPaths.decode (f = g) C u v,
+        (OverPaths.fromPath (f = g) C u v,OverPaths.toPath (f = g) C u v)))
+  Equiv.comp (t = w) (u = v) (OverPaths.Code (f = g) C u v) e (SquareSides.local T X k t w)
+
+def change (A B : Type) (f g : A -> B) (h k : f = g) (m : h = k) (a : A) :
+    let D := fun (q : f = g) => component A B f g q a
+    let E := fun (q : f = g) => congrArg (fun (v : A -> B) => v a) q
+    Eq.trans (congrArg D m) (agree A B f g k a) =
+      Eq.trans (agree A B f g h a) (congrArg E m) :=
+  let D := fun (q : f = g) => component A B f g q a
+  let E := fun (q : f = g) => congrArg (fun (v : A -> B) => v a) q
+  Eq.rec (f = g) h (fun t q =>
+    Eq.trans (congrArg D q) (agree A B f g t a) =
+      Eq.trans (agree A B f g h a) (congrArg E q)) rfl k m
+
+-- Now read the next directed Hom. The lift below takes place over
+-- an identity in the base and retains the original change of filler.
+def read (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (t w : fibre A B f g a a' b b' r s p q)
+    (k : Hom (ambient A B f g a a' b b' r s p q) t w) : t.fst = w.fst := k.fst
+
+def lift (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (alpha beta : Fill A B f g h a a' b b' r s p q) (n : alpha = beta) :
+    Obj (Hom (ambient A B f g a a' b b' r s p q)
+      (UniverseFace.square A B f g h a a' b b' r s p q alpha)
+      (UniverseFace.square A B f g h a a' b b' r s p q beta)) := (rfl,n)
+
+theorem retains (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
+    (alpha beta : Fill A B f g h a a' b b' r s p q) (n : alpha = beta) :
+    (lift A B f g h a a' b b' r s p q alpha beta n).snd = n := rfl
+end UniverseVolume

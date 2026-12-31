@@ -216,7 +216,7 @@ export const natDecodeEncodeProof: Term = lamG('m', natG, (m) =>
 );
 
 /** `natEqCodeIsProp : Pi (m n : Nat) (c d : natEqCode m n), c = d` */
-export const natEqCodeIsPropProof: Term = lamG('m', natG, (m) =>
+const codeIsProp = (unitProof: Term): Term => lamG('m', natG, (m) =>
   natElim(
     'k',
     (k) =>
@@ -234,8 +234,7 @@ export const natEqCodeIsPropProof: Term = lamG('m', natG, (m) =>
               eqG(appG(natEqCodeG, zero, j), c, d),
             ),
           ),
-        // Unit eta: c === d === tt judgmentally!
-        lamG('_c', unitG, () => lamG('_d', unitG, () => refl(unitG, tt))),
+        unitProof,
         ['_n0', '_ihN'],
         () => lamG('c', emptyG, (c) => lamG('d', emptyG, (d) => emptyExFalso(eqG(emptyG, c, d), c))),
         n,
@@ -262,10 +261,12 @@ export const natEqCodeIsPropProof: Term = lamG('m', natG, (m) =>
   ),
 );
 
+export const natEqCodeIsPropProof = codeIsProp(lamG('_c', unitG, () => lamG('_d', unitG, () => refl(unitG, tt))));
+
 /** Theorem `natIsSetProof : IsSetGrpd(Nat)`! */
 export const natIsSetTy: Term = isSetGrpdG(natG);
 
-export const natIsSetProof: Term = lamG('m', natG, (m) =>
+const decodeSet = (law: Term): Term => lamG('m', natG, (m) =>
   lamG('n', natG, (n) =>
     lamG('p', eqG(natG, m, n), (p) =>
       lamG('q', eqG(natG, m, n), (q) => {
@@ -275,7 +276,7 @@ export const natIsSetProof: Term = lamG('m', natG, (m) =>
         const encQ = appG(natEncodeEqProof, m, n, q);
         const decP = appG(natDecodeEqProof, m, n, encP);
         const decQ = appG(natDecodeEqProof, m, n, encQ);
-        const codeEq = appG(natEqCodeIsPropProof, m, n, encP, encQ);
+        const codeEq = appG(law, m, n, encP, encQ);
         const decEq = eqAp(codeMN, eqMN, appG(natDecodeEqProof, m, n), encP, encQ, codeEq);
         const left = eqSym(eqMN, decP, p, appG(natDecodeEncodeProof, m, n, p));
         const right = appG(natDecodeEncodeProof, m, n, q);
@@ -291,3 +292,6 @@ export const natIsSetProof: Term = lamG('m', natG, (m) =>
     ),
   ),
 );
+
+export const natIsSetProof = decodeSet(natEqCodeIsPropProof);
+export const natIsSetFromUnit = (unitProof: Term): Term => decodeSet(codeIsProp(unitProof));

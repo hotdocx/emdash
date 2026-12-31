@@ -12,7 +12,7 @@ lifting clauses, and worked micro-derivations, see the companion specification
 `FORMAL_TYPE_THEORY.md`.
 
 In `endash`, eight TypeScript modules implement the trusted kernel
-(`33,972 LOC`, no runtime dependencies). The kernel checks explicit
+(`34,978 LOC`, no runtime dependencies). The kernel checks explicit
 Core derivations by bidirectional typechecking and glued
 normalization by evaluation (NbE). The same check applies to a term
 written by hand, one produced by a tactic and one read from a snapshot.
@@ -22,12 +22,12 @@ written by hand, one produced by a tactic and one read from a snapshot.
 | Source and books | Modules, `calc`, `obtain`, `ext` and literate examples | The elaborated term |
 | Elaborator | Implicit arguments, universes, structures and typeclass search | Each explicit declaration |
 | Algebra solvers | Smith normal form, Gröbner bases, syzygies, Massey pages and `Ext` | The proof built from the computed witness |
-| Core (`218` AST tags) | Terms, categories and directed contexts | The typing premises of each constructor |
+| Core (`220` AST tags) | Terms, categories and directed contexts | The typing premises of each constructor |
 | Trusted kernel | Seven judgments, conversion, variance and `printAxioms` | Types, values and axiom dependencies |
 
 Core records the bunched contexts, the two-periodic duality mask
 `{ diff, tail, evenTail }` and the signed relative Hom.
-The evaluator uses `185` semantic `Value` tags. Each strict
+The evaluator uses `186` semantic `Value` tags. Each strict
 functor acts on an entire changing Hom. For a transformation,
 the off-diagonal action depends on both ends and on the input arrow.
 A path supplied to `cart-transf-mk` has identity and composition
@@ -65,12 +65,12 @@ of each argument and uses no negative levels for object variables.
 .en modules / literate ```en book blocks / TypeScript stdlib builders
   -> parser + desugarer + bidirectional elaborator + tactics + LCF CAS reifiers
   -> explicit endash Core terms (with zero-trust SHA-256 kernel + authoring .ensnap caching)
-  -> 33,972 LOC trusted Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
+  -> 34,978 LOC trusted Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
 ```
 
 Every declaration across `endash`'s `22` built-in standard-library modules
-(`1,651` declarations) and `516` `.en` library and showcase modules (`19,610`
-declarations; **`21,261` total**) passes through `declareDef` or `declareTheorem`
+(`1,651` declarations) and `566` `.en` library and showcase modules (`20,566`
+declarations; **`22,217` total**) passes through `declareDef` or `declareTheorem`
 in the trusted kernel with `printAxioms === []` (`0` axioms).
 
 <a id="appendix-formal-presentation-g1"></a>
@@ -189,6 +189,25 @@ a fresh path to it. Testing only the reflexive fibre previously identified
 transport in a constant family with transport in a varying one, which
 would contract the circle. The checker now rejects that identification.
 
+### Ordinary computations
+
+A separate signature uses the total of paths from true in Bool as Unit.
+It moves a pair in order. Apply J to the type path for Boolean negation
+with the moving type itself as motive. Starting at true gives false.
+Using the constant natural number family and starting at eight gives
+eight. The two calculations in `Native.Literal` test the difference.
+
+In this signature, dropping a contractible fibre and exchanging two
+independent variables give trusted universe paths. Their transport
+rules preserve the chosen centre and the dependent label respectively.
+Together these principles have univalence strength. The ordinary
+library is checked separately from the directed inventory below.
+
+In the directed signature, a reflexivity proof for composition of
+coercions can fail after specializing to two coordinate changes in
+reverse order. The library gives a path comparing the orders in
+`Transport.interchange`. General substitution stability remains open.
+
 <a id="appendix-formal-presentation-g2"></a>
 
 ## G.2 Bitstream Dualities, Coinductive ω-Transfors, And 2-Periodic `Σ±`
@@ -255,9 +274,9 @@ Hom_{Σ^-(B, H)}((x, u), (y, v))  ≡  Σ^+(Hom_B(x, y), Homd^-_H(u, v)).
 Rather than trusting unverified text files or serialized caches, `endash`
 enforces a strict kernel-verification boundary:
 
-1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively every axiom used by any constant, auditing all `1,651` native stdlib declarations and all `19,610` `.en` library and showcase declarations (`21,261` total) with `requireAxiomFree: true` plus proof/data extraction separation (`THEOREM_DATA_PROJECTION` and `DISCARDED_PROOF_ARGUMENT`).
+1. **Zero-Axiom Discipline (`printAxioms === []`):** `GlobalEnv` tracks transitively every axiom used by any constant, auditing all `1,651` native stdlib declarations and all `20,566` `.en` library and showcase declarations (`22,217` total) with `requireAxiomFree: true` plus proof/data extraction separation (`THEOREM_DATA_PROJECTION` and `DISCARDED_PROOF_ARGUMENT`).
 2. **Re-Verified Snapshots (`.ensnap.json` & `stdlib-core-snapshot.json`):** Incremental SHA-256 `.ensnap` package caches skip *elaboration* of unchanged upstream `.en` modules while **re-checking every loaded Core term through `declareDef` / `declareTheorem`** and rejecting tampered proof terms or smuggled `sorry` axioms (`NC-14a`).
-3. **Permanent soundness controls (`NC-1` through `NC-52b`).** The two active tiers use 335 test files. They check refusal of variance clashes, illegal exchange across `;`, collapse of `WalkingEnd.loop` or `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`, Axiom K / UIP on `Circle`, higher-cell truncation of `Functor_m(A, B)` (`NC-26a`), forged CAS matrices, and broken book or export boundaries (`NC-26b`).
+3. **Permanent soundness controls (`NC-1` through `NC-52b`).** The two active tiers use 361 test files. They check refusal of variance clashes, illegal exchange across `;`, collapse of `WalkingEnd.loop` or `WalkingArrow.seg` into isomorphisms, collapse of `GrayCat` into `StrictCat`, Axiom K / UIP on `Circle`, higher-cell truncation of `Functor_m(A, B)` (`NC-26a`), forged CAS matrices, and broken book or export boundaries (`NC-26b`).
 
 **Directed comparisons in the library.** `LocalOperations.Lax`
 contains whole local functors, a directed unit and a comparison
@@ -401,8 +420,8 @@ metatheorems for the entire calculus:
 
 | Metatheoretic property | Current status in `endash` |
 | --- | --- |
-| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`33,972 LOC` TCB) |
-| Soundness controls against known collapse modes (`NC-1`..`NC-52b`) | Checked by 335 active test files (including source checks for signed totals, coherent naturality, inverse witnesses and higher projections) |
+| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`34,978 LOC` TCB) |
+| Soundness controls against known collapse modes (`NC-1`..`NC-52b`) | Checked by 361 active test files (including source checks for signed totals, coherent naturality, inverse witnesses and higher projections) |
 | Concrete `Nat` / `List Unit` monoid model of `WalkingEnd` | Checked (`WE-BNAT-MODEL`, `LEAN-LIST-SUBSUMPTION-BRIDGE`) |
 | Global termination / strong normalization of NbE on all well-typed inputs | Open research metatheorem (`research-boundary`) |
 | Global canonicity & decidability of conversion | Open research metatheorem (`research-boundary`) |

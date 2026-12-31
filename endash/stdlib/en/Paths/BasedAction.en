@@ -1,0 +1,85 @@
+/- From the based object (X,refl), an ordinary path p determines
+   the whole arrow (p,refl). A specified family acts on this arrow. -/
+import Paths.UniverseDiagram
+import Paths.Based
+open UniverseDiagram
+namespace BasedUniverse
+
+def Out (X : Type) := PathOut (Path Type) X
+def base (X : Type) : Obj (Out X) := (X,rfl)
+def leg (X Y : Type) (p : X = Y) : Obj (Hom (Out X) (base X) (Y,p)) := (p,rfl)
+def target (X : Type) : Functor (Out X) (Path Type) :=
+  sigmaFst (Path Type) (fun^f (Y : Path Type) : CatCart 1 => Hom (Path Type) X Y)
+theorem read (X Y : Type) (p : X = Y) :
+  (target X).map1 (base X) (Y,p) (leg X Y p) = p := rfl
+
+def run (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X)) (Y : Type) (p : X = Y) :
+    D.map0 (Y,p) :=
+  (D.map1 (base X) (Y,p) (leg X Y p)) d
+
+def byJ (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X)) (Y : Type) (p : X = Y) :=
+  Eq.rec.{1,0} Type X (fun Z q => D.map0 (Z,q)) d Y p
+
+theorem comparison (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X))
+    (Y : Type) (p : X = Y) : byJ X D d Y p = run X D d Y p :=
+  Eq.rec.{1,0} Type X (fun Z q => byJ X D d Z q = run X D d Z q) rfl Y p
+
+def pull (X : Type) (A : Functor (Path Type) (GrpdCat 0)) : Functor (Out X) (GrpdCat 0) :=
+  compCat (CatCart 1) (Out X) (Path Type) (GrpdCat 0) A (target X)
+
+theorem endpoint (X Y : Type) (p : X = Y) (x : X) :
+    run X (pull X U) x Y p = coe p x := rfl
+theorem powerAt (K X Y : Type) (p : X = Y) (f : K -> X) (v : K) :
+    run X (pull X (power K)) f Y p v = coe p (f v) := rfl
+theorem conjugation (X Y : Type) (p : X = Y) (f : X -> X) (y : Y) :
+    run X (pull X conjugate) f Y p y = coe p (f (coe (Eq.symm p) y)) := rfl
+
+def change (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X))
+    (Y : Type) (p q : X = Y) (h : p = q) :=
+  Eq.rec.{1,0} (X = Y) p (fun r w =>
+    coe (BasedMap.ap.{1} (X = Y) Type (fun t => D.map0 (Y,t)) p r w)
+      (run X D d Y p) = run X D d Y r) rfl q h
+end BasedUniverse
+
+-- Here a movement and a unit comparison are supplied separately.
+-- The motive may observe both the endpoint and the path.
+open BasedUniverse
+namespace BasedAction
+
+def Motive (X : Type) := forall (Y : Type), X = Y -> Type
+def Move (X : Type) (M : Motive X) :=
+   forall (Y : Type) (p : X = Y) (Z : Type) (q : X = Z),
+   Obj (Hom (Out X) (Y,p) (Z,q)) -> M Y p -> M Z q
+def IdLaw (X : Type) (M : Motive X) (F : Move X M) :=
+   forall (Y : Type) (p : X = Y) (z : M Y p), F Y p Y p (rfl,rfl) z = z
+
+def induce (X : Type) (M : Motive X) (F : Move X M) (d : M X rfl) (Y : Type) (p : X = Y) :=
+  F X rfl Y p (leg X Y p) d
+
+def ordinary (X : Type) (M : Motive X) (F : Move X M) (i : IdLaw X M F)
+    (d : M X rfl) (Y : Type) (p : X = Y) :
+    induce X M F d Y p = Eq.rec.{1,0} Type X M d Y p :=
+  Eq.rec.{1,0} Type X (fun Z q => induce X M F d Z q = Eq.rec.{1,0} Type X M d Z q) (i X rfl d) Y p
+
+-- Move the label and correct its two ends using the actual second
+-- component of the arrow. This does not require a strict functor.
+def label (X : Type) (x y : X) : Motive X := fun T p => coe p x = coe p y
+def evaluate (X Y : Type) (x : X) (p q : X = Y) (h : p = q) :=
+  BasedMap.ap.{1} (X = Y) Y (fun v => coe v x) p q h
+
+def move (X : Type) (x y : X) : Move X (label X x y) :=
+  fun Y p Z q t u =>
+    let h := Eq.trans p t.fst
+    let left := evaluate X Z x h q t.snd
+    let right := evaluate X Z y h q t.snd
+    let f := fun (v : Y) => coe t.fst v
+    Eq.trans (Eq.symm left) (Eq.trans (congrArg f u) right)
+
+def unit (X : Type) (x y : X) : IdLaw X (label X x y) (move X x y) := fun Y p z => rfl
+
+theorem compute (X Y : Type) (x y : X) (h : x = y) (p : X = Y) :
+    induce X (label X x y) (move X x y) h Y p = congrArg (fun (v : X) => coe p v) h := rfl
+theorem checks (X Y : Type) (x y : X) (h : x = y) (p : X = Y) :
+    induce X (label X x y) (move X x y) h Y p =
+    Eq.rec.{1,0} Type X (label X x y) h Y p := ordinary X (label X x y) (move X x y) (unit X x y) h Y p
+end BasedAction

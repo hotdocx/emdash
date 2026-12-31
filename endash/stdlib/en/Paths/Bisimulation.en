@@ -1,0 +1,70 @@
+/- A productive candidate for equality of indexed trees. Related heads
+   determine the two actual indices at which the comparison continues. -/
+import HigherCategory.BinaryWitness
+import Yoneda.OverPaths
+open BinaryWitness
+namespace TreePath
+
+def Goal (S : Scheme) := Sigma (i : Index S), Pair (Witness S i) (Witness S i)
+
+def Labels (S : Scheme) (g : Goal S) := root S g.fst g.snd.fst = root S g.fst g.snd.snd
+
+def family (S : Scheme) (i : Index S) (b : Bool) (h : Head S i) := Witness S (next S i h b)
+
+def move (S : Scheme) (i : Index S) (b : Bool) (a c : Head S i)
+    (p : a = c) (t : family S i b a) : family S i b c :=
+  Eq.ndrec (Head S i) a (family S i b) t c p
+
+def down (S : Scheme) (g : Goal S) (p : Labels S g) (b : Bool) : Goal S :=
+  let i := g.fst
+  let x := g.snd.fst
+  let y := g.snd.snd
+  let a := root S i x
+  let c := root S i y
+  (next S i c b,(move S i b a c p (child S i x b),child S i y b))
+
+def comparison (S : Scheme) := Scheme.mk (Goal S) (Labels S) (down S)
+def Bisim (S : Scheme) (g : Goal S) := Witness (comparison S) g
+def Same (S : Scheme) (g : Goal S) := g.snd.fst = g.snd.snd
+
+def step (S : Scheme) : Rule (comparison S) (Same S) :=
+  fun g p =>
+    let i := g.fst
+    let x := g.snd.fst
+    Eq.rec (Witness S i) x (fun y _ => More (comparison S) (Same S) (i,(x,y)))
+      (rfl,(rfl,rfl)) g.snd.snd p
+
+def observe (S : Scheme) (g : Goal S) (p : Same S g) : Bisim S g :=
+  produce (comparison S) (Same S) (step S) g p
+
+theorem label (S : Scheme) (g : Goal S) (p : Same S g) :
+    root (comparison S) g (observe S g p) = congrArg (root S g.fst) p :=
+  let i := g.fst
+  let x := g.snd.fst
+  Eq.rec (Witness S i) x (fun y q =>
+    root (comparison S) (i,(x,y)) (observe S (i,(x,y)) q) = congrArg (root S i) q)
+    rfl g.snd.snd p
+
+-- Read a head after any finite sequence of continuations. The result
+-- lives over the final index, determined by the previous comparisons.
+def run (S : Scheme) (n : Nat) (p : Nat -> Bool) (g : Goal S) (r : Bisim S g) :=
+  read (comparison S) n p (g,r)
+
+def reached (S : Scheme) (n : Nat) (p : Nat -> Bool) (g : Goal S) (r : Bisim S g) :=
+  (run S n p g r).fst
+
+def agreement (S : Scheme) (n : Nat) (p : Nat -> Bool) (g : Goal S) (r : Bisim S g) :
+    Labels S (reached S n p g r) :=
+  root (comparison S) (reached S n p g r) (run S n p g r).snd
+
+theorem continuation (S : Scheme) (n : Nat) (p : Nat -> Bool) (g : Goal S) (r : Bisim S g) :
+    reached S (Nat.succ n) p g r =
+      down S (reached S n p g r) (agreement S n p g r) (p n) := rfl
+
+-- A change of the comparison proof also moves the next goal.
+def higher (S : Scheme) (g : Goal S) (r t : Bisim S g) (p : r = t) (b : Bool) :=
+  let C := comparison S
+  let F := fun (s : Bisim S g) => follow C (g,s) b
+  OverPaths.encode.{1} (Goal S) (Bisim S) (F r) (F t)
+    ((fun^f (s : Path (Bisim S g)) : Path (State C) => F s).map1 r t p)
+end TreePath

@@ -1,0 +1,137 @@
+/- For the direct coherent Hom the observations take values in a
+   raised path category. The native inverse trees give the mark.
+   Reconstructing the whole transformation is a separate condition. -/
+import Yoneda.DirectSpace
+import Yoneda.RelativeUnivalence
+import Paths.Modification
+open LocalFibre
+open SpaceWeight
+namespace DirectPaths
+
+def Eta (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  forall (s : Direct A F J a), give A F J a (get A F J a s) = s
+
+def evaluated (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s t : Direct A F J a) (m : Arrow.{3} (T A F J a) s t) :
+    get A F J a s = get A F J a t :=
+  WeakCone.send.{3,3} (T A F J a) (H A F J a) (V A F J a) s t m
+
+def decoder (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (h : Eta A F J a) : Decoder.Read.{3} (T A F J a) :=
+  fun s t m =>
+    let p := BasedMap.ap.{3} (J -> SplitAction.D A F a) (Direct A F J a)
+      (give A F J a) (get A F J a s) (get A F J a t) (evaluated A F J a s t m)
+    Eq.trans.{3} (Eq.symm.{3} (h s)) (Eq.trans.{3} p (h t))
+
+-- Converse only. No decoder is a premise of the forward construction.
+def eta (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (d : Decoder.Read.{3} (T A F J a)) : Eta A F J a :=
+  fun s => d (give A F J a (get A F J a s)) s (returnAt A F J a s).fst
+
+def represented (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (h : Eta A F J a) : Direct A F J a ≃ (J -> SplitAction.D A F a) :=
+  InverseFibres.equivalence.{3,0} (Direct A F J a) (J -> SplitAction.D A F a)
+    (get A F J a) (give A F J a) h (beta A F J a)
+
+-- A retraction between the two actual outgoing totals. Dropping a
+-- mark is reversible here because every modification has a tree.
+def add (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (w : PathCriterion.Out.{3} (T A F J a) s) :
+    LocalUnivalence.Out.{3} (T A F J a) s :=
+  (w.fst,(w.snd,DirectSpace.groupoid A F J a s w.fst w.snd))
+
+def drop (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (w : LocalUnivalence.Out.{3} (T A F J a) s) :
+    PathCriterion.Out.{3} (T A F J a) s := (w.fst,w.snd.fst)
+
+theorem raw (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (w : PathCriterion.Out.{3} (T A F J a) s) :
+    drop A F J a s (add A F J a s w) = w := rfl
+
+theorem marked (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (w : LocalUnivalence.Out.{3} (T A F J a) s) :
+    add A F J a s (drop A F J a s w) = w :=
+  let D := T A F J a
+  let X := LocalUnivalence.IsEquiv.{3} D s w.fst w.snd.fst
+  let u := DirectSpace.groupoid A F J a s w.fst w.snd.fst
+  let p := Marked.property.{3} (InverseTree.Proof.{3} D s w.fst w.snd.fst) u w.snd.snd
+  BasedMap.ap.{4} X (LocalUnivalence.Out.{3} D s) (fun k => (w.fst,(w.snd.fst,k))) u w.snd.snd p
+
+def target (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :
+    LocalUnivalence.Univalent.{3} (H A F J a) :=
+  LocalUnivalence.univalent.{3} (H A F J a) (DirectSpace.path.{1,3} (J -> SplitAction.D A F a))
+
+-- The full fibre over (evaluation s, identity equivalence), including
+-- the path of pairs and its mark.
+def Fibre (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) :=
+  let D := T A F J a
+  let C := H A F J a
+  let y := get A F J a s
+  RelativeUnivalence.Fibre.{4,4} (LocalUnivalence.Out.{3} D s) (LocalUnivalence.Out.{3} C y)
+    (RelativeUnivalence.project.{3} D C (V A F J a) s) (y,LocalUnivalence.identity.{3} C y)
+
+def include (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (z : LocalUnivalence.Out.{3} (T A F J a) s) : Fibre A F J a s :=
+  let D := T A F J a
+  let C := H A F J a
+  let y := get A F J a s
+  let c := LocalUnivalence.based.{3} C (target A F J a) y
+  let f := RelativeUnivalence.project.{3} D C (V A F J a) s
+  (z,(PathCriterion.routes.{4} (LocalUnivalence.Out.{3} C y) c (f z)
+    (y,LocalUnivalence.identity.{3} C y)).fst)
+
+def root (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) : Fibre A F J a s :=
+  include A F J a s (s,LocalUnivalence.identity.{3} (T A F J a) s)
+
+theorem retains (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) (w : Fibre A F J a s) :
+    include A F J a s w.fst = w :=
+  let D := T A F J a
+  let C := H A F J a
+  let y := get A F J a s
+  let t : LocalUnivalence.Out.{3} C y := (y,LocalUnivalence.identity.{3} C y)
+  let u := RelativeUnivalence.project.{3} D C (V A F J a) s w.fst
+  let c := LocalUnivalence.based.{3} C (target A F J a) y
+  let r := PathCriterion.routes.{4} (LocalUnivalence.Out.{3} C y) c u t
+  BasedMap.ap.{4} (u = t) (Fibre A F J a s) (fun p => (w.fst,p)) r.fst w.snd (r.snd w.snd)
+
+-- This retraction uses target univalence only. It includes the full
+-- identity equivalence and remembers the originally supplied mark.
+def fibreView (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (s : Direct A F J a) : Fibre A F J a s ≃ PathCriterion.Out.{3} (T A F J a) s :=
+  let i := include A F J a s
+  let p := drop A F J a s
+  let j := add A F J a s
+  let X := LocalUnivalence.Out.{3} (T A F J a) s
+  let Z := Fibre A F J a s
+  InverseFibres.equivalence.{4,3} Z (PathCriterion.Out.{3} (T A F J a) s)
+    (fun w => p w.fst) (fun t => i (j t))
+    (fun w => Eq.trans.{4} (BasedMap.ap.{4} X Z i (j (p w.fst)) w.fst (marked A F J a s w.fst))
+      (retains A F J a s w)) (raw A F J a s)
+
+def Vertical (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A) :=
+  forall (s : Direct A F J a), FibreLaws.Contr.{4} (Fibre A F J a s)
+
+def close (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (v : Vertical A F J a) : Space.{3} (T A F J a) :=
+  DirectSpace.closure A F J a (RelativeUnivalence.total.{3} (T A F J a) (H A F J a)
+    (V A F J a) (target A F J a) v)
+
+def lift (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (h : Eta A F J a) (k : Modification.Kernel.{3} (T A F J a) (decoder A F J a h)) :
+    Vertical A F J a :=
+  let D := T A F J a
+  let l := Modification.complete.{3} D (decoder A F J a h) k
+  RelativeUnivalence.vertical.{3} D (H A F J a) (V A F J a) (target A F J a)
+    (LocalUnivalence.univalent.{3} D l)
+
+def conditions (A : WeakCat 0) (F : SplitAction.Diag A) (J : Type) (a : WObj A)
+    (v : Vertical A F J a) :
+    Sigma (h : Eta A F J a), Modification.Kernel.{3} (T A F J a) (decoder A F J a h) :=
+  let D := T A F J a
+  let l := close A F J a v
+  let h := eta A F J a (decode.{3} D l)
+  (h,Modification.necessary.{3} D (decoder A F J a h) l)
+end DirectPaths

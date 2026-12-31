@@ -1,0 +1,103 @@
+/- A change of argument is an element of the actual fibre.
+   Preserve that witness when applying the change of result type.
+   The two triangles use the selected contraction at the argument. -/
+import Native.Universe
+namespace DisplayStep
+
+def Over (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type) :=
+  forall (x : X) (y : Y), e.fst x = y -> D x ≃ E y
+def Total (X : Type) (D : X -> Type) := Sigma (x : X), D x
+def All (X : Type) (D : X -> Type) := forall (x : X), D x
+def Back (X Y : Type) (e : X ≃ Y) (y : Y) := Sigma (x : X), e.fst x = y
+
+def push (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (z : Total X D) : Total Y E :=
+  (e.fst z.fst,(d z.fst (e.fst z.fst) rfl).fst z.snd)
+def pull (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (z : Total Y E) : Total X D :=
+  let t := (e.snd z.fst).fst
+  (t.fst,Equiv.inverse (D t.fst) (E z.fst) (d t.fst z.fst t.snd) z.snd)
+
+theorem left (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (z : Total X D) :
+    pull X Y e D E d (push X Y e D E d z) = z :=
+  let x := z.fst
+  let y := e.fst x
+  let L := d x y rfl
+  let b := L.fst z.snd
+  let K := fun (w : Back X Y e y) =>
+    ((w.fst,Equiv.inverse (D w.fst) (E y) (d w.fst y w.snd) b) : Total X D)
+  Eq.trans (congrArg K ((e.snd y).snd (x,rfl)))
+    (congrArg (fun v => ((x,v) : Total X D)) (Equiv.unit (D x) (E y) L z.snd))
+
+theorem right (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (z : Total Y E) :
+    push X Y e D E d (pull X Y e D E d z) = z :=
+  let t := (e.snd z.fst).fst
+  let x := t.fst
+  let f := d x z.fst t.snd
+  let a := Equiv.inverse (D x) (E z.fst) f z.snd
+  let K := fun (y : Y) (p : e.fst x = y) => ((y,(d x y p).fst a) : Total Y E)
+  let h := Eq.rec Y (e.fst x) (fun y p => K (e.fst x) rfl = K y p) rfl z.fst t.snd
+  Eq.trans h (congrArg (fun b => ((z.fst,b) : Total Y E)) (Equiv.counit (D x) (E z.fst) f z.snd))
+
+def pairs (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) : Total X D ≃ Total Y E :=
+  Equiv.ofInverseData (Total X D) (Total Y E)
+    (push X Y e D E d,(pull X Y e D E d,(left X Y e D E d,right X Y e D E d)))
+
+def move (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (f : All X D) : All Y E :=
+  fun y => let u := (e.snd y).fst
+    (d u.fst y u.snd).fst (f u.fst)
+def reverse (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (g : All Y E) : All X D :=
+  fun x => Equiv.inverse (D x) (E (e.fst x)) (d x (e.fst x) rfl) (g (e.fst x))
+
+theorem unit (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (f : All X D) :
+    reverse X Y e D E d (move X Y e D E d f) = f := by
+  funext x
+  exact let y := e.fst x
+    let L := d x y rfl
+    let K := fun (w : Back X Y e y) => Equiv.inverse (D x) (E y) L
+      ((d w.fst y w.snd).fst (f w.fst))
+    Eq.trans (congrArg K ((e.snd y).snd (x,rfl))) (Equiv.unit (D x) (E y) L (f x))
+
+theorem counit (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) (g : All Y E) :
+    move X Y e D E d (reverse X Y e D E d g) = g := by
+  funext y
+  exact let t := (e.snd y).fst
+    let x := t.fst
+    let L := d x y t.snd
+    let K := fun (v : Y) (p : e.fst x = v) =>
+      L.fst (Equiv.inverse (D x) (E v) (d x v p) (g v))
+    let h := Eq.rec Y (e.fst x) (fun v p => K (e.fst x) rfl = K v p) rfl y t.snd
+    Eq.trans h (Equiv.counit (D x) (E y) L (g y))
+
+def sections (X Y : Type) (e : X ≃ Y) (D : X -> Type) (E : Y -> Type)
+    (d : Over X Y e D E) : All X D ≃ All Y E :=
+  Equiv.ofInverseData (All X D) (All Y E)
+    (move X Y e D E d,(reverse X Y e D E d,(unit X Y e D E d,counit X Y e D E d)))
+
+-- The identity of the display can have a nontrivial proof.
+def Pointed (X : Type) (e : X ≃ X) (k : forall (x : X), e.fst x = x)
+    (D : X -> Type) (d : Over X X e D D) :=
+  forall (x : X) (a : D x), (d x x (k x)).fst a = a
+
+theorem pairId (X : Type) (e : X ≃ X) (k : forall (x : X), e.fst x = x)
+    (D : X -> Type) (d : Over X X e D D) (u : Pointed X e k D d) (z : Total X D) :
+    (pairs X X e D D d).fst z = z :=
+  let x := z.fst
+  let K := fun (v : X) (p : e.fst x = v) => ((v,(d x v p).fst z.snd) : Total X D)
+  let h := Eq.rec X (e.fst x) (fun v p => K (e.fst x) rfl = K v p) rfl x (k x)
+  Eq.trans h (congrArg (fun a => ((x,a) : Total X D)) (u x z.snd))
+
+theorem sectionId (X : Type) (e : X ≃ X) (k : forall (x : X), e.fst x = x)
+    (D : X -> Type) (d : Over X X e D D) (u : Pointed X e k D d) (f : All X D) :
+    (sections X X e D D d).fst f = f := by
+  funext x
+  exact let K := fun (w : Back X X e x) => (d w.fst x w.snd).fst (f w.fst)
+    Eq.trans (congrArg K ((e.snd x).snd (x,k x))) (u x (f x))
+end DisplayStep

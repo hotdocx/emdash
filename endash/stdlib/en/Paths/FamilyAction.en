@@ -1,0 +1,92 @@
+/- An explicit action computing on a path and its reverse supplies
+   a universe path propositionally equal to the ordinary image. -/
+import Paths.UniverseTransport
+namespace FamilyAction
+
+def Action (I : Type 1) (F : I -> Type) :=
+  forall (i j : I), i = j -> F i -> F j
+
+def AtId (I : Type 1) (F : I -> Type) (a : Action I F) :=
+  forall (i : I) (x : F i), a i i rfl x = x
+
+def ordinary (I : Type 1) (F : I -> Type) (i j : I) (p : i = j) : F i = F j :=
+  let G := fun^f (z : Path I) : Path Type => F z
+  G.map1 i j p
+
+theorem byJ (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) (x : F i) :
+    coe (ordinary I F i j p) x = a i j p x :=
+  Eq.rec.{1,0} I i (fun k q => coe (ordinary I F i k q) x = a i k q x)
+    (Eq.symm (b i x)) j p
+
+theorem undo (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) (x : F i) :
+    a j i (Eq.symm p) (a i j p x) = x :=
+  Eq.rec.{1,0} I i (fun k q => a k i (Eq.symm q) (a i k q x) = x)
+    (Eq.trans (b i (a i i rfl x)) (b i x)) j p
+
+def select (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) : F i = F j :=
+  let d : F i ≃ᵢ F j := (a i j p,(a j i (Eq.symm p),
+    (undo I F a b i j p,undo I F a b j i (Eq.symm p))))
+  Equiv.ua (F i) (F j) (Equiv.ofInverseData (F i) (F j) d)
+
+theorem forward (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) (x : F i) : coe (select I F a b i j p) x = a i j p x := rfl
+
+theorem backward (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) (y : F j) :
+    coe (Eq.symm (select I F a b i j p)) y = a j i (Eq.symm p) y := rfl
+
+theorem compare (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
+    (i j : I) (p : i = j) :
+    ordinary I F i j p = select I F a b i j p :=
+  UniverseTransport.paths (F i) (F j) (ordinary I F i j p) (select I F a b i j p)
+    (byJ I F a b i j p)
+
+-- A comparison in which the family is K -> X. The ordinary action
+-- has a pointwise theorem. The selected path computes at a variable k.
+def exp (K : Type) : Functor (Path Type) (Path Type) :=
+  fun^f (X : Path Type) : Path Type => K -> X
+
+def act (A B K : Type) (p : A = B) (f : K -> A) : K -> B :=
+  coe ((exp K).map1 A B p) f
+
+theorem ordinaryPoint (A B K : Type) (p : A = B) (f : K -> A) (k : K) :
+    act A B K p f k = coe p (f k) :=
+  Eq.rec.{1,0} Type A (fun C q => act A C K q f k = coe q (f k)) rfl B p
+
+def post (K : Type) : Action Type (fun X => K -> X) :=
+  fun A B p f k => coe p (f k)
+
+def covariant (K A B : Type) (p : A = B) :=
+  select Type (fun X => K -> X) (post K) (fun _ _ => rfl) A B p
+
+theorem onMap (K A B : Type) (p : A = B) (f : K -> A) (k : K) :
+    (coe (covariant K A B p) f) k = coe p (f k) := rfl
+
+theorem viaAction (K A B : Type) (p : A = B) :
+    (exp K).map1 A B p = covariant K A B p :=
+  compare Type (fun X => K -> X) (post K) (fun _ _ => rfl) A B p
+
+def use (K A B : Type) (e : A ≃ B) (f : K -> A) (k : K) (P : B -> Type)
+    (u : P (e.fst (f k))) : P ((coe (covariant K A B (ua e)) f) k) := u
+
+-- The argument travels backwards. The result travels forwards.
+def conjugate (A B : Type) (p : A = B) :=
+  select Type (fun X => X -> X)
+    (fun U V q f v => coe q (f (coe (Eq.symm q) v))) (fun _ _ => rfl) A B p
+
+theorem twoSigns (A B : Type) (e : A ≃ B) (f : A -> A) (b : B) :
+    (coe (conjugate A B (ua e)) f) b = e.fst (f (Equiv.inverse A B e b)) := rfl
+
+-- A genuinely dependent codomain, with a fixed indexing type.
+def total (K : Type) (D : K -> Type) := forall (k : K), D k
+def point (K : Type) (k : K) := fun (D : K -> Type) => D k
+def sections (K : Type) (D E : K -> Type) (p : D = E) : total K D = total K E :=
+  select (K -> Type) (total K)
+    (fun R S q f k => coe (ordinary (K -> Type) (point K k) R S q) (f k)) (fun _ _ => rfl) D E p
+
+theorem atPoint (K : Type) (D E : K -> Type) (p : D = E) (f : total K D) (k : K) :
+    (coe (sections K D E p) f) k = coe (ordinary (K -> Type) (point K k) D E p) (f k) := rfl
+end FamilyAction

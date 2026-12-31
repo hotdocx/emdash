@@ -1,0 +1,78 @@
+import Paths.UniverseCells
+
+/- A diagram of path categories on all maps. Restricting along
+   transport gives the diagram built directly from paths. -/
+namespace UniverseFamily
+def display : Functor (GrpdCat 0) (CatCart 0) :=
+  pathHomFun (GrpdCat 0) (CatCart 0) (fun A => Path A)
+    (fun A B f => fun^f (x : Path A) : Path B => f x)
+
+theorem graph (A B : Type) (f : A -> B) (x : A) (y : B) :
+    Obj (Hom display A x B y f) = (f x = y) := rfl
+end UniverseFamily
+
+-- The tests at heights two and three use the original universe action.
+namespace UniverseDiagram
+
+def U : Functor (Path Type) (GrpdCat 0) :=
+  pathHomFun (Path Type) (GrpdCat 0) (fun A => A) (fun A B p x => coe p x)
+
+theorem direct (A B : Type) (e : A ≃ B) (a : A) :
+    (U.map1 A B (ua e)) a = e.fst a := rfl
+
+theorem reverse (A B : Type) (e : A ≃ B) (b : B) :
+    (U.map1 B A (Eq.symm (ua e))) b = Equiv.inverse A B e b := rfl
+
+theorem composition (A B C : Type) (p : A = B) (q : B = C) :
+    U.map1 A C (Eq.trans p q) = compCat (GrpdCat 0) A B C (U.map1 B C q) (U.map1 A B p) := rfl
+
+theorem core (A B : Type) (p : A = B) :
+    (coreIncl (GrpdCat 0)).map1 A B p = U.map1 A B p :=
+  Eq.rec.{1,0} Type A (fun C r => (coreIncl (GrpdCat 0)).map1 A C r = U.map1 A C r) rfl B p
+
+def second (A B : Type) (p q : A = B) :
+    (p = q) ≃ (U.map1 A B p = U.map1 A B q) :=
+  UniverseCells.actions A B p q
+
+theorem secondAction (A B : Type) (p q : A = B) (r : p = q) :
+    (homFun U A B).map1 p q r = (second A B p q).fst r := rfl
+
+theorem third (A B : Type) (p q : A = B) (r s : p = q) (t : r = s) :
+    (homFun (homFun U A B) p q).map1 r s t =
+      UniverseCells.ap (p = q) (U.map1 A B p = U.map1 A B q) (second A B p q).fst r s t := rfl
+
+def D : Functor (Path Type) (CatCart 0) :=
+  pathHomFun (Path Type) (CatCart 0) (fun A => Path A)
+    (fun A B p => fun^f (x : Path A) : Path B => coe p x)
+
+theorem fibre (A B : Type) (p : A = B) (x : A) (y : B) :
+    Obj (Hom D A x B y p) = (coe p x = y) := rfl
+
+theorem fibreCell (A B : Type) (e : A ≃ B) (x y : A) (r : x = y) :
+    (D.map1 A B (ua e)).map1 x y r = congrArg e.fst r := rfl
+
+def power (K : Type) : Functor (Path Type) (GrpdCat 0) :=
+  pathHomFun (Path Type) (GrpdCat 0) (fun A => K -> A)
+    (fun A B p f k => coe p (f k))
+
+def conjugate : Functor (Path Type) (GrpdCat 0) :=
+  pathHomFun (Path Type) (GrpdCat 0) (fun A => A -> A)
+    (fun A B p f b => coe p (f (coe (Eq.symm p) b)))
+
+theorem both (A B : Type) (e : A ≃ B) (f : A -> A) (y : B) :
+    (conjugate.map1 A B (ua e)) f y = e.fst (f (Equiv.inverse A B e y)) := rfl
+end UniverseDiagram
+
+open UniverseDiagram
+open UniverseFamily
+namespace TotalGraph
+
+def V := compCat (CatCart 1) (Path Type) (GrpdCat 0) (CatCart 0) display U
+
+theorem graph (A B : Type) (p : A = B) (a : A) (b : B) :
+    Obj (Hom V A a B b p) = (coe p a = b) := rfl
+
+theorem byComposition (A B : Type) (p : A = B) : V.map1 A B p = D.map1 A B p := rfl
+
+theorem whole : V = D := rfl
+end TotalGraph

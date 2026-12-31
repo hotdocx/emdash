@@ -1,0 +1,105 @@
+/- A dependent function path acts on related arguments. Here the
+   relation is the actual Hom of a family of path categories. -/
+import HigherCategory.ParameterSections
+open ParameterSection
+namespace RelatedInputs
+
+def Point (X : Type) (A : X -> Type) (f g : forall (x : X), A x) :=
+  forall (x : X), f x = g x
+
+def Row (X : Type) (A : X -> Type) (f g : forall (x : X), A x) :=
+  forall (x y : X) (p : x = y), Obj (Hom (family X A) x (f x) y (g y) p)
+
+def diag (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g) :
+    Point X A f g :=
+  fun x => r x x rfl
+
+-- The chosen leg first moves f along the input and then uses h at the target.
+def extend (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (h : Point X A f g) :
+    Row X A f g :=
+  fun x y p => Eq.trans (over X A f x y p) (h y)
+
+theorem beta (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (h : Point X A f g) :
+    diag X A f g (extend X A f g h) = h := rfl
+
+theorem eta (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g) :
+    extend X A f g (diag X A f g r) = r := by
+  funext x y p
+  exact Eq.rec X x (fun z q => extend X A f g (diag X A f g r) x z q = r x z q) rfl y p
+
+def other (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (h : Point X A f g) :
+    Row X A f g :=
+  fun x y p => Eq.trans (((family X A).map1 x y p).map1 (f x) (g x) (h x)) (over X A g x y p)
+
+theorem square (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (h : Point X A f g) :
+    other X A f g h = extend X A f g h := by
+  funext x y p
+  exact Eq.rec X x (fun z q => other X A f g h x z q = extend X A f g h x z q) rfl y p
+
+def observe (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (p : f = g) :
+    Row X A f g :=
+  extend X A f g (fun y => congrArg (fun (k : forall (z : X), A z) => k y) p)
+
+theorem idle (X : Type) (A : X -> Type) (f : forall (x : X), A x) (x y : X) (q : x = y) :
+    observe X A f f rfl x y q = over X A f x y q := rfl
+
+-- Recover a path of functions by projecting a path of sections of
+-- the based singleton family. This uses existing function extensionality.
+def Based (X : Type) (A : X -> Type) (f : forall (x : X), A x) :=
+  forall (x : X), Sigma (b : A x), f x = b
+
+def start (X : Type) (A : X -> Type) (f : forall (x : X), A x) : Based X A f :=
+  fun x => (f x,rfl)
+
+def finish (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g) :
+    Based X A f :=
+  fun x => (g x,r x x rfl)
+
+def contract (X : Type) (A : X -> Type) (f : forall (x : X), A x) (v : Based X A f) :
+    start X A f = v := by
+  funext x
+  exact Eq.rec (A x) (f x) (fun b p => start X A f x = (b,p)) rfl (v x).fst (v x).snd
+
+def forget (X : Type) (A : X -> Type) (f : forall (x : X), A x) (v : Based X A f) :
+    forall (x : X), A x := fun x => (v x).fst
+
+def realize (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g) : f = g :=
+  congrArg (forget X A f) (contract X A f (finish X A f g r))
+
+theorem onPath (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (p : f = g) :
+    realize X A f g (observe X A f g p) = p :=
+  Eq.rec (forall (x : X), A x) f (fun k q => realize X A f k (observe X A f k q) = q) rfl g p
+
+theorem read (X : Type) (A : X -> Type) (f : forall (x : X), A x)
+    (v : Based X A f) (p : start X A f = v) :
+    observe X A f (forget X A f v) (congrArg (forget X A f) p) =
+      extend X A f (forget X A f v) (fun x => (v x).snd) :=
+  Eq.rec (Based X A f) (start X A f)
+    (fun w q => observe X A f (forget X A f w) (congrArg (forget X A f) q) =
+      extend X A f (forget X A f w) (fun x => (w x).snd)) rfl v p
+
+theorem onRow (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g) :
+    observe X A f g (realize X A f g r) = r :=
+  let v := finish X A f g r
+  Eq.trans (read X A f v (contract X A f v)) (eta X A f g r)
+
+def equivalence (X : Type) (A : X -> Type) (f g : forall (x : X), A x) :
+    (f = g) ≃ Row X A f g :=
+  Equiv.ofInverseData (f = g) (Row X A f g)
+    (observe X A f g,(realize X A f g,(onPath X A f g,onRow X A f g)))
+
+-- Compare the movement in the diagram with ordinary substitution.
+theorem movement (X : Type) (A : X -> Type) (x y : X) (p : x = y) (u : A x) :
+    ((family X A).map1 x y p).map0 u = Eq.ndrec X x A u y p :=
+  Eq.rec X x (fun z q => ((family X A).map1 x z q).map0 u = Eq.ndrec X x A u z q) rfl y p
+
+-- Vary an input path. The source of the result moves with that path.
+def above (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g)
+    (x y : X) (p q : x = y) (s : p = q) :=
+  let D := fun (t : x = y) => Obj (Hom (family X A) x (f x) y (g y) t)
+  over (x = y) D (r x y) p q s
+
+theorem aboveId (X : Type) (A : X -> Type) (f g : forall (x : X), A x) (r : Row X A f g)
+    (x y : X) (p : x = y) : above X A f g r x y p p rfl = rfl := rfl
+
+end RelatedInputs

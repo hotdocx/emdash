@@ -1,0 +1,95 @@
+/- Conditional interpretation of the two structural changes.
+   The hypotheses give only paths and propositional forward laws.
+   The selected transport maps on the presentation compute. -/
+import Paths.Telescope
+import Paths.MarkedTransport
+open Telescope
+open MarkedTransport
+namespace TelescopeStep
+def drop (d : Drop) (h : Projects d) (X : Type) (A : X -> Type) (c : Mark X A) :
+    Change (Total X A) X :=
+  (d X A c, ((fun z => (z.fst,h X A c z)), fun x => (Telescope.centre X A c x, insert d h X A c x)))
+
+def swap (s : Swap) (k : Carries s) (X Y : Type) (R : X -> Y -> Type) :
+    Change (RowTotal X Y R) (ColTotal X Y R) :=
+  (s X Y R,((fun t => (turn X Y R t,k X Y R t)),fun u => (unturn X Y R u,unexchange s k X Y R u)))
+
+-- Reinsert the row, exchange the first two fields and remove the column.
+def span (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (R : X -> Y -> Type) (c : Correspondence.Both X Y R) : Change X Y :=
+  let L := RowTotal X Y R
+  let K := ColTotal X Y R
+  let a := inverse L X (drop d h X (Rows X Y R) c.fst)
+  let b := swap s k X Y R
+  let v := drop d h Y (Cols X Y R) c.snd
+  comp X L Y a (comp L K Y b v)
+
+theorem body (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (R : X -> Y -> Type) (c : Correspondence.Both X Y R) :
+    (span d h s k X Y R c).fst = intro d s X Y R c := rfl
+theorem forward (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (R : X -> Y -> Type) (c : Correspondence.Both X Y R) (x : X) :
+    send X Y (span d h s k X Y R c) x = (c.fst x).fst.fst := rfl
+theorem reverse (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (R : X -> Y -> Type) (c : Correspondence.Both X Y R) (y : Y) :
+    pull X Y (span d h s k X Y R c) y = (c.snd y).fst.fst := rfl
+
+def raw (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (e : X ≃ Y) :=
+  span d h s k X Y (Crossing.graph X Y e) (Crossing.both X Y e)
+def select (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (e : X ≃ Y) :=
+  comp X X Y (inverse X X (raw d h s k X X (Equiv.id X))) (raw d h s k X Y e)
+theorem choice (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (e : X ≃ Y) :
+  (select d h s k X Y e).fst = Equiv.inverse (X = Y) (X ≃ Y) (classify d h s k X Y) e := rfl
+theorem goes (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (e : X ≃ Y) (x : X) : send X Y (select d h s k X Y e) x = e.fst x := rfl
+theorem comes (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (X Y : Type) (e : X ≃ Y) (y : Y) : pull X Y (select d h s k X Y e) y = Equiv.inverse X Y e y := rfl
+end TelescopeStep
+
+-- Rebuilding the markings from the path preserves the path but
+-- gives a comparison on the markings. This is not the action used
+-- to interpret ordinary composition of functions.
+namespace MarkComparison
+def cover (X Y : Type) (p q : Change X Y) (h : p.fst = q.fst) : p = q :=
+  Eq.trans (Eq.symm (join X Y p))
+    (Eq.trans (eqApU1 (X = Y) (Change X Y) (start X Y) p.fst q.fst h) (join X Y q))
+
+def image (X Y : Type) (F : Type -> Type) (p : Change X Y) :=
+  start (F X) (F Y) (eqApU1 Type Type F X Y p.fst)
+theorem identity (X Y : Type) (p : Change X Y) :
+    image X Y (fun T => T) p = p := join X Y p
+theorem compose (X Y : Type) (F G : Type -> Type) (p : Change X Y) :
+    image (F X) (F Y) G (image X Y F p) = image X Y (fun t => G (F t)) p := rfl
+theorem preserves (X Y Z : Type) (F : Type -> Type) (p : Change X Y) (q : Change Y Z) :
+    image X Z F (comp X Y Z p q) =
+    comp (F X) (F Y) (F Z) (image X Y F p) (image Y Z F q) := rfl
+theorem flip (X Y : Type) (F : Type -> Type) (p : Change X Y) :
+    image Y X F (inverse X Y p) = inverse (F X) (F Y) (image X Y F p) := rfl
+
+def atType (X Y : Type) (p : Change X Y) (x : X) :=
+   (p.snd.fst x).snd
+def atOther (X Y : Type) (p : Change X Y) (y : Y) :=
+   (p.snd.snd y).snd
+def acts (X Y : Type) (p q : Change X Y) (h : p = q) (x : X) :=
+  eqApU1 (Change X Y) Y (fun r => send X Y r x) p q h
+
+theorem natural (X Y : Type) (p q : Change X Y) (h : p = q) (x : X) :
+    let E := fun (r : Change X Y) => coe r.fst x
+    Eq.trans (atType X Y p x) (acts X Y p q h x) =
+    Eq.trans (eqApU1 (Change X Y) Y E p q h) (atType X Y q x) :=
+  let E := fun (r : Change X Y) => coe r.fst x
+  Eq.rec.{1,0} (Change X Y) p (fun t u =>
+    Eq.trans (atType X Y p x) (acts X Y p t u x) =
+    Eq.trans (eqApU1 (Change X Y) Y E p t u) (atType X Y t x)) rfl q h
+
+theorem identityBack (X Y : Type) (p : Change X Y) (x : X) :
+  acts X Y (start X Y p.fst) p (join X Y p) x = atType X Y p x :=
+  let T := Lift X Y p.fst
+  let d := MarkedTransport.canonical X Y p.fst
+  let k := fun (v : T) => (v x).fst
+  let base := fun (v : T) (a : d = v) => congrArg k a = (v x).snd
+  Eq.rec T d base rfl p.snd.fst (MarkedTransport.contract X Y p.fst p.snd.fst)
+end MarkComparison

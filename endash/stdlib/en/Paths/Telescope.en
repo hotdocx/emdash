@@ -1,0 +1,76 @@
+/- Two hypotheses about ordinary dependent sums. Exchange moves the
+   independent entries with their label. It grants no interchange of
+   arrows and does not reorder any directed telescope. -/
+import Paths.UniversePrinciple
+open Correspondence
+open FibreLaws
+namespace Telescope
+
+def Total (A : Type) (C : A -> Type) := Sigma (a : A), C a
+def Mark (A : Type) (C : A -> Type) := forall (a : A), Contr (C a)
+def centre (A : Type) (C : A -> Type) (c : Mark A C) (a : A) : Total A C :=
+  (a,(c a).fst)
+
+def Drop := forall (A : Type) (C : A -> Type), Mark A C -> Total A C = A
+def Projects (d : Drop) := forall (A : Type) (C : A -> Type) (c : Mark A C) (z : Total A C),
+  coe (d A C c) z = z.fst
+
+-- The inverse action follows from the forward law at the centre.
+theorem insert (d : Drop) (h : Projects d) (A : Type) (C : A -> Type) (c : Mark A C) (a : A) :
+    coe (Eq.symm (d A C c)) a = centre A C c a :=
+  let p := d A C c
+  let t := centre A C c a
+  let cancel := UniversePrinciple.undo (Total A C) A p t
+  Eq.trans (congrArg (fun z => coe (Eq.symm p) z) (Eq.symm (h A C c t))) cancel
+
+def Rows (A B : Type) (R : A -> B -> Type) (a : A) := Total B (R a)
+def Cols (A B : Type) (R : A -> B -> Type) (b : B) := Total A (fun a => R a b)
+def RowTotal (A B : Type) (R : A -> B -> Type) := Total A (Rows A B R)
+def ColTotal (A B : Type) (R : A -> B -> Type) := Total B (Cols A B R)
+
+def turn (A B : Type) (R : A -> B -> Type) (z : RowTotal A B R) : ColTotal A B R :=
+  (z.snd.fst,(z.fst,z.snd.snd))
+def unturn (A B : Type) (R : A -> B -> Type) (z : ColTotal A B R) : RowTotal A B R :=
+  (z.snd.fst,(z.fst,z.snd.snd))
+
+def Swap := forall (A B : Type) (R : A -> B -> Type), RowTotal A B R = ColTotal A B R
+def Carries (s : Swap) := forall (A B : Type) (R : A -> B -> Type) (z : RowTotal A B R),
+  coe (s A B R) z = turn A B R z
+
+theorem unexchange (s : Swap) (k : Carries s) (A B : Type) (R : A -> B -> Type)
+    (z : ColTotal A B R) : coe (Eq.symm (s A B R)) z = unturn A B R z :=
+  let p := s A B R
+  let v := unturn A B R z
+  let cancel := UniversePrinciple.undo (RowTotal A B R) (ColTotal A B R) p v
+  Eq.trans (congrArg (fun t => coe (Eq.symm p) t) (Eq.symm (k A B R v))) cancel
+
+def intro (d : Drop) (s : Swap) : UniversePrinciple.Intro :=
+  fun A B R c => Eq.trans (Eq.symm (d A (Rows A B R) c.fst))
+    (Eq.trans (s A B R) (d B (Cols A B R) c.snd))
+
+theorem forward (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) :
+    UniversePrinciple.Law (intro d s) :=
+  fun A B R c a =>
+    let z := centre A (Rows A B R) c.fst a
+    let p := d B (Cols A B R) c.snd
+    let first := insert d h A (Rows A B R) c.fst a
+    let second := Eq.trans (congrArg (fun t => coe (s A B R) t) first) (k A B R z)
+    Eq.trans (congrArg (fun t => coe p t) second) (h B (Cols A B R) c.snd (turn A B R z))
+
+theorem reverse (d : Drop) (h : Projects d) (s : Swap) (k : Carries s)
+    (A B : Type) (R : A -> B -> Type) (c : Both A B R) (b : B) :
+    coe (Eq.symm (intro d s A B R c)) b = (c.snd b).fst.fst :=
+  let z := centre B (Cols A B R) c.snd b
+  let p := d A (Rows A B R) c.fst
+  let first := insert d h B (Cols A B R) c.snd b
+  let second := Eq.trans (congrArg (fun t => coe (Eq.symm (s A B R)) t) first) (unexchange s k A B R z)
+  Eq.trans (congrArg (fun t => coe p t) second) (h A (Rows A B R) c.fst (unturn A B R z))
+
+-- Keep the package transparent. Its inverse is consumed as data.
+def classify (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (A B : Type) :
+    (A = B) ≃ (A ≃ B) :=
+  UniversePrinciple.sufficient (intro d s) (forward d h s k) A B
+
+theorem canonical (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (A B : Type) :
+    (classify d h s k A B).fst = Equiv.fromPath A B := rfl
+end Telescope

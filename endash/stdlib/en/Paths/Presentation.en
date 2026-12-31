@@ -1,0 +1,67 @@
+/- A dedicated identity presentation in ordinary Core. Retain the
+   original path, the observed value, and the comparison between them. -/
+import Paths.Elimination
+import Paths.UniverseLevels
+import Paths.RelatedInputs
+namespace Presented
+
+def Id.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C) (y : X) :=
+  Sigma (p : x = y), Sigma (c : C y), (v y).fst p = c
+
+def ofPath.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (y : X) (p : x = y) : Id.{i,j} X x C v y := (p,((v y).fst p,rfl))
+
+def ofCode.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (y : X) (c : C y) : Id.{i,j} X x C v y :=
+  (Observed.intro.{i,j} X x C v y c,(c,Observed.beta.{i,j} X x C v y c))
+
+def retract.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (y : X) (r : Id.{i,j} X x C v y) : ofPath.{i,j} X x C v y r.fst = r :=
+  Eq.rec.{j,max i j} (C y) ((v y).fst r.fst)
+    (fun c h => ofPath.{i,j} X x C v y r.fst = (r.fst,(c,h))) rfl r.snd.fst r.snd.snd
+
+def paths.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (y : X) : (x = y) ≃ Id.{i,j} X x C v y :=
+  Equiv.ofInverseData.{max i j} (x = y) (Id.{i,j} X x C v y)
+    (ofPath.{i,j} X x C v y,(fun r => r.fst,(fun _ => rfl,retract.{i,j} X x C v y)))
+
+def codes.{i,j} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (y : X) : C y ≃ Id.{i,j} X x C v y :=
+  let f := ofCode.{i,j} X x C v y
+  let T := Id.{i,j} X x C v y
+  let law := fun (r : T) =>
+    let c := r.snd.fst
+    let E := Sigma (p : x = y), (v y).fst p = c
+    let g := fun (s : E) => ((s.fst,(c,s.snd)) : T)
+    let d := (v y).snd c
+    BasedMap.ap.{max i j} E T g d.fst (r.fst,r.snd.snd) (d.snd (r.fst,r.snd.snd))
+  Equiv.ofInverseData.{max i j} (C y) T (f,(fun r => r.snd.fst,(fun _ => rfl,law)))
+
+-- This eliminator computes definitionally at the presented reflexive
+-- path. For an arbitrary code the second J transports the actual label.
+def elim.{i,j,k} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (P : forall (y : X), Id.{i,j} X x C v y -> Type k)
+    (b : P x (ofPath.{i,j} X x C v x rfl)) (y : X) (r : Id.{i,j} X x C v y) : P y r :=
+  let h := Eq.rec.{i,k} X x (fun z p => P z (ofPath.{i,j} X x C v z p)) b y r.fst
+  Eq.ndrec.{max i j,k} (Id.{i,j} X x C v y) (ofPath.{i,j} X x C v y r.fst)
+    (P y) h r (retract.{i,j} X x C v y r)
+
+theorem beta.{i,j,k} (X : Type i) (x : X) (C : X -> Type j) (v : Observed.View.{i,j} X x C)
+    (P : forall (y : X), Id.{i,j} X x C v y -> Type k)
+    (b : P x (ofPath.{i,j} X x C v x rfl)) :
+    elim.{i,j,k} X x C v P b x (ofPath.{i,j} X x C v x rfl) = b := rfl
+
+def functions (X : Type) (A : X -> Type) (f : forall (x : X), A x) :
+    Observed.View (forall (x : X), A x) f (RelatedInputs.Row X A f) :=
+  RelatedInputs.equivalence X A f
+
+def pairs.{i} (X : Type i) (A : X -> Type i) (a : OverPaths.Total.{i} X A) :
+    Observed.View.{i,i} (OverPaths.Total.{i} X A) a (OverPaths.Code.{i} X A a) :=
+  fun b => Equiv.ofInverseData.{i} (a = b) (OverPaths.Code.{i} X A a b)
+    (OverPaths.encode.{i} X A a b,(OverPaths.decode.{i} X A a b,
+      (OverPaths.fromPath.{i} X A a b,OverPaths.toPath.{i} X A a b)))
+
+def types.{i} (A : Type i) :
+    Observed.View.{i+1,i} (Type i) A (fun B => A ≃ B) := UniverseLevels.view.{i} A
+
+end Presented

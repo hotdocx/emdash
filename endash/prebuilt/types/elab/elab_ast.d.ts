@@ -184,6 +184,10 @@ export type ElabTerm = {
     readonly term: ElabTerm;
     readonly ty: ElabTerm;
 } | {
+    readonly tag: 'e-path-view';
+    readonly index: ElabTerm;
+    readonly family: ElabTerm;
+} | {
     readonly tag: 'e-equiv-type';
     readonly raw: boolean;
     readonly left: ElabTerm;

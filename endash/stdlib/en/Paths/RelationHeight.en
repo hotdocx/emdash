@@ -1,0 +1,93 @@
+import Paths.Correspondence
+import HigherCategory.Iteration
+
+/- Move the ends by the actual witnesses. Compute the path components
+   without waiting for J to inspect the moving input. -/
+open ContractedRows
+open OverPaths
+open Correspondence
+namespace RelationAction
+
+def across (A B : Type) (R : A -> B -> Type) (c : Row A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p : a = a') : b = b' :=
+  let f := fun (x : A) => (c x).fst.fst
+  Eq.trans (Eq.symm (graph B (R a) (c a) b r))
+    (Eq.trans (congrArg f p) (graph B (R a') (c a') b' s))
+
+def along (A B : Type) (R : A -> B -> Type) (c : Col A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (q : b = b') : a = a' :=
+  let g := fun (y : B) => (c y).fst.fst
+  Eq.trans (Eq.symm (graph A (fun x => R x b) (c b) a r))
+    (Eq.trans (congrArg g q) (graph A (fun x => R x b') (c b') a' s))
+
+theorem fillR (A B : Type) (R : A -> B -> Type) (c : Row A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p : a = a') :
+    cell A B R a a' b b' r s p (across A B R c a a' b b' r s p) :=
+  Eq.rec A a (fun x u => forall (t : R x b'),
+    cell A B R a x b b' r t u (across A B R c a x b b' r t u))
+    (fun t => (centre B (R a) (c a) (b,r) (b',t)).snd) a' p s
+
+theorem fillL (A B : Type) (R : A -> B -> Type) (c : Col A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (q : b = b') :
+    cell A B R a a' b b' r s (along A B R c a a' b b' r s q) q :=
+  Eq.rec B b (fun y v => forall (t : R a' y),
+    cell A B R a a' b y r t (along A B R c a a' b y r t v) v)
+    (fun t => (centre A (fun x => R x b) (c b) (a,r) (a',t)).snd) b' q s
+
+def next (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') :
+    Both (a = a') (b = b') (cell A B R a a' b b' r s) :=
+  let E := cell A B R a a' b b' r s
+  (fun p => shift (Total (b = b') (E p)) (rows A B R c.fst a a' b b' r s p)
+    (across A B R c.fst a a' b b' r s p,fillR A B R c.fst a a' b b' r s p),
+   fun q => shift (Total (a = a') (fun p => E p q)) (cols A B R c.snd a a' b b' r s q)
+    (along A B R c.snd a a' b b' r s q,fillL A B R c.snd a a' b b' r s q))
+
+def image (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') : (a = a') ≃ (b = b') :=
+  equivalence (a = a') (b = b') (cell A B R a a' b b' r s) (next A B R c a a' b b' r s)
+
+theorem computeR (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p : a = a') :
+    (image A B R c a a' b b' r s).fst p = across A B R c.fst a a' b b' r s p := rfl
+
+theorem computeL (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (q : b = b') :
+    Equiv.inverse (a = a') (b = b') (image A B R c a a' b b' r s) q =
+      along A B R c.snd a a' b b' r s q := rfl
+
+end RelationAction
+
+/- Apply the same operation at an arbitrary finite height. -/
+namespace RelationHeight
+
+def Predicate : Type 1 := forall (A B : Type), (A -> B -> Type) -> Type
+
+def Step (P : Predicate) : Predicate :=
+  fun A B R => forall (a a' : A) (b b' : B) (r : R a b) (s : R a' b'),
+    P (a = a') (b = b') (cell A B R a a' b b' r s)
+
+def At (n : Nat) : Predicate :=
+  Iteration.natural.{1} (fun _ => Predicate) Both (fun _ P => Step P) n
+
+def all (n : Nat) : forall (A B : Type) (R : A -> B -> Type), Both A B R -> At n A B R := by
+  induction n with
+  | zero => exact fun A B R c => c
+  | succ k ih => exact fun A B R c a a' b b' r s =>
+      ih (a = a') (b = b') (cell A B R a a' b b' r s) (RelationAction.next A B R c a a' b b' r s)
+
+def two (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p p' : a = a') (q q' : b = b')
+    (k : cell A B R a a' b b' r s p q) (l : cell A B R a a' b b' r s p' q') :
+    (p = p') ≃ (q = q') :=
+  let E := cell A B R a a' b b' r s
+  equivalence (p = p') (q = q') (cell (a = a') (b = b') E p p' q q' k l)
+    (all 2 A B R c a a' b b' r s p p' q q' k l)
+
+theorem exposed (A B : Type) (R : A -> B -> Type) (c : Both A B R)
+    (a a' : A) (b b' : B) (r : R a b) (s : R a' b') (p p' : a = a') (q q' : b = b')
+    (k : cell A B R a a' b b' r s p q) (l : cell A B R a a' b b' r s p' q') (w : p = p') :
+    (two A B R c a a' b b' r s p p' q q' k l).fst w =
+      RelationAction.across (a = a') (b = b') (cell A B R a a' b b' r s)
+        (RelationAction.next A B R c a a' b b' r s).fst p p' q q' k l w := rfl
+end RelationHeight

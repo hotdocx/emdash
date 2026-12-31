@@ -1,0 +1,100 @@
+/- Classification in the ordinary path profile.
+   Both structural paths retain the full dependent telescope.
+   The only conversion used to compare equivalences is ordinary
+   conversion of their fields. Equality of evidence is proved. -/
+import Init.Ordinary
+
+namespace Native
+
+def Contr.{i} (A : Type i) := Sigma (a : A), forall (x : A), a = x
+def Both.{i} (A B : Type i) (R : A -> B -> Type i) :=
+  Sigma (_ : forall (a : A), Contr.{i} (Sigma (b : B), R a b)),
+    forall (b : B), Contr.{i} (Sigma (a : A), R a b)
+
+def cross.{i} (A B : Type i) (R : A -> B -> Type i) (c : Both.{i} A B R) : A = B :=
+  let rows := Telescope.drop.{i} A (fun a => Sigma (b : B), R a b) c.fst
+  let cols := Telescope.drop.{i} B (fun b => Sigma (a : A), R a b) c.snd
+  Eq.trans.{i+1} (Eq.symm.{i+1} rows) (Eq.trans.{i+1} (Telescope.swap.{i} A B R) cols)
+
+theorem forward.{i} (A B : Type i) (R : A -> B -> Type i) (c : Both.{i} A B R) (a : A) :
+    coe.{i} (cross.{i} A B R c) a = (c.fst a).fst.fst := rfl
+theorem reverse.{i} (A B : Type i) (R : A -> B -> Type i) (c : Both.{i} A B R) (b : B) :
+    coe.{i} (Eq.symm.{i+1} (cross.{i} A B R c)) b = (c.snd b).fst.fst := rfl
+
+def graph.{i} (A B : Type i) (e : A ≃ B) (a : A) (b : B) := e.fst a = b
+def both.{i} (A B : Type i) (e : A ≃ B) : Both.{i} A B (graph.{i} A B e) :=
+  (fun a => ((e.fst a,rfl),fun t =>
+    Eq.rec.{i,i} B (e.fst a) (fun b p => ((e.fst a,rfl) : Sigma (y : B), e.fst a = y) = (b,p))
+      rfl t.fst t.snd),e.snd)
+
+def raw.{i} (A B : Type i) (e : A ≃ B) : A = B :=
+  cross.{i} A B (graph.{i} A B e) (both.{i} A B e)
+
+-- The extra traversal is over the identity equivalence. It acts
+-- by identity in both directions and permits induction on paths.
+def base.{i} (A : Type i) := raw.{i} A A (Equiv.fromPath.{i} A A rfl)
+def select.{i} (A B : Type i) (e : A ≃ B) : A = B :=
+  Eq.trans.{i+1} (Eq.symm.{i+1} (base.{i} A)) (raw.{i} A B e)
+
+theorem pathRoundTrip.{i} (A B : Type i) (p : A = B) :
+    select.{i} A B (Equiv.fromPath.{i} A B p) = p :=
+  Eq.rec.{i+1,i+1} (Type i) A (fun C q => select.{i} A C (Equiv.fromPath.{i} A C q) = q)
+    (Eq.rec.{i+1,i+1} (Type i) A (fun C q =>
+      Eq.trans.{i+1} (Eq.symm.{i+1} q) q = rfl) rfl A (base.{i} A)) B p
+
+-- Expose the two transports in the forward map. The proof fields
+-- still use J. The comparison is with the original J-defined map.
+def fibre.{i} (A B : Type i) (p : A = B) (y : B) := Sigma (x : A), coe.{i} p x = y
+def centre.{i} (A B : Type i) (p : A = B) (y : B) : fibre.{i} A B p y :=
+  (coe.{i} (Eq.symm.{i+1} p) y,Eq.rec.{i+1,i} (Type i) A
+    (fun C q => forall (c : C), coe.{i} q (coe.{i} (Eq.symm.{i+1} q) c) = c)
+    (fun _ => rfl) B p y)
+
+def contract.{i} (A B : Type i) (p : A = B) (y : B) (t : fibre.{i} A B p y) :
+    centre.{i} A B p y = t :=
+  Eq.rec.{i+1,i} (Type i) A (fun C q => forall (c : C) (u : fibre.{i} A C q c),
+    centre.{i} A C q c = u) (fun a => ((Equiv.fromPath.{i} A A rfl).snd a).snd) B p y t
+
+def expose.{i} (A B : Type i) (p : A = B) : A ≃ B :=
+  (fun x => coe.{i} p x,fun y => (centre.{i} A B p y,contract.{i} A B p y))
+theorem agree.{i} (A B : Type i) (p : A = B) :
+    expose.{i} A B p = Equiv.fromPath.{i} A B p :=
+  Eq.rec.{i+1,i} (Type i) A (fun C q => expose.{i} A C q = Equiv.fromPath.{i} A C q) rfl B p
+
+def byMap.{i} (A B : Type i) (e d : A ≃ B) (h : e.fst = d.fst) : e = d :=
+  Eq.rec.{i,i} (A -> B) e.fst (fun f _ => forall (k : IsEquivMap A B f), e = (f,k))
+    (fun k => Eq.ap.{i} (IsEquivMap A B e.fst) (A ≃ B) (fun z => (e.fst,z)) e.snd k
+      (Equiv.isProp.{i} A B e.fst e.snd k)) d.fst h d.snd
+
+theorem exposeRoundTrip.{i} (A B : Type i) (e : A ≃ B) :
+    expose.{i} A B (select.{i} A B e) = e :=
+  byMap.{i} A B (expose.{i} A B (select.{i} A B e)) e rfl
+
+theorem equivRoundTrip.{i} (A B : Type i) (e : A ≃ B) :
+    Equiv.fromPath.{i} A B (select.{i} A B e) = e :=
+  Eq.trans.{i} (Eq.symm.{i} (agree.{i} A B (select.{i} A B e))) (exposeRoundTrip.{i} A B e)
+
+def classify.{i} (A B : Type i) : (A = B) ≃ (A ≃ B) :=
+  Equiv.ofInverseData.{i} (A = B) (A ≃ B)
+    (Equiv.fromPath.{i} A B,(select.{i} A B,(pathRoundTrip.{i} A B,equivRoundTrip.{i} A B)))
+
+def univalence.{i} (A B : Type i) : IsEquivMap (A = B) (A ≃ B) (Equiv.fromPath.{i} A B) :=
+  (classify.{i} A B).snd
+
+-- Extract the inverse from the contractible fibres of the theorem.
+def ua.{i} (A B : Type i) (e : A ≃ B) : A = B := (univalence.{i} A B e).fst.fst
+theorem inverse.{i} (A B : Type i) (e : A ≃ B) : Native.ua.{i} A B e = select.{i} A B e := rfl
+theorem send.{i} (A B : Type i) (e : A ≃ B) (a : A) : coe.{i} (Native.ua.{i} A B e) a = e.fst a := rfl
+theorem pull.{i} (A B : Type i) (e : A ≃ B) (b : B) :
+    coe.{i} (Eq.symm.{i+1} (Native.ua.{i} A B e)) b = (e.snd b).fst.fst := rfl
+
+theorem readBack.{i} (A B : Type i) (p : A = B) :
+    Native.ua.{i} A B (expose.{i} A B p) = p :=
+  Eq.trans.{i+1} (Eq.ap.{i+1} (A ≃ B) (A = B) (Native.ua.{i} A B)
+    (expose.{i} A B p) (Equiv.fromPath.{i} A B p) (agree.{i} A B p)) (pathRoundTrip.{i} A B p)
+
+def computational.{i} (A B : Type i) : (A = B) ≃ (A ≃ B) :=
+  Equiv.ofInverseData.{i} (A = B) (A ≃ B)
+    (expose.{i} A B,(Native.ua.{i} A B,(readBack.{i} A B,exposeRoundTrip.{i} A B)))
+
+end Native

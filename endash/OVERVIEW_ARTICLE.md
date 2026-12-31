@@ -3,6 +3,7 @@
 - **Manuscript Type**: Executive Overview Outline (`1.1.0`, Public Edition)
 - **Date**: 2026-12-25
 - **Endash 0.3.0 revision** 29 December 2026
+- **Endash 0.4.0 revision** 31 December 2026
 - **Full Research Paper**: [RESEARCH_PAPER.md](./RESEARCH_PAPER.md) ([PDF](./books/pdf/endash-research-paper.pdf))
 - **Formal Specification**: [FORMAL_TYPE_THEORY.md](./FORMAL_TYPE_THEORY.md) · [SPECIFICATION.md](./SPECIFICATION.md)
 - **Language, Tactic, & Tooling Reference**: [LANGUAGE_AND_TOOLING_GUIDE.md](./LANGUAGE_AND_TOOLING_GUIDE.md)
@@ -27,16 +28,16 @@ components. These distinctions lead to different conclusions when
 one evaluates at an identity. The strict fragment computes by glued
 normalization by evaluation.
 
-Its TypeScript trusted computing base occupies `33,972 LOC`, kernel `v2.8.0`, `218` Core AST tags, `185` `Value` tags. It has no external runtime dependencies.
+Its TypeScript trusted computing base occupies `34,978 LOC`, kernel `v2.8.0`, `220` Core AST tags, `186` `Value` tags. It has no external runtime dependencies.
 
-The total below counts native globals, declared library names and
+The directed total below counts native globals, declared library names and
 showcase declarations. Generated entries and theorems have separate
 counts. The catalog scopes distinguish constructions, theorems with
 hypotheses, specific calculations and interpretation obligations.
 An inverse package written `≃ᵢ` supplies two chosen homotopies.
 The surface equivalence `≃` requires contractible fibres.
 
-Across **`21,261` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `19,391` `.en` library declarations in `504` modules + `219` showcase declarations in `12` showcases), `endash` compiles and audits a **Four-Volume Machine-Checked Monograph Series** (`431` checked claims, `166` live literate `.en` blocks, and `4` literature concordances):
+Across **`22,217` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `20,347` `.en` library declarations in `554` modules + `219` showcase declarations in `12` showcases), `endash` compiles and audits a **Four-Volume Machine-Checked Monograph Series** (`431` checked claims, `166` live literate `.en` blocks, and `4` literature concordances):
 1. **Foundations.** The walking endomorphism has natural-number
    powers. Its free inversion has integer winding numbers.
    Volume 0, Section 29.11, separates the directed, categorical and
@@ -328,6 +329,28 @@ on the entire type family. J must compare motives at a fresh endpoint and
 a fresh path to it. Testing only the reflexive fibre previously identified
 transport in a constant family with transport in a varying one, which
 would contract the circle. The checker now rejects that identification.
+
+### Two computations with the same path
+
+Let p be the path of types for Boolean negation. Path induction
+with the changing type as motive sends true to false. With the
+constant family of natural numbers it sends eight to eight. Both
+terms compute in `Native.Literal`. On the circle, doubling a
+two-turn loop gives winding number four. Doubling again gives eight.
+
+These examples use an opt-in ordinary signature. Its Unit is a based
+total and its pair action is ordered. The ordinary theorem of
+univalence concerns the canonical map defined by path induction.
+Its empty list of declared axioms must be read with the trusted
+rules for dropping a contractible fibre and exchanging independent
+variables. With transport, those two principles have univalence
+strength. See [the language guide](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction).
+
+The default directed signature has a known limit. A proof by
+reflexivity for composition of coercions can fail when specialized
+to independent coordinate changes in reverse order. The path
+`Transport.interchange` supplies the comparison. General substitution
+stability, normalization and a global model remain open.
 
 ## 3. Four-Volume Formalization Summary
 

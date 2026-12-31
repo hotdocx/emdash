@@ -103,7 +103,15 @@ export declare class ModuleLoader {
     private readonly _providers;
     private readonly _compiledCache;
     private readonly _headers;
-    constructor(providers?: readonly ModuleSourceProvider[]);
+    private readonly ordinary;
+    private readonly ordinarySources?;
+    private ordinaryPrelude?;
+    private ordinaryCircle?;
+    constructor(providers?: readonly ModuleSourceProvider[], options?: {
+        ordinaryPaths?: boolean;
+    });
+    private sourceEnv;
+    private builtin;
     private resolveEntry;
     prepareSource(id: string, source: string, frozen?: ElabEnv, file?: string): {
         base: ElabEnv;

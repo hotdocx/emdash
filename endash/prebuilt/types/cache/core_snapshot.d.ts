@@ -43,7 +43,7 @@ export interface SerializedGlobalDecl {
     readonly transparency?: DefTransparency;
 }
 export interface SerializedElabSnapshot {
-    readonly format: 'endash-core-snapshot-v2';
+    readonly format: 'endash-core-snapshot-v2' | 'endash-ordinary-snapshot-v1';
     readonly moduleId?: string;
     readonly decls: readonly SerializedGlobalDecl[];
     readonly structures: readonly StructureInfo[];
@@ -99,6 +99,8 @@ export interface SerializedEnEnsnapBundle {
     readonly modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>;
 }
 export interface LoadSnapshotOptions {
+    /** Explicitly select the ordinary signature. A file cannot change the caller's judgment. */
+    readonly ordinaryPaths?: boolean;
     /** Reject any `axiom` or `axiomsUsed.size > 0` declaration (`default: true`). */
     readonly requireAxiomFree?: boolean;
 }

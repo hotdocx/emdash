@@ -1,0 +1,103 @@
+import Paths.UniverseDiagram
+import Paths.FamilyAction
+
+/- Dependent functions with changing domain and codomain. The path
+   above p ends at the supplied target argument, in the whole total. -/
+namespace MovingProduct
+
+def Args (I : Type 1) (A : I -> Type) := Sigma (i : I), A i
+
+def sections (I : Type 1) (A : I -> Type) (B : Args I A -> Type) (i : I) :=
+  forall (x : A i), B (i,x)
+
+def pull (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (y : A j) : A i :=
+  coe (Eq.symm (FamilyAction.ordinary I A i j p)) y
+
+def lift (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (y : A j) :
+    ((i,pull I A i j p y) : Args I A) = (j,y) :=
+  Eq.rec.{1,1} I i (fun t q => forall (b : A t), ((i,pull I A i t q b) : Args I A) = (t,b))
+    (fun b => rfl) j p y
+
+theorem base (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (y : A j) :
+    let P := fun^f (z : Path (Args I A)) : Path I => z.fst
+    P.map1 (i,pull I A i j p y) (j,y) (lift I A i j p y) = p :=
+  let P := fun^f (z : Path (Args I A)) : Path I => z.fst
+  Eq.rec.{1,1} I i (fun t q => forall (b : A t),
+    P.map1 (i,pull I A i t q b) (t,b) (lift I A i t q b) = q) (fun b => rfl) j p y
+
+def act (I : Type 1) (A : I -> Type) (B : Args I A -> Type) :
+    FamilyAction.Action I (sections I A B) :=
+  fun i j p f y =>
+    let x := pull I A i j p y
+    coe (FamilyAction.ordinary (Args I A) B (i,x) (j,y) (lift I A i j p y)) (f x)
+
+def step (I : Type 1) (A : I -> Type) (B : Args I A -> Type) (i j : I) (p : i = j) :=
+  FamilyAction.select I (sections I A B) (act I A B) (fun _ _ => rfl) i j p
+
+theorem direct (I : Type 1) (A : I -> Type) (B : Args I A -> Type) (i j : I)
+    (p : i = j) (f : sections I A B i) (y : A j) :
+    (coe (step I A B i j p) f) y = act I A B i j p f y := rfl
+
+theorem reverse (I : Type 1) (A : I -> Type) (B : Args I A -> Type) (i j : I)
+    (p : i = j) (g : sections I A B j) (x : A i) :
+    (coe (Eq.symm (step I A B i j p)) g) x = act I A B j i (Eq.symm p) g x := rfl
+
+theorem compare (I : Type 1) (A : I -> Type) (B : Args I A -> Type) (i j : I) (p : i = j) :
+    FamilyAction.ordinary I (sections I A B) i j p = step I A B i j p :=
+  FamilyAction.compare I (sections I A B) (act I A B) (fun _ _ => rfl) i j p
+
+theorem compose (I : Type 1) (A : I -> Type) (B : Args I A -> Type)
+    (i j k : I) (p : i = j) (q : j = k) (f : sections I A B i) :
+    act I A B i k (Eq.trans p q) f = act I A B j k q (act I A B i j p f) :=
+  Eq.rec.{1,0} I j (fun z r =>
+    act I A B i z (Eq.trans p r) f = act I A B j z r (act I A B i j p f)) rfl k q
+
+end MovingProduct
+
+/- Preserve the base path when computing the change of argument.
+   The extra input to the codomain is the entire displayed arrow. -/
+namespace DirectedProduct
+def family (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) : Functor (Path I) (CatCart 0) :=
+  compCat (CatCart 1) (Path I) (GrpdCat 0) (CatCart 0) UniverseFamily.display A
+
+def S (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) := Sigma+ (Path I) (family I A)
+
+def pull (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j)
+    (y : A.map0 j) : A.map0 i := (A.map1 j i (Eq.symm p)) y
+
+def witness (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j)
+    (y : A.map0 j) : (A.map1 i j p) (pull I A i j p y) = y :=
+  Eq.rec.{1,0} I i (fun z q => forall (v : A.map0 z), (A.map1 i z q) (pull I A i z q v) = v)
+    (fun v => rfl) j p y
+
+def lift (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j) (y : A.map0 j) :
+    Hom (S I A) (i,pull I A i j p y) (j,y) := (p,witness I A i j p y)
+
+theorem base (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j) (y : A.map0 j) :
+    (sigmaFst (Path I) (family I A)).map1 (i,pull I A i j p y) (j,y) (lift I A i j p y) = p := rfl
+
+def sections (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i : I) := forall (x : A.map0 i), B.map0 (i,x)
+
+def act (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0)) :
+    FamilyAction.Action I (sections I A B) :=
+  fun i j p f y =>
+    let x := pull I A i j p y
+    (B.map1 (i,x) (j,y) (lift I A i j p y)) (f x)
+
+def step (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i j : I) (p : i = j) :=
+  FamilyAction.select I (sections I A B) (act I A B) (fun _ _ => rfl) i j p
+
+theorem comparison (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i j : I) (p : i = j) : FamilyAction.ordinary I (sections I A B) i j p = step I A B i j p :=
+  FamilyAction.compare I (sections I A B) (act I A B) (fun _ _ => rfl) i j p
+
+def U := UniverseDiagram.U
+def result : Functor (S Type U) (GrpdCat 0) :=
+  compCat (CatCart 1) (S Type U) (Path Type) (GrpdCat 0) U (sigmaFst (Path Type) (family Type U))
+
+theorem twoSigns (X Y : Type) (e : X ≃ Y) (f : X -> X) (y : Y) :
+    (coe (step Type U result X Y (ua e)) f) y =
+      e.fst (f (Equiv.inverse X Y e y)) := rfl
+end DirectedProduct

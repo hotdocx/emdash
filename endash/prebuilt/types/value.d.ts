@@ -5,7 +5,7 @@
  * inner canonical `VCatCore` paired with an exact `Duality` bitstream `{ diff, tail }`;
  * paths and directed cells use flat diagrammatic spines `x_0 --a_1--> ... --a_k--> x_k`.
  */
-import { CommaMode, DirectedHead, SigmaPolarity } from './ast';
+import { CommaMode, DirectedHead, SigmaPolarity, TelescopeHead } from './ast';
 import { CatProfile, Duality, NonCartTransfMode, TransfMode } from './duality';
 export type VGluedStep = {
     readonly kind: 'app';
@@ -744,6 +744,11 @@ export interface VStructHomSpine {
     readonly dst: Value;
     readonly atoms: readonly VStructHomAtom[];
 }
+export interface VPathOperations {
+    readonly act: (dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine) => VPathSpine;
+    readonly transport: (level: number, src: VGrpd, dst: VGrpd, p: VPathSpine, x: Value) => Value;
+    readonly eliminate: (A: VGrpd, a: Value, motive: (y: Value, p: Value) => VGrpd, d: Value, b: Value, p: VPathSpine) => Value;
+}
 export type VNeutral = {
     readonly tag: 'n-weak-body';
     readonly i: number;
@@ -755,6 +760,9 @@ export type VNeutral = {
     readonly F: Value;
     readonly u?: Value;
     readonly ty: VGrpd;
+} | {
+    readonly tag: 'n-telescope';
+    readonly head: TelescopeHead;
 } | {
     readonly tag: 'n-directed';
     readonly head: DirectedHead;
@@ -1003,6 +1011,7 @@ export type VNeutral = {
     readonly tag: 'n-circle-is-groupoid';
 } | {
     readonly tag: 'n-circle-ind';
+    readonly image: VPathOperations;
     readonly nameHint: string;
     readonly motiveLevel: number;
     readonly motive: (x: Value) => VGrpd;
@@ -1011,6 +1020,7 @@ export type VNeutral = {
     readonly scrutinee: VNeutral;
 } | {
     readonly tag: 'n-circle-ind-loop-beta';
+    readonly image: VPathOperations;
     readonly nameHint: string;
     readonly motiveLevel: number;
     readonly motive: (x: Value) => VGrpd;
@@ -1210,6 +1220,7 @@ export type VNeutral = {
     readonly point: Value;
 } | {
     readonly tag: 'n-pushout-ind';
+    readonly image: VPathOperations;
     readonly pushoutTy: Extract<VGrpd, {
         tag: 'v-pushout-grpd';
     }>;
@@ -1225,6 +1236,7 @@ export type VNeutral = {
     readonly scrutinee: VNeutral;
 } | {
     readonly tag: 'n-pushout-ind-glue-beta';
+    readonly image: VPathOperations;
     readonly pushoutTy: Extract<VGrpd, {
         tag: 'v-pushout-grpd';
     }>;
@@ -1468,6 +1480,8 @@ export type Value = {
     readonly ne: VNeutral;
 };
 export interface EnvLookup {
+    /** Environments without an explicit choice use the directed signature. */
+    readonly ordinary?: boolean;
     get(key: number | string): Value | undefined;
     has(key: number | string): boolean;
 }
@@ -1477,9 +1491,12 @@ export interface EnvLookup {
  * binder entries (`0..10` entries).
  */
 export declare class SplitEvalEnv implements EnvLookup {
-    readonly globals: ReadonlyMap<string, Value>;
+    readonly globals: ReadonlyMap<string, Value> & {
+        readonly ordinary?: boolean;
+    };
     readonly locals: ReadonlyMap<number, Value>;
     constructor(globals: ReadonlyMap<string, Value>, locals?: ReadonlyMap<number, Value>);
+    get ordinary(): boolean;
     get(key: number | string): Value | undefined;
     has(key: number | string): boolean;
     extend(varId: number, val: Value): SplitEvalEnv;

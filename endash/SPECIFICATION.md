@@ -293,7 +293,7 @@ arbitrary weak classifier would require further comparisons.
 | Primitive | Universe | Constructors & Reductions | Key Properties |
 | --- | --- | --- | --- |
 | `Empty`, `Unit`, `Bool`, `Nat`, `Sum`, `List`, `WType` | `Grpd` | Standard & well-founded polynomial eliminators (`Unit` has judgmental `η`; `Nat` uses `BigInt` `v-nat-lit`; `WType` reduces `w_elim(sup(a, f))` in `O(1)`) | Large elimination into `Grpd(w)`; constructive `DecidableEq`, `IsSetGrpd`, & space-branching trees |
-| `Pi`, `Sigma`, `Eq`, `coe`, `ua`, `funext` | `Grpd` | Judgmental `β, η`; associative path spines `Eq`; `coe(ua e, x) ≡ e.to(x)` | Full univalence without UIP/Axiom K (`¬IsSetGrpd Circle`) |
+| `Pi`, `Sigma`, `Eq`, `coe`, `ua`, `funext` | `Grpd` | Judgmental `β, η`; associative path spines `Eq`; `coe(ua e, x) ≡ e.to(x)` | Univalence via contractible fibres. Transport of a chosen path computes in both directions. See `Paths.Transport` for structural actions and their comparisons |
 | `Circle`, `Pushout`, `Trunc0`, `Trunc(d, A)` | `Grpd` | Point `β` by `refl`; `circle-ind-loop-beta`, `pushout-ind-glue-beta`; `IsTruncFromProp(d)`-gated `trunc-ind` | `PropTrunc = Trunc(0, A)`, `SetQuot`, `Ω(𝕊¹) ≃ ℤ`, `K(ℤ, 2)`, `Ω`-spectra `Sp` |
 | `WalkingEnd`, `WalkingArrow`, `JoinCat` | `StrictCat` | Contextual `walking-ind-funcd` (`encode(loop^k) ≡ k`); `Hom_Arrow(1,0) ≡ Empty`; whole `join-elim-fun` | `Hom(WalkingEnd) ≃ Nat`, `¬IsIso(loop)`, `(𝟙 ⋆ -, north) ⊣ (north ↓ -)` |
 | `Groupoidify(C)` | `Grpd` | `pt(c)` + spine-homomorphic `η(id) ≡ refl`, `η(g ∘ f) ≡ η(g) ∙ η(f)` by `refl` | `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify ⊣ Path` |
@@ -309,7 +309,25 @@ The distinct method that extends just point and edge homotopy data
 requires a 1-type target. For arbitrary C the free object has no
 1-type bound. `Groupoidify.trunc1 C` requests that bound explicitly.
 
+### Ordinary paths
+
+The preceding table describes the default profile. With
+`--ordinary-paths`, Unit is the total of paths from true in Bool.
+Pair paths move the first coordinate and then the second. An ordinary
+judgment excludes directed terms and the default universe decoder.
+Two trusted paths allow removal of a contractible fibre and exchange
+of two independent variables while retaining a dependent label.
+With their transport laws these principles have univalence strength.
+`Native.univalence` proves contractibility of the fibres of the
+J-defined map from paths to equivalences. Direct J computes for
+supported motives. See the [examples](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction).
+
+In the directed profile, substituting independent coordinate changes
+in reverse order can invalidate a reflexivity proof about composite
+coercions. Use `Transport.interchange` for the propositional comparison.
+General substitution stability and normalization remain open.
+
 ## 6. LCF Proof–CAS Verification & Extraction Hygiene
 
-- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `33,972 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
+- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `34,978 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
 - **Static Extraction & Anti-Vacuity Hygiene**: `GlobalEnv` and `comparator` enforce transitive `axiomsUsed` tracking (`#print axioms`), proof/data separation (`THEOREM_DATA_PROJECTION`), non-vacuous hypothesis checks (`VACUOUS_HYPOTHESIS`), and non-discarded proof argument audits (`DISCARDED_PROOF_ARGUMENT`).

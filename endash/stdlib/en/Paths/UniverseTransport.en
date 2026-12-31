@@ -1,0 +1,66 @@
+/- A path of small types as a fibre equivalence. The two directions
+   of transport are visible even when the path is a variable. -/
+import Init.Prelude
+namespace UniverseTransport
+
+theorem direct (A B : Type) (e : A ≃ B) (x : A) : coe (ua e) x = e.fst x := rfl
+
+theorem backward (A B : Type) (e : A ≃ B) (y : B) :
+    coe (Eq.symm (ua e)) y = Equiv.inverse A B e y := rfl
+
+def fibre (A B : Type) (p : A = B) (b : B) := Sigma (a : A), coe p a = b
+
+-- Keep the inverse visible in the centre. Use induction for the
+-- witness and contraction, where their values need not compute.
+def centre (A B : Type) (p : A = B) (b : B) : fibre A B p b :=
+  (coe (Eq.symm p) b, Eq.rec.{1,0} Type A
+    (fun C q => forall (c : C), coe q (coe (Eq.symm q) c) = c) (fun _ => rfl) B p b)
+
+def contract (A B : Type) (p : A = B) (b : B) (w : fibre A B p b) : centre A B p b = w :=
+  Eq.rec.{1,0} Type A (fun C q => forall (c : C) (v : fibre A C q c), centre A C q c = v)
+    (fun a => ((Equiv.id A).snd a).snd) B p b w
+
+def expose (A B : Type) (p : A = B) : A ≃ B :=
+  (fun x => coe p x, fun b => (centre A B p b, contract A B p b))
+
+theorem agree (A B : Type) (p : A = B) : expose A B p = Equiv.fromPath A B p :=
+  Eq.rec.{1,0} Type A (fun C q => expose A C q = Equiv.fromPath A C q) rfl B p
+
+theorem toPath (A B : Type) (p : A = B) : ua (expose A B p) = p :=
+  let F := fun^f (e : Path (A ≃ B)) : Path (A = B) => ua e
+  Eq.trans (F.map1 (expose A B p) (Equiv.fromPath A B p) (agree A B p)) (Equiv.pathRoundTrip A B p)
+
+theorem toMap (A B : Type) (e : A ≃ B) : expose A B (ua e) = e :=
+  Eq.trans (agree A B (ua e)) (Equiv.equivalenceRoundTrip A B e)
+
+def view (A B : Type) : (A = B) ≃ (A ≃ B) :=
+  Equiv.ofInverseData (A = B) (A ≃ B)
+    (expose A B,(Equiv.ua A B,(toPath A B,toMap A B)))
+
+theorem round (A B : Type) (e : A ≃ B) : ((view A B).fst (ua e)).fst = e.fst := rfl
+
+theorem neutral (A B : Type) (p : A = B) (x : A) :
+    coe (ua (expose A B p)) x = coe p x := rfl
+
+theorem neutralReverse (A B : Type) (p : A = B) (y : B) :
+    coe (Eq.symm (ua (expose A B p))) y = coe (Eq.symm p) y := rfl
+
+theorem roundReverse (A B : Type) (e : A ≃ B) :
+    Equiv.inverse A B (expose A B (ua e)) = Equiv.inverse A B e := rfl
+
+-- Equality of the maps suffices because fibre evidence is propositional.
+def byMap (A B : Type) (e d : A ≃ B) (h : e.fst = d.fst) : e = d :=
+  Eq.rec (A -> B) e.fst (fun f _ => forall (k : IsEquivMap A B f), e = (f,k))
+    (fun k => congrArg (fun (z : IsEquivMap A B e.fst) => ((e.fst,z) : A ≃ B))
+      (Equiv.isProp A B e.fst e.snd k)) d.fst h d.snd
+
+def paths (A B : Type) (p q : A = B) (h : forall (a : A), coe p a = coe q a) : p = q :=
+  let e := expose A B p
+  let d := expose A B q
+  let r : e.fst = d.fst := by
+    funext a
+    exact h a
+  let F := fun^f (t : Path (A ≃ B)) : Path (A = B) => ua t
+  Eq.trans (Eq.symm (toPath A B p)) (Eq.trans (F.map1 e d (byMap A B e d r)) (toPath A B q))
+
+end UniverseTransport

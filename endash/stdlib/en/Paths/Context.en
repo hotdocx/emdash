@@ -1,0 +1,136 @@
+/- Changes of ordinary dependent contexts. The fibre always moves over
+   the entire preceding change. Here "move" is substitution by J. -/
+import Yoneda.OverPaths
+import Paths.RelatedInputs
+open OverPaths
+namespace ContextPath
+
+def act (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : move X A x y p (t x) = t y :=
+  Eq.rec X x (fun z q => move X A x z q (t x) = t z) rfl y p
+
+def graph (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : Code X A (x,t x) (y,t y) :=
+  (p,act X A t x y p)
+
+theorem pair (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+    decode X A (x,t x) (y,t y) (graph X A t x y p) =
+      (ParameterSection.graph X A t).map1 x y p :=
+  Eq.rec X x (fun z q => decode X A (x,t x) (z,t z) (graph X A t x z q) =
+    (ParameterSection.graph X A t).map1 x z q) rfl y p
+
+-- Use transparent induction here so the change of boundary disappears
+-- at reflexivity, before comparing the two dependent witnesses.
+def align (X : Type) (A : X -> Type) (x y : X) (p : x = y) (u : A x) :
+    ((ParameterSection.family X A).map1 x y p).map0 u = move X A x y p u :=
+  Eq.rec X x (fun z q => ((ParameterSection.family X A).map1 x z q).map0 u =
+    move X A x z q u) rfl y p
+
+theorem sectionAgreement (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) :
+    Eq.trans (align X A x y p (t x)) (act X A t x y p) =
+      ParameterSection.over X A t x y p :=
+  Eq.rec X x (fun z q => Eq.trans (align X A x z q (t x)) (act X A t x z q) =
+    ParameterSection.over X A t x z q) rfl y p
+
+def substitute (W X : Type) (A : X -> Type) (s : W -> X)
+    (x y : W) (p : x = y) (u : A (s x)) :
+    move W (fun z => A (s z)) x y p u = move X A (s x) (s y) (congrArg s p) u :=
+  Eq.rec W x (fun z q => move W (fun w => A (s w)) x z q u =
+    move X A (s x) (s z) (congrArg s q) u) rfl y p
+
+def extend (W X : Type) (A : X -> Type) (s : W -> X)
+    (a b : Total W (fun w => A (s w))) (r : Code W (fun w => A (s w)) a b) :
+    Code X A (s a.fst,a.snd) (s b.fst,b.snd) :=
+  (congrArg s r.fst,Eq.trans (Eq.symm (substitute W X A s a.fst b.fst r.fst a.snd)) r.snd)
+
+theorem term (W X : Type) (A : X -> Type) (s : W -> X) (t : forall (x : X), A x)
+    (x y : W) (p : x = y) :
+    extend W X A s (x,t (s x)) (y,t (s y))
+      (graph W (fun w => A (s w)) (fun w => t (s w)) x y p) =
+    graph X A t (s x) (s y) (congrArg s p) :=
+  Eq.rec W x (fun z q => extend W X A s (x,t (s x)) (z,t (s z))
+    (graph W (fun w => A (s w)) (fun w => t (s w)) x z q) =
+    graph X A t (s x) (s z) (congrArg s q)) rfl y p
+
+def map (W X : Type) (A : X -> Type) (s : W -> X)
+    (a : Total W (fun w => A (s w))) : Total X A := (s a.fst,a.snd)
+
+theorem natural (W X : Type) (A : X -> Type) (s : W -> X)
+    (a b : Total W (fun w => A (s w))) (q : a = b) :
+    extend W X A s a b (encode W (fun w => A (s w)) a b q) =
+    encode X A (map W X A s a) (map W X A s b) (congrArg (map W X A s) q) :=
+  Eq.rec (Total W (fun w => A (s w))) a (fun z p =>
+    extend W X A s a z (encode W (fun w => A (s w)) a z p) =
+    encode X A (map W X A s a) (map W X A s z) (congrArg (map W X A s) p)) rfl b q
+
+-- Extend from the encoded case to arbitrary codes by the second inverse law.
+theorem identity (X : Type) (A : X -> Type) (a b : Total X A) (r : Code X A a b) :
+    extend X X A (fun x => x) a b r = r :=
+  let q := decode X A a b r
+  let h := toPath X A a b r
+  Eq.trans (congrArg (extend X X A (fun x => x) a b) (Eq.symm h))
+    (Eq.trans (natural X X A (fun x => x) a b q) h)
+
+theorem compose (V W X : Type) (A : X -> Type) (s : W -> X) (t : V -> W)
+    (a b : Total V (fun v => A (s (t v)))) (r : Code V (fun v => A (s (t v))) a b) :
+    extend V X A (fun v => s (t v)) a b r =
+    extend W X A s (t a.fst,a.snd) (t b.fst,b.snd)
+      (extend V W (fun w => A (s w)) t a b r) :=
+  let P := fun (w : W) => A (s w)
+  let Q := fun (v : V) => P (t v)
+  let m := map V W P t
+  let e := extend W X A s (m a) (m b)
+  let q := decode V Q a b r
+  let h := toPath V Q a b r
+  let u := fun (v : V) => s (t v)
+  let left := Eq.trans (congrArg (extend V X A u a b) (Eq.symm h)) (natural V X A u a b q)
+  let right := Eq.trans (congrArg e
+    (Eq.trans (congrArg (extend V W P t a b) (Eq.symm h)) (natural V W P t a b q)))
+    (natural W X A s (m a) (m b) (congrArg m q))
+  Eq.trans left (Eq.symm right)
+
+-- The top field depends on the actual path in the preceding total.
+def nested (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) :=
+  Sigma (r : Code X A a.fst b.fst),
+    move (Total X A) B a.fst b.fst (decode X A a.fst b.fst r) a.snd = b.snd
+
+def unpack (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) (p : a = b) : nested X A B a b :=
+  Eq.rec (Total (Total X A) B) a (fun z _ => nested X A B a z) ((rfl,rfl),rfl) b p
+
+def pack (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) (r : nested X A B a b) : a = b :=
+  decode (Total X A) B a b (decode X A a.fst b.fst r.fst,r.snd)
+
+theorem afterPath (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) (p : a = b) :
+    pack X A B a b (unpack X A B a b p) = p :=
+  Eq.rec (Total (Total X A) B) a (fun z q =>
+    pack X A B a z (unpack X A B a z q) = q) rfl b p
+
+def returns (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a : Total (Total X A) B) (z : Total X A) (r : Code X A a.fst z) :=
+  forall (v : B z) (w : move (Total X A) B a.fst z (decode X A a.fst z r) a.snd = v),
+    unpack X A B a (z,v) (pack X A B a (z,v) (r,w)) = (r,w)
+
+theorem afterCode (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) (r : nested X A B a b) :
+    unpack X A B a b (pack X A B a b r) = r :=
+  let P := returns X A B a
+  let q := decode X A a.fst b.fst r.fst
+  let base : P a.fst (rfl,rfl) := fun v w =>
+    Eq.rec (B a.fst) a.snd (fun u e =>
+      unpack X A B a (a.fst,u) (pack X A B a (a.fst,u) ((rfl,rfl),e)) = ((rfl,rfl),e)) rfl v w
+  let h := Eq.rec (Total X A) a.fst (fun z p => P z (encode X A a.fst z p)) base b.fst q
+  Eq.ndrec (Code X A a.fst b.fst) (encode X A a.fst b.fst q) (P b.fst) h
+    r.fst (toPath X A a.fst b.fst r.fst) b.snd r.snd
+
+def equivalence (X : Type) (A : X -> Type) (B : Total X A -> Type)
+    (a b : Total (Total X A) B) : (a = b) ≃ nested X A B a b :=
+  Equiv.ofInverseData (a = b) (nested X A B a b)
+    (unpack X A B a b,(pack X A B a b,(afterPath X A B a b,afterCode X A B a b)))
+
+end ContextPath

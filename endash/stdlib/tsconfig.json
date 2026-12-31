@@ -4,7 +4,8 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "strict": true,
-    "noEmit": true
+    "noEmit": true,
+    "noUncheckedSideEffectImports": true
   },
   "include": [
     "ts/**/*.ts"

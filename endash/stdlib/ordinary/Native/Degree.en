@@ -1,0 +1,83 @@
+/- The ordinary point-map benchmark. The proof by inverse laws
+   and the new test by reflexivity use the same expression. -/
+import Native.Rotation
+import Native.Quotient
+namespace Measure
+
+def twice := Eq.trans Circle.loop Circle.loop
+def double : Circle -> Circle := Circle.recU1 Circle Circle.base twice
+def answer : Int := Circle.encodeBase (congrArg double twice)
+def again := Circle.encodeBase (congrArg double (congrArg double twice))
+
+theorem edge : congrArg double Circle.loop = twice :=
+  Circle.recLoopBetaU1 Circle Circle.base twice
+theorem onPair : congrArg double twice = Eq.trans twice twice :=
+  let q := congrArg double Circle.loop
+  let L := Circle.base = Circle.base
+  Eq.trans (congrArg (fun (p : L) => Eq.trans p q) edge)
+    (congrArg (fun (p : L) => Eq.trans twice p) edge)
+theorem four : answer = Int.ofNat 4 :=
+  Eq.trans (congrArg Circle.encodeBase onPair) (Circle.encodeBase_loopPowNat 4)
+
+theorem split (X Y : Type) (m : X -> X -> Y) (x y : X) (p : x = y) :
+    congrArg (fun (z : X) => m z z) p =
+      Eq.trans (congrArg (fun (z : X) => m z x) p) (congrArg (m y) p) :=
+  Eq.rec X x (fun v q => congrArg (fun (z : X) => m z z) q =
+    Eq.trans (congrArg (fun (z : X) => m z x) q) (congrArg (m v) q)) rfl y p
+theorem computed : Measure.answer = Int.ofNat 4 := rfl
+theorem repeated : Measure.again = Int.ofNat 8 := rfl
+
+end Measure
+
+namespace Count
+def step (x : Circle) := Circle.recU1 Circle x (Rotation.move x) x
+def twice (t : Circle) := Measure.double (Measure.double t)
+def inverse (t : Circle) := Circle.recU1 Circle Circle.base (Eq.symm Circle.loop) t
+def zero (t : Circle) := Circle.recU1 Circle Circle.base rfl t
+def extra (x : Circle) (y : Bool) := Circle.recU1 Circle x (Rotation.move x) x
+def use (x : Circle) := extra x true
+def silent (x : Circle) := Circle.recU1 Circle x rfl x
+def moved (f : Circle -> Circle) (p : Circle.base = Circle.base)
+    (s : f Circle.base = Circle.base) :=
+  Circle.encodeBase (Eq.trans (Eq.symm s) (Eq.trans (congrArg f p) s))
+def along (f : Circle -> Circle) (p : Circle.base = Circle.base) :=
+  Eq.ap.{1} Circle Type (fun x => Circle.Code (f x)) Circle.base Circle.base p
+
+theorem degree : moved Measure.double Circle.loop rfl = Int.ofNat 2 := rfl
+theorem eight : moved twice Measure.twice rfl = Int.ofNat 8 := rfl
+theorem still : moved zero Measure.twice rfl = Int.zero := rfl
+theorem inv : moved inverse Measure.twice rfl = Int.negSucc 1 := rfl
+theorem negative : moved Measure.double (Eq.symm Measure.twice) rfl = Int.negSucc 3 := rfl
+theorem cancel : moved Measure.double (Eq.trans (Eq.symm Measure.twice) Measure.twice) rfl = Int.zero := rfl
+theorem diagonal : moved step Measure.twice rfl = Int.ofNat 4 := rfl
+theorem unused : moved use Measure.twice rfl = Int.ofNat 4 := rfl
+theorem retained : moved silent Measure.twice rfl = Int.ofNat 2 := rfl
+theorem code : coe (along Measure.double Measure.twice) Int.zero = Int.ofNat 4 := rfl
+theorem codeStep : coe (along use Measure.twice) Int.zero = Int.ofNat 4 := rfl
+theorem fuse (f : Circle -> Circle) (p : Circle.base = Circle.base) :
+    along f p =
+      Eq.ap.{1} Circle Type Circle.Code (f Circle.base) (f Circle.base) (congrArg f p) := rfl
+end Count
+
+namespace SuspMeasure
+def K := Poles.K
+def S := Poles.S
+def N := Poles.N
+def P := Poles.P
+def m := Poles.meridian
+def loop := Poles.loop
+def twice := Eq.trans loop loop
+def point : S -> S :=
+  Pushout.recU1 Unit Unit Bool K K S (fun _ => N) (fun _ => N) (fun b => if b then twice else rfl)
+def code : S -> Type :=
+  Pushout.recU1 Unit Unit Bool K K Type (fun _ => Int) (fun _ => Int)
+    (fun b => if b then NativeValues.step else rfl)
+def wind (p : N = N) := coe (Eq.ap.{1} S Type code N N p) Int.zero
+
+def first := congrArg point twice
+theorem one : wind loop = Int.ofNat 1 := rfl
+theorem four : wind first = Int.ofNat 4 := rfl
+theorem eight : wind (congrArg point first) = Int.ofNat 8 := rfl
+theorem negative : wind (congrArg point (Eq.symm twice)) = Int.negSucc 3 := rfl
+theorem composite : coe (Eq.ap.{1} S Type (fun z => code (point z)) N N twice) Int.zero = Int.ofNat 4 := rfl
+end SuspMeasure

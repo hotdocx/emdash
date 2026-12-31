@@ -1,0 +1,58 @@
+/- Codes are moved by a classified action. Equality of the maps
+   suffices for their comparison. It does not identify two
+   actions or their inverse comparisons by conversion. -/
+import Native.Based
+open Structured
+open Induce
+namespace ActionCode
+
+def compare (X Y : Type) (p q : X = Y) (h : forall (x : X), coe p x = coe q x) : p = q :=
+  let a := Native.expose X Y p
+  let b := Native.expose X Y q
+  let m : a.fst = b.fst := by
+    funext x
+    exact h x
+  let k := Native.byMap X Y a b m
+  Eq.trans (Eq.symm (Native.readBack X Y p))
+    (Eq.trans (Eq.ap.{1} (X ≃ Y) (X = Y) (Native.ua X Y) a b k) (Native.readBack X Y q))
+
+def base (K : Base) (A : Family K) (i : K.points) :
+    path K A i i (K.unit i) = rfl :=
+  compare (A.fst i) (A.fst i) (path K A i i (K.unit i)) rfl (A.snd.snd i)
+
+def read (X : Type) (A : Family (disk X)) (Y : Type) (p : X = Y) :
+    A.fst (start X) = A.fst (Y,p) :=
+  Eq.rec.{1,1} Type X (fun Z q => A.fst (start X) = A.fst (Z,q)) rfl Y p
+
+theorem ordinary (X : Type) (A : Family (disk X)) (Y : Type) (p : X = Y) :
+    change X A Y p = read X A Y p :=
+  Eq.rec.{1,1} Type X (fun Z q => change X A Z q = read X A Z q) (base (disk X) A (start X)) Y p
+
+def compose (X : Type) (i j k : Out X) (a : Arrow X i j) (b : Arrow X j k) : Arrow X i k :=
+  let f := fun (w : X = j.fst) => Eq.trans w b.fst
+  (Eq.trans a.fst b.fst,Eq.trans (Eq.ap.{1} (X = j.fst) (X = k.fst) f
+    (Eq.trans i.snd a.fst) j.snd a.snd) b.snd)
+
+def eliminate (X : Type) (i : Out X) (P : forall (j : Out X), Arrow X i j -> Type 1)
+    (z : P i (rfl,rfl)) (j : Out X) (a : Arrow X i j) : P j a :=
+  Eq.rec.{1,1} Type i.fst (fun T q => forall (s : X = T) (v : Eq.trans i.snd q = s), P (T,s) (q,v))
+    (fun s v => Eq.rec.{1,1} (X = i.fst) i.snd (fun u w => P (i.fst,u) (rfl,w)) z s v)
+    j.fst a.fst j.snd a.snd
+
+def Law (X : Type) (A : Family (disk X)) (i j : Out X) (u : Arrow X i j) :=
+  forall (k : Out X) (v : Arrow X j k),
+    path (disk X) A i k (compose X i j k u v) =
+      Eq.trans (path (disk X) A i j u) (path (disk X) A j k v)
+
+def composition (X : Type) (A : Family (disk X)) (i j : Out X) (u : Arrow X i j) :
+    Law X A i j u :=
+  eliminate X i (Law X A i)
+    (fun k v =>
+      let r := path (disk X) A i k v
+      let F := fun (q : A.fst i = A.fst i) => Eq.trans q r
+      Eq.ap.{1} (A.fst i = A.fst i) (A.fst i = A.fst k) F rfl
+        (path (disk X) A i i (rfl,rfl)) (Eq.symm (base (disk X) A i))) j u
+
+theorem returned (X : Type) (A : Family (disk X)) (i j : Out X) (u : Arrow X i j) (y : A.fst j) :
+    coe (Eq.symm (path (disk X) A i j u)) y = ((A.snd.fst i j u).snd y).fst.fst := rfl
+end ActionCode

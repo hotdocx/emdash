@@ -251,36 +251,36 @@ export function equivExt(A: Term, B: Term, left: Term, right: Term, path: Term):
     s => eqG(typeEquivG(A, B), left, mkTypeEquiv(A, B, g, s))), atF, fstG(right), path), sndG(right));
 }
 
-export function idToEquiv(A: Term, B: Term, p: Term): Term {
-  return eqJ(grpdU(0), A, ['X', 'q'], X => typeEquivG(A, X), identityEquivG(A), B, p);
+export function idToEquiv(A: Term, B: Term, p: Term, level = 0): Term {
+  return eqJ(grpdU(level), A, ['X', 'q'], X => typeEquivG(A, X), identityEquivG(A), B, p);
 }
 
-export function inverseDataPath(A: Term, B: Term, d: Term): Term {
-  return uaG(0, A, B, fstG(d), fstG(sndG(d)), fstG(sndG(sndG(d))), sndG(sndG(sndG(d))));
+export function inverseDataPath(A: Term, B: Term, d: Term, level = 0): Term {
+  return uaG(level, A, B, fstG(d), fstG(sndG(d)), fstG(sndG(sndG(d))), sndG(sndG(sndG(d))));
 }
 
 // Base the decoder at the identity package. Its extra factor acts by
 // the identity in both directions. Path induction can now use ordinary
 // cancellation at the base point, without any new conversion law.
-function identityDecoderLoop(A: Term): Term {
+function identityDecoderLoop(A: Term, level = 0): Term {
   const id = lamG('x', A, x => x), law = lamG('x', A, x => refl(A, x));
-  return uaG(0, A, A, id, id, law, law);
+  return uaG(level, A, A, id, id, law, law);
 }
-export function equivPath(A: Term, B: Term, e: Term): Term {
-  const U = grpdU(0);
-  return then(U, A, A, B, eqSym(U, A, A, identityDecoderLoop(A)),
-    inverseDataPath(A, B, inverseDataOfEquiv(A, B, e)));
-}
-
-export function pathRoundTrip(A: Term, B: Term, p: Term): Term {
-  const U = grpdU(0);
-  return eqJ(U, A, ['X', 'q'], (X, q) => eqG(eqG(U, A, X), equivPath(A, X, idToEquiv(A, X, q)), q),
-    pathRightInvCancel(U, A, A, identityDecoderLoop(A)), B, p);
+export function equivPath(A: Term, B: Term, e: Term, level = 0): Term {
+  const U = grpdU(level);
+  return then(U, A, A, B, eqSym(U, A, A, identityDecoderLoop(A, level)),
+    inverseDataPath(A, B, inverseDataOfEquiv(A, B, e), level));
 }
 
-export function equivalenceRoundTrip(A: Term, B: Term, e: Term): Term {
-  const U = grpdU(0), p = equivPath(A, B, e);
-  const agree = eqJ(U, A, ['X', 'q'], (X, q) => eqG(arrG(A, X), fstG(idToEquiv(A, X, q)),
-    lamG('x', A, x => coeG(0, A, X, q, x))), refl(arrG(A, A), lamG('x', A, x => x)), B, p);
-  return equivExt(A, B, idToEquiv(A, B, p), e, agree);
+export function pathRoundTrip(A: Term, B: Term, p: Term, level = 0): Term {
+  const U = grpdU(level);
+  return eqJ(U, A, ['X', 'q'], (X, q) => eqG(eqG(U, A, X), equivPath(A, X, idToEquiv(A, X, q, level), level), q),
+    pathRightInvCancel(U, A, A, identityDecoderLoop(A, level)), B, p);
+}
+
+export function equivalenceRoundTrip(A: Term, B: Term, e: Term, level = 0): Term {
+  const U = grpdU(level), p = equivPath(A, B, e, level);
+  const agree = eqJ(U, A, ['X', 'q'], (X, q) => eqG(arrG(A, X), fstG(idToEquiv(A, X, q, level)),
+    lamG('x', A, x => coeG(level, A, X, q, x))), refl(arrG(A, A), lamG('x', A, x => x)), B, p);
+  return equivExt(A, B, idToEquiv(A, B, p, level), e, agree);
 }

@@ -1,0 +1,119 @@
+/- A finite observation asks for an entire further correspondence,
+   including its new marks. Recursion is on the number of requests.
+   Reindexing below moves the marks as part of the input. -/
+import Native.Labels
+import Paths.RelationHeight
+open Correspondence
+
+namespace LiftTower
+structure Level where
+  A : Type
+  B : Type
+  R : A -> B -> Type
+  marks : Both A B R
+
+-- A boundary depends on the relation alone. In particular a
+-- change of marks has a fixed type of observations even at open n.
+def Ends (A B : Type) (R : A -> B -> Type) :=
+  Sigma (x : A), Sigma (y : A), Sigma (u : B), Sigma (v : B),
+    Sigma (_ : R x u), R y v
+def Boundary (t : Level) := Ends t.A t.B t.R
+
+def next (t : Level) (z : Boundary t) : Level :=
+  let x := z.fst
+  let y := z.snd.fst
+  let u := z.snd.snd.fst
+  let v := z.snd.snd.snd.fst
+  let r := z.snd.snd.snd.snd.fst
+  let s := z.snd.snd.snd.snd.snd
+  Level.mk (x = y) (u = v) (cell t.A t.B t.R x y u v r s)
+    (RelationAction.next t.A t.B t.R t.marks x y u v r s)
+
+-- A path of types, with both lifts and both computations on
+-- elements. Each lift gives the original witness at the answer.
+def Fields (A B : Type) (R : A -> B -> Type) :=
+  Sigma (p : A = B), Sigma (f : forall (x : A), Sigma (y : B), R x y),
+    Sigma (g : forall (y : B), Sigma (x : A), R x y),
+      Sigma (_ : forall (a : A), coe p a = (f a).fst),
+        forall (b : B), coe (Eq.symm p) b = (g b).fst
+def Witness (t : Level) := Fields t.A t.B t.R
+def witness (t : Level) : Witness t :=
+  (Native.cross t.A t.B t.R t.marks,
+    (TransportedLabel.send t.A t.B t.R t.marks,
+      (TransportedLabel.pull t.A t.B t.R t.marks,((fun _ => rfl),fun _ => rfl))))
+
+def Predicate := forall (A B : Type), (A -> B -> Type) -> Type 1
+def observe (n : Nat) : Predicate :=
+  Iteration.natural.{2} (fun _ => Predicate) Fields
+    (fun _ P A B R => forall (z : Ends A B R),
+      let x := z.fst
+      let y := z.snd.fst
+      let u := z.snd.snd.fst
+      let v := z.snd.snd.snd.fst
+      P (x = y) (u = v) (cell A B R x y u v z.snd.snd.snd.snd.fst z.snd.snd.snd.snd.snd)) n
+
+def At (n : Nat) (t : Level) := observe n t.A t.B t.R
+
+def run (n : Nat) : forall (t : Level), At n t := by
+  induction n with
+  | zero => exact witness
+  | succ k ih => exact fun t z => ih (next t z)
+
+theorem step (n : Nat) (t : Level) (z : Boundary t) :
+    run (Nat.succ n) t z = run n (next t z) := rfl
+
+def vary (n : Nat) (t u : Level) (h : t = u) :
+    coe.{1} (Eq.ap.{2} Level (Type 1) (At n) t u h) (run n t) = run n u :=
+  Eq.rec.{1,1} Level t (fun v p => coe.{1} (Eq.ap.{2} Level (Type 1) (At n) t v p) (run n t) = run n v)
+    rfl u h
+
+theorem change (n : Nat) (A B : Type) (R : A -> B -> Type) (c d : Both A B R) (m : c = d) :
+    let K := Level.mk A B R
+    coe.{1} (Eq.ap.{2} (Both A B R) (Type 1) (fun w => At n (K w)) c d m) (run n (K c)) =
+      run n (K d) :=
+  let K := Level.mk A B R
+  vary n (K c) (K d) (Eq.ap.{1} (Both A B R) Level K c d m)
+
+theorem marks (n : Nat) (A B : Type) (R : A -> B -> Type) (c d : Both A B R) (m : c = d) :
+    run n (Level.mk A B R c) = run n (Level.mk A B R d) :=
+  change n A B R c d m
+
+def Prefix := Sigma (t : Level), Boundary t
+def restrict (w : Prefix) := next w.fst w.snd
+def carry (n : Nat) (a b : Prefix) (h : a = b) :
+    coe.{1} (Eq.ap.{2} Prefix (Type 1) (fun w => At n (restrict w)) a b h)
+      (run (Nat.succ n) a.fst a.snd) = run (Nat.succ n) b.fst b.snd :=
+  vary n (restrict a) (restrict b) (Eq.ap.{1} Prefix Level restrict a b h)
+
+theorem base (n : Nat) (a : Prefix) : carry n a a rfl = rfl := rfl
+theorem two (t : Level) (v : Boundary t) (w : Boundary (next t v)) :
+    run 2 t v w = witness (next (next t v) w) := rfl
+end LiftTower
+
+-- Read the actual relationship at successor height, with the
+-- chosen next mark retained in each direction.
+open LiftTower
+namespace LiftStep
+
+def ends (t : Level) (x y : t.A) (u v : t.B) (r : t.R x u) (s : t.R y v) : Boundary t :=
+  (x,(y,(u,(v,(r,s)))))
+
+theorem across (t : Level) (x y : t.A) (u v : t.B) (r : t.R x u) (s : t.R y v) (p : x = y) :
+    let d := run 1 t (ends t x y u v r s)
+    coe d.fst p = RelationAction.across t.A t.B t.R t.marks.fst x y u v r s p := rfl
+theorem along (t : Level) (x y : t.A) (u v : t.B) (r : t.R x u) (s : t.R y v) (q : u = v) :
+    let d := run 1 t (ends t x y u v r s)
+    coe (Eq.symm d.fst) q = RelationAction.along t.A t.B t.R t.marks.snd x y u v r s q := rfl
+
+theorem readRow (t : Level) (x y : t.A) (u v : t.B) (r : t.R x u) (s : t.R y v) (p : x = y) :
+    let d := run 1 t (ends t x y u v r s)
+    (d.snd.fst p).snd = RelationAction.fillR t.A t.B t.R t.marks.fst x y u v r s p := rfl
+theorem readCol (t : Level) (x y : t.A) (u v : t.B) (r : t.R x u) (s : t.R y v) (q : u = v) :
+    let d := run 1 t (ends t x y u v r s)
+    (d.snd.snd.fst q).snd = RelationAction.fillL t.A t.B t.R t.marks.snd x y u v r s q := rfl
+
+theorem two (t : Level) (z : Boundary t) (w : Boundary (next t z))
+    (p : (next (next t z) w).A) :
+    let d := run 2 t z w
+    d.snd.fst p = ((next (next t z) w).marks.fst p).fst := rfl
+end LiftStep

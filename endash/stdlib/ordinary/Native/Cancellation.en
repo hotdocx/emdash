@@ -1,0 +1,79 @@
+/- Cancellation by ordinary J, observed by forward transport.
+   A composite of structural changes carries a comparison built
+   from every original contraction. -/
+import Native.Circle
+namespace Return
+
+def cancel (X Y : Type) (p : X = Y) : Eq.trans (Eq.symm p) p = rfl :=
+  Eq.rec.{1,1} Type X (fun T q => Eq.trans (Eq.symm q) q = rfl) rfl Y p
+
+def endo (Y : Type) (p : Y = Y) := fun (y : Y) => coe p y
+def both (X Y : Type) (p : X = Y) := Eq.trans (Eq.symm p) p
+def compare (X Y : Type) (p : X = Y) : endo Y (both X Y p) = (fun (y : Y) => y) :=
+  Eq.ap.{1} (Y = Y) (Y -> Y) (endo Y) (both X Y p) rfl (cancel X Y p)
+
+def Mark (X : Type) (A : X -> Type) := forall (x : X), Native.Contr (A x)
+def Total (X : Type) (A : X -> Type) := Sigma (x : X), A x
+def project (X : Type) (A : X -> Type) (c : Mark X A) := Telescope.drop X A c
+def insert (X : Type) (A : X -> Type) (c : Mark X A) := Eq.symm (project X A c)
+
+theorem projectLaw (X : Type) (A : X -> Type) (c : Mark X A) :
+    compare (Total X A) X (project X A c) = rfl := rfl
+def adjust (X : Type) (A : X -> Type) (c : Mark X A) :
+    (fun (z : Total X A) => ((z.fst,(c z.fst).fst) : Total X A)) = (fun z => z) := by
+  funext z
+  exact congrArg (fun v => ((z.fst,v) : Total X A)) ((c z.fst).snd z.snd)
+theorem insertLaw (X : Type) (A : X -> Type) (c : Mark X A) :
+    compare X (Total X A) (insert X A c) = adjust X A c := rfl
+
+def row (X Y : Type) (R : X -> Y -> Type) (c : Native.Both X Y R) (y : Y) :=
+  let x := (c.snd y).fst.fst
+  let T := Sigma (w : Y), R x w
+  congrArg (fun (z : T) => z.fst) ((c.fst x).snd (y,(c.snd y).fst.snd))
+
+def close (X Y : Type) (R : X -> Y -> Type) (c : Native.Both X Y R) :
+    endo Y (both X Y (Native.cross X Y R c)) = (fun y => y) := by
+  funext y
+  exact row X Y R c y
+theorem span (X Y : Type) (R : X -> Y -> Type) (c : Native.Both X Y R) :
+    compare X Y (Native.cross X Y R c) = close X Y R c := rfl
+
+def test (X : Type) (e : X ≃ X) := compare X X (Native.raw X X e)
+theorem atBase (X : Type) : test X (Equiv.id X) = rfl := rfl
+
+theorem post (X Y : Type) (p : X = Y) (T : Type) (f : (Y -> Y) -> T) :
+    Eq.ap.{1} (Y = Y) T (fun t => f (endo Y t)) (both X Y p) rfl (cancel X Y p) =
+      congrArg f (compare X Y p) := rfl
+
+end Return
+
+namespace Return
+def cell (X Y : Type) (p : X = Y) (y : Y) :=
+  Point.atPath Y Y (endo Y (both X Y p)) (fun z => z) (compare X Y p) y
+
+-- For arbitrary paths this is a comparison, without a structural
+-- presentation of either input. At the identity it reduces by J.
+theorem paste (X Y Z : Type) (p : X = Y) (q : Y = Z) (z : Z) :
+    cell X Z (Eq.trans p q) z =
+      Eq.trans (congrArg (fun (y : Y) => coe q y) (cell X Y p (coe (Eq.symm q) z))) (cell Y Z q z) :=
+  Eq.rec.{1,1} Type X (fun T t => forall (u : T = Z) (w : Z),
+    cell X Z (Eq.trans t u) w =
+      Eq.trans (congrArg (fun (y : T) => coe u y) (cell X T t (coe (Eq.symm u) w))) (cell T Z u w))
+    (fun _ _ => rfl) Y p q z
+
+def rows (X Y : Type) (R : X -> Y -> Type) := Sigma (x : X), Sigma (y : Y), R x y
+def cols (X Y : Type) (R : X -> Y -> Type) := Sigma (y : Y), Sigma (x : X), R x y
+theorem exchange (X Y : Type) (R : X -> Y -> Type) :
+    compare (rows X Y R) (cols X Y R) (Telescope.swap X Y R) = rfl := rfl
+theorem unexchange (X Y : Type) (R : X -> Y -> Type) :
+    compare (cols X Y R) (rows X Y R) (Eq.symm (Telescope.swap X Y R)) = rfl := rfl
+
+theorem retained (X Y : Type) (R : X -> Y -> Type) (c : Native.Both X Y R) (y : Y) :
+    cell X Y (Native.cross X Y R c) y = row X Y R c y := rfl
+
+-- Reverse the word before folding its comparison. This time it
+-- is the contraction in the column that is visible.
+theorem dual (X Y : Type) (R : X -> Y -> Type) (c : Native.Both X Y R) (x : X) :
+    cell Y X (Eq.symm (Native.cross X Y R c)) x =
+      row Y X (fun y x => R x y) (c.snd,c.fst) x := rfl
+end Return

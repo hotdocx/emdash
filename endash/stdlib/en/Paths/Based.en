@@ -1,0 +1,59 @@
+/- A map determines paths out of x if the corresponding based total
+   is contractible. The contraction may have a nontrivial value at x. -/
+import Yoneda.FibreLaws
+namespace BasedMap
+
+def ap.{i} (X Y : Type i) (f : X -> Y) (x y : X) (p : x = y) : f x = f y :=
+  let F := fun^f (t : Path X) : Path Y => f t
+  F.map1 x y p
+
+def Total.{i} (X Y : Type i) (f : X -> Y) (x : X) :=
+  Sigma (z : X), f x = f z
+
+def root.{i} (X Y : Type i) (f : X -> Y) (x : X) : Total.{i} X Y f x := (x,rfl)
+
+def Join.{i} (X Y : Type i) (f : X -> Y) (x : X) :=
+  forall (t : Total.{i} X Y f x), root.{i} X Y f x = t
+
+def route.{i} (X Y : Type i) (f : X -> Y) (x : X)
+    (j : Join.{i} X Y f x) (t : Total.{i} X Y f x) : root.{i} X Y f x = t :=
+  Eq.trans.{i} (Eq.symm.{i} (j (root.{i} X Y f x))) (j t)
+
+def project.{i} (X Y : Type i) (f : X -> Y) (x : X)
+    (t : Total.{i} X Y f x) (p : root.{i} X Y f x = t) : x = t.fst :=
+  ap.{i} (Total.{i} X Y f x) X (fun z => z.fst) (root.{i} X Y f x) t p
+
+def raise.{i} (X Y : Type i) (f : X -> Y) (x : X)
+    (j : Join.{i} X Y f x) (y : X) (w : f x = f y) : x = y :=
+  project.{i} X Y f x (y,w) (route.{i} X Y f x j (y,w))
+
+theorem read.{i} (X Y : Type i) (f : X -> Y) (x : X)
+    (t : Total.{i} X Y f x) (p : root.{i} X Y f x = t) :
+    ap.{i} X Y f x t.fst (project.{i} X Y f x t p) = t.snd :=
+  Eq.rec.{i,i} (Total.{i} X Y f x) (root.{i} X Y f x)
+    (fun z q => ap.{i} X Y f x z.fst (project.{i} X Y f x z q) = z.snd) rfl t p
+
+theorem cancel.{i} (X : Type i) (x y : X) (p : x = y) :
+    Eq.trans.{i} (Eq.symm.{i} p) p = rfl :=
+  Eq.rec.{i,i} X x (fun z q => Eq.trans.{i} (Eq.symm.{i} q) q = rfl) rfl y p
+
+theorem unit.{i} (X Y : Type i) (f : X -> Y) (x : X) (j : Join.{i} X Y f x) :
+    raise.{i} X Y f x j x rfl = rfl :=
+  let t := root.{i} X Y f x
+  ap.{i} (t = t) (x = x) (project.{i} X Y f x t) (route.{i} X Y f x j t) rfl
+    (cancel.{i} (Total.{i} X Y f x) t t (j t))
+
+theorem first.{i} (X Y : Type i) (f : X -> Y) (x : X) (j : Join.{i} X Y f x)
+    (y : X) (p : x = y) : raise.{i} X Y f x j y (ap.{i} X Y f x y p) = p :=
+  Eq.rec.{i,i} X x (fun z q => raise.{i} X Y f x j z (ap.{i} X Y f x z q) = q)
+    (unit.{i} X Y f x j) y p
+
+theorem second.{i} (X Y : Type i) (f : X -> Y) (x : X) (j : Join.{i} X Y f x)
+    (y : X) (w : f x = f y) : ap.{i} X Y f x y (raise.{i} X Y f x j y w) = w :=
+  read.{i} X Y f x (y,w) (route.{i} X Y f x j (y,w))
+
+def local.{i} (X Y : Type i) (f : X -> Y) (x : X) (j : Join.{i} X Y f x)
+    (y : X) : (x = y) ≃ (f x = f y) :=
+  Equiv.ofInverseData.{i} (x = y) (f x = f y)
+    (ap.{i} X Y f x y,(raise.{i} X Y f x j y,(first.{i} X Y f x j y,second.{i} X Y f x j y)))
+end BasedMap

@@ -1,0 +1,127 @@
+/- Two parallel paths of small types. Compare their transports,
+   including the higher witness of agreement between the maps. -/
+import Paths.UniverseTransport
+import Paths.RelatedInputs
+open UniverseTransport
+namespace UniverseCells
+
+def ap (X Y : Type 1) (f : X -> Y) (x y : X) (p : x = y) : f x = f y :=
+  let F := fun^f (t : Path X) : Path Y => f t
+  F.map1 x y p
+
+def maps (A B : Type) (e d : A ≃ B) (p : e = d) : e.fst = d.fst :=
+  congrArg (fun (t : A ≃ B) => t.fst) p
+
+theorem project (A B : Type) (e d : A ≃ B) (h : e.fst = d.fst) :
+    maps A B e d (byMap A B e d h) = h :=
+  Eq.rec (A -> B) e.fst (fun f p => forall (k : IsEquivMap A B f),
+    maps A B e (f,k) (byMap A B e (f,k) p) = p) (fun k => rfl) d.fst h d.snd
+
+def fn (A B : Type) (p : A = B) : A -> B := fun x => coe p x
+
+-- Total is a retract of the fibre of the small universe equivalence.
+def Total (A B : Type) (p : A = B) := Sigma (q : A = B), fn A B p = fn A B q
+
+def root (A B : Type) (p : A = B) : Total A B p := (p,rfl)
+
+def Fib (A B : Type) (p : A = B) := Sigma (q : A = B), expose A B q = expose A B p
+
+def put (A B : Type) (p : A = B) (t : Total A B p) : Fib A B p :=
+  (t.fst, Eq.symm (byMap A B (expose A B p) (expose A B t.fst) t.snd))
+
+def get (A B : Type) (p : A = B) (v : Fib A B p) : Total A B p :=
+  (v.fst,maps A B (expose A B p) (expose A B v.fst) (Eq.symm v.snd))
+
+theorem returns (A B : Type) (p : A = B) (t : Total A B p) :
+    get A B p (put A B p t) = t :=
+  let H := fn A B p = fn A B t.fst
+  let j := fun (w : H) => ((t.fst,w) : Total A B p)
+  ap H (Total A B p) j (get A B p (put A B p t)).snd t.snd
+    (project A B (expose A B p) (expose A B t.fst) t.snd)
+
+-- Only the endpoints of this path are needed for the rest of the proof.
+theorem join (A B : Type) (p : A = B) (u v : Total A B p) : u = v :=
+  let C := (view A B).snd (expose A B p)
+  let r := Eq.trans (Eq.symm (C.snd (put A B p u))) (C.snd (put A B p v))
+  Eq.trans (Eq.symm (returns A B p u))
+    (Eq.trans (ap (Fib A B p) (Total A B p) (get A B p) (put A B p u) (put A B p v) r)
+      (returns A B p v))
+
+def projectPath (A B : Type) (p : A = B) (t : Total A B p) (r : root A B p = t) : p = t.fst :=
+  ap (Total A B p) (A = B) (fun w => w.fst) (root A B p) t r
+
+def lower (A B : Type) (p q : A = B) (s : p = q) : fn A B p = fn A B q :=
+  ap (A = B) (A -> B) (fn A B) p q s
+
+theorem read (A B : Type) (p : A = B) (t : Total A B p) (r : root A B p = t) :
+    lower A B p t.fst (projectPath A B p t r) = t.snd :=
+  Eq.rec.{1,0} (Total A B p) (root A B p)
+    (fun w e => lower A B p w.fst (projectPath A B p w e) = w.snd) rfl t r
+
+-- Rebase at (p,refl). Keep the correction loop for the first inverse law.
+def based (A B : Type) (p : A = B) (t : Total A B p) : root A B p = t :=
+  let j := join A B p (root A B p)
+  Eq.trans (Eq.symm (j (root A B p))) (j t)
+
+def raise (A B : Type) (p q : A = B) (s : fn A B p = fn A B q) : p = q :=
+  projectPath A B p (q,s) (based A B p (q,s))
+
+theorem undo (X : Type 1) (x y : X) (r : x = y) : Eq.trans (Eq.symm r) r = rfl :=
+  Eq.rec.{1,1} X x (fun z u => Eq.trans (Eq.symm u) u = rfl) rfl y r
+
+theorem unit (A B : Type) (p : A = B) : raise A B p p rfl = rfl :=
+  let t := root A B p
+  let h := join A B p t t
+  ap (t = t) (p = p) (projectPath A B p t) (based A B p t) rfl
+    (undo (Total A B p) t t h)
+
+theorem first (A B : Type) (p q : A = B) (s : p = q) :
+    raise A B p q (lower A B p q s) = s :=
+  Eq.rec.{1,1} (A = B) p (fun t u => raise A B p t (lower A B p t u) = u) (unit A B p) q s
+
+theorem second (A B : Type) (p q : A = B) (s : fn A B p = fn A B q) :
+    lower A B p q (raise A B p q s) = s :=
+  read A B p (q,s) (based A B p (q,s))
+
+def actions (A B : Type) (p q : A = B) : (p = q) ≃ (fn A B p = fn A B q) :=
+  Equiv.ofInverseData (p = q) (fn A B p = fn A B q)
+    (lower A B p q,(raise A B p q,(first A B p q,second A B p q)))
+
+def rows (A B : Type) (p q : A = B) :
+    (p = q) ≃ RelatedInputs.Row A (fun _ => B) (fn A B p) (fn A B q) :=
+  Equiv.comp (p = q) (fn A B p = fn A B q)
+    (RelatedInputs.Row A (fun _ => B) (fn A B p) (fn A B q))
+    (RelatedInputs.equivalence A (fun _ => B) (fn A B p) (fn A B q)) (actions A B p q)
+
+-- Change both ends of the universe paths. Concatenation acts
+-- in traversal order, so the map comparison needs no extra cast.
+def square (A B C D : Type) (p : A = B) (u : A = C) (v : B = D) (q : C = D) :
+    (Eq.trans p v = Eq.trans u q) ≃
+    ((fun (x : A) => coe v (coe p x)) = (fun (x : A) => coe q (coe u x))) :=
+  actions A D (Eq.trans p v) (Eq.trans u q)
+
+def squareRows (A B C D : Type) (p : A = B) (u : A = C) (v : B = D) (q : C = D) :
+    (Eq.trans p v = Eq.trans u q) ≃
+    RelatedInputs.Row A (fun _ => D) (fun x => coe v (coe p x)) (fun x => coe q (coe u x)) :=
+  rows A D (Eq.trans p v) (Eq.trans u q)
+
+-- A self-homotopy of the identity gives a two-loop of the universe.
+def line (A : Type) (h : forall (x : A), x = x) : (fun (x : A) => x) = (fun (x : A) => x) :=
+  let B := fun (_ : A) => A
+  let i := fun (x : A) => x
+  RelatedInputs.realize A B i i (RelatedInputs.extend A B i i h)
+
+def loop (A : Type) (h : forall (x : A), x = x) : (rfl : A = A) = rfl :=
+  raise A A rfl rfl (line A h)
+
+theorem point (A : Type) (h : forall (x : A), x = x) (a : A) :
+    ap (A = A) A (fun q => coe q a) rfl rfl (loop A h) = h a :=
+  let B := fun (_ : A) => A
+  let i := fun (x : A) => x
+  let R := RelatedInputs.Row A B i i
+  let w := RelatedInputs.extend A B i i h
+  let f := RelatedInputs.observe A B i i
+  let t := congrArg f (second A A rfl rfl (line A h))
+  let r := Eq.trans t (RelatedInputs.onRow A B i i w)
+  congrArg (fun (v : R) => v a a rfl) r
+end UniverseCells

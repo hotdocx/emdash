@@ -1,0 +1,92 @@
+import Paths.UniverseSquare
+open Correspondence
+open FibreLaws
+namespace Frames
+
+-- Pull back a contractible total along an equivalence. Align its
+-- second coordinate using the actual counit in the chosen fibre.
+def unpack (X Y : Type) (e : X ≃ Y) (D : Y -> Type) (v : Sigma (y : Y), D y)
+    (u : Sigma (x : X), e.fst x = v.fst) : Sigma (x : X), D (e.fst x) :=
+  (u.fst,Eq.ndrec Y v.fst D v.snd (e.fst u.fst) (Eq.symm u.snd))
+
+def pull (X Y : Type) (e : X ≃ Y) (D : Y -> Type) (c : Contr (Sigma (y : Y), D y)) :
+    Contr (Sigma (x : X), D (e.fst x)) :=
+  let k := fun (v : Sigma (y : Y), D y) => unpack X Y e D v (e.snd v.fst).fst
+  (k c.fst,fun w =>
+    let v : Sigma (y : Y), D y := (e.fst w.fst,w.snd)
+    Eq.trans (congrArg k (c.snd v))
+      (congrArg (unpack X Y e D v) ((e.snd v.fst).snd (w.fst,rfl))))
+
+def transfer (A B X Y : Type) (a : X ≃ A) (b : Y ≃ B)
+    (E : A -> B -> Type) (c : Both A B E) :
+    Both X Y (fun x y => E (a.fst x) (b.fst y)) :=
+  (fun x => pull Y B b (E (a.fst x)) (c.fst (a.fst x)),
+   fun y => pull X A a (fun z => E z (b.fst y)) (c.snd (b.fst y)))
+
+structure Frame where
+  top : Type
+  bottom : Type
+  left : Type
+  right : Type
+  fill : top -> bottom -> left -> right -> Type
+  vertical : forall (r : top) (s : bottom), Both left right (fill r s)
+  horizontal : forall (p : left) (q : right), Both top bottom (fun r s => fill r s p q)
+
+def transpose (b : Frame) : Frame :=
+  Frame.mk b.left b.right b.top b.bottom (fun p q r s => b.fill r s p q) b.horizontal b.vertical
+
+theorem twice (b : Frame) : transpose (transpose b) = b := rfl
+
+def graph (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D) : Frame :=
+  Frame.mk (f a = b) (g.fst c = d) (u a = c) (v.fst b = d)
+    (UniverseSquare.Fill A B C D f u v g h a b c d)
+    (UniverseSquare.vertical A B C D f u v g h a b c d)
+    (UniverseSquare.horizontal A B C D f u v g h a b c d)
+
+def change (b : Frame) (R S P Q : Type)
+    (r : R ≃ b.top) (s : S ≃ b.bottom) (p : P ≃ b.left) (q : Q ≃ b.right) : Frame :=
+  Frame.mk R S P Q (fun x y z w => b.fill (r.fst x) (s.fst y) (p.fst z) (q.fst w))
+    (fun x y => transfer b.left b.right P Q p q (b.fill (r.fst x) (s.fst y))
+      (b.vertical (r.fst x) (s.fst y)))
+    (fun z w => transfer b.top b.bottom R S r s (fun x y => b.fill x y (p.fst z) (q.fst w))
+      (b.horizontal (p.fst z) (q.fst w)))
+
+theorem exchange (b : Frame) (R S P Q : Type)
+    (r : R ≃ b.top) (s : S ≃ b.bottom) (p : P ≃ b.left) (q : Q ≃ b.right) :
+    transpose (change b R S P Q r s p q) = change (transpose b) P Q R S p q r s := rfl
+
+def original (A B C D : Type) (R : A -> B -> Type) (S : C -> D -> Type)
+    (P : A -> C -> Type) (Q : B -> D -> Type)
+    (r : Both A B R) (s : Both C D S) (p : Both A C P) (q : Both B D Q)
+    (h : forall (x : A), to B D Q q (to A B R r x) = to C D S s (to A C P p x))
+    (a : A) (b : B) (c : C) (d : D) : Frame :=
+  let box := graph A B C D (to A B R r) (to A C P p)
+    (equivalence B D Q q) (equivalence C D S s) h a b c d
+  change box (R a b) (S c d) (P a c) (Q b d)
+    (right A B R r a b) (right C D S s c d) (right A C P p a c) (right B D Q q b d)
+
+end Frames
+
+namespace Frames
+
+-- Both distinguished lifts survive passage to the forward graph.
+-- At a column centre the recorded path is the actual counit.
+theorem row (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) :
+    (right A B R c a (to A B R c a)).fst (c.fst a).fst.snd = rfl :=
+  ContractedRows.atRoot B (R a) (c.fst a)
+
+theorem column (A B : Type) (R : A -> B -> Type) (c : Both A B R) (b : B) :
+    (right A B R c (back A B R c b) b).fst (c.snd b).fst.snd =
+      Equiv.counit A B (equivalence A B R c) b := rfl
+
+-- The projection from the selected total retains the fibre witness.
+-- The contraction acts on the whole pair, including that witness.
+def project (X Y : Type) (e : X ≃ Y) (D : Y -> Type) (w : Sigma (x : X), D (e.fst x)) :
+    Sigma (y : Y), D y := (e.fst w.fst,w.snd)
+
+theorem centre (X Y : Type) (e : X ≃ Y) (D : Y -> Type) (c : Contr (Sigma (y : Y), D y)) :
+    c.fst = project X Y e D (pull X Y e D c).fst :=
+  c.snd (project X Y e D (pull X Y e D c).fst)
+
+end Frames

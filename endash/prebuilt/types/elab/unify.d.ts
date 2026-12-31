@@ -186,6 +186,7 @@ export declare const composedFunctorHintMap: WeakMap<VFun, {
 export declare function registerComposedFunctorHint(compRes: Value, gRaw: Value, fRaw: Value): Value;
 export declare function quoteGrpd(session: ElabSession, locals: readonly LocalVarEntry[], rawGrpd: VGrpd, opts: QuoteOptions): Term;
 export declare function quoteVal(session: ElabSession, locals: readonly LocalVarEntry[], rawTy: VGrpd, rawVal: Value, opts: QuoteOptions): Term;
+export declare function observationTypeTerm(term: Term): Term | undefined;
 export declare function quoteNeutral(session: ElabSession, locals: readonly LocalVarEntry[], ne: VNeutral, opts: QuoteOptions): Term;
 /** Public convenience readback in `locals` scope (used by `match.ts` & `tactics.ts`). */
 export declare function readbackGrpd(session: ElabSession, locals: readonly LocalVarEntry[], g: VGrpd): Term;

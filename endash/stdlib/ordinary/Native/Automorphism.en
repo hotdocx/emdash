@@ -1,0 +1,40 @@
+import Native.Rotation
+
+/- Both maps vary. The inverse path over the generator cancels the
+   forward path at precisely the point supplied by the first map. -/
+namespace MovingEquivalence
+open Rotation
+def flip (X : Type) (h : Hom X) : Hom X := fun x => Eq.symm (h x)
+def twice (X : Type) (h : Hom X) (x : X) (t : Circle) :=
+  map X (flip X h) t (map X h t x)
+theorem both (X : Type) (h : Hom X) (x : X) :
+    congrArg (twice X h x) Circle.loop = Eq.trans (h x) (Eq.symm (h x)) := rfl
+
+def right (X : Type) (x y : X) (p : x = y) : Eq.trans p (Eq.symm p) = rfl :=
+  Eq.rec X x (fun z r => Eq.trans r (Eq.symm r) = rfl) rfl y p
+
+def over (X : Type) (f : Circle -> X) (t : Circle) (p : Circle.base = t) :
+  coe (Eq.ap.{1} Circle Type (fun z => f z = f Circle.base) Circle.base t p)
+     (rfl : f Circle.base = f Circle.base) = Eq.symm (congrArg f p) :=
+  Eq.rec Circle Circle.base (fun y r =>
+    coe (Eq.ap.{1} Circle Type (fun z => f z = f Circle.base) Circle.base y r)
+      (rfl : f Circle.base = f Circle.base) = Eq.symm (congrArg f r)) rfl t p
+
+def one (X : Type) (h : Hom X) (t : Circle) (x : X) : twice X h x t = x :=
+  let F := twice X h x
+  let back := fun (q : x = x) => Eq.symm q
+  let law := Eq.trans (over X F Circle.base Circle.loop) (congrArg back (right X x x (h x)))
+  Circle.eliminate (fun z => F z = x) rfl law t
+
+def perm (X : Type) (h : Hom X) (t : Circle) : X ≃ X :=
+  Equiv.ofInverseData X X (map X h t,(map X (flip X h) t,(one X h t,one X (flip X h) t)))
+def code (X : Type) (h : Hom X) (t : Circle) := Native.ua X X (perm X h t)
+def base (X : Type) (h : Hom X) := code X h Circle.base
+def cycle (X : Type) (h : Hom X) :=
+  Eq.ap.{1} Circle (X = X) (code X h) Circle.base Circle.base Circle.loop
+theorem positive (X : Type) (h : Hom X) (x : X) :
+    Eq.ap.{1} (X = X) X (fun p => coe p x) (base X h) (base X h) (cycle X h) = h x := rfl
+theorem negative (X : Type) (h : Hom X) (x : X) :
+    Eq.ap.{1} (X = X) X (fun p => coe (Eq.symm p) x) (base X h) (base X h) (cycle X h) =
+      Eq.symm (h x) := rfl
+end MovingEquivalence

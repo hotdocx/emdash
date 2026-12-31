@@ -1,0 +1,110 @@
+/- Compositional movement on a context with specified identities.
+   A dependent extension carries the comparison to the new argument.
+   Operations need only the movement and its unit at this stage. -/
+import Native.Display
+import Paths.UniverseSquare
+open DisplayStep
+namespace Structured
+
+structure Base where
+  points : Type 1
+  arrow : points -> points -> Type 1
+  unit : forall (x : points), arrow x x
+
+def Motion (K : Base) (A : K.points -> Type) :=
+  forall (i j : K.points), K.arrow i j -> (A i ≃ A j)
+def UnitLaw (K : Base) (A : K.points -> Type) (e : Motion K A) :=
+  forall (i : K.points) (x : A i), (e i i (K.unit i)).fst x = x
+def Family (K : Base) :=
+  Sigma (A : K.points -> Type), Sigma (e : Motion K A), UnitLaw K A e
+
+def fixed (K : Base) (T : Type) : Family K :=
+  (fun _ => T,((fun _ _ _ => Equiv.id T),fun _ _ => rfl))
+
+def reindex (L K : Base) (F : L.points -> K.points)
+    (G : forall (x y : L.points), L.arrow x y -> K.arrow (F x) (F y))
+    (u : forall (x : L.points), G x x (L.unit x) = K.unit (F x)) (A : Family K) : Family L :=
+  (fun x => A.fst (F x),(
+    (fun x y t => A.snd.fst (F x) (F y) (G x y t)),
+    fun x z => Eq.trans (Eq.ap.{1} (K.arrow (F x) (F x)) (A.fst (F x))
+      (fun q => (A.snd.fst (F x) (F x) q).fst z) (G x x (L.unit x)) (K.unit (F x)) (u x))
+      (A.snd.snd (F x) z)))
+
+def Objects (K : Base) (A : Family K) := Sigma (i : K.points), A.fst i
+def Arrows (K : Base) (A : Family K) (u v : Objects K A) :=
+  Sigma (t : K.arrow u.fst v.fst), (A.snd.fst u.fst v.fst t).fst u.snd = v.snd
+def add (K : Base) (A : Family K) : Base :=
+  Base.mk (Objects K A) (Arrows K A) (fun u => (K.unit u.fst,A.snd.snd u.fst u.snd))
+
+def weaken (K : Base) (A D : Family K) : Family (add K A) :=
+  reindex (add K A) K (fun u => u.fst) (fun _ _ t => t.fst) (fun _ => rfl) D
+
+def result (K : Base) (A : Family K) (B : Family (add K A)) (i : K.points) (x : A.fst i) :=
+  B.fst (i,x)
+def above (K : Base) (A : Family K) (B : Family (add K A)) (i j : K.points) (t : K.arrow i j) :
+    Over (A.fst i) (A.fst j) (A.snd.fst i j t) (result K A B i) (result K A B j) :=
+  fun x y p => B.snd.fst (i,x) (j,y) (t,p)
+def point (K : Base) (A : Family K) (B : Family (add K A)) (i : K.points) :
+    Pointed (A.fst i) (A.snd.fst i i (K.unit i)) (A.snd.snd i) (result K A B i)
+      (above K A B i i (K.unit i)) :=
+  fun x => B.snd.snd (i,x)
+
+def sigma (K : Base) (A : Family K) (B : Family (add K A)) : Family K :=
+  (fun i => Total (A.fst i) (result K A B i),(
+    (fun i j t => pairs (A.fst i) (A.fst j) (A.snd.fst i j t)
+      (result K A B i) (result K A B j) (above K A B i j t)),
+    fun i => pairId (A.fst i) (A.snd.fst i i (K.unit i)) (A.snd.snd i) (result K A B i)
+      (above K A B i i (K.unit i)) (point K A B i)))
+
+def pi (K : Base) (A : Family K) (B : Family (add K A)) : Family K :=
+  (fun i => All (A.fst i) (result K A B i),(
+    (fun i j t => sections (A.fst i) (A.fst j) (A.snd.fst i j t)
+      (result K A B i) (result K A B j) (above K A B i j t)),
+    fun i => sectionId (A.fst i) (A.snd.fst i i (K.unit i)) (A.snd.snd i) (result K A B i)
+      (above K A B i i (K.unit i)) (point K A B i)))
+
+def Term (K : Base) (A : Family K) :=
+  Sigma (u : forall (i : K.points), A.fst i),
+    Sigma (h : forall (i j : K.points) (t : K.arrow i j), (A.snd.fst i j t).fst (u i) = u j),
+      forall (i : K.points), h i i (K.unit i) = A.snd.snd i (u i)
+
+def variable (K : Base) (A : Family K) : Term (add K A) (weaken K A A) :=
+  (fun u => u.snd,((fun _ _ t => t.snd),fun _ => rfl))
+
+def Label (K : Base) (A : Family K) (u v : Term K A) (i : K.points) := u.fst i = v.fst i
+
+def action (K : Base) (A : Family K) (u v : Term K A) : Motion K (Label K A u v) :=
+  fun i j t =>
+    let X := A.fst i
+    let Y := A.fst j
+    let e := A.snd.fst i j t
+    let x := u.fst i
+    let y := v.fst i
+    let L := SquareSides.local X Y e x y
+    let R := SquareSides.side Y (u.fst j) (e.fst x) (e.fst y) (v.fst j)
+      (Eq.symm (u.snd.fst i j t)) (v.snd.fst i j t)
+    Equiv.comp (x = y) (e.fst x = e.fst y) (u.fst j = v.fst j) R L
+
+def labelUnit (K : Base) (A : Family K) (u v : Term K A) :
+    UnitLaw K (Label K A u v) (action K A u v) :=
+  fun i p =>
+    let X := A.fst i
+    let e := A.snd.fst i i (K.unit i)
+    let k := A.snd.snd i
+    let x := u.fst i
+    let y := v.fst i
+    let U := u.snd.fst i i (K.unit i)
+    let V := v.snd.fst i i (K.unit i)
+    let F := fun (l : e.fst x = x) (r : e.fst y = y) =>
+      Eq.trans (Eq.symm l) (Eq.trans (congrArg e.fst p) r)
+    Eq.trans (congrArg (fun l => F l V) (u.snd.snd i))
+      (Eq.trans (congrArg (F (k x)) (v.snd.snd i)) (SquareSides.natural X e.fst k x y p))
+
+def identity (K : Base) (A : Family K) (u v : Term K A) : Family K :=
+  (Label K A u v,(action K A u v,labelUnit K A u v))
+
+def path (K : Base) (A : Family K) (i j : K.points) (t : K.arrow i j) :=
+  Native.ua (A.fst i) (A.fst j) (A.snd.fst i j t)
+theorem apply (K : Base) (A : Family K) (i j : K.points) (t : K.arrow i j) (x : A.fst i) :
+    coe (path K A i j t) x = (A.snd.fst i j t).fst x := rfl
+end Structured

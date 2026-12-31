@@ -1,0 +1,29 @@
+import Native.Rotation
+import Native.Comparisons
+
+namespace Distinguish
+def V (X : Type) (H : Rotation.Hom X) := Comparisons.rotated X H
+def label (X : Type) (H : Rotation.Hom X) :=
+  Return.compare X X (V X H)
+def retained (X : Type) (H : Rotation.Hom X) (x : X) :=
+  Point.atPath X X (fun y => y) (fun y => y) (label X H) x
+theorem read (X : Type) (H : Rotation.Hom X) (x : X) :
+    retained X H x = Comparisons.step X H x := rfl
+theorem comparison (X : Type) (H : Rotation.Hom X) (x : X) :
+    retained X H x = H x := Comparisons.see X H x
+theorem visible : retained Circle Rotation.move Circle.base = Circle.loop :=
+  comparison Circle Rotation.move Circle.base
+theorem safe (bad : label Circle Rotation.move = rfl) : Empty :=
+  let T := Circle -> Circle
+  let k := fun (x : Circle) => x
+  let observe := fun (h : k = k) => Point.atPath Circle Circle k k h Circle.base
+  Circle.loop_ne_refl (Eq.trans (Eq.symm visible) (congrArg observe bad))
+
+theorem positive : Rotation.wind (Rotation.old Circle) = Int.ofNat 1 := rfl
+def inverseTurn (x : Circle) := Eq.symm (Rotation.move x)
+def twice (x : Circle) := Eq.trans (Rotation.move x) (Rotation.move x)
+def n (h : Rotation.Hom Circle) := Circle.encodeBase
+  (Rotation.observe Circle Circle.base (Rotation.rebase Circle (Rotation.old Circle) h))
+theorem negative : n inverseTurn = Int.negSucc 0 := rfl
+theorem double : n twice = Int.ofNat 2 := rfl
+end Distinguish

@@ -1,0 +1,80 @@
+/- An identity in a moving type. First transport the old path, then
+   compare both endpoints. The comparison is a square, not a pair
+   of unrelated boundary equations. -/
+import Paths.Elimination
+import Paths.Actions
+import Paths.UniverseSquare
+namespace MovingIdentity
+
+def Square (T : Type) (x y z w : T) (p : x = y) (u : x = z) (v : y = w) (q : z = w) :=
+  Eq.trans p v = Eq.trans u q
+
+def cross (T : Type) (x y z w : T) (p : x = y) (u : x = z) (v : y = w) : z = w :=
+  Eq.trans (Eq.symm u) (Eq.trans p v)
+
+def square (T : Type) (x y z w : T) (p : x = y) (u : x = z) (v : y = w) :
+    Observed.View (z = w) (cross T x y z w p u v) (Square T x y z w p u v) :=
+  Eq.rec.{0,1} T x (fun a t =>
+    Observed.View (a = w) (cross T x y a w p t v) (Square T x y a w p t v))
+    (fun q => Equiv.id (Eq.trans p v = q)) z u
+
+def both (T : Type) (x y z w : T) (u : x = z) (v : y = w) : (x = y) ≃ (z = w) :=
+  SquareSides.side T z x y w (Eq.symm u) v
+
+theorem reverse (T : Type) (x y z w : T) (u : x = z) (v : y = w) (q : z = w) :
+    Equiv.inverse (x = y) (z = w) (both T x y z w u v) q =
+      cross T z w x y q (Eq.symm u) (Eq.symm v) := rfl
+
+def image (A B : Type) (t : A = B) (x y : A) (p : x = y) : coe t x = coe t y :=
+  congrArg (fun (a : A) => coe t a) p
+
+def side (I : Type 1) (A : I -> Type) (x : forall (i : I), A i)
+    (i j : I) (p : i = j) : coe (FamilyAction.ordinary I A i j p) (x i) = x j :=
+  Eq.rec.{1,0} I i (fun k q => coe (FamilyAction.ordinary I A i k q) (x i) = x k) rfl j p
+
+def paths (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i) (i : I) := x i = y i
+
+def act (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i) :
+    FamilyAction.Action I (paths I A x y) :=
+  fun i j p r =>
+    let t := FamilyAction.ordinary I A i j p
+    cross (A j) (coe t (x i)) (coe t (y i)) (x j) (y j)
+      (image (A i) (A j) t (x i) (y i) r) (side I A x i j p) (side I A y i j p)
+
+def spec (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i) :
+    Actions.Spec I (paths I A x y) := (act I A x y,fun _ _ => rfl)
+
+def Code (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i)
+    (i j : I) (p : i = j) (r : x i = y i) :=
+  let t := FamilyAction.ordinary I A i j p
+  Square (A j) (coe t (x i)) (coe t (y i)) (x j) (y j)
+    (image (A i) (A j) t (x i) (y i) r) (side I A x i j p) (side I A y i j p)
+
+def view (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i)
+    (i j : I) (p : i = j) (r : x i = y i) :
+    Observed.View (x j = y j) (act I A x y i j p r) (Code I A x y i j p r) :=
+  let t := FamilyAction.ordinary I A i j p
+  square (A j) (coe t (x i)) (coe t (y i)) (x j) (y j)
+    (image (A i) (A j) t (x i) (y i) r) (side I A x i j p) (side I A y i j p)
+
+-- Compare with the original dependent path, including the action
+-- of J in its source. No identification by conversion is required.
+def dependent (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i)
+    (i j : I) (p : i = j) (r : x i = y i) (s : x j = y j) :
+    (Eq.ndrec.{1,0} I i (paths I A x y) r j p = s) ≃ Code I A x y i j p r s :=
+  Eq.rec.{1,0} I i (fun k q => forall (u : x k = y k),
+    (Eq.ndrec.{1,0} I i (paths I A x y) r k q = u) ≃ Code I A x y i k q r u)
+    (fun u => Equiv.id (r = u)) j p s
+
+theorem agrees (I : Type 1) (A : I -> Type) (x y : forall (i : I), A i)
+    (i j : I) (p : i = j) (r : x i = y i) :
+    Eq.ndrec.{1,0} I i (paths I A x y) r j p = act I A x y i j p r :=
+  Eq.rec.{1,0} I i (fun k q =>
+    Eq.ndrec.{1,0} I i (paths I A x y) r k q = act I A x y i k q r) rfl j p
+end MovingIdentity
+
+namespace MovingIdentity
+def fixed (I : Type 1) (T : Type) (x y : I -> T) : Actions.Spec I (fun i => x i = y i) :=
+  (fun i j p r => cross T (x i) (y i) (x j) (y j) r
+    (BasedMap.ap.{1} I T x i j p) (BasedMap.ap.{1} I T y i j p),fun _ _ => rfl)
+end MovingIdentity

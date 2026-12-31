@@ -1,0 +1,42 @@
+/- Point rules compute, while the higher clauses use the supplied
+   witnesses. None of the conclusions removes the truncation premise. -/
+import Paths.UniverseTransport
+import HigherCategory.FreeCompletion
+namespace BoundaryAction
+
+def cover (X : Type) (p : X = X) : Circle -> Type :=
+  Circle.recU1 Type X p
+theorem base (X : Type) (p : X = X) : cover X p Circle.base = X := rfl
+
+theorem loop (X : Type) (p : X = X) :
+    eqApU1 Circle Type (cover X p) Circle.base Circle.base Circle.loop = p :=
+  Circle.recLoopBetaU1 Type X p
+
+theorem action (X : Type) (e : X ≃ X) (x : X) :
+    coe (eqApU1 Circle Type (cover X (ua e)) Circle.base Circle.base Circle.loop) x = e.fst x :=
+  let f := fun^f (p : Path (X = X)) : Path X => coe p x
+  f.map1 (eqApU1 Circle Type (cover X (ua e)) Circle.base Circle.base Circle.loop) (ua e)
+    (loop X (ua e))
+
+def c (_ : Unit) := tt
+def W := Pushout Unit Unit Unit c c
+def left := Pushout.inl Unit Unit Unit c c tt
+def right := Pushout.inr Unit Unit Unit c c tt
+def edge := Pushout.glue Unit Unit Unit c c tt
+
+def display (X Y : Type) (p : X = Y) : W -> Type :=
+  Pushout.recU1 Unit Unit Unit c c Type (fun _ => X) (fun _ => Y) (fun _ => p)
+
+theorem atLeft (X Y : Type) (p : X = Y) : display X Y p left = X := rfl
+theorem atRight (X Y : Type) (p : X = Y) : display X Y p right = Y := rfl
+theorem atEdge (X Y : Type) (p : X = Y) : eqApU1 W Type (display X Y p) left right edge = p :=
+  Pushout.recGlueBetaU1 Unit Unit Unit c c Type (fun _ => X) (fun _ => Y) (fun _ => p) tt
+
+-- The set truncation identifies parallel paths. Free completion
+-- of an arbitrary path type cannot be given a blanket 1-bound.
+theorem parallel (X : Type) (a b : Trunc0 X) (p q : a = b) : p = q :=
+  (Trunc0.isSet X) a b p q
+
+theorem noBound (p : Groupoidify.IsGroupoidGrpd (Completion.free (Spectra.Susp Circle))) : Empty :=
+  Completion.sphere p
+end BoundaryAction

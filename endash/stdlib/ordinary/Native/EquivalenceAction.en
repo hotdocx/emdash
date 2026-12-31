@@ -1,0 +1,64 @@
+/- Keep the supplied equivalence when moving along an arrow.
+   Reading just the associated path of types would otherwise
+   recover a propositional counit computed by path induction. -/
+import Native.Based
+open Structured
+namespace MarkedDisk
+
+def Out (X : Type) := Sigma (Y : Type), X ≃ Y
+def Arrow (X : Type) (i j : Out X) :=
+  Sigma (e : i.fst ≃ j.fst), forall (x : X), e.fst (i.snd.fst x) = j.snd.fst x
+def disk (X : Type) : Base :=
+  Base.mk (Out X) (Arrow X) (fun i => (Equiv.id i.fst,fun _ => rfl))
+def start (X : Type) : Out X := (X,Equiv.id X)
+def leg (X Y : Type) (e : X ≃ Y) : Arrow X (start X) (Y,e) := (e,fun _ => rfl)
+def endpoint (X : Type) : Family (disk X) :=
+  (fun i => i.fst,((fun _ _ a => a.fst),fun _ _ => rfl))
+def image (X : Type) (x : X) : Term (disk X) (endpoint X) :=
+  (fun i => i.snd.fst x,((fun _ _ a => a.snd x),fun _ => rfl))
+def run (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (e : X ≃ Y) :
+    A.fst (Y,e) :=
+  (A.snd.fst (start X) (Y,e) (leg X Y e)).fst d
+
+-- The ordinary comparison first uses J and then the proved
+-- classification round trip at the given equivalence.
+def plain (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    A.fst (Y,Equiv.fromPath X Y p) :=
+  Eq.rec.{1,0} Type X (fun Z q => A.fst (Z,Equiv.fromPath X Z q)) d Y p
+def overPath (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (p : X = Y) :
+    run X A d Y (Equiv.fromPath X Y p) = plain X A d Y p :=
+  Eq.rec.{1,0} Type X (fun Z q => run X A d Z (Equiv.fromPath X Z q) = plain X A d Z q)
+    (A.snd.snd (start X) d) Y p
+def along (T : Type) (M : T -> Type) (s : forall (t : T), M t)
+    (x y : T) (u : M x) (k : s x = u) (h : x = y) :
+    s y = Eq.ndrec T x M u y h :=
+  Eq.rec T x (fun z r => s z = Eq.ndrec T x M u z r) k y h
+theorem comparison (X : Type) (A : Family (disk X)) (d : A.fst (start X)) (Y : Type) (e : X ≃ Y) :
+    let p := Native.ua X Y e
+    run X A d Y e = Eq.ndrec (X ≃ Y) (Equiv.fromPath X Y p)
+      (fun f => A.fst (Y,f)) (plain X A d Y p) e (Native.equivRoundTrip X Y e) :=
+  let p := Native.ua X Y e
+  along (X ≃ Y) (fun f => A.fst (Y,f)) (run X A d Y) (Equiv.fromPath X Y p) e
+    (plain X A d Y p) (overPath X A d Y p) (Native.equivRoundTrip X Y e)
+
+def loops (X : Type) : Family (disk X) :=
+  let K := disk X
+  let A := endpoint X
+  let y := variable K A
+  pi K A (identity (add K A) (weaken K A A) y y)
+theorem label (X Y : Type) (e : X ≃ Y) (h : forall (x : X), x = x) (y : Y) :
+    let c := (e.snd y).fst
+    run X (loops X) h Y e y =
+      Eq.trans (Eq.symm c.snd) (Eq.trans (congrArg e.fst (h c.fst)) c.snd) := rfl
+theorem atIdentity (X : Type) (h : forall (x : X), x = x) :
+    run X (loops X) h X (Equiv.id X) = h := rfl
+
+def graph (X : Type) (x : X) : Family (disk X) :=
+  let K := disk X
+  let A := endpoint X
+  let y := variable K A
+  sigma K A (identity (add K A) (weaken K A A) (Induce.project K A A (image X x)) y)
+
+theorem dependent (X Y : Type) (e : X ≃ Y) (x z : X) (h : x = z) :
+    run X (graph X x) (z,h) Y e = (e.fst z,congrArg e.fst h) := rfl
+end MarkedDisk

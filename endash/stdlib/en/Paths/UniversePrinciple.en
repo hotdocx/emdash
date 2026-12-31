@@ -1,0 +1,149 @@
+import Paths.UniverseSquare
+import Paths.UniverseTransport
+
+open Correspondence
+namespace CorrespondencePath
+
+def decode (A B : Type) (R : A -> B -> Type) (c : Both A B R) : A = B :=
+  Equiv.ua A B (equivalence A B R c)
+
+theorem takeRight (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) :
+    coe (decode A B R c) a = (c.fst a).fst.fst := rfl
+
+theorem takeLeft (A B : Type) (R : A -> B -> Type) (c : Both A B R) (b : B) :
+    coe (Eq.symm (decode A B R c)) b = (c.snd b).fst.fst := rfl
+
+def over (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) (b : B) :
+    R a b ≃ (coe (decode A B R c) a = b) :=
+  right A B R c a b
+
+def backOver (A B : Type) (R : A -> B -> Type) (c : Both A B R) (a : A) (b : B) :
+    R a b ≃ (coe (Eq.symm (decode A B R c)) b = a) :=
+  left A B R c a b
+
+theorem recover (A B : Type) (R : A -> B -> Type) (c : Both A B R) :
+    R = (fun (a : A) (b : B) => coe (decode A B R c) a = b) := by
+  funext a b
+  exact Equiv.ua (R a b) (coe (decode A B R c) a = b) (over A B R c a b)
+end CorrespondencePath
+
+namespace Crossing
+def graph (A B : Type) (e : A ≃ B) (x : A) (y : B) := e.fst x = y
+
+def both (A B : Type) (e : A ≃ B) : Both A B (graph A B e) :=
+  (fun x => ((e.fst x,rfl), fun t =>
+    Eq.rec B (e.fst x) (fun b p => ((e.fst x,rfl) : Sigma (b : B), e.fst x = b) = (b,p))
+      rfl t.fst t.snd), e.snd)
+
+theorem rmap (A B : Type) (e : A ≃ B) :
+    to A B (graph A B e) (both A B e) = e.fst := rfl
+
+theorem lmap (A B : Type) (e : A ≃ B) :
+    back A B (graph A B e) (both A B e) = Equiv.inverse A B e := rfl
+
+def cellPath (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (r : f a = b) (s : g.fst c = d) : (u a = c) = (v.fst b = d) :=
+  CorrespondencePath.decode (u a = c) (v.fst b = d)
+    (UniverseSquare.Fill A B C D f u v g h a b c d r s)
+    (UniverseSquare.vertical A B C D f u v g h a b c d r s)
+
+theorem forward (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (r : f a = b) (s : g.fst c = d) (p : u a = c) :
+    coe (cellPath A B C D f u v g h a b c d r s) p =
+      Eq.trans (Eq.symm (congrArg v.fst r)) (Eq.trans (h a) (Eq.trans (congrArg g.fst p) s)) := rfl
+
+theorem reverse (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (r : f a = b) (s : g.fst c = d) (q : v.fst b = d) :
+    coe (Eq.symm (cellPath A B C D f u v g h a b c d r s)) q =
+      SquareSides.ret C D g (u a) c
+        (Eq.trans (Eq.symm (h a)) (Eq.trans (Eq.trans (congrArg v.fst r) q) (Eq.symm s))) := rfl
+end Crossing
+
+/- Isolate the classification assumption. The decoder only sees a
+   relation and contractions. Its one forward law is propositional. -/
+namespace UniversePrinciple
+
+def Intro := forall (A B : Type) (R : A -> B -> Type), Both A B R -> A = B
+def Law (d : Intro) := forall (A B : Type) (R : A -> B -> Type)
+    (c : Both A B R) (a : A), coe (d A B R c) a = (c.fst a).fst.fst
+
+def raw (d : Intro) (A B : Type) (e : A ≃ B) :=
+  d A B (Crossing.graph A B e) (Crossing.both A B e)
+
+def base (d : Intro) (A : Type) := raw d A A (Equiv.id A)
+def select (d : Intro) (A B : Type) (e : A ≃ B) :=
+  Eq.trans (Eq.symm (base d A)) (raw d A B e)
+
+theorem fromPath (d : Intro) (A B : Type) (p : A = B) :
+    select d A B (Equiv.fromPath A B p) = p :=
+  Eq.rec.{1,1} Type A
+    (fun C q => select d A C (Equiv.fromPath A C q) = q)
+    (Eq.rec.{1,1} Type A (fun C r => Eq.trans (Eq.symm r) r = rfl) rfl A (base d A)) B p
+
+theorem undo (A B : Type) (p : A = B) (a : A) : coe (Eq.symm p) (coe p a) = a :=
+  Eq.rec.{1,0} Type A (fun C q => coe (Eq.symm q) (coe q a) = a) rfl B p
+
+theorem before (d : Intro) (l : Law d) (A : Type) (a : A) :
+    coe (Eq.symm (base d A)) a = a :=
+  let h := l A A (Crossing.graph A A (Equiv.id A)) (Crossing.both A A (Equiv.id A)) a
+  Eq.trans (congrArg (fun (x : A) => coe (Eq.symm (base d A)) x) (Eq.symm h))
+    (undo A A (base d A) a)
+
+theorem map (d : Intro) (l : Law d) (A B : Type) (e : A ≃ B) :
+    (UniverseTransport.expose A B (select d A B e)).fst = e.fst := by
+  funext a
+  exact Eq.trans (congrArg (fun (x : A) => coe (raw d A B e) x) (before d l A a))
+    (l A B (Crossing.graph A B e) (Crossing.both A B e) a)
+
+theorem fromMap (d : Intro) (l : Law d) (A B : Type) (e : A ≃ B) :
+    Equiv.fromPath A B (select d A B e) = e :=
+  let p := select d A B e
+  Eq.trans (Eq.symm (UniverseTransport.agree A B p))
+    (UniverseTransport.byMap A B (UniverseTransport.expose A B p) e (map d l A B e))
+
+def sufficient (d : Intro) (l : Law d) (A B : Type) : (A = B) ≃ (A ≃ B) :=
+  Equiv.ofInverseData (A = B) (A ≃ B)
+    (Equiv.fromPath A B,(select d A B,(fromPath d A B,fromMap d l A B)))
+
+theorem canonical (d : Intro) (l : Law d) (A B : Type) :
+    (sufficient d l A B).fst = Equiv.fromPath A B := rfl
+
+-- The reference to the existing decoder enters here, after the conditional proof.
+def native : Intro := CorrespondencePath.decode
+def computes : Law native := fun A B R c a => rfl
+
+theorem bothWays (A B : Type) (e : A ≃ B) (b : B) :
+    coe (Eq.symm (select native A B e)) b = Equiv.inverse A B e b := rfl
+
+theorem forward (A B : Type) (e : A ≃ B) (a : A) :
+    coe (select native A B e) a = e.fst a := rfl
+
+end UniversePrinciple
+
+namespace RelateSquare
+
+-- Use the same graph on the two horizontal faces. Vertical boundaries
+-- are identities. The chosen order of the square agrees at reflexivity.
+def fixed (A B : Type) (e : A ≃ B) (a a' : A) (b b' : B)
+    (r : e.fst a = b) (s : e.fst a' = b') (p : a = a') (q : b = b') :=
+  UniverseSquare.Fill A B A B e.fst (fun x => x) (Equiv.id B) e
+    (fun x => rfl) a b a' b' r s p q
+
+def compare (A B : Type) (e : A ≃ B) (a a' : A) (b b' : B)
+    (r : e.fst a = b) (s : e.fst a' = b') (p : a = a') (q : b = b') :
+    Correspondence.cell A B (Crossing.graph A B e) a a' b b' r s p q ≃
+      fixed A B e a a' b b' r s p q :=
+  let R := Crossing.graph A B e
+  let E := fun (x : A) (y : B) (u : a = x) (v : b = y) (t : e.fst x = y) =>
+    Correspondence.cell A B R a x b y r t u v ≃ fixed A B e a x b y r t u v
+  Eq.rec A a (fun x u => forall (t : e.fst x = b'), E x b' u q t)
+    (fun t => Eq.rec B b (fun y v => forall (z : e.fst a = y), E a y rfl v z)
+      (fun z => Equiv.id (r = z)) b' q t) a' p s
+
+theorem reflexive (A B : Type) (e : A ≃ B) (a : A) (b : B)
+    (r s : e.fst a = b) (w : r = s) :
+    (compare A B e a a b b r s rfl rfl).fst w = w := rfl
+end RelateSquare

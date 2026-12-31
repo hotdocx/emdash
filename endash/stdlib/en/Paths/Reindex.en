@@ -1,0 +1,76 @@
+import Paths.Context
+import Paths.UniverseDiagram
+open OverPaths
+open ContextPath
+namespace Reindex
+
+-- Substitution of the full change commutes with pairing. The projected
+-- path of a decoded change agrees with the stored base propositionally.
+theorem projection (X : Type) (A : X -> Type) (a b : Total X A) (r : Code X A a b) :
+    congrArg (fun (z : Total X A) => z.fst) (decode X A a b r) = r.fst :=
+  let q := decode X A a b r
+  let h := Eq.rec (Total X A) a (fun z p =>
+    congrArg (fun (w : Total X A) => w.fst) p = (encode X A a z p).fst) rfl b q
+  Eq.trans h (congrArg (fun (v : Code X A a b) => v.fst) (toPath X A a b r))
+
+theorem total (W X : Type) (A : X -> Type) (s : W -> X)
+    (a b : Total W (fun w => A (s w))) (r : Code W (fun w => A (s w)) a b) :
+    decode X A (map W X A s a) (map W X A s b) (extend W X A s a b r) =
+      congrArg (map W X A s) (decode W (fun w => A (s w)) a b r) :=
+  let P := fun (w : W) => A (s w)
+  let q := decode W P a b r
+  let m := map W X A s
+  let u := Eq.trans (congrArg (extend W X A s a b) (Eq.symm (toPath W P a b r)))
+    (natural W X A s a b q)
+  Eq.trans (congrArg (decode X A (m a) (m b)) u) (fromPath X A (m a) (m b) (congrArg m q))
+
+-- Use a row at the actual substituted endpoints. The adjustment is
+-- on the left, since only the starting point of the output path moves.
+def adjust (W X : Type) (A : X -> Type) (s : W -> X)
+    (x y : W) (p : x = y) (a : A (s x)) :=
+  Eq.trans (align W (fun w => A (s w)) x y p a)
+    (Eq.trans (substitute W X A s x y p a) (Eq.symm (align X A (s x) (s y) (congrArg s p) a)))
+
+def row (W X : Type) (A : X -> Type) (s : W -> X)
+    (f g : forall (x : X), A x) (r : RelatedInputs.Row X A f g) :
+    RelatedInputs.Row W (fun w => A (s w)) (fun w => f (s w)) (fun w => g (s w)) :=
+  fun x y p => Eq.trans (adjust W X A s x y p (f (s x))) (r (s x) (s y) (congrArg s p))
+
+theorem observe (W X : Type) (A : X -> Type) (s : W -> X)
+    (f g : forall (x : X), A x) (e : f = g) :
+    row W X A s f g (RelatedInputs.observe X A f g e) =
+      RelatedInputs.observe W (fun w => A (s w)) (fun w => f (s w)) (fun w => g (s w))
+        (congrArg (fun (h : forall (x : X), A x) (w : W) => h (s w)) e) := by
+  funext x y p
+  exact Eq.rec W x (fun z q => row W X A s f g (RelatedInputs.observe X A f g e) x z q =
+    RelatedInputs.observe W (fun w => A (s w)) (fun w => f (s w)) (fun w => g (s w))
+      (congrArg (fun (h : forall (x : X), A x) (w : W) => h (s w)) e) x z q) rfl y p
+
+-- A change of the first witness, then a change of that change. Each
+-- motive remembers the preceding witness and moves its own source.
+def above (X : Type) (A : X -> Type) (f g : forall (x : X), A x)
+    (r : RelatedInputs.Row X A f g) (x y : X) (p q : x = y) (u : p = q) :=
+  let D := fun (t : x = y) => Obj (Hom (ParameterSection.family X A) x (f x) y (g y) t)
+  act (x = y) D (r x y) p q u
+
+def again (X : Type) (A : X -> Type) (f g : forall (x : X), A x)
+    (r : RelatedInputs.Row X A f g) (x y : X) (p q : x = y) (u v : p = q) (h : u = v) :=
+  let D := fun (t : x = y) => Obj (Hom (ParameterSection.family X A) x (f x) y (g y) t)
+  let E := fun (w : p = q) => move (x = y) D p q w (r x y p) = r x y q
+  act (p = q) E (above X A f g r x y p q) u v h
+
+-- A universe-valued parameter can itself be dependent, for instance
+-- on the pair (x,a). Check the next Hom after substitution as well.
+def diagram (I : Type 1) (A : I -> Type) : Functor (Path I) (GrpdCat 0) :=
+  compCat (CatCart 1) (Path I) (Path Type) (GrpdCat 0) UniverseDiagram.U
+    (fun^f (i : Path I) : Path Type => A i)
+
+theorem image (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (x : A i) :
+    ((diagram I A).map1 i j p) x = coe (UniverseCells.ap I Type A i j p) x := rfl
+
+theorem next (I : Type 1) (A : I -> Type) (i j : I) (p q : i = j) (r : p = q) :
+    (homFun (diagram I A) i j).map1 p q r =
+    (homFun UniverseDiagram.U (A i) (A j)).map1
+      (UniverseCells.ap I Type A i j p) (UniverseCells.ap I Type A i j q)
+      (UniverseCells.ap (i = j) (A i = A j) (UniverseCells.ap I Type A i j) p q r) := rfl
+end Reindex

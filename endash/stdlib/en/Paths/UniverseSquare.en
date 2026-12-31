@@ -1,0 +1,95 @@
+import Yoneda.PathBox
+import Paths.RelationHeight
+
+/- Local action of an equivalence on a path Hom. -/
+namespace SquareSides
+
+def action (X Y : Type) (e : X ≃ Y) (x y : X) (p : x = y) := congrArg e.fst p
+
+def ret (X Y : Type) (e : X ≃ Y) (x y : X) (q : e.fst x = e.fst y) : x = y :=
+  let h := Equiv.unit X Y e
+  Eq.trans (Eq.symm (h x)) (Eq.trans (congrArg (Equiv.inverse X Y e) q) (h y))
+
+theorem first (X Y : Type) (e : X ≃ Y) (x y : X) (p : x = y) :
+    ret X Y e x y (action X Y e x y p) = p :=
+  Eq.rec X x (fun z r => ret X Y e x z (action X Y e x z r) = r)
+    (ContractedRows.cancel X (Equiv.inverse X Y e (e.fst x)) x (Equiv.unit X Y e x)) y p
+
+theorem natural (Y : Type) (k : Y -> Y) (h : forall (t : Y), k t = t)
+    (a b : Y) (p : a = b) :
+    Eq.trans (Eq.symm (h a)) (Eq.trans (congrArg k p) (h b)) = p :=
+  Eq.rec Y a (fun z q => Eq.trans (Eq.symm (h a)) (Eq.trans (congrArg k q) (h z)) = q)
+    (ContractedRows.cancel Y (k a) a (h a)) b p
+
+theorem second (X Y : Type) (e : X ≃ Y) (x y : X) (q : e.fst x = e.fst y) :
+    action X Y e x y (ret X Y e x y q) = q :=
+  let f := e.fst
+  let g := Equiv.inverse X Y e
+  let a := f x
+  let b := f y
+  let u := Equiv.unit X Y e
+  let v := Equiv.counit X Y e
+  let k := fun (z : Y) => f (g z)
+  let m := congrArg k q
+  let step := fun (l : k a = a) (r : k b = b) => Eq.trans (Eq.symm l) (Eq.trans m r)
+  Eq.trans (congrArg (fun l => step l (congrArg f (u y))) (Equiv.triangle X Y e x))
+    (Eq.trans (congrArg (step (v a)) (Equiv.triangle X Y e y))
+      (natural Y k v a b q))
+
+def local (X Y : Type) (e : X ≃ Y) (x y : X) : (x = y) ≃ (e.fst x = e.fst y) :=
+  Equiv.ofInverseData (x = y) (e.fst x = e.fst y)
+    (action X Y e x y,(ret X Y e x y,(first X Y e x y,second X Y e x y)))
+
+-- Use the same function as PathBox.sides and select its inverse
+-- before doing induction on either of the outside legs.
+def pad (X : Type) {a b c d : X} (p : a = b) (q : c = d) (r : b = c) :=
+  Eq.trans p (Eq.trans r q)
+
+theorem trim (X : Type) {a b c d : X} (p : a = b) (q : c = d) (r : b = c) :
+    pad X (Eq.symm p) (Eq.symm q) (pad X p q r) = r :=
+  Eq.rec X a (fun b t => forall (s : b = c),
+    pad X (Eq.symm t) (Eq.symm q) (pad X t q s) = s)
+    (fun s => Eq.rec X c (fun d w => Eq.trans (Eq.trans s w) (Eq.symm w) = s) rfl d q) b p r
+
+def side (X : Type) (a b c d : X) (p : a = b) (q : c = d) : (b = c) ≃ (a = d) :=
+  Equiv.ofInverseData (b = c) (a = d)
+    (pad X p q,(pad X (Eq.symm p) (Eq.symm q),(trim X p q,trim X (Eq.symm p) (Eq.symm q))))
+
+end SquareSides
+
+/- One equation, four variable sides. Fix two opposite sides to
+   obtain a correspondence between the other two sides. -/
+open SquareSides
+open Correspondence
+namespace UniverseSquare
+
+def Fill (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (r : f a = b) (s : g.fst c = d) (p : u a = c) (q : v.fst b = d) :=
+  Eq.trans (congrArg v.fst r) q = Eq.trans (h a) (Eq.trans (congrArg g.fst p) s)
+
+def vertical (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (r : f a = b) (s : g.fst c = d) :
+    Both (u a = c) (v.fst b = d) (Fill A B C D f u v g h a b c d r s) :=
+  let z := v.fst (f a)
+  let w := g.fst (u a)
+  let L := side D z (v.fst b) d d (congrArg v.fst r) rfl
+  let T := side D z w (g.fst c) d (h a) s
+  let R := Equiv.comp (u a = c) (w = g.fst c) (z = d) T (local C D g (u a) c)
+  (fun p => L.snd (R.fst p),
+   fun q => PathBox.inverseFibre (u a = c) (z = d) R.fst R.snd (L.fst q))
+
+def horizontal (A B C D : Type) (f : A -> B) (u : A -> C) (v : B ≃ D) (g : C ≃ D)
+    (h : forall (x : A), v.fst (f x) = g.fst (u x)) (a : A) (b : B) (c : C) (d : D)
+    (p : u a = c) (q : v.fst b = d) :
+    Both (f a = b) (g.fst c = d) (fun r s => Fill A B C D f u v g h a b c d r s p q) :=
+  let z := v.fst (f a)
+  let w := g.fst (u a)
+  let T := side D z z (v.fst b) d rfl q
+  let L := Equiv.comp (f a = b) (z = v.fst b) (z = d) T (local B D v (f a) b)
+  let R := side D z (g.fst c) d d (Eq.trans (h a) (congrArg g.fst p)) rfl
+  (fun r => PathBox.inverseFibre (g.fst c = d) (z = d) R.fst R.snd (L.fst r),
+   fun s => L.snd (R.fst s))
+
+end UniverseSquare

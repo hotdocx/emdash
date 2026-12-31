@@ -14,12 +14,15 @@ status: "research article"
 > Empty through a lost comma comparison. Recheck historical proof
 > results with a corrected checker and its matching library.
 >
-> **Endash 0.3.0 revision, 29 December 2026.** This text includes the
-> subsequent weak mapping calculus and coherent restriction rules.
-> It uses the specification baseline `v2.8.0`. Its
-> verification inventory comprises `21,261`
+> **Endash 0.3.0 revision, 29 December 2026.** This revision introduced
+> the weak mapping calculus and coherent restriction rules.
+>
+> **Endash 0.4.0 revision, 31 December 2026.** Section 4.5 adds direct
+> path induction in the ordinary profile. This account retains the
+> specification baseline `v2.8.0`. Its
+> directed verification inventory comprises `22,217`
 > declared names across native globals, library modules and showcases.
-> The standalone `endash` kernel has a `33,972 LOC` TypeScript Trusted
+> The standalone `endash` kernel has a `34,978 LOC` TypeScript Trusted
 > Computing Base. Global metatheorems for the combined calculus (external
 > normalization, confluence, and categorical model completeness) and explicit
 > classical/analytic hypotheses in the arithmetic-geometry spine remain separate
@@ -57,8 +60,8 @@ height. A general weak operation may remain neutral even when a
 strict instance computes.
 
 The implementation checks explicit terms by glued normalization
-by evaluation. The accompanying library contains `21,261` declared
-names across `526` modules (`22` native and `504` `.en`) and `12`
+by evaluation. The accompanying library contains `22,217` declared
+names across `576` modules (`22` native and `554` `.en`) and `12`
 showcases, including generated declarations. Axiom reports refer
 to the dependencies of terms checked against the stated rules.
 We identify the additional assumptions in the applications and
@@ -157,7 +160,7 @@ We answer this question affirmatively in **`endash`**. Specifically:
    outside the TCB and reify them into kernel-checked certificates (`by cas_basis_change`,
    `by cas_spectral_seq`, `by cas_group`, `by cas_hilbert`, `by cas_derham`,
    `by cas_lefschetz`, `by cas_theta`, `by cas_smith`, `by cas_gauss`, `by cas_pca`,
-   `by cas_trace`, `by cas_realizer`, `by cas_pasting`, etc.), culminating in `21,261` `0`-axiom
+   `by cas_trace`, `by cas_realizer`, `by cas_pasting`, etc.), culminating in `22,217` `0`-axiom
    declarations across Volumes 0–III—from non-strict higher categories
    (`HomdSlicesAndSkewSharpness`, `NativeWeakPathAndSpanPseudoCat`,
    `GrayDiagonalAndDiamondUnification`, `WeakTransformationsAndCaTTComparison`,
@@ -181,7 +184,7 @@ We answer this question affirmatively in **`endash`**. Specifically:
 
 The trusted core of `endash` resides in eight TypeScript modules (`duality.ts`,
 `ast.ts`, `value.ts`, `context.ts`, `kernel_ops.ts`, `stdlib_types.ts`, `eval.ts`,
-`check.ts`) totaling `33,972 LOC` (Kernel `v2.8.0`, `218` Core AST constructors, `185` semantic `Value` tags)
+`check.ts`) totaling `34,978 LOC` (Kernel `v2.8.0`, `220` Core AST constructors, `186` semantic `Value` tags)
 with zero external runtime dependencies, zero metavariables, and zero unification
 hints. Every term checked by `checkTerm` or `inferTerm` is fully explicit. We
 present the core judgments and the local invariants used by the
@@ -775,7 +778,7 @@ calculi (`< 1,000` declarations), where unfolding every transparent global `def`
 during evaluation costs milliseconds. When scaling `endash` to constructive real
 analysis (`ExactRat1`, Bishop regular `CauchyReal1`, forward-Taylor complex
 Dirichlet $\eta(s)$) and deep algebraic hierarchies (`CommRing1`, 20-field
-homological/lattice bundles, and `21,261` `0`-axiom declarations), three severe
+homological/lattice bundles, and `22,217` `0`-axiom declarations), three severe
 algorithmic bottlenecks emerge in eager NbE:
 
 1. **Deep Definition Unfolding.** Checking $f(x) \equiv f(x)$ when $f$ stands
@@ -846,7 +849,7 @@ interactive `cbn`, `dsimp`, `unfold`, and `#probe` diagnostics. Simultaneously,
 
 1. **Transitive Zero-Axiom Tracking (`axiomsUsed`).** Every `declareDef`,
    `declareTheorem`, and `declareAxiom` call computes the exact transitive union
-   of postulated axioms (`#print axioms`) using the stored dependency sets. All `21,261`
+   of postulated axioms (`#print axioms`) using the stored dependency sets. All `22,217`
    library declarations satisfy `axiomsUsed === []`.
 2. **OCaml-Style Proof/Data Separation (`THEOREM_DATA_PROJECTION`).** Computational
    `def` bodies are statically audited to forbid projecting runtime witnesses out
@@ -1087,6 +1090,55 @@ function extensionality on component functions. This is the
 precise gap between the categorical conclusion and an unrestricted
 identity-type theorem.
 
+## 4.5 Direct path induction in an ordinary context
+
+Fix a type $A$ and a point $a$. For a family $M(b,p)$ on the total
+of paths $p:a=b$, path induction moves a datum at $(a,\mathsf{refl})$
+to the fibre over $(b,p)$. How can we tell whether the family moves?
+Its two endpoint types alone do not suffice. For the equivalence
+that exchanges the two Booleans, those types are both Bool, yet the
+moving family sends true to false. The constant family of natural
+numbers sends eight to eight. The examples `Literal.direct` and
+`Literal.constant` compute these answers with J itself.
+
+The ordinary signature checks the family at a fresh endpoint and a
+fresh path. For a dependent pair, move its first field along the
+path, then move the second over that section. To apply a transported
+function to a target argument, take its inverse lift, apply the
+function there and correct the resulting index by the return path.
+The chosen witness matters. A family opaque at the two fresh
+variables can leave J neutral. In a circle cover the action on the
+actual edge computes winding. The doubling map acts on the two-turn
+loop with winding number four. Applying the map once more gives eight.
+
+The ordinary profile uses the based total of paths from true in Bool
+as Unit and moves pairs in order. It has two trusted universe paths.
+One drops a contractible fibre, projecting in one direction and
+inserting the supplied centre in reverse. The other exchanges two
+independent variables and retains the label over them. Apply these
+operations to the relation $f(x)=y$ for an equivalence $f$. Its row
+contracts by path induction and its column by the given fibre data.
+Inserting a row centre, exchanging and projecting therefore computes
+$f(x)$, while reversal selects the given preimage. The library corrects
+the base loop using the identity equivalence. It proves contractibility
+of the fibres of the canonical J-defined map from paths to equivalences.
+This proof has no declared axioms. The two principles with their
+transport laws have the strength of univalence.
+
+This signature has its own import graph and full snapshots. The
+inventory of directed declarations excludes ordinary names. In the
+default directed profile, consider a family over a pair of types.
+For generic successive paths, coercion along the image of their
+composite agrees by reflexivity with the two successive coercions.
+Specialize first to a change of the second type and then to a change
+of the first. The paired composite can normalize in the opposite
+order from the two coercions. The specialized reflexivity proof fails
+for both an arrow and a dependent function family. The library proves
+the comparison as a path in `Transport.interchange`. This failure
+limits substitution claims and supplies no closed proof of Empty.
+Neither these checks nor the ordinary computations establish general
+substitution stability, normalization or a global model.
+
 # 5. Untrusted Elaboration and LCF-Certified Proof–CAS Synthesis
 
 A guiding principle of `endash` is that **heavy symbolic computation never enters
@@ -1121,7 +1173,7 @@ are deterministically rejected by `checkTerm`.
 # 6. Synthesis of the Four-Volume Monograph Library and Arithmetic Spine
 
 Across four monograph volumes, `431` checked evidence claims, and `166`
-kernel-checked literate `.en` blocks, the `endash` library (`21,261` `0`-axiom
+kernel-checked literate `.en` blocks, the `endash` library (`22,217` `0`-axiom
 declarations) spans four interconnected volumes cross-referenced against canonical
 mathematical sources (Lurie *Higher Algebra*, *Kerodon*, *The Stacks
 Project*, EGA, SGA, Cisinski, Lean *Mathlib*, Grayson *Symmetry*, *AxiomMath/Weil*,
@@ -1324,8 +1376,8 @@ A formula proved in one requires a checked term in the other.
 
 ## 7.2 Explicit Metatheoretic and Mathematical Boundaries
 
-1. **External Metatheory.** The kernel and release gates use 335 active test files
-   (327 kernel, 8 release). The archive has 24 additional historical files.
+1. **External Metatheory.** The kernel and release gates use 361 active test files
+   (353 kernel, 8 release). The archive has 24 additional historical files.
    A mechanized metatheory for the entire combined calculus,
    including strong normalization, confluence and semantic soundness,
    remains open.

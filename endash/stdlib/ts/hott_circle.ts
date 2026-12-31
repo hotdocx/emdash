@@ -65,7 +65,7 @@ import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { MType, P, buildInlSurface, buildInrSurface, compileMatch1 } from '../../prebuilt/types/elab/match';
 import { T, elabTacticTheorem } from '../../prebuilt/types/elab/tactics';
 import { isIsoCellG, isSetFromInverseData, isSetGrpdG, mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
-import { natIsSetProof, natZeroNeqSuccProof } from './nat_set';
+import { natIsSetProof, natIsSetFromUnit, natZeroNeqSuccProof } from './nat_set';
 import {
   homBaseBaseG,
   walkingEncodeBase,
@@ -95,18 +95,10 @@ export function pathLeftInvCancel(A: Term, u: Term, v: Term, r: Term): Term {
   );
 }
 
-/**
- * Install the HoTT Circle (`S^1`), `Int.succEquiv`, `Int.isSet`,
- * `Circle.loopSpaceEquivInt`, `NC-8b` negative controls (`loop_ne_refl`, `not_isSet`),
- * and the `WalkingEnd -> Path(Circle)` group-completion & monodromy bridge into `env`.
- */
-export function installHottCircle(env: ElabEnv): ElabEnv {
+// This prefix uses only sums, naturals and ordinary path induction.
+// Both signatures use the same inverse data for the integer cover.
+export function installIntegerShift(env: ElabEnv): void {
   const intTerm = sumG(natG, natG);
-
-  // ==========================================================================
-  // 1. Signed Integer Automorphism (`Int.succ`, `Int.pred`, `Int.succEquiv`, `Int.isSet`)
-  // ==========================================================================
-
   env.withNamespace('Int', () => {
     elabDef(env, {
       name: 'zero',
@@ -206,7 +198,24 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
         ),
       ),
     });
+  });
+}
 
+/**
+ * Install the HoTT Circle (`S^1`), `Int.succEquiv`, `Int.isSet`,
+ * `Circle.loopSpaceEquivInt`, `NC-8b` negative controls (`loop_ne_refl`, `not_isSet`),
+ * and the `WalkingEnd -> Path(Circle)` group-completion & monodromy bridge into `env`.
+ */
+export function installHottCircle(env: ElabEnv): ElabEnv {
+  const intTerm = sumG(natG, natG);
+
+  // ==========================================================================
+  // 1. Signed Integer Automorphism (`Int.succ`, `Int.pred`, `Int.succEquiv`, `Int.isSet`)
+  // ==========================================================================
+
+  const ordinary = env.globals.ordinary;
+  if (!ordinary) installIntegerShift(env);
+  env.withNamespace('Int', () => {
     // Bijection `intToNat : Int -> Nat` (`inl n ↦ 2n`, `inr n ↦ 2n + 1`) or HoTT `Sum` encode-decode
     // gives constructive `Int.isSet : IsSetGrpd Int` without UIP!
     // Using HoTT encode-decode on `Int = Sum Nat Nat`:
@@ -256,7 +265,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
     elabTheorem(env, {
       name: 'nat_isSet',
       ty: E.core(isSetGrpdG(natG)),
-      proof: E.core(natIsSetProof),
+      proof: E.core(ordinary ? natIsSetFromUnit(globalRef('Unit.isProp')) : natIsSetProof),
     });
 
     const intReflCodeTerm = lamG('z', intTerm, (z) =>
@@ -637,7 +646,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       body: E.core(circleLoop),
     });
 
-    elabTheorem(env, {
+    if (!ordinary) elabTheorem(env, {
       name: 'isGroupoid',
       ty: E.pi(
         [E.exp('x', E.circle()), E.exp('y', E.circle())],
@@ -646,7 +655,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       proof: E.core(circleIsGroupoid),
     });
 
-    const uaSuccTerm = uaG(
+    const uaSuccTerm = ordinary ? globalRef('NativeValues.step') : uaG(
       0,
       intTerm,
       intTerm,
@@ -1321,7 +1330,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
     });
 
     // Categorical Path-groupoid view: `Obj(Hom(Path(Circle), base, base)) ≃ Int`
-    elabDef(env, {
+    if (!ordinary) elabDef(env, {
       name: 'homPathEquivInt',
       ty: E.core(inverseDataG(objGrpd(homCat(pathCircleCat, circleBase, circleBase)), intTerm)),
       body: E.ident('Circle.loopSpaceEquivInt'),
@@ -1418,6 +1427,8 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       ),
     });
 
+    if (ordinary) return;
+
     // Contrast with `WalkingEnd`: `Circle.loop` IS a categorical isomorphism in `Path(Circle)`!
     const leftInvLawTy = eqG(
       circleLoopSpaceG,
@@ -1462,6 +1473,8 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       ),
     });
   });
+
+  if (ordinary) return env;
 
   // ==========================================================================
   // 5. Three-Pillar Bridge: `WalkingEnd -> Path(Circle)` Group Completion & Monodromy

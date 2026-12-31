@@ -1,0 +1,45 @@
+/- Literal J, the canonical forward map and its chosen inverse.
+   The family may inspect the proof connecting its two types. -/
+import Native.Values
+namespace Literal
+
+def p := NativeValues.flip
+def direct := Eq.rec.{1,0} Type Bool (fun X _ => X) true Bool p
+def constant := Eq.rec.{1,0} Type Bool (fun _ _ => Nat) 8 Bool p
+def atTurn := Equiv.fromPath Bool Bool p
+def forward := atTurn.fst true
+def backward := (atTurn.snd true).fst.fst
+def shift := Equiv.fromPath Int Int NativeValues.step
+def successor := shift.fst Int.zero
+def predecessor := (shift.snd Int.zero).fst.fst
+
+def endomorphism (X Y : Type) (q : X = Y) (s : X -> X) :=
+  Eq.rec.{1,0} Type X (fun Z _ => Z -> Z) s Y q
+def constantInput := endomorphism Bool Bool p (fun _ => true) false
+def identity := endomorphism Bool Bool p (fun x => x) false
+def plus := endomorphism Int Int NativeValues.step (fun _ => Int.ofNat 2) Int.zero
+def minus := endomorphism Int Int (Eq.symm NativeValues.step) (fun _ => Int.ofNat 2) Int.zero
+def underFunction :=
+  let w := Eq.ap.{1} Type Type (fun Z => Z -> Z) Int Int NativeValues.step
+  (coe w (fun _ => Int.ofNat 2)) Int.zero
+
+def graph (X Y : Type) (x : X) (q : X = Y) (h : x = x) :=
+  Eq.rec.{1,0} Type X (fun Z r => Sigma (z : Z), coe r x = z) (x,h) Y q
+def pair := graph Bool Bool true p rfl
+def first := pair.fst
+def label := pair.snd
+def atIdentity := Eq.rec.{1,0} Type Bool (fun T q => forall (x : T), x = x)
+  (fun _ => rfl) Bool p true
+
+def inverse (X Y : Type) (e : X ≃ Y) (z : Y) :=
+  ((Equiv.fromPath X Y (Native.ua X Y e)).snd z).fst.fst
+
+theorem sends (X Y : Type) (e : X ≃ Y) (x : X) :
+    (Equiv.fromPath X Y (Native.ua X Y e)).fst x = e.fst x := rfl
+theorem returns (X Y : Type) (e : X ≃ Y) (y : Y) :
+    inverse X Y e y = (e.snd y).fst.fst := rfl
+theorem function (X Y : Type) (e : X ≃ Y) (s : X -> X) (z : Y) :
+    endomorphism X Y (Native.ua X Y e) s z = e.fst (s (e.snd z).fst.fst) := rfl
+theorem onLabel (X Y : Type) (e : X ≃ Y) (x : X) (h : x = x) :
+    graph X Y x (Native.ua X Y e) h = (e.fst x,congrArg e.fst h) := rfl
+end Literal

@@ -1,0 +1,95 @@
+/- A based equivalence of the circle with the suspension of Bool.
+   The two pole functions take an arbitrary unit. Their values
+   are compared to the chosen point by a contraction using J. -/
+import Native.Circle
+import Paths.UniverseSquare
+namespace Poles
+def K (b : Bool) := tt
+def S := Pushout Unit Unit Bool K K
+def left (u : Unit) : S := Pushout.inl Unit Unit Bool K K u
+def right (u : Unit) : S := Pushout.inr Unit Unit Bool K K u
+def N := left tt
+def P := right tt
+def meridian (t : Bool) : N = P := Pushout.glue Unit Unit Bool K K t
+def loop := Eq.trans (meridian true) (Eq.symm (meridian false))
+def base := Circle.base
+def edge (t : Bool) : base = base := if t then Circle.loop else rfl
+def to : S -> Circle :=
+  Pushout.recU1 Unit Unit Bool K K Circle (fun _ => base) (fun _ => base) edge
+def back : Circle -> S := Circle.recU1 S N loop
+
+theorem toEdge (t : Bool) : congrArg to (meridian t) = edge t :=
+  Pushout.recGlueBetaU1 Unit Unit Bool K K Circle (fun _ => base) (fun _ => base) edge t
+theorem backLoop : congrArg back Circle.loop = loop :=
+  Circle.recLoopBetaU1 S N loop
+
+def from (t : Bool) := congrArg back (edge t)
+def compose (t : Bool) := congrArg (fun (x : S) => back (to x)) (meridian t)
+
+theorem south : compose false = rfl :=
+  congrArg (fun (p : base = base) => congrArg back p) (toEdge false)
+theorem north : compose true = loop :=
+  Eq.trans (congrArg (fun (p : base = base) => congrArg back p) (toEdge true)) backLoop
+
+theorem around : congrArg to loop = Circle.loop :=
+  let c := congrArg to (meridian false)
+  let f := fun (p : base = base) => Eq.trans p (Eq.symm c)
+  Eq.trans (congrArg f (toEdge true))
+    (congrArg (fun (p : base = base) => Eq.trans Circle.loop (Eq.symm p)) (toEdge false))
+
+theorem joined : congrArg (fun (x : Circle) => to (back x)) Circle.loop = Circle.loop :=
+  Eq.trans (congrArg (fun (p : N = N) => congrArg to p) backLoop) around
+
+-- Transport a label and correct both ends.
+def moved (X : Type) (f : X -> X) (x y : X) (p : x = y) (r : f x = x) :
+    coe (Eq.ap.{1} X Type (fun z => f z = z) x y p) r =
+      Eq.trans (Eq.symm (congrArg f p)) (Eq.trans r p) :=
+  Eq.rec X x (fun w q => coe (Eq.ap.{1} X Type (fun z => f z = z) x w q) r =
+    Eq.trans (Eq.symm (congrArg f q)) (Eq.trans r q)) rfl y p
+
+def contract (u : Unit) : tt = u :=
+  Eq.rec Bool true (fun x p => tt = ((x,p) : Unit)) rfl u.fst u.snd
+def composite (x : S) := back (to x)
+def F (x : S) := composite x = x
+def l (u : Unit) : F (left u) := congrArg left (contract u)
+def r (u : Unit) : F (right u) := Eq.trans (meridian false) (congrArg right (contract u))
+
+def fix (t : Bool) (p : N = N) := Eq.trans (Eq.symm p) (meridian t)
+theorem reduce (t : Bool) : fix t (compose t) = meridian false := by
+  cases t with
+  | false => exact congrArg (fix false) south
+  | true =>
+    exact Eq.trans (congrArg (fix true) north)
+      (congrArg (fun (q : P = P) => Eq.trans (meridian false) q)
+        (ContractedRows.cancel S N P (meridian true)))
+
+def close (t : Bool) : coe (Eq.ap.{1} S Type F N P (meridian t)) (l tt) = r tt :=
+  Eq.trans (moved S composite N P (meridian t) rfl) (reduce t)
+def unit (x : S) : back (to x) = x := Suspension.eliminate F l r close x
+
+def rotate (x : Circle) := to (back x)
+def other (x : Circle) := rotate x = x
+def complete :
+    coe (Eq.ap.{1} Circle Type other base base Circle.loop) (rfl : base = base) = rfl :=
+  let G := fun (p : base = base) => Eq.trans (Eq.symm p) Circle.loop
+  Eq.trans (moved Circle rotate base base Circle.loop rfl)
+    (Eq.trans (congrArg G joined) (ContractedRows.cancel Circle base base Circle.loop))
+def counit (x : Circle) : to (back x) = x := Circle.eliminate other rfl complete x
+def points : S ≃ Circle := Equiv.ofInverseData S Circle (to,(back,(unit,counit)))
+
+def L := N = N
+def C := base = base
+def read (p : L) := congrArg to p
+def write (q : C) := congrArg back q
+theorem undo (p : L) : write (read p) = p :=
+  SquareSides.natural S composite unit N N p
+theorem redo (q : C) : read (write q) = q :=
+  SquareSides.natural Circle rotate counit base base q
+def loops : L ≃ C := Equiv.ofInverseData L C (read,(write,(undo,redo)))
+
+def circle : C ≃ Int := Equiv.ofInverseData C Int Circle.loopSpaceEquivInt
+def suspension : L ≃ Int := Equiv.comp L C Int circle loops
+theorem onLoop (p : L) : suspension.fst p = Circle.encodeBase (read p) := rfl
+theorem onInt (n : Int) :
+    Equiv.inverse L Int suspension n = write (Circle.decodeBase n) := rfl
+end Poles

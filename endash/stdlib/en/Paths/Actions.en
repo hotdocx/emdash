@@ -1,0 +1,96 @@
+/- Named transport. The path is selected from a specified action and
+   its unit proof. The comparison records its relation to ordinary ap. -/
+import Paths.ActionLaws
+import Paths.DirectedProduct
+open FamilyAction
+namespace Actions
+
+def Spec (I : Type 1) (F : I -> Type) := Sigma (a : Action I F), AtId I F a
+
+def path (I : Type 1) (F : I -> Type) (d : Spec I F) := select I F d.fst d.snd
+
+theorem agrees (I : Type 1) (F : I -> Type) (d : Spec I F) (i j : I) (p : i = j) :
+    ordinary I F i j p = path I F d i j p := compare I F d.fst d.snd i j p
+
+theorem up (I : Type 1) (F : I -> Type) (d : Spec I F) (i j : I) (p : i = j) (x : F i) :
+    coe (path I F d i j p) x = d.fst i j p x := rfl
+
+theorem down (I : Type 1) (F : I -> Type) (d : Spec I F) (i j : I) (p : i = j) (y : F j) :
+    coe (Eq.symm (path I F d i j p)) y = d.fst j i (Eq.symm p) y := rfl
+
+def constant (I : Type 1) (K : Type) : Spec I (fun _ => K) :=
+  (fun _ _ _ x => x,fun _ _ => rfl)
+
+def generic (I : Type 1) (F : I -> Type) : Spec I F :=
+  (fun i j p x => coe (ordinary I F i j p) x,fun _ _ => rfl)
+
+def reindex (W I : Type 1) (F : I -> Type) (d : Spec I F) (s : W -> I) :
+    Spec W (fun w => F (s w)) :=
+  (fun i j p => d.fst (s i) (s j) (UniverseCells.ap W I s i j p),fun i => d.snd (s i))
+
+def projection (I : Type 1) (A : I -> Type) (F : I -> Type) (d : Spec I F) :
+    Spec (MovingProduct.Args I A) (fun z => F z.fst) :=
+  reindex (MovingProduct.Args I A) I F d (fun z => z.fst)
+
+def product (I : Type 1) (A : I -> Type) (B : MovingProduct.Args I A -> Type) :
+    Spec I (MovingProduct.sections I A B) :=
+  (MovingProduct.act I A B,fun _ _ => rfl)
+
+def sum (I : Type 1) (A : I -> Type) (B : MovingProduct.Args I A -> Type) (i : I) :=
+  Sigma (x : A i), B (i,x)
+
+def push (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (x : A i) : A j :=
+  coe (ordinary I A i j p) x
+
+def lift (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (x : A i) :
+    ((i,x) : MovingProduct.Args I A) = (j,push I A i j p x) :=
+  Eq.rec.{1,1} I i (fun k q => ((i,x) : MovingProduct.Args I A) = (k,push I A i k q x)) rfl j p
+
+def pair (I : Type 1) (A : I -> Type) (B : MovingProduct.Args I A -> Type) :
+    Spec I (sum I A B) :=
+  (fun i j p z =>
+    let y := push I A i j p z.fst
+    (y, coe (ordinary (MovingProduct.Args I A) B (i,z.fst) (j,y) (lift I A i j p z.fst)) z.snd),
+   fun _ _ => rfl)
+
+-- The input action can vary independently of the result family.
+def exponent (I : Type 1) (A B : I -> Type) (a : Spec I A) (b : Spec I B) :
+    Spec I (fun i => A i -> B i) :=
+  (fun i j p f y => b.fst i j p (f (a.fst j i (Eq.symm p) y)),
+   fun i f => by
+     funext x
+     exact Eq.trans (b.snd i (f (a.fst i i rfl x))) (congrArg f (a.snd i x)))
+
+end Actions
+
+open DirectedProduct
+namespace SignedAction
+def product (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0)) :
+    Actions.Spec I (DirectedProduct.sections I A B) := (DirectedProduct.act I A B,fun _ _ => rfl)
+
+def sum (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0)) (i : I) :=
+  Sigma (x : A.map0 i), B.map0 (i,x)
+
+def forward (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j) (x : A.map0 i) :
+    Hom (S I A) (i,x) (j,(A.map1 i j p) x) := (p,rfl)
+
+def pair (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0)) :
+    Actions.Spec I (sum I A B) :=
+  (fun i j p z =>
+    let y := (A.map1 i j p) z.fst
+    (y,(B.map1 (i,z.fst) (j,y) (forward I A i j p z.fst)) z.snd),
+   fun _ _ => rfl)
+
+theorem triangle (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (i j : I) (p : i = j) (x : A.map0 i) :
+    congrArg (A.map1 i j p) (witness I A j i (Eq.symm p) x) =
+      witness I A i j p ((A.map1 i j p) x) :=
+  Eq.rec.{1,0} I i (fun k q =>
+    congrArg (A.map1 i k q) (witness I A k i (Eq.symm q) x) =
+      witness I A i k q ((A.map1 i k q) x)) rfl j p
+
+theorem inverseTriangle (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j : I) (p : i = j) (y : A.map0 j) :
+    congrArg (A.map1 j i (Eq.symm p)) (witness I A i j p y) =
+      witness I A j i (Eq.symm p) (pull I A i j p y) :=
+  triangle I A j i (Eq.symm p) y
+end SignedAction

@@ -40,6 +40,8 @@ export declare class EndashModeError extends Error {
     constructor(code: 'UNBOUND_VARIABLE' | 'UNBOUND_GLOBAL' | 'DUPLICATE_GLOBAL_DECL' | 'DUALITY_LOCK_MISMATCH' | 'MODE_MISMATCH' | 'STAGE_EXCHANGE_FORBIDDEN' | 'LAX_DIAGONAL_FORBIDDEN' | 'DUALITY_POLARITY_FORBIDDEN', message: string);
 }
 export interface GlobalDeclEntry {
+    /** The judgment in which type, value and all dependencies were checked. */
+    readonly ordinary: boolean;
     readonly name: string;
     readonly kind: 'def' | 'theorem' | 'axiom';
     readonly typeTerm: Term;
@@ -59,10 +61,13 @@ export interface GlobalDeclEntry {
  * cyclic or forward-referencing declarations are structurally impossible (`NC-7a`).
  */
 export declare class GlobalEnv {
+    readonly ordinary: boolean;
     private readonly decls_;
     private readonly values_;
     private constructor();
     static empty(): GlobalEnv;
+    /** An ordinary groupoidal signature. Never reuse a directed derivation here. */
+    static ordinaryPaths(): GlobalEnv;
     has(name: string): boolean;
     get(name: string): GlobalDeclEntry | undefined;
     valueMap(): ReadonlyMap<string, Value>;

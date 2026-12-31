@@ -1,0 +1,109 @@
+/- Descend a classifier to the actual set truncation. The
+   constructor computation and the two inverse laws are separate. -/
+import Native.Poles
+namespace Classes
+
+def set (X : Type) (p : IsProp X) : IsSetGrpd X :=
+  fun x y r s =>
+    let c : FibreLaws.Contr X := (x,p x)
+    Eq.trans (Eq.symm (ContractedRows.determine X c x y r))
+      (ContractedRows.determine X c x y s)
+
+def read (X : Type) (e : X ≃ Int) : Trunc0 X -> Int :=
+  Trunc0.eliminate X (fun _ => Int) (fun _ => Int.isSet) e.fst
+def write (X : Type) (e : X ≃ Int) (n : Int) :=
+  Trunc0.mk X (Equiv.inverse X Int e n)
+theorem unit (X : Type) (e : X ≃ Int) (u : Trunc0 X) :
+    write X e (read X e u) = u :=
+  let M := fun (t : Trunc0 X) => write X e (read X e t) = t
+  Trunc0.eliminate X M (fun t => set (M t) (Trunc0.isSet X (write X e (read X e t)) t))
+    (fun x => congrArg (fun (a : X) => Trunc0.mk X a) (Equiv.unit X Int e x)) u
+theorem counit (X : Type) (e : X ≃ Int) (n : Int) :
+    read X e (write X e n) = n := Equiv.counit X Int e n
+def view (X : Type) (e : X ≃ Int) : Trunc0 X ≃ Int :=
+  Equiv.ofInverseData (Trunc0 X) Int (read X e,(write X e,(unit X e,counit X e)))
+def identify (X : Type) (e : X ≃ Int) := Native.ua (Trunc0 X) Int (view X e)
+def observe (X : Type) (e : X ≃ Int) (u : Trunc0 X) := coe (identify X e) u
+def make (X : Type) (e : X ≃ Int) (n : Int) := coe (Eq.symm (identify X e)) n
+theorem value (X : Type) (e : X ≃ Int) (p : X) :
+    observe X e (Trunc0.mk X p) = e.fst p := rfl
+theorem inverse (X : Type) (e : X ≃ Int) (n : Int) :
+    make X e n = write X e n := rfl
+
+def combine (X : Type) (m : X -> X -> X) (a b : Trunc0 X) : Trunc0 X :=
+  let run := Trunc0.eliminate X (fun _ => Trunc0 X) (fun _ => Trunc0.isSet X)
+  run (fun p => run (fun q => Trunc0.mk X (m p q)) b) a
+
+-- Integer addition by signed iteration on the second operand.
+def up (x : Int) := Iteration.natural (fun _ => Int) x (fun _ => Int.succ)
+def down (x : Int) := Iteration.natural (fun _ => Int) (Int.pred x) (fun _ => Int.pred)
+def add (x z : Int) : Int := by
+  cases z with
+  | inl n => exact up x n
+  | inr n => exact down x n
+
+def Compatible (X : Type) (e : X ≃ Int) (m : X -> X -> X) :=
+  forall (p q : X), e.fst (m p q) = add (e.fst p) (e.fst q)
+theorem preserves (X : Type) (e : X ≃ Int) (m : X -> X -> X)
+    (h : Compatible X e m) (a b : Trunc0 X) :
+    observe X e (combine X m a b) = add (observe X e a) (observe X e b) :=
+  let F := fun (u v : Trunc0 X) => observe X e (combine X m u v)
+  let G := fun (u v : Trunc0 X) => add (observe X e u) (observe X e v)
+  let M := fun (u v : Trunc0 X) => F u v = G u v
+  let s := fun (u v : Trunc0 X) => set (M u v) (Int.isSet (F u v) (G u v))
+  Trunc0.eliminate X (fun u => M u b) (fun u => s u b)
+    (fun p => Trunc0.eliminate X (M (Trunc0.mk X p)) (s (Trunc0.mk X p)) (h p) b) a
+
+end Classes
+
+open Classes
+namespace Winding
+
+def C := Poles.C
+def L := Poles.L
+def wind := Circle.encodeBase
+def times (p q : C) := Eq.trans p q
+def multiply (p q : L) := Eq.trans p q
+theorem positive (p : C) (n : Nat) :
+    wind (times p (Circle.loopPowNat n)) = up (wind p) n := by
+  induction n with
+  | zero => exact rfl
+  | succ k ih =>
+    exact Eq.trans (Circle.encodeBase_trans_loop (times p (Circle.loopPowNat k)))
+      (congrArg Int.succ ih)
+theorem negative (p : C) (n : Nat) :
+    wind (times p (Circle.invLoopPowNat n)) = down (wind p) n := by
+  induction n with
+  | zero => exact Circle.encodeBase_trans_inv_loop p
+  | succ k ih =>
+    exact Eq.trans (Circle.encodeBase_trans_inv_loop (times p (Circle.invLoopPowNat k)))
+      (congrArg Int.pred ih)
+
+def word (p : C) (n : Int) :
+    wind (times p (Circle.decodeBase n)) = add (wind p) n := by
+  cases n with
+  | inl k => exact positive p k
+  | inr k => exact negative p k
+
+theorem circle : Compatible C Poles.circle times :=
+  fun p q =>
+    let K := fun (w : C) => wind (times p w)
+    Eq.trans (congrArg K (Eq.symm (Circle.decodeBase_encodeBase q))) (word p (wind q))
+theorem suspension : Compatible L Poles.suspension multiply :=
+  fun p q => circle (Poles.read p) (Poles.read q)
+
+def classify := view C Poles.circle
+def classifySuspension := view L Poles.suspension
+def count := observe C Poles.circle
+def countSuspension := observe L Poles.suspension
+def product := combine C times
+def productSuspension := combine L multiply
+
+theorem unit : count (Trunc0.mk C rfl) = Int.zero := rfl
+theorem unitSuspension : countSuspension (Trunc0.mk L rfl) = Int.zero := rfl
+theorem hom (a b : Trunc0 C) : count (product a b) = add (count a) (count b) :=
+  preserves C Poles.circle times circle a b
+theorem homSuspension (a b : Trunc0 L) :
+    countSuspension (productSuspension a b) = add (countSuspension a) (countSuspension b) :=
+  preserves L Poles.suspension multiply suspension a b
+end Winding

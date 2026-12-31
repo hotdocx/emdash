@@ -69,7 +69,7 @@ strict calculus uses the following four choices.
    `Catd_u(K) := Functor(K, Cat_cart(u))`,
    displayed functors are lax 1-transfors `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, dependent products `Π_K E` are lax sections out of `Const_K(𝟙_cat)` (satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and covariant/contravariant Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` alternate base variance **2-periodically** across iterated `Hom` categories.
 4. **Explicit Trusted Core vs. Untrusted Elaboration & LCF Computer Algebra**:
-   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`218` AST constructors, `185` semantic `Value` tags, `7` judgment forms) verified by a `33,972 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
+   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`220` AST constructors, `186` semantic `Value` tags, `7` judgment forms) verified by a `34,978 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
 
 ### 1.2 Presentation Methodology
 
@@ -313,6 +313,58 @@ proofs. Each projection computes its supplied path. Composition and
 reversal act on each coordinate. Independent coordinates are ordered
 left before right. Two inductions compare this operation with the
 ordinary sequential construction using `ap`.
+
+#### Structural observations of identity
+
+`Paths.RelatedInputs` compares a path of dependent functions with
+an action on two arguments and a path between them. Its reflexive
+action still moves the input. For a dependent pair the second field
+of the observation lies over the first path. With both ends of a path
+moving, `Paths.Identity` compares the two pastes around the square.
+For a universe path `Paths.UniverseLevels` computes both transport
+maps and gives an equivalence between paths of such paths and paths
+of their maps. The latter comparison uses the existing univalence
+principle.
+
+Each observation is a representation by an equivalence. In
+`Paths.Presentation` the triple consisting of a path, a code and their
+comparison retains the label under dependent elimination. At the
+presented reflexive path this eliminator computes. For codes alone
+the analogous law in `Paths.Elimination` is propositional.
+
+A chosen action in `Paths.Transport` is compared to ordinary
+transport by a path. In particular the pointwise computation of a
+chosen function action is not a reduction of an arbitrary coerced
+function. A known conversion limitation concerns a composite change
+of two coordinates. Pair normalization can order the two changes
+differently from nested coercions. A generic proof by reflexivity
+of composition under ap can fail after substitution of these changes.
+Use the proved `Transport.interchange` to compare the two orders.
+
+#### The separate ordinary signature
+
+Write `U` for `Type i`. Unit is the total of `true = b` over Booleans
+`b`, with point `(true, refl)`. A pair moves along its first path and
+then its second. The opposite order has a proof by path induction.
+There is no directed interchange in this signature.
+
+Two trusted introductions give paths in `U`. For `C : A → U` and a
+contraction of each `C x`, `Telescope.drop` identifies the total of C
+with A. Forward transport projects and reverse transport inserts the
+chosen centre. For `R : A → B → U`, `Telescope.swap` exchanges x and y
+in the iterated total of `R x y`. In either direction the third field
+travels unchanged. These paths together with their transport rules have
+univalence strength. The library theorem `Native.univalence` concerns
+the canonical map defined by J. Its empty axiom list records declared
+dependencies within this signature.
+
+For J based at a, inspect the motive at a fresh endpoint b and a fresh
+proof of `a = b`. A constant motive returns the starting datum. For the
+universe endpoint motive, J transports that datum along the supplied
+path. A dependent pair moves its second field over the actual first
+section. A varying function uses the inverse lift of its argument and
+a correction at the target. Opaque motives can stay neutral. The rules
+establish neither a normalization theorem nor a global model.
 
 ### 4.3 Higher Inductive ∞-Groupoids (`𝕊¹`, `Pushout`, `‖X‖₀`, `Trunc(d, X)`)
 
@@ -1203,9 +1255,9 @@ question of termination for the full calculus.
 
 | Property | Status in `endash` |
 | --- | --- |
-| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `33,972 LOC` TCB) |
+| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `34,978 LOC` TCB) |
 | Concrete internal consistency witnesses (`WalkingEnd` modeled by `(ℕ, +, 0)` and `List(Unit)`; `¬IsSet(𝕊¹)`; `¬IsIso(WalkingEnd.loop)`; `¬IsIso(WalkingArrow.seg)`) | **Machine-checked** (`0` axioms) |
-| Regression coverage (`NC-1` through `NC-52b`, 335 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
+| Regression coverage (`NC-1` through `NC-52b`, 361 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
 | User-extensible general schema for arbitrary higher-dimensional directed HIT cell complexes | **Open research boundary** (each active directed/topos HIT is individually specified in the kernel) |
 | Global strong normalization, canonicity, & decidability of conversion across the full combined calculus | **Open metatheoretic research questions** |
 | Denotational soundness & completeness in a full weak `(∞, ω)`-category / `(∞, 2)`-sheaf model | **Open metatheoretic research question** |

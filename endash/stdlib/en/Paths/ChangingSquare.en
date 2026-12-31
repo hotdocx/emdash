@@ -1,0 +1,88 @@
+/- Package the vertices and relation evidence before varying them.
+   A path of these records moves the ambient types as well. -/
+import Paths.Cube
+open Correspondence
+namespace ChangingSquare
+def Point := Sigma (X : Type), X
+def Edge (x y : Point) := Sigma (R : x.fst -> y.fst -> Type), Both x.fst y.fst R
+def image (x y : Point) (e : Edge x y) := to x.fst y.fst e.fst e.snd
+
+structure Square where
+  a : Point
+  b : Point
+  c : Point
+  d : Point
+  f : Edge a b
+  g : Edge c d
+  u : Edge a c
+  v : Edge b d
+  h : forall (x : a.fst), image b d v (image a b f x) = image c d g (image a c u x)
+  r : f.fst a.snd b.snd
+  s : g.fst c.snd d.snd
+  p : u.fst a.snd c.snd
+
+def boundary (t : Square) : Cube.Boundary :=
+  let F := Frames.original t.a.fst t.b.fst t.c.fst t.d.fst
+    t.f.fst t.g.fst t.u.fst t.v.fst t.f.snd t.g.snd t.u.snd t.v.snd
+    t.h t.a.snd t.b.snd t.c.snd t.d.snd
+  (F,(t.r,(t.s,t.p)))
+
+def solve (t : Square) : Cube.Face (boundary t) := Cube.solve (boundary t)
+
+def missing (t : Square) : t.v.fst t.b.snd t.d.snd := (solve t).fst
+
+-- The graph computation supplies a path, then the inverse of the
+-- fibrewise comparison restores the original witness.
+def encoded (x y : Point) (e : Edge x y) (r : e.fst x.snd y.snd) :=
+  (right x.fst y.fst e.fst e.snd x.snd y.snd).fst r
+
+def side (t : Square) :=
+  Eq.trans (Eq.symm (congrArg (image t.b t.d t.v) (encoded t.a t.b t.f t.r)))
+    (Eq.trans (t.h t.a.snd) (Eq.trans
+      (congrArg (image t.c t.d t.g) (encoded t.a t.c t.u t.p))
+      (encoded t.c t.d t.g t.s)))
+
+theorem compute (t : Square) :
+    let x := t.b
+    let y := t.d
+    let e := t.v
+    let Q := e.fst x.snd y.snd
+    Equiv.inverse Q (image x y e x.snd = y.snd)
+      (right x.fst y.fst e.fst e.snd x.snd y.snd) (side t) = missing t := rfl
+
+theorem recover (t : Square) :
+    encoded t.b t.d t.v (missing t) = side t :=
+  let x := t.b
+  let y := t.d
+  let e := t.v
+  Equiv.counit (e.fst x.snd y.snd) (image x y e x.snd = y.snd)
+    (right x.fst y.fst e.fst e.snd x.snd y.snd) (side t)
+
+def change (t u : Square) (p : t = u) :=
+  eqApU1 Square Cube.Boundary boundary t u p
+
+def cube (t u : Square) (p : t = u) :=
+  Cube.witness (boundary t) (boundary u) (change t u p)
+
+def otherAxis (t u : Square) (p : t = u) :=
+  let x := boundary t
+  let y := boundary u
+  Cube.witness (Cube.turn x (solve t)) (Cube.turn y (solve u))
+    (Cube.rotatedBoundary x y (change t u p))
+
+theorem orders (t u : Square) (p : t = u) :
+    Cube.Orders (boundary t) (boundary u) (change t u p) :=
+  Cube.orders (boundary t) (boundary u) (change t u p)
+
+-- A client depending on the original witness can also move directly
+-- along a path of complete input records.
+def result (t : Square) := t.v.fst t.b.snd t.d.snd
+def move (t u : Square) (p : t = u) :
+    Eq.ndrec.{1,0} Square t result (missing t) u p = missing u :=
+  Eq.rec.{1,0} Square t (fun w r =>
+    Eq.ndrec.{1,0} Square t result (missing t) w r = missing w) rfl u p
+
+theorem dependent (t u : Square) (p : t = u) (P : result u -> Type)
+    (z : P (Eq.ndrec.{1,0} Square t result (missing t) u p)) : P (missing u) :=
+  Eq.ndrec (result u) (Eq.ndrec.{1,0} Square t result (missing t) u p) P z (missing u) (move t u p)
+end ChangingSquare

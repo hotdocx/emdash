@@ -1,0 +1,29 @@
+/- Retain the exchanged triple before the last projection.
+   Every operation below applies also to the correspondence
+   between two unknown sides, with the same type of labels. -/
+import Native.Universe
+namespace TransportedLabel
+
+def row.{i} (A B : Type i) (R : A -> B -> Type i) (c : Native.Both.{i} A B R) (a : A) :
+    Sigma (b : B), Sigma (x : A), R x b :=
+  let d := Telescope.drop.{i} A (fun x => Sigma (y : B), R x y) c.fst
+  coe.{i} (Telescope.swap.{i} A B R) (coe.{i} (Eq.symm.{i+1} d) a)
+
+def col.{i} (A B : Type i) (R : A -> B -> Type i) (c : Native.Both.{i} A B R) (b : B) :
+    Sigma (a : A), Sigma (y : B), R a y :=
+  let d := Telescope.drop.{i} B (fun y => Sigma (x : A), R x y) c.snd
+  coe.{i} (Eq.symm.{i+1} (Telescope.swap.{i} A B R)) (coe.{i} (Eq.symm.{i+1} d) b)
+
+def send.{i} (A B : Type i) (R : A -> B -> Type i)
+    (c : Native.Both.{i} A B R) (a : A) : Sigma (b : B), R a b :=
+  (coe.{i} (Native.cross.{i} A B R c) a,(row.{i} A B R c a).snd.snd)
+
+def pull.{i} (A B : Type i) (R : A -> B -> Type i)
+    (c : Native.Both.{i} A B R) (b : B) : Sigma (a : A), R a b :=
+  (coe.{i} (Eq.symm.{i+1} (Native.cross.{i} A B R c)) b,(col.{i} A B R c b).snd.snd)
+
+theorem forward.{i} (A B : Type i) (R : A -> B -> Type i) (c : Native.Both.{i} A B R) (a : A) :
+    send.{i} A B R c a = (c.fst a).fst := rfl
+theorem reverse.{i} (A B : Type i) (R : A -> B -> Type i) (c : Native.Both.{i} A B R) (b : B) :
+    pull.{i} A B R c b = (c.snd b).fst := rfl
+end TransportedLabel

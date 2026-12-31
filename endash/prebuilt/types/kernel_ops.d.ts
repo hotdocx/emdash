@@ -2,9 +2,9 @@
  * Core Semantic Operations, Došen Spine Normalizer, Leibniz Laxity Evaluator,
  * 2-Periodic Polarized Sigma, and Type-Directed Conversion (`conv`) for `endash`.
  */
-import { CommaMode, DirectedHead, Term, SigmaPolarity } from './ast';
+import { CommaMode, DirectedHead, TelescopeHead, Term, SigmaPolarity } from './ast';
 import { Duality, NonCartTransfMode, TransfMode, NaturalMode } from './duality';
-import { VBaseCellCatCore, VCat, VCatCore, VCellSpine, VCommaCatCore, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VModifCatCore, VNeutral, VPathAtom, VPathSpine, VStructCatCore, VStructHomSpine, VTransf, VTransfCatCore, Value } from './value';
+import { VBaseCellCatCore, VCat, VCatCore, VCellSpine, VCommaCatCore, VFun, VGluedHead, VGrpd, VGrpdWhnf, VModif, VModifCatCore, VNeutral, VPathAtom, VPathOperations, VPathSpine, VStructCatCore, VStructHomSpine, VTransf, VTransfCatCore, Value } from './value';
 export declare function familyUniverse(cod: VCat): number;
 export declare function mkCat(core: VCatCore, dual?: Duality): VCat;
 export declare function dualizeCat(sigma: Duality, cat: VCat): VCat;
@@ -53,24 +53,40 @@ export declare function mkObjVar(level: number, name: string, ty: VGrpd): Value;
  */
 export declare function mkFunVar(level: number, name: string, cat: VCat): Value;
 export declare function reflVal(ty: VGrpd, val: Value): VPathSpine;
+export declare function ordinaryUnit(): VGrpd;
+export declare function ordinaryPoint(): Value;
+export declare function orderedPairPath(p: VPathSpine, q: VPathSpine, image: typeof eqApVal): VPathSpine;
 export declare function pairPathVal(fst: VPathSpine, snd: VPathSpine): VPathSpine;
 export declare function normalizePairedPaths(atoms: readonly VPathAtom[]): readonly VPathAtom[];
 export declare function eqTransVal(ty: VGrpd, x: Value, _y: Value, z: Value, second: VPathSpine, first: VPathSpine): VPathSpine;
+export declare function invertPathAtom(atom: VPathAtom): VPathAtom;
 export declare function eqSymVal(ty: VGrpd, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
 export declare function formationVariable(name: string, ty: VGrpd): Value;
+export declare function freshProbeLevel(): number;
 export declare function eqApAtom(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, atom: VPathAtom): readonly VPathAtom[];
 export declare function eqApVal(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
 export declare function eqJVal(ty: VGrpd, base: Value, motive: (y: Value, p: Value) => VGrpd, reflCase: Value, target: Value, path: VPathSpine): Value;
 export declare function uaGrpdVal(level: number, fwdDom: VGrpd, fwdCod: VGrpd, toFn: Value, fromFn: Value, retrProof: Value, sectProof: Value): VPathSpine;
+export declare function telescopeConstant(head: TelescopeHead, ordinary: boolean | undefined): {
+    ty: VGrpd;
+    val: Value;
+};
+export declare function telescopeApplication(a: VPathAtom): {
+    head: TelescopeHead;
+    base: Value;
+    family: Value;
+    mark: Value;
+    inverse: boolean;
+} | undefined;
 export declare function coeAtomVal(level: number, atom: VPathAtom, cur: Value): Value;
 export declare function coeVal(level: number, _srcTy: VGrpd, _dstTy: VGrpd, tyPath: VPathSpine, val: Value): Value;
 export declare function piFunextVal(nameHint: string, dom: VGrpd, cod: (x: Value) => VGrpd, lhsFn: Value, rhsFn: Value, homotopy: Value): VPathSpine;
 export declare function piHapplyVal(nameHint: string, dom: VGrpd, cod: (x: Value) => VGrpd, lhsFn: Value, rhsFn: Value, fnPath: VPathSpine, arg: Value): VPathSpine;
-export declare function apdVal(ty: VGrpd, motiveLevel: number, fam: (v: Value) => VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
+export declare function apdVal(ty: VGrpd, motiveLevel: number, fam: (v: Value) => VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine, image?: VPathOperations): VPathSpine;
 export declare function circleLoopVal(): VPathSpine;
-export declare function circlePathOverLoopType(motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value): VGrpd;
-export declare function circleIndVal(nameHint: string, motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value, loopCase: Value, rawScrutinee: Value): Value;
-export declare function circleIndLoopBetaTypeAndVal(nameHint: string, motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value, loopCase: Value): {
+export declare function circlePathOverLoopType(motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value, image?: VPathOperations): VGrpd;
+export declare function circleIndVal(nameHint: string, motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value, loopCase: Value, rawScrutinee: Value, image?: VPathOperations): Value;
+export declare function circleIndLoopBetaTypeAndVal(nameHint: string, motiveLevel: number, motive: (x: Value) => VGrpd, baseCase: Value, loopCase: Value, image?: VPathOperations): {
     readonly ty: VGrpd;
     readonly val: Value;
 };
@@ -87,13 +103,13 @@ export declare function pushoutGlueVal(pushoutTy: Extract<VGrpd, {
 }>, point: Value): VPathSpine;
 export declare function pushoutPathOverGlueType(pushoutTy: Extract<VGrpd, {
     tag: 'v-pushout-grpd';
-}>, motiveLevel: number, motive: (u: Value) => VGrpd, inlCase: (a: Value) => Value, inrCase: (b: Value) => Value, point: Value): VGrpd;
+}>, motiveLevel: number, motive: (u: Value) => VGrpd, inlCase: (a: Value) => Value, inrCase: (b: Value) => Value, point: Value, image?: VPathOperations): VGrpd;
 export declare function pushoutIndVal(pushoutTy: Extract<VGrpd, {
     tag: 'v-pushout-grpd';
-}>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, inlNameHint: string, inlCase: (a: Value) => Value, inrNameHint: string, inrCase: (b: Value) => Value, glueNameHint: string, glueCase: (c: Value) => Value, rawScrutinee: Value): Value;
+}>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, inlNameHint: string, inlCase: (a: Value) => Value, inrNameHint: string, inrCase: (b: Value) => Value, glueNameHint: string, glueCase: (c: Value) => Value, rawScrutinee: Value, image?: VPathOperations): Value;
 export declare function pushoutIndGlueBetaTypeAndVal(pushoutTy: Extract<VGrpd, {
     tag: 'v-pushout-grpd';
-}>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, inlNameHint: string, inlCase: (a: Value) => Value, inrNameHint: string, inrCase: (b: Value) => Value, glueNameHint: string, glueCase: (c: Value) => Value, point: Value): {
+}>, motiveNameHint: string, motiveLevel: number, motive: (u: Value) => VGrpd, inlNameHint: string, inlCase: (a: Value) => Value, inrNameHint: string, inrCase: (b: Value) => Value, glueNameHint: string, glueCase: (c: Value) => Value, point: Value, image?: VPathOperations): {
     readonly ty: VGrpd;
     readonly val: Value;
 };

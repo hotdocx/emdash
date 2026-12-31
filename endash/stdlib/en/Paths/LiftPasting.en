@@ -1,0 +1,125 @@
+/- The composite changes direction at the input of dependent application.
+   Keep the comparison in the actual Hom of the signed total. -/
+import Paths.DirectedProduct
+open DirectedProduct
+namespace LiftPasting
+
+def composite (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k : I) (p : i = j) (q : j = k) (z : A.map0 k) :=
+  let y := pull I A j k q z
+  let x := pull I A i j p y
+  compCat (S I A) (i,x) (j,y) (k,z) (lift I A j k q z) (lift I A i j p y)
+
+def compare (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k : I) (p : i = j) (q : j = k) (z : A.map0 k) :
+    lift I A i k (Eq.trans p q) z = composite I A i j k p q z :=
+  Eq.rec.{1,1} I j (fun t r => forall (v : A.map0 t),
+    lift I A i t (Eq.trans p r) v = composite I A i j t p r v) (fun _ => rfl) k q z
+
+def basePath (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k : I) (p : i = j) (q : j = k) (z : A.map0 k) :
+    Eq.trans p q = Eq.trans p q :=
+  let x := pull I A i k (Eq.trans p q) z
+  let M := Obj (Hom (S I A) (i,x) (k,z))
+  let F := fun (h : M) => (sigmaFst (Path I) (family I A)).map1 (i,x) (k,z) h
+  UniverseCells.ap M (i = k) F (lift I A i k (Eq.trans p q) z)
+    (composite I A i j k p q z) (compare I A i j k p q z)
+
+theorem base (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k : I) (p : i = j) (q : j = k) (z : A.map0 k) :
+    basePath I A i j k p q z = rfl :=
+  Eq.rec.{1,1} I j (fun t r => forall (v : A.map0 t),
+    basePath I A i j t p r v = rfl) (fun _ => rfl) k q z
+
+def read (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (B : Functor (S I A) (GrpdCat 0)) (i j k : I) (p : i = j) (q : j = k)
+    (f : sections I A B i) (z : A.map0 k) :
+    let x := pull I A i k (Eq.trans p q) z
+    let t := (B.map1 (i,x) (k,z) (composite I A i j k p q z)) (f x)
+    act I A B i k (Eq.trans p q) f z = t :=
+  let x := pull I A i k (Eq.trans p q) z
+  let M := Obj (Hom (S I A) (i,x) (k,z))
+  let F := fun (h : M) => (B.map1 (i,x) (k,z) h) (f x)
+  UniverseCells.ap M (B.map0 (k,z)) F (lift I A i k (Eq.trans p q) z)
+    (composite I A i j k p q z) (compare I A i j k p q z)
+
+-- The application of the represented composite and two successive
+-- applications require a comparison even before varying the lifts.
+def successive (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (B : Functor (S I A) (GrpdCat 0)) (i j k : I) (p : i = j) (q : j = k)
+    (f : sections I A B i) (z : A.map0 k) :
+    let x := pull I A i k (Eq.trans p q) z
+    (B.map1 (i,x) (k,z) (composite I A i j k p q z)) (f x) =
+      act I A B j k q (act I A B i j p f) z :=
+  Eq.rec.{1,0} I j (fun t r => forall (v : A.map0 t),
+    let w := pull I A i t (Eq.trans p r) v
+    (B.map1 (i,w) (t,v) (composite I A i j t p r v)) (f w) =
+      act I A B j t r (act I A B i j p f) v) (fun _ => rfl) k q z
+
+def point (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (B : Functor (S I A) (GrpdCat 0)) (i j k : I) (p : i = j) (q : j = k)
+    (f : sections I A B i) (z : A.map0 k) :
+    act I A B i k (Eq.trans p q) f z = act I A B j k q (act I A B i j p f) z :=
+  Eq.trans (read I A B i j k p q f z) (successive I A B i j k p q f z)
+
+def whole (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (B : Functor (S I A) (GrpdCat 0)) (i j k : I) (p : i = j) (q : j = k)
+    (f : sections I A B i) :
+    act I A B i k (Eq.trans p q) f = act I A B j k q (act I A B i j p f) := by
+  funext z
+  exact point I A B i j k p q f z
+
+end LiftPasting
+
+open LiftPasting
+-- Apply one comparison inside each of the two possible pastes.
+namespace LiftTriple
+
+def first (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (w : A.map0 l) :=
+  let z := pull I A k l r w
+  let x := pull I A i k (Eq.trans p q) z
+  let M := Obj (Hom (S I A) (i,x) (k,z))
+  let N := Obj (Hom (S I A) (i,x) (l,w))
+  let F := fun (t : M) => compCat (S I A) (i,x) (k,z) (l,w) (lift I A k l r w) t
+  Eq.trans (compare I A i k l (Eq.trans p q) r w)
+    (UniverseCells.ap M N F (lift I A i k (Eq.trans p q) z)
+      (composite I A i j k p q z) (compare I A i j k p q z))
+
+def second (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (w : A.map0 l) :=
+  let y := pull I A j l (Eq.trans q r) w
+  let x := pull I A i j p y
+  let M := Obj (Hom (S I A) (j,y) (l,w))
+  let N := Obj (Hom (S I A) (i,x) (l,w))
+  let F := fun (t : M) => compCat (S I A) (i,x) (j,y) (l,w) t (lift I A i j p y)
+  Eq.trans (compare I A i j l p (Eq.trans q r) w)
+    (UniverseCells.ap M N F (lift I A j l (Eq.trans q r) w)
+      (composite I A j k l q r w) (compare I A j k l q r w))
+
+theorem paste (I : Type 1) (A : Functor (Path I) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (w : A.map0 l) :
+    first I A i j k l p q r w = second I A i j k l p q r w :=
+  Eq.rec.{1,1} I k (fun t s => forall (v : A.map0 t),
+    first I A i j k t p q s v = second I A i j k t p q s v) (fun _ => rfl) l r w
+end LiftTriple
+
+-- Check the corresponding equation for the actual transported functions.
+namespace FunctionTriple
+
+def first (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (f : sections I A B i) :=
+  Eq.trans (whole I A B i k l (Eq.trans p q) r f)
+    (congrArg (act I A B k l r) (whole I A B i j k p q f))
+
+def second (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (f : sections I A B i) :=
+  Eq.trans (whole I A B i j l p (Eq.trans q r) f)
+    (whole I A B j k l q r (act I A B i j p f))
+
+theorem paste (I : Type 1) (A : Functor (Path I) (GrpdCat 0)) (B : Functor (S I A) (GrpdCat 0))
+    (i j k l : I) (p : i = j) (q : j = k) (r : k = l) (f : sections I A B i) :
+    first I A B i j k l p q r f = second I A B i j k l p q r f :=
+  Eq.rec.{1,0} I k (fun t s =>
+    first I A B i j k t p q s f = second I A B i j k t p q s f) rfl l r
+end FunctionTriple

@@ -1,0 +1,90 @@
+/- A native modification compares complete squares. Its observation
+   on the identity need not be reflexivity by conversion. -/
+import Paths.Iterated
+import Yoneda.ArrowMap
+open ArrowMap
+open LocalFibre
+namespace IntervalPaths
+
+def normalize (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Native U V X Y d g) (m : modification U V X Y d g s t) :
+    read U V X Y d g s = read U V X Y d g t :=
+  Eq.trans (Eq.symm (compareRead U V X Y d g s s (WId.{1} (T U V X Y d g) s)))
+    (compareRead U V X Y d g s t m)
+
+theorem canonical (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (s t : Native U V X Y d g) (p : s = t) :
+    normalize U V X Y d g s t (fromPath.{1} (T U V X Y d g) s t p) =
+      BasedMap.ap.{1} (Native U V X Y d g) (Square U V X Y d g) (read U V X Y d g) s t p :=
+  let D := T U V X Y d g
+  let R := read U V X Y d g
+  let a := compareRead U V X Y d g s s (WId.{1} D s)
+  Eq.rec.{1,0} (Native U V X Y d g) s (fun v q =>
+    normalize U V X Y d g s v (fromPath.{1} D s v q) =
+      BasedMap.ap.{1} (Native U V X Y d g) (Square U V X Y d g) R s v q)
+    (BasedMap.cancel (Square U V X Y d g) (R s) (R s) a) t p
+
+def introduce (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (a b : Square U V X Y d g) (p : a = b) :
+    modification U V X Y d g (build U V X Y d g a) (build U V X Y d g b) :=
+  let f := build U V X Y d g
+  fromPath.{1} (T U V X Y d g) (f a) (f b)
+    (BasedMap.ap.{1} (Square U V X Y d g) (Native U V X Y d g) f a b p)
+
+theorem returns (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (a b : Square U V X Y d g) (p : a = b) :
+    normalize U V X Y d g (build U V X Y d g a) (build U V X Y d g b)
+      (introduce U V X Y d g a b p) = p :=
+  let f := build U V X Y d g
+  canonical U V X Y d g (f a) (f b)
+    (BasedMap.ap.{1} (Square U V X Y d g) (Native U V X Y d g) f a b p)
+
+-- A graph element includes the path certifying the introduction.
+-- Its native value, rather than just the square field, is observed.
+def paths (U V X Y : Type) (d : U -> V) (g : X -> Y) (s t : Graph U V X Y d g) :
+    (s = t) ≃ (read U V X Y d g s.snd.fst = read U V X Y d g t.snd.fst) :=
+  IteratedAction.next.{1} (Graph U V X Y d g) (Square U V X Y d g) (agreement U V X Y d g) s t
+
+def reconstruct (U V X Y : Type) (d : U -> V) (g : X -> Y) (s t : Graph U V X Y d g)
+    (m : modification U V X Y d g s.snd.fst t.snd.fst) : s = t :=
+  let p := normalize U V X Y d g s.snd.fst t.snd.fst m
+  ((paths U V X Y d g s t).snd p).fst.fst
+
+theorem recoversSquare (U V X Y : Type) (d : U -> V) (g : X -> Y) (s t : Graph U V X Y d g)
+    (m : modification U V X Y d g s.snd.fst t.snd.fst) :
+    (paths U V X Y d g s t).fst (reconstruct U V X Y d g s t m) =
+    normalize U V X Y d g s.snd.fst t.snd.fst m :=
+  ((paths U V X Y d g s t).snd (normalize U V X Y d g s.snd.fst t.snd.fst m)).fst.snd
+
+def higher (U V X Y : Type) (d : U -> V) (g : X -> Y) (s t : Graph U V X Y d g)
+    (p q : s = t) :=
+  let H := project U V X Y d g s = project U V X Y d g t
+  IteratedAction.next.{1} (s = t) H (paths U V X Y d g s t) p q
+
+-- On a fresh native input, beta still recovers exactly the observed
+-- square, including its naturality path. Lifting through read would
+-- require a path in its fibre, not just this equation.
+def again (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Native U V X Y d g) :=
+  build U V X Y d g (read U V X Y d g s)
+
+theorem observed (U V X Y : Type) (d : U -> V) (g : X -> Y) (s : Native U V X Y d g) :
+    read U V X Y d g (again U V X Y d g s) = read U V X Y d g s := rfl
+
+def Eta (U V X Y : Type) (d : U -> V) (g : X -> Y) :=
+  forall (s : Native U V X Y d g), again U V X Y d g s = s
+
+def classify (U V X Y : Type) (d : U -> V) (g : X -> Y) (h : Eta U V X Y d g) :
+    Native U V X Y d g ≃ Square U V X Y d g :=
+  Equiv.ofInverseData (Native U V X Y d g) (Square U V X Y d g)
+    (read U V X Y d g,(build U V X Y d g,(h,beta U V X Y d g)))
+
+def necessary (U V X Y : Type) (d : U -> V) (g : X -> Y)
+    (c : IsEquivMap (Native U V X Y d g) (Square U V X Y d g) (read U V X Y d g)) :
+    Eta U V X Y d g :=
+  fun s =>
+    let R := read U V X Y d g
+    let a := again U V X Y d g s
+    let L := Sigma (t : Native U V X Y d g), R t = R s
+    let p := Eq.trans (Eq.symm ((c (R s)).snd (a,rfl))) ((c (R s)).snd (s,rfl))
+    BasedMap.ap.{1} L (Native U V X Y d g) (fun w => w.fst) (a,rfl) (s,rfl) p
+end IntervalPaths

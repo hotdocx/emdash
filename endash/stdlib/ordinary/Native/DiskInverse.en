@@ -1,0 +1,86 @@
+/- Transport along the change of a family. For a dependent pair,
+   correct the second field before returning with the first one.
+   For a function, lift the argument before returning its value. -/
+import Native.Disk
+open DiskLaw
+namespace DiskInverse
+
+def back (A : Type 1) (a : A) (D : Out A a) (b : A) (p : a = b) (y : D b p) :=
+  coe (Eq.symm (map A a D b p)) y
+
+theorem send (A : Type 1) (a : A) (D : Out A a) (x : D a rfl) (b : A) (p : a = b) :
+    coe (map A a D b p) x = run A a D x b p :=
+  Eq.rec.{1,0} A a (fun v r => coe (map A a D v r) x = run A a D x v r) rfl b p
+
+def retreat (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (b : A) (p : a = b) (u : Pair A a D E b p) : Pair A a D E a rfl :=
+  let k := map A a D
+  let x := back A a D b p u.fst
+  let Q := fun (z : A) (r : a = z) => E z r (coe (k z r) x)
+  let h := Return.cell (D a rfl) (D b p) (k b p) u.fst
+  let v := Eq.rec (D b p) u.fst (fun t _ => E b p t) u.snd (coe (k b p) x) (Eq.symm h)
+  (x,back A a Q b p v)
+
+theorem sigmaBack (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (b : A) (p : a = b) (u : Pair A a D E b p) :
+    back A a (Pair A a D E) b p u = retreat A a D E b p u :=
+  Eq.rec.{1,0} A a (fun z r => forall (v : Pair A a D E z r),
+    back A a (Pair A a D E) z r v = retreat A a D E z r v) (fun _ => rfl) b p u
+
+def applyBack (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (b : A) (p : a = b) (g : Sec A a D E b p) : Sec A a D E a rfl :=
+  fun x =>
+    let k := map A a D
+    let Q := fun (z : A) (r : a = z) => E z r (coe (k z r) x)
+    back A a Q b p (g (coe (k b p) x))
+
+theorem piBack (A : Type 1) (a : A) (D : Out A a) (E : B A a D)
+    (b : A) (p : a = b) (g : Sec A a D E b p) :
+    back A a (Sec A a D E) b p g = applyBack A a D E b p g :=
+  Eq.rec.{1,0} A a (fun z r => forall (h : Sec A a D E z r),
+    back A a (Sec A a D E) z r h = applyBack A a D E z r h) (fun _ => rfl) b p g
+
+def returnLabel (X : Type) (a b : X) (Y : Type) (p : X = Y) (h : ends X a b Y p) :=
+  let r := Eq.symm p
+  let k := fun (x : X) => Return.cell Y X r x
+  Eq.trans (Eq.symm (k a)) (Eq.trans (congrArg (fun t => coe r t) h) (k b))
+
+theorem idBack (X : Type) (a b : X) (Y : Type) (p : X = Y) (h : ends X a b Y p) :
+    back Type X (ends X a b) Y p h = returnLabel X a b Y p h :=
+  Eq.rec.{1,0} Type X (fun T q => forall (u : ends X a b T q),
+    back Type X (ends X a b) T q u = returnLabel X a b T q u) (fun _ => rfl) Y p h
+
+theorem unary (A : Type 1) (a : A) (D E : Out A a)
+    (k : forall (x : A) (r : a = x), D x r -> E x r)
+    (b : A) (p : a = b) (d : D b p) :
+    back A a E b p (k b p d) = k a rfl (back A a D b p d) :=
+  Eq.rec.{1,0} A a (fun x r => forall (u : D x r),
+    back A a E x r (k x r u) = k a rfl (back A a D x r u)) (fun _ => rfl) b p d
+end DiskInverse
+
+namespace Principles
+theorem actOnSection (A : Type 1) (a : A) (F : Out A a)
+    (d : forall (t : A) (r : a = t), F t r)
+    (b : A) (p : a = b) : run A a F (d a rfl) b p = d b p :=
+  Eq.rec.{1,0} A a (fun t r => run A a F (d a rfl) t r = d t r) rfl b p
+
+theorem unary (A : Type 1) (a : A) (P Q : Out A a)
+    (f : forall (t : A) (r : a = t), P t r -> Q t r) (u : P a rfl)
+    (b : A) (p : a = b) :
+    run A a Q (f a rfl u) b p = f b p (run A a P u b p) :=
+  actOnSection A a Q (fun t r => f t r (run A a P u t r)) b p
+
+theorem binary (A : Type 1) (a : A) (P Q R : Out A a)
+    (f : forall (t : A) (r : a = t), P t r -> Q t r -> R t r)
+    (u : P a rfl) (v : Q a rfl) (b : A) (p : a = b) :
+    run A a R (f a rfl u v) b p = f b p (run A a P u b p) (run A a Q v b p) :=
+  actOnSection A a R (fun t r => f t r (run A a P u t r) (run A a Q v t r)) b p
+
+-- This instance cannot be made definitional at arbitrary p.
+theorem reflection (A : Type) (a b : A) (p : a = b) :
+    run A a (fun _ _ => A) a b p = b :=
+  actOnSection A a (fun _ _ => A) (fun t _ => t) b p
+
+theorem noK (k : forall (A : Type) (a : A) (p : a = a), p = rfl) : Empty :=
+  Circle.loop_ne_refl (k Circle Circle.base Circle.loop)
+end Principles

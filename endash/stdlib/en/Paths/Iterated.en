@@ -1,0 +1,42 @@
+import Paths.UniverseLevels
+import HigherCategory.Iteration
+open BasedMap
+namespace IteratedAction
+
+-- A contractible fibre gives a contraction based at the reflexive
+-- point, with its orientation reversed to match the action.
+def join.{i} (X Y : Type i) (e : X ≃ Y) (x : X) : Join.{i} X Y e.fst x :=
+  let F := Sigma (z : X), e.fst z = e.fst x
+  let c := e.snd (e.fst x)
+  let m := fun (v : F) => ((v.fst,Eq.symm.{i} v.snd) : Total.{i} X Y e.fst x)
+  fun t =>
+    let u : F := (x,rfl)
+    let v : F := (t.fst,Eq.symm.{i} t.snd)
+    ap.{i} F (Total.{i} X Y e.fst x) m u v (Eq.trans.{i} (Eq.symm.{i} (c.snd u)) (c.snd v))
+
+def next.{i} (X Y : Type i) (e : X ≃ Y) (x y : X) : (x = y) ≃ (e.fst x = e.fst y) :=
+  local.{i} X Y e.fst x (join.{i} X Y e x) y
+
+def Property.{i} := forall (X Y : Type i), (X -> Y) -> Type i
+
+def At.{i} (n : Nat) : Property.{i} :=
+  Iteration.natural.{i+1} (fun _ => Property.{i})
+    (fun X Y f => IsEquivMap X Y f)
+    (fun _ P X Y f => forall (x y : X), P (x = y) (f x = f y) (ap.{i} X Y f x y)) n
+
+def all.{i} (n : Nat) : forall (X Y : Type i) (e : X ≃ Y), At.{i} n X Y e.fst := by
+  induction n with
+  | zero => exact fun X Y e => e.snd
+  | succ k ih => exact fun X Y e x y =>
+      ih (x = y) (e.fst x = e.fst y) (next.{i} X Y e x y)
+
+def onUniverse.{i} (n : Nat) (A B : Type i) (p q : A = B) :=
+  all.{i+1} n (p = q) (UniverseLevels.fn.{i} A B p = UniverseLevels.fn.{i} A B q)
+    (UniverseLevels.actions.{i} A B p q)
+
+theorem third.{i} (A B : Type i) (p q : A = B) (r s : p = q) (t : r = s) :
+    let X := p = q
+    let Y := UniverseLevels.fn.{i} A B p = UniverseLevels.fn.{i} A B q
+    let e := UniverseLevels.actions.{i} A B p q
+    (next.{i+1} X Y e r s).fst t = ap.{i+1} X Y e.fst r s t := rfl
+end IteratedAction

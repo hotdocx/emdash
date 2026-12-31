@@ -1,0 +1,62 @@
+/- Edges of the total of the display of types and maps. The two
+   observations identify object types. The signed Homs still carry
+   the action of the actual displayed family. -/
+import Paths.Telescope
+import Paths.UniverseDiagram
+namespace UniverseEdge
+
+def Points : StrictCat 1 := Sigma+ (GrpdCat 0) UniverseFamily.display
+
+def Link (A B : Type) (f : A -> B) (a : A) (b : B) := Obj (Hom UniverseFamily.display A a B b f)
+def outgoing (A B : Type) (f : A -> B) (a : A) := PathOut (Path B) (f a)
+def incoming (A B : Type) (f : A -> B) (b : B) := Sigma (a : A), Link A B f a b
+
+theorem row (A B : Type) (f : A -> B) (a : A) :
+    Obj (outgoing A B f a) = Telescope.Rows A B (Link A B f) a := rfl
+theorem column (A B : Type) (f : A -> B) (b : B) :
+    incoming A B f b = Telescope.Cols A B (Link A B f) b := rfl
+
+def marked (A B : Type) (e : A ≃ B) :
+    Correspondence.Both A B (Link A B e.fst) := Crossing.both A B e
+def up (A B : Type) (e : A ≃ B) (a : A) : Obj (outgoing A B e.fst a) :=
+  ((marked A B e).fst a).fst
+def down (A B : Type) (e : A ≃ B) (b : B) : incoming A B e.fst b :=
+  ((marked A B e).snd b).fst
+theorem send (A B : Type) (e : A ≃ B) (a : A) : up A B e a = (e.fst a,rfl) := rfl
+theorem pull (A B : Type) (e : A ≃ B) (b : B) : (down A B e b).fst = Equiv.inverse A B e b := rfl
+theorem label (A B : Type) (e : A ≃ B) (b : B) : (down A B e b).snd = (e.snd b).fst.snd := rfl
+
+def edge (A B : Type) (f : A -> B) (a : A) (b : B) (r : Link A B f a b) :
+    Obj (Hom Points (A,a) (B,b)) := (f,r)
+def vertical (A : Type) (x y : A) (p : x = y) : Obj (Hom Points (A,x) (A,y)) :=
+  (fun z => z,p)
+
+end UniverseEdge
+
+open UniverseEdge
+open Telescope
+namespace TelescopeGraph
+
+def raw (d : Drop) (s : Swap) (X Y : Type) (e : X ≃ Y) :=
+  intro d s X Y (Link X Y e.fst) (marked X Y e)
+
+def selected (d : Drop) (s : Swap) (X Y : Type) (e : X ≃ Y) :=
+  Eq.trans (Eq.symm (raw d s X X (Equiv.id X))) (raw d s X Y e)
+
+def chosen (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type) (e : X ≃ Y) :=
+  Equiv.inverse (X = Y) (X ≃ Y) (classify d h s k X Y) e
+
+theorem factor (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type) (e : X ≃ Y) :
+  chosen d h s k X Y e = selected d s X Y e := rfl
+
+def outward (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type)
+    (e : X ≃ Y) (x : X) :
+    Obj (Hom UniverseFamily.display X x Y (e.fst x) (fun z => coe (chosen d h s k X Y e) z)) :=
+  let Q := intro d s
+  let V := UniversePrinciple.map Q (forward d h s k) X Y e
+  congrArg (fun (f : X -> Y) => f x) V
+
+def over (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type)
+    (e : X ≃ Y) (x : X) : Obj (Hom Points (X,x) (Y,e.fst x)) :=
+  (fun z => coe (chosen d h s k X Y e) z, outward d h s k X Y e x)
+end TelescopeGraph

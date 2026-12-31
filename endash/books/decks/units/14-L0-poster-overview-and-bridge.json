@@ -28,7 +28,7 @@
       "bullets": [
         "`WeakCat` admits weak categories. The strict fragment computes on explicit strict presentations.",
         "`WeakMap` and `LaxMap` have ordinary lax transformations. `WCoherent` selects coherent transformations between weak maps.",
-        "The checker spans `33,972 LOC`. The inventory distinguishes `21,261` declared names and 335 active test files."
+        "The checker spans `34,978 LOC`. The inventory distinguishes `22,217` declared names and 361 active test files."
       ],
       "formulas": [
         {

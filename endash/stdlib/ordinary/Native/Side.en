@@ -1,0 +1,81 @@
+/- On a frame, traversing in either direction returns a whole
+   dependent lift of the missing entry. Work on the original
+   relation. A graph is only a special case. -/
+import Paths.ChangingSquare
+import Native.Labels
+open TransportedLabel
+open Frames
+
+namespace SelectedSide
+def vertical (b : Frame) (r : b.top) (s : b.bottom) :=
+  Native.cross b.left b.right (b.fill r s) (b.vertical r s)
+def horizontal (b : Frame) (p : b.left) (q : b.right) :=
+  Native.cross b.top b.bottom (fun r s => b.fill r s p q) (b.horizontal p q)
+
+def east (b : Frame) (r : b.top) (s : b.bottom) (p : b.left) :
+    Sigma (q : b.right), b.fill r s p q :=
+  send b.left b.right (b.fill r s) (b.vertical r s) p
+
+def west (b : Frame) (r : b.top) (s : b.bottom) (q : b.right) :
+    Sigma (p : b.left), b.fill r s p q :=
+  TransportedLabel.pull b.left b.right (b.fill r s) (b.vertical r s) q
+
+def south (b : Frame) (p : b.left) (q : b.right) (r : b.top) :
+    Sigma (s : b.bottom), b.fill r s p q :=
+  send b.top b.bottom (fun r s => b.fill r s p q) (b.horizontal p q) r
+
+def north (b : Frame) (p : b.left) (q : b.right) (s : b.bottom) :
+    Sigma (r : b.top), b.fill r s p q :=
+  TransportedLabel.pull b.top b.bottom (fun r s => b.fill r s p q) (b.horizontal p q) s
+
+theorem eastAt (b : Frame) (r : b.top) (s : b.bottom) (p : b.left) :
+    (east b r s p).fst = coe (vertical b r s) p := rfl
+theorem westAt (b : Frame) (r : b.top) (s : b.bottom) (q : b.right) :
+    (west b r s q).fst = coe (Eq.symm (vertical b r s)) q := rfl
+theorem southAt (b : Frame) (p : b.left) (q : b.right) (r : b.top) :
+    (south b p q r).fst = coe (horizontal b p q) r := rfl
+theorem northAt (b : Frame) (p : b.left) (q : b.right) (s : b.bottom) :
+    (north b p q s).fst = coe (Eq.symm (horizontal b p q)) s := rfl
+
+theorem rotate (b : Frame) (p : b.left) (q : b.right) :
+    horizontal b p q = vertical (transpose b) p q := rfl
+theorem returned (b : Frame) (r : b.top) (s : b.bottom) (p : b.left) :
+    west b r s (east b r s p).fst = (p,(east b r s p).snd) :=
+  ((b.vertical r s).snd (east b r s p).fst).snd (p,(east b r s p).snd)
+
+def solution (d : Cube.Boundary) : Cube.Face d := east d.fst d.snd.fst d.snd.snd.fst d.snd.snd.snd
+theorem selected (d : Cube.Boundary) : solution d = Cube.solve d := rfl
+def turned (d : Cube.Boundary) : Cube.Face (Cube.turn d (solution d)) :=
+  south d.fst d.snd.snd.snd (solution d).fst d.snd.fst
+def rotated (d : Cube.Boundary) :
+    turned d = Cube.rotated d (solution d) := Cube.compare d (solution d)
+
+-- The total solution, including its witness, moves under changes
+-- of the original relations and of all the data at the four corners.
+def input (t : ChangingSquare.Square) := ChangingSquare.boundary t
+def solve (t : ChangingSquare.Square) := solution (input t)
+theorem field (t : ChangingSquare.Square) :
+    (solve t).fst = ChangingSquare.missing t := rfl
+
+def moved (t u : ChangingSquare.Square) (p : t = u) :
+    let a := input t
+    let b := input u
+    let h := ChangingSquare.change t u p
+    Cube.carry a b h (solve t) = solve u :=
+  Cube.move (input t) (input u) (ChangingSquare.change t u p)
+def motion (t u : ChangingSquare.Square) (p : t = u) :=
+  let b := input u
+  let E := fun (q : b.fst.right) => b.fst.fill b.snd.fst b.snd.snd.fst b.snd.snd.snd q
+  OverPaths.encode b.fst.right E
+    (Cube.carry (input t) b (ChangingSquare.change t u p) (solve t)) (solve u) (moved t u p)
+theorem original (t u : ChangingSquare.Square) (p : t = u) :
+    motion t u p = ChangingSquare.cube t u p := rfl
+
+theorem compare (a b : Cube.Boundary) (p : a = b) :
+    let x := Cube.turn a (solution a)
+    let y := Cube.turn b (solution b)
+    let u := Cube.rotatedBoundary a b p
+    Eq.trans (congrArg (Cube.carry x y u) (rotated a)) (Cube.rotateMotion a b p) =
+      Eq.trans (Cube.move x y u) (rotated b) :=
+  Cube.orders a b p
+end SelectedSide
