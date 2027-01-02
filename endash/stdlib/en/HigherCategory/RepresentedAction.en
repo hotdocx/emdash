@@ -2,6 +2,7 @@
    Evaluation at the source identity recovers a transformation of
    the base Hom, then a cylinder for every modification. -/
 import HigherCategory.SignedAction
+import HigherCategory.PathCell
 
 namespace Represented
 
@@ -155,7 +156,7 @@ theorem included.{j} (K : StrictCat j) (E D : Functor K (CatCart j))
   let Q := S.atObj y ∘ E.map1 x y p
   let t := forgetStrictLax S
   (tlaxity t x y).atObj p =
-    (coreIncl H).map1 P Q (strictNatEq S x y p) := rfl
+    PathCell.send.{j} H P Q (strictNatEq S x y p) := rfl
 
 -- For the represented action of a strict map the comparison is identity.
 -- The arbitrary residual filling is still mapped by the Hom functor.
@@ -322,7 +323,7 @@ theorem included.{j} (K : StrictCat j) (E D : Functor (Op K) (CatCart j))
   let Q := S.atObj x ∘ E.map1 y x p
   let t := forgetStrictOplax S
   (tlaxity t y x).atObj p =
-    (coreIncl H).map1 Q P (Eq.symm (strictNatEq S y x p)) := rfl
+    PathCell.send.{j} H Q P (Eq.symm (strictNatEq S y x p)) := rfl
 
 -- For the represented action of a strict map the comparison is identity.
 -- The arbitrary residual filling is still mapped by the Hom functor.

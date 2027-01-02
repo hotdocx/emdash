@@ -3,7 +3,7 @@
  * Standalone Zero-Dependency `endash` CLI (`endash/src/cli/endash_cli.ts`).
  *
  * Subcommands:
- *   - `endash check <file-or-module> [--ordinary-paths] [--include <dir>] [--strict-axioms] [--json]`
+ *   - `endash check <file-or-module> [--include <dir>] [--strict-axioms] [--json]`
  *   - `endash goals <file> <line>:<col> [--include <dir>] [--json]`
  *   - `endash axioms <file-or-module> [decl] [--include <dir>] [--json]`
  *   - `endash eval <file-or-module> "<expr>" [--include <dir>] [--json]`

@@ -1,17 +1,31 @@
 import Paths.UniverseDiagram
-
-/- Paths in the small universe themselves form a moving family in
-   the next universe. Vary both ends, keeping the whole arrow. -/
+/- The family at one higher level sees both endpoints. Move the
+   source first and the target second. -/
 namespace HigherUniverse
+def bases := Sigma (_ : Type), Type
+def family (b : bases) := b.fst = b.snd
+def K := WPath.{2} bases
+def H := WeakMap.thenWeak.{2,2,2} K (WPath.{2} (Type 1)) WSpaces.{1}
+  (WPathMap.{2} bases (Type 1) family) SpaceCore.{1}
 
-def bases := ProdCat (Path Type) (Path Type)
-
-def H : Functor bases (GrpdCat 1) :=
-  pathHomFun bases (GrpdCat 1) (fun z => z.fst = z.snd)
-    (fun x y w r => Eq.trans (Eq.symm w.fst) (Eq.trans r w.snd))
+def pair (A B C D : Type) (u : A = C) (v : B = D) : ((A,B) : bases) = (C,D) :=
+  Eq.trans.{1} (Eq.ap.{1} Type bases (fun X => (X,B)) A C u)
+    (Eq.ap.{1} Type bases (fun Y => (C,Y)) B D v)
+def acted (A B C D : Type) (u : A = C) (v : B = D) (p : A = B) : C = D :=
+  WeakCone.send.{2,2} K WSpaces.{1} H (A,B) (C,D) (pair A B C D u v) p
 
 def send (A B C D : Type) (u : A = C) (v : B = D) (p : A = B) : C = D :=
-  (H.map1 (A,B) (C,D) (u,v)) p
+  Eq.ndrec.{1,1} Type B (fun Y => C = Y)
+    (Eq.ndrec.{1,1} Type A (fun X => X = B) p C u) D v
+
+-- Transport along the image of a general variable endpoint can
+-- stay neutral. Identify it with the two computing J eliminations.
+theorem compare (A B C D : Type) (u : A = C) (v : B = D) (p : A = B) :
+    acted A B C D u v p = send A B C D u v p :=
+  Eq.rec.{1,1} Type A (fun X s => forall (Y : Type) (t : B = Y),
+    acted A B X Y s t p = send A B X Y s t p)
+    (fun Y t => Eq.rec.{1,1} Type B (fun Z r =>
+      acted A B A Z rfl r p = send A B A Z rfl r p) rfl Y t) C u D v
 
 theorem corners (A B C D : Type) (u : A = C) (v : B = D) (p : A = B) (c : C) :
     coe (send A B C D u v p) c = coe v (coe p (coe (Eq.symm u) c)) := rfl
@@ -36,11 +50,5 @@ theorem next (A B C D : Type) (u : A = C) (v : B = D) (p q : A = B) (e : p = q) 
 theorem toIdentity (A B C D : Type) (u : A = C) (v : B = D) (p : A = B) :
     send A B C D u v p =
       Eq.ndrec.{1,1} Type B (fun Y => C = Y)
-        (Eq.ndrec.{1,1} Type A (fun X => X = B) p C u) D v :=
-  Eq.rec.{1,1} Type A (fun Z l => forall (Y : Type) (m : B = Y),
-    send A B Z Y l m p =
-      Eq.ndrec.{1,1} Type B (fun T => Z = T)
-        (Eq.ndrec.{1,1} Type A (fun S => S = B) p Z l) Y m)
-    (fun Y m => Eq.rec.{1,1} Type B (fun D v =>
-      send A B A D rfl v p = Eq.ndrec.{1,1} Type B (fun T => A = T) p D v) rfl Y m) C u D v
+        (Eq.ndrec.{1,1} Type A (fun X => X = B) p C u) D v := rfl
 end HigherUniverse

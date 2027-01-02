@@ -196,11 +196,11 @@ theorem boolLeComp (x y z : Bool) (g : boolLeHom y z) (f : boolLeHom x y) : bool
 
 theorem boolLeHom_isProp (x y : Bool) (u v : boolLeHom x y) : u = v := by
   cases x with
-    | false => rfl
+    | false => exact Unit.isProp u v
     | true =>
       cases y with
         | false => cases u
-        | true => rfl
+        | true => exact Unit.isProp u v
 
 def BoolCartesianCat1 : Cat1 :=
   (Bool,

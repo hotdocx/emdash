@@ -1,6 +1,7 @@
 /- Inverse laws in one strict Hom. The objects and the
    comparison cells may have higher identity types. -/
 import HigherCategory.Chosen
+import HigherCategory.PathCell
 open Ambient
 namespace IsoCell
 
@@ -42,12 +43,15 @@ def image.{u,v} (A : StrictCat u) (B : StrictCat v) (F : Functor A B) (x y : Obj
        compCat B (F.map1 f) (F.map1 g) = F.map1 y y t) rfl (idCat A y) e.snd.snd.snd)))
 
 def ofPath.{u} (C : StrictCat u) (x y : Obj C) (p : x = y) : Iso.{u} C x y :=
-  let F := coreIncl C
-  (F.map1 x y p,(F.map1 y x (sym.{u} (Obj C) x y p),
+  let F := PathCell.send.{u} C
+  (F x y p,(F y x (sym.{u} (Obj C) x y p),
     Eq.rec.{u,u} (Obj C) x (fun y p => Inverse.{u} C x y
-      (F.map1 x y p) (F.map1 y x (sym.{u} (Obj C) x y p))) (rfl,rfl) y p))
+      (F x y p) (F y x (sym.{u} (Obj C) x y p))) (rfl,rfl) y p))
+
+theorem forward.{u} (C : StrictCat u) (x y : Obj C) (p : x = y) :
+    (ofPath.{u} C x y p).fst = PathCell.send.{u} C x y p := rfl
 
 theorem onPaths (X : Type) (x y : X) (p : x = y) :
-    (ofPath (Path X) x y p).fst = p := rfl
+    PathCell.read X x y p = p := PathCell.readPath X x y p
 
 end IsoCell

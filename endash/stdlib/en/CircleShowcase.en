@@ -1,6 +1,6 @@
--- Pillar 2 Showcase: Homotopy Type Theory (1-Groupoids, Circle S¹, & Univalence)
+-- Pillar 2 Showcase: Homotopy Type Theory (Circle S¹ and univalence)
 -- Demonstrates HoTT loop-space algebra `(Circle.base = Circle.base) ≃ Int`,
--- judgmental univalence transport (`coe (ua Int.succEquiv) z ≡ Int.succ z`),
+-- judgmental univalence transport (`coe (ua NativeValues.shift) z ≡ Int.succ z`),
 -- and machine-checked refutation of UIP / Axiom K (`¬ IsSetGrpd Circle`).
 
 import HoTT.Circle
@@ -21,11 +21,11 @@ def tripleInvLoop : Circle.base = Circle.base :=
 
 /-- Judgmental forward univalence transport: `coe (ua succEquiv ∙ ua succEquiv) 0 ≡ +2` by `rfl`! -/
 theorem ua_transport_plus_two :
-    coe (uaInverse Int.succEquiv ∙ uaInverse Int.succEquiv) Int.zero = Int.ofNat 2 := rfl
+    coe (NativeValues.step ∙ NativeValues.step) Int.zero = Int.ofNat 2 := rfl
 
 /-- Judgmental inverse univalence transport: `coe ((ua succEquiv)⁻³) 0 ≡ -3` (`Int.negSucc 2`) by `rfl`! -/
 theorem ua_transport_minus_three :
-    coe ((symm (uaInverse Int.succEquiv) ∙ symm (uaInverse Int.succEquiv)) ∙ symm (uaInverse Int.succEquiv)) Int.zero
+    coe ((symm (NativeValues.step) ∙ symm (NativeValues.step)) ∙ symm (NativeValues.step)) Int.zero
       = Int.negSucc 2 := rfl
 
 /-- Winding number of `loop ∙ loop` is `+2`. -/
@@ -38,9 +38,7 @@ theorem winding_triple_inv_loop :
     Circle.encodeBase tripleInvLoop = Int.negSucc 2 :=
   Circle.encodeBase_invLoopPowNat 2
 
-/-- Judgmental round-trip cancellation `loop⁻¹ ∙ loop` equals `rfl` on path spines, giving winding `0` by `rfl`?
-    Note: on free `p-circle-loop`, `encodeBase refl = 0` holds by `rfl`, while `loop⁻¹ ∙ loop = refl`
-    is proved via `Circle.loop_isIso`! -/
+/-- The constant loop has winding zero. -/
 theorem winding_refl_zero :
     Circle.encodeBase (rfl : Circle.base = Circle.base) = Int.ofNat 0 := rfl
 
@@ -49,10 +47,10 @@ theorem fundamental_group_circle :
     (Circle.base = Circle.base) ≃ᵢ Int :=
   Circle.loopSpaceEquivInt
 
-/-- Categorical Path-groupoid formulation: `Obj (Hom (Path Circle) base base) ≃ Int`. -/
+/-- The loop Hom of the weak path groupoid has object type equivalent to Int. -/
 theorem hom_path_circle_equiv_int :
-    Obj (Hom (Path Circle) Circle.base Circle.base) ≃ᵢ Int :=
-  Circle.homPathEquivInt
+    WObj (WHom (WPath Circle) Circle.base Circle.base) ≃ᵢ Int :=
+  Circle.loopSpaceEquivInt
 
 /-- Full round-trip laws of `encodeBase` and `decodeBase`. -/
 theorem decode_encode_loop (p : Circle.base = Circle.base) :
@@ -77,8 +75,8 @@ theorem global_uip_refuted :
   exact Circle.not_isSet (hUip Circle)
 
 #check @fundamental_group_circle
-#eval coe (uaInverse Int.succEquiv ∙ uaInverse Int.succEquiv) Int.zero
-#eval coe ((symm (uaInverse Int.succEquiv) ∙ symm (uaInverse Int.succEquiv)) ∙ symm (uaInverse Int.succEquiv)) Int.zero
+#eval coe (NativeValues.step ∙ NativeValues.step) Int.zero
+#eval coe ((symm (NativeValues.step) ∙ symm (NativeValues.step)) ∙ symm (NativeValues.step)) Int.zero
 #print axioms fundamental_group_circle
 #print axioms global_uip_refuted
 

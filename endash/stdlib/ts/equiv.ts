@@ -11,13 +11,11 @@ import {
   appG,
   arrG,
   compCell,
-  coreInclFun,
   eqAp,
   eqG,
   eqJ,
   eqSym,
   eqTrans,
-  fappCell,
   fstG,
   homCat,
   idCell,
@@ -25,7 +23,6 @@ import {
   objGrpd,
   pairG,
   pairNonDepG,
-  pathCat,
   piG,
   prodG,
   refl,
@@ -128,7 +125,7 @@ export function isSetGrpdG(A: Term): Term {
 
 /**
  * `IsGroupoidalCat1(C)` :=
- *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
+ *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> J(p, id_x))`
  */
 export function isGroupoidalCat1G(C: CatTerm): Term {
   const objC = objGrpd(C);
@@ -138,7 +135,7 @@ export function isGroupoidalCat1G(C: CatTerm): Term {
         eqG(objC, x, y),
         objGrpd(homCat(C, x, y)),
         lamG('p', eqG(objC, x, y), (p) =>
-          fappCell(pathCat(objC), C, coreInclFun(C), x, y, p),
+          eqJ(objC, x, ['z', '_'], z => objGrpd(homCat(C, x, z)), idCell(C, x), y, p),
         ),
       ),
     ),

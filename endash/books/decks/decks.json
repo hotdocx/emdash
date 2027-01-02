@@ -62,7 +62,7 @@
     },
     {
       "id": "ftt-poster-tour",
-      "title": "Formal Type Theory Specification Poster Tour (Kernel v2.8.0 · 11 Scenes)",
+      "title": "Formal Type Theory Specification Poster Tour (Kernel v3.0.0 · 11 Scenes)",
       "summary": "An eleven-scene tour of the poster. Compare directed and coherent evaluation, then follow variance, signed movement, strict computation and their limits.",
       "targetUnitIds": [
         "L0-poster-overview-and-bridge",

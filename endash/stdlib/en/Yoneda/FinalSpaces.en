@@ -8,9 +8,9 @@ open SplitAction
 open FibreLaws
 namespace FinalSpaces
 
-def paths.{i} (n : Nat) : forall (X : Type i), Contr.{i} X -> below.{i} n (WView.{i} (Path X)) :=
+def paths.{i} (n : Nat) : forall (X : Type i), Contr.{i} X -> below.{i} n (SpaceView.family.{i} X) :=
   Iteration.natural.{i+1}
-    (fun k => forall (X : Type i), Contr.{i} X -> below.{i} k (WView.{i} (Path X)))
+    (fun k => forall (X : Type i), Contr.{i} X -> below.{i} k (SpaceView.family.{i} X))
     (fun _ h => h)
     (fun _ ih X c x y => ih (x = y) (PathCriterion.routes.{i} X c x y)) n
 
@@ -49,7 +49,7 @@ def uniqueNatural (K : WeakCat 0) (d : Decoder.Law K) (P Q : Diag K) (c : forall
   let s := natural K P Q c
   (s,fun t => NaturalSpace.sameRaw.{0,1} K Sp P Q s t (h.snd t.fst))
 
-def unit : Contr Unit := (tt,fun _ => rfl)
+def unit : Contr Unit := (tt,Unit.isProp tt)
 def final (K : WeakCat 0) (d : Decoder.Law K) (P : Diag K) :
     Contr.{1} (HomAt K P (SpaceYoneda.delta K Unit)) :=
   unique K d P (SpaceYoneda.delta K Unit) (fun _ => unit)

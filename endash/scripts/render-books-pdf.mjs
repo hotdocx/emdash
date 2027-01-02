@@ -361,6 +361,14 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Long owner identifiers must not squeeze a reviewer into a single
+     column of letters when the evidence register spans several pages. */
+  table:has(tr[id^="ev-"]) { table-layout: fixed !important; }
+  table:has(tr[id^="ev-"]) th:nth-child(1) { width: 14%; }
+  table:has(tr[id^="ev-"]) th:nth-child(2) { width: 13%; }
+  table:has(tr[id^="ev-"]) th:nth-child(3) { width: 25%; }
+  table:has(tr[id^="ev-"]) th:nth-child(4) { width: 29%; }
+  table:has(tr[id^="ev-"]) td { overflow-wrap: anywhere !important; }
   /* Print has no horizontal scrollbar. KaTeX separates a display into
      indivisible bases at mathematical breakpoints. Leave those bases
      intact, allow a line break between them and reserve room for tags. */
@@ -970,7 +978,7 @@ if (htmlOnly) {
   console.log('[endash books] prepared seven HTML documents with ' + renderedMathCount + ' math expressions');
   process.exit(0);
 }
-const { sourceSha256 } = JSON.parse(fs.readFileSync(path.join(endashRoot,
+const { sourceSha256, fullBookAudit } = JSON.parse(fs.readFileSync(path.join(endashRoot,
   standalone ? 'prebuilt' : 'dist', 'measurements.json'), 'utf8'));
 if (!/^[a-f0-9]{64}$/.test(sourceSha256)) throw new Error('Expected a completed book build');
 
@@ -1318,7 +1326,7 @@ try {
       displayHeaderFooter: true,
       headerTemplate: `<div style="width:100%;font-family:system-ui,sans-serif;font-size:7.4pt;color:#64748b;padding:0 0.65in;display:flex;justify-content:space-between;"><span>${escapeHtml(
         target.runningHeader,
-      )}</span><span>0-Axiom Machine-Checked</span></div>`,
+      )}</span><span>${fullBookAudit === false ? 'Preliminary edition · full audit pending' : '0-Axiom Machine-Checked'}</span></div>`,
       footerTemplate: `<div style="width:100%;font-family:system-ui,sans-serif;font-size:7.4pt;color:#64748b;padding:0 0.65in;display:flex;justify-content:space-between;"><span>https://github.com/hotdocx/endash</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
       outline: true,
       tagged: true,

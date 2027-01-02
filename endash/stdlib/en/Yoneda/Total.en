@@ -1,7 +1,6 @@
 import HigherCategory.Weakening
 import Yoneda.Presented
 import Yoneda.PointAction
-import HigherCategory.BasedMovement
 open Presented
 open Marked
 open LocalFibre

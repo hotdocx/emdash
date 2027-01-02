@@ -10,8 +10,8 @@ open SpaceWeight
 namespace DirectSpace
 
 def path.{i,k} (X : Type i) :
-    Space.{max i k} (WRaise.{i,k} (WView.{i} (Path X))) :=
-  let D := WRaise.{i,k} (WView.{i} (Path X))
+    Space.{max i k} (WRaise.{i,k} (SpaceView.family.{i} X)) :=
+  let D := WRaise.{i,k} (SpaceView.family.{i} X)
   fun x y => FibreLaws.atIdentity.{max i k} (x = y) (fromPath.{max i k} D x y)
     (fun p => Eq.rec.{max i k,max i k} X x
       (fun z t => fromPath.{max i k} D x z t = t) rfl y p)

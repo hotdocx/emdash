@@ -93,7 +93,8 @@ def BiInv (C : StrictCat 0) := BothSides (CellContext.strict C)
 def weakUnits (X : Type) : InvertiblePath.Units X (OpenPath.paste X) :=
   (OpenPath.rightUnit X,fun x y p => Eq.symm (OpenPath.leftUnit X x y p))
 
-def atStrictPath (X : Type) (x y : X) : (x = y) ≃ BiInv (Path X) x y :=
+def native (X : Type) : CellContext.Base := (ObserveNative.world,WPath X)
+def atNativePath (X : Type) (x y : X) : (x = y) ≃ BothSides (native X) x y :=
   InvertiblePath.univalence X (fun x y z p q => Eq.trans p q)
     ((fun x y p => rfl),fun x y p => rfl) x y
 
@@ -115,15 +116,15 @@ def next (X : Type) (x y : X) (p q : x = y) :
 theorem agrees (X : Type) (x y : X) (p : x = y) :
     ((atPath X x y).fst p).fst = p := InvertiblePath.project X (OpenPath.paste X) (weakUnits X) x y p
 
-def compare (X : Type) (x y : X) : BiInv (Path X) x y ≃ BothSides (CellContext.paths X) x y :=
-  Equiv.comp (BiInv (Path X) x y) (x = y) (BothSides (CellContext.paths X) x y) (atPath X x y)
-    (Equiv.symm (x = y) (BiInv (Path X) x y) (atStrictPath X x y))
+def compare (X : Type) (x y : X) : BothSides (native X) x y ≃ BothSides (CellContext.paths X) x y :=
+  Equiv.comp (BothSides (native X) x y) (x = y) (BothSides (CellContext.paths X) x y) (atPath X x y)
+    (Equiv.symm (x = y) (BothSides (native X) x y) (atNativePath X x y))
 
-theorem overArrow (X : Type) (x y : X) (a : BiInv (Path X) x y) :
+theorem overArrow (X : Type) (x y : X) (a : BothSides (native X) x y) :
     ((compare X x y).fst a).fst = a.fst := agrees X x y a.fst
 
 theorem composition (X : Type) (x y z : X) (p : x = y) (q : y = z) :
-    compCat (Path X) q p = OpenPath.paste X x y z p q :=
+    WComp (WPath X) x y z q p = OpenPath.paste X x y z p q :=
   InvertiblePath.agreement X (fun x y z p q => Eq.trans p q) (OpenPath.paste X)
     ((fun x y p => rfl),fun x y p => rfl) (weakUnits X) x y z p q
 
@@ -135,13 +136,14 @@ namespace MapPath
 open ParameterPath
 
 theorem sameArrow (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
-    (along X Y f).map1 x y p = ((weak X Y f).fst.snd x y).fst p := rfl
+    send X Y f x y p = ((weak X Y f).fst.snd x y).fst p := rfl
 
 theorem sameSurface (X Y : Type) (f : X -> Y) (x y : X) (p q : x = y) (a : p = q) :
-    (homFun (along X Y f) x y).map1 p q a = ((weak X Y f).fst.snd x y).snd.fst p q a := rfl
+    InverseTree.actOn (WPath (x = y)) (WPath (f x = f y))
+      (WeakMap.local (WPath X) (WPath Y) (along X Y f) x y) p q a = ((weak X Y f).fst.snd x y).snd.fst p q a := rfl
 
 theorem strong (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) :
-    compCat (Path Y) (congrArg f q) (congrArg f p) = congrArg f (compCat (Path X) q p) := rfl
+    WComp (WPath Y) (f x) (f y) (f z) (congrArg f q) (congrArg f p) = congrArg f (WComp (WPath X) x y z q p) := rfl
 
 def WeakLaw (X Y : Type) (f : X -> Y) (x y z : X) (p : x = y) (q : y = z) : Type :=
     OpenPath.paste Y (f x) (f y) (f z) (congrArg f p) (congrArg f q) = congrArg f (OpenPath.paste X x y z p q)

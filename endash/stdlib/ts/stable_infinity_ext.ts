@@ -70,8 +70,8 @@ import {
   trunc0Ind,
   trunc0IsSet,
   tt,
-  uaG,
   unitG,
+  unitPath,
   zero,
 } from '../../prebuilt/types/builders';
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
@@ -103,6 +103,7 @@ import {
   proveAbAddRightNeg,
 } from './cat1_additive';
 import { grpdEckmannHiltonProof } from './eckmann_hilton_gray';
+import { pathFromInverseData } from './equivalence_api';
 import { isSetGrpdG, mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
 import { boolIsSetProof } from './schemes_projective_line';
 import { installHottCircle } from './hott_circle';
@@ -463,7 +464,7 @@ export const pi2AbGroupDef: Term = lamG('U', grpdU(0), (U) =>
 
 /**
  * Transport an `AbGroup` structure on `B` along `eqv : TypeEquiv(A, B)` to an `AbGroup`
- * with carrier judgmentally equal to `A` (via univalence `uaG(0, B, A, ...)`!).
+ * with carrier judgmentally equal to `A` (via the graph path from B to A).
  */
 export function transportAbGroupAlongEquivTerm(
   A: Term,
@@ -475,7 +476,7 @@ export function transportAbGroupAlongEquivTerm(
   const fromBA = fstG(sndG(eqvAB));
   const retrA = fstG(sndG(sndG(eqvAB)));
   const sectB = sndG(sndG(sndG(eqvAB)));
-  const uaBA = uaG(0, B, A, fromBA, toAB, sectB, retrA);
+  const uaBA = pathFromInverseData(B, A, mkInverseData(B, A, fromBA, toAB, sectB, retrA));
   const fam = lamG('Cv', grpdU(0), (Cv) => abGroupStructOnG(Cv));
   const structOnA = coeG(
     1,
@@ -790,18 +791,9 @@ export const zeroStableCatDef: Term = (() => {
     eqUnit,
     lamG('_u', unitG, () => refl(unitG, tt)),
     lamG('_p', eqUnit, () => tt),
-    lamG('_u', unitG, () => refl(unitG, tt)),
-    lamG('p', eqUnit, (p) =>
-      eqJ(
-        unitG,
-        tt,
-        ['_y', 'pv'],
-        (_y, pv) => eqG(eqUnit, refl(unitG, tt), pv),
-        refl(eqUnit, refl(unitG, tt)),
-        tt,
-        p,
-      ),
-    ),
+    lamG('u', unitG, unitPath),
+    lamG('p', eqUnit, p =>
+      appG(globalRef('IsTruncFromProp.unit'), succ(zero), tt, tt, refl(unitG, tt), p)),
   );
   const idUnitEqv = mkInverseData(
     unitG,
@@ -863,7 +855,7 @@ export const zeroStableCatDef: Term = (() => {
         ),
       ),
     ),
-    lamG('_X', unitG, () => lamG('_Y', unitG, () => lamG('_f', unitG, () => refl(unitG, tt)))),
+    lamG('_X', unitG, () => lamG('_Y', unitG, () => lamG('f', unitG, unitPath))),
     pairNonDepG(
       piG('X', unitG, () => piG('Y', unitG, () => piG('f', unitG, (f) => eqG(unitG, tt, f)))),
       prodG(
@@ -879,7 +871,7 @@ export const zeroStableCatDef: Term = (() => {
           ),
         ),
       ),
-      lamG('_X', unitG, () => lamG('_Y', unitG, () => lamG('_f', unitG, () => refl(unitG, tt)))),
+      lamG('_X', unitG, () => lamG('_Y', unitG, () => lamG('f', unitG, unitPath))),
       pairNonDepG(
         piG('W', unitG, () => piG('X', unitG, () => piG('Y', unitG, () => piG('Z', unitG, () => piG('h', unitG, () => piG('g', unitG, () => piG('f', unitG, () => eqG(unitG, tt, tt)))))))),
         prodG(
@@ -1404,15 +1396,7 @@ export const stableHomAbGroupDef: Term = lamG('C', stableCatG, (C) =>
       // Transport `(z1 =_{M1} z1) ≃ (refl(M2, z2) =_{z2 = z2} refl(M2, z2))` along `(M1, z1) = (Ω M2, refl)`!
       const ptG = pointedGrpdG(0);
       const eqv1 = fstG(b1);
-      const ua1 = uaG(
-        0,
-        M1,
-        eqG(M2, z2, z2),
-        fstG(eqv1),
-        fstG(sndG(eqv1)),
-        fstG(sndG(sndG(eqv1))),
-        sndG(sndG(sndG(eqv1))),
-      );
+      const ua1 = pathFromInverseData(M1, eqG(M2, z2, z2), eqv1);
       // `(M1, z1) =_{PointedGrpd 0} (z2 = z2, fst(eqv1) z1) = (z2 = z2, refl(M2, z2))`:
       const stepUaPt = eqJ(
         grpdU(0),
@@ -2134,7 +2118,8 @@ export const ext1Z2Z2EquivBoolProof: Term = mkInverseData(
   boolG,
   lamG('w', ext1Z2Z2CokerG, (w) => fstG(w)),
   lamG('b', boolG, (b) => pairG('c', boolG, () => unitG, b, tt)),
-  lamG('w', ext1Z2Z2CokerG, (w) => refl(ext1Z2Z2CokerG, w)),
+  lamG('w', ext1Z2Z2CokerG, w => eqAp(unitG, ext1Z2Z2CokerG,
+    lamG('i', unitG, i => pairG('c', boolG, () => unitG, fstG(w), i)), tt, sndG(w), unitPath(sndG(w)))),
   lamG('b', boolG, (b) => refl(boolG, b)),
 );
 
@@ -2434,10 +2419,12 @@ export const suspEmptyEquivBoolProof: Term = (() => {
       cE,
       'uv',
       (uv) => eqG(SE, appG(fromFn, appG(toFn, uv)), uv),
-      '_a',
-      () => refl(SE, suspNorth(emptyG)),
-      '_b',
-      () => refl(SE, suspSouth(emptyG)),
+      'a',
+      a => eqAp(unitG, SE, lamG('i', unitG, i =>
+        pushoutInl(unitG, unitG, emptyG, cE, cE, i)), tt, a, unitPath(a)),
+      'b',
+      b => eqAp(unitG, SE, lamG('i', unitG, i =>
+        pushoutInr(unitG, unitG, emptyG, cE, cE, i)), tt, b, unitPath(b)),
       'e',
       (e) =>
         emptyElim(
@@ -2479,8 +2466,13 @@ export const boolNotEquivUnitTy: Term = arrG(inverseDataG(boolG, unitG), emptyG)
 export const boolNotEquivUnitProof: Term = lamG('eqv', inverseDataG(boolG, unitG), (eqv) => {
   const fromU = fstG(sndG(eqv));
   const leftInv = fstG(sndG(sndG(eqv)));
-  const eqF = appG(leftInv, boolFalse); // `fromU(tt) = false`
-  const eqT = appG(leftInv, boolTrue); // `fromU(tt) = true`
+  const point = (x: Term) => {
+    const u = appG(fstG(eqv), x);
+    return eqTrans(boolG, appG(fromU, tt), appG(fromU, u), x,
+      appG(leftInv, x), eqAp(unitG, boolG, fromU, tt, u, unitPath(u)));
+  };
+  const eqF = point(boolFalse);
+  const eqT = point(boolTrue);
   const falseEqTrue = eqTrans(
     boolG,
     boolFalse,
@@ -2510,15 +2502,7 @@ export const loopSuspBoolEquivIntProof: Term = (() => {
   const SB = suspG(boolG);
   const N = suspNorth(boolG);
   const cEqvSB = globalRef('Spectra.circle_equiv_susp_bool');
-  const uPath = uaG(
-    0,
-    circleG,
-    SB,
-    fstG(cEqvSB),
-    fstG(sndG(cEqvSB)),
-    fstG(sndG(sndG(cEqvSB))),
-    sndG(sndG(sndG(cEqvSB))),
-  );
+  const uPath = pathFromInverseData(circleG, SB, cEqvSB);
   // Note: `coeG(0, circleG, SB, uPath, circleBase)` reduces judgmentally to `appG(fstG(cEqvSB), circleBase) ≡ N`!
   const ptG = pointedGrpdG(0);
   const ptEq = eqJ(

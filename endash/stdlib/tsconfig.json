@@ -3,6 +3,7 @@
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "Node",
+    "types": [],
     "strict": true,
     "noEmit": true,
     "noUncheckedSideEffectImports": true

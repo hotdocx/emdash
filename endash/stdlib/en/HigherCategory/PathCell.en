@@ -1,0 +1,9 @@
+import HigherCategory.IsomorphismWitness
+namespace PathCell
+def send.{u} (C : StrictCat u) (x y : Obj C) (p : x = y) : Obj (Hom C x y) :=
+  IsomorphismWitness.path.{u} C x y p
+def read (X : Type) (x y : X) (p : x = y) : WObj (WHom (WPath X) x y) :=
+  Eq.rec X x (fun z _ => WObj (WHom (WPath X) x z)) (WId (WPath X) x) y p
+theorem readPath (X : Type) (x y : X) (p : x = y) : read X x y p = p :=
+  Eq.rec X x (fun z q => read X x z q = q) rfl y p
+end PathCell

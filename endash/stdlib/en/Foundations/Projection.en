@@ -1,0 +1,53 @@
+import Foundations.Tower
+import Yoneda.RepresentedTower
+open LocalFibre
+open SpaceFamily
+namespace SpaceProjection
+def input (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (pos I D T)) :=
+  SignedTotal.incomingHom.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v
+def output (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (neg I D T)) :=
+  SignedTotal.outgoingHom.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v
+def projectIn (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (pos I D T)) :=
+  SignedTotal.incomingProjection.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v
+def projectOut (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (neg I D T)) :=
+  SignedTotal.outgoingProjection.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v
+def upId (I : Type 1) (D : I -> Type) (T : Type) (u : WObj.{1} (pos I D T)) :=
+  TotalPaste.atIdentity.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u
+def downId (I : Type 1) (D : I -> Type) (T : Type) (u : WObj.{1} (neg I D T)) :=
+  SignedTotal.outgoingUnit.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u
+def upPair (I : Type 1) (D : I -> Type) (T : Type)
+    (u v w : WObj.{1} (pos I D T))
+    (f : Arrow.{1} (pos I D T) u v) (g : Arrow.{1} (pos I D T) v w) :=
+  TotalPaste.atProduct.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v w f g
+def downPair (I : Type 1) (D : I -> Type) (T : Type)
+    (u v w : WObj.{1} (neg I D T))
+    (f : Arrow.{1} (neg I D T) u v) (g : Arrow.{1} (neg I D T) v w) :=
+  SignedTotal.outgoingProduct.{1,1} (WPath.{1} I) (SpaceTower.choice I D T) u v w f g
+
+-- A minimal interface for vertices, edges, composable pairs and their faces.
+-- No arbitrary choice of a face or of a comparison is introduced.
+def Edge (C : WeakCat 1) :=
+  Sigma (a : WObj.{1} C), Sigma (b : WObj.{1} C), Arrow.{1} C a b
+def Pair (C : WeakCat 1) :=
+  Sigma (a : WObj.{1} C), Sigma (b : WObj.{1} C), Sigma (c : WObj.{1} C),
+    Sigma (f : Arrow.{1} C a b), Arrow.{1} C b c
+def id (C : WeakCat 1) (a : WObj.{1} C) : Edge C := (a,(a,WId.{1} C a))
+def first (C : WeakCat 1) (s : Pair C) : Edge C := (s.fst,(s.snd.fst,s.snd.snd.snd.fst))
+def last (C : WeakCat 1) (s : Pair C) : Edge C := (s.snd.fst,(s.snd.snd.fst,s.snd.snd.snd.snd))
+def face (C : WeakCat 1) (s : Pair C) : Edge C :=
+  (s.fst,(s.snd.snd.fst,WComp.{1} C s.fst s.snd.fst s.snd.snd.fst s.snd.snd.snd.snd s.snd.snd.snd.fst))
+def boundary (C : WeakCat 1) (e : Edge C) (s : Pair C) :=
+  e = face C s
+-- A client can demand extra structure without an axiom on C.
+def With (C : WeakCat 1) (More : (Pair C -> Edge C) -> Type 2) :=
+  More (face C)
+theorem readBase (I : Type 1) (D : I -> Type) (T : Type)
+    (s : Pair (pos I D T)) :
+    let C := pos I D T
+    (face C s).snd.snd.fst =
+      Eq.trans.{1} (first C s).snd.snd.fst (last C s).snd.snd.fst := rfl
+end SpaceProjection

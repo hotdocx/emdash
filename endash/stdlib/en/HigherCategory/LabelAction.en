@@ -132,7 +132,7 @@ theorem recover (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
   induction n with
   | zero =>
     intro X s
-    rfl
+    exact Unit.isProp tt s
   | succ k ih =>
     intro X s
     exact
@@ -154,7 +154,7 @@ theorem restore (M : Models) (S : Next M) (D : Profile M S) (n : Nat) :
   induction n with
   | zero =>
     intro X s
-    rfl
+    exact Unit.isProp tt s
   | succ k ih =>
     intro X s
     exact

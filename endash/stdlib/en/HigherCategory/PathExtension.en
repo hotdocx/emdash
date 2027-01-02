@@ -49,6 +49,15 @@ def goal (g : Chosen.Goal model) : SiteHere :=
   let h := DisplayedWitness.base paths displayed g
   (g,PathWitness.path h.fst h.snd.fst h.snd.snd.fst h.snd.snd.snd)
 
+-- A map includes its actual witness of admissibility.
+def extendAtUnit (P : Unit -> Type) (d : P tt) (t : Unit) : P t := by
+  cases t
+  exact d
+
+def atCode (X : Type) (d : Code paths actions X) :=
+  forall (u v : points model (X,d)) (p : cell model (X,d) u v),
+    Witness (goal ((X,d),(u,(v,p))))
+
 def casesAt (X : Type) (D : Code paths actions X) :
     forall (u v : points model (X,D)) (p : cell model (X,D) u v),
       Witness (goal ((X,D),(u,(v,p)))) := by
@@ -59,10 +68,16 @@ def casesAt (X : Type) (D : Code paths actions X) :
     | inr z => exact fun u v p => PathLift.outgoing X z u.fst v.fst u.snd p.fst v.snd p.snd
   | inr d =>
     cases d with
-    | inl m => exact fun u v p =>
-        PathExtension.negative X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd
-    | inr m => exact fun u v p =>
-        PathExtension.positive X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd
+    | inl m =>
+      exact extendAtUnit
+        (fun w => atCode X (minus paths actions X (m.fst,(m.snd.fst,(m.snd.snd.fst,w)))))
+        (fun u v p => PathExtension.negative X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd)
+        m.snd.snd.snd
+    | inr m =>
+      exact extendAtUnit
+        (fun w => atCode X (plus paths actions X (m.fst,(m.snd.fst,(m.snd.snd.fst,w)))))
+        (fun u v p => PathExtension.positive X m.fst m.snd.snd.fst u.fst v.fst p.fst m.snd.fst u.snd v.snd p.snd)
+        m.snd.snd.snd
 
 def choose (g : Chosen.Goal model) : Witness (goal g) :=
   casesAt g.fst.fst g.fst.snd g.snd.fst g.snd.snd.fst g.snd.snd.snd

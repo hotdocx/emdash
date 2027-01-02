@@ -312,6 +312,14 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Long owner identifiers must not squeeze a reviewer into a single
+     column of letters when the evidence register spans several pages. */
+  table:has(tr[id^="ev-"]) { table-layout: fixed !important; }
+  table:has(tr[id^="ev-"]) th:nth-child(1) { width: 14%; }
+  table:has(tr[id^="ev-"]) th:nth-child(2) { width: 13%; }
+  table:has(tr[id^="ev-"]) th:nth-child(3) { width: 25%; }
+  table:has(tr[id^="ev-"]) th:nth-child(4) { width: 29%; }
+  table:has(tr[id^="ev-"]) td { overflow-wrap: anywhere !important; }
   /* Print has no horizontal scrollbar. KaTeX separates a display into
      indivisible bases at mathematical breakpoints. Leave those bases
      intact, allow a line break between them and reserve room for tags. */
@@ -379,7 +387,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
       <a href="../vol0/index.html">Volume 0 · Foundations</a><a href="../vol1/index.html">Volume I · Higher Algebra</a><a href="../vol2/index.html">Volume II · Algebraic Geometry</a><a href="../vol3/index.html">Volume III · Higher Computability</a>
     </div>
     <div>
-      <span>Edition <strong>1.1.0-endash</strong> · 0-Axiom Verified</span>
+      <span>Edition <strong>1.1.0-endash</strong> · Previous edition evidence</span>
       <a href="../../playground/index.html" style="margin-left:1rem">Browser Prover →</a>
     </div>
   </header>
@@ -428,7 +436,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
       <section class="book-cover-page" aria-label="Title page">
         <div class="cover-title">Functorial Type Theory, Volume I: Synthetic &amp; Computational Higher Algebra</div>
         <div class="cover-authors">The emdash and endash contributors</div>
-        <div class="cover-edition">Volume I · endash direct-kernel Higher Algebra edition / version 1.1.0-endash / 2026-12-01</div>
+        <div class="cover-edition">Endash 0.5.0 · Preliminary edition<br/>Volume I · endash direct-kernel Higher Algebra edition / version 1.1.0-endash / 2026-12-01</div>
       </section>
       <section class="book-section" data-section-id="edition-notice">
 <div id="edition-notice" class="anchor-target"></div>
@@ -471,6 +479,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
 <section class="book-section" data-section-id="preface">
 <div id="preface" class="anchor-target"></div>
 <h1 id="preface-why-synthetic-computational-higher-algebra">Preface: Why Synthetic &amp; Computational Higher Algebra?</h1>
+<p><strong>Reading this volume with Endash 0.5.0.</strong> The new kernel checks computational paths, univalence and directed families in the same environment. This preliminary edition retains evidence from the preceding release. Examples using strict path categories, the earlier classifier of spaces or free inversion may still require migration. The full book audit on this kernel is pending. For a checked starting point, run <code>endash check Foundations.Winding</code>.</p>
 <p>In classical set-theoretic homotopy theory, formalizing Lurie&#39;s <em>Higher Algebra</em> (<a href="#ref-lurie-ha">Lurie 2017</a>) begins with a formidable combinatorial tax. Before stating what a stable <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord">∞</span></span></span></span></span>-category is, one must build simplicial sets, inner Kan horn fillers <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">Λ</mi><mi>k</mi><mi>n</mi></msubsup><mo>↪</mo><msup><mi mathvariant="normal">Δ</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">\Lambda^n_k \hookrightarrow \Delta^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9664em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord">Λ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-2.4169em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">↪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></span>, Joyal&#39;s model structure, marked simplicial sets, and hundreds of pages of straightening/unstraightening machinery—routinely invoking <code>Classical.choice</code> to pick horn fillers and inverses that carry no computational content.</p>
 <p>Functorial Type Theory (<a class="xref-pill" href="../vol0/index.html#prologue">@vol0[prologue]</a>, <a class="xref-pill" href="../vol0/index.html#chapter-1">@vol0[chapter-1]</a>, <a class="xref-pill" href="../vol0/index.html#chapter-2">@vol0[chapter-2]</a>) changes the starting point:</p>
 <ol>

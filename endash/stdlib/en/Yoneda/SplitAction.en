@@ -5,7 +5,7 @@ open Marked
 open LocalFibre
 namespace SplitAction
 
-def Sp := WView.{1} (GrpdCat 0)
+def Sp := SpaceView.classifier.{0}
 def Diag (K : WeakCat 0) := Map.{0,1} K Sp
 def D (K : WeakCat 0) (F : Diag K) (x : WObj K) : Type :=
   WeakMap.apply.{0,1} K Sp F x

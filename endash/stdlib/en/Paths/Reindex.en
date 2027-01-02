@@ -50,27 +50,25 @@ theorem observe (W X : Type) (A : X -> Type) (s : W -> X)
 -- motive remembers the preceding witness and moves its own source.
 def above (X : Type) (A : X -> Type) (f g : forall (x : X), A x)
     (r : RelatedInputs.Row X A f g) (x y : X) (p q : x = y) (u : p = q) :=
-  let D := fun (t : x = y) => Obj (Hom (ParameterSection.family X A) x (f x) y (g y) t)
+  let D := fun (t : x = y) => RelatedAction.label X A x (f x) y (g y) t
   act (x = y) D (r x y) p q u
 
 def again (X : Type) (A : X -> Type) (f g : forall (x : X), A x)
     (r : RelatedInputs.Row X A f g) (x y : X) (p q : x = y) (u v : p = q) (h : u = v) :=
-  let D := fun (t : x = y) => Obj (Hom (ParameterSection.family X A) x (f x) y (g y) t)
+  let D := fun (t : x = y) => RelatedAction.label X A x (f x) y (g y) t
   let E := fun (w : p = q) => move (x = y) D p q w (r x y p) = r x y q
   act (p = q) E (above X A f g r x y p q) u v h
 
 -- A universe-valued parameter can itself be dependent, for instance
 -- on the pair (x,a). Check the next Hom after substitution as well.
-def diagram (I : Type 1) (A : I -> Type) : Functor (Path I) (GrpdCat 0) :=
-  compCat (CatCart 1) (Path I) (Path Type) (GrpdCat 0) UniverseDiagram.U
-    (fun^f (i : Path I) : Path Type => A i)
+def diagram (I : Type 1) (A : I -> Type) := UniverseRestriction.diagram I A
 
 theorem image (I : Type 1) (A : I -> Type) (i j : I) (p : i = j) (x : A i) :
-    ((diagram I A).map1 i j p) x = coe (UniverseCells.ap I Type A i j p) x := rfl
+    UniverseRestriction.send I (diagram I A) i j p x = coe (UniverseCells.ap I Type A i j p) x := rfl
 
 theorem next (I : Type 1) (A : I -> Type) (i j : I) (p q : i = j) (r : p = q) :
-    (homFun (diagram I A) i j).map1 p q r =
-    (homFun UniverseDiagram.U (A i) (A j)).map1
+    UniverseRestriction.change I (diagram I A) i j p q r =
+    UniverseRestriction.change Type UniverseDiagram.U (A i) (A j)
       (UniverseCells.ap I Type A i j p) (UniverseCells.ap I Type A i j q)
       (UniverseCells.ap (i = j) (A i = A j) (UniverseCells.ap I Type A i j) p q r) := rfl
 end Reindex

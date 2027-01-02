@@ -837,11 +837,11 @@ def laxCommaWhiskerLeftHom (A B D : Strict2Cat)
 
 /-- Constant `Strict2Functor2Data` `Terminal2Cat → C` picking out `x : s2Obj C`! -/
 def constStrict2Data (C : Strict2Cat) (x : s2Obj C) : Strict2Functor2Data Terminal2Cat C :=
-  (fun (_ : Unit) => x,
-    (fun (_ _ : Unit) (_ : Unit) => s2Id1 C x,
-      (fun (_ _ : Unit) (_ _ : Unit) (_ : Unit) => s2Id2 C x x (s2Id1 C x),
-        (fun (_ : Unit) => rfl,
-         fun (_ _ _ : Unit) (_ _ : Unit) => Eq.symm (s2Id1Left C x x (s2Id1 C x))))))
+  (fun (_ : StrictPoint) => x,
+    (fun (_ _ : StrictPoint) (_ : StrictPoint) => s2Id1 C x,
+      (fun (_ _ : StrictPoint) (_ _ : StrictPoint) (_ : StrictPoint) => s2Id2 C x x (s2Id1 C x),
+        (fun (_ : StrictPoint) => rfl,
+         fun (_ _ _ : StrictPoint) (_ _ : StrictPoint) => Eq.symm (s2Id1Left C x x (s2Id1 C x))))))
 
 /-- **Ara–Guetta Lax Coslice `(x ↓_lax C)`** as the comma specialization `(const x ↓_lax id_C)`,
     with canonical embedding from strict outgoing arrows `(x ↓_strict C)`! -/
@@ -866,7 +866,7 @@ def strictCosliceToLaxCoslice (C : Strict2Cat) (x : s2Obj C)
 
 def laxCosliceToCommaObj (C : Strict2Cat) (x : s2Obj C) (u : LaxCosliceObj C x) :
     LaxCommaObj Terminal2Cat C C (constStrict2Data C x) (idStrict2Data C) :=
-  (tt, (u.fst, u.snd))
+  (pt0, (u.fst, u.snd))
 
 def laxCosliceToCommaHom (C : Strict2Cat) (x : s2Obj C)
     (u v : LaxCosliceObj C x)
@@ -874,7 +874,7 @@ def laxCosliceToCommaHom (C : Strict2Cat) (x : s2Obj C)
     LaxCommaHom Terminal2Cat C C (constStrict2Data C x) (idStrict2Data C)
       (laxCosliceToCommaObj C x u)
       (laxCosliceToCommaObj C x v) :=
-  (tt,
+  (pt0,
     (m.fst,
      s2VComp2 C x v.fst _ v.snd _
       (s2EqToHom2 C x v.fst v.snd (s2Comp1 C x x v.fst v.snd (s2Id1 C x))
@@ -1033,14 +1033,14 @@ theorem w2cHSet2 :
       (fun y =>
         forall (f g : cObj (w2cHomCat false y)),
           IsSetGrpd (cHom (w2cHomCat false y) f g))
-      (fun _ _ => unit_isSet)
+      (fun _ _ => pointSet)
       (fun f g => boolLe2Cell_isSet f g))
     (Bool.rec
       (fun y =>
         forall (f g : cObj (w2cHomCat true y)),
           IsSetGrpd (cHom (w2cHomCat true y) f g))
       (fun (f : Empty) => gf3Absurd f)
-      (fun _ _ => unit_isSet))
+      (fun _ _ => pointSet))
 
 theorem w2cHProp2 :
     forall (x y : Bool) (f g : cObj (w2cHomCat x y)),
@@ -1053,17 +1053,17 @@ theorem w2cHProp2 :
       (fun y =>
         forall (f g : cObj (w2cHomCat false y)),
           IsProp (cHom (w2cHomCat false y) f g))
-      (fun _ _ => IsTruncFromProp.unit 0)
+      (fun _ _ => fun x y => rfl)
       (fun f g => boolLe2Cell_isProp f g))
     (Bool.rec
       (fun y =>
         forall (f g : cObj (w2cHomCat true y)),
           IsProp (cHom (w2cHomCat true y) f g))
       (fun (f : Empty) => gf3Absurd f)
-      (fun _ _ => IsTruncFromProp.unit 0))
+      (fun _ _ => fun x y => rfl))
 
 def w2cId1 : forall (x : Bool), cObj (w2cHomCat x x) :=
-  Bool.rec (fun x => cObj (w2cHomCat x x)) tt tt
+  Bool.rec (fun x => cObj (w2cHomCat x x)) pt0 pt0
 
 def w2cComp1 :
     forall (x y z : Bool),
@@ -1077,8 +1077,8 @@ def w2cComp1 :
         forall (z : Bool),
           cObj (w2cHomCat y z) -> cObj (w2cHomCat false y) -> cObj (w2cHomCat false z))
       (Bool.rec
-        (fun z => cObj (w2cHomCat false z) -> Unit -> cObj (w2cHomCat false z))
-        (fun _ _ => tt)
+        (fun z => cObj (w2cHomCat false z) -> StrictPoint -> cObj (w2cHomCat false z))
+        (fun _ _ => pt0)
         (fun g _ => g))
       (Bool.rec
         (fun z => cObj (w2cHomCat true z) -> Bool -> cObj (w2cHomCat false z))
@@ -1090,9 +1090,9 @@ def w2cComp1 :
           cObj (w2cHomCat y z) -> cObj (w2cHomCat true y) -> cObj (w2cHomCat true z))
       (fun _ _ (f : Empty) => gf3Absurd f)
       (Bool.rec
-        (fun z => cObj (w2cHomCat true z) -> Unit -> cObj (w2cHomCat true z))
+        (fun z => cObj (w2cHomCat true z) -> StrictPoint -> cObj (w2cHomCat true z))
         (fun (g : Empty) _ => gf3Absurd g)
-        (fun _ _ => tt)))
+        (fun _ _ => pt0)))
 
 def w2cHComp2 :
     forall (x y z : Bool)
@@ -1119,11 +1119,11 @@ def w2cHComp2 :
           cHom (w2cHomCat false z) (w2cComp1 false y z g1 f1) (w2cComp1 false y z g2 f2))
       (Bool.rec
         (fun z =>
-          forall (g1 g2 : cObj (w2cHomCat false z)) (f1 f2 : Unit),
+          forall (g1 g2 : cObj (w2cHomCat false z)) (f1 f2 : StrictPoint),
             cHom (w2cHomCat false z) g1 g2 ->
-            Unit ->
+            StrictPoint ->
             cHom (w2cHomCat false z) (w2cComp1 false false z g1 f1) (w2cComp1 false false z g2 f2))
-        (fun _ _ _ _ _ _ => tt)
+        (fun _ _ _ _ _ _ => pt0)
         (fun _ _ _ _ bg _ => bg))
       (Bool.rec
         (fun z =>
@@ -1144,12 +1144,12 @@ def w2cHComp2 :
       (fun _ _ _ (f1 : Empty) => gf3Absurd f1)
       (Bool.rec
         (fun z =>
-          forall (g1 g2 : cObj (w2cHomCat true z)) (f1 f2 : Unit),
+          forall (g1 g2 : cObj (w2cHomCat true z)) (f1 f2 : StrictPoint),
             cHom (w2cHomCat true z) g1 g2 ->
-            Unit ->
+            StrictPoint ->
             cHom (w2cHomCat true z) (w2cComp1 true true z g1 f1) (w2cComp1 true true z g2 f2))
         (fun (g1 : Empty) => gf3Absurd g1)
-        (fun _ _ _ _ _ _ => tt)))
+        (fun _ _ _ _ _ _ => pt0)))
 
 theorem w2cIdLeft1 :
     forall (x y : Bool) (f : cObj (w2cHomCat x y)),
@@ -1207,19 +1207,19 @@ theorem w2cAssoc1 :
           forall (z : Bool)
             (h : cObj (w2cHomCat y z))
             (g : cObj (w2cHomCat false y))
-            (f : Unit),
+            (f : StrictPoint),
             w2cComp1 false y z h (w2cComp1 false false y g f) =
               w2cComp1 false false z (w2cComp1 false y z h g) f)
         (Bool.rec
           (fun z =>
-            forall (h : cObj (w2cHomCat false z)) (g f : Unit),
+            forall (h : cObj (w2cHomCat false z)) (g f : StrictPoint),
               w2cComp1 false false z h (w2cComp1 false false false g f) =
                 w2cComp1 false false z (w2cComp1 false false z h g) f)
           (fun _ _ _ => rfl)
           (fun _ _ _ => rfl))
         (Bool.rec
           (fun z =>
-            forall (h : cObj (w2cHomCat true z)) (g : Bool) (f : Unit),
+            forall (h : cObj (w2cHomCat true z)) (g : Bool) (f : StrictPoint),
               w2cComp1 false true z h (w2cComp1 false false true g f) =
                 w2cComp1 false false z (w2cComp1 false true z h g) f)
           (fun (h : Empty) => gf3Absurd h)
@@ -1235,7 +1235,7 @@ theorem w2cAssoc1 :
         (fun _ _ (g : Empty) => gf3Absurd g)
         (Bool.rec
           (fun z =>
-            forall (h : cObj (w2cHomCat true z)) (g : Unit) (f : Bool),
+            forall (h : cObj (w2cHomCat true z)) (g : StrictPoint) (f : Bool),
               w2cComp1 false true z h (w2cComp1 false true true g f) =
                 w2cComp1 false true z (w2cComp1 true true z h g) f)
           (fun (h : Empty) => gf3Absurd h)
@@ -1254,13 +1254,13 @@ theorem w2cAssoc1 :
           forall (z : Bool)
             (h : cObj (w2cHomCat y z))
             (g : cObj (w2cHomCat true y))
-            (f : Unit),
+            (f : StrictPoint),
             w2cComp1 true y z h (w2cComp1 true true y g f) =
               w2cComp1 true true z (w2cComp1 true y z h g) f)
         (fun _ _ (g : Empty) => gf3Absurd g)
         (Bool.rec
           (fun z =>
-            forall (h : cObj (w2cHomCat true z)) (g f : Unit),
+            forall (h : cObj (w2cHomCat true z)) (g f : StrictPoint),
               w2cComp1 true true z h (w2cComp1 true true true g f) =
                 w2cComp1 true true z (w2cComp1 true true z h g) f)
           (fun (h : Empty) => gf3Absurd h)

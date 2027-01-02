@@ -9,7 +9,7 @@
  *   - `@[instance]` provider registry & pluggable bounded synthesizer hook
  *   - `@[simp]` rewrite lemma registry
  */
-import { Term } from '../ast';
+import { CoreSignature, Term } from '../ast';
 import { OperatorTable } from '../parser/pratt';
 import type { OperatorSpec, SurfaceCommand } from '../parser/surface_ast';
 import { BunchedContext, GlobalDeclEntry, GlobalEnv } from '../context';
@@ -118,8 +118,7 @@ export declare class ElabEnv {
         nextOrder?: number;
         synthesizer?: InstanceSynthesizerHook;
     });
-    static ordinaryPaths(): ElabEnv;
-    static empty(): ElabEnv;
+    static empty(signature?: CoreSignature): ElabEnv;
     /** O(1)-style shallow structural clone for isolated test/tactic branching. */
     clone(): ElabEnv;
     get globals(): GlobalEnv;

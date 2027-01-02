@@ -18,7 +18,7 @@
  *    lax diagonal contraction (using the same functorial variable across a
  *    non-`Cart` application).
  */
-import { Term, VarSym } from './ast';
+import { CoreSignature, Term, VarSym } from './ast';
 import { Duality } from './duality';
 import { Env, VCat, VGrpd, Value } from './value';
 export type BindingMode = 'obj' | 'fun' | 'nat';
@@ -41,7 +41,7 @@ export declare class EndashModeError extends Error {
 }
 export interface GlobalDeclEntry {
     /** The judgment in which type, value and all dependencies were checked. */
-    readonly ordinary: boolean;
+    readonly signature: CoreSignature;
     readonly name: string;
     readonly kind: 'def' | 'theorem' | 'axiom';
     readonly typeTerm: Term;
@@ -61,13 +61,11 @@ export interface GlobalDeclEntry {
  * cyclic or forward-referencing declarations are structurally impossible (`NC-7a`).
  */
 export declare class GlobalEnv {
-    readonly ordinary: boolean;
+    readonly signature: CoreSignature;
     private readonly decls_;
     private readonly values_;
     private constructor();
-    static empty(): GlobalEnv;
-    /** An ordinary groupoidal signature. Never reuse a directed derivation here. */
-    static ordinaryPaths(): GlobalEnv;
+    static empty(signature?: CoreSignature): GlobalEnv;
     has(name: string): boolean;
     get(name: string): GlobalDeclEntry | undefined;
     valueMap(): ReadonlyMap<string, Value>;

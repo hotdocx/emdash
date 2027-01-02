@@ -4,6 +4,7 @@
    covariant family over its complete total category. -/
 import Init.Nat
 import Cat.WalkingArrow
+import HigherCategory.FamilyVariance
 
 namespace Directed
 
@@ -244,24 +245,4 @@ theorem liftContraCell (K L : StrictCat 0) (f : Functor K L) (E : Functor (Op L)
     (u : Obj (E.map0 (f.map0 x))) (v : Obj (E.map0 (f.map0 y)))
     (a : Obj (Hom (E.map0 (f.map0 x)) u ((E.map1 (f.map0 y) (f.map0 x) (f.map1 x y p)).map0 v))) :
     (liftContra K L f E).map1 (x, u) (y, v) (p, a) = (f.map1 x y p, a) := rfl
-
--- Ordinary dependence on an object of GrpdCat 0.
-def neg (X : Obj (GrpdCat 0)) : StrictCat 0 := Path (X -> Empty)
-
--- Genuine action by precomposition in the reverse direction.
-def negPull (X Y : Type) (f : X -> Y) (n : Obj (neg Y)) : Obj (neg X) :=
-  fun (x : X) => n (f x)
-
-theorem noForwardAction
-    (push : forall (X Y : Type), (X -> Y) -> Obj (neg X) -> Obj (neg Y)) : Empty :=
-  push Empty Unit (fun (_ : Empty) => tt) (fun (e : Empty) => e) tt
-
--- Even these two endpoint comparisons are too much for a covariant family.
-theorem noCovariantRealization
-    (F : Functor (GrpdCat 0) (CatCart 0))
-    (atEmpty : Obj (neg Empty) -> Obj (F.map0 Empty))
-    (atUnit : Obj (F.map0 Unit) -> Obj (neg Unit)) : Empty :=
-  let p : Obj (Hom (GrpdCat 0) Empty Unit) := fun (_ : Empty) => tt
-  atUnit ((F.map1 Empty Unit p).map0 (atEmpty (fun (e : Empty) => e))) tt
-
 end Directed

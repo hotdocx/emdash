@@ -627,7 +627,7 @@ theorem spanComp (u v w : SpanObj) (g : spanHom v w) (f : spanHom u v) : spanHom
 
 theorem spanHom_isProp (u v : SpanObj) (p q : spanHom u v) : p = q := by
   cases u with
-    | inl _ => rfl
+    | inl _ => exact Unit.isProp p q
     | inr bu =>
       cases bu with
         | false =>
@@ -635,7 +635,7 @@ theorem spanHom_isProp (u v : SpanObj) (p q : spanHom u v) : p = q := by
             | inl _ => cases p
             | inr bv =>
               cases bv with
-                | false => rfl
+                | false => exact Unit.isProp p q
                 | true => cases p
         | true =>
           cases v with
@@ -643,7 +643,7 @@ theorem spanHom_isProp (u v : SpanObj) (p q : spanHom u v) : p = q := by
             | inr bv =>
               cases bv with
                 | false => cases p
-                | true => rfl
+                | true => exact Unit.isProp p q
 
 def SpanCat : Cat1 :=
   (SpanObj,

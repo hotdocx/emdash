@@ -11060,49 +11060,63 @@ theorem z3_rclose_from_fwd_opaque
           (z3_req_add_comm (ratUnitFrac (Nat.add n (Nat.succ n))) (ratUnitFrac (Nat.add m (Nat.succ m))))))
   exact z3_rclose_of_rbnd cM cN (ratAdd (ratUnitFrac (Nat.add m (Nat.succ m))) (ratUnitFrac (Nat.add n (Nat.succ n)))) stMono
 
-theorem z3_primeRemCore_cauchy (d q : Nat) (xPos : ExactRat1) (hx1 : Rle1 ratOne xPos) (m n : Nat) :
+-- Compare arbitrary indices before expanding the chosen rational
+-- approximants. Only the forward step bound depends on the sequence.
+theorem z3_cauchy_of_step_close (c : Nat -> ExactRat1)
+    (step : forall (m k : Nat),
+      RBnd1 (ratSub (c (Nat.add m k)) (c m)) (ratUnitFrac (Nat.add m (Nat.succ m))))
+    (m n : Nat) :
     RatClose
-      (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos)
-      (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos)
+      (c m)
+      (c n)
       (ratAdd (ratUnitFrac (Nat.add m (Nat.succ m))) (ratUnitFrac (Nat.add n (Nat.succ n)))) := by
   cases hCmp : natLeb m n with
   | true =>
     have hmn : Nat.leProp m n := z3_natLeb_true_le m n hCmp
     have hEqN : Nat.add m (q2NatSub n m) = n := z3_le_sub_add m n hmn
-    have st : RBnd1 (ratSub (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos)
-                            (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos))
+    have st : RBnd1 (ratSub (c n)
+                            (c m))
                     (ratUnitFrac (Nat.add m (Nat.succ m))) :=
       Eq.rec Nat (Nat.add m (q2NatSub n m))
         (fun (z : Nat) (_ : Nat.add m (q2NatSub n m) = z) =>
-          RBnd1 (ratSub (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) z) d q xPos)
-                        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos))
+          RBnd1 (ratSub (c z)
+                        (c m))
                 (ratUnitFrac (Nat.add m (Nat.succ m))))
-        (z3_primeRemCore_step_close d q xPos m (q2NatSub n m) hx1)
+        (step m (q2NatSub n m))
         n hEqN
     exact
       z3_rclose_from_rev_opaque
-        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos)
-        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos)
+        (c m)
+        (c n)
         m n st
   | false =>
     have hnm : Nat.leProp n m :=
       @Nat.le_trans n (Nat.succ n) m (z3_le_succ n) (z3_natLeb_false_gt m n hCmp)
     have hEqM : Nat.add n (q2NatSub m n) = m := z3_le_sub_add n m hnm
-    have st : RBnd1 (ratSub (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos)
-                            (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos))
+    have st : RBnd1 (ratSub (c m)
+                            (c n))
                     (ratUnitFrac (Nat.add n (Nat.succ n))) :=
       Eq.rec Nat (Nat.add n (q2NatSub m n))
         (fun (z : Nat) (_ : Nat.add n (q2NatSub m n) = z) =>
-          RBnd1 (ratSub (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) z) d q xPos)
-                        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos))
+          RBnd1 (ratSub (c z)
+                        (c n))
                 (ratUnitFrac (Nat.add n (Nat.succ n))))
-        (z3_primeRemCore_step_close d q xPos n (q2NatSub m n) hx1)
+        (step n (q2NatSub m n))
         m hEqM
     exact
       z3_rclose_from_fwd_opaque
-        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos)
-        (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos)
+        (c m)
+        (c n)
         m n st
+
+theorem z3_primeRemCore_cauchy (d q : Nat) (xPos : ExactRat1) (hx1 : Rle1 ratOne xPos) (m n : Nat) :
+    RatClose
+      (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) m) d q xPos)
+      (z3PrimeRemCore (z3LogSchedule (z3Fl xPos) n) d q xPos)
+      (ratAdd (ratUnitFrac (Nat.add m (Nat.succ m))) (ratUnitFrac (Nat.add n (Nat.succ n)))) :=
+  z3_cauchy_of_step_close
+    (fun j => z3PrimeRemCore (z3LogSchedule (z3Fl xPos) j) d q xPos)
+    (fun i k => z3_primeRemCore_step_close d q xPos i k hx1) m n
 
 theorem z3_two_half_units_le_unit (m n : Nat) :
     Rle1 (ratAdd (ratAdd (ratUnitFrac (Nat.add m (Nat.succ m))) (ratUnitFrac (Nat.add n (Nat.succ n))))
@@ -12124,6 +12138,12 @@ theorem z3_primeRem_sameJ_step
         (CauchyReal1.seq cDq0 (Nat.add (Nat.add k (Nat.succ k)) (Nat.succ (Nat.add k (Nat.succ k)))))
         y hy2)
 
+-- Move the right side of a bound by equality, checking induction
+-- once with a variable family before substituting the floor formula.
+theorem z3_reindex_bound (T : Type) (x : T) (P : T -> Type) (h : P x)
+    (y : T) (p : x = y) : P y :=
+  Eq.ndrec T x P h y p
+
 theorem z3_primeRemainderReal_step_from_floor
     (d q0 : Nat) (cDq0 : CauchyReal1) (y : ExactRat1) (hy2 : Rle1 (ratOfNat 2) y) :
     RealLe
@@ -12195,11 +12215,11 @@ theorem z3_primeRemainderReal_step_from_floor
         (realAdd
           (primeRemainderReal d q0 cDq0 (ratOfNat (z3Fl y)))
           (realOfRat (ratMul (ratOfNat 26) (ratInvPos y)))) :=
-    Eq.rec CauchyReal1
+    z3_reindex_bound CauchyReal1
       (z3RealAddRaw
         (primeRemainderReal d q0 cDq0 (ratOfNat (z3Fl y)))
         (realOfRat (ratMul (ratOfNat 26) (ratInvPos y))))
-      (fun (rhs : CauchyReal1) (_ : _ = rhs) => RealLe (primeRemainderReal d q0 cDq0 y) rhs)
+      (fun (rhs : CauchyReal1) => RealLe (primeRemainderReal d q0 cDq0 y) rhs)
       hRawAdd
       (realAdd
         (primeRemainderReal d q0 cDq0 (ratOfNat (z3Fl y)))
@@ -12209,8 +12229,8 @@ theorem z3_primeRemainderReal_step_from_floor
           (primeRemainderReal d q0 cDq0 (ratOfNat (z3Fl y)))
           (realOfRat (ratMul (ratOfNat 26) (ratInvPos y)))))
   exact
-    Eq.rec Nat (z3Fl y)
-      (fun (fn : Nat) (_ : z3Fl y = fn) =>
+    z3_reindex_bound Nat (z3Fl y)
+      (fun (fn : Nat) =>
         RealLe
           (primeRemainderReal d q0 cDq0 y)
           (realAdd
@@ -12417,8 +12437,8 @@ theorem z3_step_from_z3Fl
       (realAdd
         (primeRemainderReal d q0 cDq0 (ratOfNat (z3Fl y)))
         (realOfRat (ratMul (ratOfNat 26) (ratInvPos y)))) :=
-  Eq.rec Nat (ratFloorNat y)
-    (fun (fn : Nat) (_ : ratFloorNat y = fn) =>
+  z3_reindex_bound Nat (ratFloorNat y)
+    (fun (fn : Nat) =>
       RealLe
         (primeRemainderReal d q0 cDq0 y)
         (realAdd

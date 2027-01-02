@@ -24,7 +24,7 @@ def lift (A B : StrictCat 0) (F : Data A B) (z : Obj A)
 
 def fromUnital (A B : StrictCat 0) (L : TriangleInput.Data A B) : Data A B :=
   (L.fst,
-    ((fun x y p q a => (atIndex (TriangleInput.Unital A B L.fst) L.snd.fst (x,(y,(p,q)))).map0 a),
+    ((fun x y p q a => TriangleInput.move A B L.fst L.snd.fst x y p q a),
      L.snd.snd))
 
 theorem unitalStep (A B : StrictCat 0) (L : TriangleInput.Data A B) (z : Obj A)

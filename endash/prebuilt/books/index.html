@@ -312,6 +312,14 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Long owner identifiers must not squeeze a reviewer into a single
+     column of letters when the evidence register spans several pages. */
+  table:has(tr[id^="ev-"]) { table-layout: fixed !important; }
+  table:has(tr[id^="ev-"]) th:nth-child(1) { width: 14%; }
+  table:has(tr[id^="ev-"]) th:nth-child(2) { width: 13%; }
+  table:has(tr[id^="ev-"]) th:nth-child(3) { width: 25%; }
+  table:has(tr[id^="ev-"]) th:nth-child(4) { width: 29%; }
+  table:has(tr[id^="ev-"]) td { overflow-wrap: anywhere !important; }
   /* Print has no horizontal scrollbar. KaTeX separates a display into
      indivisible bases at mathematical breakpoints. Leave those bases
      intact, allow a line break between them and reserve room for tags. */
@@ -378,36 +386,36 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
       <strong>Functorial Type Theory, Synthetic Higher Algebra, Algebraic Geometry, &amp; Higher Computability</strong>
     </div>
     <div>
-      <a href="../playground/index.html">Interactive Browser Prover (&lt;190 KiB gz) →</a>
+      <a href="../playground/index.html">Interactive Browser Prover →</a>
     </div>
   </header>
   <div style="max-width:1160px;margin:0 auto;padding:2rem 1.5rem 4rem">
     <main class="reader">
       <h1 style="margin-top:0">Functorial Type Theory, Synthetic Higher Algebra, Algebraic Geometry, &amp; Higher Computability</h1>
-      <p>Machine-Checked Four-Volume Monographs Over the endash Direct Kernel</p>
+      <p>Endash 0.5.0 · Preliminary edition. The checker now combines computational univalence and directed families. The catalog records the previous edition’s evidence. Full rechecking on the new kernel is pending.</p>
       <div class="cards-grid">
         <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 0 · 1.3.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol0/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory: Univalent Foundations for Mathematics</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>208/217</strong> 0-axiom checked evidence claims · <strong>23</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">48 sections · <strong>208/217</strong> claims checked in 0.4.0 · <strong>23</strong> previously checked <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol0/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 0 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 1 · 1.1.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol1/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume I: Synthetic &amp; Computational Higher Algebra</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>95/96</strong> 0-axiom checked evidence claims · <strong>71</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>95/96</strong> claims checked in 0.4.0 · <strong>71</strong> previously checked <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol1/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 1 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 2 · 0.8.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol2/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume II: Synthetic &amp; Computational Algebraic Geometry</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>90/90</strong> 0-axiom checked evidence claims · <strong>54</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">35 sections · <strong>90/90</strong> claims checked in 0.4.0 · <strong>54</strong> previously checked <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol2/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 2 Reader →</a></p>
     </div>
 <div class="vol-card">
       <div style="font-size:0.8rem;font-weight:700;color:#1d4ed8;text-transform:uppercase">Volume 3 · 1.0.0-endash</div>
       <h2 style="margin:0.35rem 0 0.6rem"><a href="./vol3/index.html" style="color:#0f172a;text-decoration:none">Functorial Type Theory, Volume III: Synthetic &amp; Higher Computability Theory</a></h2>
-      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">27 sections · <strong>38/38</strong> 0-axiom checked evidence claims · <strong>18</strong> live-verified <code>```en</code> blocks</p>
+      <p style="margin:0.4rem 0;color:#475569;font-size:0.92rem">27 sections · <strong>38/38</strong> claims checked in 0.4.0 · <strong>18</strong> previously checked <code>```en</code> blocks</p>
       <p style="margin:0.8rem 0 0"><a href="./vol3/index.html" style="font-weight:700;color:#1d4ed8">Open Volume 3 Reader →</a></p>
     </div>
       </div>

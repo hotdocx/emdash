@@ -13,6 +13,12 @@ export declare class EndashTypeError extends Error {
     readonly code: EndashTypeErrorCode;
     constructor(code: EndashTypeErrorCode, message: string);
 }
+export declare const DEFAULT_SIGNATURE = "unified";
+export type CoreSignature = typeof DEFAULT_SIGNATURE;
+export interface SignatureOptions {
+    readonly signature?: CoreSignature;
+}
+export declare function coreSignature(options?: SignatureOptions): CoreSignature;
 export declare function universeLevel(value: number): number;
 export declare function shiftUniverse(level: number, offset?: number): number;
 export declare function maxUniverse(first: number, ...others: number[]): number;
@@ -45,6 +51,13 @@ export declare const directedArities: Readonly<{
     readonly hom: 1;
     readonly identity: 1;
     readonly compose: 1;
+    readonly path: 1;
+    readonly 'path-map': 1;
+    readonly spaces: 1;
+    readonly 'space-core': 1;
+    readonly 'arrow-map': 1;
+    readonly 'end-map': 1;
+    readonly 'end-section': 1;
     readonly 'weak-universe': 1;
     readonly coherent: 2;
     readonly 'coherent-raw': 2;
@@ -95,6 +108,7 @@ export declare const directedArities: Readonly<{
     readonly 'cone-along': 3;
     readonly 'cone-self': 2;
     readonly 'cone-unit': 2;
+    readonly 'space-cone': 2;
     readonly 'based-turn': 2;
     readonly 'point-pre': 2;
     readonly 'restrict-id': 2;
@@ -1531,4 +1545,5 @@ export type Term = TelescopeHead | DirectedHead | {
     readonly natId: Term;
     readonly natComp: Term;
 };
-export declare function requireOrdinary(term: Term): void;
+export declare function requireTerm(signature: CoreSignature, term: Term): void;
+export declare function requireCategory(signature: CoreSignature, cat: CatTerm): void;

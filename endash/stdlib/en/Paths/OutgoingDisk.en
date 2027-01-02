@@ -1,51 +1,61 @@
 /- Read a contraction via the target functor of the outgoing slice.
    Keep the arrow to each point, including the chosen fibre path. -/
 import Yoneda.FibreLaws
+import Yoneda.WeakCone
 open FibreLaws
 namespace OutgoingDisk
 
-def Slice (T : Type) (x : T) := PathOut (Path T) x
-def target (T : Type) (x : T) : Functor (Slice T x) (Path T) :=
-  sigmaFst (Path T) (fun^f (z : Path T) : CatCart 0 => Hom (Path T) x z)
-def origin (T : Type) (x : T) : Obj (Slice T x) := (x,rfl)
-def choose (T : Type) (c : Contr T) (x : T) : Obj (Slice T c.fst) := (x,c.snd x)
+def Slice (T : Type) (x : T) :=
+  let P := WPath T
+  WElements P P (WeakMap.identity P) x
+def target (T : Type) (x : T) :=
+  let P := WPath T
+  WProjection P P (WeakMap.identity P) x
+def forget (T : Type) (x : T) := WeakMap.apply (Slice T x) (WPath T) (target T x)
+def origin (T : Type) (x : T) : WObj (Slice T x) := (x,rfl)
+def choose (T : Type) (c : Contr T) (x : T) : WObj (Slice T c.fst) := (x,c.snd x)
 def lift (T : Type) (c : Contr T) (x : T) :
-    Obj (Hom (Slice T c.fst) (origin T c.fst) (choose T c x)) := (c.snd x,rfl)
+    WObj (WHom (Slice T c.fst) (origin T c.fst) (choose T c x)) := (c.snd x,rfl)
 
 theorem split (T : Type) (c : Contr T) (x : T) :
-    (target T c.fst).map0 (choose T c x) = x := rfl
+    forget T c.fst (choose T c x) = x := rfl
 theorem seen (T : Type) (c : Contr T) (x : T) :
-    (target T c.fst).map1 (origin T c.fst) (choose T c x) (lift T c x) = c.snd x := rfl
+    WeakCone.send (Slice T c.fst) (WPath T) (target T c.fst) (origin T c.fst) (choose T c x) (lift T c x) = c.snd x := rfl
 
-def retract (T : Type) (x : T) (s : T -> Obj (Slice T x))
-    (eta : forall (y : T), (target T x).map0 (s y) = y) : Contr T :=
+def retract (T : Type) (x : T) (s : T -> WObj (Slice T x))
+    (eta : forall (y : T), forget T x (s y) = y) : Contr T :=
   (x, fun y => Eq.trans (s y).snd (eta y))
 theorem original (T : Type) (c : Contr T) :
     retract T c.fst (choose T c) (fun _ => rfl) = c := rfl
 
--- The graph is a whole functor. Its first component on a
--- variable arrow needs a comparison with the given arrow.
-def graph (T : Type) (c : Contr T) : Functor (Path T) (Slice T c.fst) :=
-  fun^f (y : Path T) : Slice T c.fst => (y,c.snd y)
+-- The graph takes values in the path groupoid of the objects of
+-- the coslice. Turn its paths into directed cells by J. This uses
+-- only the forward direction of the path-to-cell comparison.
+def graph (T : Type) (c : Contr T) :=
+  WPathMap T (WObj (Slice T c.fst)) (choose T c)
+def edge (T : Type) (c : Contr T) (x y : T) (p : x = y) :=
+  let D := Slice T c.fst
+  let r := WeakCone.send (WPath T) (WPath (WObj D)) (graph T c) x y p
+  LocalFibre.fromPath D (choose T c x) (choose T c y) r
 
 theorem projected (T : Type) (c : Contr T) (x y : T) (p : x = y) :
-    ((graph T c).map1 x y p).fst = p :=
-  Eq.rec T x (fun z q => ((graph T c).map1 x z q).fst = q) rfl y p
+    (edge T c x y p).fst = p :=
+  Eq.rec T x (fun z q => (edge T c x z q).fst = q) rfl y p
 
 def link (T : Type) (c : Contr T) (x y : T) (p : x = y) :
     Eq.trans (c.snd x) p = c.snd y :=
   Eq.rec T x (fun z q => Eq.trans (c.snd x) q = c.snd z) rfl y p
 def explicit (T : Type) (c : Contr T) (x y : T) (p : x = y) :
-    Obj (Hom (Slice T c.fst) (choose T c x) (choose T c y)) := (p,link T c x y p)
+    WObj (WHom (Slice T c.fst) (choose T c x) (choose T c y)) := (p,link T c x y p)
 def compare (T : Type) (c : Contr T) (x y : T) (p : x = y) :
-    (graph T c).map1 x y p = explicit T c x y p :=
-  Eq.rec T x (fun z q => (graph T c).map1 x z q = explicit T c x z q) rfl y p
+    edge T c x y p = explicit T c x y p :=
+  Eq.rec T x (fun z q => edge T c x z q = explicit T c x z q) rfl y p
 
 theorem next (T : Type) (c : Contr T) (x y : T) (p q : x = y) (n : p = q) :
-   let left := congrArg (fun (t : x = y) => (graph T c).map1 x y t) n
+   let left := congrArg (fun (t : x = y) => edge T c x y t) n
    let right := congrArg (explicit T c x y) n
    Eq.trans left (compare T c x y q) = Eq.trans (compare T c x y p) right :=
   Eq.rec (x = y) p (fun q n =>
-    Eq.trans (congrArg (fun (t : x = y) => (graph T c).map1 x y t) n) (compare T c x y q) =
+    Eq.trans (congrArg (fun (t : x = y) => edge T c x y t) n) (compare T c x y q) =
     Eq.trans (compare T c x y p) (congrArg (explicit T c x y) n)) rfl q n
 end OutgoingDisk

@@ -448,7 +448,7 @@ theorem unitFinSum1_right (s : FinSum 1) : (inl (finSum1ToUnit s) : FinSum 1) = 
   | inr e => cases e
 
 def unitEquivFinSum1 : Unit ≃ᵢ FinSum 1 :=
-  (fun _ => inl (), (finSum1ToUnit, (unitFinSum1_left, unitFinSum1_right)))
+  (fun u => inl u, (finSum1ToUnit, (unitFinSum1_left, unitFinSum1_right)))
 
 def fintypeUnit : Fintype1 Unit :=
   (1, transEquiv Unit (FinSum 1) (Fin 1) unitEquivFinSum1 (symmEquiv (Fin 1) (FinSum 1) (finEquivFinSum 1)))

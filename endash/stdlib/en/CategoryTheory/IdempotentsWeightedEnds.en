@@ -530,7 +530,7 @@ def weighted_limit_as_end_equiv
 def terminalCopsh (C : Cat1) : Copresheaf C :=
   (fun _ => Unit,
     (fun _ _ _ _ => (),
-      (fun _ _ => rfl,
+      (fun _ u => Unit.isProp tt u,
        fun _ _ _ _ _ _ => rfl)))
 
 def ConicalLimitSet (C : Cat1) (F : Copresheaf C) : Type :=
@@ -576,8 +576,8 @@ theorem terminal_weight_limit_left_inv
           (fun u => hSetF c' (F.snd.fst c c' f (fam c u)) (fam c' ()))
           (e.fst (p1 c c' f))
           (e.fst (p2 c c' f)))
-  · ext c _
-    rfl
+  · ext c u
+    exact congrArg (w.fst c) (Unit.isProp tt u)
 
 theorem terminal_weight_limit_right_inv
     (C : Cat1)
@@ -650,10 +650,10 @@ theorem terminal_weight_cw_left_inv
   apply sigma_prop_ext
   · intro leg p1 p2
     ext c c' f pair
-    exact hSetZ (leg c' ((), F.snd.fst c c' f pair.snd)) (leg c ((), pair.snd))
+    exact hSetZ (leg c' (pair.fst, F.snd.fst c c' f pair.snd)) (leg c ((), pair.snd))
       (p1 c c' f pair) (p2 c c' f pair)
   · ext c pair
-    rfl
+    exact congrArg (fun (i : Unit) => cw.fst c (i,pair.snd)) (Unit.isProp tt pair.fst)
 
 theorem terminal_weight_cw_right_inv
     (C : Cat1)

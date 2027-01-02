@@ -1,0 +1,11 @@
+/- A strictly terminal indexing type for empty strings of choices.
+   Ordinary Unit is contractible by a path. Constructions which use
+   definitional uniqueness of every index specify this carrier. -/
+import Init.Prelude
+namespace HigherCategory
+def StrictPoint := Obj TerminalCat
+def pt0 : StrictPoint := tt
+def pointEq (x : StrictPoint) : pt0 = x := rfl
+theorem pointSet : IsSetGrpd StrictPoint :=
+  IsTruncFromProp.succ 0 StrictPoint (fun x y => rfl)
+end HigherCategory

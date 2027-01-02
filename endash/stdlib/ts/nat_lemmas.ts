@@ -210,7 +210,8 @@ export function installNatLemmas(env: ElabEnv): ElabEnv {
   elabDef(env, {
     name: 'instDecidableEqUnit',
     ty: E.app('DecidableEq', E.unit()),
-    body: E.app('DecidableEq.mk', E.fn(['_a', '_b'], E.app('Decidable.isTrue', E.rfl()))),
+    body: E.app('DecidableEq.mk', E.fn(['_a', '_b'], E.app('Decidable.isTrue',
+      E.app('Unit.isProp', E.ident('_a'), E.ident('_b'))))),
     isInstance: true,
     instanceClass: 'DecidableEq',
   });
@@ -429,7 +430,7 @@ export function installNatLemmas(env: ElabEnv): ElabEnv {
       ty: E.app('IsProp', E.app('Nat.leProp', E.ident('m'), E.ident('n'))),
       proof: T.induction('m', {
         generalizing: ['n'],
-        zero: [T.intros('x', 'y'), T.rfl()],
+        zero: T.exact('Unit.isProp'),
         succ: (_m1, ih) =>
           T.cases('n', {
             zero: [T.intros('x', 'y'), T.contradiction()],

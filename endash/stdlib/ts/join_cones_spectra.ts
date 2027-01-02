@@ -2747,23 +2747,7 @@ export const circleLoopStageEquivDef: Term = (() => {
 
 let _cachedJoinSpectraGlobals: GlobalEnv | null = null;
 
-export function installJoinConesAndSpectra(env: ElabEnv): ElabEnv {
-  if (!env.tryGetDeclExact('Not')) {
-    installPrelude(env);
-  }
-  if (!env.tryGetDeclExact('Nat.add_comm')) {
-    installNatLemmas(env);
-  }
-  if (!env.tryGetDeclExact('Circle.loopSpaceEquivInt')) {
-    installHottCircle(env);
-  }
-  if (!env.tryGetDeclExact('WeightedLimits.WeightedLimit1')) {
-    installWeightedLimits(env);
-  }
-  if (!env.tryGetDeclExact('Groupoidify.universal_equiv')) {
-    installGroupoidification(env);
-  }
-
+function declarations(env: ElabEnv) {
   const defCore = (fullName: string, ty: Term, body: Term): void => {
     const nextG = declareDef(env.globals, fullName, ty, body);
     env.commitVerifiedDecl(nextG, {
@@ -2784,6 +2768,58 @@ export function installJoinConesAndSpectra(env: ElabEnv): ElabEnv {
       valueTerm: proof,
     });
   };
+
+  return { defCore, thmCore };
+}
+
+// The circle universal property and pointed spectra do not require
+// directed joins, or the universal property of free inversion.
+export function installPointedSpectra(env: ElabEnv): ElabEnv {
+  if (!env.tryGetDeclExact('JoinSpectra.circleLoopStageEquiv')) {
+    const { defCore, thmCore } = declarations(env);
+    thmCore('JoinSpectra.__propIsSet', joinPropIsSetTy, joinPropIsSetProof);
+    thmCore('JoinSpectra.__coeHomotopyEq', joinCoeHomotopyEqTy, joinCoeHomotopyEqProof);
+    thmCore(
+      'JoinSpectra.__circleRecLoopEqAp',
+      joinCircleRecLoopEqApTy,
+      joinCircleRecLoopEqApProof,
+    );
+    defCore('JoinSpectra.circle_free_map_equiv', circleFreeMapEquivTy, circleFreeMapEquivProof);
+    defCore(
+      'JoinSpectra.pointed_circle_map_equiv_loop',
+      pointedCircleMapUniversalEquivTy,
+      pointedCircleMapUniversalEquivProof,
+    );
+    defCore('JoinSpectra.OmegaSpectrum', grpdU(1), omegaSpectrumG);
+    defCore(
+      'JoinSpectra.shiftOmegaSpectrum',
+      arrG(omegaSpectrumG, omegaSpectrumG),
+      shiftOmegaSpectrumFn,
+    );
+    defCore('JoinSpectra.circleLoopStageEquiv', circleLoopStageEquivTy, circleLoopStageEquivDef);
+  }
+  return env;
+}
+
+export function installJoinConesAndSpectra(env: ElabEnv): ElabEnv {
+  if (!env.tryGetDeclExact('Not')) {
+    installPrelude(env);
+  }
+  if (!env.tryGetDeclExact('Nat.add_comm')) {
+    installNatLemmas(env);
+  }
+  if (!env.tryGetDeclExact('Circle.loopSpaceEquivInt')) {
+    installHottCircle(env);
+  }
+  if (!env.tryGetDeclExact('WeightedLimits.WeightedLimit1')) {
+    installWeightedLimits(env);
+  }
+  if (!env.tryGetDeclExact('Groupoidify.universal_equiv')) {
+    installGroupoidification(env);
+  }
+
+  installPointedSpectra(env);
+  const { defCore, thmCore } = declarations(env);
 
   if (!env.tryGetDeclExact('JoinSpectra.join_universal_equiv')) {
     defCore('JoinSpectra.opCat1', arrG(cat1G, cat1G), opCat1DefFn);
@@ -2828,7 +2864,6 @@ export function installJoinConesAndSpectra(env: ElabEnv): ElabEnv {
       cosliceCat1DefFn,
     );
     defCore('JoinSpectra.join_cone_apex_equiv', joinConeApexEquivTy, joinConeApexEquivProof);
-    thmCore('JoinSpectra.__propIsSet', joinPropIsSetTy, joinPropIsSetProof);
     thmCore('JoinSpectra.__cosHomIsSet', joinCosHomIsSetTy, joinCosHomIsSetProof);
     thmCore(
       'JoinSpectra.__functor1LawsIsProp',
@@ -2859,25 +2894,6 @@ export function installJoinConesAndSpectra(env: ElabEnv): ElabEnv {
       simplex1GroupoidifyEquivUnitProof,
     );
 
-    thmCore('JoinSpectra.__coeHomotopyEq', joinCoeHomotopyEqTy, joinCoeHomotopyEqProof);
-    thmCore(
-      'JoinSpectra.__circleRecLoopEqAp',
-      joinCircleRecLoopEqApTy,
-      joinCircleRecLoopEqApProof,
-    );
-    defCore('JoinSpectra.circle_free_map_equiv', circleFreeMapEquivTy, circleFreeMapEquivProof);
-    defCore(
-      'JoinSpectra.pointed_circle_map_equiv_loop',
-      pointedCircleMapUniversalEquivTy,
-      pointedCircleMapUniversalEquivProof,
-    );
-    defCore('JoinSpectra.OmegaSpectrum', grpdU(1), omegaSpectrumG);
-    defCore(
-      'JoinSpectra.shiftOmegaSpectrum',
-      arrG(omegaSpectrumG, omegaSpectrumG),
-      shiftOmegaSpectrumFn,
-    );
-    defCore('JoinSpectra.circleLoopStageEquiv', circleLoopStageEquivTy, circleLoopStageEquivDef);
   }
 
   void circleIsGroupoid;

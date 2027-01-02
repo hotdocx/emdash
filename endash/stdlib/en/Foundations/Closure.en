@@ -1,0 +1,83 @@
+/- The outgoing path criterion reduces spacehood to contraction.
+   Apply it to each sign of the represented dependent sum. -/
+import Yoneda.PathCriterion
+import Yoneda.SignedTotal
+open LocalFibre
+open FibreLaws
+open Presented
+namespace SpaceClosure
+def pair (X : Type 1) (P : X -> Type 1) (a : Contr.{1} X)
+    (b : forall (x : X), Contr.{1} (P x)) : Contr.{1} (Sigma (x : X), P x) :=
+  let T := Sigma (x : X), P x
+  let k := fun (x : X) => ((x,(b x).fst) : T)
+  (k a.fst,fun u =>
+    Eq.trans.{1} (Eq.ap.{1} X T k a.fst u.fst (a.snd u.fst))
+      (Eq.ap.{1} (P u.fst) T (fun t => (u.fst,t)) (b u.fst).fst u.snd ((b u.fst).snd u.snd)))
+def reindex (X Y : Type 1) (c : Contr.{1} X) (f : X -> Y) (g : Y -> X)
+    (h : forall (y : Y), f (g y) = y) : Contr.{1} Y :=
+  (f c.fst,fun y => Eq.trans.{1} (Eq.ap.{1} X Y f c.fst (g y) (c.snd (g y))) (h y))
+
+def opposite (A : WeakCat 1) (s : Space.{1} A) : Space.{1} (WFirstOp.{1} A) :=
+  let B := WFirstOp.{1} A
+  let X := WObj.{1} A
+  let turn := fun (x y : X) (p : x = y) =>
+    Eq.rec.{1,1} X x (fun z q => fromPath.{1} B z x (Eq.symm.{1} q) = fromPath.{1} A x z q) rfl y p
+  fun x y =>
+    let H := Arrow.{1} B x y
+    let d := decode.{1} A s y x
+    let g := fun (f : H) => Eq.symm.{1} (d f)
+    let j := Eq.rec.{1,1} X x
+      (fun z p => Eq.symm.{1} (decode.{1} A s z x (fromPath.{1} B x z p)) = p)
+      (Eq.ap.{1} (x = x) (x = x) (fun q => Eq.symm.{1} q)
+        (decode.{1} A s x x (WId.{1} A x)) rfl (forth.{1} A s x x rfl)) y
+    let k := fun (f : H) => Eq.trans.{1} (turn y x (d f)) (back.{1} A s y x f)
+    (Equiv.ofInverseData.{1} (x = y) H (fromPath.{1} B x y,(g,(j,k)))).snd
+
+-- Fix a source in the incoming total, then contract the target and
+-- the arrow together. This does not require B itself to be a space.
+def incoming (A : WeakCat 1) (D : Class.{1,1} A) (s : Space.{1} A) (l : Local.{1} D.fst) :
+    Space.{1} (Total.category.{1,1} A D) :=
+  let C := Total.category.{1,1} A D
+  let B := D.fst
+  let b := D.snd.snd
+  let F := atObject.{1,1} A D
+  PathCriterion.recover.{1} C (fun u =>
+    let X := PathCriterion.Out.{1} A u.fst
+    let Y := PathCriterion.Out.{1} C u
+    let P := fun (w : X) => PathCriterion.Out.{1} (WHom.{1} B b (F w.fst))
+      (send.{1,1} A D u.fst w.fst w.snd u.snd)
+    let c := pair X P (PathCriterion.contract.{1} A s u.fst)
+      (fun w => PathCriterion.contract.{1} (WHom.{1} B b (F w.fst)) (l b (F w.fst) 0)
+        (send.{1,1} A D u.fst w.fst w.snd u.snd))
+    reindex (Sigma (w : X), P w) Y c
+      (fun t => ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd)))
+      (fun t => ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd))) (fun _ => rfl))
+
+-- For the other sign fix a target. Both base and fibre are read
+-- in first opposite. No directed arrow is reversed by fiat.
+def outgoing (A : WeakCat 1) (D : Class.{1,1} A) (s : Space.{1} A) (l : Local.{1} D.fst) :
+    Space.{1} (SignedTotal.outgoing.{1,1} A D) :=
+  let C := SignedTotal.outgoing.{1,1} A D
+  let B := D.fst
+  let b := D.snd.snd
+  let F := atObject.{1,1} A D
+  let R := WFirstOp.{1} C
+  let O := WFirstOp.{1} A
+  let inside := fun (x : WObj.{1} A) => WFirstOp.{1} (WHom.{1} B (F x) b)
+  let based := fun (v : WObj.{1} R) (w : PathCriterion.Out.{1} O v.fst) =>
+    let x := w.fst
+    let y := v.fst
+    let f := WeakMap.apply.{1,1} (WHom.{1} A x y) (WHom.{1} B (F x) (F y))
+       (WeakMap.local.{1,1} A B D.snd.fst x y) w.snd
+    WComp.{1} B (F x) (F y) b v.snd f
+  opposite R (PathCriterion.recover.{1} R (fun v =>
+    let X := PathCriterion.Out.{1} O v.fst
+    let Y := PathCriterion.Out.{1} R v
+    let P := fun (w : X) => PathCriterion.Out.{1} (inside w.fst) (based v w)
+    let c := pair X P (PathCriterion.contract.{1} O (opposite A s) v.fst)
+      (fun w => PathCriterion.contract.{1} (inside w.fst)
+        (opposite (WHom.{1} B (F w.fst) b) (l (F w.fst) b 0)) (based v w))
+    reindex (Sigma (w : X), P w) Y c
+      (fun t => ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd)))
+      (fun t => ((t.fst.fst,t.snd.fst),(t.fst.snd,t.snd.snd))) (fun _ => rfl)))
+end SpaceClosure

@@ -5,20 +5,43 @@ import Paths.Telescope
 import Paths.UniverseDiagram
 namespace UniverseEdge
 
-def Points : StrictCat 1 := Sigma+ (GrpdCat 0) UniverseFamily.display
+-- Pointed spaces are represented by an arrow from Unit. Their
+-- Hom has an equivalent small presentation with a chosen value at a.
+def Points := WElements.{1,1} WSpaces WSpaces (WeakMap.identity.{1} WSpaces) Unit
+def point (A : Type) (a : A) : WObj.{1} Points := (A, SpaceClassifier.embed A a)
+def carrier (A B : Type) (a : A) (b : B) :=
+  WObj.{1} (WHom.{1} Points (point A a) (point B b))
+def evaluate (A B : Type) (a : A) := WPathMap (A -> B) B (fun k => k a)
+def maps (A B : Type) (a : A) (b : B) :=
+  WCoElements (WPath (A -> B)) (WPath B) (evaluate A B a) b
+def Link (A B : Type) (f : A -> B) (a : A) (b : B) := WObj (WHom (WPath B) (f a) b)
+theorem bare (A B : Type) (a : A) (b : B) :
+    WObj (maps A B a b) = (Sigma (f : A -> B), Link A B f a b) := rfl
+theorem represented (A B : Type) (a : A) (b : B) :
+    carrier A B a b = (Sigma (f : A -> B), UniverseFamily.link A B f a b) := rfl
+def identify (A B : Type) (a : A) (b : B) : carrier A B a b = WObj (maps A B a b) :=
+  let graph := fun (f : A -> B) => Native.ua (UniverseFamily.link A B f a b)
+    (Link A B f a b) (UniverseFamily.graph A B f a b)
+  let left := fun (f : A -> B) => UniverseFamily.link A B f a b
+  let right := fun (f : A -> B) => Link A B f a b
+  let path : left = right := by
+    funext f
+    exact graph f
+  Eq.ap.{2} ((A -> B) -> Type) (Type 1) (fun F => Sigma (f : A -> B), F f) left right path
 
-def Link (A B : Type) (f : A -> B) (a : A) (b : B) := Obj (Hom UniverseFamily.display A a B b f)
-def outgoing (A B : Type) (f : A -> B) (a : A) := PathOut (Path B) (f a)
+def outgoing (A B : Type) (f : A -> B) (a : A) :=
+  let C := WPath B
+  WElements C C (WeakMap.identity C) (f a)
 def incoming (A B : Type) (f : A -> B) (b : B) := Sigma (a : A), Link A B f a b
 
 theorem row (A B : Type) (f : A -> B) (a : A) :
-    Obj (outgoing A B f a) = Telescope.Rows A B (Link A B f) a := rfl
+    WObj (outgoing A B f a) = Telescope.Rows A B (Link A B f) a := rfl
 theorem column (A B : Type) (f : A -> B) (b : B) :
     incoming A B f b = Telescope.Cols A B (Link A B f) b := rfl
 
 def marked (A B : Type) (e : A ≃ B) :
     Correspondence.Both A B (Link A B e.fst) := Crossing.both A B e
-def up (A B : Type) (e : A ≃ B) (a : A) : Obj (outgoing A B e.fst a) :=
+def up (A B : Type) (e : A ≃ B) (a : A) : WObj (outgoing A B e.fst a) :=
   ((marked A B e).fst a).fst
 def down (A B : Type) (e : A ≃ B) (b : B) : incoming A B e.fst b :=
   ((marked A B e).snd b).fst
@@ -27,8 +50,8 @@ theorem pull (A B : Type) (e : A ≃ B) (b : B) : (down A B e b).fst = Equiv.inv
 theorem label (A B : Type) (e : A ≃ B) (b : B) : (down A B e b).snd = (e.snd b).fst.snd := rfl
 
 def edge (A B : Type) (f : A -> B) (a : A) (b : B) (r : Link A B f a b) :
-    Obj (Hom Points (A,a) (B,b)) := (f,r)
-def vertical (A : Type) (x y : A) (p : x = y) : Obj (Hom Points (A,x) (A,y)) :=
+    WObj (maps A B a b) := (f,r)
+def vertical (A : Type) (x y : A) (p : x = y) : WObj (maps A A x y) :=
   (fun z => z,p)
 
 end UniverseEdge
@@ -51,12 +74,12 @@ theorem factor (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Typ
 
 def outward (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type)
     (e : X ≃ Y) (x : X) :
-    Obj (Hom UniverseFamily.display X x Y (e.fst x) (fun z => coe (chosen d h s k X Y e) z)) :=
+    Link X Y (fun z => coe (chosen d h s k X Y e) z) x (e.fst x) :=
   let Q := intro d s
   let V := UniversePrinciple.map Q (forward d h s k) X Y e
   congrArg (fun (f : X -> Y) => f x) V
 
 def over (d : Drop) (h : Projects d) (s : Swap) (k : Carries s) (X Y : Type)
-    (e : X ≃ Y) (x : X) : Obj (Hom Points (X,x) (Y,e.fst x)) :=
+    (e : X ≃ Y) (x : X) : WObj (maps X Y x (e.fst x)) :=
   (fun z => coe (chosen d h s k X Y e) z, outward d h s k X Y e x)
 end TelescopeGraph

@@ -7,7 +7,7 @@ open BasedAction
 namespace BasedCoherence
 
 def Arrow (X Y : Type) (p : X = Y) (Z : Type) (q : X = Z) :=
-  Obj (Hom (Out X) (Y,p) (Z,q))
+  WObj.{1} (WHom.{1} (Out X) (Y,p) (Z,q))
 
 -- Eliminate the change of endpoint and then its comparison.
 def eliminate (X Y : Type) (p : X = Y)
@@ -27,7 +27,7 @@ theorem unique (X : Type) (A : Motive X) (F G : Move X A) (i : IdLaw X A F) (j :
 def Composition (X : Type) (A : Motive X) (F : Move X A) (Y : Type) (p : X = Y) (Z : Type)
     (q : X = Z) (t : Arrow X Y p Z q) :=
   forall (W : Type) (r : X = W) (v : Arrow X Z q W r) (d : A Y p),
-    F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v t) d =
+    F Y p W r (WComp.{1} (Out X) (Y,p) (Z,q) (W,r) v t) d =
       F Z q W r v (F Y p Z q t d)
 
 def compose (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
@@ -39,13 +39,13 @@ def compose (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
 def action (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
     (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t t' : Arrow X Y p Z q)
     (s : t = t') (W : Type) (r : X = W) (v : Arrow X Z q W r) (d : A Y p) :
-  let l := fun (a : Arrow X Y p Z q) => F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v a) d
+  let l := fun (a : Arrow X Y p Z q) => F Y p W r (WComp.{1} (Out X) (Y,p) (Z,q) (W,r) v a) d
   let b := fun (a : Arrow X Y p Z q) => F Z q W r v (F Y p Z q a d)
   Eq.trans (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) l t t' s)
     (compose X A F i Y p Z q t' W r v d) =
     Eq.trans (compose X A F i Y p Z q t W r v d)
       (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) b t t' s) :=
-  let l := fun (a : Arrow X Y p Z q) => F Y p W r (compCat (Out X) (Y,p) (Z,q) (W,r) v a) d
+  let l := fun (a : Arrow X Y p Z q) => F Y p W r (WComp.{1} (Out X) (Y,p) (Z,q) (W,r) v a) d
   let b := fun (a : Arrow X Y p Z q) => F Z q W r v (F Y p Z q a d)
   Eq.rec.{1,0} (Arrow X Y p Z q) t (fun t' s =>
     Eq.trans (BasedMap.ap.{1} (Arrow X Y p Z q) (A W r) l t t' s)
@@ -58,8 +58,8 @@ def volume (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
     (Y : Type) (p : X = Y) (Z : Type) (q : X = Z) (t : Arrow X Y p Z q) :=
   forall (W : Type) (r : X = W) (v : Arrow X Z q W r)
     (K : Type) (s : X = K) (w : Arrow X W r K s) (d : A Y p),
-  let m := compCat (Out X) (Y,p) (Z,q) (W,r) v t
-  let n := compCat (Out X) (Z,q) (W,r) (K,s) w v
+  let m := WComp.{1} (Out X) (Y,p) (Z,q) (W,r) v t
+  let n := WComp.{1} (Out X) (Z,q) (W,r) (K,s) w v
   Eq.trans (compose X A F i Y p W r m K s w d) (congrArg (F W r K s w) (compose X A F i Y p Z q t W r v d)) =
     Eq.trans (compose X A F i Y p Z q t K s n d) (compose X A F i Z q W r v K s w (F Y p Z q t d))
 
@@ -74,21 +74,22 @@ theorem associate (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
     volume X A F i Y p Z q t :=
   eliminate X Y p (volume X A F i Y p)
     (fun W r v K s w d =>
-      let n := compCat (Out X) (Y,p) (W,r) (K,s) w v
+      let n := WComp.{1} (Out X) (Y,p) (W,r) (K,s) w v
       naturality (A Y p) (A W r) (A K s) (F Y p W r v) (F W r K s w) (F Y p K s n)
         (compose X A F i Y p W r v K s w) d (F Y p Y p (rfl,rfl) d) (Eq.symm (i Y p d))) Z q t
 
 -- The next outgoing slice has contractible object type. Retain the
 -- selected action at the base when evaluating a dependent section.
-def total (X Y : Type) (p : X = Y) : StrictCat 1 := PathOut (Out X) (Y,p)
-def start (X Y : Type) (p : X = Y) : Obj (total X Y p) := ((Y,p),(rfl,rfl))
-def pointed (X Y : Type) (p : X = Y) : Contr.{1} (Obj (total X Y p)) :=
+def total (X Y : Type) (p : X = Y) : WeakCat 1 :=
+  WElements.{1,1} (Out X) (Out X) (WeakMap.identity.{1} (Out X)) (Y,p)
+def start (X Y : Type) (p : X = Y) : WObj.{1} (total X Y p) := ((Y,p),(rfl,rfl))
+def pointed (X Y : Type) (p : X = Y) : Contr.{1} (WObj.{1} (total X Y p)) :=
   let v := start X Y p
-  let T := Obj (total X Y p)
+  let T := WObj.{1} (total X Y p)
   (v,fun w => eliminate X Y p (fun Z q t => v = (((Z,q),t) : T)) rfl
       w.fst.fst w.fst.snd w.snd)
 def apply (X : Type) (A : Motive X) (F : Move X A) (Y : Type) (p : X = Y)
-    (d : A Y p) (t : Obj (total X Y p)) :
+    (d : A Y p) (t : WObj.{1} (total X Y p)) :
     A t.fst.fst t.fst.snd := F Y p t.fst.fst t.fst.snd t.snd d
 def marked (X : Type) (A : Motive X) (F : Move X A) (i : IdLaw X A F)
     (Y : Type) (p : X = Y) (d : A Y p) :

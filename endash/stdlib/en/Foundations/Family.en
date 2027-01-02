@@ -1,0 +1,31 @@
+/- An ordinary family as a weak map into spaces, with both
+   represented totals. The anchor T is arbitrary. -/
+import Foundations.Spaces
+namespace SpaceFamily
+def U := WPath.{1} Type
+def map (I : Type 1) (D : I -> Type) :=
+  WeakMap.thenWeak.{1,1,1} (WPath.{1} I) U WSpaces (WPathMap.{1} I Type D) SpaceCore
+def pos (I : Type 1) (D : I -> Type) (T : Type) :=
+  WElements.{1,1} (WPath.{1} I) WSpaces (map I D) T
+def neg (I : Type 1) (D : I -> Type) (T : Type) :=
+  WCoElements.{1,1} (WPath.{1} I) WSpaces (map I D) T
+def move (I : Type 1) (D : I -> Type) (x y : I) (p : x = y) :=
+  fun (a : D x) => coe (Eq.ap.{1} I Type D x y p) a
+def push (I : Type 1) (D : I -> Type) (T : Type) (x y : I) (u : T -> D x) (p : x = y) :=
+  fun (a : T) => move I D x y p (u a)
+def pull (I : Type 1) (D : I -> Type) (T : Type) (x y : I) (v : D y -> T) (p : x = y) :=
+  fun (a : D x) => v (move I D x y p a)
+theorem posHom (I : Type 1) (D : I -> Type) (T : Type) (x y : I) (u : T -> D x) (v : T -> D y) :
+    WObj.{1} (WHom.{1} (pos I D T) (x,u) (y,v)) =
+      (Sigma (p : x = y), push I D T x y u p = v) := rfl
+theorem negHom (I : Type 1) (D : I -> Type) (T : Type) (x y : I) (u : D x -> T) (v : D y -> T) :
+    WObj.{1} (WHom.{1} (neg I D T) (x,u) (y,v)) =
+      (Sigma (p : x = y), u = pull I D T x y v p) := rfl
+theorem nunit (I : Type 1) (D : I -> Type) (T : Type) (x : I) (u : D x -> T) :
+    WId.{1} (neg I D T) (x,u) = (rfl,rfl) := rfl
+theorem npair (I : Type 1) (D : I -> Type) (T : Type) (x y z : I)
+    (u : D x -> T) (v : D y -> T) (w : D z -> T) (p : x = y) (q : y = z)
+    (a : u = pull I D T x y v p) (b : v = pull I D T y z w q) :
+    WComp.{1} (neg I D T) (x,u) (y,v) (z,w) (q,b) (p,a) =
+    (Eq.trans.{1} p q, Eq.trans a (congrArg (fun f => pull I D T x y f p) b)) := rfl
+end SpaceFamily

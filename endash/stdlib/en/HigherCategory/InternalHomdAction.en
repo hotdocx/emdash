@@ -1,6 +1,6 @@
 import HigherCategory.InternalHomd
 import HigherCategory.DirectedAction
-import HoTT.Circle
+import HigherCategory.LoopProbe
 
 namespace Coefficient
 
@@ -105,9 +105,9 @@ theorem noninvertible (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
     Empty := WalkingArrow.seg_not_isIso h
 
 theorem separates (h :
-    detect (Path Circle) Circle.base Circle.base Circle.loop =
-    detect (Path Circle) Circle.base Circle.base rfl) : Empty :=
-  Circle.loop_ne_refl h
+    detect LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+    detect LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) : Empty :=
+  LoopProbe.distinct h
 
 theorem xCell (K : StrictCat 0) (E : Functor K U)
     (x z : Obj K) (r s : Hom K x z) (b : Hom (Hom K x z) r s) (u : Obj (E.map0 x)) :

@@ -32,13 +32,13 @@ structure TriangleRotationData (C : StableExt.StableCat) where
 def zeroTriangleRotation : TriangleRotationData StableExt.zeroStableCat :=
   @TriangleRotationData.mk StableExt.zeroStableCat
     (fun (T : StableExt.ExactTriangle StableExt.zeroStableCat) => T)
-    (fun _ => rfl)
-    (fun _ => rfl)
-    (fun _ => rfl)
+    (fun _ => Unit.isProp _ _)
+    (fun _ => Unit.isProp _ _)
+    (fun _ => Unit.isProp _ _)
     (fun (T : StableExt.ExactTriangle StableExt.zeroStableCat) => T)
-    (fun _ => rfl)
-    (fun _ => rfl)
-    (fun _ => rfl)
+    (fun _ => Unit.isProp _ _)
+    (fun _ => Unit.isProp _ _)
+    (fun _ => Unit.isProp _ _)
 
 /-- **Rotated `Ext^0` Exactness (`0` axioms)**: Applying `StableExt.exact_triangle_ext0_comp_zero`
     to `rotateForward R T` proves that the rotated pair `(triF', triG')` annihilates on `Ext^0_C(W, -)`. -/
@@ -248,8 +248,8 @@ def zeroCat1 : Cat1 :=
     (fun (_ _ : Unit) => Unit,
       (fun (_ : Unit) => (),
         (fun (_ _ _ : Unit) (_ _ : Unit) => (),
-          (fun (_ _ : Unit) (_ : Unit) => rfl,
-            (fun (_ _ : Unit) (_ : Unit) => rfl,
+          (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
+            (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
               fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
 
 def zeroPreadditiveCat : PreadditiveCat :=
@@ -258,8 +258,8 @@ def zeroPreadditiveCat : PreadditiveCat :=
       (fun (_ _ : Unit) (_ _ : Unit) => (),
         (fun (_ _ : Unit) (_ : Unit) => (),
           (fun (_ _ : Unit) =>
-            (fun (_ : Unit) => rfl,
-              (fun (_ : Unit) => rfl,
+            (fun (f : Unit) => Unit.isProp tt f,
+              (fun (f : Unit) => Unit.isProp tt f,
                 (fun (_ _ _ : Unit) => rfl,
                   (fun (_ _ : Unit) => rfl,
                     fun (_ : Unit) => rfl)))),

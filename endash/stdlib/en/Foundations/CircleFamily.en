@@ -1,0 +1,36 @@
+/- Keep the label loop separate from the base loop. Transport
+   reverses the Boolean and preserves the circle coordinate. -/
+import Foundations.Family
+import Native.Circle
+open SpaceFamily
+namespace SpaceLabels
+def X := Sigma (_ : Bool), Circle
+def b := Circle.base
+def l := Circle.loop
+def flip (s : X) : X := (Bool.not s.fst,s.snd)
+def cancel (s : X) : flip (flip s) = s :=
+  congrArg (fun (c : Bool) => ((c,s.snd) : X)) (NativeValues.involution s.fst)
+def e := Equiv.ofInverseData X X (flip,(flip,(cancel,cancel)))
+def D := Circle.recU1 Type X (Native.ua X X e)
+def I := pos Circle D Unit
+def J := neg Circle D Circle
+def from (t : Circle) (u : Unit) : X := (true,t)
+def to (t : Circle) (u : Unit) : X := (false,t)
+def left : WObj.{1} I := (b,from b)
+def right : WObj.{1} I := (b,to b)
+theorem step : (move Circle D b b l (from b tt)).fst = false := rfl
+def go : WObj.{1} (WHom.{1} I left right) := (l,congrArg to l)
+def back : WObj.{1} (WHom.{1} I right left) := (l,congrArg from l)
+def around := WComp.{1} I left right left back go
+def project (u : Unit -> X) := (u tt).snd
+def signal := congrArg project around.snd
+def keep := congrArg project go.snd
+theorem label : keep = l := rfl
+theorem base : Circle.encodeBase around.fst = Int.ofNat 2 := rfl
+def other (x : Circle) (k : X) := x
+def v : WObj.{1} J := (b,other b)
+def once : WObj.{1} (WHom.{1} J v v) := (l,congrArg other l)
+def reverseSide := WComp.{1} J v v v once once
+def control := congrArg (fun (f : X -> Circle) => f (true,b)) reverseSide.snd
+theorem negative : Circle.encodeBase control = Int.ofNat 2 := rfl
+end SpaceLabels

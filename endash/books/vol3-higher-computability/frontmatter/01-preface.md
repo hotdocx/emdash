@@ -2,6 +2,14 @@
 
 # Preface
 
+**Reading this volume with Endash 0.5.0.** The new kernel checks
+computational paths, univalence and directed families in the same
+environment. This preliminary edition retains evidence from the
+preceding release. Examples using strict path categories, the earlier
+classifier of spaces or free inversion may still require migration.
+The full book audit on this kernel is pending. For a checked starting
+point, run `endash check Foundations.Winding`.
+
 Why study computability inside a **functorial, univalent** proof assistant?
 Two phenomena meet when computation interacts with higher-dimensional types
 and directed categories:

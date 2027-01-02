@@ -2,6 +2,7 @@
    for each coordinate. All ordinary declaration parameters here
    stay fixed during the indicated action. -/
 import HigherCategory.DirectedContexts
+import Paths.UniverseAccess
 
 namespace Contextual
 
@@ -101,7 +102,7 @@ theorem reindex (K L : StrictCat 0) (F : Functor K L) (E : Functor L (CatCart 0)
 -- A path of parameters changes the whole fibre.
 theorem dependentPath (X : Type) (P : X -> Type) (k : forall (x : X), P x)
     (x y : X) (p : x = y) :
-  onMovement k x y p = (pathGraph k).map1 x y p := rfl
+  onMovement k x y p = PathAccess.image X (Sigma (a : X), P a) (pathGraph k) x y p := rfl
 
 theorem cylinder (K L : StrictCat 0) (F G : Functor K L)
     (s t : Hom (FunCatLax K L) F G) (m : Hom (Hom (FunCatLax K L) F G) s t)

@@ -1,0 +1,48 @@
+/- The restriction of a represented total interchanges the signs.
+   Simultaneous induction therefore proves closure at every depth. -/
+import Foundations.Closure
+import Foundations.Family
+open LocalFibre
+open Presented
+namespace SpaceTower
+def Result (n : Nat) (A : WeakCat 1) (D : Class.{1,1} A) :=
+  Sigma (_ : At.{1} n (Total.category.{1,1} A D)),
+    At.{1} n (SignedTotal.outgoing.{1,1} A D)
+def Claim (n : Nat) : Type 2 :=
+  forall (A : WeakCat 1) (D : Class.{1,1} A), All.{1} A -> Local.{1} D.fst -> Result n A D
+def base : Claim 0 :=
+  fun A D s l => (SpaceClosure.incoming A D (s 0) l,SpaceClosure.outgoing A D (s 0) l)
+def step (n : Nat) (ih : Claim n) : Claim (Nat.succ n) :=
+  fun A D s l =>
+    ((fun u v =>
+       (ih (WHom.{1} A u.fst v.fst) (SignedTotal.afterIn.{1,1} A D u v)
+         (next.{1} A s u.fst v.fst)
+         (underHom.{1} D.fst l D.snd.snd (atObject.{1,1} A D v.fst))).snd),
+     fun u v =>
+       (ih (WHom.{1} A u.fst v.fst) (SignedTotal.afterOut.{1,1} A D u v)
+         (next.{1} A s u.fst v.fst)
+         (underHom.{1} D.fst l (atObject.{1,1} A D u.fst) D.snd.snd)).fst)
+def both (n : Nat) : Claim n := Iteration.natural.{2} Claim base step n
+def choice (I : Type 1) (D : I -> Type) (T : Type) :=
+  row.{1,1} (WPath.{1} I) WSpaces (SpaceFamily.map I D) T
+def proof (I : Type 1) (D : I -> Type) (T : Type) (n : Nat) :=
+  both n (WPath.{1} I) (choice I D T) (fun m => LocalFibre.pathAll.{1} m I) CompleteSpaces.locally
+def pos (I : Type 1) (D : I -> Type) (T : Type) : All.{1} (SpaceFamily.pos I D T) :=
+  fun n => (proof I D T n).fst
+def neg (I : Type 1) (D : I -> Type) (T : Type) : All.{1} (SpaceFamily.neg I D T) :=
+  fun n => (proof I D T n).snd
+-- Turn the comparison into a universe path, without an extra kernel rule.
+def code (A : WeakCat 1) (s : Space.{1} A) (u v : WObj.{1} A) :
+    (u = v) = Arrow.{1} A u v :=
+  Native.ua.{1} (u = v) (Arrow.{1} A u v) (fromPath.{1} A u v,s u v)
+theorem forward (A : WeakCat 1) (s : Space.{1} A) (u v : WObj.{1} A) (p : u = v) :
+    coe.{1} (code A s u v) p = fromPath.{1} A u v p := rfl
+theorem inverse (A : WeakCat 1) (s : Space.{1} A) (u v : WObj.{1} A) (f : Arrow.{1} A u v) :
+    coe.{1} (Eq.symm.{2} (code A s u v)) f = LocalFibre.decode.{1} A s u v f := rfl
+def inAt (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (SpaceFamily.pos I D T)) (p : u = v) :=
+  forward (SpaceFamily.pos I D T) (pos I D T 0) u v p
+def outAt (I : Type 1) (D : I -> Type) (T : Type)
+    (u v : WObj.{1} (SpaceFamily.neg I D T)) (f : Arrow.{1} (SpaceFamily.neg I D T) u v) :=
+  inverse (SpaceFamily.neg I D T) (neg I D T 0) u v f
+end SpaceTower

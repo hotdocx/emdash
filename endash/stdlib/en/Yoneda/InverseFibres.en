@@ -7,7 +7,7 @@ open TriangleTransfer
 namespace InverseFibres
 
 def trans.{i} {T : Type i} {x y z : T} (p : x = y) (q : y = z) : x = z :=
-  compCat (Path T) x y z q p
+  Eq.trans.{i} p q
 def undo.{i} {T : Type i} {x y : T} (p : x = y) :=
   OpenPath.reverse.{i} T x y p
 

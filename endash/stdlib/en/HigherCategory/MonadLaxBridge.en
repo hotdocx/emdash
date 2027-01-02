@@ -1,9 +1,9 @@
 /-
-  Phase NS-3 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Original phase NS-3 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
   Module: `HigherCategory.MonadLaxBridge`
 
   Formalizes:
-    1. `Terminal2Cat : Strict2Cat` (`1` object `tt`, `1` 1-cell `tt`, `1` 2-cell `tt`);
+    1. `Terminal2Cat : Strict2Cat` uses the strict terminal index at each dimension.
     2. `MonadIn2Cat (C : Strict2Cat)` (`(X, T : X -> X, η : id_X ⇒ T, μ : T ∘ T ⇒ T)` +
        left/right unit & associativity laws);
     3. **Bénabou's Monad Classification Equivalence** (`0` axioms, unconditional for all `C : Strict2Cat`):
@@ -20,58 +20,59 @@
 import Init.Prelude
 import Init.Nat
 import HigherCategory.LaxFunctor
+import HigherCategory.TerminalIndex
 
 namespace HigherCategory
 
 -- ============================================================================
--- 1. `Unit` / `Nat` Set-Truncation, Half-Adjoint `Unit -> A` Collapse, & `Terminal2Cat`
+-- 1. Unit as a proposition and the explicitly strict terminal index
 -- ============================================================================
 
 theorem unit_isSet : IsSetGrpd Unit :=
   IsTruncFromProp.unit 1
 
 theorem tt_eq_unit (u : Unit) : tt = u :=
-  rfl
+  Unit.isProp tt u
 
 def UnitCat1 : Cat1 :=
-  (Unit,
-    (fun (_ _ : Unit) => Unit,
-      (fun (_ : Unit) => tt,
-        (fun (_ _ _ : Unit) (_ _ : Unit) => tt,
-          (fun (_ _ : Unit) (f : Unit) => tt_eq_unit f,
-            (fun (_ _ : Unit) (f : Unit) => tt_eq_unit f,
-             fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
+  (StrictPoint,
+    (fun (_ _ : StrictPoint) => StrictPoint,
+      (fun (_ : StrictPoint) => pt0,
+        (fun (_ _ _ : StrictPoint) (_ _ : StrictPoint) => pt0,
+          (fun (_ _ : StrictPoint) (f : StrictPoint) => pointEq f,
+            (fun (_ _ : StrictPoint) (f : StrictPoint) => pointEq f,
+             fun (_ _ _ _ : StrictPoint) (_ _ _ : StrictPoint) => rfl))))))
 
 /-- The terminal strict 2-category `1` (`Terminal2Cat : Strict2Cat`).
-    Crucially, `tt_eq_unit tt ≡ rfl`, so `s2Id1Left`, `s2Id1Right`, and `s2Assoc1`
-    at `tt` all reduce **judgmentally to `rfl`**! -/
+    Crucially, `pointEq pt0 ≡ rfl`, so `s2Id1Left`, `s2Id1Right`, and `s2Assoc1`
+    at `pt0` all reduce **judgmentally to `rfl`**! -/
 def Terminal2Cat : Strict2Cat :=
-  (Unit,
-    (fun (_ _ : Unit) => UnitCat1,
-      (fun (_ _ : Unit) (_ _ : Unit) => unit_isSet,
-        (fun (_ : Unit) => tt,
-          (fun (_ _ _ : Unit) (_ _ : Unit) => tt,
-            (fun (_ _ _ : Unit) (_ _ _ _ : Unit) (_ _ : Unit) => tt,
-              (fun (_ _ _ : Unit) (_ _ : Unit) => rfl,
-                (fun (_ _ _ : Unit) (_ _ _ _ _ _ : Unit) (_ _ _ _ : Unit) => rfl,
-                  (fun (_ _ : Unit) (f : Unit) => tt_eq_unit f,
-                    (fun (_ _ : Unit) (f : Unit) => tt_eq_unit f,
-                     fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))))))
+  (StrictPoint,
+    (fun (_ _ : StrictPoint) => UnitCat1,
+      (fun (_ _ : StrictPoint) (_ _ : StrictPoint) => pointSet,
+        (fun (_ : StrictPoint) => pt0,
+          (fun (_ _ _ : StrictPoint) (_ _ : StrictPoint) => pt0,
+            (fun (_ _ _ : StrictPoint) (_ _ _ _ : StrictPoint) (_ _ : StrictPoint) => pt0,
+              (fun (_ _ _ : StrictPoint) (_ _ : StrictPoint) => rfl,
+                (fun (_ _ _ : StrictPoint) (_ _ _ _ _ _ : StrictPoint) (_ _ _ _ : StrictPoint) => rfl,
+                  (fun (_ _ : StrictPoint) (f : StrictPoint) => pointEq f,
+                    (fun (_ _ : StrictPoint) (f : StrictPoint) => pointEq f,
+                     fun (_ _ _ _ : StrictPoint) (_ _ _ : StrictPoint) => rfl))))))))))
 
 theorem eq_trans_symm_left {A : Type} {x y : A} (p : x = y) :
     Eq.trans (Eq.symm p) p = rfl :=
   Eq.rec A x (fun (z : A) (pz : x = z) => Eq.trans (Eq.symm pz) pz = rfl) rfl y p
 
-/-- Unconditional HoTT dependent `Sigma` collapse over `Unit -> A` (`0` axioms, by judgmental `Unit` + `Pi` + `Sigma` η!):
-    `(Sigma (a : A), Q (fun _ => a)) ≃ (Sigma (f : Unit -> A), Q f)` for EVERY `A : Type`! -/
-def sigmaPiUnitEquiv (A : Type) (Q : (Unit -> A) -> Type) :
-    (Sigma (a : A), Q (fun (_ : Unit) => a)) ≃ᵢ (Sigma (f : Unit -> A), Q f) :=
-  (fun (aq : Sigma (a : A), Q (fun (_ : Unit) => a)) =>
-    ((fun (_ : Unit) => aq.fst), aq.snd),
-   (fun (fq : Sigma (f : Unit -> A), Q f) =>
-      (fq.fst tt, fq.snd),
-    (fun (_ : Sigma (a : A), Q (fun (_ : Unit) => a)) => rfl,
-     fun (_ : Sigma (f : Unit -> A), Q f) => rfl)))
+/-- Evaluation on the strictly terminal index has a definitional inverse.
+    The dependent component can therefore be kept unchanged. -/
+def sigmaPiUnitEquiv (A : Type) (Q : (StrictPoint -> A) -> Type) :
+    (Sigma (a : A), Q (fun (_ : StrictPoint) => a)) ≃ᵢ (Sigma (f : StrictPoint -> A), Q f) :=
+  (fun (aq : Sigma (a : A), Q (fun (_ : StrictPoint) => a)) =>
+    ((fun (_ : StrictPoint) => aq.fst), aq.snd),
+   (fun (fq : Sigma (f : StrictPoint -> A), Q f) =>
+      (fq.fst pt0, fq.snd),
+    (fun (_ : Sigma (a : A), Q (fun (_ : StrictPoint) => a)) => rfl,
+     fun (_ : Sigma (f : StrictPoint -> A), Q f) => rfl)))
 
 def transEquiv {A B C : Type} (e1 : A ≃ᵢ B) (e2 : B ≃ᵢ C) : A ≃ᵢ C :=
   (fun (a : A) => e2.fst (e1.fst a),
@@ -184,18 +185,18 @@ theorem monadIn2Cat_ext
 
 def monadDataToConstLaxData (C : Strict2Cat) (M : MonadIn2CatData C) :
     LaxFunctor2Data Terminal2Cat C :=
-  (fun (_ : Unit) => M.fst,
-    (fun (_ _ _ : Unit) => M.snd.fst,
-      (fun (_ _ _ _ _ : Unit) => s2Id2 C M.fst M.fst M.snd.fst,
-        (fun (_ : Unit) => M.snd.snd.fst,
-         fun (_ _ _ _ _ : Unit) => M.snd.snd.snd))))
+  (fun (_ : StrictPoint) => M.fst,
+    (fun (_ _ _ : StrictPoint) => M.snd.fst,
+      (fun (_ _ _ _ _ : StrictPoint) => s2Id2 C M.fst M.fst M.snd.fst,
+        (fun (_ : StrictPoint) => M.snd.snd.fst,
+         fun (_ _ _ _ _ : StrictPoint) => M.snd.snd.snd))))
 
 theorem monadToLax_compNat (C : Strict2Cat) (M : MonadIn2Cat C) :
     LfLawCompNat Terminal2Cat C (monadDataToConstLaxData C M.fst) :=
   let X := M.fst.fst
   let T := M.fst.snd.fst
   let mu := M.fst.snd.snd.snd
-  fun (_ _ _ _ _ _ _ _ _ : Unit) =>
+  fun (_ _ _ _ _ _ _ _ _ : StrictPoint) =>
     calc
       s2VComp2 C X X (s2Comp1 C X X X T T) T T (s2Id2 C X X T) mu
         = mu := cIdLeft (s2HomCat C X X) (s2Comp1 C X X X T T) T mu
@@ -273,7 +274,7 @@ theorem monadToLax_assoc (C : Strict2Cat) (M : MonadIn2Cat C) :
   let X := M.fst.fst
   let T := M.fst.snd.fst
   let mu := M.fst.snd.snd.snd
-  fun (_ _ _ _ _ _ _ : Unit) =>
+  fun (_ _ _ _ _ _ _ : StrictPoint) =>
     calc
       s2VComp2 C X X (s2Comp1 C X X X T (s2Comp1 C X X X T T)) T T
           (s2Id2 C X X T)
@@ -298,20 +299,20 @@ def monadToLaxFunctor2 (C : Strict2Cat) (M : MonadIn2Cat C) :
   let X := M.fst.fst
   let T := M.fst.snd.fst
   (monadDataToConstLaxData C M.fst,
-   (fun (_ _ _ : Unit) => rfl,
-    (fun (_ _ _ _ _ _ _ : Unit) =>
+   (fun (_ _ _ : StrictPoint) => rfl,
+    (fun (_ _ _ _ _ _ _ : StrictPoint) =>
       Eq.symm (cIdLeft (s2HomCat C X X) T T (s2Id2 C X X T)),
      (monadToLax_compNat C M,
       (monadToLax_leftUnit C M,
        (monadToLax_rightUnit C M, monadToLax_assoc C M))))))
 
-/-- Every `LaxFunctor2 Terminal2Cat C` evaluates at `tt` to a `MonadIn2Cat C` (`0` axioms). -/
+/-- Every `LaxFunctor2 Terminal2Cat C` evaluates at `pt0` to a `MonadIn2Cat C` (`0` axioms). -/
 def laxFunctorToMonad2 (C : Strict2Cat) (F : LaxFunctor2 Terminal2Cat C) :
     MonadIn2Cat C :=
-  let X := laxMap0 Terminal2Cat C F tt
-  let T := laxMap1 Terminal2Cat C F tt tt tt
-  let eta := laxUnitor Terminal2Cat C F tt
-  let mu := laxCompositor Terminal2Cat C F tt tt tt tt tt
+  let X := laxMap0 Terminal2Cat C F pt0
+  let T := laxMap1 Terminal2Cat C F pt0 pt0 pt0
+  let eta := laxUnitor Terminal2Cat C F pt0
+  let mu := laxCompositor Terminal2Cat C F pt0 pt0 pt0 pt0 pt0
   ((X, (T, (eta, mu))),
    (calc
       s2VComp2 C X X (s2Comp1 C X X X (s2Id1 C X) T) (s2Comp1 C X X X T T) T
@@ -322,7 +323,7 @@ def laxFunctorToMonad2 (C : Strict2Cat) (F : LaxFunctor2 Terminal2Cat C) :
               mu (s2HComp2 C X X X (s2Id1 C X) T T T eta (s2Id2 C X X T))) :=
           Eq.symm (cIdLeft (s2HomCat C X X) (s2Comp1 C X X X (s2Id1 C X) T) T _)
       _ = s2EqToHom2 C X X (s2Comp1 C X X X (s2Id1 C X) T) T (s2Id1Left C X X T) :=
-          F.snd.snd.snd.snd.fst tt tt tt,
+          F.snd.snd.snd.snd.fst pt0 pt0 pt0,
     (calc
       s2VComp2 C X X (s2Comp1 C X X X T (s2Id1 C X)) (s2Comp1 C X X X T T) T
           mu (s2HComp2 C X X X T T (s2Id1 C X) T (s2Id2 C X X T) eta)
@@ -332,7 +333,7 @@ def laxFunctorToMonad2 (C : Strict2Cat) (F : LaxFunctor2 Terminal2Cat C) :
               mu (s2HComp2 C X X X T T (s2Id1 C X) T (s2Id2 C X X T) eta)) :=
           Eq.symm (cIdLeft (s2HomCat C X X) (s2Comp1 C X X X T (s2Id1 C X)) T _)
       _ = s2EqToHom2 C X X (s2Comp1 C X X X T (s2Id1 C X)) T (s2Id1Right C X X T) :=
-          F.snd.snd.snd.snd.snd.fst tt tt tt,
+          F.snd.snd.snd.snd.snd.fst pt0 pt0 pt0,
      calc
       s2VComp2 C X X (s2Comp1 C X X X T (s2Comp1 C X X X T T)) (s2Comp1 C X X X T T) T
           mu (s2HComp2 C X X X T T (s2Comp1 C X X X T T) T (s2Id2 C X X T) mu)
@@ -342,7 +343,7 @@ def laxFunctorToMonad2 (C : Strict2Cat) (F : LaxFunctor2 Terminal2Cat C) :
               mu (s2HComp2 C X X X T T (s2Comp1 C X X X T T) T (s2Id2 C X X T) mu)) :=
           Eq.symm (cIdLeft (s2HomCat C X X) (s2Comp1 C X X X T (s2Comp1 C X X X T T)) T _)
       _ = _ :=
-          F.snd.snd.snd.snd.snd.snd tt tt tt tt tt tt tt)))
+          F.snd.snd.snd.snd.snd.snd pt0 pt0 pt0 pt0 pt0 pt0 pt0)))
 
 theorem laxFunctorToMonad_monadToLax
     (C : Strict2Cat)
@@ -354,37 +355,37 @@ theorem monadToLax_on_const_obj_mor
     (C : Strict2Cat)
     (X : s2Obj C)
     (T : s2Hom1 C X X)
-    (m2 : forall (x y f g : Unit), Unit -> s2Hom2 C X X T T)
-    (eta : Unit -> s2Hom2 C X X (s2Id1 C X) T)
-    (mu : forall (x y z g f : Unit), s2Hom2 C X X (s2Comp1 C X X X T T) T)
+    (m2 : forall (x y f g : StrictPoint), StrictPoint -> s2Hom2 C X X T T)
+    (eta : StrictPoint -> s2Hom2 C X X (s2Id1 C X) T)
+    (mu : forall (x y z g f : StrictPoint), s2Hom2 C X X (s2Comp1 C X X X T T) T)
     (laws :
       LaxFunctor2Laws Terminal2Cat C
-        ((fun (_ : Unit) => X),
-          ((fun (_ _ _ : Unit) => T),
+        ((fun (_ : StrictPoint) => X),
+          ((fun (_ _ _ : StrictPoint) => T),
             (m2, (eta, mu))))) :
     monadToLaxFunctor2 C
       (laxFunctorToMonad2 C
-        (((fun (_ : Unit) => X),
-           ((fun (_ _ _ : Unit) => T),
+        (((fun (_ : StrictPoint) => X),
+           ((fun (_ _ _ : StrictPoint) => T),
              (m2, (eta, mu)))),
          laws)) =
-      (((fun (_ : Unit) => X),
-         ((fun (_ _ _ : Unit) => T),
+      (((fun (_ : StrictPoint) => X),
+         ((fun (_ _ _ : StrictPoint) => T),
            (m2, (eta, mu)))),
        laws) := by
-  have hm2 : (fun (_ _ _ _ _ : Unit) => s2Id2 C X X T) = m2 := by
+  have hm2 : (fun (_ _ _ _ _ : StrictPoint) => s2Id2 C X X T) = m2 := by
     ext x y f g alpha
     cases x
     cases y
     cases f
     cases g
     cases alpha
-    exact Eq.symm (laws.fst tt tt tt)
-  have heta : (fun (_ : Unit) => eta tt) = eta := by
+    exact Eq.symm (laws.fst pt0 pt0 pt0)
+  have heta : (fun (_ : StrictPoint) => eta pt0) = eta := by
     ext x
     cases x
     rfl
-  have hmu : (fun (_ _ _ _ _ : Unit) => mu tt tt tt tt tt) = mu := by
+  have hmu : (fun (_ _ _ _ _ : StrictPoint) => mu pt0 pt0 pt0 pt0 pt0) = mu := by
     ext x y z g f
     cases x
     cases y
@@ -393,42 +394,42 @@ theorem monadToLax_on_const_obj_mor
     cases f
     rfl
   have hData :
-      monadDataToConstLaxData C ((X, (T, (eta tt, mu tt tt tt tt tt)))) =
-        ((fun (_ : Unit) => X),
-          ((fun (_ _ _ : Unit) => T),
+      monadDataToConstLaxData C ((X, (T, (eta pt0, mu pt0 pt0 pt0 pt0 pt0)))) =
+        ((fun (_ : StrictPoint) => X),
+          ((fun (_ _ _ : StrictPoint) => T),
             (m2, (eta, mu)))) :=
     calc
-      monadDataToConstLaxData C ((X, (T, (eta tt, mu tt tt tt tt tt))))
-        = (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => T),
-             (m2, ((fun (_ : Unit) => eta tt), (fun (_ _ _ _ _ : Unit) => mu tt tt tt tt tt))))) :
+      monadDataToConstLaxData C ((X, (T, (eta pt0, mu pt0 pt0 pt0 pt0 pt0))))
+        = (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => T),
+             (m2, ((fun (_ : StrictPoint) => eta pt0), (fun (_ _ _ _ _ : StrictPoint) => mu pt0 pt0 pt0 pt0 pt0))))) :
             LaxFunctor2Data Terminal2Cat C) :=
           congrArg
             (fun u =>
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => T),
-                 (u, ((fun (_ : Unit) => eta tt), (fun (_ _ _ _ _ : Unit) => mu tt tt tt tt tt))))) :
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => T),
+                 (u, ((fun (_ : StrictPoint) => eta pt0), (fun (_ _ _ _ _ : StrictPoint) => mu pt0 pt0 pt0 pt0 pt0))))) :
                 LaxFunctor2Data Terminal2Cat C))
             hm2
-      _ = (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => T),
-             (m2, (eta, (fun (_ _ _ _ _ : Unit) => mu tt tt tt tt tt))))) :
+      _ = (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => T),
+             (m2, (eta, (fun (_ _ _ _ _ : StrictPoint) => mu pt0 pt0 pt0 pt0 pt0))))) :
             LaxFunctor2Data Terminal2Cat C) :=
           congrArg
             (fun v =>
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => T),
-                 (m2, (v, (fun (_ _ _ _ _ : Unit) => mu tt tt tt tt tt))))) :
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => T),
+                 (m2, (v, (fun (_ _ _ _ _ : StrictPoint) => mu pt0 pt0 pt0 pt0 pt0))))) :
                 LaxFunctor2Data Terminal2Cat C))
             heta
-      _ = (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => T),
+      _ = (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => T),
              (m2, (eta, mu)))) :
             LaxFunctor2Data Terminal2Cat C) :=
           congrArg
             (fun w =>
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => T),
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => T),
                  (m2, (eta, w)))) :
                 LaxFunctor2Data Terminal2Cat C))
             hmu
@@ -438,25 +439,25 @@ theorem monadToLax_on_const_obj_mor
       C
       (monadToLaxFunctor2 C
         (laxFunctorToMonad2 C
-          (((fun (_ : Unit) => X),
-             ((fun (_ _ _ : Unit) => T),
+          (((fun (_ : StrictPoint) => X),
+             ((fun (_ _ _ : StrictPoint) => T),
                (m2, (eta, mu)))),
            laws)))
-      (((fun (_ : Unit) => X),
-         ((fun (_ _ _ : Unit) => T),
+      (((fun (_ : StrictPoint) => X),
+         ((fun (_ _ _ : StrictPoint) => T),
            (m2, (eta, mu)))),
        laws)
       hData
 
-def sigmaPiUnit3Equiv (Z : Type) (Q : (Unit -> Unit -> Unit -> Z) -> Type) :
-    (Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) ≃ᵢ
-      (Sigma (f : Unit -> Unit -> Unit -> Z), Q f) :=
-  (fun (zq : Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) =>
-    ((fun (_ _ _ : Unit) => zq.fst), zq.snd),
-   (fun (fq : Sigma (f : Unit -> Unit -> Unit -> Z), Q f) =>
-      (fq.fst tt tt tt, fq.snd),
-    (fun (_ : Sigma (z : Z), Q (fun (_ _ _ : Unit) => z)) => rfl,
-     fun (_ : Sigma (f : Unit -> Unit -> Unit -> Z), Q f) => rfl)))
+def sigmaPiUnit3Equiv (Z : Type) (Q : (StrictPoint -> StrictPoint -> StrictPoint -> Z) -> Type) :
+    (Sigma (z : Z), Q (fun (_ _ _ : StrictPoint) => z)) ≃ᵢ
+      (Sigma (f : StrictPoint -> StrictPoint -> StrictPoint -> Z), Q f) :=
+  (fun (zq : Sigma (z : Z), Q (fun (_ _ _ : StrictPoint) => z)) =>
+    ((fun (_ _ _ : StrictPoint) => zq.fst), zq.snd),
+   (fun (fq : Sigma (f : StrictPoint -> StrictPoint -> StrictPoint -> Z), Q f) =>
+      (fq.fst pt0 pt0 pt0, fq.snd),
+    (fun (_ : Sigma (z : Z), Q (fun (_ _ _ : StrictPoint) => z)) => rfl,
+     fun (_ : Sigma (f : StrictPoint -> StrictPoint -> StrictPoint -> Z), Q f) => rfl)))
 
 /-- **Bénabou's Monad Classification Theorem (`benabou_laxFunctor_terminal_equiv_monad`, `0` Axioms)**:
     For every strict 2-category `C : Strict2Cat`,
@@ -467,8 +468,8 @@ def benabou_laxFunctor_terminal_equiv_monad (C : Strict2Cat) :
     (monadToLaxFunctor2 C,
       (fun (F : LaxFunctor2 Terminal2Cat C) =>
         monadToLax_on_const_obj_mor C
-          (F.fst.fst tt)
-          (F.fst.snd.fst tt tt tt)
+          (F.fst.fst pt0)
+          (F.fst.snd.fst pt0 pt0 pt0)
           F.fst.snd.snd.fst
           F.fst.snd.snd.snd.fst
           F.fst.snd.snd.snd.snd
@@ -641,45 +642,45 @@ def objToNormalLaxTerminal2
    L.snd)
 
 def normalLaxTerminalToObj2 (C : Strict2Cat) (N : NormalLaxFunctor2 Terminal2Cat C) : s2Obj C :=
-  N.fst.fst tt
+  N.fst.fst pt0
 
 theorem normalLaxTerminal_collapse_at_id_rfl
     (C : Strict2Cat)
     (hSet1 : forall (x y : s2Obj C), IsSetGrpd (s2Hom1 C x y))
     (X : s2Obj C)
-    (m2 : forall (_ _ _ _ : Unit), Unit -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X))
-    (mu : forall (_ _ _ _ _ : Unit),
+    (m2 : forall (_ _ _ _ : StrictPoint), StrictPoint -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X))
+    (mu : forall (_ _ _ _ _ : StrictPoint),
       s2Hom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X))
     (laws :
       LaxFunctor2Laws Terminal2Cat C
         (normalDataToLaxData Terminal2Cat C
-          ((fun (_ : Unit) => X),
-           ((fun (_ _ _ : Unit) => s2Id1 C X),
-            (m2, ((fun (_ : Unit) => rfl), mu)))))) :
+          ((fun (_ : StrictPoint) => X),
+           ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+            (m2, ((fun (_ : StrictPoint) => rfl), mu)))))) :
     objToNormalLaxTerminal2 C hSet1 X =
-      (((fun (_ : Unit) => X),
-        ((fun (_ _ _ : Unit) => s2Id1 C X),
-         (m2, ((fun (_ : Unit) => rfl), mu)))),
+      (((fun (_ : StrictPoint) => X),
+        ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+         (m2, ((fun (_ : StrictPoint) => rfl), mu)))),
        laws) := by
-  have hMuEq : mu tt tt tt tt tt =
+  have hMuEq : mu pt0 pt0 pt0 pt0 pt0 =
       s2EqToHom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X)
         (s2Id1Left C X X (s2Id1 C X)) :=
     calc
-      mu tt tt tt tt tt
+      mu pt0 pt0 pt0 pt0 pt0
         = s2VComp2 C X X
             (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
             (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
             (s2Id1 C X)
-            (mu tt tt tt tt tt)
+            (mu pt0 pt0 pt0 pt0 pt0)
             (s2Id2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))) :=
           Eq.symm
             (cIdRight (s2HomCat C X X)
-              (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X) (mu tt tt tt tt tt))
+              (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X) (mu pt0 pt0 pt0 pt0 pt0))
       _ = s2VComp2 C X X
             (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
             (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
             (s2Id1 C X)
-            (mu tt tt tt tt tt)
+            (mu pt0 pt0 pt0 pt0 pt0)
             (s2HComp2 C X X X (s2Id1 C X) (s2Id1 C X) (s2Id1 C X) (s2Id1 C X)
               (s2Id2 C X X (s2Id1 C X)) (s2Id2 C X X (s2Id1 C X))) :=
           congrArg
@@ -687,7 +688,7 @@ theorem normalLaxTerminal_collapse_at_id_rfl
               (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
               (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
               (s2Id1 C X)
-              (mu tt tt tt tt tt))
+              (mu pt0 pt0 pt0 pt0 pt0))
             (Eq.symm (s2HComp2Id C X X X (s2Id1 C X) (s2Id1 C X)))
       _ = s2EqToHom2 C X X
             (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X))
@@ -695,55 +696,55 @@ theorem normalLaxTerminal_collapse_at_id_rfl
             (s2Id1Left C X X (s2Id1 C X)) :=
           (laxFunctorToMonad2 C
             (normalToLaxFunctor2 Terminal2Cat C
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => s2Id1 C X),
-                 (m2, ((fun (_ : Unit) => rfl), mu)))),
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+                 (m2, ((fun (_ : StrictPoint) => rfl), mu)))),
                laws))).snd.fst
-  have hm2 : (fun (_ _ _ _ _ : Unit) => s2Id2 C X X (s2Id1 C X)) = m2 := by
+  have hm2 : (fun (_ _ _ _ _ : StrictPoint) => s2Id2 C X X (s2Id1 C X)) = m2 := by
     ext x y f g alpha
-    exact Eq.symm (laws.fst tt tt tt)
+    exact Eq.symm (laws.fst pt0 pt0 pt0)
   have hmu :
-      (fun (_ _ _ _ _ : Unit) =>
+      (fun (_ _ _ _ _ : StrictPoint) =>
         s2EqToHom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X)
           (s2Id1Left C X X (s2Id1 C X))) = mu := by
     ext x y z g f
     exact Eq.symm hMuEq
   have hData :
       (objToNormalLaxTerminal2 C hSet1 X).fst =
-        ((fun (_ : Unit) => X),
-         ((fun (_ _ _ : Unit) => s2Id1 C X),
-          (m2, ((fun (_ : Unit) => rfl), mu)))) :=
+        ((fun (_ : StrictPoint) => X),
+         ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+          (m2, ((fun (_ : StrictPoint) => rfl), mu)))) :=
     calc
       (objToNormalLaxTerminal2 C hSet1 X).fst
-        = (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => s2Id1 C X),
+        = (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
              (m2,
-              ((fun (_ : Unit) => rfl),
-               (fun (_ _ _ _ _ : Unit) =>
+              ((fun (_ : StrictPoint) => rfl),
+               (fun (_ _ _ _ _ : StrictPoint) =>
                  s2EqToHom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X)
                    (s2Id1Left C X X (s2Id1 C X))))))) :
             NormalLaxFunctor2Data Terminal2Cat C) :=
           congrArg
-            (fun (u : forall (_ _ _ _ : Unit), Unit -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X)) =>
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => s2Id1 C X),
+            (fun (u : forall (_ _ _ _ : StrictPoint), StrictPoint -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X)) =>
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
                  (u,
-                  ((fun (_ : Unit) => rfl),
-                   (fun (_ _ _ _ _ : Unit) =>
+                  ((fun (_ : StrictPoint) => rfl),
+                   (fun (_ _ _ _ _ : StrictPoint) =>
                      s2EqToHom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X)
                        (s2Id1Left C X X (s2Id1 C X))))))) :
                 NormalLaxFunctor2Data Terminal2Cat C))
             hm2
-      _ = (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => s2Id1 C X),
-             (m2, ((fun (_ : Unit) => rfl), mu)))) :
+      _ = (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+             (m2, ((fun (_ : StrictPoint) => rfl), mu)))) :
             NormalLaxFunctor2Data Terminal2Cat C) :=
           congrArg
-            (fun (v : forall (_ _ _ _ _ : Unit),
+            (fun (v : forall (_ _ _ _ _ : StrictPoint),
                 s2Hom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X)) =>
-              (((fun (_ : Unit) => X),
-                ((fun (_ _ _ : Unit) => s2Id1 C X),
-                 (m2, ((fun (_ : Unit) => rfl), v)))) :
+              (((fun (_ : StrictPoint) => X),
+                ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+                 (m2, ((fun (_ : StrictPoint) => rfl), v)))) :
                 NormalLaxFunctor2Data Terminal2Cat C))
             hmu
   exact
@@ -752,47 +753,52 @@ theorem normalLaxTerminal_collapse_at_id_rfl
       (fun D => LaxFunctor2Laws Terminal2Cat C (normalDataToLaxData Terminal2Cat C D))
       (fun D => laxFunctor2Laws_isProp Terminal2Cat C (normalDataToLaxData Terminal2Cat C D))
       (objToNormalLaxTerminal2 C hSet1 X)
-      (((fun (_ : Unit) => X),
-        ((fun (_ _ _ : Unit) => s2Id1 C X),
-         (m2, ((fun (_ : Unit) => rfl), mu)))),
+      (((fun (_ : StrictPoint) => X),
+        ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
+         (m2, ((fun (_ : StrictPoint) => rfl), mu)))),
        laws)
       hData
+
+-- Package ordinary transport before specializing it to the full family
+-- of lax functor laws. The resulting proof needs no conversion on laws.
+theorem carryLaws (A : Type) (x : A) (P : A -> Type) (d : P x) (y : A) (p : x = y) : P y :=
+  Eq.ndrec A x P d y p
 
 theorem normalLaxTerminal_collapse_at_id
     (C : Strict2Cat)
     (hSet1 : forall (x y : s2Obj C), IsSetGrpd (s2Hom1 C x y))
     (X : s2Obj C)
-    (m2 : forall (_ _ _ _ : Unit), Unit -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X))
-    (onId : Unit -> s2Id1 C X = s2Id1 C X)
-    (mu : forall (_ _ _ _ _ : Unit),
+    (m2 : forall (_ _ _ _ : StrictPoint), StrictPoint -> s2Hom2 C X X (s2Id1 C X) (s2Id1 C X))
+    (onId : StrictPoint -> s2Id1 C X = s2Id1 C X)
+    (mu : forall (_ _ _ _ _ : StrictPoint),
       s2Hom2 C X X (s2Comp1 C X X X (s2Id1 C X) (s2Id1 C X)) (s2Id1 C X))
     (laws :
       LaxFunctor2Laws Terminal2Cat C
         (normalDataToLaxData Terminal2Cat C
-          ((fun (_ : Unit) => X),
-           ((fun (_ _ _ : Unit) => s2Id1 C X),
+          ((fun (_ : StrictPoint) => X),
+           ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
             (m2, (onId, mu)))))) :
     objToNormalLaxTerminal2 C hSet1 X =
-      (((fun (_ : Unit) => X),
-        ((fun (_ _ _ : Unit) => s2Id1 C X),
+      (((fun (_ : StrictPoint) => X),
+        ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
          (m2, (onId, mu)))),
        laws) :=
-  let hOnId : (fun (_ : Unit) => (rfl : s2Id1 C X = s2Id1 C X)) = onId :=
-    pi_isProp Unit (fun _ => s2Id1 C X = s2Id1 C X) (fun _ => hSet1 X X (s2Id1 C X) (s2Id1 C X))
-      (fun (_ : Unit) => (rfl : s2Id1 C X = s2Id1 C X)) onId
-  Eq.ndrec
-    (Unit -> s2Id1 C X = s2Id1 C X)
-    (fun (_ : Unit) => (rfl : s2Id1 C X = s2Id1 C X))
-    (fun (oid : Unit -> s2Id1 C X = s2Id1 C X) =>
+  let hOnId : (fun (_ : StrictPoint) => (rfl : s2Id1 C X = s2Id1 C X)) = onId :=
+    pi_isProp StrictPoint (fun _ => s2Id1 C X = s2Id1 C X) (fun _ => hSet1 X X (s2Id1 C X) (s2Id1 C X))
+      (fun (_ : StrictPoint) => (rfl : s2Id1 C X = s2Id1 C X)) onId
+  carryLaws
+    (StrictPoint -> s2Id1 C X = s2Id1 C X)
+    (fun (_ : StrictPoint) => (rfl : s2Id1 C X = s2Id1 C X))
+    (fun (oid : StrictPoint -> s2Id1 C X = s2Id1 C X) =>
       forall (l :
         LaxFunctor2Laws Terminal2Cat C
           (normalDataToLaxData Terminal2Cat C
-            ((fun (_ : Unit) => X),
-             ((fun (_ _ _ : Unit) => s2Id1 C X),
+            ((fun (_ : StrictPoint) => X),
+             ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
               (m2, (oid, mu)))))),
         objToNormalLaxTerminal2 C hSet1 X =
-          (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => s2Id1 C X),
+          (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => s2Id1 C X),
              (m2, (oid, mu)))),
            l))
     (normalLaxTerminal_collapse_at_id_rfl C hSet1 X m2 mu)
@@ -805,42 +811,42 @@ theorem normalLaxTerminal_collapse_on_const
     (hSet1 : forall (x y : s2Obj C), IsSetGrpd (s2Hom1 C x y))
     (X : s2Obj C)
     (T : s2Hom1 C X X)
-    (m2 : forall (_ _ _ _ : Unit), Unit -> s2Hom2 C X X T T)
-    (onId : Unit -> T = s2Id1 C X)
-    (mu : forall (_ _ _ _ _ : Unit), s2Hom2 C X X (s2Comp1 C X X X T T) T)
+    (m2 : forall (_ _ _ _ : StrictPoint), StrictPoint -> s2Hom2 C X X T T)
+    (onId : StrictPoint -> T = s2Id1 C X)
+    (mu : forall (_ _ _ _ _ : StrictPoint), s2Hom2 C X X (s2Comp1 C X X X T T) T)
     (laws :
       LaxFunctor2Laws Terminal2Cat C
         (normalDataToLaxData Terminal2Cat C
-          ((fun (_ : Unit) => X),
-           ((fun (_ _ _ : Unit) => T),
+          ((fun (_ : StrictPoint) => X),
+           ((fun (_ _ _ : StrictPoint) => T),
             (m2, (onId, mu)))))) :
     objToNormalLaxTerminal2 C hSet1 X =
-      (((fun (_ : Unit) => X),
-        ((fun (_ _ _ : Unit) => T),
+      (((fun (_ : StrictPoint) => X),
+        ((fun (_ _ _ : StrictPoint) => T),
          (m2, (onId, mu)))),
        laws) :=
-  Eq.ndrec
+  carryLaws
     (s2Hom1 C X X)
     (s2Id1 C X)
     (fun (T0 : s2Hom1 C X X) =>
       forall
-        (m20 : forall (_ _ _ _ : Unit), Unit -> s2Hom2 C X X T0 T0)
-        (onId0 : Unit -> T0 = s2Id1 C X)
-        (mu0 : forall (_ _ _ _ _ : Unit), s2Hom2 C X X (s2Comp1 C X X X T0 T0) T0)
+        (m20 : forall (_ _ _ _ : StrictPoint), StrictPoint -> s2Hom2 C X X T0 T0)
+        (onId0 : StrictPoint -> T0 = s2Id1 C X)
+        (mu0 : forall (_ _ _ _ _ : StrictPoint), s2Hom2 C X X (s2Comp1 C X X X T0 T0) T0)
         (laws0 :
           LaxFunctor2Laws Terminal2Cat C
             (normalDataToLaxData Terminal2Cat C
-              ((fun (_ : Unit) => X),
-               ((fun (_ _ _ : Unit) => T0),
+              ((fun (_ : StrictPoint) => X),
+               ((fun (_ _ _ : StrictPoint) => T0),
                 (m20, (onId0, mu0)))))),
         objToNormalLaxTerminal2 C hSet1 X =
-          (((fun (_ : Unit) => X),
-            ((fun (_ _ _ : Unit) => T0),
+          (((fun (_ : StrictPoint) => X),
+            ((fun (_ _ _ : StrictPoint) => T0),
              (m20, (onId0, mu0)))),
            laws0))
     (normalLaxTerminal_collapse_at_id C hSet1 X)
     T
-    (Eq.symm (onId tt))
+    (Eq.symm (onId pt0))
     m2
     onId
     mu
@@ -858,8 +864,8 @@ def normalLaxFunctor_terminal_equiv_obj
     (objToNormalLaxTerminal2 C hSet1,
       (fun (N : NormalLaxFunctor2 Terminal2Cat C) =>
         normalLaxTerminal_collapse_on_const C hSet1
-          (N.fst.fst tt)
-          (N.fst.snd.fst tt tt tt)
+          (N.fst.fst pt0)
+          (N.fst.snd.fst pt0 pt0 pt0)
           N.fst.snd.snd.fst
           N.fst.snd.snd.snd.fst
           N.fst.snd.snd.snd.snd
@@ -1340,8 +1346,7 @@ theorem elOptDecode_encode : forall (n : Nat) (x : ElOpt n),
   induction n with
   | zero =>
     intro x
-    cases x
-    rfl
+    exact Unit.isProp tt x
   | succ n1 ih =>
     intro x
     cases x with

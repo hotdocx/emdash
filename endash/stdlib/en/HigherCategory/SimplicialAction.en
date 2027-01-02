@@ -333,7 +333,7 @@ def assemble (A B : StrictCat 0) (c : Clauses A B) : Actions A B :=
 theorem assembleObserve (A B : StrictCat 0) (f : Actions A B)
     (n : Nat) (s : Label n A) : assemble A B (observe A B f) n s = f n s := by
   cases n with
-  | zero => rfl
+  | zero => exact Unit.isProp tt (f 0 s)
   | succ i => rfl
 
 theorem observeAssemble (A B : StrictCat 0) (c : Clauses A B) (n : Nat)

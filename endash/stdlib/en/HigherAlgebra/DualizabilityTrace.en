@@ -87,8 +87,8 @@ def boolUnitDualityDatum : DualityDatum1 CategoryTheory.BoolMonoidalCat1 true :=
     true
     ()
     ()
-    rfl
-    rfl
+    (Unit.isProp _ _)
+    (Unit.isProp _ _)
 
 /-- Symmetric bidual coevaluation `β_{X, X^∨} ∘ coev_X : I -> X^∨ ⊗ X`. -/
 def symmBidualCoev
@@ -885,8 +885,8 @@ theorem freePow_zeroAdd (R : CommRing1) (n : Nat) :
     forall (x : FreePowCar R n), freePowAdd R n (freePowZero R n) x = x := by
   induction n with
   | zero =>
-    intro _
-    rfl
+    intro u
+    exact Unit.isProp tt u
   | succ k ih =>
     intro x
     exact alg_prod_eq (crCar R) (FreePowCar R k)
@@ -899,8 +899,8 @@ theorem freePow_addZero (R : CommRing1) (n : Nat) :
     forall (x : FreePowCar R n), freePowAdd R n x (freePowZero R n) = x := by
   induction n with
   | zero =>
-    intro _
-    rfl
+    intro u
+    exact Unit.isProp tt u
   | succ k ih =>
     intro x
     exact alg_prod_eq (crCar R) (FreePowCar R k)
@@ -927,8 +927,8 @@ theorem freePow_oneSmul (R : CommRing1) (n : Nat) :
     forall (x : FreePowCar R n), freePowSmul R n (crOne R) x = x := by
   induction n with
   | zero =>
-    intro _
-    rfl
+    intro u
+    exact Unit.isProp tt u
   | succ k ih =>
     intro x
     exact alg_prod_eq (crCar R) (FreePowCar R k)
@@ -1307,7 +1307,7 @@ theorem eval_buildDualBasis_eq_ret_sec
   induction n with
   | zero =>
     intro sec ret m
-    exact Eq.symm ret.snd.fst
+    exact Eq.trans (Eq.symm ret.snd.fst) (congrArg ret.fst (Unit.isProp tt (sec.fst m)))
   | succ k ih =>
     intro sec ret m
     have hHead :

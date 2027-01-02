@@ -50,12 +50,12 @@ theorem boolEqCode_isProp (x y : Bool) (u v : boolEqCode x y) : u = v := by
   cases x with
     | false =>
       cases y with
-        | false => rfl
+        | false => exact Unit.isProp u v
         | true => cases u
     | true =>
       cases y with
         | false => cases u
-        | true => rfl
+        | true => exact Unit.isProp u v
 
 def boolPathTrans (A : Type) (x y z : A) (p : x = y) (q : y = z) : x = z :=
   Eq.ndrec A y (fun (w : A) => x = w) p z q

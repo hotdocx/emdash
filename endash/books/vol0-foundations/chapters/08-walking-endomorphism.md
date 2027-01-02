@@ -63,6 +63,20 @@ The target statement is:
 > `Equiv.ofInverseData` constructs a contraction of every fibre.
 > The inverse homotopies alone have a different type.
 
+In the unified judgment the weak successor action sends the
+generator to successor. Evaluating its pair comparison at zero
+gives the two-tick equality. The additional contextual rule
+`WEndInd` extends the power function and its generating square
+over this action and the based representable. Its comparison at
+a variable arrow and zero is the normalization cell. Discreteness
+of the Hom converts that cell into a path. Nat induction uses
+the unit and pair comparisons for the other inverse. This is the
+proof in `Cat.WalkingEnd`.
+
+The account below also describes the earlier strict code
+presentation. Its computations for arbitrary composites and its
+strict path-category syntax belong to that earlier presentation.
+
 The qualification “underlying carriers” matters. The theorem does not
 definitionally replace `H_*` by a concrete Nat category. Nor does the
 current package include a monoid isomorphism, a reverse functor from the

@@ -39,9 +39,9 @@ theorem supplied (B : StrictCat 0) (x y : Obj B) (a : Hom B x y) :
   witness B x y a = a := rfl
 
 theorem separates (h :
-    witness (Path Circle) Circle.base Circle.base Circle.loop =
-    witness (Path Circle) Circle.base Circle.base rfl) : Empty :=
-  Circle.loop_ne_refl h
+    witness LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+    witness LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) : Empty :=
+  LoopProbe.distinct h
 
 theorem directed (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
     (witness WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) : Empty :=

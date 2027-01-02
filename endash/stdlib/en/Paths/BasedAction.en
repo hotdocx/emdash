@@ -5,39 +5,54 @@ import Paths.Based
 open UniverseDiagram
 namespace BasedUniverse
 
-def Out (X : Type) := PathOut (Path Type) X
-def base (X : Type) : Obj (Out X) := (X,rfl)
-def leg (X Y : Type) (p : X = Y) : Obj (Hom (Out X) (base X) (Y,p)) := (p,rfl)
-def target (X : Type) : Functor (Out X) (Path Type) :=
-  sigmaFst (Path Type) (fun^f (Y : Path Type) : CatCart 1 => Hom (Path Type) X Y)
+def Out (X : Type) := WElements.{1,1} P P (WeakMap.identity.{1} P) X
+def base (X : Type) : WObj.{1} (Out X) := (X,rfl)
+def leg (X Y : Type) (p : X = Y) : WObj.{1} (WHom.{1} (Out X) (base X) (Y,p)) := (p,rfl)
+def target (X : Type) := WProjection.{1,1} P P (WeakMap.identity.{1} P) X
 theorem read (X Y : Type) (p : X = Y) :
-  (target X).map1 (base X) (Y,p) (leg X Y p) = p := rfl
+    WeakCone.send.{1,1} (Out X) P (target X) (base X) (Y,p) (leg X Y p) = p := rfl
 
-def run (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X)) (Y : Type) (p : X = Y) :
-    D.map0 (Y,p) :=
-  (D.map1 (base X) (Y,p) (leg X Y p)) d
+def Family (X : Type) := WObj.{1} (WeakMap.{1,1} (Out X) WSpaces)
+def fibre (X : Type) (D : Family X) := WeakMap.apply.{1,1} (Out X) WSpaces D
+def run (X : Type) (D : Family X) (d : fibre X D (base X)) (Y : Type) (p : X = Y) :
+    fibre X D (Y,p) :=
+  WeakCone.send.{1,1} (Out X) WSpaces D (base X) (Y,p) (leg X Y p) d
 
-def byJ (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X)) (Y : Type) (p : X = Y) :=
-  Eq.rec.{1,0} Type X (fun Z q => D.map0 (Z,q)) d Y p
+def byJ (X : Type) (D : Family X) (d : fibre X D (base X)) (Y : Type) (p : X = Y) :=
+  Eq.rec.{1,0} Type X (fun Z q => fibre X D (Z,q)) d Y p
 
-theorem comparison (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X))
+theorem comparison (X : Type) (D : Family X) (d : fibre X D (base X))
     (Y : Type) (p : X = Y) : byJ X D d Y p = run X D d Y p :=
-  Eq.rec.{1,0} Type X (fun Z q => byJ X D d Z q = run X D d Z q) rfl Y p
+  let A := fibre X D (base X)
+  let law := WeakMap.unit.{1,1} (Out X) WSpaces D (base X)
+  Eq.rec.{1,0} Type X (fun Z q => byJ X D d Z q = run X D d Z q)
+    (congrArg (fun (f : A -> A) => f d) law) Y p
 
-def pull (X : Type) (A : Functor (Path Type) (GrpdCat 0)) : Functor (Out X) (GrpdCat 0) :=
-  compCat (CatCart 1) (Out X) (Path Type) (GrpdCat 0) A (target X)
+def pull (X : Type) (A : WObj.{1} (WeakMap.{1,1} P WSpaces)) : Family X :=
+  WeakMap.thenWeak.{1,1,1} (Out X) P WSpaces (target X) A
 
 theorem endpoint (X Y : Type) (p : X = Y) (x : X) :
     run X (pull X U) x Y p = coe p x := rfl
+-- At a free path these are comparisons by J. At a path
+-- constructed from an equivalence the function transport computes.
 theorem powerAt (K X Y : Type) (p : X = Y) (f : K -> X) (v : K) :
-    run X (pull X (power K)) f Y p v = coe p (f v) := rfl
-theorem conjugation (X Y : Type) (p : X = Y) (f : X -> X) (y : Y) :
-    run X (pull X conjugate) f Y p y = coe p (f (coe (Eq.symm p) y)) := rfl
+    run X (pull X (power K)) f Y p v = coe p (f v) :=
+  Eq.rec.{1,0} Type X (fun Z q => run X (pull X (power K)) f Z q v = coe q (f v)) rfl Y p
 
-def change (X : Type) (D : Functor (Out X) (GrpdCat 0)) (d : D.map0 (base X))
+theorem conjugation (X Y : Type) (p : X = Y) (f : X -> X) (y : Y) :
+    run X (pull X conjugate) f Y p y = coe p (f (coe (Eq.symm p) y)) :=
+  Eq.rec.{1,0} Type X (fun Z q => forall (z : Z),
+    run X (pull X conjugate) f Z q z = coe q (f (coe (Eq.symm q) z))) (fun _ => rfl) Y p y
+
+theorem computePower (K X Y : Type) (e : X ≃ Y) (f : K -> X) (v : K) :
+    run X (pull X (power K)) f Y (ua e) v = e.fst (f v) := rfl
+theorem computeConjugate (X Y : Type) (e : X ≃ Y) (f : X -> X) (y : Y) :
+    run X (pull X conjugate) f Y (ua e) y = e.fst (f (Equiv.inverse X Y e y)) := rfl
+
+def change (X : Type) (D : Family X) (d : fibre X D (base X))
     (Y : Type) (p q : X = Y) (h : p = q) :=
   Eq.rec.{1,0} (X = Y) p (fun r w =>
-    coe (BasedMap.ap.{1} (X = Y) Type (fun t => D.map0 (Y,t)) p r w)
+    coe (BasedMap.ap.{1} (X = Y) Type (fun t => fibre X D (Y,t)) p r w)
       (run X D d Y p) = run X D d Y r) rfl q h
 end BasedUniverse
 
@@ -49,7 +64,7 @@ namespace BasedAction
 def Motive (X : Type) := forall (Y : Type), X = Y -> Type
 def Move (X : Type) (M : Motive X) :=
    forall (Y : Type) (p : X = Y) (Z : Type) (q : X = Z),
-   Obj (Hom (Out X) (Y,p) (Z,q)) -> M Y p -> M Z q
+   WObj.{1} (WHom.{1} (Out X) (Y,p) (Z,q)) -> M Y p -> M Z q
 def IdLaw (X : Type) (M : Motive X) (F : Move X M) :=
    forall (Y : Type) (p : X = Y) (z : M Y p), F Y p Y p (rfl,rfl) z = z
 

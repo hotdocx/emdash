@@ -1,5 +1,11 @@
 # `endash` — AI Agent Authoring & Verification Guide (`AGENTS.md`)
 
+> **Endash 0.5.0.** Computational paths, direct J and directed terms
+> now share one kernel. The [release scope](./README.md) lists the
+> coverage. This reference retains older examples under migration.
+> Use WPath and WSpaces for the new judgment. Recheck older examples
+> from source before relying on their results.
+
 This repository provides everything an AI/LLM agent needs to author, inspect, refactor, and machine-verify `.en` formalizations and monograph chapters over `endash` without requiring internal kernel `.ts` source files.
 
 ## 1. Repository Layout
@@ -7,9 +13,8 @@ This repository provides everything an AI/LLM agent needs to author, inspect, re
 - `prebuilt/endash-cli.cjs` — Standalone Node.js CLI (`check`, `goals`, `axioms`, `eval`, `cas`, `tags`, `pkg build`, `book check|build|query`, `compare-challenge`, `stdlib`).
 - `prebuilt/endash-mcp.cjs` — Zero-dependency JSON-RPC 2.0 STDIO Model Context Protocol (MCP) server exposing 8 agentic tools (`endash_check_module`, `endash_goals_at`, `endash_run_tactic_probe`, `endash_cas_certify`, `endash_list_stdlib`, `endash_query_tags`, `endash_verify_challenge`, `endash_query_book`).
 - `prebuilt/types/` — Full TypeScript `.d.ts` interface definitions for programmatic AST/elaborator/CAS usage and native library inspection.
-- `stdlib/en/` — **566 plain-source `.en` files** (`554` library modules across `AlgebraicGeometry/`, `CategoryTheory/`, `Combinatorics/`, `Computability/`, `GroupTheory/`, `HigherAlgebra/`, `HigherCategory/`, `Paths/`, `Yoneda/`, `Realizability/` + `12` `*Showcase.en` files). Read these directly with `rg` / `read_file` for idiomatic `.en` patterns!
-- `stdlib/ordinary/` holds the separate ordinary sources. `Paths.Data` here starts at `Init.Ordinary`. Use the default `stdlib/en/` tree for directed work.
-- `stdlib/ts/` — **44 plain-source `.ts` files** implementing all `22` built-in standard library modules (`Init.Prelude`, `Init.Nat`, `Init.Data.List`, `HoTT.Circle`, `HoTT.Groupoidify`, `HoTT.Spectra`, `Cat.*`, `Topos.Sheaf`, `Algebra.*`).
+- `stdlib/en/` holds all 599 source modules and twelve showcases. A single kernel judgment accepts ordinary and directed terms. Some older clients still require migration.
+- `stdlib/ts/` contains the native mathematical library, with imports rewritten against the public SDK types.
 - `books/` — Source Markdown, `evidence.json`, and literature catalogs for Volumes `0`, `I`, `II`, and `III`, plus rendered PDFs in `books/pdf/`.
 - `LANGUAGE_AND_TOOLING_GUIDE.md`, `SPECIFICATION.md`, & `RESEARCH_PAPER.md` — Complete `.en` grammar, tactic catalog, attribute syntax, type-theoretic rules, and research article.
 
@@ -51,12 +56,16 @@ for the truncation of the iterated suspension of Bool. At height
 one a doubled loop distinguishes this type from a delooping of
 the two-element group.
 
-For ordinary path induction use
-`node prebuilt/endash-cli.cjs check --ordinary-paths stdlib/ordinary/Native/Degree.en`.
-The [ordinary examples](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction)
-also run by module name. Only `check`, `axioms` and `eval` accept this
-option. Keep `--allow-axioms` off. Report the two trusted telescope paths
-and their transport laws alongside an empty declared-axiom list.
+Use `node prebuilt/endash-cli.cjs check Foundations.Winding`
+to check computational paths and weak directed actions together.
+Use the comparison supplied by a weak map for a composite.
+A J-defined map from equality to directed arrows gives no general
+converse. For ordinary path induction use
+`node prebuilt/endash-cli.cjs check stdlib/en/Native/Degree.en`.
+Report both trusted telescope paths and their transport laws
+alongside an empty declared-axiom list. Read the selected replay
+inventory in `prebuilt/measurements.json` before relying on any
+claim about this release.
 
 ## 2. Recommended Agent Loop for Authoring `.en` Proofs
 
@@ -69,7 +78,7 @@ and their transport laws alongside an empty declared-axiom list.
    Or grep `stdlib/en/` and `stdlib/ts/` directly.
 2. **Draft `.en` definitions and theorems incrementally** (`--strict-axioms` rejects `sorry` and postulated `axiom`s):
    ```bash
-   npm run --silent check:module -- path/to/MyModule.en --strict-axioms --json
+   npm run --silent check:module -- path/to/MyModule.en --json
    ```
 3. **Inspect live tactic goal states at cursor `line:col`** (1-based):
    ```bash

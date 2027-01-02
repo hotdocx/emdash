@@ -42,6 +42,7 @@ export declare function expectStructHomSpine(rawV: Value): VStructHomSpine;
 export declare function fstVal(v: Value): Value;
 export declare function sndVal(v: Value): Value;
 export declare function appGrpdVal(fn: Value, arg: Value, argTy?: VGrpd): Value;
+export declare function isStrictSingleton(raw: VGrpd): boolean;
 /** Head-eta-expand a `VNeutral` according to its semantic `VGrpd` type. */
 export declare function etaWrapNeutral(ne: VNeutral, rawTy: VGrpd): Value;
 /** Allocate an object/groupoid variable `x0 : ty` (subject to `Unit` and `Sigma` eta). */
@@ -55,6 +56,7 @@ export declare function mkFunVar(level: number, name: string, cat: VCat): Value;
 export declare function reflVal(ty: VGrpd, val: Value): VPathSpine;
 export declare function ordinaryUnit(): VGrpd;
 export declare function ordinaryPoint(): Value;
+export declare function orderedTransVal(ty: VGrpd, x: Value, _y: Value, z: Value, second: VPathSpine, first: VPathSpine): VPathSpine;
 export declare function orderedPairPath(p: VPathSpine, q: VPathSpine, image: typeof eqApVal): VPathSpine;
 export declare function pairPathVal(fst: VPathSpine, snd: VPathSpine): VPathSpine;
 export declare function normalizePairedPaths(atoms: readonly VPathAtom[]): readonly VPathAtom[];
@@ -67,7 +69,7 @@ export declare function eqApAtom(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value
 export declare function eqApVal(dom: VGrpd, cod: VGrpd, fn: (v: Value) => Value, lhs: Value, rhs: Value, path: VPathSpine): VPathSpine;
 export declare function eqJVal(ty: VGrpd, base: Value, motive: (y: Value, p: Value) => VGrpd, reflCase: Value, target: Value, path: VPathSpine): Value;
 export declare function uaGrpdVal(level: number, fwdDom: VGrpd, fwdCod: VGrpd, toFn: Value, fromFn: Value, retrProof: Value, sectProof: Value): VPathSpine;
-export declare function telescopeConstant(head: TelescopeHead, ordinary: boolean | undefined): {
+export declare function telescopeConstant(head: TelescopeHead): {
     ty: VGrpd;
     val: Value;
 };
@@ -291,6 +293,7 @@ export declare function buildCommaHomCatVal(core: VCommaCatCore, src: Value, dst
 export declare function commaFstFunVal(core: VCommaCatCore): VFun;
 export declare function commaSndFunVal(core: VCommaCatCore): VFun;
 export declare function commaArrowTransfMode(mode: CommaMode): TransfMode;
+export declare function walkingLoopVal(): Value;
 export declare function commaArrowFunVal(core: VCommaCatCore): VFun;
 export declare function commaLiftFunVal(core: VCommaCatCore, srcCat: VCat, fstFun: VFun, sndFun: VFun, squareTransf: VTransf): VFun;
 export declare function mkStructCatCoreVal(base: VCat, dObj: Value, dHom: Value, dHomIsProp: Value, dId: Value, dComp: Value): VStructCatCore;
@@ -370,7 +373,7 @@ export declare function basedEnds(pol: SigmaPolarity, ambient: VCat, anchor: Val
 export declare function basedConeVal(pol: SigmaPolarity, ambient: VCat, anchor: Value, level?: number): VTransf;
 export declare function sameDirectedHead(h: DirectedHead, k: DirectedHead): boolean;
 export declare function directedObservationForQuotation(v: Value): VNeutral | undefined;
-export declare function directedConstant(raw: DirectedHead): {
+export declare function directedConstant(raw: DirectedHead, paths?: VPathOperations): {
     ty: VGrpd;
     val: Value;
 };

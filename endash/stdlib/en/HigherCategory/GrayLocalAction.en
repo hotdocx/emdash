@@ -432,8 +432,7 @@ theorem grayLocalCell (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
 
 def triangleCell (A B : StrictCat 0) (D : TriangleInput.Data A B)
     (x y : Obj A) (f g : Hom A x y) (p : Hom (Hom A x y) f g) :=
-  let U := TriangleInput.Unital A B D.fst
-  (atIndex U D.snd.fst (x,(y,(f,g)))).map0 p
+  TriangleInput.move A B D.fst D.snd.fst x y f g p
 
 theorem grayTriangleCell (A B : StrictCat 0) (H : Functor A (FunCatLax A B))
     (x y : Obj A) (f g : Hom A x y) (p : Hom (Hom A x y) f g) :

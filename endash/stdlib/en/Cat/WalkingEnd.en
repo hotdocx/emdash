@@ -1,0 +1,49 @@
+/- Interpret the endomorphism by successor. A right inverse
+   would send a natural number to zero by successor. -/
+import Init.Nat
+namespace WalkingEnd
+def E := WView WalkingEnd
+def action (B : WeakCat 1) (x : WObj.{1} B) (f : WObj.{1} (WHom.{1} B x x)) :=
+  let F := WEndMap.{1} B x f
+  WeakMap.apply.{0,1} (WHom E base base) (WHom.{1} B x x)
+    (WeakMap.local.{0,1} E B F base base)
+def clock := WEndMap.{1} WSpaces Nat Nat.succ
+def tick := action WSpaces Nat Nat.succ
+def encode (p : Hom WalkingEnd base base) : Nat := tick p 0
+theorem first : encode loop = 1 := rfl
+def power (n : Nat) := Nat.rec (fun _ => Obj (Hom WalkingEnd base base))
+  (idCat WalkingEnd base) (fun _ f => compCat WalkingEnd loop f) n
+theorem loop_not_isIso (h : IsIso WalkingEnd base base loop) : Empty :=
+  let k := WeakMap.unit.{0,1} E WSpaces clock base
+  let u := WeakMap.pair.{0,1} E WSpaces clock base base base h.fst loop
+  let m := Eq.trans u (Eq.trans (congrArg tick h.snd.snd) (Eq.symm k))
+  Nat.succ_ne_zero (encode h.fst) (congrArg (fun (f : Nat -> Nat) => f 0) m)
+
+-- Extend power over the weak successor diagram, with the based
+-- representable as target. Its generator square is the identity.
+-- The comparison on a variable p remains a directed 2-cell.
+def represent : Functor WalkingEnd (CatCart 0) :=
+  fun^f (x : WalkingEnd) : CatCart 0 => Hom WalkingEnd base x
+def spiral (n : Nat) : Obj (Hom (Hom WalkingEnd base base)
+    (compCat WalkingEnd loop (power n)) (power (Nat.succ n))) :=
+  idCat (Hom WalkingEnd base base) (power (Nat.succ n))
+def Endo := Obj (Hom WalkingEnd base base)
+def decoder := WEndInd clock represent power spiral
+theorem atBase (n : Nat) : decoder.fst base n = power n := rfl
+theorem atLoop (n : Nat) :
+    decoder.snd base base loop n = idCat (Hom WalkingEnd base base) (power (Nat.succ n)) := rfl
+def norm (p : Endo) :
+    Obj (Hom (Hom WalkingEnd base base) p (power (encode p))) :=
+  decoder.snd base base p 0
+theorem left (p : Endo) : power (encode p) = p :=
+  Eq.symm (((isOneCat base base).snd p (power (encode p))).fst (norm p))
+theorem step (p : Endo) : encode (compCat WalkingEnd loop p) = Nat.succ (encode p) :=
+  Eq.symm (congrArg (fun (g : Nat -> Nat) => g 0)
+    (WeakMap.pair.{0,1} E WSpaces clock base base base p loop))
+theorem right (n : Nat) : encode (power n) = n :=
+  Nat.rec (fun k => encode (power k) = k)
+    (Eq.symm (congrArg (fun (g : Nat -> Nat) => g 0) (WeakMap.unit.{0,1} E WSpaces clock base)))
+    (fun k ih => Eq.trans (step (power k)) (congrArg Nat.succ ih)) n
+def homEquivNat : Endo ≃ᵢ Nat :=
+  (encode,(power,(left,right)))
+end WalkingEnd

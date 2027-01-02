@@ -18,7 +18,7 @@
  *     is enabled (`default: true`) is rejected with `EndashElabError('AXIOM_TAINTED')`.
  *   - 100% browser-safe (zero `node:*` built-in imports).
  */
-import { Term } from '../ast';
+import { SignatureOptions, Term } from '../ast';
 import { GlobalDeclEntry } from '../context';
 import { CrossRefTagEntry, DefTransparency, ElabDeclKind, ElabEnv, UniverseTemplate, InstanceEntry, RegisteredBinder, SimpLemmaEntry, StructureInfo } from '../elab/env';
 import '../elab/typeclass';
@@ -43,7 +43,7 @@ export interface SerializedGlobalDecl {
     readonly transparency?: DefTransparency;
 }
 export interface SerializedElabSnapshot {
-    readonly format: 'endash-core-snapshot-v2' | 'endash-ordinary-snapshot-v1';
+    readonly format: 'endash-core-snapshot-v2' | 'endash-ordinary-snapshot-v1' | 'endash-unified-snapshot-v1';
     readonly moduleId?: string;
     readonly decls: readonly SerializedGlobalDecl[];
     readonly structures: readonly StructureInfo[];
@@ -68,12 +68,12 @@ interface NativeBundleInputs {
     readonly authoringPinSha256: string;
 }
 export interface SerializedStdlibBundle extends Partial<NativeBundleInputs> {
-    readonly format: 'endash-stdlib-bundle-v2';
+    readonly format: 'endash-stdlib-bundle-v3';
     readonly poolDecls: readonly SerializedGlobalDecl[];
     readonly modules: Readonly<Record<string, SerializedModuleManifest>>;
 }
 export interface SerializedModuleDeltaSnapshot {
-    readonly format: 'endash-module-ensnap-v2';
+    readonly format: 'endash-module-ensnap-v3';
     readonly payloadSha256: string;
     readonly moduleId: string;
     readonly cacheKeySha256: string;
@@ -93,14 +93,12 @@ export interface SerializedModuleDeltaSnapshot {
     readonly deltaOperators: readonly OperatorSpec[];
 }
 export interface SerializedEnEnsnapBundle {
-    readonly format: 'endash-en-ensnap-bundle-v2';
+    readonly format: 'endash-en-ensnap-bundle-v3';
     readonly kernelPinSha256: string;
     readonly authoringPinSha256?: string;
     readonly modules: Readonly<Record<string, SerializedModuleDeltaSnapshot>>;
 }
-export interface LoadSnapshotOptions {
-    /** Explicitly select the ordinary signature. A file cannot change the caller's judgment. */
-    readonly ordinaryPaths?: boolean;
+export interface LoadSnapshotOptions extends SignatureOptions {
     /** Reject any `axiom` or `axiomsUsed.size > 0` declaration (`default: true`). */
     readonly requireAxiomFree?: boolean;
 }

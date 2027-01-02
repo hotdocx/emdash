@@ -40,8 +40,9 @@ theorem normalized.{j} (K L : StrictCat j) (T : Obj K -> Obj L) (d : Move.{j} K 
     (i : Obj K) (s : Obj L) (m : Hom L s (T i))
     (h : d i i (idCat K i) = idCat L (T i)) :
   canonical.{j} K L T i s (act.{j} K L T d i s m) = m := by
-  exact (fun^f (u : Path (Obj (Hom L (T i) (T i)))) : Path (Obj (Hom L s (T i))) =>
-    compCat L s (T i) (T i) u m).map1 (d i i (idCat K i)) (idCat L (T i)) h
+  exact Eq.rec.{j,j} (Obj (Hom L (T i) (T i))) (d i i (idCat K i))
+    (fun t _ => compCat L s (T i) (T i) (d i i (idCat K i)) m = compCat L s (T i) (T i) t m)
+    rfl (idCat L (T i)) h
 
 -- When the local action is strict this is an internal functor.
 def whole.{j} (K L : StrictCat j) (T : Functor K L)

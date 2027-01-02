@@ -650,7 +650,12 @@ only along a specified comparison.
    `NormalLaxFunctor2 A B ≃ InternalizedSliceLaxAction2 A B`, while Bénabou's Monad Theorem
    `HigherCategory.benabou_laxFunctor_terminal_equiv_monad` establishes
    `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C` (separated from normal lax functors by
-   `HigherCategory.optionTerminalLax_not_normal`). At the category level
+   `HigherCategory.optionTerminalLax_not_normal`). The index for each
+   cell of the terminal two-category is the object of the strict
+   terminal category. Its judgmental uniqueness lets evaluation at
+   the point keep the dependent component unchanged. Ordinary Unit
+   in the computational calculus instead has a contraction by
+   path induction. At the category level
    (`HigherCategory.SkewCategory`, `HigherCategory.Bicategory`,
    `HigherCategory.SpanBicategory`, `HigherCategory.BicategoryCoherenceCore`),
    postcomposition $a \mapsto (a \circ -)$ defines the Cayley–Yoneda self-representation

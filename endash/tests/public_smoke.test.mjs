@@ -23,14 +23,22 @@ verifyHash(path.join(root, "prebuilt/endash-stdlib-pack.js"), manifest.artifacts
 verifyHash(path.join(root, "prebuilt/stdlib-core-snapshot.json"), manifest.artifacts.coreSnapshotSha256);
 verifyHash(path.join(root, "prebuilt/stdlib-en-ensnaps.json.gz"), manifest.artifacts.enEnsnapsGzSha256);
 for (const [name, digest] of Object.entries(manifest.sources)) verifyHash(path.join(root, "stdlib", name), digest);
-for (const group of ["en", "ordinary", "ts"]) {
+assert.deepEqual(fs.readdirSync(path.join(root, "stdlib")).sort(), ["en", "ts", "tsconfig.json"]);
+for (const group of ["en", "ts"]) {
   const dir = path.join(root, "stdlib", group);
   const files = fs.readdirSync(dir, { recursive: true }).filter(f => !fs.lstatSync(path.join(dir, f)).isDirectory());
   const expected = Object.keys(manifest.sources).filter(f => f.startsWith(group + "/"));
   if (group === "ts") expected.push("ts/ambient.d.ts");
   assert.deepEqual(files.map(f => group + "/" + f.split(path.sep).join("/")).sort(), expected.sort());
 }
-assert.notEqual(manifest.sources["en/Paths/Data.en"], manifest.sources["ordinary/Paths/Data.en"]);
+const counts = manifest.unified;
+assert.equal(counts.modules, counts.replayed);
+assert.equal(counts.nativeModules, counts.nativeReplayed);
+assert.equal(counts.showcases, counts.showcaseReplayed);
+assert.equal(Object.keys(manifest.sources).filter(p => p.startsWith("en/")).length, counts.allSources + counts.allShowcases);
+assert.equal(counts.qualifiedFullLibrary, false);
+assert.ok(counts.selectedSources.includes("Native.Universe") && counts.selectedSources.includes("Yoneda.CoherentYoneda"));
+assert.equal(manifest.buildMode, "selected-foundations");
 const pdfManifest = JSON.parse(fs.readFileSync(path.join(root, "books/pdf/pdf-manifest.json"), "utf8"));
 assert.equal(pdfManifest.files.length, 6);
 for (const entry of pdfManifest.files) {
@@ -54,7 +62,7 @@ assert.ok(fs.existsSync(posterPdf) && fs.statSync(posterPdf).size > 100_000, "Mi
 assert.ok(fs.existsSync(posterPng) && fs.statSync(posterPng).size > 500_000 && fs.statSync(posterPng).size < 10 * 1024 * 1024, "Missing or out-of-bounds 300 DPI poster PNG");
 assert.equal(fs.existsSync(path.join(root, "books", "poster", "poster-preview-full.png")), false, "Duplicate low-DPI poster PNG forbidden");
 
-// 2. CLI verification on plain-source .en showcases & Deligne Weil module
+// 2. CLI verification on the selected examples and the two foundational calculations
 const subprocOut = JSON.parse(execFileSync(process.execPath, [cli, "check", "stdlib/en/ListShowcase.en", "--strict-axioms", "--json"], { cwd: root, encoding: "utf8" }));
 assert.equal(subprocOut.ok, true);
 const { runEndashCli } = requireCjs(cli);
@@ -64,22 +72,25 @@ function runCliJson(args) {
   assert.equal(code, 0, `CLI failed for ${args.join(" ")}`);
   return JSON.parse(chunks.join(""));
 }
-const checkOut = runCliJson(["check", "stdlib/en/HigherAlgebraShowcase.en", "--strict-axioms", "--json"]);
+const checkOut = runCliJson(["check", "stdlib/en/CircleShowcase.en", "--strict-axioms", "--json"]);
 assert.equal(checkOut.ok, true);
-const checkCompOut = runCliJson(["check", "stdlib/en/ComputabilityShowcase.en", "--strict-axioms", "--json"]);
+const checkCompOut = runCliJson(["check", "stdlib/en/Computability/Clock.en", "--strict-axioms", "--json"]);
 assert.equal(checkCompOut.ok, true);
-const checkNsOut = runCliJson(["check", "stdlib/en/HigherCategory/CransGrayTensorCubes.en", "--strict-axioms", "--json"]);
+const checkNsOut = runCliJson(["check", "stdlib/en/HigherCategory/DependentHom.en", "--strict-axioms", "--json"]);
 assert.equal(checkNsOut.ok, true);
 
-const degree = runCliJson(["check", "--ordinary-paths", "stdlib/ordinary/Native/Degree.en", "--json"]);
+const degree = runCliJson(["check", "stdlib/en/Native/Degree.en", "--json"]);
 assert.ok(degree.axiomFree && degree.declaredNames.includes("Measure.computed"));
-const universe = runCliJson(["axioms", "--ordinary-paths", "Native.Universe", "Native.univalence", "--json"]);
+const universe = runCliJson(["axioms", "Native.Universe", "Native.univalence", "--json"]);
 assert.deepEqual(universe.declarations, [{ name: "Native.univalence", axioms: [] }]);
 for (const [id, term, expected] of [
   ["Native.Literal", "Literal.direct", "false"], ["Native.Literal", "Literal.constant", "8"],
   ["Native.Degree", "Measure.answer", "inl 4"], ["Native.Degree", "Measure.again", "inl 8"],
   ["Native.Observed", "Distinguish.n Distinguish.inverseTurn", "inr 0"],
-]) assert.equal(runCliJson(["eval", "--ordinary-paths", id, term, "--json"]).value, expected);
+]) assert.equal(runCliJson(["eval", id, term, "--json"]).value, expected);
+const common = runCliJson(["check", "stdlib/en/Foundations/CircleFamily.en", "--json"]);
+assert.ok(common.ok && common.axiomFree && common.declaredNames.includes("SpaceLabels.negative"));
+assert.equal(runCliJson(["eval", "Foundations.CircleFamily", "Circle.encodeBase SpaceLabels.control", "--json"]).value, "inl 2");
 
 const queryOut = JSON.parse(execFileSync(process.execPath, [cli, "book", "query", "Deligne", "--json"], { cwd: root, encoding: "utf8" }));
 assert.equal(queryOut.ok, true);
@@ -99,13 +110,14 @@ const sandbox = { TextEncoder, TextDecoder, DecompressionStream, Response, Blob,
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-stdlib-pack.js"), "utf8"), sandbox, { timeout: 240_000 });
 vm.runInContext(fs.readFileSync(path.join(root, "prebuilt", "endash-browser.js"), "utf8"), sandbox, { timeout: 360_000 });
-const browserRes = JSON.parse(vm.runInContext("JSON.stringify(Endash.checkShowcaseOrSource('import HigherCategory.CransGrayTensorCubes\\ndef ok : Nat := 1\\n', 'smoke.en'))", sandbox, { timeout: 600_000 }));
+const browserRes = JSON.parse(vm.runInContext("JSON.stringify(Endash.checkShowcaseOrSource('import Cat.WalkingArrow\\ndef ok : Nat := 1\\n', 'smoke.en'))", sandbox, { timeout: 600_000 }));
 assert.equal(browserRes.ok, true);
 assert.equal(browserRes.axiomFree, true);
-const ordinary = new sandbox.Endash.ModuleLoader([], { ordinaryPaths: true });
-const { env } = ordinary.loadModuleReadOnly("Native.Literal");
-env.assertAxiomFree("Literal.returns");
-assert.throws(() => ordinary.loadModule("Init.Prelude"), { code: "MODULE_NOT_FOUND" });
-assert.throws(() => sandbox.Endash.getSharedBrowserLoader().loadModule("Native.Universe"), { code: "MODULE_NOT_FOUND" });
+const loader = new sandbox.Endash.ModuleLoader();
+const { env } = loader.prepareSource("Smoke", "import Native.Literal\nimport Foundations.Family\ntheorem mixed : SpaceFamily.move Type (fun X => X) Bool Bool Literal.p true = false := rfl").check();
+assert.equal(env.globals.signature, "unified");
+for (const name of ["mixed", "Literal.returns", "Native.univalence"]) env.assertAxiomFree(name);
+assert.throws(() => loader.prepareSource("Strict", "def bad (X : Type) : StrictCat 0 := Path X").check(), /path-cat is outside/);
+sandbox.Endash.getSharedBrowserLoader().loadModuleReadOnly("Native.Universe").env.assertAxiomFree("Native.univalence");
 
 console.log("[endash public smoke] PASS — CLI, MCP, Browser Sandbox, 6 PDFs, & IP Boundary verified.");

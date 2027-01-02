@@ -2,6 +2,8 @@
    the same endpoints throughout the comparison and preserve
    the orientation of the two reversed associators. -/
 import HigherCategory.WeakSquares
+import HigherCategory.ObserveNative
+import HigherCategory.SignedSite
 import HigherCategory.GrayLocalAction
 import HoTT.Circle
 open CellContext
@@ -531,51 +533,171 @@ def mkCoherentWeakFunCat.{u,v} (A : Base.{u}) (B : StrictCat v)
        ((fun F G e => idWeakModif3_atStrictHom.{u,v} A B (read F) (read G) e.fst),
         fun F G e d r => @vcompWeakModif3.{u,v} A B (read F) (read G) e.fst d.fst r.fst)))))))
 
--- At level one, allow all the local inputs accepted by the
--- operations. The input family may retain more structure than the
--- restriction to the current Hom.
-def circleToGrpd0_WeakFunCat :=
-  let A := strict (Path Circle)
-  let B := strict.{1} (GrpdCat 0)
-  mkWeakFunCat.{0,1} A B (fixed.{1} (GrpdCat 0)) (Data.{0,1} A B) (fun F => F)
+-- The target here is WSpaces. Whisker by one fixed function at
+-- a time. A path by J interchanges the middle two varying inputs
+-- in the composition prism. No strict interchange on paths is used.
+namespace SpaceSquares
 
-def circleToGrpd0_CoherentWeakFunCat :=
-  let A := strict (Path Circle)
-  let B := strict.{1} (GrpdCat 0)
-  mkCoherentWeakFunCat.{0,1} A (GrpdCat 0) (Data.{0,1} A B) (fun F => F)
+def U : Base.{1} := (ObserveNative.world.{1}, WSpaces)
+def C : Base := (ObserveNative.world, WPath Circle)
+def seq {X Y Z : Type} (g : Y -> Z) (f : X -> Y) := fun x => g (f x)
+def preAt {X Y Z : Type} (a : X -> Y) {f g : Y -> Z} (p : f = g) :=
+  congrArg (fun (h : Y -> Z) => seq h a) p
+def postAt {X Y Z : Type} (b : Y -> Z) {f g : X -> Y} (p : f = g) :=
+  congrArg (fun (h : X -> Y) => seq b h) p
+
+def rules : Pasting.{1} U :=
+  ((fun x y z f g h p => @preAt x y z f g h p),
+   ((fun x y z g f h p => @postAt x y z g f h p),
+    ((fun _ _ _ _ _ _ _ => rfl),((fun _ _ _ _ _ _ _ => rfl),
+     ((fun _ _ _ => rfl),((fun _ _ _ => rfl),fun _ _ _ => rfl))))))
+
+theorem first (X Y Z : Type) (f : X -> Y) (g h : Y -> Z) (p : g = h) :
+    SignedSite.liftPre.{1} WSpaces X Y Z f g h p = preAt f p := rfl
+theorem second (X Y Z : Type) (g : Y -> Z) (f h : X -> Y) (p : f = h) :
+    SignedSite.liftPost.{1} WSpaces X Y Z g f h p = postAt g p := rfl
+
+def exchange {X Y Z : Type} {f g : Y -> Z} (p : f = g) {a b : X -> Y} (q : a = b) :
+    Eq.trans (preAt a p) (postAt g q) = Eq.trans (postAt f q) (preAt b p) :=
+  Eq.rec (Y -> Z) f (fun g p =>
+    Eq.trans (preAt a p) (postAt g q) = Eq.trans (postAt f q) (preAt b p)) rfl g p
+
+def Diagram.{u} (A : Base.{u}) := Data.{u,1} A U
+def Trans.{u} (A : Base.{u}) := WeakLaxTransf.{u,1} A U rules
+def unit.{u} (A : Base.{u}) (F : Diagram.{u} A) : Trans.{u} A F F :=
+  (idWeakLaxTransfData.{u,1} A U rules F,
+   ((fun _ _ _ _ _ => rfl),((fun _ => rfl),fun _ _ _ _ _ => rfl)))
+
+def stack.{u} (A : Base.{u}) (F G H : Diagram.{u} A)
+    (t : Trans.{u} A G H) (e : Trans.{u} A F G) :=
+  vcompWeakLaxTransfData.{u,1} A U rules F G H t.fst e.fst
+
+theorem natural.{u} (A : Base.{u}) (F G H : Diagram.{u} A)
+    (t : Trans.{u} A G H) (e : Trans.{u} A F G) :
+    WeakLaxTransfNat2Law.{u,1} A U rules F H (stack.{u} A F G H t e) :=
+  fun x y p q a =>
+    let ex := e.fst.fst x
+    let ey := e.fst.fst y
+    let tx := t.fst.fst x
+    let ty := t.fst.fst y
+    let tp := t.fst.snd x y p
+    let eq := e.fst.snd x y q
+    let l := seq (H.fst.snd x y p) tx = seq ty (G.fst.snd x y q)
+    let r := seq (G.fst.snd x y p) ex = seq ey (F.fst.snd x y q)
+    Eq.trans
+      (congrArg (fun (v : l) => Eq.trans (preAt ex v) (postAt ty eq)) (t.snd.fst x y p q a))
+      (congrArg (fun (v : r) => Eq.trans (preAt ex tp) (postAt ty v)) (e.snd.fst x y p q a))
+
+theorem identity.{u} (A : Base.{u}) (F G H : Diagram.{u} A)
+    (t : Trans.{u} A G H) (e : Trans.{u} A F G) :
+    WeakLaxTransfUnitLaw.{u,1} A U rules F H (stack.{u} A F G H t e) :=
+  fun x =>
+    let i := id.{u} A x
+    let ex := e.fst.fst x
+    let tx := t.fst.fst x
+    let l := tx = seq tx (G.fst.snd x x i)
+    let r := ex = seq ex (F.fst.snd x x i)
+    Eq.trans
+      (congrArg (fun (v : l) => Eq.trans (preAt ex v) (postAt tx (e.fst.snd x x i))) (t.snd.snd.fst x))
+      (congrArg (fun (v : r) => postAt tx v) (e.snd.snd.fst x))
+
+theorem prism.{u} (A : Base.{u}) (F G H : Diagram.{u} A)
+    (t : Trans.{u} A G H) (e : Trans.{u} A F G) :
+    WeakLaxTransfCompPrismLaw.{u,1} A U rules F H (stack.{u} A F G H t e) :=
+  fun x y z g f =>
+    let k := comp.{u} A x y z g f
+    let ex := e.fst.fst x
+    let ey := e.fst.fst y
+    let ez := e.fst.fst z
+    let tx := t.fst.fst x
+    let ty := t.fst.fst y
+    let tz := t.fst.fst z
+    let ff := F.fst.snd x y f
+    let gf := G.fst.snd x y f
+    let hf := H.fst.snd x y f
+    let gg := G.fst.snd y z g
+    let hg := H.fst.snd y z g
+    let ef := e.fst.snd x y f
+    let eg := e.fst.snd y z g
+    let tf := t.fst.snd x y f
+    let tg := t.fst.snd y z g
+    let l := seq (seq hg hf) tx = seq tz (G.fst.snd x z k)
+    let r := seq (seq gg gf) ex = seq ez (F.fst.snd x z k)
+    let mid := seq (seq hg ty) (seq gf ex) = seq (seq tz gg) (seq ey ff)
+    let start := preAt ex (postAt hg tf)
+    let stop := Eq.trans (preAt ff (postAt tz eg)) (postAt (seq tz ez) (F.snd.snd.snd x y z g f))
+    Eq.trans
+      (congrArg (fun (v : l) => Eq.trans (preAt ex v) (postAt tz (e.fst.snd x z k)))
+        (t.snd.snd.snd x y z g f))
+      (Eq.trans
+        (congrArg (fun (v : r) => Eq.trans start (Eq.trans (preAt (seq gf ex) tg) (postAt tz v)))
+          (e.snd.snd.snd x y z g f))
+        (congrArg (fun (v : mid) => Eq.trans start (Eq.trans v stop)) (exchange tg ef)))
+
+def compose.{u} (A : Base.{u}) (F G H : Diagram.{u} A)
+    (t : Trans.{u} A G H) (e : Trans.{u} A F G) : Trans.{u} A F H :=
+  (stack.{u} A F G H t e,(natural.{u} A F G H t e,
+    (identity.{u} A F G H t e,prism.{u} A F G H t e)))
+
+def Mod.{u} (A : Base.{u}) (F G : Diagram.{u} A) (e d : Trans.{u} A F G) :=
+  WeakModif3.{u,1} A U rules F G e.fst d.fst
+
+def stay.{u} (A : Base.{u}) (F G : Diagram.{u} A) (e : Trans.{u} A F G) :
+    Mod.{u} A F G e e := (fun _ => rfl, fun _ _ _ => rfl)
+def joinMod.{u} (A : Base.{u}) (F G : Diagram.{u} A) (e d r : Trans.{u} A F G)
+    (n : Mod.{u} A F G d r) (m : Mod.{u} A F G e d) : Mod.{u} A F G e r :=
+  ((fun x => Eq.trans (m.fst x) (n.fst x)),fun x y f =>
+    let ff := F.fst.snd x y f
+    let gf := G.fst.snd x y f
+    let l := seq gf (e.fst.fst x) = seq (d.fst.fst y) ff
+    let s := seq gf (d.fst.fst x) = seq (r.fst.fst y) ff
+    Eq.trans
+      (congrArg (fun (v : l) => Eq.trans v (preAt ff (n.fst y))) (m.snd x y f))
+      (congrArg (fun (v : s) => Eq.trans (postAt gf (m.fst x)) v) (n.snd x y f)))
+
+def Closed.{u} (A : Base.{u}) : Type (max u 1 + 1) :=
+  let P := Diagram.{u} A
+  let T := Trans.{u} A
+  let M := Mod.{u} A
+  Sigma (ObjFun : Type (max u 1)), Sigma (_ : ObjFun = P),
+    Sigma (U1 : P -> P -> Type (max u 1)), Sigma (_ : forall (F G : P), U1 F G = T F G),
+      Sigma (_ : forall (F : P), T F F),
+        Sigma (_ : forall (F G H : P), T G H -> T F G -> T F H),
+          Sigma (_ : forall (F G : P) (e : T F G), M F G e e),
+            forall (F G : P) (e d r : T F G), M F G d r -> M F G e d -> M F G e r
+
+def closed.{u} (A : Base.{u}) : Closed.{u} A :=
+  (Diagram.{u} A,(rfl,(Trans.{u} A,((fun F G => rfl),
+    (unit.{u} A,(compose.{u} A,(stay.{u} A,joinMod.{u} A)))))))
+
+end SpaceSquares
+
+def circleToGrpd0_WeakFunCat :=
+  let A := SpaceSquares.C
+  let B := SpaceSquares.U
+  mkWeakFunCat.{0,1} A B SpaceSquares.rules (Data.{0,1} A B) (fun F => F)
+def circleToGrpd0_CoherentWeakFunCat := SpaceSquares.closed SpaceSquares.C
 
 def catLaxToGrpd0_WeakFunCat :=
   let A := gray.{1} (CatLax 0)
-  let B := strict.{1} (GrpdCat 0)
-  mkWeakFunCat.{1,1} A B (fixed.{1} (GrpdCat 0)) (Data.{1,1} A B) (fun F => F)
+  let B := SpaceSquares.U
+  mkWeakFunCat.{1,1} A B SpaceSquares.rules (Data.{1,1} A B) (fun F => F)
+def catLaxToGrpd0_CoherentWeakFunCat := SpaceSquares.closed.{1} (gray.{1} (CatLax 0))
 
-def catLaxToGrpd0_CoherentWeakFunCat :=
-  let A := gray.{1} (CatLax 0)
-  let B := strict.{1} (GrpdCat 0)
-  mkCoherentWeakFunCat.{1,1} A (GrpdCat 0) (Data.{1,1} A B) (fun F => F)
-
-def constCircleBoolLaxFun : Data.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) :=
-  promote.{0,1} (Path Circle) (GrpdCat 0) (fun^f (_ : Path Circle) : GrpdCat 0 => Bool)
+def constCircleBoolLaxFun : SpaceSquares.Diagram SpaceSquares.C :=
+  (((fun _ => Bool),fun _ _ _ => fun b => b),((fun _ _ _ _ _ => rfl),((fun _ => rfl),fun _ _ _ _ _ => rfl)))
 
 def boolNotGrpdWeakLaxTransf :
-    WeakLaxTransf.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) (fixed.{1} (GrpdCat 0))
-      constCircleBoolLaxFun constCircleBoolLaxFun :=
-  (((fun (_ : Circle) => Bool.not),
-    fun (_ _ : Circle) (_ : _) => rfl),
-   ((fun (_ _ : Circle) (_ _ : _) (_ : _) => rfl),
-    ((fun (_ : Circle) => rfl),
-     fun (_ _ _ : Circle) (_ _ : _) => rfl)))
+    SpaceSquares.Trans SpaceSquares.C constCircleBoolLaxFun constCircleBoolLaxFun :=
+  (((fun (_ : Circle) => Bool.not),fun _ _ _ => rfl),
+    ((fun _ _ _ _ _ => rfl),((fun _ => rfl),fun _ _ _ _ _ => rfl)))
 
 def boolDoubleNotGrpdWeakLaxTransf :
-    WeakLaxTransf.{0,1} (strict (Path Circle)) (strict.{1} (GrpdCat 0)) (fixed.{1} (GrpdCat 0))
-      constCircleBoolLaxFun constCircleBoolLaxFun :=
-  @vcompWeakLaxTransf.{0,1} (strict (Path Circle)) (GrpdCat 0)
-    constCircleBoolLaxFun constCircleBoolLaxFun constCircleBoolLaxFun
-    boolNotGrpdWeakLaxTransf
-    boolNotGrpdWeakLaxTransf
+    SpaceSquares.Trans SpaceSquares.C constCircleBoolLaxFun constCircleBoolLaxFun :=
+  SpaceSquares.compose SpaceSquares.C constCircleBoolLaxFun constCircleBoolLaxFun constCircleBoolLaxFun
+    boolNotGrpdWeakLaxTransf boolNotGrpdWeakLaxTransf
 
 theorem boolDoubleNotGrpdWeakLaxTransf_atBase_true_rfl :
-    (boolDoubleNotGrpdWeakLaxTransf.fst.fst Circle.base) true = true :=
-  rfl
+    (boolDoubleNotGrpdWeakLaxTransf.fst.fst Circle.base) true = true := rfl
 
 end HigherCategory

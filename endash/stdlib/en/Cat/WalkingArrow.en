@@ -1,0 +1,22 @@
+/- Detect the direction by a diagram of spaces. -/
+import Init.Prelude
+namespace WalkingArrow
+def interval := WView WalkingArrow
+def direction := WArrowMap.{1} WSpaces Empty Unit (fun _ => tt)
+def code := WeakMap.apply.{0,1} interval WSpaces direction
+def read (x y : Obj WalkingArrow) :=
+  WeakMap.apply.{0,1} (WHom interval x y) (WHom.{1} WSpaces (code x) (code y))
+    (WeakMap.local.{0,1} interval WSpaces direction x y)
+theorem edge : read zero one seg = (fun (_ : Empty) => tt) := rfl
+theorem hom10_empty (p : Hom WalkingArrow one zero) : Empty :=
+  read one zero p tt
+theorem zero_ne_one (p : zero = one) : Empty :=
+  coe (Eq.symm (Eq.ap.{1} (Obj WalkingArrow) Type code zero one p)) tt
+theorem seg_not_isIso (h : IsIso WalkingArrow zero one seg) : Empty :=
+  hom10_empty h.fst
+theorem hom10_equiv_empty : (Obj (Hom WalkingArrow one zero)) ≃ᵢ Empty :=
+  let D := Obj (Hom WalkingArrow one zero)
+  let u : Empty -> D := fun e => Empty.rec (fun _ => D) e
+  (hom10_empty,(u,((fun p => Empty.rec (fun _ => u (hom10_empty p) = p) (hom10_empty p)),
+    (fun e => Empty.rec (fun _ => hom10_empty (u e) = e) e))))
+end WalkingArrow

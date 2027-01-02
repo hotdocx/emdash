@@ -312,6 +312,14 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
   table { font-size: 8.1pt !important; table-layout: auto !important; width: 100% !important; word-break: break-word !important; }
   th, td { padding: 0.32rem 0.45rem !important; overflow-wrap: break-word !important; }
   tr[id^="ev-"] > td:nth-child(2) { white-space: nowrap !important; word-break: normal !important; overflow-wrap: normal !important; }
+  /* Long owner identifiers must not squeeze a reviewer into a single
+     column of letters when the evidence register spans several pages. */
+  table:has(tr[id^="ev-"]) { table-layout: fixed !important; }
+  table:has(tr[id^="ev-"]) th:nth-child(1) { width: 14%; }
+  table:has(tr[id^="ev-"]) th:nth-child(2) { width: 13%; }
+  table:has(tr[id^="ev-"]) th:nth-child(3) { width: 25%; }
+  table:has(tr[id^="ev-"]) th:nth-child(4) { width: 29%; }
+  table:has(tr[id^="ev-"]) td { overflow-wrap: anywhere !important; }
   /* Print has no horizontal scrollbar. KaTeX separates a display into
      indivisible bases at mathematical breakpoints. Leave those bases
      intact, allow a line break between them and reserve room for tags. */
@@ -379,7 +387,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
       <a href="../vol0/index.html">Volume 0 · Foundations</a><a href="../vol1/index.html">Volume I · Higher Algebra</a><a href="../vol2/index.html">Volume II · Algebraic Geometry</a><a href="../vol3/index.html">Volume III · Higher Computability</a>
     </div>
     <div>
-      <span>Edition <strong>0.8.0-endash</strong> · 0-Axiom Verified</span>
+      <span>Edition <strong>0.8.0-endash</strong> · Previous edition evidence</span>
       <a href="../../playground/index.html" style="margin-left:1rem">Browser Prover →</a>
     </div>
   </header>
@@ -428,7 +436,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
       <section class="book-cover-page" aria-label="Title page">
         <div class="cover-title">Functorial Type Theory, Volume II: Synthetic &amp; Computational Algebraic Geometry</div>
         <div class="cover-authors">The emdash and endash contributors</div>
-        <div class="cover-edition">Volume II · endash direct-kernel Algebraic Geometry edition / version 0.8.0-endash / 2026-12-01</div>
+        <div class="cover-edition">Endash 0.5.0 · Preliminary edition<br/>Volume II · endash direct-kernel Algebraic Geometry edition / version 0.8.0-endash / 2026-12-01</div>
       </section>
       <section class="book-section" data-section-id="edition-notice">
 <div id="edition-notice" class="anchor-target"></div>
@@ -496,6 +504,7 @@ hr.thematic-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 1.5rem 0; }
 <section class="book-section" data-section-id="preface">
 <div id="preface" class="anchor-target"></div>
 <h1 id="preface-choice-free-schemes-functor-of-points-and-certified-projective-geometry">Preface: Choice-Free Schemes, Functor of Points, and Certified Projective Geometry</h1>
+<p><strong>Reading this volume with Endash 0.5.0.</strong> The new kernel checks computational paths, univalence and directed families in the same environment. This preliminary edition retains evidence from the preceding release. Examples using strict path categories, the earlier classifier of spaces or free inversion may still require migration. The full book audit on this kernel is pending. For a checked starting point, run <code>endash check Foundations.Winding</code>.</p>
 <p>Classical presentations of Grothendieck&#39;s scheme theory (<a href="#ref-ega">Grothendieck–Dieudonné 1960–1967</a>; <a href="#ref-hartshorne">Hartshorne 1977</a>; <a href="#ref-stacks">Stacks</a>) build <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi></mrow><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathrm{Spec}(A)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">Spec</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span></span></span> out of prime ideals <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="fraktur">p</mi><mo>⊂</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">\mathfrak{p} \subset A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7282em;vertical-align:-0.1891em;"></span><span class="mord mathfrak">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊂</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></span>, using Krull&#39;s theorem (<code>Classical.choice</code> / Zorn&#39;s lemma) even to prove that a non-trivial commutative ring has a single point! While prime-ideal spectra are indispensable for classical Krull dimension, making prime ideals the <em>sole</em> computational substrate of formalized algebraic geometry imposes severe friction: stalks localize at non-constructive primes, evaluating a morphism on rational points requires translating back to ring homomorphisms, and computing projective invariants such as Hilbert polynomials or arithmetic genera by bare Peano induction becomes infeasible on space curves like the twisted cubic in <span class="math-inline"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi mathvariant="double-struck">P</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">\mathbb{P}^3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathbb">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span></span>.</p>
 <p><strong>Volume II</strong> of the <code>endash</code> monograph series resolves this tension by uniting three complementary perspectives inside one <code>0</code>-axiom, <code>0</code>-<code>Classical.choice</code>, <code>0</code>-<code>native_decide</code> kernel (<a class="xref-pill" href="../vol0/index.html#chapter-20">@vol0[chapter-20]</a>, <a class="xref-pill" href="../vol0/index.html#chapter-23">@vol0[chapter-23]</a>, <a class="xref-pill" href="../vol1/index.html#chapter-10">@vol1[chapter-10]</a>, <a class="xref-pill" href="../vol1/index.html#chapter-11">@vol1[chapter-11]</a>):</p>
 <ol>

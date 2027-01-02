@@ -143,22 +143,24 @@ def vec1Top (A : Type) (n : Nat) : Vec1 A n -> A :=
     (fun (k : Nat) _ (p : Prod (Vec1 A k) A) => p.snd)
     n
 
+-- The last vertex is indexed by the object of TerminalCat.
+-- The values of the vector can have higher paths.
 def vec1Get (A : Type) (n : Nat) : Vec1 A n -> SimplexMapCode 0 n -> A :=
   Nat.rec
     (fun (k : Nat) => Vec1 A k -> SimplexMapCode 0 k -> A)
     (fun (a : A) (_ : SimplexMapCode 0 0) => a)
     (fun (k : Nat) (ih : Vec1 A k -> SimplexMapCode 0 k -> A)
-         (p : Prod (Vec1 A k) A) (idx : Sum (SimplexMapCode 0 k) Unit) =>
-      sumCase (ih p.fst) (fun (_ : Unit) => p.snd) idx)
+         (p : Prod (Vec1 A k) A) (idx : Sum (SimplexMapCode 0 k) StrictPoint) =>
+      sumCase (ih p.fst) (fun (_ : StrictPoint) => p.snd) idx)
     n
 
 def vec1Tab (A : Type) (n : Nat) : (SimplexMapCode 0 n -> A) -> Vec1 A n :=
   Nat.rec
     (fun (k : Nat) => (SimplexMapCode 0 k -> A) -> Vec1 A k)
-    (fun (f : SimplexMapCode 0 0 -> A) => f (inr tt))
+    (fun (f : SimplexMapCode 0 0 -> A) => f (inr pt0))
     (fun (k : Nat) (ih : (SimplexMapCode 0 k -> A) -> Vec1 A k)
          (f : SimplexMapCode 0 (Nat.succ k) -> A) =>
-      (ih (fun (i : SimplexMapCode 0 k) => f (inl i)), f (inr tt)))
+      (ih (fun (i : SimplexMapCode 0 k) => f (inl i)), f (inr pt0)))
     n
 
 theorem vec1Get_tab_zero (A : Type) (f : SimplexMapCode 0 0 -> A) (i : SimplexMapCode 0 0) :
@@ -197,7 +199,7 @@ theorem vec1_ext (A : Type) (n : Nat) :
       forall (u v : Vec1 A k),
         (forall (i : SimplexMapCode 0 k), vec1Get A k u i = vec1Get A k v i) ->
         u = v)
-    (fun (u v : A) (h : forall (i : SimplexMapCode 0 0), u = v) => h (inr tt))
+    (fun (u v : A) (h : forall (i : SimplexMapCode 0 0), u = v) => h (inr pt0))
     (fun (k : Nat)
          (ih : forall (u v : Vec1 A k),
            (forall (i : SimplexMapCode 0 k), vec1Get A k u i = vec1Get A k v i) ->
@@ -211,7 +213,7 @@ theorem vec1_ext (A : Type) (n : Nat) :
         u
         v
         (ih u.fst v.fst (fun (i : SimplexMapCode 0 k) => h (inl i)))
-        (h (inr tt)))
+        (h (inr pt0)))
     n
 
 def vec1Const (A : Type) (n : Nat) (a : A) : Vec1 A n :=
@@ -290,7 +292,7 @@ def fsDeg0 (F : FullSimplicialSpace) : F.fst 0 -> F.fst 1 :=
   F.snd.fst 1 0 (deltaCodeg 0 0)
 
 def topVtxCode (m : Nat) : SimplexMapCode 0 m :=
-  (inr tt : Sum (SimplexMapAug 1 m) Unit)
+  (inr pt0 : Sum (SimplexMapAug 1 m) StrictPoint)
 
 theorem vec1Get_topVtx (A : Type) (m : Nat) (v : Vec1 A m) :
     vec1Get A m v (topVtxCode m) = vec1Top A m v :=
@@ -665,12 +667,12 @@ def vtxLeAug (m : Nat) : SimplexMapAug 1 m -> SimplexMapAug 1 m -> Type :=
     (fun (k : Nat) => SimplexMapAug 1 k -> SimplexMapAug 1 k -> Type)
     (fun (_ _ : Empty) => Empty)
     (fun (k : Nat) (ih : SimplexMapAug 1 k -> SimplexMapAug 1 k -> Type)
-         (u v : Sum (SimplexMapAug 1 k) Unit) =>
+         (u v : Sum (SimplexMapAug 1 k) StrictPoint) =>
       sumCaseType
         (fun (i : SimplexMapAug 1 k) =>
-          sumCaseType (fun (j : SimplexMapAug 1 k) => ih i j) (fun (_ : Unit) => Unit) v)
-        (fun (_ : Unit) =>
-          sumCaseType (fun (_ : SimplexMapAug 1 k) => Empty) (fun (_ : Unit) => Unit) v)
+          sumCaseType (fun (j : SimplexMapAug 1 k) => ih i j) (fun (_ : StrictPoint) => StrictPoint) v)
+        (fun (_ : StrictPoint) =>
+          sumCaseType (fun (_ : SimplexMapAug 1 k) => Empty) (fun (_ : StrictPoint) => StrictPoint) v)
         u)
     m
 
@@ -685,11 +687,11 @@ theorem vtxLeAug_isProp_succ (k : Nat)
   | inl i =>
     cases v with
     | inl j => exact ih i j
-    | inr _ => exact IsTruncFromProp.unit 0
+    | inr _ => exact fun _ _ => rfl
   | inr _ =>
     cases v with
     | inl _ => exact gf3_empty_isProp
-    | inr _ => exact IsTruncFromProp.unit 0
+    | inr _ => exact fun _ _ => rfl
 
 theorem vtxLeAug_isProp (m : Nat) :
     forall (u v : SimplexMapAug 1 m), IsProp (vtxLeAug m u v) :=
@@ -705,7 +707,7 @@ def vtxLeAugRefl_succ (k : Nat)
     vtxLeAug (Nat.succ k) u u := by
   cases u with
   | inl i => exact ih i
-  | inr _ => exact tt
+  | inr _ => exact pt0
 
 def vtxLeAugRefl (m : Nat) : forall (u : SimplexMapAug 1 m), vtxLeAug m u u :=
   Nat.rec
@@ -725,18 +727,18 @@ def vtxLeAugTrans_succ (k : Nat)
     | inl j =>
       cases w with
       | inl l => exact ih i j l
-      | inr _ => exact fun _ _ => tt
+      | inr _ => exact fun _ _ => pt0
     | inr _ =>
       cases w with
       | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
-      | inr _ => exact fun _ _ => tt
+      | inr _ => exact fun _ _ => pt0
   | inr _ =>
     cases v with
     | inl _ => exact fun (eu : Empty) => gf4Absurd eu
     | inr _ =>
       cases w with
       | inl _ => exact fun _ (ev : Empty) => gf4Absurd ev
-      | inr _ => exact fun _ _ => tt
+      | inr _ => exact fun _ _ => pt0
 
 def vtxLeAugTrans (m : Nat) :
     forall (u v w : SimplexMapAug 1 m),
@@ -751,8 +753,8 @@ def vtxLeAugTrans (m : Nat) :
 
 def vtxLeTop (m : Nat) (u : SimplexMapCode 0 m) : vtxLe m u (topVtxCode m) := by
   cases u with
-  | inl _ => exact tt
-  | inr _ => exact tt
+  | inl _ => exact pt0
+  | inr _ => exact pt0
 
 theorem mapCompAug_mono_step (rPred mPred : Nat)
     (ihR : forall (m : Nat) (phi : SimplexMapAug m rPred) (u v : SimplexMapAug 1 m),
@@ -781,7 +783,7 @@ theorem mapCompAug_mono_step (rPred mPred : Nat)
     | inr _ =>
       cases v with
       | inl _ => exact fun (e : Empty) => gf4Absurd e
-      | inr _ => exact fun _ => tt
+      | inr _ => exact fun _ => pt0
 
 theorem mapCompAug_mono_byR (r : Nat) :
     forall (m : Nat) (phi : SimplexMapAug m r) (u v : SimplexMapAug 1 m),
@@ -1239,7 +1241,7 @@ theorem cat1Simplex0_edge_eq (C : Cat1) (s : Cat1FullSimplex C 0)
   | inr _ =>
     cases j with
     | inl e => exact gf4Absurd e
-    | inr _ => exact Eq.symm (s.snd.fst (inr tt))
+    | inr _ => exact Eq.symm (s.snd.fst (inr pt0))
 
 def cat1Simplex0_equiv_obj (C : Cat1)
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
@@ -1271,7 +1273,7 @@ theorem cat1Simplex0_eq_of_obj_eq (C : Cat1)
     _ = b := eqv.snd.fst b
 
 def cat1Simplex1ToEdge (C : Cat1) (e : Cat1FullSimplex C 1) : Cat1Nerve1 C :=
-  (e.fst.fst.fst, (e.fst.fst.snd, e.fst.snd (inl (inr tt)) (inr tt) tt))
+  (e.fst.fst.fst, (e.fst.fst.snd, e.fst.snd (inl (inr pt0)) (inr pt0) pt0))
 
 def edgeToCat1Simplex1_edge (C : Cat1) (t : Cat1Nerve1 C)
     (u v : SimplexMapCode 0 1) :
@@ -1360,12 +1362,12 @@ theorem cat1Simplex1_leftInv_edge (C : Cat1) (s : Cat1FullSimplex C 1)
       | inl v0 =>
         cases v0 with
         | inl e => exact gf4Absurd e
-        | inr _ => exact fun _ => Eq.symm (s.snd.fst (inl (inr tt)))
+        | inr _ => exact fun _ => Eq.symm (s.snd.fst (inl (inr pt0)))
       | inr _ => exact fun _ => rfl
   | inr _ =>
     cases v with
     | inl _ => exact fun (huv : Empty) => gf4Absurd huv
-    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr tt))
+    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr pt0))
 
 def cat1Simplex1_equiv_edge (C : Cat1)
     (hSetHom : forall (x y : cObj C), IsSetGrpd (cHom C x y)) :
@@ -1393,7 +1395,7 @@ def restrictCat1Simplex (C : Cat1) (m : Nat)
       fun (i j k : SimplexMapCode 0 m) (hij : vtxLe m i j) (hjk : vtxLe m j k) =>
         s.snd.snd (inl i) (inl j) (inl k) hij hjk))
   let fLastRaw : cHom C (vec1Get (cObj C) m vInit (topVtxCode m)) xTop :=
-    s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+    s.fst.snd (inl (topVtxCode m)) (inr pt0) pt0
   let fLast : cHom C (vec1Top (cObj C) m vInit) xTop :=
     Eq.ndrec (cObj C) (vec1Get (cObj C) m vInit (topVtxCode m))
       (fun u => cHom C u xTop)
@@ -1539,16 +1541,16 @@ theorem ndrec_cancel_symm (A : Type) (a b : A) (P : A -> Type) (p : a = b) (x : 
 
 theorem restrictCat1Simplex_leftInv_top (C : Cat1) (m : Nat)
     (s : Cat1FullSimplex C (Nat.succ m))
-    (i : SimplexMapCode 0 m) (huv : Unit) :
-    (extendCat1Simplex C m (restrictCat1Simplex C m s)).fst.snd (inl i) (inr tt) huv =
-      s.fst.snd (inl i) (inr tt) huv :=
+    (i : SimplexMapCode 0 m) (huv : StrictPoint) :
+    (extendCat1Simplex C m (restrictCat1Simplex C m s)).fst.snd (inl i) (inr pt0) huv =
+      s.fst.snd (inl i) (inr pt0) huv :=
   let vInit := s.fst.fst.fst
   let xTop := s.fst.fst.snd
   let xI := vec1Get (cObj C) m vInit i
   let xMid := vec1Get (cObj C) m vInit (topVtxCode m)
   let vTop := vec1Top (cObj C) m vInit
   let hTopEq := vec1Get_topVtx (cObj C) m vInit
-  let fRaw := s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+  let fRaw := s.fst.snd (inl (topVtxCode m)) (inr pt0) pt0
   let hCancel := ndrec_cancel_symm (cObj C) xMid vTop (fun (z : cObj C) => cHom C z xTop) hTopEq fRaw
   calc
     cComp C xI xMid xTop
@@ -1563,11 +1565,11 @@ theorem restrictCat1Simplex_leftInv_top (C : Cat1) (m : Nat)
           (fun (k : cHom C xMid xTop) =>
             cComp C xI xMid xTop k (s.fst.snd (inl i) (inl (topVtxCode m)) (vtxLeTop m i)))
           hCancel
-    _ = s.fst.snd (inl i) (inr tt)
-          (vtxLeAugTrans (Nat.succ (Nat.succ m)) (inl i) (inl (topVtxCode m)) (inr tt)
-            (vtxLeTop m i) tt) :=
-        Eq.symm (s.snd.snd (inl i) (inl (topVtxCode m)) (inr tt) (vtxLeTop m i) tt)
-    _ = s.fst.snd (inl i) (inr tt) huv := rfl
+    _ = s.fst.snd (inl i) (inr pt0)
+          (vtxLeAugTrans (Nat.succ (Nat.succ m)) (inl i) (inl (topVtxCode m)) (inr pt0)
+            (vtxLeTop m i) pt0) :=
+        Eq.symm (s.snd.snd (inl i) (inl (topVtxCode m)) (inr pt0) (vtxLeTop m i) pt0)
+    _ = s.fst.snd (inl i) (inr pt0) huv := rfl
 
 theorem restrictCat1Simplex_leftInv_edge (C : Cat1) (m : Nat)
     (s : Cat1FullSimplex C (Nat.succ m))
@@ -1579,11 +1581,11 @@ theorem restrictCat1Simplex_leftInv_edge (C : Cat1) (m : Nat)
   | inl i =>
     cases v with
     | inl j => exact fun (_ : vtxLe m i j) => rfl
-    | inr _ => exact fun (huv : Unit) => restrictCat1Simplex_leftInv_top C m s i huv
+    | inr _ => exact fun (huv : StrictPoint) => restrictCat1Simplex_leftInv_top C m s i huv
   | inr _ =>
     cases v with
     | inl _ => exact fun (huv : Empty) => gf4Absurd huv
-    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr tt))
+    | inr _ => exact fun _ => Eq.symm (s.snd.fst (inr pt0))
 
 def restrictCat1Simplex_isEquiv (C : Cat1)
     (hSetObj : IsSetGrpd (cObj C))
@@ -1714,9 +1716,9 @@ theorem cat1Act_lastEdge_toEdge_eq (C : Cat1)
   let xMid := vec1Get (cObj C) m vInit (topVtxCode m)
   let mPhi := fun (j : SimplexMapCode 0 1) => mapComp 0 1 (Nat.succ m) (lastEdgeCode m) j
   let tabFn := fun (j : SimplexMapCode 0 1) => vec1Get (cObj C) (Nat.succ m) s.fst.fst (mPhi j)
-  let pGet0 : xMid = xMid := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inl (inr tt)))
-  let pGet1 : xTop = xTop := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inr tt))
-  let fRaw : cHom C xMid xTop := s.fst.snd (inl (topVtxCode m)) (inr tt) tt
+  let pGet0 : xMid = xMid := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inl (inr pt0)))
+  let pGet1 : xTop = xTop := Eq.symm (vec1Get_tab (cObj C) 1 tabFn (inr pt0))
+  let fRaw : cHom C xMid xTop := s.fst.snd (inl (topVtxCode m)) (inr pt0) pt0
   let hCastEq : castCat1Hom C pGet0 pGet1 fRaw = fRaw :=
     calc
       castCat1Hom C pGet0 pGet1 fRaw
@@ -2130,18 +2132,19 @@ def fullIndiscreteBoolFlipIso :
   let e10 := edgeToCat1Simplex1 IndiscreteBoolCat1 (true, (false, tt))
   let tL := fullIndiscreteBoolFlip2 false true false
   let tR := fullIndiscreteBoolFlip2 true false true
+  -- The arrow between two endpoints is a point of ordinary Unit.
+  -- First use its contraction, then change both endpoints.
+  let standard := fun (v : Prod Bool Bool) =>
+    edgeToCat1Simplex1 IndiscreteBoolCat1 (v.fst,(v.snd,tt))
+  let normal : forall (a : Cat1FullSimplex IndiscreteBoolCat1 1), a = standard a.fst.fst :=
+    fun a =>
+      let e := cat1Simplex1ToEdge IndiscreteBoolCat1 a
+      Eq.trans (Eq.symm (eqv1.snd.fst a))
+        (congrArg (fun u => edgeToCat1Simplex1 IndiscreteBoolCat1 (e.fst,(e.snd.fst,u)))
+          (Unit.isProp e.snd.snd tt))
   let mk1Eq : forall (a b : Cat1FullSimplex IndiscreteBoolCat1 1),
       a.fst.fst = b.fst.fst -> a = b :=
-    fun a b hV =>
-      calc
-        a = edgeToCat1Simplex1 IndiscreteBoolCat1 (cat1Simplex1ToEdge IndiscreteBoolCat1 a) :=
-          Eq.symm (eqv1.snd.fst a)
-        _ = edgeToCat1Simplex1 IndiscreteBoolCat1 (cat1Simplex1ToEdge IndiscreteBoolCat1 b) :=
-          congrArg
-            (fun (p : Prod Bool Bool) =>
-              edgeToCat1Simplex1 IndiscreteBoolCat1 (p.fst, (p.snd, tt)))
-            hV
-        _ = b := eqv1.snd.fst b
+    fun a b hV => Eq.trans (normal a) (Eq.trans (congrArg standard hV) (Eq.symm (normal b)))
   (e01,
     PropTrunc.mk
       ((e10,
@@ -2297,8 +2300,8 @@ def isMapId2 (psi : SimplexMapCode 2 2) : Bool :=
             (fun (t1 : SimplexMapAug 1 2) =>
               sumCase
                 (fun (s1 : SimplexMapAug 1 1) =>
-                  sumCase (fun (e : Empty) => gf4Absurd e) (fun (_ : Unit) => true) s1)
-                (fun (_ : Unit) => false)
+                  sumCase (fun (e : Empty) => gf4Absurd e) (fun (_ : StrictPoint) => true) s1)
+                (fun (_ : StrictPoint) => false)
                 t1)
             s2)
         (fun (_ : SimplexMapAug 1 3) => false)
@@ -2368,7 +2371,7 @@ theorem bool2Cell0_const_false (s : Bool2CellSimplex 0) (psi : SimplexMapCode 2 
     | inr p2 =>
       cases p2 with
       | inl e => exact gf4Absurd e
-      | inr _ => exact Eq.symm ((s.snd (inr (inr tt))).fst)
+      | inr _ => exact Eq.symm ((s.snd (inr (inr pt0))).fst)
 
 /-- **`NC-36b` (iii.a) Full 2-Cell Space Refutes `IsAllNSegalSpace` (`fullBool2CellSpace_not_allNSegal`)**:
     `FullBool2CellSpace` is a genuine all-`n` `FullSimplicialSpace`, yet refutes
@@ -2404,7 +2407,7 @@ theorem fullBool2CellSpace_not_allNSegal
         (fun (w : SimplexMapCode 2 1) => Eq.symm (isMapId2_lastEdge_false w)))
   let hZeroSet : IsSetGrpd (Bool2CellSimplex 0) :=
     fun a b p q =>
-      -- `SimplexMapCode 2 0 = Sum Empty Unit`, so `Bool2CellSimplex 0 ≃ Unit`!
+      -- The empty code has a single index. This retraction uses ordinary Unit.
       let toU : Bool2CellSimplex 0 -> Unit := fun _ => tt
       let fromU : Unit -> Bool2CellSimplex 0 :=
         fun _ => (fun _ => false, fun _ => (rfl, rfl))
@@ -2853,8 +2856,8 @@ def Bool2CellStrict2Cat : Strict2Cat :=
             (fun _ _ _ _ _ _ _ b a => boolAnd2 b a,
               (fun _ _ _ _ _ => rfl,
                 (fun _ _ _ _ _ _ _ _ _ b2 b1 a2 a1 => boolAnd2_interchange b2 b1 a2 a1,
-                  (fun _ _ _ => rfl,
-                    (fun _ _ _ => rfl,
+                  (fun _ _ a => Unit.isProp tt a,
+                    (fun _ _ a => Unit.isProp tt a,
                      fun _ _ _ _ _ _ _ => rfl))))))))))
 
 def Bool2CellStrict2CatWithSetHom1 : Strict2CatWithSetHom1 :=
@@ -2898,12 +2901,12 @@ def walking2CellThin2Complicial : Thin2ComplicialSpace :=
         (fun x => forall (y : Bool), IsSetGrpd (s2Hom1 Walking2CellStrict2Cat x y))
         (Bool.rec
           (fun y => IsSetGrpd (s2Hom1 Walking2CellStrict2Cat false y))
-          unit_isSet
+          pointSet
           seg_bool_isSet)
         (Bool.rec
           (fun y => IsSetGrpd (s2Hom1 Walking2CellStrict2Cat true y))
           gf3_empty_isSet
-          unit_isSet))
+          pointSet))
     seg_bool_isSet
 
 /-- **`NC-36b` (iii.d) Coarse All-Thin Collapse Refutation (`bool2CellCoarseAllThin_not_complicial`)**:

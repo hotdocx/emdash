@@ -377,28 +377,28 @@ export const inversionSvg = `
   <text x="792" y="150" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">• Univalence coe(ua e, a) ≡ e.to(a)</text>
   <text x="792" y="175" text-anchor="middle" font-family="${SVG_SANS}" font-size="15" fill="#1e293b">• HITs: 𝕊¹, Pushout, ‖X‖<tspan dy="3.5" font-size="11.5">d−1</tspan><tspan dy="-3.5"> (d ∈ ℕ)</tspan></text>
 
-  <!-- Top Arrow: Groupoidify (C -> Grpd) -->
-  <text x="470" y="21" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="18.5" fill="#9a3412">Groupoidify(C)  (freely inverts cells)</text>
+  <!-- The object type of a directed category -->
+  <text x="470" y="21" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="18.5" fill="#9a3412">Obj(C) in the ordinary universe</text>
   <path d="M 292 50 C 398 28, 542 28, 646 50" fill="none" stroke="#9a3412" stroke-width="2.7" marker-end="url(#arr-rust)"/>
 
-  <!-- Turnstile 1 -->
-  <text x="470" y="69" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="19" fill="#475569">⊥</text>
+  <!-- Level indices record size -->
+  <text x="470" y="69" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="15" fill="#475569">Size u</text>
 
-  <!-- Middle Arrow: Path (Grpd -> StrictCat) -->
+  <!-- A type gives a weak path category -->
   <path d="M 648 101 L 294 101" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#arr-teal)"/>
   <rect x="358" y="84" width="224" height="31" rx="6.5" fill="#ffffff" stroke="#5eead4" stroke-width="1.6"/>
-  <text x="470" y="105" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="19" fill="#0f766e">Path(X) : StrictCat(u)</text>
+  <text x="470" y="105" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="19" fill="#0f766e">WPath X : WeakCat(u)</text>
 
   <!-- Projection to the object type -->
-  <text x="470" y="137" text-anchor="middle" font-family="${SVG_SANS}" font-size="14" fill="#475569">Obj(Path X) ≡ X</text>
+  <text x="470" y="137" text-anchor="middle" font-family="${SVG_SANS}" font-size="14" fill="#475569">WObj(WPath X) ≡ X</text>
 
   <!-- Bottom Arrow: Obj (C -> Grpd) -->
   <path d="M 292 148 C 398 172, 542 172, 646 148" fill="none" stroke="#1e3a8a" stroke-width="2.7" marker-end="url(#arr-navy)"/>
-  <text x="470" y="191" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="18" fill="#1e3a8a">Obj(C)  (underlying object ∞-groupoid)</text>
+  <text x="470" y="191" text-anchor="middle" font-family="${SVG_SERIF}" font-weight="700" font-size="18" fill="#1e3a8a">A directed edge need not be a path</text>
 
   <!-- Full-Width Judgmental Computation + One-Way Core_incl Strip -->
   <rect x="12" y="214" width="916" height="38" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.7"/>
-  <text x="470" y="239" text-anchor="middle" font-family="${SVG_SERIF}" font-size="18" fill="#78350f">Obj(Path X) ≡ X,     Hom<tspan dy="4" font-size="13.5">Path(X)</tspan><tspan dy="-4">(x, y) ≡ Path(x =</tspan><tspan dy="4" font-size="13.5">X</tspan><tspan dy="-4"> y),     Core_incl : Path(Obj C) → C  (1-way inclusion)</tspan></text>
+  <text x="470" y="239" text-anchor="middle" font-family="${SVG_SERIF}" font-size="18" fill="#78350f">WHom(WPath X, x, y) ≡ WPath(x = y)      ·      units and association compute, exchange uses J</text>
 </svg>
 `;
 
@@ -1049,11 +1049,11 @@ code.inline-code {
     <div class="hero-main">
       <div class="hero-eyebrow">Formal Type Theory Specification &nbsp;·&nbsp; endash · v${POSTER_SPEC_PINS.endashVersion} &nbsp;·&nbsp; Spec v${POSTER_SPEC_PINS.specVersion}</div>
       <h1 class="hero-title">Functorial Dependent Type Theory in Endash</h1>
-      <p class="hero-subtitle">Weak ω-categories, weak or lax functors and iterated transformations, with a computational strict fragment</p>
+      <p class="hero-subtitle">Computational univalence, weak ω-categories and directed families in a single kernel</p>
       <div class="hero-pills">
         <span class="hero-pill">${POSTER_SPEC_PINS.tcbLocFormatted} LOC Zero-Dependency Glued-NbE Kernel</span>
         <span class="hero-pill">${POSTER_SPEC_PINS.judgmentCount} Judgments &amp; ${POSTER_SPEC_PINS.coreAstConstructors} Explicit Core Constructors</span>
-        <span class="hero-pill">${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} Machine-Checked Declarations (0 Axioms)</span>
+        <span class="hero-pill">${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} Replayed Declarations · Selected Library</span>
         <span class="hero-pill">${POSTER_SPEC_PINS.monographVolumes} Monograph Volumes (Vol. 0–III)</span>
       </div>
     </div>
@@ -1098,7 +1098,7 @@ code.inline-code {
         <div class="card-body">
           <p>Strict, path-natural and Gray profiles share strict composition. They differ on simultaneous changes.</p>
           <ul class="tight-list">
-            <li>${m('\\Grpd(u)')}: intensional Martin-Löf ∞-groupoids; embeds faithfully into ${m('\\StrictCat(u)')} via ${m('\\Path(X)')}.</li>
+            <li>Every type X gives a weak path category. The classifier WSpaces has functions as arrows and paths of functions as higher cells.</li>
             <li>${m('\\StrictCat(u)')}: strict ω-categories admitting simultaneous product composition ${m('\\Hom_C(x,y) \\times \\Hom_C(y,z) \\to \\Hom_C(x,z)')} (Godement interchange holds judgmentally).</li>
             <li>${m('\\GrayCat(u)')}: sesqui-/Gray-ω-categories with unilateral composition functors ${m('(g \\circ -)')} and ${m('(- \\circ f)')}, without simultaneous ${m('\\times')}-interchange.</li>
             <li><strong>CatNatural</strong> retains paths. <strong>CatLax 0</strong> is Gray. In <strong>WeakCat</strong> the structural unitors, associators and exchange have chosen inverse witnesses.</li>
@@ -1108,7 +1108,7 @@ code.inline-code {
               <tr><th>Classifier</th><th>Sort</th><th>Objects ${m('\\Obj(-)')}</th><th>Directed Hom ${m('\\Hom(A, B)')}</th></tr>
             </thead>
             <tbody>
-              <tr><td>${m('\\GrpdCat(u)')}</td><td style="white-space:nowrap;">${m('\\StrictCat(u{+}1)')}</td><td>${m('\\Grpd(u)')}</td><td>${m('\\Path(A \\to B)')}</td></tr>
+              <tr><td>WSpaces</td><td>WeakCat(u + 1)</td><td>Type u</td><td>WPath(A → B)</td></tr>
               <tr><td>${m('\\CatCart(u)')}</td><td style="white-space:nowrap;">${m('\\StrictCat(u{+}1)')}</td><td>${m('\\StrictCat(u)')}</td><td>${m('\\Functor_{\\cart}(A, B)')} (strict natural)</td></tr>
               <tr><td>${m('\\CatLax(u)')}</td><td style="white-space:nowrap;"><strong>${m('\\GrayCat(u{+}1)')}</strong></td><td>${m('\\StrictCat(u)')}</td><td>${m('\\Functor_{\\lax}(A, B)')} (lax ω-transfors)</td></tr>
             </tbody>
@@ -1171,15 +1171,15 @@ code.inline-code {
             </tbody>
           </table>
           <div class="subhead">Inductive ${m('\\WType')}-Trees, Univalence, &amp; ${m('\\Nat')}-Indexed Truncation</div>
-          <p>${m('\\Grpd(u)')} has ${m('\\Pi, \\Sigma')} (${m('\\beta,\\eta')}), ${m('\\Unit')} (${m('\\eta')}), ${m('\\Empty, \\mathsf{Bool}, \\Nat, +, \\mathsf{List}')}, polynomial well-founded trees ${m('\\WType_{a:A} B(a)')} (including ∞-groupoid branching ${m('B(a)')}), and involutive spines ${m('x =_A y')} (${m('p^{-1} \\bullet p \\equiv \\refl_x')}, no UIP):</p>
+          <p>${m('\\Grpd(u)')} has ${m('\\Pi, \\Sigma')} (${m('\\beta,\\eta')}), ordinary Unit (contractible by J), ${m('\\Empty, \\mathsf{Bool}, \\Nat, +, \\mathsf{List}')}, polynomial well-founded trees ${m('\\WType_{a:A} B(a)')} (including ∞-groupoid branching ${m('B(a)')}), and involutive spines ${m('x =_A y')} (${m('p^{-1} \\bullet p \\equiv \\refl_x')}, no UIP):</p>
           <div class="eq-box navy" style="font-size:17.4pt;">
             ${m("J(A,x,P,d,x,\\refl_x)\\equiv d, \\qquad \\coe(\\ua\\,e,a)\\equiv e.\\mathsf{to}(a), \\qquad \\coe(\\sym(\\ua\\,e),b)\\equiv e^{-1}(b)")}<br/>
             ${m('\\welim(P,\\mathsf{step},\\supm(a,f)) \\;\\equiv\\; \\mathsf{step}(a,\\,f,\\,\\lambda b.\\,\\welim(P,\\mathsf{step},f(b)))')}
           </div>
           <ul class="tight-list">
             <li><strong>Uniform truncation.</strong> ${m("\\Trunc(d,X)=\\|X\\|_{d-1}")} starts with propositions at zero and sets at one. Restricting a map along the point constructor is an equivalence when its target has the indicated bound.</li>
-            <li><strong>Higher Groupoids (${m('\\SOne, \\Pushout(f,g), \\mathsf{ua\\_id\\_loop}')}):</strong> Point constructors compute judgmentally (${m('\\mathsf{ind}(\\mathsf{base}) \\equiv b')}) with propositional path-β (${m('\\apd(\\mathsf{ind}, \\mathsf{loop}) = \\ell')}).</li>
-            <li><strong>Two kinds of evidence.</strong> An inverse with two homotopies gives contractible fibres. For types of the same truncation bound, univalence identifies paths of packages with equivalences of their carriers.</li>
+            <li><strong>Circle and pushout.</strong> The point constructors compute directly. The path constructors carry comparison proofs. Two applications of the degree-two map to a two-turn loop give winding number eight.</li>
+            <li><strong>Universe paths.</strong> Two trusted operations drop a contractible fibre and exchange independent variables. Their transport laws give these principles the strength of univalence.</li>
           </ul>
         </div>
       </section>
@@ -1202,9 +1202,9 @@ code.inline-code {
             </thead>
             <tbody>
               <tr><td>${m('\\OneCat')} &nbsp;/&nbsp; ${m('A \\times B')}</td><td style="white-space:nowrap;">${m('\\Unit')} / ${m('\\Obj A{\\times}\\Obj B')}</td><td>${m('\\OneCat')} &nbsp;/&nbsp; ${m('\\Hom_A(x_1,y_1) \\times \\Hom_B(x_2,y_2)')}</td></tr>
-              <tr><td>${m('A \\star B')} (join)</td><td>${m('\\Obj A + \\Obj B')}</td><td>${m('\\Hom_A')}, ${m('\\Hom_B')}, ${m('\\Hom(\\mathsf{inl}\\,a, \\mathsf{inr}\\,b) \\equiv \\OneCat')}, rev ${m('\\equiv \\Path(\\Empty)')}</td></tr>
+              <tr><td>WSpaces</td><td>Types</td><td>Functions, then their paths at every higher Hom</td></tr>
               <tr><td>${m('\\Dual(\\sigma, C)')}</td><td>${m('\\Obj(C)')}</td><td>${m('\\Dual(s_H(\\sigma), \\; \\sigma(1){=}1 \\;?\\; \\Hom_C(y,x) : \\Hom_C(x,y))')}</td></tr>
-              <tr><td>${m('\\Path(X)')}</td><td>${m('X')}</td><td>${m('\\Path(x =_X y)')} &nbsp;(with ${m('\\Dual(\\sigma, \\Path X) \\equiv \\Path X')})</td></tr>
+              <tr><td>WPath(X)</td><td>${m('X')}</td><td>WPath(x = y), without a truncation bound</td></tr>
               <tr><td>${m('\\Functor_m(A, B)')}</td><td style="white-space:nowrap;">Strict ω-functors</td><td>${m('\\Transf^1_m(A, B; F, G)')}</td></tr>
               <tr><td>${m('\\Transf^k_m(\\dots; \\mu, \\nu)')}</td><td style="white-space:nowrap;">${m('k')}-transfors (${m('k{\\ge}1')})</td><td><strong>${m('\\Transf^{k+1}_m(\\dots; \\mu, \\nu)')}</strong> &nbsp;(untruncated ∀ ${m('k \\ge 1')})</td></tr>
               <tr><td>${m('\\Pi_K E')}</td><td>Lax sections</td><td>${m('\\Transf^2_{\\lax}(K, \\CatCart(u); \\Const_K(\\OneCat), E; s_1, s_2)')}</td></tr>
@@ -1286,23 +1286,23 @@ code.inline-code {
       <section class="card theme-rust" style="flex: 1.11;">
         <div class="card-header">
           <span class="card-num">7</span>
-          <h2 class="card-title">Directed &amp; Topos Higher Inductive Types</h2>
+          <h2 class="card-title">Directed Families over Computational Paths</h2>
         </div>
         <div class="card-body">
           <div class="rules-grid">
-            ${ruleBox(['E, D : \\Catd_u(\\WalkingEnd) \\qquad F_0 : E[\\star] \\to_{\\cart} D[\\star]', '\\alpha : D[\\mathsf{loop}] \\circ F_0 \\Rightarrow_{\\lax} F_0 \\circ E[\\mathsf{loop}]'], '\\mathsf{walking\\_ind\\_funcd}(u, E, D, F_0, \\alpha) \\;:\\; \\Functord_{\\WalkingEnd}(E, D)', 'WE-IND')}
-            ${ruleBox('C : \\StrictCat(u) \\quad X : \\Grpd(v) \\quad F : C \\to \\Path(X)', '\\mathsf{groupoidify\\_rec}(F) \\;:\\; \\Groupoidify(C) \\to X', 'GRP-REC')}
+            ${ruleBox('X:\\Grpd(u) \\quad x,y:X','\\mathsf{WHom}(\\mathsf{WPath}\\,X,x,y)\\equiv\\mathsf{WPath}(x=y)','PATH')}
+            ${ruleBox('A,B:\\Grpd(u) \\quad e:A\\simeq B \\quad a:A','\\coe(\\ua\\,e,a)\\equiv e.\\mathsf{to}(a)','GRAPH')}
           </div>
           <ul class="tight-list">
-            <li><strong><code class="inline-code">WalkingEnd</code> (${m('\\star, \\; \\mathsf{loop} : \\star \\to \\star')}):</strong> <code class="inline-code">WE-IND</code> computes ${m('\\mathcal{I}_\\star \\equiv F_0')}, ${m('\\mathcal{I}_{\\lax}(\\mathsf{loop}) \\equiv \\alpha')}, and unfolds composite spines ${m('\\mathsf{loop}^n')} judgmentally via iterated Leibniz pasting.</li>
-            <li><strong><code class="inline-code">WalkingArrow</code> (${m('0 \\xrightarrow{\\mathsf{seg}} 1')}) &amp; Join ${m('A \\star B')}:</strong> ${m('\\Hom(1,0) \\equiv \\Path(\\Empty)')}; ${m('J := \\mathsf{join\\_elim}(F_L, F_R, \\gamma) : A \\star B \\to C')} satisfies judgmental 3-component ${m('\\beta')} and ${m('\\eta')}:</li>
+            <li><strong>One family, two total categories.</strong> Given a family of types D over I, compose its action on paths with SpaceCore. For a fixed T, the incoming fibre at x consists of maps from T to D(x). The outgoing fibre consists of maps from D(x) to T.</li>
+            <li><strong>Action on an arrow.</strong> Write m for transport along the image of p under D. The two signs place m on opposite sides of the comparison. Taking another Hom changes the sign.</li>
           </ul>
           <div class="eq-box rust">
-            ${m('J[\\mathsf{inl}\\,a] \\equiv F_L[a], \\quad J[\\mathsf{inr}\\,b] \\equiv F_R[b], \\quad J[\\mathsf{seg}_{a,b}] \\equiv \\gamma(a,b), \\quad \\mathsf{join\\_elim}(H\\circ\\mathsf{inl},\\, H\\circ\\mathsf{inr},\\, \\mathsf{observe}\\,H) \\equiv H')}
+            ${m('p:x\\to y \\qquad m:D(x)\\to D(y) \\qquad m\\circ u=v \\quad\\text{or}\\quad u=v\\circ m')}
           </div>
           <ul class="tight-list">
-            <li><strong><code class="inline-code">Groupoidify(C)</code> (${m('\\Groupoidify \\dashv \\Path')}):</strong> Universal ${m('\\eta_C : C \\to \\Path(\\Groupoidify(C))')} is <strong>judgmentally spine-homomorphic</strong> (${m('\\eta_C[g \\circ f] \\equiv \\eta_C[g] \\bullet \\eta_C[f]')}, ${m('\\eta_C[\\id_x] \\equiv \\refl')}), with judgmental ${m('\\mathsf{rec}(F, \\mathsf{pt}\\,x) \\equiv F[x]')} and propositional ${m('\\ap_{\\mathsf{rec}(F)}(\\eta_C[f]) = F[f]')}.</li>
-            <li><strong>Sheafify.</strong> On a small site with local path Homs or their finite products, restriction reindexes the gluing constructor by composition. The recursor takes a supplied map into a set-valued sheaf. Pullback preservation is a separate problem.</li>
+            <li><strong>Strict Cartesian action.</strong> A joint strict map permits simultaneous movement. In the path case the two traversal orders differ. Path induction supplies the comparison between them.</li>
+            <li><strong>Substitution test.</strong> Retain both independent inputs, even when they become loops at reflexivity. Read their comparison again with a changing witness at the next Hom.</li>
           </ul>
           <div class="subhead">A directed return can fail to reverse</div>
           <div class="eq-box rust">Over the walking arrow, take the constant diagram at the walking arrow. A flat section and a rising section agree at zero. At one, the return maps the reconstructed zero to one. Reversing it would require an arrow ${m("1\\to 0")}.</div>
@@ -1317,7 +1317,7 @@ code.inline-code {
         </div>
         <div class="card-body">
           <ol class="tight-list">
-            <li><strong>Functorial Neutral Variables (${m('\\mathbf{x} :^{\\fun} A')} vs. ${m('x_0 :^{\\objm} \\Obj(A)')}):</strong> ${m('F \\equiv G : \\Functor(A,B)')} tests ${m('F[\\mathbf{x}] \\equiv G[\\mathbf{x}]')} and ${m('\\mathsf{fapp}_1(F,x_0,x_1) \\equiv \\mathsf{fapp}_1(G,x_0,x_1)')}. Crucially, ${m('\\mathbf{x} :^{\\fun} A')} triggers ${m('\\Unit')}-${m('\\eta')} <strong>iff ${m('A \\equiv \\OneCat')}</strong>—preserving ${m('\\id_{\\WalkingEnd} \\not\\equiv \\Const(\\star)')} even though ${m('\\Obj(\\WalkingEnd) \\equiv \\Unit')}.</li>
+            <li><strong>Functorial variables.</strong> Compare functors at a fresh functorial variable and check the action on Homs. Only the strict terminal category identifies that variable with its single object. The identity on WalkingEnd and the constant at its generator’s base have different actions on the loop.</li>
             <li><strong>Substitution-Stable Došen Cell Spines ${m('[f_n, \\dots, f_1]')}:</strong> Drops identities type-directedly, fuses ${m('F[g]\\circ F[f] \\mapsto F[g\\circ f]')} (${m('A \\not\\equiv \\OneCat')}), unfolds neutral ${m('\\varepsilon[p] \\mapsto \\varepsilon_y \\circ F[p]')} one-sidedly (+ propositional ${m('\\mathsf{strict\\_nat}(\\varepsilon,p) \\equiv \\refl')} on concrete strict transformations, avoiding critical-pair collapse at ${m('A = \\OneCat')}), and normalizes sesquicategory whiskering:</li>
           </ol>
           <div class="eq-box rust" style="text-align:center;">
@@ -1342,15 +1342,15 @@ code.inline-code {
           <div class="deriv-split">
             <div class="deriv-card">
               <div class="deriv-card-title">A. ${m('\\Hom_{\\WalkingEnd}(\\star, \\star) \\simeq \\Nat')} &amp; ${m('\\neg\\IsIso(\\mathsf{loop})')}</div>
-              <div>1. Instantiate <code class="inline-code">WE-IND</code> into ${m('\\Const(\\GrpdCat(0))')} at ${m('(\\Nat, \\mathsf{succ})')} to obtain ${m('\\mathsf{act} : \\WalkingEnd \\to \\GrpdCat(0)')} with ${m('\\mathsf{act}[\\star] \\equiv \\Nat')} and ${m('\\mathsf{act}[\\mathsf{loop}] \\equiv \\mathsf{succ}')}.</div>
-              <div>2. Set ${m('\\mathsf{encode}(w) := \\mathsf{act}[w](0)')}. By spine homomorphism:<br/>${m('\\mathsf{encode}(\\mathsf{loop}^3) \\equiv \\mathsf{succ}^3(0) \\equiv 3')} <strong>by ${m('\\refl_3')}</strong>!</div>
+              <div>1. The weak successor diagram sends the generating loop to successor. The encoder evaluates its action at zero.</div>
+              <div>2. Nat induction uses the unit and composition comparisons. At two ticks the pair comparison gives two.</div>
               <div>3. The contextual decoder gives ${m("w\\Rightarrow\\mathsf{power}(\\mathsf{encode}(w))")}. Discreteness of the Hom gives a path. Successor misses zero, so the generator has no inverse.</div>
             </div>
             <div class="deriv-card">
-              <div class="deriv-card-title">B. ${m('\\Groupoidify(\\WalkingEnd) \\simeq \\SOne')}</div>
-              <div>1. <code class="inline-code">WE-IND</code> builds ${m('L : \\WalkingEnd \\to \\Path(\\SOne)')} (${m('\\star \\mapsto \\mathsf{base}')}, ${m('\\mathsf{loop} \\mapsto \\mathsf{loop}_{\\SOne}')}), inducing ${m('\\Phi := \\mathsf{groupoidify\\_rec}(L) : \\Groupoidify(\\WalkingEnd) \\to \\SOne')} with ${m('\\Phi(\\mathsf{pt}\\,\\star) \\equiv \\mathsf{base}')}.</div>
-              <div>2. ${m('\\Psi := \\mathsf{circle\\_ind}(\\mathsf{pt}\\,\\star, \\eta[\\mathsf{loop}])')} satisfies ${m('\\Psi(\\mathsf{base}) \\equiv \\mathsf{pt}\\,\\star')} by ${m('\\refl')}.</div>
-              <div>3. Loop β-witnesses + <code class="inline-code">groupoidify_homotopy</code> + ${m('\\ua')} yield ${m('\\Groupoidify(\\WalkingEnd) =_{\\Grpd(0)} \\SOne')}.</div>
+              <div class="deriv-card-title">B. Univalence from the graph</div>
+              <div>1. Factor ${m('e:A\\simeq B')} through ${m('\\sum_{a:A}\\sum_{b:B}(e(a)=b)')}.</div>
+              <div>2. Each row contracts by J. After exchanging the variables, a column is a contractible fibre of e.</div>
+              <div>3. Transport sends a to e(a). The library proves that the canonical J-defined map from paths to equivalences is itself an equivalence.</div>
             </div>
           </div>
           <table class="spec-table">
@@ -1358,9 +1358,9 @@ code.inline-code {
               <tr><th>Metatheoretic / Verification Property</th><th>Status</th></tr>
             </thead>
             <tbody>
-              <tr><td>Explicit Core checking of ${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations. Examples include directed and coherent Yoneda, weighted limits and exactness in a supplied homology window.</td><td><span class="status-pill-ok">Checked (0 Axioms)</span></td></tr>
-              <tr><td>LCF certificate solvers (<code class="inline-code">BigInt</code> Smith Normal Form, Gröbner bases, spectral sequences, trace/PCA reifiers) elaborated into Core terms</td><td><span class="status-pill-ok">Checked (LCF Core)</span></td></tr>
-              <tr><td>Controls include ${m("\\neg\\IsSet(\\SOne)")}, ${m("\\neg\\IsIso(\\mathsf{loop})")}, blocked diagonal contraction and rejection of unrestricted path conversion. <code class="inline-code" style="white-space:nowrap;">${POSTER_SPEC_PINS.ncRange}</code></td><td><span class="status-pill-ok">${POSTER_SPEC_PINS.activeTestFiles} active test files</span></td></tr>
+              <tr><td>Joint replay of ${POSTER_SPEC_PINS.verifiedDeclarationsFormatted} declarations including coherent Yoneda and the universe classifier</td><td><span class="status-pill-ok">0 declared axioms</span></td></tr>
+              <tr><td>Full application library and four-volume audit on the unified kernel</td><td><span class="status-pill-open">In progress</span></td></tr>
+              <tr><td>Controls include ${m("\\neg\\IsSet(\\SOne)")}, ${m("\\neg\\IsIso(\\mathsf{loop})")}, blocked diagonal contraction and rejection of unrestricted path conversion. <code class="inline-code" style="white-space:nowrap;">${POSTER_SPEC_PINS.ncRange}</code></td><td><span class="status-pill-ok">${POSTER_SPEC_PINS.activeTestFiles} active test files in registry</span></td></tr>
               <tr><td>General user-declared higher-dimensional directed HIT schema (positivity &amp; coherence checker)</td><td><span class="status-pill-open">Open Research</span></td></tr>
               <tr><td>Global strong normalization, canonicity, decidability of ${m('\\equiv')}, &amp; complete weak ${m('(\\infty,\\omega)')}-category semantics</td><td><span class="status-pill-open">Open Metatheory</span></td></tr>
             </tbody>

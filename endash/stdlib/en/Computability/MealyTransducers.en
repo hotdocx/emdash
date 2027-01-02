@@ -14,7 +14,7 @@
 -/
 
 import Init.Data.List
-import HoTT.Circle
+import Computability.Clock
 import Computability.Dominance
 
 namespace Computability
@@ -167,7 +167,7 @@ theorem seqComp_assoc_out
 -- 3. Directed `WalkingEnd` Clock Action & Stateless Lax Recovery (`NC-28a` Part 1)
 -- ============================================================================
 
-/-- Autonomous clock iteration driven by directed endomorphisms in `WalkingEnd` (`Hom ≃ Nat`). -/
+/-- Iterate the step using the natural number read from a directed endomorphism. -/
 @[hct "1.6" "Directed Clock Action via WalkingEnd", vol3 "chapter-2"]
 def runAutonomousClock {S : Type} (step : S -> S)
     (ticks : Obj (Hom WalkingEnd WalkingEnd.base WalkingEnd.base))
@@ -176,7 +176,7 @@ def runAutonomousClock {S : Type} (step : S -> S)
 
 theorem runAutonomousClock_double_loop {S : Type} (step : S -> S) (s0 : S) :
     runAutonomousClock step (WalkingEnd.loop ∘ WalkingEnd.loop) s0 = step (step s0) :=
-  rfl
+  congrArg (fun (n : Nat) => Nat.rec (fun _ => S) s0 (fun _ acc => step acc) n) WalkingEnd.twice
 
 /-- **`NC-28a` (Part 1a — Directed Clock Irreversibility)**:
     Unlike reversible loops on `Path Circle`, the unary Mealy clock generator `WalkingEnd.loop`

@@ -23,7 +23,8 @@
 
 import Init.Prelude
 import Init.Nat
-import Cat.WalkingEnd
+import Computability.Clock
+import HigherCategory.TerminalIndex
 import Cat.Simplicial
 import Cat.WeightedLimits
 import HigherCategory.CategoryOne
@@ -104,25 +105,22 @@ theorem inr_inj {A B : Type} (b1 b2 : B) (h : (inr b1 : Sum A B) = inr b2) : b1 
 theorem empty_isSet : IsSetGrpd Empty :=
   fun (x : Empty) => Empty.rec (fun _ => forall (y : Empty) (p q : x = y), p = q) x
 
-def unitToZero (_ : Unit) : Nat := 0
-def natToTt (_ : Nat) : Unit := tt
+theorem nerveUnitIsSet : IsSetGrpd Unit := IsTruncFromProp.unit 1
 
-theorem unit_eq_retract {x y : Unit} (p : x = y) :
+-- The code of an empty monotone map has a strictly unique value.
+-- The incoming injective code still uses ordinary Unit.
+def unitToZero (_ : StrictPoint) : Nat := 0
+def natToTt (_ : Nat) : StrictPoint := pt0
+
+theorem unit_eq_retract {x y : StrictPoint} (p : x = y) :
     congrArg natToTt (congrArg unitToZero p) = p :=
   Eq.rec
-    Unit
+    StrictPoint
     x
-    (fun (z : Unit) (pz : x = z) => congrArg natToTt (congrArg unitToZero pz) = pz)
+    (fun (z : StrictPoint) (pz : x = z) => congrArg natToTt (congrArg unitToZero pz) = pz)
     rfl
     y
     p
-
-theorem nerveUnitIsSet : IsSetGrpd Unit := by
-  intro x y p q
-  calc
-    p = congrArg natToTt (congrArg unitToZero p) := Eq.symm (unit_eq_retract p)
-    _ = congrArg natToTt (congrArg unitToZero q) := rfl
-    _ = q := unit_eq_retract q
 
 theorem eq_in_set_isProp {A : Type} (hA : IsSetGrpd A) (x y : A) : IsProp (x = y) :=
   fun (p q : x = y) => hA x y p q
@@ -161,12 +159,12 @@ def simplexMapAugByN (n : Nat) : Nat -> Type :=
   Nat.rec
     (fun _ => Nat -> Type)
     (fun (p : Nat) =>
-      Nat.rec (fun _ => Type) Unit (fun (_ : Nat) (_ : Type) => Empty) p)
+      Nat.rec (fun _ => Type) StrictPoint (fun (_ : Nat) (_ : Type) => Empty) p)
     (fun (_ : Nat) (recN : Nat -> Type) =>
       fun (p : Nat) =>
         Nat.rec
           (fun _ => Type)
-          Unit
+          StrictPoint
           (fun (pPred : Nat) (recP : Type) => Sum (recN (Nat.succ pPred)) recP)
           p)
     n
@@ -184,12 +182,12 @@ theorem simplexMapAug_isSet_byN (n : Nat) : forall (p : Nat), IsSetGrpd (Simplex
   | zero =>
     intro p
     cases p with
-    | zero => exact nerveUnitIsSet
+    | zero => exact pointSet
     | succ _ => exact empty_isSet
   | succ nPred ihN =>
     intro p
     induction p with
-    | zero => exact nerveUnitIsSet
+    | zero => exact pointSet
     | succ pPred ihP => exact sum_isSet (ihN (Nat.succ pPred)) ihP
 
 theorem simplexMapAug_isSet (p n : Nat) : IsSetGrpd (SimplexMapAug p n) :=
@@ -201,7 +199,7 @@ theorem simplexMapCode_isSet (p n : Nat) : IsSetGrpd (SimplexMapCode p n) :=
 def mapSkip (p n : Nat) : SimplexMapAug p n -> SimplexMapAug p (Nat.succ n) :=
   Nat.rec
     (fun (vp : Nat) => SimplexMapAug vp n -> SimplexMapAug vp (Nat.succ n))
-    (fun (_ : SimplexMapAug 0 n) => tt)
+    (fun (_ : SimplexMapAug 0 n) => pt0)
     (fun (pPred : Nat) (_ : SimplexMapAug pPred n -> SimplexMapAug pPred (Nat.succ n)) =>
       fun (f : SimplexMapAug (Nat.succ pPred) n) =>
         (inl f : Sum (SimplexMapAug (Nat.succ pPred) n) (SimplexMapAug pPred (Nat.succ n))))
@@ -214,7 +212,7 @@ def mapTake (p n : Nat) (f : SimplexMapAug p (Nat.succ n)) :
 def mapIdAug (n : Nat) : SimplexMapAug n n :=
   Nat.rec
     (fun (vn : Nat) => SimplexMapAug vn vn)
-    tt
+    pt0
     (fun (nPred : Nat) (ih : SimplexMapAug nPred nPred) =>
       mapTake nPred nPred (mapSkip nPred nPred ih))
     n
@@ -239,8 +237,8 @@ def mapCompByN (n : Nat) :
         (fun (p : Nat) =>
           Nat.rec
             (fun (vp : Nat) => SimplexMapAug 0 0 -> SimplexMapAug vp 0 -> SimplexMapAug vp 0)
-            (fun (_ : Unit) (_ : Unit) => tt)
-            (fun _ _ (_ : Unit) (f : Empty) => f)
+            (fun (_ : StrictPoint) (_ : StrictPoint) => pt0)
+            (fun _ _ (_ : StrictPoint) (f : Empty) => f)
             p)
         (fun (qPred : Nat) _ =>
           fun (p : Nat) (g : Empty) (_ : SimplexMapAug p (Nat.succ qPred)) =>
@@ -263,8 +261,8 @@ def mapCompByN (n : Nat) :
                 SimplexMapAug 0 (Nat.succ nPred) ->
                 SimplexMapAug vp 0 ->
                 SimplexMapAug vp (Nat.succ nPred))
-              (fun (_ : Unit) (_ : Unit) => tt)
-              (fun (pPred : Nat) _ (_ : Unit) (f : Empty) =>
+              (fun (_ : StrictPoint) (_ : StrictPoint) => pt0)
+              (fun (pPred : Nat) _ (_ : StrictPoint) (f : Empty) =>
                 Empty.rec (fun _ => SimplexMapAug (Nat.succ pPred) (Nat.succ nPred)) f)
               p)
           -- `q = succ qPred`:
@@ -280,7 +278,7 @@ def mapCompByN (n : Nat) :
                   SimplexMapAug vp (Nat.succ qPred) ->
                   SimplexMapAug vp (Nat.succ nPred))
                 -- `p = 0`:
-                (fun (_ : SimplexMapAug (Nat.succ qPred) (Nat.succ nPred)) (_ : Unit) => tt)
+                (fun (_ : SimplexMapAug (Nat.succ qPred) (Nat.succ nPred)) (_ : StrictPoint) => pt0)
                 -- `p = succ pPred`:
                 (fun (pPred : Nat)
                      (ihP :
@@ -537,7 +535,7 @@ def embedFaceByN (n : Nat) :
     (fun (p : Nat) =>
       Nat.rec
         (fun (vp : Nat) => Simplicial.FaceCode vp 0 -> SimplexMapAug vp 0)
-        (fun (_ : Unit) => tt)
+        (fun (_ : Unit) => pt0)
         (fun _ _ (e : Empty) => e)
         p)
     (fun (nPred : Nat)
@@ -546,7 +544,7 @@ def embedFaceByN (n : Nat) :
         Nat.rec
           (fun (vp : Nat) =>
             Simplicial.FaceCode vp (Nat.succ nPred) -> SimplexMapAug vp (Nat.succ nPred))
-          (fun (_ : Simplicial.FaceCode 0 (Nat.succ nPred)) => tt)
+          (fun (_ : Simplicial.FaceCode 0 (Nat.succ nPred)) => pt0)
           (fun (pPred : Nat) _ =>
             fun (fc : Sum (Simplicial.FaceCode (Nat.succ pPred) nPred) (Simplicial.FaceCode pPred nPred)) =>
               sumCase
@@ -686,7 +684,7 @@ theorem embedFaceAug_injective_byN (n : Nat) :
     cases p with
     | zero =>
       intro f1 f2 _
-      rfl
+      exact Unit.isProp f1 f2
     | succ pPred =>
       intro f1
       exact Empty.rec (fun _ => forall (f2 : Empty), embedFaceAug (Nat.succ pPred) 0 f1 = embedFaceAug (Nat.succ pPred) 0 f2 -> f1 = f2) f1
@@ -833,11 +831,11 @@ theorem mono11_const0_ne_id (h : mono11_const0 = mono11_id) : Empty :=
   inl_ne_inr (deltaCodeg 0 0) (mapSkip 1 1 (mapIdAug 1)) h
 
 theorem mono11_const0_ne_const1 (h : mono11_const0 = mono11_const1) : Empty :=
-  inl_ne_inr (deltaCodeg 0 0) (inr tt : SimplexMapAug 1 2) h
+  inl_ne_inr (deltaCodeg 0 0) (inr pt0 : SimplexMapAug 1 2) h
 
 theorem mono11_id_ne_const1 (h : mono11_id = mono11_const1) : Empty :=
-  inl_ne_inr (mapIdAug 1) tt
-    (inr_inj (mapSkip 1 1 (mapIdAug 1)) (inr tt : SimplexMapAug 1 2) h)
+  inl_ne_inr (mapIdAug 1) pt0
+    (inr_inj (mapSkip 1 1 (mapIdAug 1)) (inr pt0 : SimplexMapAug 1 2) h)
 
 theorem semi_simplex_no_degeneracy_2_1 (fc : Simplicial.FaceCode 2 1) : Empty :=
   Simplicial.faceCode_gt_empty 1 0 fc
@@ -1104,13 +1102,15 @@ def thresholdCompositorByTicks (m k : Nat) :
         | zero => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst1Endo
         | succ _ => exact idCat (Hom (CatCart 0) WalkingArrow WalkingArrow) arrowConst1Endo
 
-/-- **`NC-32b` Concrete Non-Strict Model**:
-    1. Normal on `id`: `thresholdOnWalkingMor (idCat WalkingEnd WalkingEnd.base) = idCat (CatCart 0) WalkingArrow` (`rfl`!),
-    2. Inhabited `S2CatU1 (CatCart 0)` 2-simplex on `(loop, loop)` whose emergent 2-cell filler
-       is `arrowConstSeg2Cell : Const_0 ⇒ Const_1`,
-    3. Inhabited `S2CatU1 (CatCart 0)` 3-simplex tetrahedron on `(loop, loop, loop)`,
-    4. Refutes strict composition (`-> Empty`),
-    5. Refutes pseudo/oplax invertibility (`-> Empty`)! -/
+/-- The threshold sends one tick to the constant at zero and two
+    ticks to the constant at one. The long side of the simplex uses
+    the latter representative. Its identification with the image of
+    the composite uses the clock comparison. The filler is the
+    directed segment, which has no reverse. -/
+theorem thresholdTwo :
+    thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) = thresholdEndoByTicks 2 :=
+  congrArg thresholdEndoByTicks WalkingEnd.twice
+
 def thresholdLoopLoopSimplex2 :
     Obj (S2CatU1 (CatCart 0) WalkingArrow (WalkingArrow, thresholdOnWalkingMor WalkingEnd.loop)) :=
   mkSimplex2ObjU1
@@ -1120,8 +1120,12 @@ def thresholdLoopLoopSimplex2 :
     WalkingArrow
     (thresholdOnWalkingMor WalkingEnd.loop)
     (thresholdOnWalkingMor WalkingEnd.loop)
-    (thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop))
+    (thresholdEndoByTicks 2)
     arrowConstSeg2Cell
+
+theorem thresholdLongSide : thresholdLoopLoopSimplex2.fst.snd =
+    thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop) :=
+  Eq.symm thresholdTwo
 
 theorem thresholdLoopLoop_emergent_compositor_eq :
     @s2Filler2CellU1 (CatCart 0) WalkingArrow (WalkingArrow, thresholdOnWalkingMor WalkingEnd.loop)
@@ -1150,7 +1154,7 @@ theorem thresholdTripleLoopTetrahedron3 (x : Obj WalkingArrow) :
 
 theorem threshold_normal_on_id :
     thresholdOnWalkingMor (idCat WalkingEnd WalkingEnd.base) = idCat (CatCart 0) WalkingArrow :=
-  rfl
+  congrArg thresholdEndoByTicks WalkingEnd.initial
 
 /-- **`NC-32b` Collapse Refutation 1 (Non-Strictness)**:
     `F(loop ∘ loop) = F(loop) ∘ F(loop)` (`Const_1 = Const_0`) is impossible (`-> Empty`)! -/
@@ -1163,7 +1167,7 @@ theorem threshold_refutes_strict_composition
     (Eq.symm
       (congrArg
         (fun (F : Obj (Hom (CatCart 0) WalkingArrow WalkingArrow)) => F.map0 WalkingArrow.zero)
-        hStrict))
+        (Eq.trans (Eq.symm thresholdTwo) hStrict)))
 
 /-- **`NC-32b` Collapse Refutation 2 (Genuinely Directed Lax, Not Pseudo or Oplax)**:
     There is NO reverse 2-cell `F(loop ∘ loop) ⇒ F(loop) ∘ F(loop)` (`Const_1 ⇒ Const_0`) in `CatCart 0`! -/
@@ -1173,6 +1177,9 @@ theorem threshold_compositor_not_invertible
         (thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop))
         (compCat (CatCart 0) (thresholdOnWalkingMor WalkingEnd.loop) (thresholdOnWalkingMor WalkingEnd.loop)))) :
     Empty :=
-  WalkingArrow.hom10_empty (rev2Cell.atObj WalkingArrow.zero)
+  let target := thresholdOnWalkingMor (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop)
+  let p := congrArg (fun (F : Functor WalkingArrow WalkingArrow) => F.map0 WalkingArrow.zero) thresholdTwo
+  WalkingArrow.hom10_empty (Eq.rec (Obj WalkingArrow) (target.map0 WalkingArrow.zero)
+    (fun z _ => Obj (Hom WalkingArrow z WalkingArrow.zero)) (rev2Cell.atObj WalkingArrow.zero) WalkingArrow.one p)
 
 end HigherCategory

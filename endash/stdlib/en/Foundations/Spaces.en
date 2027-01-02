@@ -1,0 +1,55 @@
+/- Local path comparisons at every finite depth, followed by
+   object completeness. Extract an inverse by precomposition. -/
+import Yoneda.LocalFibre
+import Native.Universe
+open LocalFibre
+namespace CompleteSpaces
+
+def locally : Local.{1} WSpaces := LocalFibre.spaces.{0}
+def iso (A B : Type) := Iso.{1} WSpaces A B
+def can (A B : Type) := toIso.{1} WSpaces locally A B
+def invertible (A B : Type) (f : A -> B) := Invertible.{1} WSpaces A B f
+theorem unique (A B : Type) (f : A -> B) (p q : invertible A B f) : p = q := by
+  funext Z
+  exact FibreLaws.property.{1} (B -> Z) (A -> Z) (fun g x => g (f x)) (p Z) (q Z)
+def same (A B : Type) (p q : iso A B) (h : p.fst = q.fst) : p = q :=
+  Eq.rec.{0,1} (A -> B) p.fst (fun f _ => forall (w : invertible A B f), p = (f,w))
+    (fun w => Eq.ap.{1} (invertible A B p.fst) (iso A B) (fun a => (p.fst,a))
+      p.snd w (unique A B p.fst p.snd w)) q.fst h q.snd
+
+-- Only two targets are needed to extract the ordinary inverse.
+def reverse (A B : Type) (p : iso A B) : B -> A :=
+  (p.snd A (fun x => x)).fst.fst
+def left (A B : Type) (p : iso A B) :
+    (fun a => reverse A B p (p.fst a)) = (fun (a : A) => a) :=
+  (p.snd A (fun x => x)).fst.snd
+def right (A B : Type) (p : iso A B) :
+    (fun b => p.fst (reverse A B p b)) = (fun (b : B) => b) :=
+  let f := p.fst
+  let g := reverse A B p
+  let h := congrArg (fun (k : A -> A) a => f (k a)) (left A B p)
+  let c := p.snd B f
+  let T := Sigma (k : B -> B), (fun a => k (f a)) = f
+  let s := c.snd ((fun b => f (g b)),h)
+  let t := c.snd ((fun b => b),rfl)
+  congrArg (fun (u : T) => u.fst) (Eq.trans (Eq.symm s) t)
+def equiv (A B : Type) (p : iso A B) : A ≃ B :=
+  Equiv.ofInverseData A B (p.fst, (reverse A B p,
+    ((fun a => congrArg (fun (k : A -> A) => k a) (left A B p)),
+     fun b => congrArg (fun (k : B -> B) => k b) (right A B p))))
+def undo (A B : Type) (p : iso A B) := Native.ua A B (equiv A B p)
+theorem transport (A B : Type) (p : iso A B) (a : A) : coe (undo A B p) a = p.fst a := rfl
+theorem inverse (A B : Type) (p : iso A B) (b : B) : coe (Eq.symm (undo A B p)) b = reverse A B p b := rfl
+def atPath (A B : Type) (r : A = B) : (can A B r).fst = (fun (x : A) => coe r x) :=
+  Eq.rec.{1,1} Type A (fun T h => (can A T h).fst = (fun (x : A) => coe h x)) rfl B r
+def onIso (A B : Type) (p : iso A B) : can A B (undo A B p) = p :=
+  same A B (can A B (undo A B p)) p (atPath A B (undo A B p))
+def onPath (A B : Type) (p : A = B) : undo A B (can A B p) = p :=
+  let E := equiv A B (can A B p)
+  let F := Native.expose A B p
+  Eq.trans.{1} (Eq.ap.{1} (A ≃ B) (A = B) (Native.ua A B) E F
+    (Native.byMap A B E F (atPath A B p))) (Native.readBack A B p)
+def full (A B : Type) : (A = B) ≃ iso A B :=
+  Equiv.ofInverseData.{1} (A = B) (iso A B) (can A B,(undo A B,(onPath A B,onIso A B)))
+def complete : Complete.{1} WSpaces locally := fun A B => (full A B).snd
+end CompleteSpaces

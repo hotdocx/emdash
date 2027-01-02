@@ -1,5 +1,5 @@
 /-
-  Phase NS-3 (`ENDASH-NONSTRICT-HIGHER-CATEGORIES-V1`, `0` Axioms, `0 LOC` TCB Delta vs. `v2.2.0`):
+  Clock division over the weak successor diagram and contextual walking induction:
   Module: `Computability.LaxClockTransducers`
 
   Formalizes the Volume III Higher Computability bridge between `FunCatLax` (`[A, B]_lax`,
@@ -10,7 +10,7 @@
        (the locally posetal 1-object 2-category `(Nat, +, 0, ≤)` with `Nat.leProp m n`);
     2. The **2x Clock-Divider Transducer (`clockDiv2NormalLaxFunctor`)**:
        maps `w : Hom(WalkingEnd, base, base)` to `div2 (WalkingEnd.encode w)` (`⌊n / 2⌋`),
-       preserving `0` ticks strictly (`div2 0 = 0`, normal!), and carrying the emergent
+       preserving the identity by the unit comparison (`div2 0 = 0`, normal!), and carrying the emergent
        superadditive 2-cell compositor `div2 m + div2 n ≤ div2 (m + n)` (`div2_superadditive`);
     3. **`NC-33a` Non-Strictness & Directed-Lax Separations**:
        - `clockDiv2_refutes_strict`: `F(loop) + F(loop) = F(loop ∘ loop)` (`0 = 1`) -> `Empty`!
@@ -254,8 +254,9 @@ theorem walkingEncode_power_comp : forall (m n : Nat),
         WalkingEnd.encode (compCat WalkingEnd (WalkingEnd.power m) (WalkingEnd.power n)) =
           Nat.add m n)
     (fun (n : Nat) => WalkingEnd.homEquivNat.snd.snd.snd n)
-    (fun _ ih (n : Nat) =>
-      congrArg Nat.succ (ih n))
+    (fun m ih (n : Nat) =>
+      Eq.trans (WalkingEnd.step (compCat WalkingEnd (WalkingEnd.power m) (WalkingEnd.power n)))
+        (congrArg Nat.succ (ih n)))
 
 theorem walkingEncode_comp (g f : WalkingHom) :
     WalkingEnd.encode (compCat WalkingEnd g f) =
@@ -299,7 +300,7 @@ def clockDiv2NormalLaxFunctor :
           (clockDiv2 (WalkingEnd.encode f))
           (clockDiv2 (WalkingEnd.encode g))
           (congrArg (fun (u : WalkingHom) => clockDiv2 (WalkingEnd.encode u)) p)),
-       ((fun (_ : Unit) => rfl),
+       ((fun (_ : Unit) => congrArg clockDiv2 WalkingEnd.initial),
         fun (_ _ _ : Unit) (g f : WalkingHom) =>
           clockDiv2_walkingComp_le g f)))),
    (fun (_ _ : Unit) (f : WalkingHom) =>
@@ -329,11 +330,11 @@ def clockDiv2NormalLaxFunctor :
 def clockDiv2LaxFunctor : LaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat :=
   normalToLaxFunctor2 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2NormalLaxFunctor
 
-/-- Normality witness: `clockDiv2NormalLaxFunctor` preserves `id` strictly by `rfl`! -/
+/-- Normality witness: `clockDiv2NormalLaxFunctor` preserves `id` by the weak unit comparison. -/
 theorem clockDiv2_normal_on_id :
     laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor
       tt tt (idCat WalkingEnd WalkingEnd.base) = 0 :=
-  rfl
+  congrArg clockDiv2 WalkingEnd.initial
 
 /-- **`NC-33a` Strictness Refutation**:
     `clockDiv2LaxFunctor` CANNOT be a strict functor on `loop ∘ loop`:
@@ -346,15 +347,17 @@ theorem clockDiv2_refutes_strict
       laxMap1 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor
         tt tt (compCat WalkingEnd WalkingEnd.loop WalkingEnd.loop)) :
     Empty :=
-  Nat.zero_ne_succ 0 hStrict
+  Nat.zero_ne_succ 0 (Eq.trans hStrict (congrArg clockDiv2 WalkingEnd.twice))
 
 /-- **`NC-33a` Pseudo / Oplax Refutation**:
     `clockDiv2LaxFunctor` CANNOT be upgraded to a `PseudoFunctor2` (its `(loop, loop)`
-    compositor `0 ≤ 1` has no inverse `1 ≤ 0`, which reduces judgmentally to `Empty`)! -/
+    compositor `0 ≤ 1` has no inverse `1 ≤ 0`, after transport along the pair comparison)! -/
 theorem clockDiv2_not_pseudo
     (hPseudo : IsPseudoLax2 WalkingEndStrict2Cat NatLePoset2Cat clockDiv2LaxFunctor) :
     Empty :=
-  (hPseudo.snd tt tt tt WalkingEnd.loop WalkingEnd.loop).fst
+  Eq.ndrec Nat (WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop))
+    (fun k => Nat.leProp (clockDiv2 k) 0)
+    (hPseudo.snd tt tt tt WalkingEnd.loop WalkingEnd.loop).fst 2 WalkingEnd.twice
 
 /-- **Architectural Contrast (`statelessClockLaxFamily` vs. `clockDiv2NormalLaxFunctor`)**:
     1. `statelessClockLaxFamily : FunCatLax WalkingEnd (FunCatLax WalkingEnd (CatLax 0))`

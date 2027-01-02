@@ -1,0 +1,7 @@
+/- Weak computational presentation for the shared Yoneda interface. -/
+import Init.Ordinary
+
+namespace SpaceView
+def family.{i} (X : Type i) : WeakCat i := WPath.{i} X
+def classifier.{i} : WeakCat.{i+1} := WSpaces.{i}
+end SpaceView

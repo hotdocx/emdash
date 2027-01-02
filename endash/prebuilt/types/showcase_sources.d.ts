@@ -9,4 +9,3 @@ export interface ShowcaseEntry {
 }
 export declare const BUILTIN_SHOWCASES: Readonly<Record<string, ShowcaseEntry>>;
 export declare const BUILTIN_EN_SUBMODULES: Readonly<Record<string, string>>;
-export declare const BUILTIN_ORDINARY_MODULES: Readonly<Record<string, string>>;

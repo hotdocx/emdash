@@ -19,7 +19,7 @@ import { CursorGoalQueryResult, ModuleInspectionReport, TacticProbeOptions, Tact
 import { ALL_BUILTIN_STDLIB_MODULES, MemoryModuleProvider, ModuleLoader } from './module/loader';
 import { BUILTIN_SHOWCASES, ShowcaseEntry } from './showcase_sources';
 /**
- * Explicitly register a serialized `endash-stdlib-bundle-v2` JSON snapshot in browser environments.
+ * Explicitly register a serialized `endash-stdlib-bundle-v3` JSON snapshot in browser environments.
  */
 export declare function loadBrowserStdlibSnapshot(rawJson: string): VerifiedStdlibBundleCache;
 export declare function loadBrowserEnEnsnapBundle(rawJson: string): VerifiedEnEnsnapBundleCache;

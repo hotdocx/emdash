@@ -80,7 +80,7 @@ export declare function buildEnPackage(opts: PackageBuildOptions): PackageBuildR
  * (`CategoryTheory.*`, `Combinatorics.*`, `GroupTheory.*`, `HigherAlgebra.*`, etc.,
  * excluding top-level `*Showcase.en` files) from scratch against the verified built-in
  * stdlib snapshot and serialize a single structurally hash-consed shared-DAG
- * `endash-en-ensnap-bundle-v2` JSON artifact (`dist/stdlib-en-ensnaps.json`).
+ * `endash-en-ensnap-bundle-v3` JSON artifact (`dist/stdlib-en-ensnaps.json`).
  */
 export declare function buildEnLibraryEnsnapBundle(opts: {
     readonly stdlibEnDir: string;

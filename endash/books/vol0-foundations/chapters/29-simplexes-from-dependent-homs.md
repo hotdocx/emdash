@@ -718,7 +718,10 @@ thin 2-complicial $(\infty, 2)$ nerve characterization with `0` axioms:
    `HigherCategory.StreetLaxFunctor`, where 2-cell compositors emerge directly as
    `S2Cat` triangle fillers (`HigherCategory.thresholdLoopLoop_emergent_compositor_eq`
    by `rfl`, while `HigherCategory.threshold_refutes_strict_composition` refutes
-   strict functoriality).
+   strict functoriality). In the unified calculation the long
+   side uses the representative for two ticks. A path identifies
+   it with the image of the composite. The filler itself is still
+   the directed segment.
 3. **All-$n$ (`∀ n : Nat`) Segal & Rezk Complete Segal $(\infty, 1)$-spaces and stratified thin 2-complicial $(\infty, 2)$-spaces (`HigherCategory.SegalSpaces`, `HigherCategory.AllNSegalAndComplicial`).**
    Over full simplicial groupoid spaces $\Delta^{\mathrm{op}} \to \mathsf{Grpd}(0)$
    (`HigherCategory.FullSimplicialSpace`), recursive $n$-edge Segal spines
@@ -728,8 +731,8 @@ thin 2-complicial $(\infty, 2)$ nerve characterization with `0` axioms:
    (`HigherCategory.IsAllNSegalSpace`, `HigherCategory.IsCompleteAllNSegalSpace`):
    every untruncated $G : \mathsf{Grpd}(0)$—including HoTT `Circle`—induces a Complete
    All-$n$ Segal $\infty$-groupoid (`HigherCategory.fullPathSpace_isCompleteAllNSegalSpace`,
-   `HigherCategory.circle_isCompleteAllNSegalSpace`), every locally-set 1-category
-   nerve `HigherCategory.fullCat1Nerve` satisfies `IsAllNSegalSpace` across all
+   `HigherCategory.circle_isCompleteAllNSegalSpace`), every 1-category with a set of objects and set-valued Homs has a
+   nerve `HigherCategory.fullCat1Nerve` that satisfies `IsAllNSegalSpace` across all
    $n : \mathsf{Nat}$ (`HigherCategory.fullCat1Nerve_isAllNSegalSpace`, with
    `WalkingArrow` complete via `HigherCategory.fullWalkingArrowNerve_isCompleteAllNSegalSpace`
    and non-univalent `IndiscreteBool` separated by

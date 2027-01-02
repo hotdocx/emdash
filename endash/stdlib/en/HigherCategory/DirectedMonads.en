@@ -3,7 +3,7 @@
    needed. Strict targets additionally give a whole Hom action. -/
 import HigherCategory.CellContext
 import HigherCategory.LocalOperations
-import Init.Prelude
+import HigherCategory.TerminalIndex
 open CellContext
 namespace HigherCategory
 
@@ -88,16 +88,17 @@ def nativeMonadToLaxFun_Strict (K : StrictCat 0) (M : NativeMonad (strictTarget 
 theorem laxFunToNativeMonadData_roundtrip_rfl (K : StrictCat 0) (M : NativeMonad (strictTarget K)) :
     laxFunToNativeMonadData (strict K) (onStrict K (nativeMonadToLaxFun_Strict K M).fst) = M.fst := rfl
 
+-- The index is the object of the strict terminal category.
 def CoherentTerminalLaxFun (D : Directed) : Type :=
   let C := D.fst
-  Sigma (F : Unit -> ObjAt C), Sigma (t : Unit -> Edge C (F tt) (F tt)),
-  Sigma (i : Unit -> Edge (local C (F tt) (F tt)) (id C (F tt)) (t tt)),
-  Sigma (m : Unit -> Edge (local C (F tt) (F tt)) (comp C (F tt) (F tt) (F tt) (t tt) (t tt)) (t tt)),
-    NativeMonadLaws D (F tt,(t tt,(i tt,m tt)))
+  Sigma (F : StrictPoint -> ObjAt C), Sigma (t : StrictPoint -> Edge C (F pt0) (F pt0)),
+  Sigma (i : StrictPoint -> Edge (local C (F pt0) (F pt0)) (id C (F pt0)) (t pt0)),
+  Sigma (m : StrictPoint -> Edge (local C (F pt0) (F pt0)) (comp C (F pt0) (F pt0) (F pt0) (t pt0) (t pt0)) (t pt0)),
+    NativeMonadLaws D (F pt0,(t pt0,(i pt0,m pt0)))
 
 def coherentTerminalLaxFun_equiv_NativeMonad (D : Directed) :
     InverseData (CoherentTerminalLaxFun D) (NativeMonad D) :=
-  ((fun F => ((F.fst tt,(F.snd.fst tt,(F.snd.snd.fst tt,F.snd.snd.snd.fst tt))),F.snd.snd.snd.snd)),
+  ((fun F => ((F.fst pt0,(F.snd.fst pt0,(F.snd.snd.fst pt0,F.snd.snd.snd.fst pt0))),F.snd.snd.snd.snd)),
    ((fun M => ((fun _ => M.fst.fst),((fun _ => M.fst.snd.fst),((fun _ => M.fst.snd.snd.fst),
      ((fun _ => M.fst.snd.snd.snd),M.snd))))),((fun _ => rfl),fun _ => rfl)))
 

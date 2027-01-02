@@ -1,55 +1,55 @@
 {
   "format": "endash-pdf-manifest-v2",
-  "sourceSha256": "ae2c667afdba922b1e1fd7df2a42eaab65685a7fe6cf216315f7e87d466bc791",
-  "renderedMathCount": 8570,
+  "sourceSha256": "d19daaae34722463d65879c7d49c956d6eaa0b3d4411fae3e07f7d606c8e7e72",
+  "renderedMathCount": 8586,
   "files": [
     {
       "id": "research-paper",
       "filename": "endash-research-paper.pdf",
-      "pages": 26,
-      "sizeKiB": 583.2,
-      "sha256": "d8ca4560007ec36a8827f05acc4d900253a4b8d24e13da0c7a85e9ef9c0130e1",
-      "replaySha256": "d8ca4560007ec36a8827f05acc4d900253a4b8d24e13da0c7a85e9ef9c0130e1"
+      "pages": 27,
+      "sizeKiB": 583.5,
+      "sha256": "4493cb107412e791afe9d0a5a747676fa4b88e599948cadd51f53edef00912ff",
+      "replaySha256": "4493cb107412e791afe9d0a5a747676fa4b88e599948cadd51f53edef00912ff"
     },
     {
       "id": "overview-article",
       "filename": "endash-overview-article.pdf",
-      "pages": 9,
-      "sizeKiB": 233.6,
-      "sha256": "27ab194a43ea4d41b739ad79c777de1faf30339d55108cf4367c8aca88d1fd2d",
-      "replaySha256": "27ab194a43ea4d41b739ad79c777de1faf30339d55108cf4367c8aca88d1fd2d"
+      "pages": 10,
+      "sizeKiB": 241.2,
+      "sha256": "0c7c3ca5dad7cfd186e09be879a2bc464a2b7a82a0798e99b4dc9c05f3f90b5f",
+      "replaySha256": "0c7c3ca5dad7cfd186e09be879a2bc464a2b7a82a0798e99b4dc9c05f3f90b5f"
     },
     {
       "id": "vol0-foundations",
       "filename": "endash-vol0-foundations.pdf",
-      "pages": 532,
-      "sizeKiB": 5748.3,
-      "sha256": "93741d6ee282463a8eef18e4c4f532ce35a6c78b6dc6857b6611286c115ac318",
-      "replaySha256": "93741d6ee282463a8eef18e4c4f532ce35a6c78b6dc6857b6611286c115ac318"
+      "pages": 456,
+      "sizeKiB": 5496.2,
+      "sha256": "51f1c18610b8480d6b9934e51cd6a5a28fa387f88431959b670eb7a72cbbb60a",
+      "replaySha256": "51f1c18610b8480d6b9934e51cd6a5a28fa387f88431959b670eb7a72cbbb60a"
     },
     {
       "id": "vol1-higher-algebra",
       "filename": "endash-vol1-higher-algebra.pdf",
-      "pages": 177,
-      "sizeKiB": 3285.1,
-      "sha256": "3bc4f2efdae3ae09fdd68714a2061365ced7c17d275e37321beffe9b76d5b528",
-      "replaySha256": "3bc4f2efdae3ae09fdd68714a2061365ced7c17d275e37321beffe9b76d5b528"
+      "pages": 170,
+      "sizeKiB": 3240.8,
+      "sha256": "9cd12d6e88ae49e79229edce1be0577726d75cb19dd2ffe4dd4913aa516dfc96",
+      "replaySha256": "9cd12d6e88ae49e79229edce1be0577726d75cb19dd2ffe4dd4913aa516dfc96"
     },
     {
       "id": "vol2-algebraic-geometry",
       "filename": "endash-vol2-algebraic-geometry.pdf",
-      "pages": 163,
-      "sizeKiB": 3208.1,
-      "sha256": "9a5db6a5b8490930f64855ffd0c82b3e91d05403beb4bdaf20652e40c300a399",
-      "replaySha256": "9a5db6a5b8490930f64855ffd0c82b3e91d05403beb4bdaf20652e40c300a399"
+      "pages": 154,
+      "sizeKiB": 3154.5,
+      "sha256": "cee4c74b449945a452a5018c86326ec8565d8226cf00b95bbf66dbdfb9a4b47f",
+      "replaySha256": "cee4c74b449945a452a5018c86326ec8565d8226cf00b95bbf66dbdfb9a4b47f"
     },
     {
       "id": "vol3-higher-computability",
       "filename": "endash-vol3-higher-computability.pdf",
-      "pages": 72,
-      "sizeKiB": 1218.8,
-      "sha256": "e41e6a8be7121acb6e3c934ba8689d022e46a4e3da31bb828473c401c7402113",
-      "replaySha256": "e41e6a8be7121acb6e3c934ba8689d022e46a4e3da31bb828473c401c7402113"
+      "pages": 70,
+      "sizeKiB": 1208.7,
+      "sha256": "9bd3d20dc85da10c4307162059f948e31b6588eb6fdbe8ff668f02c0daf2a855",
+      "replaySha256": "9bd3d20dc85da10c4307162059f948e31b6588eb6fdbe8ff668f02c0daf2a855"
     }
   ]
 }

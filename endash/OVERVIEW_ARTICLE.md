@@ -4,12 +4,23 @@
 - **Date**: 2026-12-25
 - **Endash 0.3.0 revision** 29 December 2026
 - **Endash 0.4.0 revision** 31 December 2026
+- **Unified foundations revision** 2 January 2027
 - **Full Research Paper**: [RESEARCH_PAPER.md](./RESEARCH_PAPER.md) ([PDF](./books/pdf/endash-research-paper.pdf))
 - **Formal Specification**: [FORMAL_TYPE_THEORY.md](./FORMAL_TYPE_THEORY.md) · [SPECIFICATION.md](./SPECIFICATION.md)
 - **Language, Tactic, & Tooling Reference**: [LANGUAGE_AND_TOOLING_GUIDE.md](./LANGUAGE_AND_TOOLING_GUIDE.md)
 - **Four-Volume Monograph Series**: [Volume 0 PDF](./books/pdf/endash-vol0-foundations.pdf) · [Volume I PDF](./books/pdf/endash-vol1-higher-algebra.pdf) · [Volume II PDF](./books/pdf/endash-vol2-algebraic-geometry.pdf) · [Volume III PDF](./books/pdf/endash-vol3-higher-computability.pdf) · [Series Manifest](./books/series.json)
 
 ---
+
+> **Endash 0.5.0 · 2 January 2027 · Preliminary coverage.**
+> The v3 kernel checks directed constructions, computational paths,
+> J and univalence together by default. The joint replay verified
+> 3,905 distinct declarations from 153 source modules, five native
+> modules and two showcases, with no declared axioms. The distribution
+> includes additional sources still being migrated. Some imports fail.
+> The four volumes retain earlier evidence and examples. Their full
+> audit and the full regression suite are pending on this kernel.
+> Counts for the previous edition describe that edition only.
 
 ## Abstract
 
@@ -28,7 +39,7 @@ components. These distinctions lead to different conclusions when
 one evaluates at an identity. The strict fragment computes by glued
 normalization by evaluation.
 
-Its TypeScript trusted computing base occupies `34,978 LOC`, kernel `v2.8.0`, `220` Core AST tags, `186` `Value` tags. It has no external runtime dependencies.
+Its TypeScript trusted computing base occupies `35,320 LOC`, kernel `v3.0.0`, `220` Core AST tags, `186` `Value` tags. It has no external runtime dependencies.
 
 The directed total below counts native globals, declared library names and
 showcase declarations. Generated entries and theorems have separate
@@ -37,7 +48,7 @@ hypotheses, specific calculations and interpretation obligations.
 An inverse package written `≃ᵢ` supplies two chosen homotopies.
 The surface equivalence `≃` requires contractible fibres.
 
-Across **`22,217` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `20,347` `.en` library declarations in `554` modules + `219` showcase declarations in `12` showcases), `endash` compiles and audits a **Four-Volume Machine-Checked Monograph Series** (`431` checked claims, `166` live literate `.en` blocks, and `4` literature concordances):
+The preceding edition reported **`22,217` machine-verified `0`-axiom declarations** (`1,651` native standard-library declarations in `22` modules + `20,347` `.en` library declarations in `554` modules + `219` showcase declarations in `12` showcases). Its audit covered a **Four-Volume Machine-Checked Monograph Series** (`431` checked claims, `166` live literate `.en` blocks, and `4` literature concordances):
 1. **Foundations.** The walking endomorphism has natural-number
    powers. Its free inversion has integer winding numbers.
    Volume 0, Section 29.11, separates the directed, categorical and
@@ -338,13 +349,22 @@ constant family of natural numbers it sends eight to eight. Both
 terms compute in `Native.Literal`. On the circle, doubling a
 two-turn loop gives winding number four. Doubling again gives eight.
 
-These examples use an opt-in ordinary signature. Its Unit is a based
-total and its pair action is ordered. The ordinary theorem of
+Both computational signatures use a based total for Unit and move
+pairs in order. The ordinary theorem of
 univalence concerns the canonical map defined by path induction.
 Its empty list of declared axioms must be read with the trusted
 rules for dropping a contractible fibre and exchanging independent
 variables. With transport, those two principles have univalence
 strength. See [the language guide](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction).
+
+In the [unified judgment](./LANGUAGE_AND_TOOLING_GUIDE.md#computational-paths-in-directed-families),
+the same paths give a weak category WPath. A Hom in WSpaces is
+the path category on a function type. SpaceCore sends a path of
+types to transport. The signed family in `Foundations.Family`
+applies this action in both directions of variance. A label on
+the circle winds twice after composition. Its incoming calculation
+uses an explicit proof about the chosen reverse. A directed arrow
+alone cannot be reflected into an equality.
 
 The default directed signature has a known limit. A proof by
 reflexivity for composition of coercions can fail when specialized
@@ -457,11 +477,11 @@ of order two on the basis of truncation alone.
 
 ## 4. Public Library SHA-256 Pins
 
-Every public library source file below is distributed verbatim in [`stdlib/`](./stdlib/) and `@hotdocx/endash-stdlib`, with `0` postulated axioms:
+These hashes identify the sources in [`stdlib/`](./stdlib/) and `@hotdocx/endash-stdlib`. The listed application witnesses are outside the selected 0.5.0 joint replay.
 
 | Layer / Module | Public Path | Witness `0`-Axiom Symbol | SHA-256 Digest |
 | --- | --- | --- | --- |
-| Higher Algebra `.en` Showcase | `stdlib/en/HigherAlgebraShowcase.en` | `Showcase.HigherAlgebra.ahss_rp2_h2_torsion_cert` | `2f51ff73f14a2a1c21db28b1c1b962e5cb98716c17f74a57ead018e824fb2809` |
+| Higher Algebra `.en` Showcase | `stdlib/en/HigherAlgebraShowcase.en` | `Showcase.HigherAlgebra.ahss_rp2_h2_torsion_cert` | `12eab5daad54c2051b0c36cb8fd5dd6965ed9391ce01620e492c03625e9e7a99` |
 | Sign-Only Deligne Weil Bound | `stdlib/en/AlgebraicGeometry/DeligneSignOnlyWeilBound.en` | `AlgebraicGeometry.deligne_frobenius_weight_upper_and_pure_bound_from_etale_lefschetz` | `162a669b3ad53d157661011a3430d18bdb6737dce580e39a77aeb52983097a31` |
 | Spherical Behrend & `ColengthDvd` | `stdlib/en/HigherAlgebra/BehrendSparsityAndColengthDvd.en` | `HigherAlgebra.exists_spherical_behrend_three_term_free` | `51289944a1a889aa98101e3d95fadf0221f36b6d73db0509b0ab0374db913c92` |
 | `PrimeSums`, Dispersion, & Wolsey | `stdlib/en/HigherAlgebra/PrimeSumsDispersionWolsey.en` | `HigherAlgebra.enough_forms_of_hs_dispersion` | `9699dd63f7e480c7ecff8e09c949cf9992d0eb472738a8a63876bafcca386fc0` |

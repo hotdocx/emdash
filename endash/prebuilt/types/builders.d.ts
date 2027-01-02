@@ -53,6 +53,7 @@ export declare const emptyElim: (name: string, motive: (x: Term) => Term, scruti
 export declare const emptyExFalso: (targetGrpd: Term, scrutinee: Term) => Term;
 export declare const unitG: Term;
 export declare const tt: Term;
+export declare const unitPath: (x: Term) => Term;
 export declare const boolG: Term;
 export declare const boolFalse: Term;
 export declare const boolTrue: Term;
@@ -149,6 +150,7 @@ export declare const familyDualFun: (dual: Duality, level: number, base: CatTerm
 export declare const opCatCartFun: (level?: number) => Term;
 export declare const totalOpCatFun: (level?: number, cartOnly?: boolean) => Term;
 export declare const termFun: (dom: CatTerm) => Term;
+export declare const terminalPoint: () => Term;
 export declare const prodPairFun: (dom: CatTerm, fstCat: CatTerm, sndCat: CatTerm, fstFun: Term, sndFun: Term) => Term;
 export declare const fstFun: (fstCat: CatTerm, sndCat: CatTerm) => Term;
 export declare const sndFun: (fstCat: CatTerm, sndCat: CatTerm) => Term;

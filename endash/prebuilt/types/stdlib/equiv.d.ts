@@ -21,7 +21,7 @@ export declare function composeInverseData(A: Term, B: Term, C: Term, e1: Term, 
 export declare function isSetGrpdG(A: Term): Term;
 /**
  * `IsGroupoidalCat1(C)` :=
- *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
+ *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> J(p, id_x))`
  */
 export declare function isGroupoidalCat1G(C: CatTerm): Term;
 /** `IsDiscreteCat(C)` := `IsSetGrpd(Obj C) x IsGroupoidalCat1(C)` */

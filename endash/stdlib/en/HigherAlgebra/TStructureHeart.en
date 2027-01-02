@@ -603,13 +603,13 @@ theorem heart_z2_les_snake_agreement :
          (fun (a1 a2 : Bool) (h : a1 = a2) => h,
            (fun (_ : Bool) => rfl,
              (fun (b : Bool) (_ : () = ()) => (b, rfl),
-               fun (_ : Unit) => (false, rfl)))))),
+               fun (u : Unit) => (false, Unit.isProp tt u)))))),
       ((idAbHom boolXorAbGroup,
          (boolZeroAbHom boolXorAbGroup zeroAbGroup,
            (fun (a1 a2 : Bool) (h : a1 = a2) => h,
              (fun (_ : Bool) => rfl,
                (fun (b : Bool) (_ : () = ()) => (b, rfl),
-                 fun (_ : Unit) => (false, rfl)))))),
+                 fun (u : Unit) => (false, Unit.isProp tt u)))))),
         (boolZeroAbHom boolXorAbGroup boolXorAbGroup,
           (boolZeroAbHom boolXorAbGroup boolXorAbGroup,
             (boolZeroAbHom zeroAbGroup zeroAbGroup,
@@ -641,7 +641,7 @@ def zeroTStructure : TStructure zeroPreadditiveCat () zeroIdUnit zeroIdUnit :=
     ()
     (fun (_ : Unit) h => h)
     (fun (_ : Unit) h => h)
-    (fun (_ _ : Unit) _ _ (_ : Unit) => rfl)
+    (fun (_ _ : Unit) _ _ (f : Unit) => Unit.isProp f tt)
     zeroIdUnit
     zeroIdUnit
     (fun (_ : Unit) => ())
@@ -660,15 +660,15 @@ def zeroHeartBBDData : HeartBBDData zeroAdditiveCat zeroIdUnit zeroIdUnit :=
         ((),
           (rfl,
             (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => (),
-              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => rfl,
-                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => rfl))))))
+              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => Unit.isProp _ _,
+                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => Unit.isProp _ _))))))
     (fun (_ v : ZeroHeartObjTy) (_ : Unit) =>
       (v,
         ((),
           (rfl,
             (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => (),
-              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => rfl,
-                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => rfl))))))
+              (fun (_ : ZeroHeartObjTy) (_ : Unit) _ => Unit.isProp _ _,
+                fun (_ : ZeroHeartObjTy) (_ : Unit) _ (_ : Unit) _ => Unit.isProp _ _))))))
     (fun (_ _ : ZeroHeartObjTy) (_ : Unit) => ((), ((), (rfl, rfl))))
 
 def zeroHeartAbelianWitness : AbelianCat :=

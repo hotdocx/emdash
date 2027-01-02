@@ -602,8 +602,8 @@ def UnitCat1 : Cat1 :=
     (fun (_ _ : Unit) => Unit,
       (fun (_ : Unit) => (),
         (fun (_ _ _ : Unit) (_ _ : Unit) => (),
-          (fun (_ _ : Unit) (_ : Unit) => rfl,
-            (fun (_ _ : Unit) (_ : Unit) => rfl,
+          (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
+            (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
               fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
 
 def inclFalse : Functor1 UnitCat1 DiscreteBoolCat :=
@@ -696,15 +696,16 @@ theorem coconeDiscreteBool_left_inv_leg
     (x : Unit) :
     (if b then cc.fst true () else cc.fst false ()) = cc.fst b x := by
   cases b with
-    | false => rfl
-    | true => rfl
+    | false => exact congrArg (cc.fst false) (Unit.isProp tt x)
+    | true => exact congrArg (cc.fst true) (Unit.isProp tt x)
 
 theorem coconeUnit_left_inv_leg
     (cc : Cocone1 UnitCat1 (restrictCopsh UnitCat1 DiscreteBoolCat inclFalse (constUnitCopsh DiscreteBoolCat)) Bool)
     (i : Unit)
     (x : Unit) :
     cc.fst () () = cc.fst i x :=
-  rfl
+  Eq.trans (congrArg (fun (t : Unit) => cc.fst t tt) (Unit.isProp tt i))
+    (congrArg (cc.fst i) (Unit.isProp tt x))
 
 def coconeDiscreteBoolEquivProd :
     Cocone1 DiscreteBoolCat (constUnitCopsh DiscreteBoolCat) Bool ≃ᵢ Prod Bool Bool :=

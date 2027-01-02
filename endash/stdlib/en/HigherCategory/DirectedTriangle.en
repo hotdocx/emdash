@@ -37,7 +37,8 @@ theorem noReverse (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one dir
   WalkingArrow.seg_not_isIso h
 
 theorem keepLoop
-    (e : (triangle (Path Circle) Circle.base Circle.base Circle.loop).atObj tt = rfl) : Empty :=
-  Circle.loop_ne_refl e
+    (e : (triangle LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a).atObj tt =
+      idCat LoopProbe.C LoopProbe.x) : Empty :=
+  LoopProbe.distinct e
 
 end DirectedTriangle

@@ -196,5 +196,6 @@ export declare const shiftOmegaSpectrumFn: Term;
 export declare const pointedIntTerm: Term;
 export declare const circleLoopStageEquivTy: Term;
 export declare const circleLoopStageEquivDef: Term;
+export declare function installPointedSpectra(env: ElabEnv): ElabEnv;
 export declare function installJoinConesAndSpectra(env: ElabEnv): ElabEnv;
 export declare function ensureJoinSpectraGlobals(): GlobalEnv;

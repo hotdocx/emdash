@@ -75,6 +75,13 @@ $\Pi_1(S^1)$ where `Circle.loop` is an isomorphism, the directed clock generator
 ordered lax transformation action across `;` (`Computability.statelessClockLaxFamily`,
 @hct[1.8]), while stateful bitstream transducers such as `Computability.parityTransducer`
 admit LCF-certified execution proofs via `by cas_trace` (`Computability.parityStream_cert`).
+The clock is a weak map from the walking endomorphism to spaces.
+Its object is the natural numbers and its generating arrow is
+successor. Its composition comparison gives the two-tick equation
+at zero. Congruence of iteration proves the same statement at
+every initial state. The computation in the stateless strict
+family below still holds by reflexivity.
+
 <!-- evidence:VOL3-CH2-WALKING-END-AND-CAS-PARITY -->
 
 ```en
@@ -88,7 +95,8 @@ theorem parity_four_bits_exact :
       = [true, false, false, true] := rfl
 
 theorem double_tick_autonomous :
-    Computability.runAutonomousClock Nat.succ (WalkingEnd.loop ∘ WalkingEnd.loop) 10 = 12 := rfl
+    Computability.runAutonomousClock Nat.succ (WalkingEnd.loop ∘ WalkingEnd.loop) 10 = 12 :=
+  Computability.runAutonomousClock_double_loop Nat.succ 10
 
 theorem directed_clock_not_iso :
     IsIso WalkingEnd WalkingEnd.base WalkingEnd.base WalkingEnd.loop -> Empty :=

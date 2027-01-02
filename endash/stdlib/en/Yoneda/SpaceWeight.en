@@ -15,13 +15,13 @@ def atTest (A : WeakCat 0) (F : Diag A) (J : Type) : WObj.{3} (WeakDiagrams.D.{1
   WeakMap.thenWeak.{1,1,2} (base A) Sp Coherent.C.{1} (raised A F) (WRays.{1} Sp J)
 
 theorem fibre (A : WeakCat 0) (F : Diag A) (J : Type) (x : WObj A) :
-    WeakDiagrams.X.{1} (base A) (atTest A F J) x = WView.{1} (Path (J -> D A F x)) := rfl
+    WeakDiagrams.X.{1} (base A) (atTest A F J) x = SpaceView.family.{1} (J -> D A F x) := rfl
 
 def T (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :=
   WeakDiagrams.S.{1} (base A) (atTest A F J) a
 def Direct (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) := WObj.{3} (T A F J a)
 def H (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :=
-  WeakDiagrams.U.{1} (WView.{1} (Path (J -> D A F a)))
+  WeakDiagrams.U.{1} (SpaceView.family.{1} (J -> D A F a))
 def V (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
     Map.{3,3} (T A F J a) (H A F J a) := DiagramAction.evaluation.{1} (base A) (atTest A F J) a
 def E (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
@@ -36,7 +36,7 @@ def give (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) :
 def read (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A)
     (s : Direct A F J a) (x : WObj A) (p : Arrow A a x) : J -> D A F x :=
   let S := WeakDiagrams.component.{1} (base A) (WRays.{1} (base A) a) (atTest A F J) s x
-  WeakMap.apply.{1,1} (WHom.{1} (base A) a x) (WView.{1} (Path (J -> D A F x))) S p
+  WeakMap.apply.{1,1} (WHom.{1} (base A) a x) (SpaceView.family.{1} (J -> D A F x)) S p
 
 theorem evaluation (A : WeakCat 0) (F : Diag A) (J : Type) (a : WObj A) (s : Direct A F J a) :
     get A F J a s = read A F J a s a (WId A a) := rfl

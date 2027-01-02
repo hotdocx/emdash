@@ -48,10 +48,8 @@ export declare const faceCompByNFn: Term;
 /** `Cat1`-ordered face composition `(p, q, n, g, f) |-> g ∘ f`. */
 export declare const faceCompCat1Fn: Term;
 export declare const faceComp: (p: Term, q: Term, n: Term, g: Term, f: Term) => Term;
-/** Left identity theorem: `∀ p n (f : F(p, n)), faceComp(p, n, n, faceId(n), f) = f`. */
 export declare const faceIdLeftByNProof: Term;
 export declare const faceIdLeftCat1Proof: Term;
-/** Right identity theorem: `∀ q n (g : F(q, n)), faceComp(q, q, n, g, faceId(q)) = g`. */
 export declare const faceIdRightByNProof: Term;
 export declare const faceIdRightCat1Proof: Term;
 /** Associativity theorem: `h ∘ (g ∘ f) = (h ∘ g) ∘ f`. */

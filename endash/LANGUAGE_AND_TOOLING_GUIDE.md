@@ -1,5 +1,11 @@
 # `endash` — `.en` Language, Tactic, CLI, MCP, & SDK Reference Guide
 
+> **Endash 0.5.0.** Computational paths, direct J and directed terms
+> now share one kernel. The [release scope](./README.md) lists the
+> coverage. This reference retains older examples under migration.
+> Use WPath and WSpaces for the new judgment. Recheck older examples
+> from source before relying on their results.
+
 This guide documents the complete public interface of `endash` for mathematicians, developers, and AI/LLM agents.
 
 ---
@@ -671,6 +677,10 @@ The 554 library modules are grouped below. The 12 showcases live at the root.
 
 `AlgebraicDeRhamHKR`, `AlpogeNovelRHSpine`, `ConstructiveZetaSpine`, `DeligneSignOnlyWeilBound`, `EulerCanonicalSerre`, `FlatnessFppfDescent`, `GenuineLteValMultGaussGrowth`, `GrothendieckK0Chern`, `InfinitesimalJetsHasseValuations`, `LambdaRingsGRR`, `LefschetzWeilTrace`, `LineBundlesPicard`, `PositiveLandauVWin`, `ProjHilbertZeta`, `QCohDescent`, `QCohPseudofunctorAndFiberedDescent`, `ResultantsVandermondeMultiplicity`, `SernauRootLemma`, `SharpGenus1HasseCurveRH`, `StepanovMultiplicitySeesawRH`, `SyntheticTangentEtale`, `UniversalHasseStepanov`, `WittDeltaEtale`
 
+#### `Cat` (2)
+
+`WalkingArrow`, `WalkingEnd`
+
 #### `CategoryTheory` (10)
 
 `AdjointMatePseudofunctors`, `ClovenFibrationsPseudoStraightening`, `CoendsKan`, `GrothendieckFibrationsDescent`, `IdempotentsWeightedEnds`, `Localization`, `MonoidalDay`, `NativeStrictAdjointMatesAndQCoh`, `RepresentingObject`, `YonedaFundamental`
@@ -679,9 +689,13 @@ The 554 library modules are grouped below. The 12 showcases live at the root.
 
 `FiniteSetsCard`, `PermutationsSign`
 
-#### `Computability` (11)
+#### `Computability` (12)
 
-`CoherentSearch`, `Dominance`, `FiniteReturnTrace`, `HigherHalting`, `HigherPCA`, `HigherSmnNormalForm`, `LaxClockTransducers`, `MealyTransducers`, `ReadControlTape`, `SecondRecursion`, `UniversalMachine`
+`Clock`, `CoherentSearch`, `Dominance`, `FiniteReturnTrace`, `HigherHalting`, `HigherPCA`, `HigherSmnNormalForm`, `LaxClockTransducers`, `MealyTransducers`, `ReadControlTape`, `SecondRecursion`, `UniversalMachine`
+
+#### `Foundations` (9)
+
+`CircleFamily`, `Closure`, `Comparison`, `Family`, `Projection`, `Spaces`, `Sum`, `Tower`, `Winding`
 
 #### `GroupTheory` (2)
 
@@ -691,60 +705,95 @@ The 554 library modules are grouped below. The 12 showcases live at the root.
 
 `AlgebrasModules`, `AssociativeHigherAlgebraComparison`, `AssociativeSpines`, `BarHochschild`, `BarrBeck`, `BehrendSparsityAndColengthDvd`, `CauchyRealComplexEta`, `CenteredPrimeRemainderOneSided`, `CertifiedCotangent`, `ConnectedDeloopingActions`, `ConstructiveHeightsTwistedLattice`, `CotangentDeformation`, `DirectedEndomorphismAction`, `DoldKanDerived`, `DualizabilityTrace`, `EquivariantCohomology`, `EtaleInvariance`, `ExactFunctors`, `FiniteFourierGaussAndGrowthWindows`, `GroupoidActions`, `HarderNarasimhanSlopes`, `LoopSpaceCyclicHomology`, `MonoidalActions`, `MonoidalComposition`, `MoritaAzumaya`, `PathGroupoidActions`, `PointedFinSetOperadCore`, `PrimeSumsDispersionWolsey`, `SixFunctorsRecollement`, `SmashProduct`, `SmithNormalFormQuotientSlopes`, `SymmetricMonoidalSpectra`, `TStructureHeart`, `TensorMovement`, `Triangulated`, `UntruncatedWordAction`, `WeilRepresentationSeesaw`
 
-#### `HigherCategory` (258)
+#### `HigherCategory` (262)
 
-`Across`, `AdditiveClocks`, `AllNSegalAndComplicial`, `Ambient`, `BasedComparison`, `BasedMovement`, `Bicategory`, `BicategoryCoherenceCore`, `BiclosedGrayAndComplicialBicat`, `BinaryWitness`, `BooleanClosure`, `Bracketing`, `CaTTGlobularWeakOmega`, `CaTTSemanticModelsAndPiOmega`, `CategoricalLayer`, `CategoryOne`, `CellContext`, `ChangeOfPoint`, `ChangeOfSource`, `ChangeOfTarget`, `ChangeProgram`, `Chosen`, `ChosenReverse`, `ComparisonInverse`, `ComparisonPaste`, `ComparisonPrism`, `ComparisonsAt`, `ContextualMovement`, `ContextualSimplexAction`, `CransGrayTensorCubes`, `CurriedInterchange`, `CurriedLayer`, `CurriedMaps`, `DependentHom`, `DependentHomLaws`, `DirectedAction`, `DirectedChoice`, `DirectedContexts`, `DirectedMonads`, `DirectedRecovery`, `DirectedSums`, `DirectedTriangle`, `DirectedWitness`, `DisplayedImage`, `DisplayedModels`, `DisplayedProgram`, `DisplayedWitness`, `Divider`, `Doubling`, `Enriched`, `EnrichedMaps`, `EquivalenceAction`, `EquivalenceOperations`, `FibreBridge`, `FibreInteraction`, `FibreTower`, `FibreTowerAt`, `Filling`, `FillingAction`, `FreeCompletion`, `GrayAction`, `GrayCommaAndSlices`, `GrayDiagonalAndDiamondUnification`, `GrayLocalAction`, `GraySlice`, `HomLadder`, `HomdCoefficient`, `HomdSliceLiftAndTetrahedralAction`, `HomdSlicesAndSkewSharpness`, `IdentityComposition`, `ImageComposition`, `IncomingData`, `IncomingEdges`, `IncomingExtension`, `IncomingImages`, `IncomingNormal`, `IncomingSimplices`, `IncomingTree`, `IndexedPrisms`, `Interchange`, `InternalHomd`, `InternalHomdAction`, `IntervalReconstruction`, `IntervalTranspose`, `IntrinsicCells`, `IntrinsicHom`, `InverseClosure`, `InverseImage`, `InverseProduct`, `InverseTree`, `IsoCell`, `IsomorphismWitness`, `Iteration`, `Joint`, `JointRepresentation`, `LabelAction`, `LabelMovement`, `LabelTransport`, `Later`, `LaxFunctor`, `LiftChoice`, `LocalAction`, `LocalEquivalence`, `LocalExamples`, `LocalHoms`, `LocalLayer`, `LocalMaps`, `LocalOperations`, `LocalSkew`, `LowerComparison`, `LowerExamples`, `LowerModels`, `MarkedFilling`, `MarkedSimplicialAction`, `MarkedSite`, `MixedAction`, `MixedComparison`, `MixedRecovery`, `MonadLaxBridge`, `MovementGeometry`, `MovementHom`, `MovingAction`, `MovingFlags`, `MovingHom`, `MovingLocalAction`, `MovingProjection`, `MovingSite`, `NativeAction`, `NativeCommaAndChevalleyAdjunctions`, `NativeConcreteCategoriesAndAlgebraicSIP`, `NativeContra`, `NativeHomd`, `NativeInfinityOneCategoriesAndSIP`, `NativeMarked`, `NativePasting`, `NativeSquare`, `NativeWeakPathAndSpanPseudoCat`, `NaturalAction`, `NaturalDiagram`, `NormalSkew`, `NormalTriangle`, `ObserveNative`, `OffDiagonalConventions`, `OrderedActions`, `OrderedAxes`, `OrderedColumns`, `OrderedCrossings`, `OrderedDiagonal`, `OrderedFibre`, `OrderedIntervals`, `OrderedModels`, `OrderedProjection`, `Oriented`, `OrientedColumn`, `OutgoingData`, `OutgoingExtension`, `OutgoingImages`, `OutgoingTree`, `ParameterAction`, `ParameterPaths`, `ParameterProjections`, `ParameterSections`, `PathActions`, `PathAssociahedron`, `PathColumns`, `PathExtension`, `PathIdentity`, `PathImage`, `PathInclusion`, `PathInstances`, `PathInterpreter`, `PathLift`, `PathPasting`, `PathPresentation`, `PathSliceChange`, `PathSliceImage`, `PathSliceWitness`, `PathSteps`, `PathUnivalence`, `PathWitness`, `PointIso`, `PointwisePaths`, `PostAction`, `Prescribed`, `PseudoAction`, `PseudoOperations`, `PseudoPaste`, `ReflectIso`, `RelativeAction`, `RepeatedMovement`, `RepresentableExtension`, `RepresentedAction`, `RetainImage`, `ReversibleEdge`, `RightFactor`, `SegalSpaces`, `SignedAction`, `SignedChange`, `SignedColumn`, `SignedComposition`, `SignedMaps`, `SignedRestriction`, `SignedSite`, `SignedTelescope`, `SimplicialAction`, `SimplicialLaxNerve`, `SimplicialPrisms`, `SimplicialRestriction`, `SkewCategory`, `SkewMap`, `SliceMaps`, `SpanBicategory`, `SquareCoherence`, `SquareModels`, `StableColumns`, `StrictImage`, `StrictPresentation`, `StrictSlice`, `StrictTransfer`, `SyntheticDisplayedAndChevalleyFibrations`, `TerminalAction`, `Transfer`, `TransferAction`, `TransferIso`, `TransforAction`, `TransforExamples`, `TransforHeight`, `TransforHomd`, `TransforLaws`, `TriangleAction`, `TriangleChange`, `TriangleInput`, `TruncatedTypes`, `TwoActions`, `UnitAction`, `UnivalentAndDisplayedBicategories`, `WeakActionCorrespondence`, `WeakAt`, `WeakExamples`, `WeakFibre`, `WeakFibreStep`, `WeakSimplices`, `WeakSquares`, `WeakTower`, `WeakTransformationsAndCaTTComparison`, `Weakening`, `WitnessAction`, `WitnessChoices`, `WitnessComposite`, `WitnessConstruction`, `WitnessDistinction`, `WitnessImage`, `WitnessMaps`, `WitnessPath`, `WitnessProjection`, `WitnessRestriction`, `WitnessReverse`, `WitnessTerms`
+`Across`, `AdditiveClocks`, `AllNSegalAndComplicial`, `Ambient`, `BasedComparison`, `BasedMovement`, `Bicategory`, `BicategoryCoherenceCore`, `BiclosedGrayAndComplicialBicat`, `BinaryWitness`, `BooleanClosure`, `Bracketing`, `CaTTGlobularWeakOmega`, `CaTTSemanticModelsAndPiOmega`, `CategoricalLayer`, `CategoryOne`, `CellContext`, `ChangeOfPoint`, `ChangeOfSource`, `ChangeOfTarget`, `ChangeProgram`, `Chosen`, `ChosenReverse`, `ComparisonInverse`, `ComparisonPaste`, `ComparisonPrism`, `ComparisonsAt`, `ContextualMovement`, `ContextualSimplexAction`, `CransGrayTensorCubes`, `CurriedInterchange`, `CurriedLayer`, `CurriedMaps`, `DependentHom`, `DependentHomLaws`, `DirectedAction`, `DirectedChoice`, `DirectedContexts`, `DirectedMonads`, `DirectedRecovery`, `DirectedSums`, `DirectedTriangle`, `DirectedWitness`, `DisplayedImage`, `DisplayedModels`, `DisplayedProgram`, `DisplayedWitness`, `Divider`, `Doubling`, `Enriched`, `EnrichedMaps`, `EquivalenceAction`, `EquivalenceOperations`, `FamilyVariance`, `FibreBridge`, `FibreInteraction`, `FibreTower`, `FibreTowerAt`, `Filling`, `FillingAction`, `FreeCompletion`, `GrayAction`, `GrayCommaAndSlices`, `GrayDiagonalAndDiamondUnification`, `GrayLocalAction`, `GraySlice`, `HomLadder`, `HomdCoefficient`, `HomdSliceLiftAndTetrahedralAction`, `HomdSlicesAndSkewSharpness`, `IdentityComposition`, `ImageComposition`, `IncomingData`, `IncomingEdges`, `IncomingExtension`, `IncomingImages`, `IncomingNormal`, `IncomingSimplices`, `IncomingTree`, `IndexedPrisms`, `Interchange`, `InternalHomd`, `InternalHomdAction`, `IntervalReconstruction`, `IntervalTranspose`, `IntrinsicCells`, `IntrinsicHom`, `InverseClosure`, `InverseImage`, `InverseProduct`, `InverseTree`, `IsoCell`, `IsomorphismWitness`, `Iteration`, `Joint`, `JointRepresentation`, `LabelAction`, `LabelMovement`, `LabelTransport`, `Later`, `LaxFunctor`, `LiftChoice`, `LocalAction`, `LocalEquivalence`, `LocalExamples`, `LocalHoms`, `LocalLayer`, `LocalMaps`, `LocalOperations`, `LocalSkew`, `LoopProbe`, `LowerComparison`, `LowerExamples`, `LowerModels`, `MarkedFilling`, `MarkedSimplicialAction`, `MarkedSite`, `MixedAction`, `MixedComparison`, `MixedRecovery`, `MonadLaxBridge`, `MovementGeometry`, `MovementHom`, `MovingAction`, `MovingFlags`, `MovingHom`, `MovingLocalAction`, `MovingProjection`, `MovingSite`, `NativeAction`, `NativeCommaAndChevalleyAdjunctions`, `NativeConcreteCategoriesAndAlgebraicSIP`, `NativeContra`, `NativeHomd`, `NativeInfinityOneCategoriesAndSIP`, `NativeMarked`, `NativePasting`, `NativeSquare`, `NativeWeakPathAndSpanPseudoCat`, `NaturalAction`, `NaturalDiagram`, `NormalSkew`, `NormalTriangle`, `ObserveNative`, `OffDiagonalConventions`, `OrderedActions`, `OrderedAxes`, `OrderedColumns`, `OrderedCrossings`, `OrderedDiagonal`, `OrderedFibre`, `OrderedIntervals`, `OrderedModels`, `OrderedProjection`, `Oriented`, `OrientedColumn`, `OutgoingData`, `OutgoingExtension`, `OutgoingImages`, `OutgoingTree`, `ParameterAction`, `ParameterPaths`, `ParameterProjections`, `ParameterSections`, `PathActions`, `PathAssociahedron`, `PathCell`, `PathColumns`, `PathExtension`, `PathIdentity`, `PathImage`, `PathInclusion`, `PathInstances`, `PathInterpreter`, `PathLift`, `PathPasting`, `PathPresentation`, `PathSliceChange`, `PathSliceImage`, `PathSliceWitness`, `PathSteps`, `PathUnivalence`, `PathWitness`, `PointIso`, `PointwisePaths`, `PostAction`, `Prescribed`, `PseudoAction`, `PseudoOperations`, `PseudoPaste`, `ReflectIso`, `RelativeAction`, `RepeatedMovement`, `RepresentableExtension`, `RepresentedAction`, `RetainImage`, `ReversibleEdge`, `RightFactor`, `SegalSpaces`, `SignedAction`, `SignedChange`, `SignedColumn`, `SignedComposition`, `SignedMaps`, `SignedRestriction`, `SignedSite`, `SignedTelescope`, `SimplicialAction`, `SimplicialLaxNerve`, `SimplicialPrisms`, `SimplicialRestriction`, `SkewCategory`, `SkewMap`, `SliceMaps`, `SpanBicategory`, `SquareCoherence`, `SquareModels`, `StableColumns`, `StrictImage`, `StrictPresentation`, `StrictSlice`, `StrictTransfer`, `SyntheticDisplayedAndChevalleyFibrations`, `TerminalAction`, `TerminalIndex`, `Transfer`, `TransferAction`, `TransferIso`, `TransforAction`, `TransforExamples`, `TransforHeight`, `TransforHomd`, `TransforLaws`, `TriangleAction`, `TriangleChange`, `TriangleInput`, `TruncatedTypes`, `TwoActions`, `UnitAction`, `UnivalentAndDisplayedBicategories`, `WeakActionCorrespondence`, `WeakAt`, `WeakExamples`, `WeakFibre`, `WeakFibreStep`, `WeakSimplices`, `WeakSquares`, `WeakTower`, `WeakTransformationsAndCaTTComparison`, `Weakening`, `WitnessAction`, `WitnessChoices`, `WitnessComposite`, `WitnessConstruction`, `WitnessDistinction`, `WitnessImage`, `WitnessMaps`, `WitnessPath`, `WitnessProjection`, `WitnessRestriction`, `WitnessReverse`, `WitnessTerms`
 
-#### `Paths` (50)
+#### `HoTT` (1)
 
-`ActionLaws`, `Actions`, `Based`, `BasedAction`, `BasedCoherence`, `Bisimulation`, `Boundaries`, `ChangingMark`, `ChangingSquare`, `Constructors`, `Context`, `Correspondence`, `Cube`, `Data`, `Direct`, `DirectedProduct`, `Elimination`, `FamilyAction`, `FamilyMarks`, `Frame`, `HigherUniverse`, `Identity`, `Interval`, `IntervalDecoder`, `Iterated`, `LiftPasting`, `Lists`, `Loops`, `MarkBoundary`, `MarkedTransport`, `Modification`, `OutgoingDisk`, `Presentation`, `Reindex`, `RelatedInputs`, `RelationHeight`, `Telescope`, `TelescopeChoice`, `TelescopeStep`, `TelescopeSuffix`, `Transport`, `UniverseCells`, `UniverseDiagram`, `UniverseEdge`, `UniverseFace`, `UniverseLevels`, `UniversePrinciple`, `UniverseSquare`, `UniverseTransport`, `VaryingLifts`
+`Circle`
+
+#### `Native` (23)
+
+`Action`, `Automorphism`, `Based`, `Cancellation`, `ChangingMaps`, `Codes`, `Comparisons`, `Degree`, `Disk`, `DiskInverse`, `Display`, `EquivalenceAction`, `Height`, `Labels`, `Literal`, `Observed`, `Poles`, `Quotient`, `Reindex`, `Rotation`, `Side`, `Universe`, `Values`
+
+#### `Paths` (52)
+
+`ActionLaws`, `Actions`, `Based`, `BasedAction`, `BasedCoherence`, `Bisimulation`, `Boundaries`, `ChangingMark`, `ChangingSquare`, `Constructors`, `Context`, `Correspondence`, `Cube`, `Data`, `Direct`, `DirectedProduct`, `Elimination`, `FamilyAction`, `FamilyMarks`, `Frame`, `HigherUniverse`, `Identity`, `Interval`, `IntervalDecoder`, `Iterated`, `LiftPasting`, `Lists`, `Loops`, `MarkBoundary`, `MarkedTransport`, `Modification`, `OutgoingDisk`, `Presentation`, `Reindex`, `RelatedAction`, `RelatedInputs`, `RelationHeight`, `Telescope`, `TelescopeChoice`, `TelescopeStep`, `TelescopeSuffix`, `Transport`, `UniverseAccess`, `UniverseCells`, `UniverseDiagram`, `UniverseEdge`, `UniverseFace`, `UniverseLevels`, `UniversePrinciple`, `UniverseSquare`, `UniverseTransport`, `VaryingLifts`
 
 #### `Realizability` (8)
 
 `BooleanUnivalence`, `ChurchThesisExtraction`, `ClassifierObstruction`, `DirectedTuringCats`, `EffectiveAnalysisAlgebra`, `EffectiveTopos`, `HigherAssemblies`, `InternalDominances`
 
-#### `Yoneda` (153)
+#### `Yoneda` (156)
 
-`ActualNat`, `AlongSquare`, `Anchor`, `AnchorLeg`, `ArrowMap`, `AtInterval`, `AtSection`, `AxisCells`, `BaseChange`, `BaseHorn`, `BasedModel`, `CancelLeg`, `CategoryAction`, `ChangeSize`, `Classify`, `Coherent`, `CoherentProjection`, `CoherentRestriction`, `CoherentSections`, `CoherentYoneda`, `ColumnCoordinates`, `CompareMotion`, `ConeAction`, `ConeEvaluation`, `ConeMovements`, `ConeNaturality`, `ConeRestriction`, `Coslice`, `CrossFromExchange`, `Decoder`, `DiagramAction`, `DirectComparison`, `DirectEvaluation`, `DirectMove`, `DirectRestriction`, `DirectSpace`, `DirectSquare`, `DirectWeight`, `DirectedTriangles`, `DirectedYoneda`, `EvaluationTriangle`, `EvaluationUnit`, `EveryInput`, `ExchangeArguments`, `ExtensionTriangle`, `FibreFace`, `FibreLaws`, `FinalDiagram`, `FinalPower`, `FinalSpaces`, `FixedLiftReflection`, `FullFaith`, `HornFibre`, `IntervalYoneda`, `InverseFibres`, `LaxTriangle`, `LiftCriterion`, `LiftFaces`, `LiftMarks`, `LiftSquare`, `LocalFibre`, `LocalLiftTest`, `LocalUnivalence`, `MapBeta`, `MapFrames`, `Marked`, `MarkedCone`, `MarkedConstant`, `MixedCell`, `MixedChoice`, `ModificationPaths`, `MovingPoint`, `NativeSection`, `NaturalFaces`, `NaturalInterval`, `NaturalOperations`, `NaturalSpace`, `NaturalTests`, `OutgoingLiftDetection`, `OverPaths`, `ParameterFrame`, `Parameters`, `PathBox`, `PathCriterion`, `PathTarget`, `PathVolume`, `PointAction`, `Power`, `PowerChange`, `PowerCone`, `Presented`, `RaiseDiagrams`, `RawWeight`, `ReflectArrows`, `ReflectionOnCells`, `ReindexProduct`, `ReindexProof`, `RelativeHorn`, `RelativeUnivalence`, `RepresentedTower`, `ResidualChecks`, `Restrict`, `RestrictionBridge`, `RestrictionLaws`, `ReturnFrame`, `RowComparison`, `SectionAction`, `SignedLift`, `SignedTotal`, `SizedCoherence`, `SpaceChange`, `SpaceClassifier`, `SpaceComparison`, `SpaceHom`, `SpacePoint`, `SpaceSquare`, `SpaceTriangle`, `SpaceVariation`, `SpaceWeight`, `SpaceYoneda`, `SplitAction`, `StableInput`, `TestedChange`, `TestedSquare`, `TestedYoneda`, `TetraImage`, `Total`, `TotalImage`, `TotalPaste`, `TransformationCell`, `TransformationFamilies`, `TriangleTransfer`, `UndoRestriction`, `UniqueTarget`, `UnitAgreement`, `UnitEquivalence`, `UnitMotion`, `UnivalentSections`, `VaryingDiagram`, `VaryingInput`, `VolumeAction`, `WeakChange`, `WeakCone`, `WeakDiagrams`, `WeakExtension`, `WeakLiftDetection`, `WeakNaturality`, `WeakYoneda`, `WeightChange`, `WeightedAction`, `WeightedLift`, `WholePrecomposition`, `WholeReturn`
+`ActualNat`, `AlongSquare`, `Anchor`, `AnchorLeg`, `ArrowMap`, `AtInterval`, `AtSection`, `AxisCells`, `BaseChange`, `BaseHorn`, `BasedModel`, `CancelLeg`, `CategoryAction`, `ChangeSize`, `Classify`, `Coherent`, `CoherentProjection`, `CoherentRestriction`, `CoherentSections`, `CoherentYoneda`, `ColumnCoordinates`, `CompareMotion`, `ConeAction`, `ConeEvaluation`, `ConeMovements`, `ConeNaturality`, `ConeRestriction`, `Coslice`, `CrossFromExchange`, `Decoder`, `DiagramAction`, `DirectComparison`, `DirectEvaluation`, `DirectMove`, `DirectRestriction`, `DirectSpace`, `DirectSquare`, `DirectWeight`, `DirectedTriangles`, `DirectedYoneda`, `EvaluationTriangle`, `EvaluationUnit`, `EveryInput`, `ExchangeArguments`, `ExtensionTriangle`, `FibreFace`, `FibreLaws`, `FinalDiagram`, `FinalPower`, `FinalSpaces`, `FixedLiftReflection`, `FullFaith`, `HornFibre`, `IntervalYoneda`, `InverseFibres`, `LaxTriangle`, `LiftCriterion`, `LiftFaces`, `LiftMarks`, `LiftSquare`, `LocalFibre`, `LocalFibreBase`, `LocalLiftTest`, `LocalUnivalence`, `MapBeta`, `MapFrames`, `Marked`, `MarkedCone`, `MarkedConstant`, `MixedCell`, `MixedChoice`, `ModificationPaths`, `MovingPoint`, `NativeSection`, `NaturalFaces`, `NaturalInterval`, `NaturalOperations`, `NaturalSpace`, `NaturalTests`, `OutgoingLiftDetection`, `OverPaths`, `ParameterFrame`, `Parameters`, `PathBox`, `PathCriterion`, `PathTarget`, `PathVolume`, `PointAction`, `Power`, `PowerChange`, `PowerCone`, `Presented`, `RaiseDiagrams`, `RawWeight`, `ReflectArrows`, `ReflectionOnCells`, `ReindexProduct`, `ReindexProof`, `RelativeHorn`, `RelativeUnivalence`, `RepresentedTower`, `ResidualChecks`, `Restrict`, `RestrictionBridge`, `RestrictionLaws`, `ReturnFrame`, `RowComparison`, `SectionAction`, `SignedLift`, `SignedTotal`, `SizedCoherence`, `SpaceChange`, `SpaceClassifier`, `SpaceComparison`, `SpaceCone`, `SpaceHom`, `SpacePoint`, `SpaceSquare`, `SpaceTriangle`, `SpaceVariation`, `SpaceView`, `SpaceWeight`, `SpaceYoneda`, `SplitAction`, `StableInput`, `TestedChange`, `TestedSquare`, `TestedYoneda`, `TetraImage`, `Total`, `TotalImage`, `TotalPaste`, `TransformationCell`, `TransformationFamilies`, `TriangleTransfer`, `UndoRestriction`, `UniqueTarget`, `UnitAgreement`, `UnitEquivalence`, `UnitMotion`, `UnivalentSections`, `VaryingDiagram`, `VaryingInput`, `VolumeAction`, `WeakChange`, `WeakCone`, `WeakDiagrams`, `WeakExtension`, `WeakLiftDetection`, `WeakNaturality`, `WeakYoneda`, `WeightChange`, `WeightedAction`, `WeightedLift`, `WholePrecomposition`, `WholeReturn`
 
 ## 4. CLI (`endash`) & MCP Server (`endash-mcp`)
 
-### Ordinary path induction
+### Computational paths in directed families
 
-The default profile checks directed arguments, weak maps and coherent
-transformations. For ordinary paths, select the profile for the entire
-import graph. From the root of the exported repository run
+The same judgment applies to the entire import graph. The two commands
+below check an incoming comparison and compute an outgoing label.
 
 ```sh
-node prebuilt/endash-cli.cjs check --ordinary-paths stdlib/ordinary/Native/Degree.en
-node prebuilt/endash-cli.cjs axioms --ordinary-paths Native.Universe Native.univalence
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.direct
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.constant
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.answer
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.again
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Observed 'Distinguish.n Distinguish.inverseTurn'
+node prebuilt/endash-cli.cjs check Foundations.Winding
+node prebuilt/endash-cli.cjs eval Foundations.CircleFamily 'Circle.encodeBase SpaceLabels.control'
+```
+
+The second command returns `inl 2`. In the incoming calculation,
+`LabelWinding.signalValue` supplies the equality of paths that
+gives the winding. The family is defined in `Foundations.Family`.
+The two labels are in `Foundations.CircleFamily`. Both files are
+under `stdlib/en/Foundations/`.
+
+For `D : I -> Type` the action on a path p is transport along
+`ap D p`. The library forms the weak map by composing `WPathMap`
+with `SpaceCore`. At a fixed type T, an incoming object over x
+is a map from T to D(x). An outgoing object is a map from D(x)
+to T. Over p the incoming comparison uses postcomposition with
+transport. The outgoing comparison uses precomposition.
+
+Use `onMovement` for the action of a dependent function and
+`pathGraph` for its lift to the total space. At the next Hom,
+a WPath gives the path category on the actual identity type.
+The index in `WPath.{1}` records size and places no truncation
+bound on the carrier. The ordinary path of types for an equivalence
+uses the graph proof and its two trusted telescope operations.
+The default loader reads `stdlib/en/`. In Node and browser clients
+use `new ModuleLoader()` and `loadVerifiedElabSnapshot(bytes)`.
+A full snapshot has format `endash-unified-snapshot-v1`. Recheck
+older sources using this judgment. Cartesian application requires
+a strict presentation. An arbitrary type supplies a weak path
+category.
+
+### Ordinary path induction
+
+From the root of the exported repository run
+
+```sh
+node prebuilt/endash-cli.cjs check stdlib/en/Native/Degree.en
+node prebuilt/endash-cli.cjs axioms Native.Universe Native.univalence
+node prebuilt/endash-cli.cjs eval Native.Literal Literal.direct
+node prebuilt/endash-cli.cjs eval Native.Literal Literal.constant
+node prebuilt/endash-cli.cjs eval Native.Degree Measure.answer
+node prebuilt/endash-cli.cjs eval Native.Degree Measure.again
+node prebuilt/endash-cli.cjs eval Native.Observed 'Distinguish.n Distinguish.inverseTurn'
 ```
 
 The axiom report is empty. The trusted signature includes contraction
 and exchange of telescopes with transport laws of univalence strength.
 The evaluations give `false`, `8`, `inl 4`, `inl 8` and `inr 0` in order.
-The last three encode winding numbers 4, 8 and −1. Only `check`,
-`axioms` and `eval` accept `--ordinary-paths`. Axioms, directed imports
-and `--allow-axioms` are forbidden in this profile.
-
-The ordinary graph shares source text with the directed library but
-checks it independently. Use `stdlib/ordinary/Paths/Data.en` in place
-of the directed root of the same module name. For an in-memory loader
-pass `{ ordinaryPaths: true }` to `ModuleLoader` and to
-`loadVerifiedElabSnapshot`. Ordinary full snapshots use
-`endash-ordinary-snapshot-v1`. Directed deltas cannot supply these proofs.
+The last three encode winding numbers 4, 8 and −1. These
+examples share the prelude and loader with directed clients.
+The checker rejects unproved global axioms.
 
 ### 4.1 CLI Subcommands
 ```text
-endash check <file.en | Module.Id> [--ordinary-paths] [--include <dir>] [--strict-axioms | --allow-axioms] [--json]
+endash check <file.en | Module.Id> [--include <dir>] [--json]
 endash goals <file.en> <line>:<col> [--include <dir>] [--json]
-endash axioms <file.en | Module.Id> [declName] [--ordinary-paths] [--include <dir>] [--json]
-endash eval <file.en | Module.Id> "<expr>" [--ordinary-paths] [--include <dir>] [--json]
+endash axioms <file.en | Module.Id> [declName] [--include <dir>] [--json]
+endash eval <file.en | Module.Id> "<expr>" [--include <dir>] [--json]
 endash cas p1 <twist> [--field Q|F2] [--json]
 endash cas snf "<json-2d-array>" [--ring Z|Q|F2] [--json]
 endash tags [filter] [--module <file.en|Module.Id>] [--namespace <ns>] [--json]
@@ -814,7 +863,7 @@ Exposed MCP tools:
   - `createVerifier(stdlibSnapshotJson, options?)` — Zero-trust challenge/proof verifier (`{ enEnsnapBundle?: string }` enables importing all 554 `.en` library modules).
   - `inspectModuleSource(source, moduleName?, loader?)`, `inspectGoalsAt(source, line, col, options?)`, `runTacticProbe(options)`.
   - `ModuleLoader`, `MemoryModuleProvider`, `VerifiedStdlibBundleCache`, `VerifiedEnEnsnapBundleCache`, `parseEnModule`.
-  - `serializeElabSnapshot` and `loadVerifiedElabSnapshot` for full snapshots. The ordinary profile requires explicit selection on replay.
+  - `serializeElabSnapshot` and `loadVerifiedElabSnapshot` for full snapshots. Replay uses the default v3 kernel.
   - `basedFamily` and `basedElimination` build ordinary terms for structured motives. Import `Native.Based` before checking the result.
 - **Node Filesystem & Build Entry (`@hotdocx/endash-kernel/node`)**:
   - `NodeFsModuleProvider`, `buildEnPackage`, `buildEnLibraryEnsnapBundle`, `checkBookSeries`, `buildBookSeriesSite`, `queryBookSeries`, `runEndashCli`, `EndashMcpServer`, `startStdioMcpServer`.

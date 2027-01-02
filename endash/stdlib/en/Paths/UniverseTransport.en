@@ -1,6 +1,6 @@
 /- A path of small types as a fibre equivalence. The two directions
    of transport are visible even when the path is a variable. -/
-import Init.Prelude
+import Paths.UniverseAccess
 namespace UniverseTransport
 
 theorem direct (A B : Type) (e : A ≃ B) (x : A) : coe (ua e) x = e.fst x := rfl
@@ -27,8 +27,8 @@ theorem agree (A B : Type) (p : A = B) : expose A B p = Equiv.fromPath A B p :=
   Eq.rec.{1,0} Type A (fun C q => expose A C q = Equiv.fromPath A C q) rfl B p
 
 theorem toPath (A B : Type) (p : A = B) : ua (expose A B p) = p :=
-  let F := fun^f (e : Path (A ≃ B)) : Path (A = B) => ua e
-  Eq.trans (F.map1 (expose A B p) (Equiv.fromPath A B p) (agree A B p)) (Equiv.pathRoundTrip A B p)
+  Eq.trans (PathAccess.ap.{1} (A ≃ B) (A = B) (Equiv.ua A B)
+    (expose A B p) (Equiv.fromPath A B p) (agree A B p)) (Equiv.pathRoundTrip A B p)
 
 theorem toMap (A B : Type) (e : A ≃ B) : expose A B (ua e) = e :=
   Eq.trans (agree A B (ua e)) (Equiv.equivalenceRoundTrip A B e)
@@ -60,7 +60,7 @@ def paths (A B : Type) (p q : A = B) (h : forall (a : A), coe p a = coe q a) : p
   let r : e.fst = d.fst := by
     funext a
     exact h a
-  let F := fun^f (t : Path (A ≃ B)) : Path (A = B) => ua t
-  Eq.trans (Eq.symm (toPath A B p)) (Eq.trans (F.map1 e d (byMap A B e d r)) (toPath A B q))
+  Eq.trans (Eq.symm (toPath A B p))
+    (Eq.trans (PathAccess.ap.{1} (A ≃ B) (A = B) (Equiv.ua A B) e d (byMap A B e d r)) (toPath A B q))
 
 end UniverseTransport

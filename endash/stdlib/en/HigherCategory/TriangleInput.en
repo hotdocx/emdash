@@ -12,28 +12,43 @@ def Points.{j,k} (A : StrictCat j) (B : StrictCat k) : Type (max j k) :=
 def Ends.{j} (A : StrictCat j) : Type j :=
   Sigma (x : Obj A), Sigma (y : Obj A), Sigma (_ : Obj (Hom A x y)), Obj (Hom A x y)
 
+-- An ordinary function on each space of changes is a family of
+-- points. Index it by the change itself, as well as its two ends.
+-- Only evaluation at the terminal point is Cartesian.
+def Changes.{j} (A : StrictCat j) : Type j :=
+  Sigma (i : Ends.{j} A), Obj (Hom (Hom A i.fst i.snd.fst) i.snd.snd.fst i.snd.snd.snd)
+
 def Families.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
-  forall (i : Ends.{j} A),
+  forall (s : Changes.{j} A),
+    let i := s.fst
     let x := i.fst
     let y := i.snd.fst
-    let p := i.snd.snd.fst
-    let q := i.snd.snd.snd
     let H := F.snd x y
-    Functor (Path (Obj (Hom (Hom A x y) p q)))
-      (Path (Obj (Hom (Hom B (F.fst x) (F.fst y)) (H p) (H q))))
+    Functor TerminalCat (Hom (Hom B (F.fst x) (F.fst y)) (H i.snd.snd.fst) (H i.snd.snd.snd))
 
 def Unital.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
   WithValues (Families.{j,k} A B F)
     (fun s =>
-      let x := s.fst.fst
-      let y := s.fst.snd.fst
-      let q := s.fst.snd.snd.snd
-      (((x,(y,(q,q))),idCat (Hom A x y) q),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
+    let i := s.fst.fst
+    let x := i.fst
+    let y := i.snd.fst
+    let q := i.snd.snd.snd
+    ((((x,(y,(q,q))),idCat (Hom A x y) q),tt),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
     (fun s =>
-      let x := s.fst.fst
-      let y := s.fst.snd.fst
-      let q := s.fst.snd.snd.snd
-      (((x,(y,(q,q))),idCat (Hom A x y) q),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
+    let i := s.fst.fst
+    let x := i.fst
+    let y := i.snd.fst
+    let q := i.snd.snd.snd
+    ((((x,(y,(q,q))),idCat (Hom A x y) q),tt),idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y q)))
+
+def move.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) (D : Unital.{j,k} A B F)
+    (x y : Obj A) (p q : Hom A x y) (a : Hom (Hom A x y) p q) :=
+  (atIndex (Unital.{j,k} A B F) D ((x,(y,(p,q))),a)).map0 tt
+
+theorem unit.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) (D : Unital.{j,k} A B F)
+    (x y : Obj A) (p : Hom A x y) :
+  move.{j,k} A B F D x y p p (idCat (Hom A x y) p) =
+    idCat (Hom B (F.fst x) (F.fst y)) (F.snd x y p) := rfl
 
 def Comparisons.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Points.{j,k} A B) : Type (max j k) :=
   forall (x y z : Obj A) (f : Hom A x y) (g : Hom A y z),
@@ -55,8 +70,8 @@ def apply.{j,k} (A : StrictCat j) (B : StrictCat k) (T : Data.{j,k} A B)
   let p := compCat A t.snd u.fst
   let F := T.fst
   let K : StrictCat k := Hom B (F.fst x) (F.fst z)
-  let change := atIndex (Unital.{j,k} A B F) T.snd.fst (x,(z,(p,s.snd)))
-  (F.snd x y u.fst,compCat K (change.map0 u.snd) (T.snd.snd x y z u.fst t.snd))
+  let change := move.{j,k} A B F T.snd.fst x z p s.snd u.snd
+  (F.snd x y u.fst,compCat K change (T.snd.snd x y z u.fst t.snd))
 
 def Local.{j,k} (A : StrictCat j) (B : StrictCat k) (P : Obj A -> Obj B) : Type (max j k) :=
   forall (x y : Obj A), Functor (Hom A x y) (Hom B (P x) (P y))
@@ -70,14 +85,15 @@ def pack.{j,k} (A : StrictCat j) (B : StrictCat k)
     (m : Comparisons.{j,k} A B (points.{j,k} A B P F)) : Data.{j,k} A B :=
   let D := points.{j,k} A B P F
   let Z := Unital.{j,k} A B D
-  let v := setAt Z (fun s =>
+  let v := setAt Z (fun mark =>
+    let s := mark.fst
     let x := s.fst
     let y := s.snd.fst
     let p := s.snd.snd.fst
     let q := s.snd.snd.snd
     let H := F x y
-    fun^f (a : Path (Obj (Hom (Hom A x y) p q))) :
-      Path (Obj (Hom (Hom B (P x) (P y)) (H.map0 p) (H.map0 q))) => H.map1 p q a)
+    fun^f (_ : TerminalCat) : Hom (Hom B (P x) (P y)) (H.map0 p) (H.map0 q) =>
+      H.map1 p q mark.snd)
   (D,(v,m))
 
 def strict.{j,k} (A : StrictCat j) (B : StrictCat k) (F : Functor A B) : Data.{j,k} A B :=

@@ -11,7 +11,7 @@ namespace SpaceVariation
 def T (K : WeakCat 0) (U : Type) (Q : Diag K) := SpaceSquare.T K (delta K U) Q
 
 def weight (K : WeakCat 0) (U V : Type) :=
-  WeakCone.send.{1,1} Sp (SpaceSquare.M K) (ConeRestriction.delta.{0,1} K B) U V
+  WeakCone.send.{1,1} Sp (SpaceSquare.M K) (SpaceCone.diagonal K) U V
 
 def pre (K : WeakCat 0) (U V : Type) (Q : Diag K) (f : U -> V) :
     Marked.Map.{1,1} (T K V Q) (T K U Q) :=

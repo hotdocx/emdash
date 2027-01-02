@@ -30,6 +30,7 @@ import {
   eqSym,
   eqTrans,
   fstG,
+  globalRef,
   grpdU,
   inl,
   inr,
@@ -62,6 +63,7 @@ import {
   tt,
   uaG,
   unitG,
+  unitPath,
   v as varRef,
   wElim,
   wSup,
@@ -71,6 +73,7 @@ import {
 import { E, ElabTerm } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
+import { mkInverseData } from './equiv';
 import { installEquivalenceOperations } from './equivalence_api';
 import {
   MType,
@@ -155,15 +158,12 @@ export function installPrelude(env: ElabEnv): ElabEnv {
     ),
   });
 
-  // In the ordinary profile Unit is the outgoing total at true.
-  const unitPath = (x: Term) => eqJ(boolG, boolTrue, ['b', 'p'], (b, p) =>
-    eqG(unitG, tt, pairG('y', boolG, y => eqG(boolG, boolTrue, y), b, p)),
-    refl(unitG, tt), fstG(x), sndG(x));
+  // Unit is the outgoing total at true.
   elabTheorem(env, {
     name: 'Unit.isProp',
     ty: E.app('IsProp', E.unit()),
-    proof: env.globals.ordinary ? E.core(lamG('x', unitG, x => lamG('y', unitG, y =>
-      eqTrans(unitG, x, tt, y, unitPath(y), eqSym(unitG, tt, x, unitPath(x)))))) : E.fn(['x', 'y'], E.rfl()),
+    proof: E.core(lamG('x', unitG, x => lamG('y', unitG, y =>
+      eqTrans(unitG, x, tt, y, unitPath(y), eqSym(unitG, tt, x, unitPath(x)))))),
   });
 
   // General congruence `congrArg : {α β : Type} -> (f : α -> β) -> {a1 a2 : α} -> a1 = a2 -> f a1 = f a2`
@@ -837,7 +837,6 @@ export function installPrelude(env: ElabEnv): ElabEnv {
 
   // Init.Ordinary provides data through integers. In particular no
   // truncation or legacy universe operation is installed in this profile.
-  if (env.globals.ordinary) return env;
 
   // ==========================================================================
   // 5. `Decidable P := Sum (Not P) P` & `ite` / `dite`
@@ -1258,6 +1257,19 @@ export function installPrelude(env: ElabEnv): ElabEnv {
     body: E.app(E.core(isTruncCoreBody), E.ident('d'), E.ident('A')),
     transparency: 'reducible',
   });
+
+  // Native.Universe itself imports this initial fragment. Install the
+  // closure proofs only after the graph construction has been checked.
+  return env;
+}
+
+export function installHigherData(env: ElabEnv, isTruncCoreBody: Term = globalRef('IsTruncFromProp')): ElabEnv {
+  // Only a path between the two types is needed for closure. In the
+  // unified signature use the actual graph path for the given inverse
+  // data. It has no dependency on the directed decoder.
+  const classify = (X: Term, Y: Term, f: Term, g: Term, s: Term, t: Term) =>
+    appG(globalRef('Native.raw'), X, Y,
+      appG(globalRef('Equiv.ofInverseData'), X, Y, mkInverseData(X, Y, f, g, s, t)));
 
   elabDef(env, {
     name: 'Trunc',
@@ -1738,37 +1750,9 @@ export function installPrelude(env: ElabEnv): ElabEnv {
   });
 
   // 3. `IsTruncFromProp d Unit` for all `d : Nat`
-  const isTruncUnitCore = lamG('d', natG, (d) =>
-    natElim(
-      'n',
-      (n) => appG(isTruncCoreBody, n, unitG),
-      lamG('x', unitG, (x) => lamG('y', unitG, (y) => refl(unitG, x).tag === 'refl' ? refl(unitG, tt) : refl(unitG, y))),
-      ['k', 'ih'],
-      (k, ih) =>
-        lamG('x', unitG, (x) =>
-          lamG('y', unitG, (y) => {
-            const eqUU = eqG(unitG, x, y);
-            const toFn = lamG('_p', eqUU, () => tt);
-            const fromFn = lamG('_u', unitG, () => refl(unitG, tt));
-            const retr = lamG('_u', unitG, () => refl(unitG, tt));
-            const sect = lamG('p', eqUU, (p) =>
-              eqJ(
-                unitG,
-                x,
-                ['z', 'pz'],
-                (z, pz) => eqG(eqG(unitG, x, z), refl(unitG, tt), pz),
-                refl(eqG(unitG, x, x), refl(unitG, tt)),
-                y,
-                p,
-              ),
-            );
-            const uaEq = uaG(0, unitG, eqUU, fromFn, toFn, retr, sect);
-            return appG(isTruncTransportCore, k, unitG, eqUU, uaEq, ih);
-          }),
-        ),
-      d,
-    ),
-  );
+  const isTruncUnitCore = lamG('d', natG, d =>
+    natElim('n', n => appG(isTruncCoreBody, n, unitG), globalRef('Unit.isProp'),
+      ['k', 'ih'], (k, ih) => appG(globalRef('IsTruncFromProp.succ'), k, unitG, ih), d));
 
   elabTheorem(env, {
     name: 'IsTruncFromProp.unit',
@@ -1840,7 +1824,7 @@ export function installPrelude(env: ElabEnv): ElabEnv {
                       p,
                     ),
                   );
-                  const uaPath = uaG(0, homTy, eqFG, toFn, fromFn, retr, sect);
+                  const uaPath = classify(homTy, eqFG, toFn, fromFn, retr, sect);
                   const homTrunc = appG(
                     ih,
                     A,
@@ -2135,7 +2119,7 @@ export function installPrelude(env: ElabEnv): ElabEnv {
                       );
                       return appG(stepP, sndG(v), sndG(pq));
                     });
-                    const uaCode = uaG(0, codeTy, eqUV, toFn, fromFn, retr, sect);
+                    const uaCode = classify(codeTy, eqUV, toFn, fromFn, retr, sect);
                     const codeTrunc = appG(
                       ih,
                       eqG(A, fstG(u), fstG(v)),

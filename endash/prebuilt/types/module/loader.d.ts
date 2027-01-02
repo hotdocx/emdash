@@ -8,6 +8,7 @@
  * snapshot caching.
  */
 import { GlobalDeclKind, SerializedModuleDeltaSnapshot, VerifiedEnEnsnapBundleCache, VerifiedStdlibBundleCache } from '../cache/core_snapshot';
+import { SignatureOptions } from '../ast';
 import { ElabEnv } from '../elab/env';
 import { OperatorTable } from '../parser/pratt';
 import { CommandOutput, ModuleRunOptions, ModuleRunResult } from './desugar';
@@ -37,6 +38,7 @@ export declare class MemoryModuleProvider implements ModuleSourceProvider {
     delete(moduleId: string): void;
 }
 export declare const ALL_BUILTIN_STDLIB_MODULES: readonly string[];
+export declare function nativeSourceModules(): readonly string[];
 export interface EnElaborationMemoEntry {
     readonly delta: SerializedModuleDeltaSnapshot;
     readonly outputs: readonly CommandOutput[];
@@ -75,11 +77,8 @@ export declare function preloadHostBundles(): void;
  * Elaborate all built-in stdlib modules from scratch (ignoring any disk snapshot)
  * for snapshot generation and full uncached conformance verification.
  */
-export declare function buildAllFreshStdlibSnapshots(): readonly {
-    readonly moduleId: string;
-    readonly env: ElabEnv;
-    readonly operators: OperatorTable;
-}[];
+export declare function buildAllFreshStdlibSnapshots(): readonly CompiledModuleSnapshot[];
+export declare function withFreshLibrary<T>(run: () => T): T;
 export interface CompiledModuleSnapshot {
     readonly moduleId: string;
     readonly sourceKey: string;
@@ -103,20 +102,21 @@ export declare class ModuleLoader {
     private readonly _providers;
     private readonly _compiledCache;
     private readonly _headers;
-    private readonly ordinary;
-    private readonly ordinarySources?;
-    private ordinaryPrelude?;
-    private ordinaryCircle?;
-    constructor(providers?: readonly ModuleSourceProvider[], options?: {
-        ordinaryPaths?: boolean;
-    });
+    private readonly signature;
+    private readonly embeddedSources;
+    private readonly nativeData;
+    constructor(providers?: readonly ModuleSourceProvider[], options?: SignatureOptions);
     private sourceEnv;
     private builtin;
     private resolveEntry;
     prepareSource(id: string, source: string, frozen?: ElabEnv, file?: string): {
         base: ElabEnv;
         parsed: import("..").SurfaceModule;
-        check: (options?: Pick<ModuleRunOptions, "allowIncompleteProofs" | "onTacticStep">) => ModuleRunResult;
+        check: (hooks?: Pick<ModuleRunOptions, "allowIncompleteProofs" | "onTacticStep">) => ModuleRunResult;
+        specification: () => {
+            checked: ModuleRunResult;
+            goals: import("./desugar").ChallengeGoal[];
+        };
     };
     evictModule(moduleId: string): void;
     loadModuleReadOnly(moduleId: string): CompiledModuleSnapshot;

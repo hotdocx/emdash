@@ -120,9 +120,9 @@ theorem crossing (h : IsIso WalkingArrow WalkingArrow.zero WalkingArrow.one
     (observe WalkingArrow WalkingArrow.zero WalkingArrow.one WalkingArrow.seg)) :
     Empty := WalkingArrow.seg_not_isIso h
 
-theorem loop (h : observe (Path Circle) Circle.base Circle.base Circle.loop =
-                  observe (Path Circle) Circle.base Circle.base rfl) :
-    Empty := Circle.loop_ne_refl h
+theorem loop (h : observe LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+                  observe LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) :
+    Empty := LoopProbe.distinct h
 
 -- A triangle image is obtained by projecting an actual slice
 -- movement. Its base action and local action remain available.
@@ -227,7 +227,7 @@ def stages (X : Type) (A B : X -> StrictCat 0) (F : forall (x : X), Functor (A x
 theorem parameter (X : Type) (A B : X -> StrictCat 0) (F : forall (x : X), Functor (A x) (B x))
     (x y : X) (p : x = y) :
   onMovement (stages X A B F) x y p =
-    (fun^m (v : Path X) : Path Geometry.Stage => stages X A B F v) x y p := rfl
+    Eq.ap.{1} X Geometry.Stage (stages X A B F) x y p := rfl
 
 theorem lift (K L : StrictCat 0) (F : Functor K L) (E : Functor L (CatCart 0))
     (x y : Obj K) (p : Hom K x y) (u : Obj (E.map0 (F.map0 x))) (v : Obj (E.map0 (F.map0 y)))

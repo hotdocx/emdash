@@ -25,10 +25,10 @@
       "bullets": [
         "A dependent movement pairs an earlier movement with a cell above it.",
         "`WeakMap` and `LaxMap` retain different comparison data. `WCoherent` selects the coherent transformations.",
-        "The `v2.8.0` specification covers a `34,978 LOC` checker and `220` Core constructors. The library and examples contain `22,217` declared names."
+        "The `v3.0.0` specification covers a `34,978 LOC` checker and `220` Core constructors. The library and examples contain `22,217` declared names."
       ],
       "narration": "A function can tell us what happens at each object. A directed map must also act on the arrows between those objects. In Endash we can bind the changing argument, keep its whole action, and repeat the operation inside another Hom.",
-      "bookProse": "The strict fragment computes by normalization. The weak fragment also permits a well-typed action to remain unevaluated. Both are checked as explicit terms. In the separate ordinary profile, path induction along Boolean negation sends true to false in the moving type and preserves eight in a constant family.",
+      "bookProse": "The strict fragment computes by normalization. The weak fragment also permits a well-typed action to remain unevaluated. Both are checked as explicit terms. The ordinary and unified signatures compute path induction along Boolean negation. The moving type sends true to false. A constant family preserves eight. In the unified signature the same transport acts inside a weak directed family.",
       "crossRefs": ["endash:Init.Prelude.congrArg", "endash:WType.rec", "endash:PropTrunc.empty_elim"]
     },
     {

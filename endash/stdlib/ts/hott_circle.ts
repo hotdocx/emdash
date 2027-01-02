@@ -96,7 +96,7 @@ export function pathLeftInvCancel(A: Term, u: Term, v: Term, r: Term): Term {
 }
 
 // This prefix uses only sums, naturals and ordinary path induction.
-// Both signatures use the same inverse data for the integer cover.
+// Native.Values supplies the inverse data for the integer cover.
 export function installIntegerShift(env: ElabEnv): void {
   const intTerm = sumG(natG, natG);
   env.withNamespace('Int', () => {
@@ -213,8 +213,6 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
   // 1. Signed Integer Automorphism (`Int.succ`, `Int.pred`, `Int.succEquiv`, `Int.isSet`)
   // ==========================================================================
 
-  const ordinary = env.globals.ordinary;
-  if (!ordinary) installIntegerShift(env);
   env.withNamespace('Int', () => {
     // Bijection `intToNat : Int -> Nat` (`inl n ↦ 2n`, `inr n ↦ 2n + 1`) or HoTT `Sum` encode-decode
     // gives constructive `Int.isSet : IsSetGrpd Int` without UIP!
@@ -265,7 +263,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
     elabTheorem(env, {
       name: 'nat_isSet',
       ty: E.core(isSetGrpdG(natG)),
-      proof: E.core(ordinary ? natIsSetFromUnit(globalRef('Unit.isProp')) : natIsSetProof),
+      proof: E.core(natIsSetFromUnit(globalRef('Unit.isProp'))),
     });
 
     const intReflCodeTerm = lamG('z', intTerm, (z) =>
@@ -646,24 +644,7 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       body: E.core(circleLoop),
     });
 
-    if (!ordinary) elabTheorem(env, {
-      name: 'isGroupoid',
-      ty: E.pi(
-        [E.exp('x', E.circle()), E.exp('y', E.circle())],
-        E.app('IsSetGrpd', E.eq(E.ident('x'), E.ident('y'), E.circle())),
-      ),
-      proof: E.core(circleIsGroupoid),
-    });
-
-    const uaSuccTerm = ordinary ? globalRef('NativeValues.step') : uaG(
-      0,
-      intTerm,
-      intTerm,
-      globalRef('Int.succ'),
-      globalRef('Int.pred'),
-      globalRef('Int.pred_succ'),
-      globalRef('Int.succ_pred'),
-    );
+    const uaSuccTerm = globalRef('NativeValues.step');
 
     const codeBodyTerm = lamG('x', circleG, (x) =>
       circleInd(1, '_', () => grpdU(0), intTerm, uaSuccTerm, x),
@@ -1329,13 +1310,6 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
       body: E.core(loopEquivIntTerm),
     });
 
-    // Categorical Path-groupoid view: `Obj(Hom(Path(Circle), base, base)) ≃ Int`
-    if (!ordinary) elabDef(env, {
-      name: 'homPathEquivInt',
-      ty: E.core(inverseDataG(objGrpd(homCat(pathCircleCat, circleBase, circleBase)), intTerm)),
-      body: E.ident('Circle.loopSpaceEquivInt'),
-    });
-
     // Independent proof of `IsSetGrpd (Circle.base = Circle.base)` transferred from `Int.isSet`
     elabTheorem(env, {
       name: 'loopSpace_isSet_fromEquiv',
@@ -1426,286 +1400,8 @@ export function installHottCircle(env: ElabEnv): ElabEnv {
         ),
       ),
     });
-
-    if (ordinary) return;
-
-    // Contrast with `WalkingEnd`: `Circle.loop` IS a categorical isomorphism in `Path(Circle)`!
-    const leftInvLawTy = eqG(
-      circleLoopSpaceG,
-      eqTrans(circleG, circleBase, circleBase, circleBase, invLoop, circleLoop),
-      refl(circleG, circleBase),
-    );
-    const rightInvLawTy = eqG(
-      circleLoopSpaceG,
-      eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, invLoop),
-      refl(circleG, circleBase),
-    );
-    elabTheorem(env, {
-      name: 'loop_isIso',
-      ty: E.core(isIsoCellG(pathCircleCat, circleBase, circleBase, circleLoop)),
-      proof: E.core(
-        {
-          tag: 'pair-grpd',
-          sym: { id: 990_001, name: 'g' },
-          fstTy: circleLoopSpaceG,
-          sndTy: {
-            tag: 'sigma-grpd',
-            sym: { id: 990_002, name: '_' },
-            fst: eqG(
-              circleLoopSpaceG,
-              eqTrans(circleG, circleBase, circleBase, circleBase, { tag: 'var', sym: { id: 990_001, name: 'g' } }, circleLoop),
-              refl(circleG, circleBase),
-            ),
-            snd: eqG(
-              circleLoopSpaceG,
-              eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, { tag: 'var', sym: { id: 990_001, name: 'g' } }),
-              refl(circleG, circleBase),
-            ),
-          },
-          fst: invLoop,
-          snd: pairNonDepG(
-            leftInvLawTy,
-            rightInvLawTy,
-            pathLeftInvCancel(circleG, circleBase, circleBase, circleLoop),
-            loopInvRightCancel,
-          ),
-        },
-      ),
-    });
   });
 
-  if (ordinary) return env;
-
-  // ==========================================================================
-  // 5. Three-Pillar Bridge: `WalkingEnd -> Path(Circle)` Group Completion & Monodromy
-  // ==========================================================================
-
-  env.withNamespace('WalkingEnd', () => {
-    // Canonical group-completion functor `WalkingEnd -> Path(Circle)` (`base ↦ base`, `loop ↦ loop`)
-    const toCircleFunTerm = walkingRec(0, pathCircleCat, circleBase, circleLoop);
-
-    elabDef(env, {
-      name: 'toCircleFun',
-      ty: E.core(objGrpd({ tag: 'functor-cat', mode: 'cart', dom: walkingEndCat, cod: pathCircleCat })),
-      body: E.core(toCircleFunTerm),
-    });
-
-    elabDef(env, {
-      name: 'toCircleHom',
-      ty: E.core(arrG(homBaseBaseG, circleLoopSpaceG)),
-      body: E.core(
-        lamG('p', homBaseBaseG, (p) =>
-          fappCell(walkingEndCat, pathCircleCat, globalRef('WalkingEnd.toCircleFun'), walkingBase, walkingBase, p),
-        ),
-      ),
-    });
-
-    // Judgmental generator action: `toCircleHom walkingLoop ≡ Circle.loop` by `refl`!
-    elabTheorem(env, {
-      name: 'toCircleHom_loop',
-      ty: E.core(
-        eqG(circleLoopSpaceG, appG(globalRef('WalkingEnd.toCircleHom'), walkingLoop), circleLoop),
-      ),
-      proof: E.core(refl(circleLoopSpaceG, circleLoop)),
-    });
-
-    // `toCircleHom (walkingPower n) = Circle.loopPowNat n`
-    const toCirclePowerProof = lamG('n', natG, (n) =>
-      natElim(
-        'k0',
-        (k0) =>
-          eqG(
-            circleLoopSpaceG,
-            appG(globalRef('WalkingEnd.toCircleHom'), appG(walkingPower, k0)),
-            appG(globalRef('Circle.loopPowNat'), k0),
-          ),
-        refl(circleLoopSpaceG, refl(circleG, circleBase)),
-        ['k', 'ih'],
-        // Because `walkingRec` distributes outward over Došen spines judgmentally,
-        // `toCircleHom (walkingLoop ∘ walkingPower k)` is JUDGMENTALLY `eqTrans circleLoop (toCircleHom (walkingPower k))`!
-        (k, ih) =>
-          eqAp(
-            circleLoopSpaceG,
-            circleLoopSpaceG,
-            lamG('q', circleLoopSpaceG, (q) =>
-              eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, q),
-            ),
-            appG(globalRef('WalkingEnd.toCircleHom'), appG(walkingPower, k)),
-            appG(globalRef('Circle.loopPowNat'), k),
-            ih,
-          ),
-        n,
-      ),
-    );
-
-    elabTheorem(env, {
-      name: 'toCircleHom_power',
-      ty: E.core(
-        piG('n', natG, (n) =>
-          eqG(
-            circleLoopSpaceG,
-            appG(globalRef('WalkingEnd.toCircleHom'), appG(walkingPower, n)),
-            appG(globalRef('Circle.loopPowNat'), n),
-          ),
-        ),
-      ),
-      proof: E.core(toCirclePowerProof),
-    });
-
-    elabTheorem(env, {
-      name: 'power_encode_roundtrip',
-      ty: E.core(
-        piG('p', homBaseBaseG, (p) =>
-          eqG(homBaseBaseG, appG(walkingPower, appG(walkingEncodeBase, p)), p),
-        ),
-      ),
-      proof: E.core(walkingPowerEncodeRoundtripProof),
-    });
-
-    // Commuting Group-Completion Encoding Square:
-    //   `Circle.encodeBase (WalkingEnd.toCircleHom p) = Int.ofNat (walkingEncodeBase p)`
-    const encodeBaseToCircleProof = lamG('p', homBaseBaseG, (p) => {
-      const n = appG(walkingEncodeBase, p);
-      const powN = appG(walkingPower, n);
-      // 1. `p = walkingPower n` (via `eqSym (WalkingEnd.power_encode_roundtrip p)`)
-      const pEqPow = eqSym(homBaseBaseG, powN, p, appG(globalRef('WalkingEnd.power_encode_roundtrip'), p));
-      const step1 = eqAp(
-        homBaseBaseG,
-        intTerm,
-        lamG('q', homBaseBaseG, (q) =>
-          appG(globalRef('Circle.encodeBase'), appG(globalRef('WalkingEnd.toCircleHom'), q)),
-        ),
-        p,
-        powN,
-        pEqPow,
-      );
-      // 2. `encodeBase (toCircleHom (walkingPower n)) = encodeBase (loopPowNat n)`
-      const step2 = eqAp(
-        circleLoopSpaceG,
-        intTerm,
-        globalRef('Circle.encodeBase'),
-        appG(globalRef('WalkingEnd.toCircleHom'), powN),
-        appG(globalRef('Circle.loopPowNat'), n),
-        appG(globalRef('WalkingEnd.toCircleHom_power'), n),
-      );
-      // 3. `encodeBase (loopPowNat n) = Int.ofNat n`
-      const step3 = appG(globalRef('Circle.encodeBase_loopPowNat'), n);
-
-      const lhs = appG(globalRef('Circle.encodeBase'), appG(globalRef('WalkingEnd.toCircleHom'), p));
-      const m1 = appG(globalRef('Circle.encodeBase'), appG(globalRef('WalkingEnd.toCircleHom'), powN));
-      const m2 = appG(globalRef('Circle.encodeBase'), appG(globalRef('Circle.loopPowNat'), n));
-      const rhs = appG(globalRef('Int.ofNat'), n);
-      return eqTrans(
-        intTerm,
-        lhs,
-        m2,
-        rhs,
-        step3,
-        eqTrans(intTerm, lhs, m1, m2, step2, step1),
-      );
-    });
-
-    elabTheorem(env, {
-      name: 'encode_toCircle_eq_ofNat',
-      ty: E.core(
-        piG('p', homBaseBaseG, (p) =>
-          eqG(
-            intTerm,
-            appG(globalRef('Circle.encodeBase'), appG(globalRef('WalkingEnd.toCircleHom'), p)),
-            appG(globalRef('Int.ofNat'), appG(walkingEncodeBase, p)),
-          ),
-        ),
-      ),
-      proof: E.core(encodeBaseToCircleProof),
-    });
-
-    // Monodromy restriction `(Circle -> G) -> Functor(WalkingEnd, Path(G))`
-    elabDef(env, {
-      name: 'restrictCircleMap',
-      ty: E.core(
-        piG('G', grpdU(0), (G) =>
-          arrG(
-            arrG(circleG, G),
-            objGrpd({ tag: 'functor-cat', mode: 'cart', dom: walkingEndCat, cod: pathCat(G) }),
-          ),
-        ),
-      ),
-      body: E.core(
-        lamG('G', grpdU(0), (G) =>
-          lamG('h', arrG(circleG, G), (h) =>
-            compFun(
-              walkingEndCat,
-              pathCircleCat,
-              pathCat(G),
-              pathMapFun(circleG, G, h),
-              globalRef('WalkingEnd.toCircleFun'),
-            ),
-          ),
-        ),
-      ),
-    });
-
-    // Judgmental monodromy beta on both base and loop (`refl`!):
-    elabTheorem(env, {
-      name: 'restrictCircleMap_base',
-      ty: E.core(
-        piG('G', grpdU(0), (G) =>
-          piG('h', arrG(circleG, G), (h) =>
-            eqG(
-              G,
-              fapp0(
-                walkingEndCat,
-                pathCat(G),
-                appG(globalRef('WalkingEnd.restrictCircleMap'), G, h),
-                walkingBase,
-              ),
-              appG(h, circleBase),
-            ),
-          ),
-        ),
-      ),
-      proof: E.core(
-        lamG('G', grpdU(0), (G) =>
-          lamG('h', arrG(circleG, G), (h) => refl(G, appG(h, circleBase))),
-        ),
-      ),
-    });
-
-    elabTheorem(env, {
-      name: 'restrictCircleMap_loop',
-      ty: E.core(
-        piG('G', grpdU(0), (G) =>
-          piG('h', arrG(circleG, G), (h) =>
-            eqG(
-              eqG(G, appG(h, circleBase), appG(h, circleBase)),
-              fappCell(
-                walkingEndCat,
-                pathCat(G),
-                appG(globalRef('WalkingEnd.restrictCircleMap'), G, h),
-                walkingBase,
-                walkingBase,
-                walkingLoop,
-              ),
-              eqAp(circleG, G, h, circleBase, circleBase, circleLoop),
-            ),
-          ),
-        ),
-      ),
-      proof: E.core(
-        lamG('G', grpdU(0), (G) =>
-          lamG('h', arrG(circleG, G), (h) =>
-            refl(
-              eqG(G, appG(h, circleBase), appG(h, circleBase)),
-              eqAp(circleG, G, h, circleBase, circleBase, circleLoop),
-            ),
-          ),
-        ),
-      ),
-    });
-
-    void tt;
-    void unitG;
-  });
-
+  // HoTT.Circle checks the directed generator against this cover in .en.
   return env;
 }

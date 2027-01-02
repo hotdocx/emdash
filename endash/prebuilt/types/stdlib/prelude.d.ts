@@ -14,8 +14,10 @@
  *   - Standard instances for `Unit`, `Bool`, `Nat`, `Int`, `Option`, `Prod`,
  *     `Sum`, `Subtype`, and `Fin`.
  */
+import { Term } from '../ast';
 import { ElabTerm } from '../elab/elab_ast';
 import { ElabEnv } from '../elab/env';
 import '../elab/typeclass';
 export declare function installPrelude(env: ElabEnv): ElabEnv;
+export declare function installHigherData(env: ElabEnv, isTruncCoreBody?: Term): ElabEnv;
 export type { ElabTerm };

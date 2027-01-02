@@ -5,7 +5,7 @@
  * inner canonical `VCatCore` paired with an exact `Duality` bitstream `{ diff, tail }`;
  * paths and directed cells use flat diagrammatic spines `x_0 --a_1--> ... --a_k--> x_k`.
  */
-import { CommaMode, DirectedHead, SigmaPolarity, TelescopeHead } from './ast';
+import { CommaMode, CoreSignature, DirectedHead, SigmaPolarity, TelescopeHead } from './ast';
 import { CatProfile, Duality, NonCartTransfMode, TransfMode } from './duality';
 export type VGluedStep = {
     readonly kind: 'app';
@@ -40,6 +40,7 @@ export type VGrpdCore = {
     readonly tag: 'v-empty';
 } | {
     readonly tag: 'v-unit';
+    readonly discrete?: boolean;
 } | {
     readonly tag: 'v-bool';
 } | {
@@ -289,6 +290,7 @@ export type VCatCore = {
     readonly level: number;
 } | {
     readonly tag: 'c-terminal';
+    readonly discrete?: boolean;
 } | {
     readonly tag: 'c-product';
     readonly fst: VCat;
@@ -363,6 +365,11 @@ export interface VFun {
     readonly diagramForm?: VNeutral;
     /** The classifier action of the first opposite has a shifted source. */
     readonly opClassifierLevel?: number;
+    /** Preserve the shifted source and the target profile on readback. */
+    readonly totalOpClassifier?: {
+        readonly level: number;
+        readonly cartOnly: boolean;
+    };
     /** A computed Gray operation has an exact readback without making it a neutral functor. */
     readonly grayForm?: Extract<VNeutral, {
         tag: 'n-gray-op-head';
@@ -766,6 +773,7 @@ export type VNeutral = {
 } | {
     readonly tag: 'n-directed';
     readonly head: DirectedHead;
+    readonly paths?: VPathOperations;
 } | {
     readonly tag: 'n-obj-var';
     readonly level: number;
@@ -1480,8 +1488,8 @@ export type Value = {
     readonly ne: VNeutral;
 };
 export interface EnvLookup {
-    /** Environments without an explicit choice use the directed signature. */
-    readonly ordinary?: boolean;
+    /** A raw valuation uses the same judgment as the empty checker context. */
+    readonly signature?: CoreSignature;
     get(key: number | string): Value | undefined;
     has(key: number | string): boolean;
 }
@@ -1492,11 +1500,11 @@ export interface EnvLookup {
  */
 export declare class SplitEvalEnv implements EnvLookup {
     readonly globals: ReadonlyMap<string, Value> & {
-        readonly ordinary?: boolean;
+        readonly signature?: CoreSignature;
     };
     readonly locals: ReadonlyMap<number, Value>;
     constructor(globals: ReadonlyMap<string, Value>, locals?: ReadonlyMap<number, Value>);
-    get ordinary(): boolean;
+    get signature(): CoreSignature;
     get(key: number | string): Value | undefined;
     has(key: number | string): boolean;
     extend(varId: number, val: Value): SplitEvalEnv;

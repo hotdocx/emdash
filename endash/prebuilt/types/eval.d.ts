@@ -5,7 +5,7 @@
 import { CatTerm, DisplayedBodyTerm, NaturalCellTerm, SigmaPolarity, Term, VarSym } from './ast';
 import { NonCartTransfMode, TransfMode } from './duality';
 import { sigmaFstFunVal, prodPairFunVal } from './kernel_ops';
-import { Env, VCat, VFun, VGrpd, VPathAtom, VPathSpine, VTransf, Value } from './value';
+import { Env, SplitEvalEnv, VCat, VFun, VGrpd, VPathAtom, VPathSpine, VTransf, Value } from './value';
 export declare function extendEnv(env: Env, varId: number, val: Value): Env;
 /**
  * Collect all `global-ref` names referenced inside a kernel AST DAG in O(unique nodes) time.
@@ -25,6 +25,13 @@ export declare function uncurryCartFunVal(a: VCat, b: VCat, c: VCat, fun: VFun):
 export declare function homdDiagramVal(part: 'source' | 'target' | 'root', level: number, K: VCat, E: VFun): VFun | VTransf;
 export { sigmaFstFunVal };
 export declare function sigmaIntroFunVal(pol: SigmaPolarity, base: VCat, fam: VFun, baseObj: Value, level?: number, isLaxFam?: boolean): VFun;
+type CartesianBinder = Extract<Term, {
+    tag: 'lam-fun';
+}>;
+export declare function cartesianBinderForQuotation(fun: VFun): {
+    readonly env: SplitEvalEnv;
+    readonly term: CartesianBinder;
+} | undefined;
 export declare function evalLamFunVal(env: Env, sym: VarSym, dom: VCat, cod: VCat, body: Term): VFun;
 export declare function contextualHomBody(t: Extract<CatTerm, {
     tag: 'homd-cat';

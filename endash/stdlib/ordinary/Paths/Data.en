@@ -1,3 +1,0 @@
-/- Ordinary root for the shared path modules. The directed
-   declaration pool and its decoder are unavailable here. -/
-import Init.Ordinary

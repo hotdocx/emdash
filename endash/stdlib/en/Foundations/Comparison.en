@@ -1,0 +1,41 @@
+/- The chosen reverse of a composite comparison need not disappear.
+   Use its counit at the type of functions to identify the incoming
+   identity and product. -/
+import Foundations.Family
+open SpaceFamily
+namespace FamilyComparison
+def compare (A : Type 1) (x : A) (w : WRev.{1} (WPath.{1} A) x x rfl) :
+    WReverse.{1} (WPath.{1} A) x x rfl w = rfl :=
+  WInvCounit.{1} (WPath.{1} A) x x rfl w
+def idFix (I : Type 1) (D : I -> Type) (x : I) :=
+  WeakMap.unitChoice.{1,1} (WPath.{1} I) WSpaces (map I D) x
+def pairFix (I : Type 1) (D : I -> Type) (x y z : I) (p : x = y) (q : y = z) :=
+  WeakMap.pairChoice.{1,1} (WPath.{1} I) WSpaces (map I D) x y z p q
+def onId (I : Type 1) (D : I -> Type) (x : I) :=
+  compare (D x -> D x) (fun a => a) (idFix I D x)
+def onPair (I : Type 1) (D : I -> Type) (x y z : I) (p : x = y) (q : y = z) :=
+  compare (D x -> D z) (move I D x z (Eq.trans.{1} p q)) (pairFix I D x y z p q)
+
+theorem punit (I : Type 1) (D : I -> Type) (T : Type) (x : I) (u : T -> D x) :
+    WId.{1} (pos I D T) (x,u) = (rfl,rfl) :=
+  let id := fun (b : D x) => b
+  let C := pos I D T
+  let M := WObj.{1} (WHom.{1} C (x,u) (x,u))
+  let f := fun (k : D x -> D x) (r : T) => k (u r)
+  let insert := fun (h : id = id) => ((rfl,congrArg f h) : M)
+  let r := WReverse.{1} (WPath.{1} (D x -> D x)) id id rfl (idFix I D x)
+  Eq.ap.{1} (id = id) M insert r rfl (onId I D x)
+theorem ppair (I : Type 1) (D : I -> Type) (T : Type) (x y z : I)
+    (u : T -> D x) (v : T -> D y) (w : T -> D z) (p : x = y) (q : y = z)
+    (a : push I D T x y u p = v) (b : push I D T y z v q = w) :
+    WComp.{1} (pos I D T) (x,u) (y,v) (z,w) (q,b) (p,a) =
+    (Eq.trans.{1} p q, Eq.trans (congrArg (fun f => push I D T y z f q) a) b) :=
+  let m := Eq.trans.{1} p q
+  let whole := move I D x z m
+  let M := WObj.{1} (WHom.{1} (pos I D T) (x,u) (z,w))
+  let f := fun (k : D x -> D z) (r : T) => k (u r)
+  let leg := Eq.trans (congrArg (fun t => push I D T y z t q) a) b
+  let insert := fun (h : whole = whole) => ((m,Eq.trans (congrArg f h) leg) : M)
+  let r := WReverse.{1} (WPath.{1} (D x -> D z)) whole whole rfl (pairFix I D x y z p q)
+  Eq.ap.{1} (whole = whole) M insert r rfl (onPair I D x y z p q)
+end FamilyComparison

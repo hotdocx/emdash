@@ -1,12 +1,13 @@
 /- Build inverse evidence from a chosen isomorphism of cells.
    At the last two steps the input paths are transported by J. -/
 import HigherCategory.DirectedWitness
+import HigherCategory.PathCell
 open DirectedWitness
 namespace WitnessConstruction
 
 def through (C : StrictCat 0) (x y : Obj C) (p : x = y) :
-    Certificate (C,(x,(y,(coreIncl C).map1 x y p))) :=
-  Eq.rec (Obj C) x (fun z q => Certificate (C,(x,(z,(coreIncl C).map1 x z q))))
+    Certificate (C,(x,(y,PathCell.send C x y p))) :=
+  Eq.rec (Obj C) x (fun z q => Certificate (C,(x,(z,PathCell.send C x z q))))
     (witness C x) y p
 
 def Law (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x) : Type :=
@@ -20,8 +21,8 @@ def iso (C : StrictCat 0) (x y : Obj C) (f : Hom C x y) (g : Hom C y x)
   let b := idCat C y
   let h := compCat C g f
   let k := compCat C f g
-  let u := (coreIncl A).map1 a h p.fst
-  let v := (coreIncl B).map1 k b p.snd
+  let u := PathCell.send A a h p.fst
+  let v := PathCell.send B k b p.snd
   BinaryWitness.pack scheme (C,(x,(y,f))) (g,(u,v))
     (through A a h p.fst) (through B k b p.snd)
 

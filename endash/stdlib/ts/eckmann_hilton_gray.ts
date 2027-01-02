@@ -82,6 +82,7 @@ import { DUAL_OP, TransfMode } from '../../prebuilt/types/duality';
 import { E } from '../../prebuilt/types/elab/elab_ast';
 import { elabDef, elabTheorem } from '../../prebuilt/types/elab/elaborate';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
+import { installWalkingArrowGenerators } from './walking_generators';
 import { homToPath, isIsoCellG, mkInverseData, inverseDataG } from './equiv';
 
 // ============================================================================
@@ -1486,35 +1487,8 @@ void piCat;
 // ============================================================================
 
 export function installWalkingArrowAndEckmannHilton(env: ElabEnv): ElabEnv {
+  installWalkingArrowGenerators(env);
   env.withNamespace('WalkingArrow', () => {
-    if (!env.tryGetDeclExact('WalkingArrow.Cat')) {
-      elabDef(env, {
-        name: 'Cat',
-        ty: E.strictCat(0),
-        body: E.core(objOfCatAsTerm(walkingArrowCat)),
-      });
-    }
-    if (!env.tryGetDeclExact('WalkingArrow.zero')) {
-      elabDef(env, {
-        name: 'zero',
-        ty: E.core(walkingArrowObjG),
-        body: E.core(walkingArrowZero),
-      });
-    }
-    if (!env.tryGetDeclExact('WalkingArrow.one')) {
-      elabDef(env, {
-        name: 'one',
-        ty: E.core(walkingArrowObjG),
-        body: E.core(walkingArrowOne),
-      });
-    }
-    if (!env.tryGetDeclExact('WalkingArrow.seg')) {
-      elabDef(env, {
-        name: 'seg',
-        ty: E.core(homArrow01G),
-        body: E.core(walkingArrowSeg),
-      });
-    }
     if (!env.tryGetDeclExact('WalkingArrow.hom10_empty')) {
       elabTheorem(env, {
         name: 'hom10_empty',

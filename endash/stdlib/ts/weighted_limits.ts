@@ -47,6 +47,7 @@ import {
   strictCatU,
   strictNatEq,
   terminalCat,
+  terminalPoint,
   tt,
   unitG,
   walkingArrowCat,
@@ -1368,18 +1369,18 @@ export const nonRightAdjointConst0FailsTerminalLimitTy: Term = (() => {
   const CW = sharedToCat1(walkingArrowCat);
   const W = conicalWeight1(emptyCat1);
   const D = emptyDiagram1(CW);
-  const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), tt);
+  const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), terminalPoint());
   return arrG(
     piG('b', cat1Obj(CW), (b) => inverseDataG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b))),
     emptyG,
   );
 })();
 
-export const nonRightAdjointConst0FailsTerminalLimitProof: Term = (() => {
+function failsTerminalLimit(noReturn: Term): Term {
   const CW = sharedToCat1(walkingArrowCat);
   const W = conicalWeight1(emptyCat1);
   const D = emptyDiagram1(CW);
-  const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), tt);
+  const zeroObj = fapp0(terminalCat, walkingArrowCat, constFun(terminalCat, walkingArrowCat, walkingArrowZero), terminalPoint());
   const repTy = piG('b', cat1Obj(CW), (b) =>
     inverseDataG(cat1Hom(CW, b, zeroObj), weightedCone1G(CW, emptyCat1, W, D, b)),
   );
@@ -1412,9 +1413,11 @@ export const nonRightAdjointConst0FailsTerminalLimitProof: Term = (() => {
     const equivAt1 = appG(repAtZero, walkingArrowOne);
     const fromFn = fstG(sndG(equivAt1));
     const impossibleArrow10 = appG(fromFn, emptyConeAt1);
-    return appG(walkingArrowHom10EmptyProof, impossibleArrow10);
+    return appG(noReturn, impossibleArrow10);
   });
-})();
+}
+
+export const nonRightAdjointConst0FailsTerminalLimitProof = failsTerminalLimit(walkingArrowHom10EmptyProof);
 
 // ============================================================================
 // 5. `GlobalEnv` & `ElabEnv` Installers for `Cat.WeightedLimits`
@@ -1564,7 +1567,7 @@ export function installWeightedLimits(env: ElabEnv): ElabEnv {
     thmCore(
       'WeightedLimits.non_right_adjoint_const0_fails_terminal_limit',
       nonRightAdjointConst0FailsTerminalLimitTy,
-      nonRightAdjointConst0FailsTerminalLimitProof,
+      failsTerminalLimit(globalRef('WalkingArrow.hom10_empty')),
     );
   }
 

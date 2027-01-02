@@ -299,35 +299,11 @@ function sharedProdOfPropIsProp(P: Term, Q: Term, hp: Term, hq: Term): Term {
   return appG(globalRef('SIP.__prodOfPropIsProp'), P, Q, hp, hq);
 }
 
-/** `unitIsSetProof : IsSetGrpd(Unit)` (proved via `eqJ` + judgmental `Unit` η!). */
+// The current singleton has a contraction by path induction. Apply
+// the checked closure of propositions under passage to sets.
 export const unitIsSetTy: Term = isSetGrpdG(unitG);
-
-export const unitIsSetProof: Term = lamG('x', unitG, (x) =>
-  lamG('y', unitG, (y) =>
-    lamG('p', eqG(unitG, x, y), (p) =>
-      lamG('q', eqG(unitG, x, y), (q) => {
-        const eqToRefl = (r: Term): Term =>
-          eqJ(
-            unitG,
-            x,
-            ['z', 'rz'],
-            (z, rz) => eqG(eqG(unitG, x, z), rz, refl(unitG, x)),
-            refl(eqG(unitG, x, x), refl(unitG, x)),
-            y,
-            r,
-          );
-        return eqTrans(
-          eqG(unitG, x, y),
-          p,
-          refl(unitG, x),
-          q,
-          eqSym(eqG(unitG, x, y), q, refl(unitG, x), eqToRefl(q)),
-          eqToRefl(p),
-        );
-      }),
-    ),
-  ),
-);
+export const unitIsSetProof: Term =
+  appG(globalRef('IsTruncFromProp.succ'), { tag: 'zero' }, unitG, globalRef('Unit.isProp'));
 
 /** Invert `e : InverseData(A, B)` to `InverseData(B, A)` (cumulative at `Grpd 1`). */
 export const symTypeEquivTy: Term = piG('A', grpdU(1), (A) =>

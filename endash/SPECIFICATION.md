@@ -1,6 +1,12 @@
 # `endash` — Formal Type Theory & Glued-NbE Kernel Specification (Summary)
 
-- **Specification Version**: `2.8.0`
+> **Endash 0.5.0.** Computational paths, direct J and directed terms
+> now share one kernel. The [release scope](./README.md) lists the
+> coverage. This reference retains older examples under migration.
+> Use WPath and WSpaces for the new judgment. Recheck older examples
+> from source before relying on their results.
+
+- **Specification Version**: `3.0.0`
 - **Full Rule-Level Academic Presentation**: [`FORMAL_TYPE_THEORY.md`](./FORMAL_TYPE_THEORY.md)
 - **Companion Practical Manual**: [`LANGUAGE_AND_TOOLING_GUIDE.md`](./LANGUAGE_AND_TOOLING_GUIDE.md)
 - **Companion Research Paper & Overview**: [`RESEARCH_PAPER.md`](./RESEARCH_PAPER.md) · [`OVERVIEW_ARTICLE.md`](./OVERVIEW_ARTICLE.md) ([PDF](./books/pdf/endash-overview-article.pdf))
@@ -290,12 +296,15 @@ arbitrary weak classifier would require further comparisons.
 
 ## 5. Inductive, Univalent, & Higher Inductive Primitives
 
+The table includes the earlier free inversion and sheafification
+interfaces. Those two presentations still require migration.
+
 | Primitive | Universe | Constructors & Reductions | Key Properties |
 | --- | --- | --- | --- |
-| `Empty`, `Unit`, `Bool`, `Nat`, `Sum`, `List`, `WType` | `Grpd` | Standard & well-founded polynomial eliminators (`Unit` has judgmental `η`; `Nat` uses `BigInt` `v-nat-lit`; `WType` reduces `w_elim(sup(a, f))` in `O(1)`) | Large elimination into `Grpd(w)`; constructive `DecidableEq`, `IsSetGrpd`, & space-branching trees |
+| `Empty`, `Unit`, `Bool`, `Nat`, `Sum`, `List`, `WType` | `Grpd` | Standard & well-founded polynomial eliminators (`Unit` contracts by J; `Nat` uses `BigInt` `v-nat-lit`; `WType` reduces `w_elim(sup(a, f))` in `O(1)`) | Large elimination into `Grpd(w)`; constructive `DecidableEq`, `IsSetGrpd`, & space-branching trees |
 | `Pi`, `Sigma`, `Eq`, `coe`, `ua`, `funext` | `Grpd` | Judgmental `β, η`; associative path spines `Eq`; `coe(ua e, x) ≡ e.to(x)` | Univalence via contractible fibres. Transport of a chosen path computes in both directions. See `Paths.Transport` for structural actions and their comparisons |
 | `Circle`, `Pushout`, `Trunc0`, `Trunc(d, A)` | `Grpd` | Point `β` by `refl`; `circle-ind-loop-beta`, `pushout-ind-glue-beta`; `IsTruncFromProp(d)`-gated `trunc-ind` | `PropTrunc = Trunc(0, A)`, `SetQuot`, `Ω(𝕊¹) ≃ ℤ`, `K(ℤ, 2)`, `Ω`-spectra `Sp` |
-| `WalkingEnd`, `WalkingArrow`, `JoinCat` | `StrictCat` | Contextual `walking-ind-funcd` (`encode(loop^k) ≡ k`); `Hom_Arrow(1,0) ≡ Empty`; whole `join-elim-fun` | `Hom(WalkingEnd) ≃ Nat`, `¬IsIso(loop)`, `(𝟙 ⋆ -, north) ⊣ (north ↓ -)` |
+| `WalkingEnd`, `WalkingArrow` | `StrictCat` | Both have discrete Homs. `WEndInd` computes at the vertex and the generating square. | `WalkingEnd.homEquivNat` uses the unit and pair comparisons, `¬IsIso(loop)`, `Hom_Arrow(1,0) ≃ᵢ Empty` |
 | `Groupoidify(C)` | `Grpd` | `pt(c)` + spine-homomorphic `η(id) ≡ refl`, `η(g ∘ f) ≡ η(g) ∙ η(f)` by `refl` | `Groupoidify(WalkingEnd) ≃ Circle`, `Groupoidify ⊣ Path` |
 | `Sheafify(K, cov, P)` | `Psh(K)` | `return`, Yoneda-reindexed `glue`, `sheaf-is-set`, propositional `sheaf-pullback` / `sheaf-silent` | Locality Theorem 20.1 (`Sheaf.sheafify_is_sheaf`), `a_J ⊣ ι` (`0` axioms) |
 
@@ -311,10 +320,8 @@ requires a 1-type target. For arbitrary C the free object has no
 
 ### Ordinary paths
 
-The preceding table describes the default profile. With
-`--ordinary-paths`, Unit is the total of paths from true in Bool.
-Pair paths move the first coordinate and then the second. An ordinary
-judgment excludes directed terms and the default universe decoder.
+In the v3 judgment Unit is the total of paths from true in Bool.
+Pair paths move the first coordinate and then the second.
 Two trusted paths allow removal of a contractible fibre and exchange
 of two independent variables while retaining a dependent label.
 With their transport laws these principles have univalence strength.
@@ -322,12 +329,21 @@ With their transport laws these principles have univalence strength.
 J-defined map from paths to equivalences. Direct J computes for
 supported motives. See the [examples](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction).
 
-In the directed profile, substituting independent coordinate changes
+The unified signature extends the same computational fragment
+with directed maps and transformations. WPath has identity types
+as the objects of its successive Homs. In WSpaces the arrows are
+functions. SpaceCore acts on paths of types by transport and
+restricts to that same action on higher cells. A fixed terminal
+index can be judgmentally unique. In ordinary Unit, the path to a
+variable point is obtained by induction. See the
+[unified examples](./LANGUAGE_AND_TOOLING_GUIDE.md#computational-paths-in-directed-families).
+
+Substituting independent coordinate changes
 in reverse order can invalidate a reflexivity proof about composite
 coercions. Use `Transport.interchange` for the propositional comparison.
 General substitution stability and normalization remain open.
 
 ## 6. LCF Proof–CAS Verification & Extraction Hygiene
 
-- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `34,978 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
+- **Zero-Axiom LCF Boundary**: Every `by cas_*` tactic synthesizes explicit algebraic witnesses (unimodular Bézout matrices, syzygy chains, Schreier transversals, cyclotomic Gauss vectors, Stepanov polynomials, PCA/transducer trace certificates) outside the `35,320 LOC` TCB and checks the resulting Core proof certificate through `declareDef` / `declareTheorem` with `0` axioms.
 - **Static Extraction & Anti-Vacuity Hygiene**: `GlobalEnv` and `comparator` enforce transitive `axiomsUsed` tracking (`#print axioms`), proof/data separation (`THEOREM_DATA_PROJECTION`), non-vacuous hypothesis checks (`VACUOUS_HYPOTHESIS`), and non-discarded proof argument audits (`DISCARDED_PROOF_ARGUMENT`).

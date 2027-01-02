@@ -30,7 +30,6 @@ export declare function cat1ToLarge(C: Term): Term;
 /** Opaque binary product proposition closure (`SIP.__prodOfPropIsProp`). */
 export declare const prodOfPropIsPropGlobalTy: Term;
 export declare const prodOfPropIsPropGlobalProof: Term;
-/** `unitIsSetProof : IsSetGrpd(Unit)` (proved via `eqJ` + judgmental `Unit` η!). */
 export declare const unitIsSetTy: Term;
 export declare const unitIsSetProof: Term;
 /** Invert `e : InverseData(A, B)` to `InverseData(B, A)` (cumulative at `Grpd 1`). */

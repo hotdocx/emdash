@@ -3,6 +3,7 @@
 -- Smash–Mapping Adjunction, & LCF-Certified Multiplicative Graded `Ext` Algebras (`by cas_ext_mul`).
 
 import Cat.SpectralSeq
+import HoTT.Smash
 
 namespace HigherAlgebra
 

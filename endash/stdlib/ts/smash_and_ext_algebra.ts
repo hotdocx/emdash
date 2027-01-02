@@ -67,8 +67,8 @@ import {
   sumElim,
   sumG,
   tt,
-  uaG,
   unitG,
+  unitPath,
 } from '../../prebuilt/types/builders';
 import {
   buildF2DualNumbersYonedaInput,
@@ -78,6 +78,7 @@ import {
   installExtAlgebraDefsWithCallback,
   installExtAlgebraTacticOnly,
 } from '../../prebuilt/types/cas/ext_algebra';
+import { pathFromInverseData } from './equivalence_api';
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
 import { ElabEnv } from '../../prebuilt/types/elab/env';
 import { mkInverseData, pathRightInvCancel, inverseDataG } from './equiv';
@@ -133,18 +134,6 @@ function idPointedEquivTerm(Xpt: Term): Term {
   );
 }
 
-function uaOfTypeEquivTerm(A: Term, B: Term, eqv: Term): Term {
-  return uaG(
-    0,
-    A,
-    B,
-    fstG(eqv),
-    fstG(sndG(eqv)),
-    fstG(sndG(sndG(eqv))),
-    sndG(sndG(sndG(eqv))),
-  );
-}
-
 function apIdEqTerm(A: Term, x: Term, y: Term, r: Term): Term {
   const idFn = lamG('z', A, (z) => z);
   return eqJ(
@@ -184,7 +173,7 @@ function eqLhsRewriteEquivTerm(E: Term, a1: Term, a2: Term, e: Term, b: Term): T
 }
 
 export function apEquivTerm(A: Term, B: Term, eqv: Term, a1: Term, a2: Term): Term {
-  const pAB = uaOfTypeEquivTerm(A, B, eqv);
+  const pAB = pathFromInverseData(A, B, eqv);
   return eqJ(
     grpdU(0),
     A,
@@ -578,6 +567,33 @@ function depCoeHomotopyEqTerm(
 // 4. Stdlib Installers (`installSmashProduct` & `installExtAlgebraBridge`)
 // ============================================================================
 
+// The wedge has a whole Unit of gluing indices. Extend the
+// comparison at tt to a variable index by based induction.
+function wedgeInd(level: number, X: Term, Y: Term, U: Term, f: Term, g: Term,
+  name: string, motive: (w: Term) => Term,
+  x: string, left: (a: Term) => Term, y: string, right: (b: Term) => Term,
+  u: string, atPoint: (t: Term) => Term, w: Term): Term {
+  const W = pushoutG(X, Y, U, f, g);
+  const family = lamG(name, W, motive);
+  const comparison = (v: Term) => {
+    const a = appG(f, v), b = appG(g, v);
+    const A = pushoutInl(X, Y, U, f, g, a), B = pushoutInr(X, Y, U, f, g, b);
+    const along = eqAp(W, grpdU(level), family, A, B, pushoutGlue(X, Y, U, f, g, v));
+    return eqG(motive(B), coeG(level, motive(A), motive(B), along, left(a)), right(b));
+  };
+  return pushoutInd(level, X, Y, U, f, g, name, motive, x, left, y, right,
+    u, v => eqJ(unitG, tt, ['v', 'path'], comparison, atPoint(tt), v, unitPath(v)), w);
+}
+
+// Extend the left branch of a dependent sum elimination over
+// every point of Unit. The second summand stays arbitrary.
+function unitSumInd(U: Term, X: Term, name: string, family: (v: Term) => Term,
+  x: string, left: (v: Term) => Term, y: string, right: (v: Term) => Term, s: Term): Term {
+  return sumElim(U, X, name, family, x,
+    u => eqJ(unitG, tt, ['i', 'p'], i => family(inl(U, X, i)), left(tt), u, unitPath(u)),
+    y, right, s);
+}
+
 export function installSmashProduct(env: ElabEnv): ElabEnv {
   if (!env.tryGetDeclExact('Spectra.cohomology_equiv_pi_neg_map_spectrum')) {
     installSpectraAndCohomology(env);
@@ -885,8 +901,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
                         eqG(B2, appG(fstG(eqvB), appG(f1, appG(fstG(sndG(eqvC)), c2))), appG(f2, c2)),
                       ),
                       (sq) => {
-                        const pC = uaOfTypeEquivTerm(C1, C2, eqvC);
-                        const pB = uaOfTypeEquivTerm(B1, B2, eqvB);
+                        const pC = pathFromInverseData(C1, C2, eqvC);
+                        const pB = pathFromInverseData(B1, B2, eqvB);
                         const trMap = (VC: Term, qC: Term, VB: Term, qB: Term): Term =>
                           lamG('c2', VC, (c2) =>
                             coeG(0, B1, VB, qB, appG(f1, coeG(0, VC, C1, eqSym(grpdU(0), C1, VC, qC), c2))),
@@ -1078,7 +1094,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         );
         const M0 = (w: Term): Term => eqG(Z, appG(rFn0, w), appG(k, w));
         const hom0 = lamG('w', W, (w) =>
-          pushoutInd(
+          wedgeInd(
             0,
             X,
             Y,
@@ -1218,7 +1234,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         );
         const apCompEqGAB = eqTrans(eqG(WAB, inlA0, inrB0), apComp, apBwdSymGBA, gAB, step2, step1);
         return lamG('w', WAB, (w) =>
-          pushoutInd(
+          wedgeInd(
             0,
             A,
             B,
@@ -1360,7 +1376,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         );
 
         return lamG('w', WYX, (w) =>
-          pushoutInd(
+          wedgeInd(
             0,
             Y,
             X,
@@ -1462,7 +1478,8 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         sumElim(unitG, X, '_s', () => W, '_u', () => wedgeInl(s0PointedTerm, Xpt!, boolTrue), 'x', (x) => wedgeInr(s0PointedTerm, Xpt!, x), s),
       );
       const rightW = lamG('s', C2, (s) =>
-        sumElim(unitG, X, 'sv', (sv) => eqG(C2, appG(toW, appG(fromW, sv)), sv), '_u', () => refl(C2, inl(unitG, X, tt)), 'x', (x) => refl(C2, inr(unitG, X, x)), s),
+        sumElim(unitG, X, 'sv', (sv) => eqG(C2, appG(toW, appG(fromW, sv)), sv), 'u',
+          u => eqAp(unitG, C2, lamG('i', unitG, i => inl(unitG, X, i)), tt, u, unitPath(u)), 'x', (x) => refl(C2, inr(unitG, X, x)), s),
       );
       const compW = lamG('w', W, (w) => appG(fromW, appG(toW, w)));
       const MW = (w: Term): Term => eqG(W, appG(compW, w), w);
@@ -1479,7 +1496,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         betaToW,
       );
       const leftW = lamG('w', W, (w) =>
-        pushoutInd(
+        wedgeInd(
           0,
           boolG,
           X,
@@ -1612,14 +1629,15 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
           f2,
           'u',
           MX,
-          '_t',
-          () => symGlueInl,
+          't',
+          t => eqJ(unitG, tt, ['i', 'p'],
+            i => MX(pushoutInl(unitG, B2, C2, cC2, f2, i)), symGlueInl, t, unitPath(t)),
           'b',
           (b) =>
             sumElim(X, X, 'bv', (bv) => MX(pushoutInr(unitG, B2, C2, cC2, f2, bv)), 'x1', (x1) => refl(Cof2, inrInl(x1)), 'x2', (x2) => eqTrans(Cof2, inrInl(x0), base2, inrInr(x2), glueInr(x2), symGlueInl), b),
           'c',
           (c) =>
-            sumElim(
+            unitSumInd(
               unitG,
               X,
               'cv',
@@ -2441,7 +2459,9 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
                         e2Ty,
                         lamG('f0', e1Ty, (f0) => appG(f0, tt)),
                         lamG('v0', e2Ty, (v0) => lamG('_u', unitG, () => v0)),
-                        lamG('f0', e1Ty, (f0) => refl(e1Ty, f0)),
+                        lamG('f0', e1Ty, f0 => piFunext('u', unitG, () => e2Ty,
+                          lamG('_', unitG, () => appG(f0, tt)), f0,
+                          lamG('u', unitG, u => eqAp(unitG, e2Ty, f0, tt, u, unitPath(u))))),
                         lamG('v0', e2Ty, (v0) => refl(e2Ty, v0)),
                       );
                       return compEqvFast(
@@ -2602,7 +2622,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
             const v0 = sndG(Vpt);
             const domM = pointedMapG(Xpt, Upt);
             const codM = pointedMapG(Xpt, Vpt);
-            const pUV = uaOfTypeEquivTerm(U, V, fstG(pe));
+            const pUV = pathFromInverseData(U, V, fstG(pe));
             const ptUV = sndG(pe);
             const toFn = lamG('pm', domM, (pm) =>
               pCompTerm(Xpt, Upt, Vpt, pairG('fn', arrG(U, V), (fn) => eqG(V, appG(fn, u0), v0), fstG(fstG(pe)), ptUV), pm),
@@ -2782,7 +2802,7 @@ export function installSmashProduct(env: ElabEnv): ElabEnv {
         const S1X = smashPointedG(pointedCircleTerm, Xpt);
         const XS1 = smashPointedG(Xpt, pointedCircleTerm);
         const swapPe = appG(globalRef('Smash.smash_comm_equiv'), pointedCircleTerm, Xpt);
-        const pSwap = uaOfTypeEquivTerm(fstG(S1X), fstG(XS1), fstG(swapPe));
+        const pSwap = pathFromInverseData(fstG(S1X), fstG(XS1), fstG(swapPe));
         const preSwapEqv = appG(
           eqJ(
             grpdU(0),

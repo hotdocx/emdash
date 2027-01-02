@@ -42,7 +42,7 @@ theorem natural (A B : StrictCat 0) (F : Functor A B) (z : Obj A) :
 def sentId (n : Nat) :
     forall (A : StrictCat 0) (t : Label n A), send n A A (idCat (CatCart 0) A) t = t :=
   Nat.rec (fun k => forall (A : StrictCat 0) (t : Label k A), send k A A (idCat (CatCart 0) A) t = t)
-    (fun _ _ => rfl)
+    (fun _ t => Unit.isProp tt t)
     (fun k ih A t => congrArg (fun (h : Label k (IncomingAction.over A t.fst)) => ((t.fst,h) : Label (Nat.succ k) A))
       (ih (IncomingAction.over A t.fst) t.snd)) n
 
@@ -92,7 +92,7 @@ def face (n : Nat) :
 
 theorem unitFace (n : Nat) : forall (A : StrictCat 0) (s : Label n A), face n n (faceId n) A s = s :=
   Nat.rec (fun k => forall (A : StrictCat 0) (s : Label k A), face k k (faceId k) A s = s)
-    (fun _ _ => rfl)
+    (fun _ t => Unit.isProp tt t)
     (fun k ih A s => congrArg (fun (h : Label k (IncomingAction.over A s.fst)) => ((s.fst,h) : Label (Nat.succ k) A))
       (ih (IncomingAction.over A s.fst) s.snd)) n
 
@@ -222,7 +222,8 @@ def separate (n : Nat) (P : State) (t : Body (Nat.succ n) P) : Body n (add P) :=
 def rows (n : Nat) :
     forall (P : State), (run n P).fst ≃ᵢ Body n P :=
   Nat.rec (fun k => forall (P : State), (run k P).fst ≃ᵢ Body k P)
-    (fun P => ((fun x => (x,tt)),((fun s => s.fst),((fun x => rfl),(fun x => rfl)))))
+    (fun P => ((fun x => (x,tt)),((fun s => s.fst),
+      ((fun x => rfl),(fun x => congrArg (fun u => ((x.fst,u) : Body 0 P)) (Unit.isProp tt x.snd))))))
     (fun k ih P =>
       let e := ih (add P)
       ((fun r => group k P (e.fst r)),
@@ -241,7 +242,9 @@ def decode (n : Nat) (A : StrictCat 0) (s : Label n A) : Table n A :=
 
 theorem readBuild (n : Nat) (A : StrictCat 0) (d : Table n A) :
     decode n A (build n A d) = d :=
-  (rows n (start A)).snd.snd.fst d
+  let e := rows n (start A)
+  Eq.trans (congrArg (fun u => e.snd.fst (u,(e.fst d).snd)) (Unit.isProp tt (e.fst d).fst))
+    (e.snd.snd.fst d)
 
 theorem buildRead (n : Nat) (A : StrictCat 0) (s : Label n A) :
     build n A (decode n A s) = s :=

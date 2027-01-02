@@ -6,17 +6,17 @@ open UniverseEdge
 namespace UniverseFace
 
 def component (A B : Type) (f g : A -> B) (h : f = g) (a : A) :=
-  ((homFun UniverseFamily.display A B).map1 f g h).atObj a
+  WeakCone.send (WPath (A -> B)) (WPath B) (evaluate A B a) f g h
 
 def ambient (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
-    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') : StrictCat 0 :=
-  Hom (Hom Points (A,a) (B,b'))
-    (compCat Points (A,a) (B,b) (B,b') (UniverseEdge.vertical B b b' q) (edge A B f a b r))
-    (compCat Points (A,a) (A,a') (B,b') (edge A B g a' b' s) (UniverseEdge.vertical A a a' p))
+    (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') : WeakCat 0 :=
+  WHom (maps A B a b')
+    (edge A B f a b' (Eq.trans r q))
+    (edge A B g a b' (Eq.trans (congrArg g p) s))
 
 def fibre (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
     (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b') :=
-  Obj (ambient A B f g a a' b b' r s p q)
+  WObj (ambient A B f g a a' b b' r s p q)
 
 def diagonal (A B : Type) (f g : A -> B) (h : f = g)
     (a a' : A) (b' : B) (s : g a' = b') (p : a = a') :=
@@ -34,7 +34,7 @@ def square (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
 def triangle (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
     (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
     (u : Fill A B f g h a a' b b' r s p q) :
-    Obj (PathOut (outgoing A B f a) (b,r)) :=
+    WObj (WElements (outgoing A B f a) (outgoing A B f a) (WeakMap.identity (outgoing A B f a)) (b,r)) :=
   ((b',diagonal A B f g h a a' b' s p),(q,(square A B f g h a a' b b' r s p q u).snd))
 
 theorem carry (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
@@ -121,12 +121,12 @@ def change (A B : Type) (f g : A -> B) (h k : f = g) (m : h = k) (a : A) :
 def read (A B : Type) (f g : A -> B) (a a' : A) (b b' : B)
     (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
     (t w : fibre A B f g a a' b b' r s p q)
-    (k : Hom (ambient A B f g a a' b b' r s p q) t w) : t.fst = w.fst := k.fst
+    (k : WObj (WHom (ambient A B f g a a' b b' r s p q) t w)) : t.fst = w.fst := k.fst
 
 def lift (A B : Type) (f g : A -> B) (h : f = g) (a a' : A) (b b' : B)
     (r : f a = b) (s : g a' = b') (p : a = a') (q : b = b')
     (alpha beta : Fill A B f g h a a' b b' r s p q) (n : alpha = beta) :
-    Obj (Hom (ambient A B f g a a' b b' r s p q)
+    WObj (WHom (ambient A B f g a a' b b' r s p q)
       (UniverseFace.square A B f g h a a' b b' r s p q alpha)
       (UniverseFace.square A B f g h a a' b b' r s p q beta)) := (rfl,n)
 

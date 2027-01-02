@@ -1,35 +1,33 @@
-/- Path action on ordinary parameters and the separate weak profile. -/
+/- The map on paths is native. Its passage to an arbitrary
+   directed category is the J-based inclusion in the library. -/
 import Init.Prelude
 import HigherCategory.Bracketing
 import HigherCategory.PathInclusion
+import HigherCategory.PathCell
 namespace ParameterPath
-def paths (G : Type) : StrictCat 0 := Path G
-
-def along (X Y : Type) (f : X -> Y) : Functor (paths X) (paths Y) :=
-  fun^f (x : paths X) : paths Y => f x
+def paths (G : Type) := WPath G
+def along (X Y : Type) (f : X -> Y) := WPathMap X Y f
+def send (X Y : Type) (f : X -> Y) (x y : X) :=
+  InverseTree.actOn (paths X) (paths Y) (along X Y f) x y
 
 theorem alongArrow (X Y : Type) (f : X -> Y) (x y : X) (p : x = y) :
-  (along X Y f).map1 x y p = congrArg f p := rfl
+    send X Y f x y p = congrArg f p := rfl
 
-def move : Functor (Path (StrictCat 0)) (CatCart 0) :=
-  fun^f (K : Path (StrictCat 0)) : CatCart 0 => K
-
+def move (K L : StrictCat 0) (p : K = L) : Functor K L :=
+  PathCell.send.{1} (CatCart 0) K L p
 theorem moved (K L : StrictCat 0) (p : K = L) :
-  move.map1 K L p = (coreIncl (CatCart 0)).map1 K L p := rfl
+    move K L p = IsomorphismWitness.path.{1} (CatCart 0) K L p := rfl
 
-def lift (X : Type) (C : StrictCat 0) (f : X -> Obj C) :
-    Functor (Path X) C :=
-  fun^f (x : Path X) : C => f x
-
+def lift (X : Type) (C : StrictCat 0) (f : X -> Obj C) :=
+  fun (x y : X) (p : x = y) => PathCell.send C (f x) (f y) (send X (Obj C) f x y p)
 theorem action (X : Type) (C : StrictCat 0) (f : X -> Obj C) (x y : X) (p : x = y) :
-  (lift X C f).map1 x y p = (coreIncl C).map1 (f x) (f y) (congrArg f p) := rfl
+    lift X C f x y p = PathCell.send C (f x) (f y) (congrArg f p) := rfl
 
-def act (C : StrictCat 0) (x y : Obj C) (p : x = y) :
-  Obj (Hom C x y) := (edgeAction (coreIncl C)).atObj (x,(y,p))
+def act (C : StrictCat 0) (x y : Obj C) (p : x = y) := lift (Obj C) C (fun z => z) x y p
 theorem agrees (C : StrictCat 0) (x y : Obj C) (p : x = y) :
-   act C x y p = (coreIncl C).map1 x y p := rfl
+    act C x y p = PathCell.send C x y p := rfl
 
-def comparing := edgeAction (coreIncl (ArrowCtx (CatCart 0)))
+def comparing := PathCell.send.{1} (ArrowCtx (CatCart 0))
 
 def weak (X Y : Type) (f : X -> Y) := ImageModels.pathPair X Y f
 def into := PathInclusion.into

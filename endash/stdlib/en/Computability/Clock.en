@@ -1,0 +1,11 @@
+import HoTT.Circle
+namespace WalkingEnd
+theorem initial : encode (idCat WalkingEnd base) = 0 :=
+  Eq.symm (congrArg (fun (g : Nat -> Nat) => g 0) (WeakMap.unit.{0,1} E WSpaces clock base))
+
+-- The pair comparison points from the two successive ticks
+-- to the image of the composite. Evaluate it at zero and reverse.
+theorem twice : encode (loop ∘ loop) = 2 :=
+  Eq.symm (congrArg (fun (g : Nat -> Nat) => g 0)
+    (WeakMap.pair.{0,1} E WSpaces clock base base base loop loop))
+end WalkingEnd

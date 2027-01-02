@@ -73,9 +73,8 @@ import {
   trunc0Ind,
   trunc0IsSet,
   tt,
-  uaIdLoop,
-  uaIdLoopBeta,
   unitG,
+  unitPath,
   zero,
 } from '../../prebuilt/types/builders';
 import { declareDef, declareTheorem } from '../../prebuilt/types/check';
@@ -92,7 +91,7 @@ import { isGroupoidGrpdG } from './groupoidification';
 import { unitIsSetProof } from './univalent_sip_dagger';
 import { circleLoopSpaceG, installHottCircle, pathLeftInvCancel } from './hott_circle';
 import {
-  installJoinConesAndSpectra,
+  installPointedSpectra,
   loopPointedG,
   omegaSpectrumG,
   pointedEquivG,
@@ -601,337 +600,10 @@ export function suspPointedG(Xpt: Term): Term {
  */
 export const circleEquivSuspBoolTy: Term = inverseDataG(circleG, suspG(boolG));
 
-export const circleEquivSuspBoolProof: Term = (() => {
-  const SB = suspG(boolG);
-  const N = suspNorth(boolG);
-  const S = suspSouth(boolG);
-  const mTrue = suspMerid(boolG, boolTrue);
-  const mFalse = suspMerid(boolG, boolFalse);
-  const cUnit = lamG('_b', boolG, () => tt);
-
-  // `loopS1 := mTrue ∙ mFalse⁻¹ : N =_{Susp Bool} N`
-  const loopSB = eqTrans(SB, N, S, N, eqSym(SB, N, S, mFalse), mTrue);
-  const toFn = lamG('x', circleG, (x) => circleInd(0, '_x', () => SB, N, loopSB, x));
-
-  const glueToCircle = (b: Term): Term =>
-    ifBool(circleLoopSpaceG, b, circleLoop, refl(circleG, circleBase));
-  const fromFn = lamG('u', SB, (u) =>
-    pushoutRecTerm(0, unitG, unitG, boolG, cUnit, cUnit, circleG, () => circleBase, () => circleBase, glueToCircle, u),
-  );
-
-  // `fromFn(toFn x) = x`:
-  // At `base`: `refl`. On `loop`: `ap fromFn (ap toFn loop) = ap fromFn (mTrue ∙ mFalse⁻¹) = loop`!
-  const compL = lamG('x', circleG, (x) => appG(fromFn, appG(toFn, x)));
-  const ML = (x: Term): Term => eqG(circleG, appG(compL, x), x);
-  const apToLoop = appG(globalRef('JoinSpectra.__circleRecLoopEqAp'), SB, N, loopSB); // `ap toFn loop = loopSB`
-  const apFromOnLoopSB = (() => {
-    const betaTrue = pushoutRecGlueEqApTerm(
-      0,
-      unitG,
-      unitG,
-      boolG,
-      cUnit,
-      cUnit,
-      circleG,
-      () => circleBase,
-      () => circleBase,
-      glueToCircle,
-      boolTrue,
-    );
-    const betaFalse = pushoutRecGlueEqApTerm(
-      0,
-      unitG,
-      unitG,
-      boolG,
-      cUnit,
-      cUnit,
-      circleG,
-      () => circleBase,
-      () => circleBase,
-      glueToCircle,
-      boolFalse,
-    );
-    const apFromMTrue = eqAp(SB, circleG, fromFn, N, S, mTrue);
-    const apFromMFalse = eqAp(SB, circleG, fromFn, N, S, mFalse);
-    // In `endash`, `eqAp(fromFn, eqTrans(eqSym mFalse, mTrue))` ≡ `eqTrans(eqSym(ap fromFn mFalse), ap fromFn mTrue)`!
-    const stepFalse = eqAp(
-      circleLoopSpaceG,
-      circleLoopSpaceG,
-      lamG('q', circleLoopSpaceG, (q) =>
-        eqTrans(circleG, circleBase, circleBase, circleBase, eqSym(circleG, circleBase, circleBase, q), apFromMTrue),
-      ),
-      apFromMFalse,
-      refl(circleG, circleBase),
-      betaFalse,
-    );
-    return eqTrans(
-      circleLoopSpaceG,
-      eqAp(SB, circleG, fromFn, N, N, loopSB),
-      apFromMTrue,
-      circleLoop,
-      betaTrue,
-      stepFalse,
-    );
-  })();
-  const apCompLLoop = eqTrans(
-    circleLoopSpaceG,
-    eqAp(circleG, circleG, compL, circleBase, circleBase, circleLoop),
-    eqAp(SB, circleG, fromFn, N, N, loopSB),
-    circleLoop,
-    apFromOnLoopSB,
-    eqAp(
-      eqG(SB, N, N),
-      circleLoopSpaceG,
-      lamG('p', eqG(SB, N, N), (p) => eqAp(SB, circleG, fromFn, N, N, p)),
-      eqAp(circleG, SB, toFn, circleBase, circleBase, circleLoop),
-      loopSB,
-      apToLoop,
-    ),
-  );
-  const leftInv = lamG('x', circleG, (x) =>
-    circleInd(
-      0,
-      'x',
-      ML,
-      refl(circleG, circleBase),
-      (() => {
-        const lhsTr = coeG(
-          0,
-          ML(circleBase),
-          ML(circleBase),
-          eqAp(circleG, grpdU(0), lamG('w', circleG, ML), circleBase, circleBase, circleLoop),
-          refl(circleG, circleBase),
-        );
-        const stepTr = coeHomotopyEqTerm(
-          0,
-          circleG,
-          circleG,
-          compL,
-          lamG('w', circleG, (w) => w),
-          circleBase,
-          circleBase,
-          circleLoop,
-          refl(circleG, circleBase),
-        );
-        const stepAp = eqAp(
-          circleLoopSpaceG,
-          circleLoopSpaceG,
-          lamG('q', circleLoopSpaceG, (q) =>
-            eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, eqSym(circleG, circleBase, circleBase, q)),
-          ),
-          eqAp(circleG, circleG, compL, circleBase, circleBase, circleLoop),
-          circleLoop,
-          apCompLLoop,
-        );
-        const cancel = pathRightInvCancel(circleG, circleBase, circleBase, circleLoop);
-        return eqTrans(
-          circleLoopSpaceG,
-          lhsTr,
-          eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, eqSym(circleG, circleBase, circleBase, circleLoop)),
-          refl(circleG, circleBase),
-          cancel,
-          eqTrans(
-            circleLoopSpaceG,
-            lhsTr,
-            eqTrans(
-              circleG,
-              circleBase,
-              circleBase,
-              circleBase,
-              circleLoop,
-              eqSym(circleG, circleBase, circleBase, eqAp(circleG, circleG, compL, circleBase, circleBase, circleLoop)),
-            ),
-            eqTrans(circleG, circleBase, circleBase, circleBase, circleLoop, eqSym(circleG, circleBase, circleBase, circleLoop)),
-            stepAp,
-            stepTr,
-          ),
-        );
-      })(),
-      x,
-    ),
-  );
-
-  // `toFn(fromFn u) = u`:
-  // `inl tt` (`N`): `refl(SB, N)`
-  // `inr tt` (`S`): `mFalse : N = S`
-  // `glue(b)` (`b : Bool`):
-  //   - `b = false`: `ap compR mFalse = ap toFn (ap fromFn mFalse) = ap toFn refl = refl`,
-  //     and `coe(..., refl) = mFalse ∙ refl ∙ refl⁻¹ = mFalse`!
-  //   - `b = true`: `ap compR mTrue = ap toFn circleLoop = mTrue ∙ mFalse⁻¹`,
-  //     and `coe(..., refl) = mTrue ∙ (mTrue ∙ mFalse⁻¹)⁻¹ = mTrue ∙ (mFalse ∙ mTrue⁻¹)` -> wait:
-  //     in `M_R(u) = (compR u = u)`, at `u = N`, `h(N) = refl(SB, N)`, at `u = S`, `h(S) = mFalse : N = S`!
-  //     So `pushoutPathOverGlueType` requires `coe(..., refl(SB, N)) = mFalse`!
-  //     And by `coeHomotopyEqTerm`: `coe(..., refl(SB, N))` = `eqTrans(glue b, sym(ap compR (glue b)))`!
-  //     - At `b = false`: `mFalse ∙ sym(ap compR mFalse) = mFalse ∙ refl = mFalse`!
-  //     - At `b = true`: `mTrue ∙ sym(mTrue ∙ mFalse⁻¹) = mTrue ∙ (mFalse ∙ mTrue⁻¹)`? Wait: in `endash` `eqTrans(second, first)`:
-  //       `loopSB = eqTrans(eqSym mFalse, mTrue)` has `first = mTrue : N = S` followed by `second = eqSym mFalse : S = N`!
-  //       Its inverse `eqSym(loopSB)` has `first = mFalse : N = S` followed by `second = eqSym mTrue : S = N`!
-  //       Followed by `mTrue : N = S`: `[mFalse, eqSym mTrue, mTrue]`!
-  //       And `[eqSym mTrue, mTrue]` cancels by `pathRightInvCancel(SB, N, S, mTrue)` (`first = mTrue`? No: `eqTrans(second = mTrue, first = eqSym mTrue)` is `pathLeftInvCancel(SB, N, S, mTrue) : eqSym(mTrue) ∙ mTrue`? Check `pathLeftInvCancel` in `hott_circle.ts` line 89: `eqTrans(A, u, v0, u, eqSym(r0), r0)` has `first = r0 : u = v0`, `second = eqSym r0 : v0 = u`! Whereas here `first = eqSym mTrue : S = N` and `second = mTrue : N = S`! By `eqJ` on `r0 : N = S`, `eqTrans(SB, S, N, S, r0, eqSym(SB, N, S, r0)) = refl(SB, S)`!)
-  //       Leaving `mFalse`!!
-  const compR = lamG('u', SB, (u) => appG(toFn, appG(fromFn, u)));
-  const MR = (u: Term): Term => eqG(SB, appG(compR, u), u);
-  const invLeftThenRight = (r0: Term): Term =>
-    eqJ(
-      SB,
-      N,
-      ['y0', 'p0'],
-      (y0, p0) => eqG(eqG(SB, y0, y0), eqTrans(SB, y0, N, y0, p0, eqSym(SB, N, y0, p0)), refl(SB, y0)),
-      refl(eqG(SB, N, N), refl(SB, N)),
-      S,
-      r0,
-    );
-  const betaFromTrue = pushoutRecGlueEqApTerm(
-    0,
-    unitG,
-    unitG,
-    boolG,
-    cUnit,
-    cUnit,
-    circleG,
-    () => circleBase,
-    () => circleBase,
-    glueToCircle,
-    boolTrue,
-  );
-  const betaFromFalse = pushoutRecGlueEqApTerm(
-    0,
-    unitG,
-    unitG,
-    boolG,
-    cUnit,
-    cUnit,
-    circleG,
-    () => circleBase,
-    () => circleBase,
-    glueToCircle,
-    boolFalse,
-  );
-  const apCompRFalse = eqAp(
-    circleLoopSpaceG,
-    eqG(SB, N, N),
-    lamG('q', circleLoopSpaceG, (q) => eqAp(circleG, SB, toFn, circleBase, circleBase, q)),
-    eqAp(SB, circleG, fromFn, N, S, mFalse),
-    refl(circleG, circleBase),
-    betaFromFalse,
-  );
-  const apCompRTrue = eqTrans(
-    eqG(SB, N, N),
-    eqAp(SB, SB, compR, N, S, mTrue),
-    eqAp(circleG, SB, toFn, circleBase, circleBase, circleLoop),
-    loopSB,
-    apToLoop,
-    eqAp(
-      circleLoopSpaceG,
-      eqG(SB, N, N),
-      lamG('q', circleLoopSpaceG, (q) => eqAp(circleG, SB, toFn, circleBase, circleBase, q)),
-      eqAp(SB, circleG, fromFn, N, S, mTrue),
-      circleLoop,
-      betaFromTrue,
-    ),
-  );
-
-  const rightInv = lamG('u', SB, (u) =>
-    pushoutInd(
-      0,
-      unitG,
-      unitG,
-      boolG,
-      cUnit,
-      cUnit,
-      'u',
-      MR,
-      '_a',
-      () => refl(SB, N),
-      '_b',
-      () => mFalse,
-      'b',
-      (b) =>
-        boolElim(
-          'bv',
-          (bv) =>
-            eqG(
-              eqG(SB, N, S),
-              coeG(
-                0,
-                MR(N),
-                MR(S),
-                eqAp(SB, grpdU(0), lamG('w', SB, MR), N, S, suspMerid(boolG, bv)),
-                refl(SB, N),
-              ),
-              mFalse,
-            ),
-          // `b = false`
-          (() => {
-            const lhsTr = coeG(
-              0,
-              MR(N),
-              MR(S),
-              eqAp(SB, grpdU(0), lamG('w', SB, MR), N, S, mFalse),
-              refl(SB, N),
-            );
-            const stepTr = coeHomotopyEqTerm(0, SB, SB, compR, lamG('w', SB, (w) => w), N, S, mFalse, refl(SB, N));
-            const stepAp = eqAp(
-              eqG(SB, N, N),
-              eqG(SB, N, S),
-              lamG('q', eqG(SB, N, N), (q) => eqTrans(SB, N, N, S, mFalse, eqSym(SB, N, N, q))),
-              eqAp(SB, SB, compR, N, S, mFalse),
-              refl(SB, N),
-              apCompRFalse,
-            );
-            return eqTrans(eqG(SB, N, S), lhsTr, eqTrans(SB, N, N, S, mFalse, eqSym(SB, N, N, eqAp(SB, SB, compR, N, S, mFalse))), mFalse, stepAp, stepTr);
-          })(),
-          // `b = true`
-          (() => {
-            const lhsTr = coeG(
-              0,
-              MR(N),
-              MR(S),
-              eqAp(SB, grpdU(0), lamG('w', SB, MR), N, S, mTrue),
-              refl(SB, N),
-            );
-            const stepTr = coeHomotopyEqTerm(0, SB, SB, compR, lamG('w', SB, (w) => w), N, S, mTrue, refl(SB, N));
-            const stepAp = eqAp(
-              eqG(SB, N, N),
-              eqG(SB, N, S),
-              lamG('q', eqG(SB, N, N), (q) => eqTrans(SB, N, N, S, mTrue, eqSym(SB, N, N, q))),
-              eqAp(SB, SB, compR, N, S, mTrue),
-              loopSB,
-              apCompRTrue,
-            );
-            // `eqTrans(mTrue, eqSym(loopSB))` ≡ `eqTrans(eqTrans(mTrue, eqSym mTrue), mFalse)` by VPathSpine associativity!
-            const stepCancel = eqAp(
-              eqG(SB, S, S),
-              eqG(SB, N, S),
-              lamG('r', eqG(SB, S, S), (r) => eqTrans(SB, N, S, S, r, mFalse)),
-              eqTrans(SB, S, N, S, mTrue, eqSym(SB, N, S, mTrue)),
-              refl(SB, S),
-              invLeftThenRight(mTrue),
-            );
-            return eqTrans(
-              eqG(SB, N, S),
-              lhsTr,
-              eqTrans(SB, N, N, S, mTrue, eqSym(SB, N, N, loopSB)),
-              mFalse,
-              stepCancel,
-              eqTrans(
-                eqG(SB, N, S),
-                lhsTr,
-                eqTrans(SB, N, N, S, mTrue, eqSym(SB, N, N, eqAp(SB, SB, compR, N, S, mTrue))),
-                eqTrans(SB, N, N, S, mTrue, eqSym(SB, N, N, loopSB)),
-                stepAp,
-                stepTr,
-              ),
-            );
-          })(),
-          b,
-        ),
-      u,
-    ),
-  );
-
-  return mkInverseData(circleG, SB, toFn, fromFn, leftInv, rightInv);
-})();
+export const circleEquivSuspBoolProof: Term = mkInverseData(
+  circleG, suspG(boolG), globalRef('Poles.back'), globalRef('Poles.to'),
+  globalRef('Poles.counit'), globalRef('Poles.unit'),
+);
 
 /**
  * **Pointed Suspension–Loop Adjunction (`suspLoopAdjEquivProof`, `0` axioms!)**:
@@ -1037,10 +709,12 @@ export const suspLoopAdjEquivProof: Term = lamG('Xpt', pointedGrpdG(0), (Xpt) =>
           cUnit,
           'u',
           M0,
-          '_a',
-          () => refl(Y, kN),
-          '_b',
-          () => refl(Y, kS),
+          'a',
+          a => eqAp(unitG, Y, lamG('i', unitG, i =>
+            appG(k, pushoutInl(unitG, unitG, X, cUnit, cUnit, i))), tt, a, unitPath(a)),
+          'b',
+          b => eqAp(unitG, Y, lamG('i', unitG, i =>
+            appG(k, pushoutInr(unitG, unitG, X, cUnit, cUnit, i))), tt, b, unitPath(b)),
           'x',
           (x) => {
             const mx = suspMerid(X, x);
@@ -1438,8 +1112,9 @@ export const cofiberMapEquivProof: Term = lamG('A', grpdU(0), (A) =>
               f,
               'u',
               M0,
-              '_u',
-              () => refl(Z, k0),
+              'u',
+              u => eqAp(unitG, Z, lamG('i', unitG, i =>
+                appG(k, pushoutInl(unitG, B, A, cA, f, i))), tt, u, unitPath(u)),
               'b',
               (b) => refl(Z, appG(k, pushoutInr(unitG, B, A, cA, f, b))),
               'a',
@@ -1588,8 +1263,8 @@ export const disjointBasepointAdjEquivProof: Term = lamG('T', grpdU(0), (T) =>
           (sv) => eqG(Y, appG(rFn0, sv), appG(k, sv)),
           't',
           (t) => refl(Y, appG(k, inl(T, unitG, t))),
-          '_u',
-          () => refl(Y, k0),
+          'u',
+          u => eqAp(unitG, Y, lamG('i', unitG, i => appG(k, inr(T, unitG, i))), tt, u, unitPath(u)),
           s,
         ),
       );
@@ -1781,7 +1456,7 @@ export const trunc0CircleEquivUnitProof: Term = (() => {
   const b0 = trunc0In(circleG, circleBase);
   const toFn = lamG('_u', TC, () => tt);
   const fromFn = lamG('_t', unitG, () => b0);
-  const rightInv = lamG('_t', unitG, () => refl(unitG, tt));
+  const rightInv = lamG('t', unitG, unitPath);
   const leftInv = lamG('u', TC, (u) => {
     const M = (w: Term): Term => eqG(TC, b0, w);
     const isSetM = lamG('w', TC, (w) =>
@@ -2415,7 +2090,9 @@ export const h0UnitEquivIntProof: Term = (() => {
     intCarrierG,
     lamG('f', arrG(unitG, intCarrierG), (f) => appG(f, tt)),
     lamG('z', intCarrierG, (z) => lamG('_u', unitG, () => z)),
-    lamG('f', arrG(unitG, intCarrierG), (f) => refl(arrG(unitG, intCarrierG), f)),
+    lamG('f', arrG(unitG, intCarrierG), f => piFunext('u', unitG, () => intCarrierG,
+      lamG('_', unitG, () => appG(f, tt)), f,
+      lamG('u', unitG, u => eqAp(unitG, intCarrierG, f, tt, u, unitPath(u))))),
     lamG('z', intCarrierG, (z) => refl(intCarrierG, z)),
   );
   return compTypeEquiv(
@@ -2596,7 +2273,9 @@ export const h1UnitEquivUnitProof: Term = (() => {
     circleG,
     lamG('f', arrG(unitG, circleG), (f) => appG(f, tt)),
     lamG('x', circleG, (x) => lamG('_u', unitG, () => x)),
-    lamG('f', arrG(unitG, circleG), (f) => refl(arrG(unitG, circleG), f)),
+    lamG('f', arrG(unitG, circleG), f => piFunext('u', unitG, () => circleG,
+      lamG('_', unitG, () => appG(f, tt)), f,
+      lamG('u', unitG, u => eqAp(unitG, circleG, f, tt, u, unitPath(u))))),
     lamG('x', circleG, (x) => refl(circleG, x)),
   );
   return compTypeEquiv(
@@ -3017,7 +2696,7 @@ export const h2CircleK2VanishesProof: Term = lamG('E2', grpdU(0), (E2) =>
         const basePt = trunc0In(freeE2, pairG('y', E2, (y) => eqG(E2, y, y), e2, refl(E2, e2)));
         const toFn = lamG('_u', TF, () => tt);
         const fromFn = lamG('_t', unitG, () => basePt);
-        const rightInv = lamG('_t', unitG, () => refl(unitG, tt));
+        const rightInv = lamG('t', unitG, unitPath);
 
         const toS1 = fstG(loopEqvS1);
         const fromS1 = fstG(sndG(loopEqvS1));
@@ -3272,17 +2951,24 @@ export const circleRotSelfHomotopyDef: Term = (() => {
 
 export const suspCircleNotIsGroupoidTy: Term = arrG(isGroupoidGrpdG(suspG(circleG)), emptyG);
 
-export const suspCircleNotIsGroupoidProof: Term = lamG('is1S2', isGroupoidGrpdG(suspG(circleG)), (is1S2) => {
+const sphereLoopTy = eqG(grpdU(0), circleG, circleG);
+const sphereId = refl(grpdU(0), circleG);
+const sphereLabelTy = eqG(sphereLoopTy, sphereId, sphereId);
+const detectsGenerator = (a: Term) => eqG(circleLoopSpaceG,
+  eqAp(sphereLoopTy, circleG, lamG('p', sphereLoopTy, p =>
+    coeG(0, circleG, circleG, p, circleBase)), sphereId, sphereId, a), circleLoop);
+
+// Check the family for an arbitrary label first. Its only required
+// computation is the path witnessing what happens at the base.
+const sphereFromLabelTy = piG('a', sphereLabelTy, a =>
+  arrG(detectsGenerator(a), suspCircleNotIsGroupoidTy));
+function sphereContradiction(alpha2: Term, uaBeta: Term, is1S2: Term): Term {
   const S2 = suspG(circleG);
   const N = suspNorth(circleG);
   const S = suspSouth(circleG);
   const cC = lamG('_x', circleG, () => tt);
-  const eqCC = eqG(grpdU(0), circleG, circleG);
-  const reflC = refl(grpdU(0), circleG);
-  const rotHom = globalRef('Spectra.circleRotSelfHomotopy');
-
-  // 2-loop `alpha2 : reflC =_{Circle = Circle} reflC`
-  const alpha2 = uaIdLoop(0, circleG, rotHom);
+  const eqCC = sphereLoopTy;
+  const reflC = sphereId;
   // `glueFn : Circle -> (Circle =_{Grpd 0} Circle)` sending `base |-> reflC`, `loop |-> alpha2`
   const glueFn = lamG('x', circleG, (x) =>
     circleInd(1, '_x', () => eqCC, reflC, alpha2, x),
@@ -3466,8 +3152,6 @@ export const suspCircleNotIsGroupoidProof: Term = lamG('is1S2', isGroupoidGrpdG(
     refl(eqCC, reflC),
     alpha2EqRefl,
   );
-  // By `uaIdLoopBeta`: `ap evBase alpha2 = rotHom(circleBase) ≡ circleLoop`!
-  const uaBeta = uaIdLoopBeta(0, circleG, rotHom, circleBase);
   const loopEqRefl = eqTrans(
     circleLoopSpaceG,
     circleLoop,
@@ -3477,7 +3161,15 @@ export const suspCircleNotIsGroupoidProof: Term = lamG('is1S2', isGroupoidGrpdG(
     eqSym(circleLoopSpaceG, eqAp(eqCC, circleG, evBase, reflC, reflC, alpha2), circleLoop, uaBeta),
   );
   return appG(globalRef('Circle.loop_ne_refl'), loopEqRefl);
-});
+}
+const sphereFromLabel = lamG('a', sphereLabelTy, a =>
+  lamG('reads', detectsGenerator(a), reads => lamG('is1S2', isGroupoidGrpdG(suspG(circleG)),
+    is1 => sphereContradiction(a, reads, is1))));
+
+const rotation = globalRef('Spectra.circleRotSelfHomotopy');
+export const suspCircleNotIsGroupoidProof: Term = appG(globalRef('Spectra.__sphereFromLabel'),
+  appG(globalRef('Rotation.rebase'), circleG, appG(globalRef('Rotation.old'), circleG), rotation),
+  appG(globalRef('Rotation.rebased'), circleG, rotation, circleBase));
 
 export const suspCircleNotIsSetTy: Term = arrG(isSetGrpdG(suspG(circleG)), emptyG);
 
@@ -3523,7 +3215,7 @@ export const h0EmptyEquivUnitProof: Term = (() => {
         lamG('e', emptyG, (e) => emptyElim('ev', (ev) => eqG(intCarrierG, appG(vacFn, ev), appG(f, ev)), e)),
       ),
     ),
-    lamG('_u', unitG, () => refl(unitG, tt)),
+    lamG('u', unitG, unitPath),
   );
   return compTypeEquiv(
     trunc0G(mapE),
@@ -3568,8 +3260,9 @@ export const h0EmptyPlusEquivIntProof: Term = (() => {
             (sv) => eqG(intCarrierG, appG(rFn, sv), appG(f, sv)),
             'e',
             (e) => emptyElim('ev', (ev) => eqG(intCarrierG, appG(rFn, inl(emptyG, unitG, ev)), appG(f, inl(emptyG, unitG, ev))), e),
-            '_u',
-            () => refl(intCarrierG, z),
+            'u',
+            u => eqAp(unitG, intCarrierG,
+              lamG('i', unitG, i => appG(f, inr(emptyG, unitG, i))), tt, u, unitPath(u)),
             s,
           ),
         ),
@@ -3593,9 +3286,14 @@ export const intNotEquivUnitProof: Term = lamG('eqv', inverseDataG(intCarrierG, 
   const leftInv = fstG(sndG(sndG(eqv)));
   const z0 = intZeroTerm;
   const z1 = inl(natG, natG, succ(zero));
-  // `fromU(tt) = z0` and `fromU(tt) = z1` (since `fst(eqv)(z) ≡ tt` by `Unit` eta!):
-  const eq0 = appG(leftInv, z0); // `fromU(toU z0) = z0`, and `toU z0 ≡ tt`!
-  const eq1 = appG(leftInv, z1); // `fromU(toU z1) = z1`, and `toU z1 ≡ tt`!
+  // The image of z in Unit is connected to tt by its contraction.
+  const fromPoint = (z: Term) => {
+    const u = appG(fstG(eqv), z);
+    return eqTrans(intCarrierG, appG(fromU, tt), appG(fromU, u), z, appG(leftInv, z),
+      eqAp(unitG, intCarrierG, fromU, tt, u, unitPath(u)));
+  };
+  const eq0 = fromPoint(z0);
+  const eq1 = fromPoint(z1);
   const zeroEqOneInt = eqTrans(
     intCarrierG,
     z0,
@@ -3662,7 +3360,7 @@ export function installSpectraAndCohomology(env: ElabEnv): ElabEnv {
     installHottCircle(env);
   }
   if (!env.tryGetDeclExact('JoinSpectra.pointed_circle_map_equiv_loop')) {
-    installJoinConesAndSpectra(env);
+    installPointedSpectra(env);
   }
 
   const defCore = (fullName: string, ty: Term, body: Term): void => {
@@ -3808,6 +3506,7 @@ export function installSpectraAndCohomology(env: ElabEnv): ElabEnv {
       piG('x', circleG, (x) => eqG(circleG, x, x)),
       circleRotSelfHomotopyDef,
     );
+    thmCore('Spectra.__sphereFromLabel', sphereFromLabelTy, sphereFromLabel);
     thmCore(
       'Spectra.susp_circle_not_isGroupoid',
       suspCircleNotIsGroupoidTy,

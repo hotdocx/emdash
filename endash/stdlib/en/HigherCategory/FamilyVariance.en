@@ -1,0 +1,18 @@
+import Init.Ordinary
+namespace Directed
+def neg (X : Type) := WPath (X -> Empty)
+def negPull (X Y : Type) (f : X -> Y) (n : WObj (neg Y)) : WObj (neg X) :=
+  fun (x : X) => n (f x)
+theorem noForwardAction
+    (push : forall (X Y : Type), (X -> Y) -> WObj (neg X) -> WObj (neg Y)) : Empty :=
+  push Empty Unit (fun (_ : Empty) => tt) (fun (e : Empty) => e) tt
+theorem noCovariantRealization
+    (F : WObj.{1} (WeakMap.{1,1} WSpaces WCat))
+    (atEmpty : WObj (neg Empty) -> WObj (WeakMap.apply.{1,1} WSpaces WCat F Empty))
+    (atUnit : WObj (WeakMap.apply.{1,1} WSpaces WCat F Unit) -> WObj (neg Unit)) : Empty :=
+  let A := WeakMap.apply.{1,1} WSpaces WCat F Empty
+  let B := WeakMap.apply.{1,1} WSpaces WCat F Unit
+  let M := WeakMap.local.{1,1} WSpaces WCat F Empty Unit
+  let f := WeakMap.apply.{1,1} (WHom.{1} WSpaces Empty Unit) (WHom.{1} WCat A B) M (fun _ => tt)
+  atUnit (WeakMap.apply A B f (atEmpty (fun e => e))) tt
+end Directed

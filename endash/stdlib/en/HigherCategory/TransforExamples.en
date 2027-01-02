@@ -3,21 +3,21 @@
 import HigherCategory.TransforAction
 import HigherCategory.OrderedDiagonal
 import Cat.WalkingArrow
-import HoTT.Circle
+import HigherCategory.LoopProbe
+import HigherCategory.Weakening
 
 namespace Transfor
 
 namespace Product
-def A := ProdCat (Path Bool) TerminalCat
-def B := Path Bool
+def A := ProdCat WalkingArrow TerminalCat
+def B := WalkingArrow
 
 theorem comparison (F : Functor A B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
   cell A B F F (idCat (FunCatLax A B) F) x y z f g =
     (TriangleInput.strict A B F).snd.snd x y z f g := rfl
 
 theorem composition (F : Functor A B) (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
-  compCat B (F.map1 g) (F.map1 f) = F.map1 (compCat A g f) :=
-    cell A B F F (idCat (FunCatLax A B) F) x y z f g
+  compCat B (F.map1 g) (F.map1 f) = F.map1 (compCat A g f) := rfl
 
 theorem right (F G : Functor A B) (a : Hom (FunCatLax A B) F G)
     (x y z : Obj A) (f : Hom A x y) (g : Hom A y z) :
@@ -42,25 +42,31 @@ theorem atPoint (A B : StrictCat 0) (F G : Functor A B)
 theorem natural (A B : StrictCat 0) (F G : Functor A B)
     (a : Hom (FunCatCart A B) F G) (x y : Obj A) (p : Hom A x y) :
   cell A B F G (forgetStrictLax a) x x y (idCat A x) p =
-    (coreIncl (Hom B (F.map0 x) (G.map0 y))).map1
-      (compCat B (G.map1 p) (a.atObj x))
-      (compCat B (a.atObj y) (F.map1 p)) (strictNatEq a x y p) := rfl
+    (tlaxity (forgetStrictLax a) x y).atObj p := rfl
 
-def F : Functor (Path Circle) (GrpdCat 0) :=
-  fun^f (_ : Path Circle) : GrpdCat 0 => Unit
-def G : Functor (Path Circle) (GrpdCat 0) :=
-  fun^f (_ : Path Circle) : GrpdCat 0 => Circle
+-- The naturality path is over the same two boundary composites.
+def witness (A B : StrictCat 0) (F G : Functor A B)
+    (a : Hom (FunCatCart A B) F G) (x y : Obj A) (p : Hom A x y) :
+    compCat B (G.map1 p) (a.atObj x) = compCat B (a.atObj y) (F.map1 p) :=
+  strictNatEq a x y p
+
+-- For two constant space diagrams the family of components is
+-- a map into their common Hom. Observe its actual path action.
+def F : WObj.{1} (WeakMap.{0,1} (WPath Circle) WSpaces) :=
+  WeakMap.constant.{0,1} (WPath Circle) WSpaces Unit
+def G : WObj.{1} (WeakMap.{0,1} (WPath Circle) WSpaces) :=
+  WeakMap.constant.{0,1} (WPath Circle) WSpaces Circle
 def choose (x : Circle) : Unit -> Circle := fun _ => x
-
-def rotation : Obj (Hom (FunCatNatural (Path Circle) (GrpdCat 0)) F G) :=
-  cartTransfMk (Path Circle) (GrpdCat 0) F G choose
-    (fun _ _ p => congrArg choose p) (fun _ => rfl) (fun _ _ _ _ _ => rfl)
-
+def rotation : WObj.{1} (WeakMap.{1,1} (WPath.{1} Circle) (WHom.{1} WSpaces Unit Circle)) :=
+  WPathMap.{1} Circle (Unit -> Circle) choose
 def read (p : Circle.base = Circle.base) : Circle.base = Circle.base :=
-  congrArg (fun (k : Unit -> Circle) => k tt)
-    (cell.{1} (Path Circle) (GrpdCat 0) F G (forgetStrictLax rotation)
-      Circle.base Circle.base Circle.base rfl p)
-
+  let A := WPath.{1} Circle
+  let B := WHom.{1} WSpaces Unit Circle
+  let x := Circle.base
+  let m := WeakMap.local.{1,1} A B rotation x x
+  let k := choose x
+  congrArg (fun (v : Unit -> Circle) => v tt)
+    (WeakMap.apply.{1,1} (WHom.{1} A x x) (WHom.{1} B k k) m p)
 theorem retains (p : Circle.base = Circle.base) : read p = p := rfl
 theorem unit : read rfl = rfl := rfl
 theorem distinct (h : read Circle.loop = read rfl) : Empty :=
@@ -125,24 +131,24 @@ theorem sameResult (C : StrictCat 0) (x y : Obj C) (a : Hom C x y) :
 
 def change (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p : a = b) :
     read C x y a = read C x y b :=
-  (edgeAction (read C x y)).atObj (a,(b,p))
+  onMovement (read C x y) a b p
 
 theorem firstChange (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p : a = b) :
   change C x y a b p = p := rfl
 
 theorem nextChange (C : StrictCat 0) (x y : Obj C) (a b : Hom C x y) (p q : a = b) (r : p = q) :
-  (edgeAction (change C x y a b)).atObj (p,(q,r)) = r := rfl
+  onMovement (change C x y a b) p q r = r := rfl
 
-def parallel (p : Circle.base = Circle.base) :=
-  transformation (Path Circle) Circle.base Circle.base p
-theorem fixedStart (p : Circle.base = Circle.base) :
-  (parallel p).atObj WalkingArrow.zero = point (Path Circle) Circle.base := rfl
-theorem fixedEnd (p : Circle.base = Circle.base) :
-  (parallel p).atObj WalkingArrow.one = point (Path Circle) Circle.base := rfl
-theorem fixedDiagonal (p : Circle.base = Circle.base) :
-  (parallel p).onCell WalkingArrow.seg = point (Path Circle) Circle.base := rfl
-theorem different (h : read (Path Circle) Circle.base Circle.base Circle.loop =
-    read (Path Circle) Circle.base Circle.base rfl) : Empty :=
-  Circle.loop_ne_refl h
+def parallel (p : Hom LoopProbe.C LoopProbe.x LoopProbe.x) :=
+  transformation LoopProbe.C LoopProbe.x LoopProbe.x p
+theorem fixedStart (p : Hom LoopProbe.C LoopProbe.x LoopProbe.x) :
+  (parallel p).atObj WalkingArrow.zero = point LoopProbe.C LoopProbe.x := rfl
+theorem fixedEnd (p : Hom LoopProbe.C LoopProbe.x LoopProbe.x) :
+  (parallel p).atObj WalkingArrow.one = point LoopProbe.C LoopProbe.x := rfl
+theorem fixedDiagonal (p : Hom LoopProbe.C LoopProbe.x LoopProbe.x) :
+  (parallel p).onCell WalkingArrow.seg = point LoopProbe.C LoopProbe.x := rfl
+theorem different (h : read LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+    read LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) : Empty :=
+  LoopProbe.distinct h
 end Generator
 end Transfor

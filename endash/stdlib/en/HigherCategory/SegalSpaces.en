@@ -981,8 +981,8 @@ def IndiscreteBoolCat1 : Cat1 :=
     (fun (_ _ : Bool) => Unit,
       (fun (_ : Bool) => tt,
         (fun (_ _ _ : Bool) (_ _ : Unit) => tt,
-          (fun (_ _ : Bool) (_ : Unit) => rfl,
-            (fun (_ _ : Bool) (_ : Unit) => rfl,
+          (fun (_ _ : Bool) => Unit.isProp tt,
+            (fun (_ _ : Bool) => Unit.isProp tt,
              fun (_ _ _ _ : Bool) (_ _ _ : Unit) => rfl))))))
 
 def indiscreteBoolNerveSpace2 : SimplicialSpace2 :=
@@ -1036,16 +1036,16 @@ def bool2CellNerveSpace2 : SimplicialSpace2 :=
                   ((fun (_ : Bool) => tt),
                     ((fun (_ : Unit) => false),
                      fun (_ : Unit) => false)))))))))),
-   (fun (_ : Unit) => rfl,
-    (fun (_ : Unit) => rfl,
+   (Unit.isProp tt,
+    (Unit.isProp tt,
      (fun (_ : Bool) => rfl,
       (fun (_ : Bool) => rfl,
        (fun (_ : Bool) => rfl,
         (fun (_ : Unit) => rfl,
-         (fun (_ : Unit) => rfl,
-          (fun (_ : Unit) => rfl,
-           (fun (_ : Unit) => rfl,
-            (fun (_ : Unit) => rfl,
+         (Unit.isProp tt,
+          (Unit.isProp tt,
+           (Unit.isProp tt,
+            (Unit.isProp tt,
              fun (_ : Unit) => rfl)))))))))))
 
 /-- **`NC-34a` Higher-Categorical Nerve Separation**:

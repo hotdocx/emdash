@@ -1,5 +1,11 @@
 # Formal Presentation of Functorial Type Theory in `endash`
 
+> **Endash 0.5.0.** Computational paths, direct J and directed terms
+> now share one kernel. The [release scope](./README.md) lists the
+> coverage. This reference retains older examples under migration.
+> Use WPath and WSpaces for the new judgment. Recheck older examples
+> from source before relying on their results.
+
 - **Document Role**: Self-contained mathematical & rule-level presentation of the core type theory underlying `endash` and the four-volume *Functorial Type Theory* monograph series
 - **Audience**: Category theorists, homotopy type theorists, and proof-assistant researchers
 - **Companion Summary Specification**: [`./SPECIFICATION.md`](./SPECIFICATION.md)
@@ -69,7 +75,7 @@ strict calculus uses the following four choices.
    `Catd_u(K) := Functor(K, Cat_cart(u))`,
    displayed functors are lax 1-transfors `Functord_K(E, D) := Transf^1_lax(K, Cat_cart(u); E, D)`, dependent products `Π_K E` are lax sections out of `Const_K(𝟙_cat)` (satisfying `Π_K Const_K(C) ≅ Functor_lax(K, C)` at all ω-dimensions), and covariant/contravariant Grothendieck constructions `Σ^+(K, E)` and `Σ^-(B, H)` alternate base variance **2-periodically** across iterated `Hom` categories.
 4. **Explicit Trusted Core vs. Untrusted Elaboration & LCF Computer Algebra**:
-   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`220` AST constructors, `186` semantic `Value` tags, `7` judgment forms) verified by a `34,978 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
+   All `.en` surface modules, implicit holes, typeclasses, tactics, and `BigInt` computer-algebra solvers (Smith Normal Form, Gröbner bases, syzygies, spectral sequences, cyclotomic Gauss sums, computability/realizability reifiers) reside outside the trusted kernel and elaborate to explicit **Core derivations** (`220` AST constructors, `186` semantic `Value` tags, `7` judgment forms) verified by a `35,320 LOC` zero-dependency Normalization-by-Evaluation (NbE) kernel (`0` postulated axioms).
 
 ### 1.2 Presentation Methodology
 
@@ -159,7 +165,7 @@ We write `x :^fun C` as shorthand for `x :^(fun, id) C` and `a :^nat C` for `a :
 
 ## 3. Formal Judgments & Universe Hierarchy
 
-Fix an acyclic global signature `Δ` of verified definitions, opaque theorems, and (in user experiments) tracked axioms. Relative to `Δ` and a well-formed bunched context `Γ`, the Core calculus is presentationally organized around **seven typing/checking judgments** and **three definitional equality judgments**:
+Fix an acyclic global signature `Δ` of verified definitions, opaque theorems, and their checked dependencies. Relative to `Δ` and a well-formed bunched context `Γ`, the Core calculus is presentationally organized around **seven typing/checking judgments** and **three definitional equality judgments**:
 
 | Judgment Form | Reading |
 | --- | --- |
@@ -341,12 +347,13 @@ differently from nested coercions. A generic proof by reflexivity
 of composition under ap can fail after substitution of these changes.
 Use the proved `Transport.interchange` to compare the two orders.
 
-#### The separate ordinary signature
+#### Computational paths
 
 Write `U` for `Type i`. Unit is the total of `true = b` over Booleans
 `b`, with point `(true, refl)`. A pair moves along its first path and
 then its second. The opposite order has a proof by path induction.
-There is no directed interchange in this signature.
+Directed terms use the same ordinary identity types. A weak path
+category exposes their ordered traversal under successive Homs.
 
 Two trusted introductions give paths in `U`. For `C : A → U` and a
 contraction of each `C x`, `Telescope.drop` identifies the total of C
@@ -356,7 +363,7 @@ in the iterated total of `R x y`. In either direction the third field
 travels unchanged. These paths together with their transport rules have
 univalence strength. The library theorem `Native.univalence` concerns
 the canonical map defined by J. Its empty axiom list records declared
-dependencies within this signature.
+dependencies in this judgment.
 
 For J based at a, inspect the motive at a fresh endpoint b and a fresh
 proof of `a = b`. A constant motive returns the starting datum. For the
@@ -365,6 +372,33 @@ path. A dependent pair moves its second field over the actual first
 section. A varying function uses the inverse lift of its argument and
 a correction at the target. Opaque motives can stay neutral. The rules
 establish neither a normalization theorem nor a global model.
+
+#### The weak path category and classifier
+
+For a type X at level i, WPath has object type X, identity
+reflexivity and ordered concatenation. Its Hom at x and y is WPath
+at the type x = y, at the same level. An ordinary function acts
+by ap. Interchanging independent changes uses a path obtained by
+induction. Joint Cartesian action requires a strict presentation.
+
+At level i + 1 the classifier WSpaces has object type Type i.
+Its Hom at X and Y is WPath on the function type X → Y. The weak
+map SpaceCore starts at WPath on Type i and sends a path to its
+transport function. This construction keeps the chosen comparisons
+under restriction. A composite can retain an identity choice when
+the actual WPathMap and SpaceCore supply the canonical identity
+witnesses and the forward cell agrees with identity at the given
+endpoints. Free choices remain part of the data.
+
+For an ordinary family D write m(p) for transport along ap D p.
+For maps from a fixed type into the fibres, the displayed Hom
+over p has object type m(p) ∘ u = v. For maps out of the fibres
+it has object type u = v ∘ m(p). With Unit as the incoming anchor,
+evaluation at tt yields the comparison with the dependent sum.
+The reverse composite uses the contraction of Unit. The library
+proves closure under further Homs by simultaneous induction on
+the depth for the two signs, assuming the space criterion at every
+source Hom and the local criterion at the target.
 
 ### 4.3 Higher Inductive ∞-Groupoids (`𝕊¹`, `Pushout`, `‖X‖₀`, `Trunc(d, X)`)
 
@@ -1255,7 +1289,7 @@ question of termination for the full calculus.
 
 | Property | Status in `endash` |
 | --- | --- |
-| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `34,978 LOC` TCB) |
+| Explicit Core typechecking & `0`-axiom verification of the entire standard & monograph library | **Machine-checked** (`printAxioms === []` through the `35,320 LOC` TCB) |
 | Concrete internal consistency witnesses (`WalkingEnd` modeled by `(ℕ, +, 0)` and `List(Unit)`; `¬IsSet(𝕊¹)`; `¬IsIso(WalkingEnd.loop)`; `¬IsIso(WalkingArrow.seg)`) | **Machine-checked** (`0` axioms) |
 | Regression coverage (`NC-1` through `NC-52b`, 361 active test files, 24 historical files excluded) | **Machine-checked** (rejecting `GrayCat` interchange, `Hom_C(x, x)` variance clashes, `Unit`-`η` collapse on `WalkingEnd`, UIP on `𝕊¹`, dim-`k` transfor truncation, & `sorry`/tampered snapshots) |
 | User-extensible general schema for arbitrary higher-dimensional directed HIT cell complexes | **Open research boundary** (each active directed/topos HIT is individually specified in the kernel) |

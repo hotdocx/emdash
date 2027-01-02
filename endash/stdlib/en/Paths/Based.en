@@ -1,11 +1,11 @@
 /- A map determines paths out of x if the corresponding based total
    is contractible. The contraction may have a nontrivial value at x. -/
 import Yoneda.FibreLaws
+import Paths.UniverseAccess
 namespace BasedMap
 
 def ap.{i} (X Y : Type i) (f : X -> Y) (x y : X) (p : x = y) : f x = f y :=
-  let F := fun^f (t : Path X) : Path Y => f t
-  F.map1 x y p
+  PathAccess.ap.{i} X Y f x y p
 
 def Total.{i} (X Y : Type i) (f : X -> Y) (x : X) :=
   Sigma (z : X), f x = f z

@@ -1,0 +1,24 @@
+/- The compatibility names are definitions and proofs in the
+   computational library. No decoder is imported. -/
+import Native.Universe
+namespace Equiv
+def ua.{i} (A B : Type i) (e : A ≃ B) := Native.ua.{i} A B e
+def pathRoundTrip.{i} (A B : Type i) (p : A = B) :
+    Equiv.ua.{i} A B (Equiv.fromPath.{i} A B p) = p :=
+  Native.pathRoundTrip.{i} A B p
+def equivalenceRoundTrip.{i} (A B : Type i) (e : A ≃ B) :
+    Equiv.fromPath.{i} A B (Equiv.ua.{i} A B e) = e :=
+  Native.equivRoundTrip.{i} A B e
+def univalence.{i} (A B : Type i) := Native.classify.{i} A B
+end Equiv
+
+namespace PathAccess
+def lift.{i} (X Y : Type i) (f : X -> Y) := WPathMap.{i} X Y f
+def image.{i} (X Y : Type i) (F : WObj.{i} (WeakMap.{i,i} (WPath.{i} X) (WPath.{i} Y))) (x y : X) (p : x = y) :=
+  let A := WPath.{i} X
+  let B := WPath.{i} Y
+  let f := WeakMap.apply.{i,i} A B F
+  WeakMap.apply.{i,i} (WHom.{i} A x y) (WHom.{i} B (f x) (f y)) (WeakMap.local.{i,i} A B F x y) p
+def ap.{i} (X Y : Type i) (f : X -> Y) (x y : X) (p : x = y) : f x = f y :=
+  image.{i} X Y (lift.{i} X Y f) x y p
+end PathAccess

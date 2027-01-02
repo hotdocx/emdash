@@ -1,0 +1,54 @@
+/- At the unit anchor, identify the incoming objects and the
+   fibre of the displayed Hom. Evaluate both transports. -/
+import Foundations.Family
+import Paths.UniverseSquare
+open SpaceFamily
+namespace FamilySum
+def point (X : Type) (x : X) : Unit -> X := fun _ => x
+def eval (X : Type) (u : Unit -> X) := u tt
+def restore (X : Type) (u : Unit -> X) : point X (eval X u) = u := by
+  funext t
+  exact congrArg u (Unit.isProp tt t)
+def unit (X : Type) : (Unit -> X) ≃ X :=
+  Equiv.ofInverseData (Unit -> X) X (eval X,(point X,(restore X,fun _ => rfl)))
+
+def Total (I : Type 1) (D : I -> Type) := pos I D Unit
+def Bare (I : Type 1) (D : I -> Type) := Sigma (x : I), D x
+def out (I : Type 1) (D : I -> Type) (t : WObj.{1} (Total I D)) : Bare I D :=
+  (t.fst,t.snd tt)
+def lift (I : Type 1) (D : I -> Type) (t : Bare I D) : WObj.{1} (Total I D) :=
+  (t.fst,point (D t.fst) t.snd)
+def sectionLaw (I : Type 1) (D : I -> Type) (t : WObj.{1} (Total I D)) :
+    lift I D (out I D t) = t :=
+  let T := WObj.{1} (Total I D)
+  Eq.ap.{1} (Unit -> D t.fst) T (fun v => (t.fst,v))
+     (point (D t.fst) (t.snd tt)) t.snd (restore (D t.fst) t.snd)
+def eqv (I : Type 1) (D : I -> Type) : WObj.{1} (Total I D) ≃ Bare I D :=
+  Equiv.ofInverseData.{1} (WObj.{1} (Total I D)) (Bare I D)
+    (out I D,(lift I D,(sectionLaw I D,fun _ => rfl)))
+def path (I : Type 1) (D : I -> Type) :=
+  Native.ua.{1} (WObj.{1} (Total I D)) (Bare I D) (eqv I D)
+theorem read (I : Type 1) (D : I -> Type) (t : WObj.{1} (Total I D)) :
+    coe.{1} (path I D) t = out I D t := rfl
+theorem write (I : Type 1) (D : I -> Type) (t : Bare I D) :
+    coe.{1} (Eq.symm.{2} (path I D)) t = lift I D t := rfl
+
+-- Read the actual directed Hom of the total as an indexed sum.
+def Mark (I : Type 1) (D : I -> Type) (a b : Bare I D) (p : a.fst = b.fst) :=
+  push I D Unit a.fst b.fst (point (D a.fst) a.snd) p = point (D b.fst) b.snd
+def homd (I : Type 1) (D : I -> Type) (a b : Bare I D) (p : a.fst = b.fst) :=
+  move I D a.fst b.fst p a.snd = b.snd
+theorem carrier (I : Type 1) (D : I -> Type) (a b : Bare I D) :
+    WObj.{1} (WHom.{1} (Total I D) (lift I D a) (lift I D b)) =
+      (Sigma (p : a.fst = b.fst), Mark I D a b p) := rfl
+def identify (I : Type 1) (D : I -> Type) (a b : Bare I D) (p : a.fst = b.fst) :
+    Mark I D a b p = homd I D a b p :=
+  let Y := D b.fst
+  let u := push I D Unit a.fst b.fst (point (D a.fst) a.snd) p
+  Native.ua (Mark I D a b p) (homd I D a b p)
+    (SquareSides.local (Unit -> Y) Y (unit Y) u (point Y b.snd))
+theorem extract (I : Type 1) (D : I -> Type) (a b : Bare I D) (p : a.fst = b.fst) (h : Mark I D a b p) :
+    coe (identify I D a b p) h = congrArg (eval (D b.fst)) h := rfl
+theorem insert (I : Type 1) (D : I -> Type) (a b : Bare I D) (p : a.fst = b.fst) (h : homd I D a b p) :
+    coe (Eq.symm (identify I D a b p)) h = congrArg (point (D b.fst)) h := rfl
+end FamilySum

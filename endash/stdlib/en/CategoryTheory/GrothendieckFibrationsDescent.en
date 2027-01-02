@@ -989,8 +989,8 @@ def BaseUnitCat1 : Cat1 :=
     (fun (_ _ : Unit) => Unit,
       (fun (_ : Unit) => (),
         (fun (_ _ _ : Unit) (_ _ : Unit) => (),
-          (fun (_ _ : Unit) (_ : Unit) => rfl,
-            (fun (_ _ : Unit) (_ : Unit) => rfl,
+          (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
+            (fun (_ _ : Unit) (f : Unit) => Unit.isProp tt f,
               fun (_ _ _ _ : Unit) (_ _ _ : Unit) => rfl))))))
 
 /-- **`NC-16a` (Part 2a — Non-Invertible Fiber Morphism Refutes `IsCoCartesianMorphism1`)**:

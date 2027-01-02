@@ -2,6 +2,14 @@
 
 # Preface: Why Synthetic & Computational Higher Algebra?
 
+**Reading this volume with Endash 0.5.0.** The new kernel checks
+computational paths, univalence and directed families in the same
+environment. This preliminary edition retains evidence from the
+preceding release. Examples using strict path categories, the earlier
+classifier of spaces or free inversion may still require migration.
+The full book audit on this kernel is pending. For a checked starting
+point, run `endash check Foundations.Winding`.
+
 In classical set-theoretic homotopy theory, formalizing Lurie's *Higher Algebra*
 ([Lurie 2017](#ref-lurie-ha)) begins with a formidable combinatorial tax. Before
 stating what a stable $\infty$-category is, one must build simplicial sets, inner

@@ -1,0 +1,19 @@
+/- At the point of the unit anchor, the represented Hom has the
+   type of the equality after transport. FamilySum.identify computes
+   the comparison in both directions. -/
+import Foundations.Sum
+import Paths.UniverseAccess
+namespace RelatedAction
+
+def label (X : Type) (A : X -> Type) (x : X) (u : A x) (y : X) (v : A y) (p : x = y) :=
+  FamilySum.homd X A (x,u) (y,v) p
+def along (X : Type) (A : X -> Type) (x y : X) (p : x = y) :=
+  SpaceFamily.move X A x y p
+def change (X : Type) (A : X -> Type) (x y : X) (p : x = y) (u v : A x) (h : u = v) :=
+  PathAccess.ap (A x) (A y) (along X A x y p) u v h
+def over (X : Type) (A : X -> Type) (t : forall (x : X), A x)
+    (x y : X) (p : x = y) : label X A x (t x) y (t y) p :=
+  Eq.rec X x (fun z q => label X A x (t x) z (t z) q) rfl y p
+def onGraph (X : Type) (A : X -> Type) (t : forall (x : X), A x) (x y : X) (p : x = y) :=
+  PathAccess.ap X (Sigma (x : X), A x) (fun z => (z,t z)) x y p
+end RelatedAction

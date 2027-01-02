@@ -133,7 +133,9 @@ def repackPointedByBool (n : Nat) (b : Bool) : PointedPayloadType n b -> Pointed
 theorem repackPointed_payload_id (n : Nat) (y : PointedFinSet n) :
     repackPointedByBool n (isInrPointed n y) (pointedPayload n y) = y := by
   cases y with
-  | inl _ => rfl
+  | inl u =>
+    cases u
+    rfl
   | inr _ => rfl
 
 theorem pointedFinSet_eq_inl_of_isInr_false
@@ -177,7 +179,9 @@ theorem if_isInrPointed_bool_fn
     (k : Nat) (g : PointedFinSet k -> Bool) (hg0 : g (inl tt) = false) (y : PointedFinSet k) :
     (if isInrPointed k y then g y else false) = g y := by
   cases y with
-  | inl _ => exact Eq.symm hg0
+  | inl pt =>
+    cases pt
+    exact Eq.symm hg0
   | inr _ => rfl
 
 def IsContrFinStar (T : Type) : Type :=
@@ -450,7 +454,9 @@ theorem canonicalFactor_comp_eq (m n : Nat) (f : FinStarHom m n) :
     f
     (fun (x : PointedFinSet m) => by
       cases x with
-      | inl _ => exact Eq.symm f.snd
+      | inl pt =>
+        cases pt
+        exact Eq.symm f.snd
       | inr i => exact canonicalFactor_comp_at_interior m n f i)
 
 /-- **Existence of Active/Inert Factorization (`factorFinStar m n f`, `HA Prop. 2.1.2.4`)**:
@@ -472,7 +478,9 @@ theorem activeMap_isInr_comp_eq
     (y : PointedFinSet k) :
     isInrPointed n (act.fst y) = isInrPointed k y := by
   cases y with
-  | inl _ => exact congrArg (isInrPointed n) act.snd
+  | inl pt =>
+    cases pt
+    exact congrArg (isInrPointed n) act.snd
   | inr u => exact hAct u
 
 theorem anyFactor_inert_isInr_eq_survives
@@ -734,7 +742,8 @@ theorem finStarFactorization_mediating_comp_inert
     (@FinStarFactorization.inertPart m n f F2)
     (fun (x : PointedFinSet m) => by
       cases x with
-      | inl _ =>
+      | inl base =>
+        cases base
         exact
           Eq.trans
             (congrArg med.fst (@FinStarFactorization.inertPart m n f F1).snd)
@@ -792,7 +801,8 @@ theorem finStarFactorization_mediating_comp_active
     (@FinStarFactorization.activePart m n f F1)
     (fun (x : PointedFinSet k1) => by
       cases x with
-      | inl _ =>
+      | inl base =>
+        cases base
         exact
           Eq.trans
             (@FinStarFactorization.activePart m n f F2).snd
@@ -839,7 +849,9 @@ theorem finStarFactorization_mediating_unique
   finStarHom_ext other med
     (fun (x : PointedFinSet k1) => by
       cases x with
-      | inl _ => exact other.snd
+      | inl pt =>
+        cases pt
+        exact other.snd
       | inr u1 => exact finStarFactorization_mediating_unique_at_inr F1 F2 other hComm u1)
 
 -- ============================================================================

@@ -1,0 +1,17 @@
+import Foundations.Comparison
+import Foundations.CircleFamily
+open SpaceLabels
+namespace LabelWinding
+-- Prove the equation at an arbitrary tested point before specializing.
+-- No evaluation of a free choice to the canonical choice is assumed.
+theorem atPoint (A : Type 1) (x : A) (w : WRev.{1} (WPath.{1} A) x x rfl)
+    (f : A -> Circle) (h : f x = f x) :
+    Eq.trans (Eq.ap.{1} A Circle f x x (WReverse.{1} (WPath.{1} A) x x rfl w)) h = h :=
+  Eq.ap.{1} (x = x) (f x = f x)
+    (fun (r : x = x) => Eq.trans (Eq.ap.{1} A Circle f x x r) h)
+    (WReverse.{1} (WPath.{1} A) x x rfl w) rfl (FamilyComparison.compare A x w)
+theorem signalValue : signal = Eq.trans l l :=
+  atPoint (X -> X) (SpaceFamily.move Circle D b b (Eq.trans l l))
+    (FamilyComparison.pairFix Circle D b b b l l) (fun (k : X -> X) => (k (true,b)).snd) (Eq.trans l l)
+theorem wind : Circle.encodeBase signal = Int.ofNat 2 := congrArg Circle.encodeBase signalValue
+end LabelWinding

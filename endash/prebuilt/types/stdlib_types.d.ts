@@ -6,7 +6,7 @@
  * `IsNCat` requires a special kernel type former: all five are pure `SigmaGrpd` /
  * `PiGrpd` / `EqGrpd` / `Nat` definitions!
  */
-import { VCat, VFun, VGrpd, Value } from './value';
+import { VCat, VFun, VGrpd, VPathOperations, Value } from './value';
 /**
  * `QuasiInverse(A, B, f)` :=
  *   `Sigma (g : B -> A), (Pi (x : A), g(f(x)) =_A x) x (Pi (y : B), f(g(y)) =_B y)`
@@ -29,21 +29,21 @@ export declare function isSetGrpdSemanticType(A: VGrpd): VGrpd;
 export declare function isGroupoidGrpdSemanticType(A: VGrpd): VGrpd;
 /**
  * `IsGroupoidalCat1(C)` :=
- *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> Core_incl(C)[p])`
+ *   `Pi (x y : Obj C), QuasiInverse(x =_{Obj C} y, Obj(Hom_C(x, y)), p |-> J(p, id_x))`
  */
-export declare function isGroupoidalCatSemanticType(C: VCat): VGrpd;
+export declare function isGroupoidalCatSemanticType(C: VCat, paths: VPathOperations): VGrpd;
 /** `IsDiscreteCat(C)` := `IsSetGrpd(Obj C) x IsGroupoidalCat1(C)` */
-export declare function isDiscreteCatSemanticType(C: VCat): VGrpd;
+export declare function isDiscreteCatSemanticType(C: VCat, paths: VPathOperations): VGrpd;
 /**
  * `IsNCat(n, C)` defined recursively on `n`:
  *   `IsNCat(0, C) = IsDiscreteCat(C)`
  *   `IsNCat(n+1, C) = Pi (x y : Obj C), IsNCat(n, Hom_C(x, y))`
  */
-export declare function isNCatSemanticType(n: number, C: VCat): VGrpd;
+export declare function isNCatSemanticType(n: number, C: VCat, paths: VPathOperations): VGrpd;
 /** Extract `hom_to_path : Obj(Hom_C(x, y)) -> (x =_{Obj C} y)` from `disc : IsDiscreteCat(C)`. */
 export declare function extractHomToPathVal(C: VCat, disc: Value, x: Value, y: Value, alpha: Value): Value;
-export declare function mkWalkingIsOneCatVal(walkingEndCat: VCat): Value;
-export declare function mkWalkingArrowIsOneCatVal(walkingArrowCat: VCat): Value;
+export declare function mkWalkingIsOneCatVal(walkingEndCat: VCat, paths: VPathOperations): Value;
+export declare function mkWalkingArrowIsOneCatVal(walkingArrowCat: VCat, paths: VPathOperations): Value;
 /** `IsPropGrpd(P)` := `Pi (p : P) (q : P), p =_P q`. */
 export declare function isPropGrpdSemanticType(P: VGrpd): VGrpd;
 /**

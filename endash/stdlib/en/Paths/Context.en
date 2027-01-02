@@ -16,23 +16,23 @@ def graph (X : Type) (A : X -> Type) (t : forall (x : X), A x)
 theorem pair (X : Type) (A : X -> Type) (t : forall (x : X), A x)
     (x y : X) (p : x = y) :
     decode X A (x,t x) (y,t y) (graph X A t x y p) =
-      (ParameterSection.graph X A t).map1 x y p :=
+      RelatedAction.onGraph X A t x y p :=
   Eq.rec X x (fun z q => decode X A (x,t x) (z,t z) (graph X A t x z q) =
-    (ParameterSection.graph X A t).map1 x z q) rfl y p
+    RelatedAction.onGraph X A t x z q) rfl y p
 
 -- Use transparent induction here so the change of boundary disappears
 -- at reflexivity, before comparing the two dependent witnesses.
 def align (X : Type) (A : X -> Type) (x y : X) (p : x = y) (u : A x) :
-    ((ParameterSection.family X A).map1 x y p).map0 u = move X A x y p u :=
-  Eq.rec X x (fun z q => ((ParameterSection.family X A).map1 x z q).map0 u =
+    RelatedAction.along X A x y p u = move X A x y p u :=
+  Eq.rec X x (fun z q => RelatedAction.along X A x z q u =
     move X A x z q u) rfl y p
 
 theorem sectionAgreement (X : Type) (A : X -> Type) (t : forall (x : X), A x)
     (x y : X) (p : x = y) :
     Eq.trans (align X A x y p (t x)) (act X A t x y p) =
-      ParameterSection.over X A t x y p :=
+      RelatedAction.over X A t x y p :=
   Eq.rec X x (fun z q => Eq.trans (align X A x z q (t x)) (act X A t x z q) =
-    ParameterSection.over X A t x z q) rfl y p
+    RelatedAction.over X A t x z q) rfl y p
 
 def substitute (W X : Type) (A : X -> Type) (s : W -> X)
     (x y : W) (p : x = y) (u : A (s x)) :

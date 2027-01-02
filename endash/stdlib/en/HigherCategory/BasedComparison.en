@@ -1,6 +1,7 @@
 /- Read a section on a coslice in two basic examples.
    The first has a free composable arrow. The second uses a path. -/
 import HigherCategory.BasedMovement
+import HigherCategory.PathCell
 open BasedPositive
 namespace BasedComparison
 def classes.{k} := CatCart k
@@ -30,10 +31,26 @@ theorem higher.{j} (C : StrictCat j) (x y z : Obj C) (p : Hom C x y)
     (act.{j} C x y z p).map1 q r s =
       (pre.{j} C x y z p).map1 q r s := rfl
 
-theorem path.{j} (A : Type j) (D : Functor (Path A) (CatCart j))
-    (x y : A) (u : Obj (D.map0 x)) (p : x = y) :
-    (D.map1 x y p).map0 u = Eq.ndrec.{j,j} A x (fun z => Obj (D.map0 z)) u y p :=
-  Eq.rec.{j,j} A x (fun z r => (D.map1 x z r).map0 u =
-    Eq.ndrec.{j,j} A x (fun w => Obj (D.map0 w)) u z r) rfl y p
+-- A path in a family of strict categories gives a directed arrow
+-- in CatCart. The family does not require a Cartesian path category.
+def change.{j} (A : Type j) (D : A -> StrictCat j) (x y : A) (p : x = y) :
+    Functor (D x) (D y) :=
+  PathCell.send.{j+1} (CatCart j) (D x) (D y)
+    (Eq.ap.{j+1} A (StrictCat j) D x y p)
+
+theorem path.{j} (A : Type j) (D : A -> StrictCat j)
+    (x y : A) (u : Obj (D x)) (p : x = y) :
+    (change.{j} A D x y p).map0 u = Eq.ndrec.{j,j} A x (fun z => Obj (D z)) u y p :=
+  Eq.rec.{j,j} A x (fun z r => (change.{j} A D x z r).map0 u =
+    Eq.ndrec.{j,j} A x (fun w => Obj (D w)) u z r) rfl y p
+
+-- The general comparison uses only the displayed unit of an action.
+theorem pathWith.{j} (A : Type j) (D : A -> StrictCat j)
+    (actOn : forall (x y : A), x = y -> Functor (D x) (D y))
+    (unit : forall (x : A) (u : Obj (D x)), (actOn x x rfl).map0 u = u)
+    (x y : A) (u : Obj (D x)) (p : x = y) :
+    (actOn x y p).map0 u = Eq.ndrec.{j,j} A x (fun z => Obj (D z)) u y p :=
+  Eq.rec.{j,j} A x (fun z r => (actOn x z r).map0 u =
+    Eq.ndrec.{j,j} A x (fun w => Obj (D w)) u z r) (unit x u) y p
 
 end BasedComparison

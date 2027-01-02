@@ -1,6 +1,6 @@
 /- Representable action on an iterated outgoing slice. -/
 import HigherCategory.DirectedContexts
-import HoTT.Circle
+import HigherCategory.LoopProbe
 namespace Geometry
 
 def rep.{u} (P : StrictCat u) (X : Obj P) : Functor P (CatCart u) :=
@@ -152,9 +152,9 @@ theorem observedNoninvertible
   WalkingArrow.seg_not_isIso h
 
 theorem observedLoop
-    (h : observed (Path Circle) Circle.base Circle.base Circle.loop =
-      observed (Path Circle) Circle.base Circle.base rfl) : Empty :=
-  Circle.loop_ne_refl h
+    (h : observed LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+      observed LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) : Empty :=
+  LoopProbe.distinct h
 
 -- Each added vertex uses the very same local Hom action and the
 -- canonical pullback map. There is no separate rule for simplices.
@@ -244,7 +244,7 @@ theorem advanceComp (A B C : StrictCat 0) (F : Functor A B) (G : Functor B C) (x
 theorem sendId (n : Nat) :
     forall (A : StrictCat 0) (s : Flags n A), send n A A (idCat (CatCart 0) A) s = s :=
   Nat.rec (fun k => forall (A : StrictCat 0) (s : Flags k A), send k A A (idCat (CatCart 0) A) s = s)
-    (fun _ _ => rfl)
+    (fun _ s => Unit.isProp tt s)
     (fun k ih A s =>
       congrArg (fun (t : Flags k (PathOut A s.fst)) => ((s.fst,t) : Flags (Nat.succ k) A))
         (ih (PathOut A s.fst) s.snd)) n

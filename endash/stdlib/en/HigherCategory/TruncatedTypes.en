@@ -1,6 +1,8 @@
 /- A small type classified by its truncation bound. Zero counts
    propositions. The classifier itself belongs to Type 1. -/
 import HigherCategory.Iteration
+import Init.Prelude
+import Paths.UniverseAccess
 namespace TruncatedTypes
 
 theorem property (d : Nat) : forall (A : Type), IsProp (IsTruncFromProp d A) := by

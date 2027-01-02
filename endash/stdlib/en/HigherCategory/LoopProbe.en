@@ -1,0 +1,9 @@
+import HoTT.Circle
+namespace LoopProbe
+def C := WalkingEnd
+def x := WalkingEnd.base
+def a := WalkingEnd.loop
+theorem distinct (h : a = idCat C x) : Empty :=
+  Circle.loop_ne_refl (Eq.trans (congrArg WalkingEnd.toCircleHom h)
+    (Eq.symm (WeakMap.unit (WView C) (WPath Circle) WalkingEnd.toCircleFun x)))
+end LoopProbe

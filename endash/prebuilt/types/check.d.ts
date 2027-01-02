@@ -57,11 +57,5 @@ export declare function declareDef(globals: GlobalEnv, name: string, typeTerm: T
  * its transitive `axiomsUsed` footprint (`NC-9a`).
  */
 export declare function declareTheorem(globals: GlobalEnv, name: string, typeTerm: Term, proofTerm: Term): GlobalEnv;
-/**
- * Typecheck a closed axiom `axiom name : typeTerm` in `globals`, seal its runtime NbE
- * value as `{ tag: 'n-global-opaque', name, ty }`, and seed `axiomsUsed` with `name`
- * (plus any axioms referenced in `typeTerm`) so `#print axioms` catches every transitive
- * dependency in O(1) (`NC-9a`).
- */
-export declare function declareAxiom(globals: GlobalEnv, name: string, typeTerm: Term): GlobalEnv;
+export declare function declareAxiom(globals: GlobalEnv, _name: string, _typeTerm: Term): never;
 export { displayedBodyMentionsVar, naturalCellMentionsVar };

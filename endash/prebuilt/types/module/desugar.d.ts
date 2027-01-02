@@ -89,9 +89,19 @@ interface TacticTraceContext {
 }
 export declare function snapshotProofGoals(state: ProofState): readonly FormattedGoalView[];
 export declare function desugarTacticsToCombinator(tactics: readonly SurfaceTactic[], scope: DesugarScope, traceCtx?: TacticTraceContext): Tactic;
+export interface ChallengeGoal {
+    readonly fullName: string;
+    readonly typeTerm: Term;
+    readonly kind: 'target';
+    readonly dependencies: readonly string[];
+}
+export declare function readChallenge(env: ElabEnv, mod: SurfaceModule, opts?: ModuleRunOptions): {
+    checked: ModuleRunResult;
+    goals: ChallengeGoal[];
+};
 export declare function executeSurfaceModule(env: ElabEnv, mod: SurfaceModule, opts?: ModuleRunOptions): ModuleRunResult;
 /**
  * Convenience helper: parse and execute `.en` source code directly on `env`.
  */
-export declare function enRun(env: ElabEnv, source: string, opts?: ModuleRunOptions): ModuleRunResult;
+export declare function enRun(env: ElabEnv, source: string, opts?: ModuleRunOptions, goals?: ChallengeGoal[]): ModuleRunResult;
 export {};

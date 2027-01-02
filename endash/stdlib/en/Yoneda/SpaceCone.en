@@ -1,0 +1,106 @@
+/- Apply a cone to a space-valued diagram. The whole comparison
+   supplies the modification used in the Yoneda inverse. -/
+import Yoneda.ConeRestriction
+import Yoneda.ModificationPaths
+import Yoneda.UnitAgreement
+open SplitAction
+open LocalFibre
+open ConeRestriction
+namespace SpaceCone
+
+def B := WSpaces
+
+def M (K : WeakCat 0) := WeakMap.{0,1} K Sp
+def diagonal (K : WeakCat 0) :=
+  let C := WCoherent.{0,1} K Sp
+  WeakMap.thenWeak.{1,2,1} Sp C (M K) (WConstantDiagrams.{0,1} K Sp) (WCoherentForget.{0,1} K Sp)
+def delta (K : WeakCat 0) := WeakMap.apply.{1,1} Sp (M K) (diagonal K)
+def fixed (K : WeakCat 0) (x : WObj K) :=
+  WeakMap.thenWeak.{1,1,1} (M K) Sp (M K) (WeakMap.evaluation.{0,1} K Sp x) (diagonal K)
+def stay (K : WeakCat 0) := WeakMap.identity.{1} (M K)
+def codomain (K : WeakCat 0) := WeakMapGrayOplax.{1,1} (M K) (M K)
+-- The comparison lives in the complementary mapping profile.
+def motion (K : WeakCat 0) (x : WObj K) (h : Cone K x) :=
+  let H := WHom.{1} (codomain K) (fixed K x) (stay K)
+  let L := source K K x (WeakMap.identity K)
+  LaxMap.apply.{0,1} L H (WeakMap.spaceCone K x) h
+def atDiagram (K : WeakCat 0) (x : WObj K) (h : Cone K x) (Q : Diag K) :=
+  let L := M K
+  let p := WeakMapGrayOplax.evaluation.{1,1} L L Q
+  WeakCone.send.{1,1} (codomain K) L p (fixed K x) (stay K) (motion K x h)
+theorem stable (K : WeakCat 0) (x : WObj K) (h : Cone K x) (U : Type) :
+    atDiagram K x h (delta K U) = WId.{1} (M K) (delta K U) := rfl
+def give (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : Cone K x)
+    (u : U -> D K Q x) :=
+  let P := delta K U
+  let R := delta K (D K Q x)
+  let f := WeakCone.send.{1,1} Sp (M K) (diagonal K) U (D K Q x) u
+  WComp.{1} (M K) P R Q (atDiagram K x h Q) f
+theorem compute (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : Cone K x)
+    (u : U -> D K Q x) (y : WObj K) :
+    point K (delta K U) Q (give K U Q x h u) y =
+      (fun z => send K Q x y (leg K x h y) (u z)) := rfl
+def modification (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : Cone K x)
+    (s : HomAt K (delta K U) Q) :
+    Arrow.{1} (SpaceSquare.T K (delta K U) Q) (give K U Q x h (point K (delta K U) Q s x)) s :=
+  let L := M K
+  let P := delta K U
+  let T := SpaceSquare.T K P Q
+  let w := WComp.{1} L P P Q s (WId.{1} L P)
+  let c := WeakMapGrayOplax.observe.{1,1} L L [fixed K x,stay K,motion K x h] [P,Q,s]
+  WComp.{1} T (give K U Q x h (point K P Q s x)) w s (WRight.{1} L P Q s) c
+
+-- Apply the diagram to the change of the central arrow, then
+-- precompose with the supplied function out of U.
+def advance (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K)
+    (g : Arrow K x x) (d : Arrow (WHom K x x) (WId K x) g) (u : U -> D K Q x) :
+    u = (fun z => send K Q x x g (u z)) :=
+  let T := D K Q x
+  let H := WHom.{1} Sp T T
+  let local := WeakMap.local.{0,1} K Sp Q x x
+  let m := WeakCone.send.{0,1} (WHom K x x) H local (WId K x) g d
+  let change := Eq.trans (WeakMap.unit.{0,1} K Sp Q x) m
+  congrArg (fun (k : T -> T) (z : U) => k (u z)) change
+
+def pull (A : WeakCat 0) (a : WObj A) (F : Diag A) := WeakCone.pull.{0,1} A B F a
+def beta (A : WeakCat 0) (a : WObj A) (U : Type) (F : Diag A) (u : U -> D A F a) :=
+  congrArg (fun (f : D A F a -> D A F a) (z : U) => f (u z))
+    (Eq.symm (WeakMap.unit.{0,1} A Sp F a))
+
+-- The unit of transposed evaluation, observed at the original
+-- transformation. The second step varies the central input itself.
+def measure (K : WeakCat 0) (P Q : Diag K) (t : HomAt K P Q) (x : WObj K) :=
+  let N := M K
+  let E := WeakMapGrayOplax.{1,1} N Sp
+  let e := WeakMap.evaluation.{0,1} K Sp x
+  let J := WeakMap.transpose.{0,1} K Sp
+  let h := LaxMap.apply.{0,1} (WHom K x x) (WHom.{1} E e e)
+    (LaxMap.local.{0,1} K E J x x) (WId K x)
+  WeakMapGrayOplax.observe.{1,1} N Sp
+    [e,e,WId.{1} E e,h,LaxMap.unit.{0,1} K E J x] [P,Q,t]
+def seed (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (u : U -> D K Q x) :=
+  congrArg (fun (k : D K Q x -> D K Q x) (z : U) => k (u z)) (WeakMap.unit.{0,1} K Sp Q x)
+def initial (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (s : HomAt K (delta K U) Q) :
+    let u := point K (delta K U) Q s x
+    let r := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,WId K x]
+    rfl = Eq.trans (seed K U Q x u) r :=
+  measure K (delta K U) Q s x
+def triangle (K : WeakCat 0) (U : Type) (Q : Diag K) (x : WObj K) (h : Cone K x)
+    (d : Arrow (WHom K x x) (WId K x) (leg K x h x)) (s : HomAt K (delta K U) Q) :
+    let u := point K (delta K U) Q s x
+    let g := leg K x h x
+    let r := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,g]
+    rfl = Eq.trans (advance K U Q x g d u) r :=
+  let u := point K (delta K U) Q s x
+  let q := fun (f : Arrow K x x) (z : U) => send K Q x x f (u z)
+  let p := WId K x
+  let g := leg K x h x
+  let a := seed K U Q x u
+  let t := fun (f : Arrow K x x) => WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,f]
+  let f := WeakMap.local.{0,1} K Sp Q x x
+  let b := WeakCone.send.{0,1} (WHom K x x) (WHom.{1} Sp (D K Q x) (D K Q x)) f p g d
+  let m := congrArg (fun (k : D K Q x -> D K Q x) (z : U) => k (u z)) b
+  let r := Eq.trans m (t g)
+  let n := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,p,g,d]
+  Eq.ndrec (q p = u) (t p) (fun c => (rfl : u = u) = Eq.trans a c) (initial K U Q x s) r n
+end SpaceCone

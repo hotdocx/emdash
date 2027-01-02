@@ -1,4 +1,5 @@
 /- Change all the parameters of the projection at once. -/
+import HigherCategory.PathCell
 namespace ParameterProjection
 
 def keep (K : StrictCat 0) (D : Functor K (CatCart 0))
@@ -17,18 +18,17 @@ def family (z : Data) : Functor (total z) (base z) :=
   keep z.fst z.snd.fst z.snd.snd
 def bundled (z : Data) : Obj (ArrowCtx (CatCart 0)) :=
   (total z, (base z, family z))
-def vary : Functor (Path Data) (Path (Obj (ArrowCtx (CatCart 0)))) :=
-  fun^f (z : Path Data) : Path (Obj (ArrowCtx (CatCart 0))) => bundled z
-def diagram : Functor (Path Data) (ArrowCtx (CatCart 0)) :=
-  compCat (CatCart 1) (Path Data) (Path (Obj (ArrowCtx (CatCart 0)))) (ArrowCtx (CatCart 0))
-    (coreIncl (ArrowCtx (CatCart 0))) vary
--- No expanded comparison type is needed for this definition.
-def act := edgeAction diagram
+def vary := WPathMap.{1} Data (Obj (ArrowCtx (CatCart 0))) bundled
+def diagram (x y : Data) (p : x = y) :=
+  PathCell.send.{1} (ArrowCtx (CatCart 0)) (bundled x) (bundled y)
+    (Eq.ap.{1} Data (Obj (ArrowCtx (CatCart 0))) bundled x y p)
+def act (s : Sigma (x : Data), Sigma (y : Data), x = y) :=
+  diagram s.fst s.snd.fst s.snd.snd
 def square (x y : Data) (p : x = y) :
      Obj (Hom (ArrowCtx (CatCart 0)) (bundled x) (bundled y)) :=
-  act.atObj (x,(y,p))
+  act (x,(y,p))
 theorem squareBeta (x y : Data) (p : x = y) :
-  square x y p = diagram.map1 x y p := rfl
+  square x y p = diagram x y p := rfl
 theorem squareId (x : Data) :
   square x x rfl = idCat (ArrowCtx (CatCart 0)) (bundled x) := rfl
 

@@ -34,7 +34,7 @@ export declare const pi2AbGroupTy: Term;
 export declare const pi2AbGroupDef: Term;
 /**
  * Transport an `AbGroup` structure on `B` along `eqv : TypeEquiv(A, B)` to an `AbGroup`
- * with carrier judgmentally equal to `A` (via univalence `uaG(0, B, A, ...)`!).
+ * with carrier judgmentally equal to `A` (via the graph path from B to A).
  */
 export declare function transportAbGroupAlongEquivTerm(A: Term, B: Term, eqvAB: Term, structOnB: Term): Term;
 /** Compose two pointed equivalences `PointedEquiv(Xpt, Ypt)` and `PointedEquiv(Ypt, Zpt)` (`0` axioms). */

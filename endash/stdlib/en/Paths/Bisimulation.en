@@ -66,5 +66,5 @@ def higher (S : Scheme) (g : Goal S) (r t : Bisim S g) (p : r = t) (b : Bool) :=
   let C := comparison S
   let F := fun (s : Bisim S g) => follow C (g,s) b
   OverPaths.encode.{1} (Goal S) (Bisim S) (F r) (F t)
-    ((fun^f (s : Path (Bisim S g)) : Path (State C) => F s).map1 r t p)
+    (eqApU1 (Bisim S g) (State C) F r t p)
 end TreePath

@@ -12,7 +12,7 @@ lifting clauses, and worked micro-derivations, see the companion specification
 `FORMAL_TYPE_THEORY.md`.
 
 In `endash`, eight TypeScript modules implement the trusted kernel
-(`34,978 LOC`, no runtime dependencies). The kernel checks explicit
+(`35,320 LOC`, no runtime dependencies). The kernel checks explicit
 Core derivations by bidirectional typechecking and glued
 normalization by evaluation (NbE). The same check applies to a term
 written by hand, one produced by a tactic and one read from a snapshot.
@@ -65,7 +65,7 @@ of each argument and uses no negative levels for object variables.
 .en modules / literate ```en book blocks / TypeScript stdlib builders
   -> parser + desugarer + bidirectional elaborator + tactics + LCF CAS reifiers
   -> explicit endash Core terms (with zero-trust SHA-256 kernel + authoring .ensnap caching)
-  -> 34,978 LOC trusted Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
+  -> 35,320 LOC trusted Glued-NbE kernel (declareDef / declareTheorem / printAxioms === [])
 ```
 
 Every declaration across `endash`'s `22` built-in standard-library modules
@@ -191,17 +191,41 @@ would contract the circle. The checker now rejects that identification.
 
 ### Ordinary computations
 
-A separate signature uses the total of paths from true in Bool as Unit.
+The kernel uses the total of paths from true in Bool as Unit.
 It moves a pair in order. Apply J to the type path for Boolean negation
 with the moving type itself as motive. Starting at true gives false.
 Using the constant natural number family and starting at eight gives
 eight. The two calculations in `Native.Literal` test the difference.
 
-In this signature, dropping a contractible fibre and exchanging two
+In this judgment, dropping a contractible fibre and exchanging two
 independent variables give trusted universe paths. Their transport
 rules preserve the chosen centre and the dependent label respectively.
 Together these principles have univalence strength. The ordinary
 library is checked separately from the directed inventory below.
+
+### Directed use of computational paths
+
+In the unified calculus the Hom of the weak path category of X
+at x and y is the weak path category of x = y. A function acts
+by its action on paths. The collection of types and functions
+also has a weak category structure, with the path category on
+each function type as Hom. The core map sends an equality of
+types to transport.
+
+For a family D let m(p) denote its transport along p. An incoming
+arrow over p from u to v has a path from m(p) composed with u
+to v. An outgoing arrow compares u with v composed with m(p).
+Evaluation at tt when the incoming anchor is Unit recovers
+the ordinary dependent sum up to equivalence. Taking Hom
+interchanges the signs, so the closure proof proceeds by
+simultaneous induction. The example of the circle retains a
+two-turn label after composition.
+
+The formal monad calculation uses the object of the strictly
+terminal category as index. The general singleton of ordinary
+paths has a contraction proof. The distinction matters already
+at the empty flag in the simplex action. The two types coincide
+in the original directed presentation.
 
 In the directed signature, a reflexivity proof for composition of
 coercions can fail after specializing to two coordinate changes in
@@ -420,7 +444,7 @@ metatheorems for the entire calculus:
 
 | Metatheoretic property | Current status in `endash` |
 | --- | --- |
-| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`34,978 LOC` TCB) |
+| Core typing & `0`-axiom verification of active library | Checked (`printAxioms === []`) across the entire verified library (`35,320 LOC` TCB) |
 | Soundness controls against known collapse modes (`NC-1`..`NC-52b`) | Checked by 361 active test files (including source checks for signed totals, coherent naturality, inverse witnesses and higher projections) |
 | Concrete `Nat` / `List Unit` monoid model of `WalkingEnd` | Checked (`WE-BNAT-MODEL`, `LEAN-LIST-SUBSUMPTION-BRIDGE`) |
 | Global termination / strong normalization of NbE on all well-typed inputs | Open research metatheorem (`research-boundary`) |

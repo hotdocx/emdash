@@ -968,14 +968,16 @@ theorem sierpinski_naive_base_change_fails
     (calc
       crZero R
         = hIso.snd.fst (hIso.fst (crZero R)) := Eq.symm (hIso.snd.snd.fst (crZero R))
-      _ = hIso.snd.fst (hIso.fst (crOne R)) := rfl
+      _ = hIso.snd.fst (hIso.fst (crOne R)) :=
+        congrArg hIso.snd.fst (Unit.isProp (hIso.fst (crZero R)) (hIso.fst (crOne R)))
       _ = crOne R := hIso.snd.snd.fst (crOne R))
 
 theorem w3_bool_not_equiv_unit (h : Bool ≃ᵢ Unit) : Empty :=
   CategoryTheory.bool_false_ne_true
     (calc
       false = h.snd.fst (h.fst false) := Eq.symm (h.snd.snd.fst false)
-      _ = h.snd.fst (h.fst true) := rfl
+      _ = h.snd.fst (h.fst true) :=
+        congrArg h.snd.fst (Unit.isProp (h.fst false) (h.fst true))
       _ = true := h.snd.snd.fst true)
 
 /-- Zero `Z`-linear functional `0 : Z/2Z -> Z`. -/
@@ -1014,7 +1016,7 @@ def z2_dual_over_Z_equiv_unit : Z2ToZLinear ≃ᵢ Unit :=
   (fun (_ : Z2ToZLinear) => (),
     (fun (_ : Unit) => z2DualZero,
       (fun (phi : Z2ToZLinear) => Eq.symm (z2ToZLinear_eq_zero phi),
-       fun (_ : Unit) => rfl)))
+       fun (u : Unit) => Unit.isProp tt u)))
 
 /-- Unshifted `Z`-linear bidual `Hom_Z(Hom_Z(Z/2Z, Z), Z)` (additive maps `Z2ToZLinear -> Z` sending `0 ↦ 0`). -/
 def Z2BidualOverZ : Type :=
@@ -1045,7 +1047,7 @@ def z2_bidual_over_Z_equiv_unit : Z2BidualOverZ ≃ᵢ Unit :=
           z2BidualZero
           w
           (z2Bidual_fn_eq_zero w),
-       fun (_ : Unit) => rfl)))
+       fun (u : Unit) => Unit.isProp tt u)))
 
 /-- **`NC-20b` (Part 1b — Failure of Unshifted Linear / Verdier Biduality on Non-Dualizable `Z/2Z` Over `Z`)**:
     Because `Z/2Z` is NOT dualizable in `Mod_Z`, `Hom_Z(Hom_Z(Z/2Z, Z), Z) ≃ Unit ≄ Z/2Z`,

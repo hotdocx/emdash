@@ -1,6 +1,16 @@
 # `endash` — Direct Functorial Type Theory Prover, Standard Library, & Four-Volume Monograph Series
 
-> **Endash 0.4.0 · Recheck earlier proofs.** Earlier development builds
+> **Endash 0.5.0 · 2 January 2027 · Preliminary coverage.**
+> The v3 kernel checks directed constructions, computational paths,
+> J and univalence together by default. The joint replay verified
+> 3,905 distinct declarations from 153 source modules, five native
+> modules and two showcases, with no declared axioms. The distribution
+> includes additional sources still being migrated. Some imports fail.
+> The four volumes retain earlier evidence and examples. Their full
+> audit and the full regression suite are pending on this kernel.
+> Counts for the previous edition describe that edition only.
+
+> **Recheck earlier proofs.** Earlier development builds
 > accepted a type at a level too low for its elements and could lose
 > the target of a higher presheaf action. Both failures allowed closed
 > contradictions. Rebuild from the original sources. The previously distributed
@@ -12,10 +22,8 @@
 > v0.2.0 comparison of composites with identity transformations.
 > Use the version and two source
 > digests in `prebuilt/release-manifest.json` to identify the checker.
-> The [measurement record](./prebuilt/measurements.json) separates
-> native globals, names declared by source modules, serialized entries,
-> generated declarations, theorem counts and showcase names. A book
-> evidence row identifies the checked scope of the referenced results.
+> The [measurement record](./prebuilt/measurements.json) lists the
+> modules in this release’s replay under `unified`.
 > An axiom-free conditional theorem still requires its inputs.
 
 > **Earlier path-induction correction in v0.1.6.** Upgrade the kernel and library
@@ -51,32 +59,44 @@ the square of the generating loop has winding number two and cannot
 be reflexivity. Volume III, Chapter 17 gives the proof.
 
 - [`@hotdocx/endash-kernel`](https://www.npmjs.com/package/@hotdocx/endash-kernel) — Standalone Glued-NbE proof verifier, `.en` parser/elaborator, tactic goal inspector, LCF-certified `BigInt` CAS, CLI (`endash`), STDIO MCP server (`endash-mcp`), browser engine, and TypeScript `.d.ts` SDK interfaces (`0` runtime dependencies).
-- [`@hotdocx/endash-stdlib`](https://www.npmjs.com/package/@hotdocx/endash-stdlib) — Directed `.en` (`566` files), ordinary `.en` sources and `.ts` (`44` files) standard/mathematical libraries (`22,217` verified `0`-axiom declarations), zero-trust LCF snapshots (`arithmetic.json`, `walking-end.json`, `core-stdlib.json`, `stdlib-en-ensnaps.json`), and Proof-Graph & Tag Atlas (`endash-graph-data.json`).
+- [`@hotdocx/endash-stdlib`](https://www.npmjs.com/package/@hotdocx/endash-stdlib) — The matching library, including 599 source modules and twelve showcases. The snapshots cover the selected foundations.
+
 
 ---
 
-## Computing with paths in 0.4.0
+## Computing with paths
 
-For directed work, keep the default profile. It retains weak maps,
-coherent restriction and the [transport guide](./LANGUAGE_AND_TOOLING_GUIDE.md#transport-under-a-function-type).
-When two coordinates change in reverse order, a generic reflexivity
-proof for composite coercions can fail after substitution. Use the
-propositional comparison `Transport.interchange`.
-
-For ordinary path induction, run the following from the repository root.
+Use a matching build of the v3 kernel and library. The same
+[directed family](./LANGUAGE_AND_TOOLING_GUIDE.md#computational-paths-in-directed-families)
+can use computational paths, path induction, univalence and signed
+totals of weak maps. `WPath X` presents the paths of a type and
+`WSpaces` classifies types and functions. A Cartesian action requires
+a justified strict presentation. For two independent changes in
+reverse order use the [transport comparison](./LANGUAGE_AND_TOOLING_GUIDE.md#transport-under-a-function-type)
+`Transport.interchange`.
 
 ```sh
-node prebuilt/endash-cli.cjs check --ordinary-paths stdlib/ordinary/Native/Degree.en
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Literal Literal.direct
-node prebuilt/endash-cli.cjs eval --ordinary-paths Native.Degree Measure.answer
+node prebuilt/endash-cli.cjs check Foundations.Winding
+node prebuilt/endash-cli.cjs eval Foundations.CircleFamily 'Circle.encodeBase SpaceLabels.control'
+node prebuilt/endash-cli.cjs check stdlib/en/Native/Degree.en
+node prebuilt/endash-cli.cjs eval Native.Literal Literal.direct
+node prebuilt/endash-cli.cjs eval Native.Degree Measure.answer
 ```
 
-The results are a checked module, `false` and `inl 4`. The
-[ordinary profile](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction)
-checks 35 ordinary modules using 11 shared sources and 24 additional
-files under `stdlib/ordinary`. The two roots each define `Paths.Data`
-with a different prelude. Keep their imports and snapshots separate.
-The ordinary theorem `Native.univalence` reports no declared axioms.
+The first example tracks a label winding twice. The two
+[ordinary computations](./LANGUAGE_AND_TOOLING_GUIDE.md#ordinary-path-induction)
+evaluate to `false` and `inl 4`.
+
+<!-- unified replay -->
+The verified examples include `Native.univalence`,
+`CoherentYoneda.equiv`, the conditional space-valued and dependent
+results in `Yoneda.SpaceYoneda`, and the clock equivalence
+`WalkingEnd.homEquivNat`. The two-tick proof uses a comparison.
+The graph proof of univalence and the signed totals use the same
+kernel as the directed interval and its noninvertible edge.
+<!-- end unified replay -->
+
+`Native.univalence` reports no declared axioms.
 Its trusted basis includes two telescope paths and transport laws of
 univalence strength. Computation depends on the motive. General
 substitution stability, normalization and a global model remain open.
@@ -97,7 +117,7 @@ lives in the Hom of that fibre. Vary the base arrow as well and
 the old boundary must be transported. The [language guide](./LANGUAGE_AND_TOOLING_GUIDE.md#working-with-weak-and-lax-endpoints)
 walks through this example.
 
-### Kernel specification 2.8 and the accompanying library
+### The unified calculus and its library
 
 Use `WeakMap` and `LaxMap` for the two strengths of functor.
 `WCoherent` retains weak maps and gives their coherent transformations.
@@ -110,7 +130,7 @@ lift data. See the [whole incoming action](./stdlib/en/HigherCategory/IncomingDa
 and [outgoing action](./stdlib/en/HigherCategory/OutgoingData.en).
 Each continuation there needs a comparison of the required direction.
 
-The eight kernel files contain 34,978 lines. The checker compares
+The eight kernel files contain 35,320 lines. The checker compares
 naturality witnesses, preserves both components under slice lifting and
 uses `CatLax 0` for the Gray profile separation. Volume I follows a map
 of circle families through evaluation at a point, distinguishes binary
@@ -134,32 +154,20 @@ At reflexivity it gives the original action. See
 [the moving Hom example](./stdlib/en/HigherCategory/MovingHom.en)
 for a comparison that still acts on its remaining arguments.
 
-This revision corrects conversion of open Path actions and removes
-an inconsistent general 1-type rule for free groupoid completion.
-Earlier source combinations could derive Empty. Recheck affected
-derivations with a corrected checker. The
-[free completion example](./stdlib/en/HigherCategory/FreeCompletion.en)
-shows why the higher paths matter. The
-[formal presentation](./FORMAL_TYPE_THEORY.md) describes the trusted
-HIT paths and the separate explicit truncation.
+### Scope of this release
 
-### Key Highlights
+Use `WPath` for paths in a type and `WSpaces` for spaces and maps.
+For example, `Foundations.Family` turns a family of types into a
+directed family with two signed totals. At each new Hom the
+construction retains the data at both earlier endpoints. The
+composition of paths is ordered. An interchange of independent
+inputs is witnessed by a path. A strict Cartesian action needs
+a separately checked presentation.
 
-1. **Six-Safeguard Direct Glued-NbE Architecture**:
-   - Strict functors, path-natural squares and directed transformations. `CatCart`, `CatNatural` and `CatLax` distinguish the strength of interchange.
-   - Eventually two-periodic duality masks retain both tails through `homShift` and `familyBaseShift`.
-   - Cartesian bunches and ordered stages, Crans–Gray transpose (`flipGray` and `unflipGray`), `compGray`, `precompGray`, whole relative Hom, signed totals, `DispSigma`, `CommaCat` and `StructCat`.
-   - Generic functorial neutral variables `𝐱 :^fun A` for functor conversion, with additional arrow checks and recursive `.atHom` action on demand,
-   - Došen composition spines, coinductive ω-transfors (`k ≥ 1`), polarized `Σ±(K, E)` and a represented coefficient `Q` built in the library,
-   - Topological-height **Glued NbE (`v-glued` / `v-glued-grpd`)** + `BigInt` `v-nat-lit` numerals + `@[simpl_nomatch]` / `#probe` controlled unfolding.
-2. **Full Plain-Source Mathematical Libraries (`0` Postulated Axioms)**:
-   - [`stdlib/en/`](./stdlib/en/) — **554 `.en` library modules** across `CategoryTheory/`, `HigherCategory/`, `Combinatorics/`, `GroupTheory/`, `HigherAlgebra/`, `AlgebraicGeometry/`, `Computability/`, `Paths/`, `Yoneda/` and `Realizability/`, plus **12 flagship `*Showcase.en` files** (`20,566` verified `0`-axiom declarations, including whole and relative Hom, skew unit laws, both Cayley actions, path comparisons up to the nine facets of the five-input associahedron, span transfer, and the ledger of weak transformation coherence. For strict targets `CoherentWeakFunCat` supplies composition on the coherent subtype. Other topics include Crans–Gray biclosed `compGray`/`flipGray`/`precompGray` interchangers, `DispSigma` Lax/Gray Grothendieck totalization, native `CommaCat` comma ω-categories (`commaSquareTransf`, `commaUniversalEquiv`, pure Regime-1 `Cat.Adjunction` Street–Chevalley fibrations `IsNativeChevalleyFibration`), spine-normalized concrete `StructCat` `StrictCat 1` comprehension (`SetCat`, `PointedSetCat`, `MonoidCat`, `CommRingCat`, `AffSchemeCat`, `RModCat`, `freeForgetMonoidAdj`, & Algebraic SIP `monoidCat_isUnivalentNativeInfty1Cat`), & synthetic 3D Gray cubes, Ara–Guetta covariant/contravariant lax arrow/comma & `Nat`-iterated Gray cube ω-categories, full simplicial `DeltaCat1` with degeneracies, `PathOut` Street-oriental lax ω-functors, internalized slice-action lax functors, Bénabou's `LaxFunctor2 Terminal2Cat C ≃ MonadIn2Cat C`, the 2x clock-divider `NormalLaxFunctor2` & native `ClockDiv2Native`, directed `SkewCat` & Bénabou `Bicat` `(a ∘ -)` Cayley–Yoneda self-representation, general `Bicat` morphisms, non-icon transformations, modifications, propositional `IsAdjEquivBicat`, global `YonedaStrict2Cat B` biequivalence, globally univalent bicategories `UnivCat1Bicat` & `DispBicat` modular total univalence, transport-free `NativeDispCat` & Street–Chevalley adjoint fibrations, the generic Emergent Adjoint-Mate `PseudoFunctor` Doctrine `pseudoFunctorOfLeftAdjointsToStrict` & transport-free native `StrictCat` `nativePseudoFunctorOfLeftAdjoints`, cloven Grothendieck fibration straightening–unstraightening `ClovenDispFibration1 ↔ PseudoFunctor` & lax `∫_C F`, contravariant `QCoh` tensor-pullback `PseudoFunctor` over `QCohFibCat1 → AffSchemeCat1`, directly on native `RModCat` / `AffSchemeCat` (`qcohNativeAdjunction`, `qcohNativePullbackPseudo`), and as first-class `QCohNativePseudoFun : LocallyFunctorialPseudoFun (Op AffSchemeCat) (CatNatural 1)`, native synthetic `(∞, 1)`-categories on `StrictCat` (`grpdCat0_isUnivalentNativeInfty1Cat`, `pathCat_isUnivalentNativeInfty1Cat`, `nativeInfty1SIP`, & `nativeInfty1Nerve` equivalence with `IsCompleteAllNSegalSpace`), external `CaTT` `WType` globular pasting benchmark schemes (`by cas_pasting`, `cattTermEq_sound`, `piOmegaPasting_isContr`, & structural interpretation in `Ambient.paths` `evalCatt1InWeakPath_subst`), all-`n` Rezk Complete Segal `(∞, 1)`-spaces & `Strict2Cat` / weak `Bicat` Duskin thin 2-complicial `(∞, 2)` nerves, the Abelian Heart Theorem `HA 1.2.1.11`, Barr–Beck, Six Functors & Verdier Duality, `Pic(ℙ¹) ≅ ℤ`, Grothendieck–Riemann–Roch, sharp genus-1 Hasse curve RH `t² ≤ 4q`, the `2611.00789v1` short sign-only Deligne Frobenius Weil bound modulo pre-1993 geometry, choice-free spherical Behrend 3-AP-free sets, Hilbert–Schmidt dispersion + Wolsey greedy, the 4-status de-seamed Dirichlet GRH spine, Higher PCAs, Hyland's Effective Topos `Eff`, Internal Church's Thesis, and the Cantor–Russell Full-Witness No-Classifier Theorem);
-   - `stdlib/ordinary/` holds the additional ordinary path library. Use `--ordinary-paths` to check it.
-   - [`stdlib/ts/`](./stdlib/ts/) — **44 plain `.ts` files** implementing all **22 built-in native standard-library modules** (`1,651` verified `0`-axiom declarations, typed against `./prebuilt/types/`).
-3. **18+ LCF-Certified `BigInt` & Globular CAS Tactics**:
-   - `cas_matrix_eq`, `cas_basis_change`, `cas_homology`, `cas_cech_p1`, `cas_ext`, `cas_ext_mul`, `cas_spectral_seq`, `cas_bar_tor`, `cas_hochschild`, `cas_cotangent`, `cas_group`, `cas_hilbert`, `cas_derham`, `cas_cyclic`, `cas_lefschetz`, `cas_theta`, `cas_stepanov`, `cas_smith`, `cas_resultant`, `cas_gauss`, `cas_pca`, `cas_trace`, `cas_realizer`, and `cas_pasting` — every witness reified to explicit Core terms and verified with `0` axioms.
-
----
+Recheck earlier files from source. Free inversion, general
+sheafification and some of their application libraries still
+need migration. The full book checker can fail at these imports.
+For an earlier compatible pair, install both packages at 0.4.0.
 
 ## Documentation & Agent Onboarding Map
 
@@ -184,19 +192,19 @@ HIT paths and the separate explicit truncation.
 
 ```bash
 # Check a module with strict 0-axiom verification
-npm run check:module -- stdlib/en/HigherAlgebraShowcase.en --strict-axioms
+npm run check:module -- Foundations.Winding
 
 # Inspect live tactic goals at 1-based line:col
-node prebuilt/endash-cli.cjs goals stdlib/en/HigherAlgebraShowcase.en 18:3
+node prebuilt/endash-cli.cjs goals stdlib/en/Foundations/Family.en 1:1
 
-# Query literature tags (@[ha], @[stacks], @[ega], @[sga], @[weil], @[rh], @[hct], @[eff], ...)
-node prebuilt/endash-cli.cjs tags Deligne
+# Report the declared axioms for the univalence proof
+node prebuilt/endash-cli.cjs axioms Native.Universe Native.univalence
 
 # Search across all 4 monograph volumes & concordances
 node prebuilt/endash-cli.cjs book query heartToAbelianCat
 
-# Verify the entire 4-volume monograph series (431 checked claims, 166 literate blocks)
-npm run book:check
+# Full book audit, pending migration of the remaining examples
+# npm run book:check
 
 # Run public distribution smoke tests
 npm test
@@ -217,10 +225,11 @@ for the command to use with an npm installation.
 ### 3. Via npm (`@hotdocx/endash-kernel` + `@hotdocx/endash-stdlib`)
 
 ```bash
-npm install --save-exact @hotdocx/endash-kernel@0.4.0 @hotdocx/endash-stdlib@0.4.0
-npx endash check --ordinary-paths node_modules/@hotdocx/endash-stdlib/ordinary/Native/Degree.en
-npx endash eval --ordinary-paths Native.Degree Measure.answer
-npx endash check node_modules/@hotdocx/endash-stdlib/en/FunctorialShowcase.en --strict-axioms
+npm install --save-exact @hotdocx/endash-kernel@0.5.0 @hotdocx/endash-stdlib@0.5.0
+npx endash check node_modules/@hotdocx/endash-stdlib/en/Native/Degree.en
+npx endash eval Native.Degree Measure.answer
+npx endash check Foundations.Winding
+npx endash check node_modules/@hotdocx/endash-stdlib/en/CircleShowcase.en
 ```
 
 ```js
@@ -233,8 +242,8 @@ const stdlibJson = readFileSync(require.resolve('@hotdocx/endash-stdlib/walking-
 const verify = createVerifier(stdlibJson);
 
 const report = verify(
-  'axiom twoLoops : WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 2',
-  'theorem twoLoops : WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 2 := rfl',
+  'import Computability.Clock\naxiom twoLoops : WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 2',
+  'import Computability.Clock\ntheorem twoLoops : WalkingEnd.encode (WalkingEnd.loop ∘ WalkingEnd.loop) = 2 := WalkingEnd.twice',
 );
 console.log(report.ok, report.targetTheoremsVerified); // true, ['twoLoops']
 ```

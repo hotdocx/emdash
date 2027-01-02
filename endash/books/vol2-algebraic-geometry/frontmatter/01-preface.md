@@ -2,6 +2,14 @@
 
 # Preface: Choice-Free Schemes, Functor of Points, and Certified Projective Geometry
 
+**Reading this volume with Endash 0.5.0.** The new kernel checks
+computational paths, univalence and directed families in the same
+environment. This preliminary edition retains evidence from the
+preceding release. Examples using strict path categories, the earlier
+classifier of spaces or free inversion may still require migration.
+The full book audit on this kernel is pending. For a checked starting
+point, run `endash check Foundations.Winding`.
+
 Classical presentations of Grothendieck's scheme theory ([Grothendieck–Dieudonné 1960–1967](#ref-ega);
 [Hartshorne 1977](#ref-hartshorne); [Stacks](#ref-stacks)) build $\mathrm{Spec}(A)$
 out of prime ideals $\mathfrak{p} \subset A$, using Krull's theorem (`Classical.choice` /

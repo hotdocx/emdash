@@ -90,17 +90,21 @@ function installFibreProperty(env: ElabEnv, name: string, U: Term): void {
   });
 }
 
+// The graph construction supplies the path. Converting the inverse
+// data first also retains the chosen inverse in reverse transport.
+export function pathFromInverseData(A: Term, B: Term, e: Term): Term {
+  return appG(globalRef('Native.ua'), A, B, appG(globalRef('Equiv.ofInverseData'), A, B, e));
+}
+
 const universes = new WeakMap<object, Map<number, ElabEnv>>();
-const ordinaryFamily = ['ofInverseData', 'fromPath', 'isProp'];
-const directedFamily = ['ofInverseData', 'fromPath', 'ua', 'pathRoundTrip', 'equivalenceRoundTrip', 'univalence'];
+const family = ['ofInverseData', 'fromPath', 'isProp'];
 
 /** Each level is a closed group of checked declarations. Keep the
  * conversion of inverse data one level higher for the universe itself. */
 export function specializeUnivalence(env: ElabEnv, owner: string, levels: readonly number[],
   onDeclaredName?: (name: string) => void): string | undefined {
-  const family = env.globals.ordinary ? ordinaryFamily : directedFamily;
   if (!family.some(key => owner === 'Equiv.' + key)) return;
-  const base = env.tryGetDeclExact(env.globals.ordinary ? 'Equiv.fromPath' : 'Equiv.univalence');
+  const base = env.tryGetDeclExact('Equiv.fromPath');
   if (base?.origin !== 'native' || env.tryGetDeclExact(owner)?.origin !== 'native') return;
   if (levels.length !== 1) {
     throw new EndashElabError('UNKNOWN_IDENT',
@@ -114,7 +118,7 @@ export function specializeUnivalence(env: ElabEnv, owner: string, levels: readon
   const instances = universes.get(base) ?? new Map<number, ElabEnv>();
   let instance = instances.get(level);
   if (!instance) {
-    instance = env.globals.ordinary ? ElabEnv.ordinaryPaths() : ElabEnv.empty();
+    instance = ElabEnv.empty(env.globals.signature);
     installUniverseOperations(instance, level);
     instances.set(level, instance);
     universes.set(base, instances);
@@ -131,47 +135,18 @@ function installUniverseOperations(env: ElabEnv, level: number): void {
   const name = (key: string) => 'Equiv.' + key + (level ? '.{' + level + '}' : '');
   if (level) {
     const U = grpdU(shiftUniverse(level));
-    if (env.globals.ordinary) installFibreProperty(env, name('isProp'), U);
+    installFibreProperty(env, name('isProp'), U);
     elabDef(env, {
       name: name('ofInverseData'),
       ty: over(inverseDataG, typeEquivG, false, U),
       body: over(inverseDataG, equivOfInverseData, true, U),
     });
   }
-  const ofData = globalRef(name('ofInverseData'));
   const small = grpdU(level);
   const paths = (A: Term, B: Term) => eqG(small, A, B);
   elabDef(env, {
     name: name('fromPath'),
     ty: over(paths, typeEquivG, false, small), body: over(paths, (A, B, e) => idToEquiv(A, B, e, level), true, small),
   });
-  // The ordinary library derives the inverse in .en from the
-  // telescope operations. Keep all legacy decoder bodies out of it.
-  if (env.globals.ordinary) return;
-  const decode = globalRef(name('ua')), encode = globalRef(name('fromPath'));
-  elabDef(env, {
-    name: name('ua'),
-    ty: over(typeEquivG, paths, false, small), body: over(typeEquivG, (A, B, e) => equivPath(A, B, e, level), true, small),
-  });
-  elabTheorem(env, {
-    name: name('pathRoundTrip'),
-    ty: over(paths, (A, B, p) => eqG(paths(A, B), appG(decode, A, B, appG(encode, A, B, p)), p), false, small),
-    proof: over(paths, (A, B, e) => pathRoundTrip(A, B, e, level), true, small),
-  });
-  elabTheorem(env, {
-    name: name('equivalenceRoundTrip'),
-    ty: over(typeEquivG, (A, B, e) => eqG(typeEquivG(A, B), appG(encode, A, B, appG(decode, A, B, e)), e),
-      false, small),
-    proof: over(typeEquivG, (A, B, e) => equivalenceRoundTrip(A, B, e, level), true, small),
-  });
-  elabDef(env, {
-    name: name('univalence'),
-    ty: E.core(piG('A', small, A => piG('B', small, B => typeEquivG(paths(A, B), typeEquivG(A, B))))),
-    body: E.core(lamG('A', small, A => lamG('B', small, B => {
-      const source = paths(A, B), target = typeEquivG(A, B);
-      const data = mkInverseData(source, target, appG(encode, A, B), appG(decode, A, B),
-        appG(globalRef(name('pathRoundTrip')), A, B), appG(globalRef(name('equivalenceRoundTrip')), A, B));
-      return appG(ofData, source, target, data);
-    }))),
-  });
+  // Native.Universe derives the inverse from the two telescope operations.
 }

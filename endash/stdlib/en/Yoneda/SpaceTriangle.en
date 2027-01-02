@@ -20,7 +20,7 @@ def structural (A : WeakCat 0) (a : WObj A) (U : Type)
     let h := Total.cone A a
     let q := WeakMap.observe.{0,1} K Sp [delta K U,Q,s] [x,x,Total.towards A a x]
     rfl = Eq.trans (atCentre A a U Q (ev K U Q x s)) q :=
-  EvaluationTriangle.atCone.{0,1} (Total.coslice A a) B U Q (Total.source A a) (Total.cone A a)
+  SpaceCone.triangle (Total.coslice A a) U Q (Total.source A a) (Total.cone A a)
     (UnitAgreement.centre A a) s
 
 theorem first (A : WeakCat 0) (a : WObj A) (l : Closure (Total.coslice A a)) (U : Type)

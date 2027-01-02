@@ -1,0 +1,10 @@
+/- The computational circle and its directed loop. The action
+   on the generator is the given circle path. -/
+import Cat.WalkingEnd
+import Native.Circle
+namespace WalkingEnd
+def toCircleFun := WEndMap (WPath Circle) Circle.base Circle.loop
+def toCircleHom := WeakMap.apply (WHom E base base) (WPath (Circle.base = Circle.base))
+  (WeakMap.local E (WPath Circle) toCircleFun base base)
+theorem generator : toCircleHom loop = Circle.loop := rfl
+end WalkingEnd

@@ -2,14 +2,14 @@
    The source and target reindexing laws are uniform in the vertex.
    None of the data uses a change from the constant to the identity. -/
 import Yoneda.SplitAction
+import HigherCategory.Weakening
 open LocalFibre
 open Marked
 open SplitAction
 namespace PointAction
 
 def constant (K : WeakCat 0) (S : Diag K) (Y : Type) : Diag K :=
-  let H := fun^f (_ : GrpdCat 0) : GrpdCat 0 => Y
-  WeakMap.thenWeak.{0,1,1} K Sp Sp S (WeakMap.promote.{1,1} (GrpdCat 0) (GrpdCat 0) H)
+  WeakMap.thenWeak.{0,1,1} K Sp Sp S (WeakMap.constant.{1,1} Sp Sp Y)
 
 theorem fixed (K : WeakCat 0) (S : Diag K) (Y : Type)
     (x y : WObj K) (h : Arrow K x y) (b : Y) :

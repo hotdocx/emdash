@@ -49,8 +49,9 @@ def f3ElimBool (P : Bool -> Type) (hF : P false) (hT : P true) (b : Bool) : P b 
   | false => exact hF
   | true => exact hT
 
-def f3ElimUnit (P : Unit -> Type) (hU : P ()) (u : Unit) : P u :=
-  hU
+def f3ElimUnit (P : Unit -> Type) (hU : P ()) (u : Unit) : P u := by
+  cases u
+  exact hU
 
 def f3Elim (P : Z5F3Car -> Type) (h0 : P f3_0) (h1 : P f3_1) (h2 : P f3_2) (x : Z5F3Car) : P x := by
   cases x with

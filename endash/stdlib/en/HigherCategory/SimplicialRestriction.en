@@ -72,7 +72,7 @@ theorem selectId (D : Diagonal) (cap : Cap D) (n : Nat) :
   induction n with
   | zero =>
     intro A s
-    rfl
+    exact Unit.isProp tt s
   | succ k ih =>
     intro A s
     exact congrArg (fun (t : Label k (IncomingAction.over A s.fst)) => ((s.fst,t) : Label (Nat.succ k) A))

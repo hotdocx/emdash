@@ -1,6 +1,7 @@
 /- A curried action records a path at each mixed square. Both whiskers
    retain their original maps. The ordered action changes the second
    input first, then takes the component at the new second input. -/
+import Paths.UniverseAccess
 namespace Natural
 
 def point.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
@@ -43,8 +44,6 @@ def orderedComp.{u} {A B C : StrictCat u} (H : Functor A (FunCatNatural B C))
   let paste := fun (u : D) =>
     compCat C (P.map0 x) (Q.map0 z) (R.map0 z) (s.atObj z)
       (compCat C (P.map0 x) (P.map0 y) (Q.map0 z) u (P.map1 a))
-  let along := fun^f (v : Path D) :
-    Path (Obj (Hom C (P.map0 x) (R.map0 z))) => paste v
-  along.map1 u0 u1 (strictNatEq t y z c)
+  PathAccess.ap.{u} D (Obj (Hom C (P.map0 x) (R.map0 z))) paste u0 u1 (strictNatEq t y z c)
 
 end Natural

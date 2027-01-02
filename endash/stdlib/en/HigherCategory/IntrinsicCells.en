@@ -47,8 +47,8 @@ theorem noninvertible
   WalkingArrow.seg_not_isIso iso
 
 theorem parallel
-    (h : read (Path Circle) Circle.base Circle.base Circle.loop =
-         read (Path Circle) Circle.base Circle.base rfl) : Empty :=
-  Circle.loop_ne_refl h
+    (h : read LoopProbe.C LoopProbe.x LoopProbe.x LoopProbe.a =
+         read LoopProbe.C LoopProbe.x LoopProbe.x (idCat LoopProbe.C LoopProbe.x)) : Empty :=
+  LoopProbe.distinct h
 
 end Intrinsic

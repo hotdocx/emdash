@@ -69,7 +69,8 @@ theorem projection (d : Point) (e : Weak) (b : UnitLaw e) : Projects (collapse d
   fun X A c w =>
     let v := family d X A c
     let t := coe (sum X A (fun _ => Unit) v) w
-    Eq.trans (b X t.fst) (first X A (fun _ => Unit) v w)
+    let step := congrArg (fun (a : Unit) => coe (e X) (t.fst,a)) (Unit.isProp t.snd tt)
+    Eq.trans step (Eq.trans (b X t.fst) (first X A (fun _ => Unit) v w))
 
 def sufficient (d : Point) (e : Weak) (b : UnitLaw e) (s : Swap) (t : Carries s) :
     TelescopeChoice.Principle :=
@@ -78,11 +79,11 @@ def sufficient (d : Point) (e : Weak) (b : UnitLaw e) (s : Swap) (t : Carries s)
 def point (u : TelescopeChoice.Principle) : Point :=
   fun T h =>
     let e : T ≃ Unit := Equiv.ofInverseData T Unit
-      ((fun _ => tt),((fun _ => h.fst),(h.snd,fun _ => rfl)))
+      ((fun _ => tt),((fun _ => h.fst),(h.snd,Unit.isProp tt)))
     TelescopeChoice.select u T Unit e
 
 def terminal (u : TelescopeChoice.Principle) : Weak :=
-  fun X => TelescopeChoice.drop u X (fun _ => Unit) (fun _ => (tt,fun _ => rfl))
+  fun X => TelescopeChoice.drop u X (fun _ => Unit) (fun _ => (tt,Unit.isProp tt))
 def base (u : TelescopeChoice.Principle) : UnitLaw (terminal u) :=
-  fun X x => TelescopeChoice.projects u X (fun _ => Unit) (fun _ => (tt,fun _ => rfl)) (x,tt)
+  fun X x => TelescopeChoice.projects u X (fun _ => Unit) (fun _ => (tt,Unit.isProp tt)) (x,tt)
 end TelescopePoint

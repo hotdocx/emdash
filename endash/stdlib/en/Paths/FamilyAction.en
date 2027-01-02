@@ -10,8 +10,7 @@ def AtId (I : Type 1) (F : I -> Type) (a : Action I F) :=
   forall (i : I) (x : F i), a i i rfl x = x
 
 def ordinary (I : Type 1) (F : I -> Type) (i j : I) (p : i = j) : F i = F j :=
-  let G := fun^f (z : Path I) : Path Type => F z
-  G.map1 i j p
+  PathAccess.ap.{1} I Type F i j p
 
 theorem byJ (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
     (i j : I) (p : i = j) (x : F i) :
@@ -46,11 +45,10 @@ theorem compare (I : Type 1) (F : I -> Type) (a : Action I F) (b : AtId I F a)
 
 -- A comparison in which the family is K -> X. The ordinary action
 -- has a pointwise theorem. The selected path computes at a variable k.
-def exp (K : Type) : Functor (Path Type) (Path Type) :=
-  fun^f (X : Path Type) : Path Type => K -> X
+def exp (K : Type) := PathAccess.lift.{1} Type Type (fun X => K -> X)
 
 def act (A B K : Type) (p : A = B) (f : K -> A) : K -> B :=
-  coe ((exp K).map1 A B p) f
+  coe (PathAccess.image.{1} Type Type (exp K) A B p) f
 
 theorem ordinaryPoint (A B K : Type) (p : A = B) (f : K -> A) (k : K) :
     act A B K p f k = coe p (f k) :=
@@ -66,7 +64,7 @@ theorem onMap (K A B : Type) (p : A = B) (f : K -> A) (k : K) :
     (coe (covariant K A B p) f) k = coe p (f k) := rfl
 
 theorem viaAction (K A B : Type) (p : A = B) :
-    (exp K).map1 A B p = covariant K A B p :=
+    PathAccess.image.{1} Type Type (exp K) A B p = covariant K A B p :=
   compare Type (fun X => K -> X) (post K) (fun _ _ => rfl) A B p
 
 def use (K A B : Type) (e : A ≃ B) (f : K -> A) (k : K) (P : B -> Type)

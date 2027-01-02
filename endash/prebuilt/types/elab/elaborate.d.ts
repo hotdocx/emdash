@@ -107,6 +107,7 @@ export declare function checkElab(session: ElabSession, locals: readonly LocalVa
     readonly term: Term;
     readonly val: Value;
 };
+export declare function isOptionUnit(session: ElabSession, type: VGrpd): boolean;
 export interface DecomposedHom {
     readonly catTerm: CatTerm;
     readonly catVal: VCat;

@@ -2,7 +2,7 @@
    from a package with arbitrary chosen higher inverse data. -/
 import HoTT.Spectra
 import HigherCategory.WitnessChoices
-open DirectedWitness
+open NativeWitness
 namespace Evidence
 
 def Total (A : Type) (P : A -> Type) : Type := Sigma (a : A), P a
@@ -27,7 +27,7 @@ theorem same (A : Type) (P : A -> Type) (e : A ≃ Total A P)
   congrArg read (Eq.trans (Eq.symm (k.snd ((a,p),rfl))) (k.snd ((a,q),rfl)))
 
 def loops (X : Type) (x : X) (p : x = x) : Type :=
-  Certificate (Path X,(x,(x,p)))
+  Certificate (WPath X,(x,(x,p)))
 
 def Over (X : Type) : Type :=
   forall (x : X), Sigma (e : (x = x) ≃ Total (x = x) (loops X x)),

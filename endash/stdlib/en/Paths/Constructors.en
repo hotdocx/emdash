@@ -34,12 +34,12 @@ theorem second (a b : Bool) : forall (r : Code a b), encode a b (decode a b r) =
   cases a with
   | false =>
     cases b with
-    | false => exact fun _ => rfl
+    | false => exact fun r => Unit.isProp tt r
     | true => exact fun z => Empty.rec (fun t => encode false true (decode false true t) = t) z
   | true =>
     cases b with
     | false => exact fun z => Empty.rec (fun t => encode true false (decode true false t) = t) z
-    | true => exact fun _ => rfl
+    | true => exact fun r => Unit.isProp tt r
 
 def view (a : Bool) : Observed.View Bool a (Code a) :=
   fun b => Equiv.ofInverseData (a = b) (Code a b) (encode a b,(decode a b,(first a b,second a b)))
@@ -75,7 +75,7 @@ theorem first (m n : Nat) (p : m = n) : decode m n (encode m n p) = p :=
 
 def unique : forall (m n : Nat) (p q : Code m n), p = q :=
   Nat.rec (fun m => forall (n : Nat) (p q : Code m n), p = q)
-    (Nat.rec (fun n => forall (p q : Code 0 n), p = q) (fun _ _ => rfl)
+    (Nat.rec (fun n => forall (p q : Code 0 n), p = q) Unit.isProp
       (fun _ _ z => Empty.rec (fun t => forall (q : Empty), t = q) z))
     (fun m ih => Nat.rec (fun n => forall (p q : Code (Nat.succ m) n), p = q)
       (fun z => Empty.rec (fun t => forall (q : Empty), t = q) z)

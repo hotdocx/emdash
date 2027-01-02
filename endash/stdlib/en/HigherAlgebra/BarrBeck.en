@@ -508,11 +508,11 @@ theorem bbPosetComp (x y z : Bool) (g : bbPosetHom y z) (f : bbPosetHom x y) : b
 
 theorem bbPosetHom_isProp (x y : Bool) (u v : bbPosetHom x y) : u = v := by
   cases x with
-    | false => rfl
+    | false => exact Unit.isProp u v
     | true =>
       cases y with
         | false => cases u
-        | true => rfl
+        | true => exact Unit.isProp u v
 
 def BBPosetArrowCat : Cat1 :=
   (Bool,
@@ -531,8 +531,8 @@ def BBUnitCat : Cat1 :=
     (fun _ _ => Unit,
       (fun _ => (),
         (fun _ _ _ _ _ => (),
-          (fun _ _ _ => rfl,
-            (fun _ _ _ => rfl,
+          (fun _ _ f => Unit.isProp tt f,
+            (fun _ _ f => Unit.isProp tt f,
               fun _ _ _ _ _ _ _ => rfl))))))
 
 def constUnitPoset : BBFunctor1 BBPosetArrowCat BBUnitCat :=

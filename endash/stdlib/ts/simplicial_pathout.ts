@@ -263,7 +263,7 @@ export const faceCompByNFn: Term = lamG('n', natG, (n) =>
               natElim(
                 'npS0',
                 (vp) => arrG(simplexFaceCodeG(vp, zero), simplexFaceCodeG(vp, succ(nPred))),
-                lamG('_f', unitG, () => appG(ih, zero, zero, g, tt)),
+                lamG('f', unitG, f => appG(ih, zero, zero, g, f)),
                 ['pp', '_'],
                 (pp) =>
                   lamG('f', emptyG, (f) => emptyElim(simplexFaceCodeG(succ(pp), succ(nPred)), f)),
@@ -342,7 +342,13 @@ export const faceComp = (p: Term, q: Term, n: Term, g: Term, f: Term): Term =>
   appG(globalRef('Simplicial.__faceCompByN'), n, p, q, g, f);
 
 /** Left identity theorem: `∀ p n (f : F(p, n)), faceComp(p, n, n, faceId(n), f) = f`. */
-export const faceIdLeftByNProof: Term = lamG('n', natG, (n) =>
+// At the empty face the composition returns tt. In a computational
+// family it takes the contraction of Unit to identify it with f.
+const emptyFaceLaw = (computational: boolean) => computational
+  ? appG(globalRef('Unit.isProp'), tt)
+  : lamG('_', unitG, () => refl(unitG, tt));
+
+const faceIdLeftByN = (computational: boolean): Term => lamG('n', natG, (n) =>
   natElim(
     'nn',
     (vn) =>
@@ -358,7 +364,7 @@ export const faceIdLeftByNProof: Term = lamG('n', natG, (n) =>
           piG('f', simplexFaceCodeG(vp, zero), (f) =>
             eqG(simplexFaceCodeG(vp, zero), faceComp(vp, zero, zero, faceNil, f), f),
           ),
-        lamG('_f', unitG, () => refl(unitG, tt)),
+        emptyFaceLaw(computational),
         ['pp', '_'],
         (pp) =>
           lamG('f', emptyG, (f) =>
@@ -431,12 +437,14 @@ export const faceIdLeftByNProof: Term = lamG('n', natG, (n) =>
   ),
 );
 
-export const faceIdLeftCat1Proof: Term = lamG('p', natG, (p) =>
-  lamG('n', natG, (n) => appG(faceIdLeftByNProof, n, p)),
-);
+const byFaceSize = (proof: Term) =>
+  lamG('p', natG, p => lamG('n', natG, n => appG(proof, n, p)));
+
+export const faceIdLeftByNProof = faceIdLeftByN(false);
+export const faceIdLeftCat1Proof = byFaceSize(faceIdLeftByNProof);
 
 /** Right identity theorem: `∀ q n (g : F(q, n)), faceComp(q, q, n, g, faceId(q)) = g`. */
-export const faceIdRightByNProof: Term = lamG('n', natG, (n) =>
+const faceIdRightByN = (computational: boolean): Term => lamG('n', natG, (n) =>
   natElim(
     'nn',
     (vn) =>
@@ -452,7 +460,7 @@ export const faceIdRightByNProof: Term = lamG('n', natG, (n) =>
           piG('g', simplexFaceCodeG(vq, zero), (g) =>
             eqG(simplexFaceCodeG(vq, zero), faceComp(vq, vq, zero, g, faceId(vq)), g),
           ),
-        lamG('_g', unitG, () => refl(unitG, tt)),
+        emptyFaceLaw(computational),
         ['qp', '_'],
         (qp) =>
           lamG('g', emptyG, (g) =>
@@ -520,9 +528,8 @@ export const faceIdRightByNProof: Term = lamG('n', natG, (n) =>
   ),
 );
 
-export const faceIdRightCat1Proof: Term = lamG('q', natG, (q) =>
-  lamG('n', natG, (n) => appG(faceIdRightByNProof, n, q)),
-);
+export const faceIdRightByNProof = faceIdRightByN(false);
+export const faceIdRightCat1Proof = byFaceSize(faceIdRightByNProof);
 
 /** Associativity theorem: `h ∘ (g ∘ f) = (h ∘ g) ∘ f`. */
 export const faceAssocByNProof: Term = lamG('n', natG, (n) =>
@@ -2003,12 +2010,12 @@ export function installSimplicialPathOut(env: ElabEnv): ElabEnv {
       elabTheorem(env, {
         name: 'faceIdLeft',
         ty: E.core(faceIdLeftCat1Ty),
-        proof: E.core(faceIdLeftCat1Proof),
+        proof: E.core(byFaceSize(faceIdLeftByN(true))),
       });
       elabTheorem(env, {
         name: 'faceIdRight',
         ty: E.core(faceIdRightCat1Ty),
-        proof: E.core(faceIdRightCat1Proof),
+        proof: E.core(byFaceSize(faceIdRightByN(true))),
       });
       elabTheorem(env, {
         name: 'faceAssoc',
